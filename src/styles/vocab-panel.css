@@ -339,67 +339,6 @@
   color: var(--text);
 }
 
-/* Level chips: the practice start screen's levels (PracticeView.tsx), each a name and its count on one line,
-   wrapping; the one in use filled as a segment is. */
-.vocab-level-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.vocab-level-chips > .vocab-lvl-btn {
-  display: inline-flex;
-  flex-direction: row;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background-color: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-/* The chip in use: the selected fill of a segment (.segmented, style.css). */
-.vocab-level-chips > .vocab-lvl-btn.active {
-  background-color: var(--selected);
-  font-weight: 600;
-}
-/* Focus on the chosen chip: drawn inside it in its text colour (see .segmented in style.css). */
-.vocab-level-chips > .vocab-lvl-btn.active:focus-visible {
-  outline-color: currentColor;
-  outline-offset: -4px;
-}
-
-@media (hover: hover) {
-  .vocab-level-chips > .vocab-lvl-btn:hover:not(.active) {
-    background-color: var(--surface-hover);
-  }
-}
-
-@media (max-width: 600px) {
-  .vocab-level-chips > .vocab-lvl-btn {
-    min-height: var(--target-min);
-  }
-}
-
-.vocab-lvl-count {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* On the selected fill of the filter in use: the text colour. */
-.vocab-lvl-btn.active .vocab-lvl-count {
-  color: inherit;
-}
-
 /* ===== The word notebook (stories V1 to V4) =====
    Book words in the book's face, the interface in the system face; sizes from the scale (12, 14, 16, 18 px) and the
    headword's 20 and 28 px; touch targets 44 px. */
@@ -701,12 +640,6 @@
   color: var(--text);
   cursor: pointer;
 }
-.vb-step-btn:disabled {
-  background: transparent;
-  color: var(--text-muted);
-  opacity: 0.5;
-  cursor: default;
-}
 .vb-peek-forms {
   display: flex;
   flex-wrap: wrap;
@@ -1005,9 +938,11 @@
 .vb-node-centre {
   border-width: 2px;
 }
+/* A word not met yet, and "N more": a thin plain edge and lighter words. Not dashed: a dashed edge means only "greyed
+   out" (round B), and these are live. */
 .vb-node-unmet,
 .vb-node-more {
-  border-style: dashed;
+  border-width: 1px;
   border-color: var(--border-control);
   color: var(--text-muted);
 }
@@ -1184,8 +1119,8 @@
   font-family: var(--book-lang-family, var(--font-book));
   font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
 }
+/* A word not met yet: lighter words on no fill; its edge stays plain, as a dashed one means "greyed out" (round B). */
 .vb-chip-unmet {
-  border-style: dashed;
   background: none;
   color: var(--text-muted);
 }
@@ -1259,6 +1194,12 @@
   .vb-band-how {
     display: none;
   }
+}
+
+/* The level key in use takes the row's chosen look (joined-row.css); its tick goes before the dot. */
+.vb-band-keys > .vb-band-key[aria-pressed='true']::before {
+  content: '✓';
+  content: '✓' / '';
 }
 
 /* === Phrases with no translation in the list (stories PD1 and PD6) === */

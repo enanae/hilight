@@ -116,7 +116,7 @@ export function BookAsRead() {
                   <div class="joined-row">
                     {choices.map((code) => (
                       <button key={code} type="button" aria-pressed={language.value === code} onClick={() => void changeLanguage(code)}>
-                        {languageName(code)}
+                        <span class="cell-label">{languageName(code)}</span>
                       </button>
                     ))}
                   </div>
@@ -141,11 +141,11 @@ export function BookAsRead() {
                 <div class="joined-row">
                   {read.start && (
                     <button type="button" aria-pressed={startAt.value === 'story'} onClick={() => goTo('story')}>
-                      {read.start.label ?? STORY_START}
+                      <span class="cell-label">{read.start.label ?? STORY_START}</span>
                     </button>
                   )}
                   <button type="button" aria-pressed={startAt.value === 'first'} onClick={() => goTo('first')}>
-                    {FIRST_PAGE}
+                    <span class="cell-label">{FIRST_PAGE}</span>
                   </button>
                 </div>
                 <button type="button" class="btn btn-secondary" onClick={() => chooseInContents('start')}>

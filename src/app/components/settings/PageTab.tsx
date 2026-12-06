@@ -36,7 +36,7 @@ export function ColourChoice(): JSX.Element {
       <p id={id} class="try-label">
         Colours
       </p>
-      <div class="joined-row theme-thumbs">
+      <div class="joined-row icon-cells theme-thumbs">
         {[...THEMES.filter((t) => t !== 'system'), 'system' as const].map((choice) => (
           <label key={choice} class="theme-thumb">
             <input type="radio" name={id} value={choice} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
@@ -110,7 +110,7 @@ export function SpacingChoice(): JSX.Element {
       <p id={id} class="try-label">
         Line spacing
       </p>
-      <div class="joined-row spacing-choice">
+      <div class="joined-row icon-cells spacing-choice">
         {(Object.keys(LINE_SPACINGS) as LineSpacing[]).map((choice) => (
           <label key={choice} class="spacing-option">
             <input type="radio" name={id} value={choice} aria-label={SPACING_NAMES[choice]} checked={lineSpacing.value === choice} onChange={() => (lineSpacing.value = choice)} />

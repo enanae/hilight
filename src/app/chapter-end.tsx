@@ -25,10 +25,10 @@
  */
 import { storyEdges, storyLastSection } from './story-range';
 import { shelfFinished, shelfReadText } from './shelf';
-import { signal } from '@preact/signals';
+import { signal, useSignal, type Signal } from '@preact/signals';
 import type { JSX } from 'preact';
-import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { createContext, render } from 'preact';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
 import { knownThere, type Readiness } from '../practice/ahead';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
@@ -82,6 +82,29 @@ export function createChapterEnd(doc: Document): ChapterEnd {
  * the ornament, "End of" its title, and Mark the rest for its words. The warm-up and This sitting stay at the file's end.
  * Its card keeps its room while the words are counted, so that the text after it does not move.
  */
+/**
+ * The chapter end's one main button (round B, S1). A question a card asks (Mark them Known?, Undo the marks?) makes
+ * its answer the main one; else Sort the most used first, where it is offered; else Warm up or Practise them. The
+ * cards count their open questions here, so that the others draw their buttons as ordinary ones meanwhile.
+ */
+const OpenQuestions = createContext<Signal<number> | null>(null);
+
+/** Counts this card's question as open while it is asked. */
+function useQuestion(asking: boolean): void {
+  const open = useContext(OpenQuestions);
+  useEffect(() => {
+    if (!open || !asking) return;
+    open.value++;
+    return () => void open.value--;
+  }, [asking, open]);
+}
+
+/** Whether no card on this chapter end is asking a question now. */
+function useNoQuestion(): boolean {
+  const open = useContext(OpenQuestions);
+  return (open?.value ?? 0) === 0;
+}
+
 function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
   const book = reader.book.peek();
   // A tale's heading may end in a full stop ("Una donnina.") or carry a note's mark ("LES TROIS OURS. [1]", Ines,
@@ -119,25 +142,34 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
     };
   }, [sectionIndex, lang]);
   const unmarked = useUnmarked() ?? 0;
+  const questions = useSignal(0);
+  // Sort the most used first leads while it is offered (MarkRestCard).
+  const sortLeads = useSortFirst() && unmarked > 0;
   if (!book || ahead === undefined) return null;
   const noun = sectionNoun(book);
   // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
   if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
-    return <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />;
+    return (
+      <OpenQuestions.Provider value={questions}>
+        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} main={!sortLeads && questions.value === 0} />
+      </OpenQuestions.Provider>
+    );
   }
   // A section holding several chapters ends with its last one.
   const here = entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null;
   return (
-    <section class="hl-chapter-end" aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
-      <p class="hl-end-ornament" aria-hidden="true">
-        ❦
-      </p>
-      <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
-      <ThisSitting />
-      <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
-      <GiveLevelsCard section={sectionIndex} noun={noun} />
-      <WarmUpCard ahead={ahead} />
-    </section>
+    <OpenQuestions.Provider value={questions}>
+      <section class="hl-chapter-end" aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
+        <p class="hl-end-ornament" aria-hidden="true">
+          ❦
+        </p>
+        <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
+        <ThisSitting />
+        <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
+        <GiveLevelsCard section={sectionIndex} noun={noun} />
+        <WarmUpCard ahead={ahead} main={!sortLeads && questions.value === 0} />
+      </section>
+    </OpenQuestions.Provider>
   );
 }
 
@@ -170,7 +202,7 @@ function ThisSitting(): JSX.Element | null {
         <button type="button" class="hl-end-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
           Open in the diary
         </button>
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" />
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" onAsking={useQuestion} />
       </div>
     </div>
   );
@@ -246,6 +278,8 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
   const keep = useRef<HTMLButtonElement>(null);
   const mark = useRef<HTMLButtonElement>(null);
   const sortFirst = useSortFirst();
+  useQuestion(asking);
+  const noQuestion = useNoQuestion();
   const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
   // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
   // take focus from the text or from Contents open beside the page.
@@ -278,8 +312,8 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       {sortFirst && (
         <button
           type="button"
-          // While Mark them Known asks, its answer is the one ink button on the card.
-          class={`hl-end-button hl-sort-first-btn${asking ? '' : ' hl-end-primary'}`}
+          // While a question is asked (Mark them Known, Undo the marks), its answer is the one main button.
+          class={`hl-end-button hl-sort-first-btn${noQuestion && !asking ? ' hl-end-primary' : ''}`}
           tabIndex={-1}
           disabled={count === null || busy}
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
@@ -361,7 +395,7 @@ function useSortFirst(): boolean {
 }
 
 /** "Known in Chapter III: 64%", "With your Learning words: 82%", its bar, the 6/12/20 choice and Warm up. */
-function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
+function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
   // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
   settledVocabularyVersion.value;
@@ -390,13 +424,13 @@ function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {SESSION_SIZES.map((n) => (
           <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-            {n}
+            <span class="cell-label">{n}</span>
           </button>
         ))}
       </div>
       <button
         type="button"
-        class="hl-end-button hl-end-primary hl-warmup-go"
+        class={`hl-end-button${main ? ' hl-end-primary' : ''} hl-warmup-go`}
         onClick={() => {
           warmUpRequest.value = { ahead, size };
           modal.value = 'practice';
@@ -426,7 +460,7 @@ function ShareBar({ readiness }: { readiness: Readiness }): JSX.Element {
 }
 
 /** The end of the book (story Q14), in place of the end of a chapter. */
-function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIndex: number; unmarked: number; noun: string }): JSX.Element {
+function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sectionIndex: number; unmarked: number; noun: string; main: boolean }): JSX.Element {
   const lang = language.value;
   // Worked out over the whole book: a frame after a mark, so that the mark paints first.
   settledVocabularyVersion.value;
@@ -465,7 +499,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           </p>
           <button
             type="button"
-            class="hl-end-button hl-end-primary"
+            class={`hl-end-button${main ? ' hl-end-primary' : ''}`}
             onClick={() => {
               warmUpRequest.value = { ahead, size: sessionSize.value };
               modal.value = 'practice';

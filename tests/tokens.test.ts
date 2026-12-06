@@ -30,15 +30,21 @@ describe('the colour tokens', () => {
     const token = tokensOf(scheme);
 
     it(`keep text readable on every fill in ${scheme}`, () => {
-      for (const bg of ['--bg', '--surface', '--surface-raised', '--control', '--selected', '--chosen']) expectContrast(scheme, token, '--text', bg, 4.5);
+      for (const bg of ['--bg', '--surface', '--surface-raised', '--control', '--selected']) expectContrast(scheme, token, '--text', bg, 4.5);
       for (const bg of ['--bg', '--surface', '--surface-raised', '--control']) {
         for (const fg of ['--text-muted', '--accent', '--danger']) expectContrast(scheme, token, fg, bg, 4.5);
       }
     });
 
-    it(`keep the main button's ink readable in ${scheme}`, () => {
-      // --primary-fill is --text and --on-primary is --bg.
-      expectContrast(scheme, token, '--bg', '--text', 4.5);
+    it(`keep the main button's text readable, and the button itself plain to see, in ${scheme}`, () => {
+      expectContrast(scheme, token, '--on-primary', '--primary-fill', 4.5);
+      for (const bg of ['--bg', '--surface', '--control']) expectContrast(scheme, token, '--primary-fill', bg, 4.5);
+    });
+
+    it(`draw the main button as ink by day and light paper at night in ${scheme} (round B)`, () => {
+      const night = { fill: '#fbfaf7', text: '#1f1d1a' };
+      const day = { fill: token('--text'), text: token('--bg') };
+      expect({ fill: token('--primary-fill'), text: token('--on-primary') }).toEqual(scheme === 'dark' ? night : day);
     });
 
     it(`keep control edges and the focus ring visible in ${scheme}`, () => {

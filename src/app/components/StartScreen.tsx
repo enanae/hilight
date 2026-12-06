@@ -112,7 +112,8 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             Open an epub file<span class="upload-drop">, or drop it anywhere on this page</span>.
           </p>
         </div>
-        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
+        {/* One main button per screen (round B, S1): the free book's Start when there is one. */}
+        <button type="button" class={`${starter ? 'btn-secondary' : 'btn-primary'} upload-browse`} onClick={onBrowse}>
           Open an epub
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
@@ -383,14 +384,15 @@ function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrows
           </div>
         </div>
       )}
+      {/* Continue is this screen's one main button (round B, S1): a new book is an ordinary one. */}
       <div class="start-another-actions">
         {showStarter && (
-          <button type="button" class="btn-primary" onClick={() => void openStarterBook(starter)}>
+          <button type="button" class="btn-secondary" onClick={() => void openStarterBook(starter)}>
             Start with this book
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
         )}
-        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
+        <button type="button" class="btn-secondary upload-browse" onClick={onBrowse}>
           Open an epub
           <Icon name="chevron-right" class="btn-arrow" />
         </button>

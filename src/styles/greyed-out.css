@@ -1,0 +1,23 @@
+/* === Greyed out: the one look of a button that cannot be pressed now (round B, story B5, Ane 6 Dec) ===
+   No fill, a dashed edge and faded text, in every scheme and on every kind of button: a live button always has a
+   fill or a solid edge, so the two never look alike. It replaces the six opacities (0.25 to 0.6) that each button
+   had. The edge is an outline drawn inside the button's own border, so nothing moves when a button greys out or
+   comes back. Under a greyed-out main button, a line says why (.practice-reason).
+
+   Loaded by the app (main.tsx, after every other sheet) and by the book's shadow root (book-theme.css). A
+   practice answer is the exception: once one is picked, the rest are shown as answers, not as buttons. */
+:is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  outline: 1.5px dashed var(--border-control);
+  outline-offset: -1.5px;
+  color: var(--text-muted);
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* A cell of a row: the dashed edge inside the row's own lines. */
+:is(.joined-row, .level-band-row) > button:disabled {
+  outline-offset: -4px;
+}
