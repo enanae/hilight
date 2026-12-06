@@ -42,7 +42,7 @@ export function WordListQuestion() {
         This book is in {name}.
       </h2>
       <p class="word-list-why">
-        {why} HiLight needs a word list ({size}) to {to}.
+        {why} HiLight needs a language pack ({size}) to {to}.
       </p>
       <p class="word-list-note">{OLDER_PHONE}</p>
       <div class="word-list-actions">

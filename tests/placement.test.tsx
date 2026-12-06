@@ -80,7 +80,7 @@ describe('the Text sheet, from the desk', () => {
         <p>outside</p>
       </>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Text' }));
     return screen.getByRole('button', { name: 'Close' });
   }
@@ -134,7 +134,7 @@ describe('the Text sheet, from the desk', () => {
     openText();
     fireEvent.click(screen.getByText('outside'));
     expect(sheet().classList.contains('open')).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Text' }));
     expect(sheet().classList.contains('open')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));

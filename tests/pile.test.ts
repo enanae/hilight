@@ -66,7 +66,7 @@ describe('the pile (SP3)', () => {
     expect(wordsOf('marked', f).map((c) => c.word)).toEqual(['ratón']);
   });
 
-  it('puts a sitting’s lookups first, and leaves words already sorted by hand out of Marked all at once, most met first', () => {
+  it('puts a sitting’s lookups first, and leaves words already sorted by hand out of Marked known in one go, most met first', () => {
     const sitting = facts({ counts: { ratón: { met: 9 }, diente: { met: 1 } }, only: new Set(['ratón', 'diente']), looked: (w) => (w === 'diente' ? 1 : 0) });
     expect(wordsOf('came-back', sitting).map((c) => c.word)).toEqual(['diente', 'ratón']);
     const marked = facts({ counts: { cola: { met: 2 }, pie: { met: 7 } }, marked: ['ratón', 'cola', 'pie'], level: () => 2 as Level, sorted: new Set(['ratón']) });
@@ -104,8 +104,8 @@ describe('the pile (SP3)', () => {
   });
 
   it('says how often a word was met', () => {
-    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Met 6 times, 2 more ahead · looked up 2 times');
-    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Met once, none ahead');
+    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Seen 6 times, 2 more ahead · looked up 2 times');
+    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Seen once, none ahead');
   });
 });
 
@@ -214,7 +214,7 @@ describe('Not a word and how a word is written', () => {
     expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
     s = undo(s).sort;
     s = answer(s, 'skip');
-    expect(skipName(s, '好意')).toBe('Not for me');
+    expect(skipName(s, '好意')).toBe('Ignored');
   });
 
   it('keeps a name’s capital when the book always writes it so inside a sentence', () => {

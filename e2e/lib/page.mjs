@@ -387,7 +387,7 @@ export class Page {
       await this.key('Escape');
       await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
     }
-    if (!(await this.evaluate(() => document.querySelector('#desk') !== null))) await this.clickButton('Desk', { within: '#footline' });
+    if (!(await this.evaluate(() => document.querySelector('#desk') !== null))) await this.clickButton('Menu', { within: '#footline' });
     await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
   }
 

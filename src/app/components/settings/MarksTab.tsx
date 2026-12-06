@@ -88,8 +88,8 @@ export function MarksTab(): JSX.Element {
             </ol>
             {aside.length > 0 && (
               <>
-                <p class="try-label level-off-label">Off the path</p>
-                <ol class="level-cards" aria-label="Levels off the path">
+                <p class="try-label level-off-label">Other levels</p>
+                <ol class="level-cards" aria-label="Other levels">
                   {aside.map(cardOf)}
                 </ol>
               </>
@@ -103,7 +103,7 @@ export function MarksTab(): JSX.Element {
         </button>
       )}
       <p class="try-hint">Tap a card to rename it or change its mark. Drag ⋮⋮ to move it.</p>
-      <BookSwitch label="Stronger marks" hint="Bolder lines; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (strongerMarks.value = on)} />
+      <BookSwitch label="Stronger marks" hint="Bolder underlines and highlights; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (strongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>
           Reset to the defaults

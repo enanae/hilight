@@ -26,7 +26,7 @@ const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => do
 async function openSort(page) {
   await page.openPlace('Sort');
   // "Before you read" is chosen first at a book's start (SF1): it has no How many row, rounds being 20.
-  await onScreen(page, ['Which words', 'Before you read'], 'the start screen');
+  await onScreen(page, ['Which words', 'Most common in this book'], 'the start screen');
 }
 
 /** The pressed button's centre, to check that the next word leaves it where it was. */
@@ -37,7 +37,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await openSort(page);
   await shot(page, 'sort-start');
   // At the book's start: Before you read, and Coming up; at most 6 words.
-  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');
   await page.clickButton('Sort 6 words');
   await onScreen(page, ['Know it', 'Not sure'], 'the first card');
@@ -53,10 +53,10 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // Undo goes back to the first word.
   await page.clickButton('Undo');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
-  for (const name of ['Know it', 'Not sure', 'A name', 'Not for me', 'Know it', 'Not sure']) await page.clickButton(name);
+  for (const name of ['Know it', 'Not sure', 'A name', 'Ignored', 'Know it', 'Not sure']) await page.clickButton(name);
 
-  await onScreen(page, ['Check before they count', 'Save, then sort 2'], 'the check');
-  assert.match(await text(page), /2 known, 1 name, 1 not for me\. 2 to sort next\./i);
+  await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check');
+  assert.match(await text(page), /2 known, 1 name, 1 ignored\. 2 to sort next\./i);
   await shot(page, 'sort-check');
 
   await page.clickButton('Save, then sort 2');
@@ -64,7 +64,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await shot(page, 'sort-card');
   // Undo on the first card goes back to the check, where nothing is saved yet.
   await page.clickButton('Undo');
-  await onScreen(page, ['Check before they count', 'Save, then sort 2'], 'the check again');
+  await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check again');
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card again');
   await page.clickButton('Learning');
@@ -74,7 +74,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
   const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
   await page.clickButton('Learning');
-  await page.clickButton('Not for me');
+  await page.clickButton('Ignored');
 
   await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this sort'], 'the end');
   await shot(page, 'sort-end');
@@ -94,7 +94,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
 export async function phoneSortClosedHalfDoneCarriesOn(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
-  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');
   await page.clickButton('Sort 6 words');
   await page.clickButton('Know it');
@@ -121,18 +121,18 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await openSort(page);
     assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column');
     await shot(page, `sort-desktop-${theme}-start`);
-    await page.clickButton('Coming up', { partial: true });
+    await page.clickButton('In the next pages', { partial: true });
     await page.clickButton('Sort 6 words');
     await onScreen(page, ['Know it'], 'the first card');
     await shot(page, `sort-desktop-${theme}-pass`);
     for (let i = 0; i < 6; i++) await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
-    await onScreen(page, ['Check before they count'], 'the check');
+    await onScreen(page, ['Review before saving'], 'the check');
     await shot(page, `sort-desktop-${theme}-check`);
     await page.close();
   }
 }
 
-/** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked all at once" (SP9). */
+/** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked known in one go" (SP9). */
 export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   const page = await openSpanish(ctx);
   const inBook = (t) => page.evaluate((x) => window.__e2e.root().textContent.includes(x), t);
@@ -145,10 +145,10 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
-  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked all at once"'), { message: 'the note of where to look', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked known in one go"'), { message: 'the note of where to look', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
   await openSort(page);
-  await onScreen(page, ['Marked all at once'], 'the source of the marked words');
+  await onScreen(page, ['Marked known in one go'], 'the source of the marked words');
   await page.close();
 }
 
@@ -172,12 +172,12 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
 export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
-  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 6 words');
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const unknownBefore = await page.evaluate(() => window.__e2e.counts().unknown);
-  await page.clickButton('Not for me');
+  await page.clickButton('Ignored');
   for (let i = 1; i < 6; i++) await page.clickButton('Know it');
   await page.clickButton('Save');
   await onScreen(page, ['words sorted'], 'the end');
@@ -194,8 +194,8 @@ export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   // The line sits under the word list, at its end, as the names set aside do.
   await page.waitFor(() => document.querySelector('.vocab-aside'), { message: 'the words set aside' });
   await page.evaluate(() => document.querySelector('.vocab-aside').scrollIntoView({ block: 'center' }));
-  await page.clickButton('1 word set aside as Not for me');
-  await page.clickButton('Give back', { within: '.vocab-aside-list' });
+  await page.clickButton('1 word ignored');
+  await page.clickButton('Stop ignoring', { within: '.vocab-aside-list' });
   for (let i = 0; i < 50 && (await skipped(word)); i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(!(await skipped(word)), `${word} is back on the page`);
   await page.close();
@@ -209,7 +209,7 @@ export async function desktopSortWithKeys(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   await openSort(page);
-  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('In the next pages', { partial: true });
   await page.key('Enter');
   await onScreen(page, ['Know it'], 'the first card, from Enter');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-list li').length), 6, 'the batch beside the card');
@@ -221,9 +221,9 @@ export async function desktopSortWithKeys(ctx) {
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
   for (const key of ['ArrowRight', 'ArrowLeft', 'N', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
-  await onScreen(page, ['Check before they count', 'Click a word in the list'], 'the check');
+  await onScreen(page, ['Review before saving', 'Click a word in the list'], 'the check');
   await shot(page, 'sort-desktop-keys-check');
-  assert.match(await text(page), /2 known, 1 name, 1 not for me\. 2 to sort next\./i);
+  assert.match(await text(page), /2 known, 1 name, 1 ignored\. 2 to sort next\./i);
   await page.key('Enter');
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   await page.key(' ');
@@ -248,7 +248,7 @@ async function swipe(page, selector, dx) {
 export async function phoneSortCardSwipes(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
-  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 6 words');
   await onScreen(page, ['Know it'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -304,10 +304,10 @@ export async function phoneNotAWordInJapanese(ctx) {
   await onScreen(page, ['Not a word'], 'Not a word in the side row');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
-  await onScreen(page, [`${word} looks cut from a longer word`, `Just take ${word} out`], 'the sheet');
+  await onScreen(page, [`${word} looks cut from a longer word`, `Remove ${word} out`], 'the sheet');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
-  await page.clickButton(`Just take ${word} out`);
+  await page.clickButton(`Remove ${word} out`);
   await onScreen(page, [`${word}: Not a word`], 'the piece taken out, under its own name');
   await page.close();
 }

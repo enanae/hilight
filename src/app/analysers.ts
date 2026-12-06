@@ -233,8 +233,8 @@ async function startAnalyser(language: string): Promise<void> {
     const name = languageName(language);
     showNotice(
       (await isAnalyserDownloaded(language))
-        ? `Could not load ${name} word data. Words are split more simply for now. Try again in Settings.`
-        : `Could not download ${name} word data. Check your internet connection, then try again in Settings.`,
+        ? `Could not load the ${name} language pack. Words are split more simply for now. Try again in Settings.`
+        : `Could not download the ${name} language pack. Check your internet connection, then try again in Settings.`,
     );
     return;
   }
@@ -304,9 +304,9 @@ effect(() => {
 });
 
 /**
- * Korean word data follows the reader's pick in Settings. A new pick unloads
+ * Korean language pack follows the reader's pick in Settings. A new pick unloads
  * the one in use, deletes the other's stored files, and starts the new one
- * if the reader uses Korean word data; that reloads the page when the old
+ * if the reader uses Korean language pack; that reloads the page when the old
  * one's memory is held (see reloadForAnalyser).
  */
 let koreanPicked: KoreanWordData = koreanWordData.peek();

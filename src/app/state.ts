@@ -224,9 +224,9 @@ const storedReading = readStored('hilight-chinese-reading');
 export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
 /**
- * Which Korean word data the reader picked in Settings: 'kiwi', larger and
+ * Which Korean language pack the reader picked in Settings: 'kiwi', larger and
  * more accurate, or 'small' (see text/analysers/index.ts). Kiwi unless the
- * reader chose; readers who were already using Korean word data before Kiwi
+ * reader chose; readers who were already using Korean language pack before Kiwi
  * came keep the smaller one they downloaded, so nothing large downloads
  * without their asking.
  */

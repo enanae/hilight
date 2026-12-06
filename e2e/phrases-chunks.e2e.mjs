@@ -101,7 +101,7 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   // The line for mostraba, in the Words tab (story R12), shows its dictionary form once it is looked up.
   await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('mostrar'), { message: 'mostraba looked up as a form of mostrar' });
-  await page.clickButton('Here', { within: '.hl-popup .word-panel-tabs' });
+  await page.clickButton('In context', { within: '.hl-popup .word-panel-tabs' });
   await choose(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the saved phrase drawn as a chunk' });
   await page.tapOutsidePopup();

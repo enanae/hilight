@@ -17,7 +17,7 @@ const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
   unsure: 'Not sure',
   name: 'A name',
-  skip: 'Not for me',
+  skip: 'Ignore',
 };
 
 /** Whether a finger is the likely pointer: the first card then says which way to swipe. */
@@ -88,7 +88,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
             <Key>N</Key>
           </button>
           <button type="button" class="btn-secondary btn-small" data-key="x" aria-keyshortcuts="X" onClick={() => onAnswer('skip')}>
-            Not for me
+            Ignore
             <Key>X</Key>
           </button>
           {/* On a computer the top line gives way to the list, and Undo joins the answers, as the laptop study draws it. */}
@@ -126,7 +126,7 @@ function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; lo
           </button>
         )}
         <button type="button" class="btn-secondary sort-wide" onClick={onTakeOut}>
-          Just take {word} out
+          Remove {word} from this sort
         </button>
       </div>
     </div>

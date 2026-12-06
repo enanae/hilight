@@ -140,19 +140,19 @@ describe('the contents panel', () => {
 describe('the footline and the desk', () => {
   it('says whether the desk is open, and names its places without reading out their icons', () => {
     render(<Footline />);
-    const row = screen.getByRole('button', { name: 'Desk' });
+    const row = screen.getByRole('button', { name: 'Menu' });
     expect(row.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(row);
     expect(row.getAttribute('aria-expanded')).toBe('true');
     expect(row.getAttribute('aria-controls')).toBe('desk');
-    expect(screen.getByRole('navigation', { name: 'Desk' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Menu' })).toBeTruthy();
     for (const name of ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help', 'Sort']) expect(screen.getByRole('button', { name })).toBeTruthy();
     expect(document.querySelectorAll('#desk svg[aria-hidden="true"]').length).toBe(8);
   });
 
   it('opened from the keyboard, puts focus on its first place; Escape closes it and puts focus back on the footline', async () => {
     render(<Footline />);
-    const row = screen.getByRole('button', { name: 'Desk' });
+    const row = screen.getByRole('button', { name: 'Menu' });
     // A click without a pointer, as Enter or Space on a button gives.
     await act(() => void fireEvent.click(row, { detail: 0 }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Vocabulary' }));

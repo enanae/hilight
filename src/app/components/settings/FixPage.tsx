@@ -23,10 +23,10 @@ const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
 ] as const;
-/** The two Korean word data downloads (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
+/** The two Korean language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [
-  { value: 'kiwi', label: `the more accurate word data (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
-  { value: 'small', label: `the smaller word data (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
+  { value: 'kiwi', label: `the more accurate language pack (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
+  { value: 'small', label: `the smaller language pack (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
 ] as const;
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
@@ -108,8 +108,8 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           <>
             {' '}Split Korean words with{' '}
             <InkPill
-              name="Korean word data"
-              question="Which Korean word data should split words?"
+              name="Korean language pack"
+              question="Which Korean language pack should split words?"
               options={KOREAN_OPTIONS}
               value={koreanWordData.value}
               onChange={(v) => (koreanWordData.value = v)}
@@ -215,7 +215,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
           <p class="try-hint">
             {ready
               ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
-              : 'Turn on this language’s word data (on the Data page) first, so that the book can be searched for names.'}
+              : 'Turn on the language pack for this language (on the Data page) first, so that the book can be searched for names.'}
           </p>
           <button type="button" class="btn-secondary names-find" disabled={!ready} onClick={() => startNameSearch(book, lang)}>
             Find names
