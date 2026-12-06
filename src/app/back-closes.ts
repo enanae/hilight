@@ -42,6 +42,8 @@ function syncHistory(): void {
   syncPending = true;
   queueMicrotask(() => {
     syncPending = false;
+    // A page already gone (a test's teardown) has no history to take entries off.
+    if (typeof history === 'undefined') return;
     const extra = depthNow() - layers.length;
     if (extra <= 0) return;
     goingBack += 1;
