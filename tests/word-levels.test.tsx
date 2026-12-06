@@ -188,7 +188,7 @@ describe('the interface with the reader\'s levels', () => {
       expect(screen.getByRole('button', { name: '+ Add a level before Known' })).toBeTruthy();
     });
 
-    it('opens one card at a time to rename it and change its mark and colour, applied at once', () => {
+    it('opens a card to rename it and change its mark and colour, applied at once; another card opens on its own', () => {
       render(<MarksTab />);
       fireEvent.click(screen.getByRole('button', { name: 'Change Learning' }));
       expect(screen.getByRole('button', { name: 'Change Learning' }).getAttribute('aria-expanded')).toBe('true');
@@ -198,9 +198,11 @@ describe('the interface with the reader\'s levels', () => {
       expect(levels.value[1]!.style).toBe('underline');
       fireEvent.click(screen.getByRole('radio', { name: 'Teal' }));
       expect(levels.value[1]!.color).toBe('teal');
+      // Opening Known leaves Learning open above it: closing it would pull "Change Known" up from under the finger.
       fireEvent.click(screen.getByRole('button', { name: 'Change Known' }));
-      expect(screen.getAllByRole('textbox')).toHaveLength(1);
-      expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('Known');
+      expect(screen.getAllByRole<HTMLInputElement>('textbox', { name: 'Name' }).map((box) => box.value)).toEqual(['Verbs ', 'Known']);
+      fireEvent.click(screen.getByRole('button', { name: 'Change Verbs' }));
+      expect(screen.getAllByRole<HTMLInputElement>('textbox', { name: 'Name' }).map((box) => box.value)).toEqual(['Known']);
     });
 
     it('moves a level with the arrow keys on its handle, and resets to the defaults', () => {

@@ -6,7 +6,8 @@
  * resolveTheme() so the two cannot drift apart.
  */
 import { effect, signal } from '@preact/signals';
-import { theme, type Theme } from './state';
+import { panel, theme, type Theme } from './state';
+import { PHONE_UPRIGHT } from './use-media';
 
 export type Scheme = Exclude<Theme, 'system'>;
 
@@ -43,7 +44,11 @@ export function startTheme(): () => void {
   const stop = effect(() => {
     const scheme = resolveTheme(theme.value, deviceIsLight.value);
     document.documentElement.dataset.theme = scheme;
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', SCHEME_COLOURS[scheme].bg);
+    // Vocabulary on a phone held upright fills the screen on the desk tone: the status bar takes that colour too, so no
+    // band of the page's colour shows above its title row.
+    const onDesk = panel.value === 'vocab' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_UPRIGHT).matches;
+    const desk = onDesk ? getComputedStyle(document.documentElement).getPropertyValue('--desk').trim() : '';
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', desk || SCHEME_COLOURS[scheme].bg);
   });
   return () => {
     stop();

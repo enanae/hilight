@@ -21,16 +21,16 @@ function message(): string | undefined {
 
 describe('markChapterKnown', () => {
   it('says how many words it marked', async () => {
-    mark.mockResolvedValue({ previous: Array.from({ length: 1338 }, (_, i) => ({ word: `w${i}`, level: 0 as const })), kept: 0 });
+    mark.mockResolvedValue({ previous: Array.from({ length: 1338 }, (_, i) => ({ word: `w${i}`, level: 0 as const })), kept: 0, count: 1338 });
     await markChapterKnown();
     expect(message()).toBe('Marked 1,338 words Known.');
   });
 
   it('says how many learning words it left alone', async () => {
-    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2 });
+    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2, count: 2 });
     await markChapterKnown();
     expect(message()).toBe('Marked 2 words Known, 2 learning kept.');
-    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1 });
+    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1, count: 1 });
     await markChapterKnown();
     expect(message()).toBe('Marked 1 word Known, 1 learning kept.');
   });
@@ -41,6 +41,7 @@ describe('markChapterKnown', () => {
     mark.mockImplementation(async () => ({
       previous: await vocabulary.set('en', words.map((word) => ({ word, level: 2 }))),
       kept: 0,
+      count: words.length,
     }));
     await markChapterKnown();
     expect(message()).toBe('Marked 300 words Known.');
@@ -56,8 +57,14 @@ describe('markChapterKnown', () => {
     expect(words.slice(4).every((word) => vocabulary.level('en', word) === 0)).toBe(true);
   });
 
+  it('says the words it was asked to mark, not every form that changed with them ("Mark 27", R18)', async () => {
+    mark.mockResolvedValue({ previous: Array.from({ length: 28 }, (_, i) => ({ word: `f${i}`, level: 0 as const })), kept: 0, count: 27 });
+    await markChapterKnown();
+    expect(message()).toBe('Marked 27 words Known.');
+  });
+
   it('goes away when the book is closed', async () => {
-    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 0, count: 1 });
     await markChapterKnown();
     expect(message()).toBeDefined();
     closeBook();
@@ -66,7 +73,7 @@ describe('markChapterKnown', () => {
 
   it('goes away when the language changes, and not when it stays', async () => {
     language.value = 'en';
-    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+    mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 0, count: 1 });
     await markChapterKnown();
     await changeLanguage('en');
     expect(message()).toBeDefined();
@@ -76,15 +83,15 @@ describe('markChapterKnown', () => {
   });
 
   it('ignores a second press while the first is working, and takes a press after it ends', async () => {
-    let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number }) => void;
+    let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number; count: number }) => void;
     mark.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     const first = markChapterKnown();
     const second = markChapterKnown();
     expect(second).toBe(first);
     expect(mark).toHaveBeenCalledTimes(1);
-    finish({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+    finish({ previous: [{ word: 'a', level: 0 }], kept: 0, count: 1 });
     await first;
-    mark.mockResolvedValue({ previous: [], kept: 0 });
+    mark.mockResolvedValue({ previous: [], kept: 0, count: 0 });
     await markChapterKnown();
     expect(mark).toHaveBeenCalledTimes(2);
   });
@@ -92,13 +99,13 @@ describe('markChapterKnown', () => {
   it('says it is working when the work takes a while, and takes the message away when it ends', async () => {
     vi.useFakeTimers();
     try {
-      let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number }) => void;
+      let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number; count: number }) => void;
       mark.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       const run = markChapterKnown();
       expect(toasts.value).toEqual([]);
       vi.advanceTimersByTime(100);
       expect(toasts.value.map((t) => t.message)).toEqual([MARKING_KNOWN_NOTICE]);
-      finish({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+      finish({ previous: [{ word: 'a', level: 0 }], kept: 0, count: 1 });
       await run;
       expect(toasts.value.map((t) => t.message)).toEqual(['Marked 1 word Known.']);
     } finally {
@@ -107,7 +114,7 @@ describe('markChapterKnown', () => {
   });
 
   it('shows nothing when no word changed', async () => {
-    mark.mockResolvedValue({ previous: [], kept: 3 });
+    mark.mockResolvedValue({ previous: [], kept: 3, count: 0 });
     await markChapterKnown();
     expect(toasts.value).toEqual([]);
   });

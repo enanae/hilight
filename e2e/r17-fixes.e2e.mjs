@@ -41,7 +41,8 @@ export async function landscapeCardKeepsRoomForTheDefinition(ctx) {
 
 /**
  * A reader new to the language who has looked up three words is told once that so many underlined words is normal
- * (study D2-B); Got it puts it away and it does not come back.
+ * (study D2-B), as a notice in the page's message place with × only (no button of its own); × puts it away and it
+ * does not come back.
  */
 export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
   const page = await openBook(ctx, {});
@@ -51,10 +52,10 @@ export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
     return window.__e2e
       .words()
       .filter((s) => window.__e2e.inView(s) && !seen.has(s.dataset.word) && seen.add(s.dataset.word))
-      .slice(0, 4)
+      .slice(0, 3)
       .map((s) => window.__e2e.rect(s));
   });
-  assert.ok(words.length === 4, 'four different words in view');
+  assert.ok(words.length === 3, 'three different words in view');
   for (const [i, word] of words.entries()) {
     await page.longPress(word.x, word.y);
     await page.waitFor(() => window.__e2e.popup(), { message: `the panel of word ${i + 1}` });
@@ -66,7 +67,9 @@ export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
     }
   }
   await page.waitFor(() => [...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after three words' });
-  await page.clickButton('Got it');
+  const buttons = await page.evaluate(() => [...[...document.querySelectorAll('.slip')].find((s) => s.textContent.includes('Lots of underlined')).querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
+  assert.equal(buttons.length, 1, `× only: ${JSON.stringify(buttons)}`);
+  await page.evaluate(() => [...document.querySelectorAll('.slip')].find((s) => s.textContent.includes('Lots of underlined')).querySelector('button').click());
   await page.waitFor(() => ![...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined')), { message: 'put away' });
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-beginner-slip-shown'))), ['es']);
 }

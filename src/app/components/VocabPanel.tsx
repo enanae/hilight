@@ -17,6 +17,8 @@ import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, scanBookIndex, wordsInSentencesWith, type BookIndex } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type WordGroup } from '../../vocab/groups';
+import { giveLevel, ignoreRows } from '../choose-words';
+import { ReviewSheet } from './vocab/ReviewSheet';
 import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import type { DayPart } from '../../vocab/recent';
@@ -47,7 +49,7 @@ import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet, type WordSteps } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
-import { PHONE_UPRIGHT, useMediaQuery } from '../use-media';
+import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
@@ -126,6 +128,11 @@ export function VocabPanel(): JSX.Element {
   useBackCloses(open, () => (panel.value = null));
   // A phrase opened from the list (VT9): its id, shown in the same sheet as a word.
   const [openPhraseId, setOpenPhraseId] = useState<string | null>(null);
+  // Choosing several words (VT8): the rows ticked, or null when not choosing; and whether Review before saving is up.
+  const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
+  useBackCloses(open && reviewing, () => setReviewing(false));
   useBackCloses(open && openPhraseId !== null, () => setOpenPhraseId(null));
   useBackCloses(open && entries.length > 0, () => setEntries((now) => now.slice(0, -1)));
 
@@ -156,6 +163,8 @@ export function VocabPanel(): JSX.Element {
     setEntries([]);
     setShownPhrase(null);
     setOpenPhraseId(null);
+    setChosen(null);
+    setReviewing(false);
     const last = lastLooked.peek();
     setGoingTo(last?.language === lang ? last.word : null);
   }, [open, book, lang]);
@@ -457,9 +466,12 @@ export function VocabPanel(): JSX.Element {
   // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
   const openPhrase = openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? null);
   /** Something is open over the list: the list and its bars are left alone until it closes. */
-  const covered = entryGroup !== null || openPhrase !== null;
+  // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE);
+  const covered = !sideBySide && (entryGroup !== null || openPhrase !== null);
   /** Open a phrase in its sheet (VT9); the list keeps it as the row pointed at. */
   const showPhrase = (id: string) => {
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     setShownPhrase(id);
     setOpenPhraseId(id);
   };
@@ -539,8 +551,54 @@ export function VocabPanel(): JSX.Element {
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases]);
 
+  /**
+   * Start choosing words (VT8). On a phone held upright the title row and the choose bar then stay above the list, so
+   * the row at the top of the screen is kept where it was (no jump under the finger).
+   */
+  const keepRow = useRef<{ key: string; top: number } | null>(null);
+  function startChoosing(): void {
+    const scroller = listScroll.current;
+    const box = scroller?.getBoundingClientRect();
+    const row = box ? [...scroller!.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.getBoundingClientRect().bottom > box.top + 80) : undefined;
+    keepRow.current = row?.dataset.key ? { key: row.dataset.key, top: row.getBoundingClientRect().top } : null;
+    setEntries([]);
+    setChosen(new Set());
+  }
+  useLayoutEffect(() => {
+    const kept = keepRow.current;
+    const scroller = listScroll.current;
+    keepRow.current = null;
+    if (!kept || !scroller || chosen === null) return;
+    const row = [...scroller.querySelectorAll<HTMLElement>('.vb-row')].find((r) => r.dataset.key === kept.key);
+    if (row) scroller.scrollTop += row.getBoundingClientRect().top - kept.top;
+  }, [chosen !== null]);
+  function toggleChosen(key: string): void {
+    setChosen((now) => {
+      const next = new Set(now ?? []);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+  /** Save the review (VT8): one level for every chosen row, or ignore them all; an Undo stays at the top of the list. */
+  async function finishChoosing(rows: readonly WordGroup[], level: Level | 'ignore'): Promise<void> {
+    setReviewing(false);
+    setChosen(null);
+    const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
+    try {
+      const undo = level === 'ignore' ? await ignoreRows(lang, rows) : await giveLevel(lang, rows, level);
+      const said = level === 'ignore' ? `${count} ignored` : `${count} ${rows.length === 1 ? 'is' : 'are'} now ${levelNameOf(level)}`;
+      sayInPlace('vocab-row', ALL_ROWS, said, undo);
+      say(said);
+    } catch {
+      showError('Could not save that change. Please try again.');
+    }
+  }
+
   /** Open a row's word, and remember it as the word looked at last. */
   function openWord(key: string): void {
+    // The search field lets go of the keyboard, or iOS leaves its selection and autocorrect bubble over the word's page.
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     setGoingTo(null);
     setFocused(key);
     lastLooked.value = { language: lang, word: key };
@@ -658,9 +716,10 @@ export function VocabPanel(): JSX.Element {
   const close = () => (panel.value = null);
   // A phone held upright (VT17): the title row stays at the top of the list; search, share line and order scroll away under it.
   const upright = useMediaQuery(PHONE_UPRIGHT);
-  const inScroll = upright;
-  const searchShortcut = useRef<HTMLButtonElement>(null);
-  useCompactBar(listScroll, searchShortcut, open && inScroll);
+  // While words are being chosen, the title row and the choose bar stay above the list.
+  const inScroll = upright && chosen === null;
+  const shortcuts = useRef<HTMLSpanElement>(null);
+  useCompactBar(listScroll, shortcuts, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} order={config.map((level) => level.id)} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
@@ -668,10 +727,13 @@ export function VocabPanel(): JSX.Element {
     language: lang,
     levelOf: levelOfGroup,
     focused,
-    onOpen: openWord,
+    onOpen: chosen ? toggleChosen : openWord,
     hasNote: (word) => notes.get(lang, word) !== null,
     ...(order === 'frequent' && { timesOf: countFrom }),
+    chosen,
   };
+  /** The rows chosen, in the list's order, wherever the list has moved since. */
+  const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   const kindRow = (
           <div class="joined-row vt-kind" role="group" aria-label="Show" inert={covered}>
@@ -692,26 +754,48 @@ export function VocabPanel(): JSX.Element {
         <h2 id="vocab-panel-title" class={'panel-title frame-title'} tabIndex={-1}>
           Vocabulary
         </h2>
-        {/* Once the search field has scrolled under the title row, a Search button fades in where room was kept for it. */}
+        {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
         {inScroll && (
-          <button
-            ref={searchShortcut}
-            type="button"
-            class="btn btn-secondary btn-small vt-search-shortcut"
-            aria-label="Search"
-            title="Search"
-            style={{ opacity: 0, visibility: 'hidden' }}
-            onClick={() => {
-              listScroll.current?.scrollTo({ top: 0, behavior: 'smooth' });
-              panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
-            }}
-          >
-            <Icon name="search" size={18} />
-          </button>
+          <span ref={shortcuts} class="vt-shortcuts" style={{ opacity: 0, visibility: 'hidden' }} inert={covered}>
+            {!showingPhrases && (
+              <button type="button" class="btn btn-secondary btn-small vt-fold-choose" onClick={() => startChoosing()}>
+                Choose
+              </button>
+            )}
+            <button
+              type="button"
+              class="btn btn-secondary btn-small vt-search-shortcut"
+              aria-label="Search"
+              title="Search"
+              onClick={() => {
+                listScroll.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
+              }}
+            >
+              <Icon name="search" size={18} />
+            </button>
+          </span>
         )}
         {kindRow}
       </div>
-      <div class="vt-top vt-bar" inert={covered}>
+      {chosen && (
+        <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
+          <p class="vt-chosen-count" aria-live="polite">
+            <b>
+              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} chosen` : `${formatCount(chosen.size)} chosen`}
+            </b>
+          </p>
+          {!reviewing && (
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
+              All shown
+            </button>
+          )}
+          <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
+      <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         <div class="vt-search-row">
           <div class="vocab-search-field">
             <Icon name="search" size={18} />
@@ -739,6 +823,12 @@ export function VocabPanel(): JSX.Element {
               </button>
             )}
           </div>
+          {/* Choose (VT8): tick several words, then give them one level or ignore them, with one Undo. */}
+          {!showingPhrases && (
+            <button type="button" class="btn btn-secondary vt-choose" onClick={startChoosing}>
+              Choose
+            </button>
+          )}
         </div>
         {!inScroll && shareLine}
         {!search && (
@@ -787,7 +877,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (sideBySide && (entryGroup || openPhrase) ? ' side-by-side' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
@@ -848,7 +938,12 @@ export function VocabPanel(): JSX.Element {
         {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
       </div>
       {(
-        <div class="vt-bottom vt-bar" inert={covered}>
+        <div class="vt-bottom vt-bar" inert={covered || reviewing}>
+          {chosen ? (
+            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+              Give them a level…
+            </button>
+          ) : (
           <LevelFilter
             config={config}
             what={showingPhrases ? 'phrases' : 'words'}
@@ -857,11 +952,22 @@ export function VocabPanel(): JSX.Element {
             onFilter={(value) => refilter(() => setFilter(value))}
             knownLeftOut={!showingPhrases && order === 'frequent'}
           />
+          )}
         </div>
       )}
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
           computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
       <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />
+      {reviewing && chosenRows.length > 0 && (
+        <ReviewSheet
+          rows={chosenRows}
+          language={lang}
+          levelOf={levelOfGroup}
+          onSave={(level) => void finishChoosing(chosenRows, level)}
+          onIgnore={() => void finishChoosing(chosenRows, 'ignore')}
+          onCancel={() => setReviewing(false)}
+        />
+      )}
       {!entryGroup && openPhrase && (
         <>
           <PhraseView

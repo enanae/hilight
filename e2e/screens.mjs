@@ -6,7 +6,7 @@
  *
  *   npm run screens -- [--out <dir>] [--book-es <epub>] [--book-ja <epub>] [--book-zh <epub>] [--book-ar <epub>]
  *                      [--live-dictionary] [--no-fonts] [--reuse] [--only <scene,...>] [--sizes phone,desktop]
- *                      (--sizes also takes phone-landscape, tablet, desktop-narrow, desktop-1024: the in-between sizes, never in the default run)
+ *                      (--sizes also takes phone-390, phone-landscape, tablet, desktop-narrow, desktop-1024: the in-between sizes, never in the default run)
  *                      [--theme light|sepia|dark] [--contrast more|less] [--forced-colors]
  *
  * --out              where to write (default e2e/.artifacts/screens): <out>/phone/, <out>/desktop/, <out>/index.md
@@ -20,6 +20,7 @@
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
+ * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (style.css --top-blur)
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -66,6 +67,7 @@ function parseArgs(argv) {
     else if (arg === '--sizes') options.sizes = value().split(',');
     else if (arg === '--contrast') options.contrast = value();
     else if (arg === '--forced-colors') options.forcedColors = true;
+    else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--theme') {
       options.theme = value();
       if (!['light', 'sepia', 'dark'].includes(options.theme)) throw new Error('--theme: light, sepia or dark');
@@ -80,6 +82,7 @@ function parseArgs(argv) {
 
 const SIZES = {
   phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
+  'phone-390': { width: 390, height: 844, mobile: true, like: 'phone', extra: true, label: 'Phone, 390 × 844 CSS px at scale 2, touch' },
   desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
   // The sizes in between (story 23.7), only with --sizes. `like` says which of the two sets of scenes they run: the
   // phone's (it has the phone-only scenes) or the desktop's (it has the reference pane).
@@ -1556,6 +1559,11 @@ async function main() {
       // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
       if (options.theme) {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
+      // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (style.css --top-blur).
+      if (options.topBlur && size.mobile) {
+        const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       // The whole list replaces the one Page.init set, so reduced motion is named again.

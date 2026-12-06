@@ -123,7 +123,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
         onCentre={() => setLook(NOTHING)}
       />
-      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words in this book or ones you have marked; dashed ones are new to you.</p>}
+      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Dark circles are words in this book or ones you have marked; pale ones are new to you.</p>}
       <div class="vb-tpanel">
         {look.word !== null ? (
           <RelativeLook
@@ -284,7 +284,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       style={circleStyle(place, radius)}
       onClick={onPress}
     >
-      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 8 ? ' long' : '')} lang={language}>
+      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} lang={language}>
         <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}

@@ -215,7 +215,11 @@ export interface Reader {
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
    * With atEnd, the section's last part (the one its end follows) wherever the page is; with a number, that part.
    */
-  markSectionKnown(atEnd?: boolean | number): Promise<{ previous: WordLevel[]; kept: number }>;
+  /**
+   * `count`: the different words it marked, as countSectionUnknown counted them; `previous` may hold more rows (a
+   * word's other forms that changed with it).
+   */
+  markSectionKnown(atEnd?: boolean | number): Promise<{ previous: WordLevel[]; kept: number; count: number }>;
   /**
    * How many different words markSectionKnown would change now; 0 when another section was shown meanwhile.
    * With atEnd, in the section's last part (the one its end follows) wherever the page is.
@@ -1703,10 +1707,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     async markSectionKnown(atEnd: boolean | number = false) {
       const lang = language;
       const found = await partWordsByLevel(atEnd);
-      if (!found) return { previous: [], kept: 0 };
+      if (!found) return { previous: [], kept: 0, count: 0 };
       const { unknown, kept } = found;
       const previous = unknown.size === 0 ? [] : await vocabulary.set(lang, [...unknown].map((word) => ({ word, level: KNOWN })));
-      return { previous, kept: kept.size };
+      return { previous, kept: kept.size, count: unknown.size };
     },
 
     async countSectionUnknown(atEnd: boolean | number = false) {

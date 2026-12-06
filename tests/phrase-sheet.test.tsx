@@ -200,7 +200,7 @@ describe('the phrase sheet', () => {
     fireEvent.click(await screen.findByText('cat'));
     expect(definition.value?.word).toBe('gato');
     await screen.findByRole('dialog', { name: 'Definition of gato' });
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the phrase' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back to the phrase / }));
     await screen.findByRole('dialog', { name: 'Phrase: El gato duerme' });
     expect(words[1]!.classList.contains('hl-phrase')).toBe(true);
   });

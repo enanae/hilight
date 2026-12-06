@@ -27,8 +27,9 @@
   gap: var(--gap-buttons);
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
   padding: var(--space-4) var(--practice-pad) var(--space-5);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  /* A bar that stays put: the desk tone, one hard line where the paper ends (rough edges audit, 6 Dec). */
+  border-top: 1px solid var(--border-control);
+  background: var(--desk);
   /* A long check scrolls under it; the band stays in the thumb's reach. */
   position: sticky;
   bottom: calc(-1 * var(--practice-pad));

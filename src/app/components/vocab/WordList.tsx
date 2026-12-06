@@ -11,6 +11,7 @@ import type { Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { Icon } from '../Icon';
+import { LevelMark } from '../LevelMark';
 import { useRowGloss } from './meaning';
 import { PanelWord } from './PanelWord';
 
@@ -24,6 +25,8 @@ export interface RowProps {
   hasNote: (word: string) => boolean;
   /** How often the row's words come up from the reader's place on, in Most frequent; absent otherwise. */
   timesOf?: (group: WordGroup) => number;
+  /** While choosing several words (VT8): the rows chosen. Each row is then a tick box, and a tap ticks it. */
+  chosen?: ReadonlySet<string> | null;
 }
 
 /** A list (ul) so that a screen reader says how many words it holds. */
@@ -37,7 +40,7 @@ export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly 
   );
 }
 
-function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf }: RowProps & { group: WordGroup }): JSX.Element {
+function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
@@ -45,11 +48,28 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf }
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
     <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
-      <button type="button" class="vb-row-btn" onClick={() => onOpen(group.key)}>
+      <button
+        type="button"
+        class={'vb-row-btn' + (chosen ? ' vt-choosing' : '')}
+        onClick={() => onOpen(group.key)}
+        {...(chosen && { role: 'checkbox', 'aria-checked': chosen.has(group.key) })}
+      >
         <span class="vb-row-line">
-          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
-            {group.key}
-          </PanelWord>
+          {chosen && (
+            <span class="vt-tick" aria-hidden="true">
+              {chosen.has(group.key) && <Icon name="check" size={16} />}
+            </span>
+          )}
+          {chosen ? (
+            // While choosing, a tap or a click only ticks the row: the word does not change level under the pointer.
+            <LevelMark level={levelOf(group)} class="vb-row-word" lang={language}>
+              {group.key}
+            </LevelMark>
+          ) : (
+            <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
+              {group.key}
+            </PanelWord>
+          )}
           {hasNote(group.key) && (
             <span class="vb-note-mark" title="Has a note">
               <Icon name="note" size={16} />

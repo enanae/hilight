@@ -1,4 +1,5 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/preact';
+import { render as preactRender } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lazyComponent, preloadLazyParts } from '../src/app/lazy';
 import { toasts } from '../src/app/state';
@@ -75,4 +76,30 @@ describe('lazyComponent', () => {
     vi.useRealTimers();
     expect(load).toHaveBeenCalledTimes(1);
   });
+
+  it("shows the part when its code arrives after its frame is drawn but before the frame's effects run (a preload landing then)", async () => {
+    let arrive: (c: typeof Hello) => void = () => {};
+    const load = vi.fn(() => new Promise<typeof Hello>((resolve) => (arrive = resolve)));
+    const Lazy = lazyComponent(load, { frame: { title: 'Sort words', onClose: () => {} } });
+    // The code is already on its way (as the idle preload starts it) when the part is first drawn.
+    lazyLoadersStart();
+    const box = document.createElement('div');
+    document.body.append(box);
+    // Drawn outside act: its effects wait for the next frame, as in the browser.
+    preactRender(<Lazy name="Ane" />, box);
+    expect(box.querySelector('dialog.modal-frame')).not.toBeNull();
+    arrive(Hello);
+    await Promise.resolve();
+    await waitFor(() => expect(box.textContent).toContain('Hello Ane'));
+    preactRender(null, box);
+    box.remove();
+  });
 });
+
+/** Starts every registered loader at once, as the idle preload does. */
+function lazyLoadersStart(): void {
+  vi.useFakeTimers();
+  preloadLazyParts();
+  vi.advanceTimersByTime(1500);
+  vi.useRealTimers();
+}

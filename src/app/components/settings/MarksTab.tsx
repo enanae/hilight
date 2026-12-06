@@ -38,7 +38,9 @@ const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'B
 
 export function MarksTab(): JSX.Element {
   const config = levels.value;
-  const [editing, setEditing] = useState<number | null>(null);
+  // Each card opens and closes on its own: opening one never closes another above it, which would pull the button just
+  // pressed up from under the finger when the panel cannot scroll back by as much (press-in-place rule).
+  const [editing, setEditing] = useState<ReadonlySet<number>>(new Set());
   const [removing, setRemoving] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const samples = sampleWords(language.value, config.length);
@@ -67,14 +69,22 @@ export function MarksTab(): JSX.Element {
               index={index}
               count={config.length}
               sample={samples[index]!}
-              editing={editing === level.id}
+              editing={editing.has(level.id)}
               removing={removing === level.id}
               onEdit={() => {
                 setRemoving(null);
-                setEditing(editing === level.id ? null : level.id);
+                setEditing((open) => {
+                  const next = new Set(open);
+                  if (!next.delete(level.id)) next.add(level.id);
+                  return next;
+                });
               }}
               onAskRemove={() => {
-                setEditing(null);
+                setEditing((open) => {
+                  const next = new Set(open);
+                  next.delete(level.id);
+                  return next;
+                });
                 setRemoving(level.id);
               }}
               onKeep={() => setRemoving(null)}

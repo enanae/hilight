@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { SIDE_BY_SIDE } from './use-media';
 import { slipCover } from './slip';
 import { assumedLine, createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
@@ -236,7 +237,8 @@ function findInVocabulary(span: HTMLElement): boolean {
   }
   markPressed({ span, pieces: wordPieces(span) });
   lastLooked.value = { language: language.value, word };
-  vocabularySeek.value = { language: language.value, word };
+  // With the list and a word side by side (VT10), the word's page opens beside its row.
+  vocabularySeek.value = { language: language.value, word, ...(window.matchMedia(SIDE_BY_SIDE).matches && { page: true }) };
   return true;
 }
 
@@ -1176,9 +1178,10 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
     clearTimeout(working);
     for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
   }
-  const { previous, kept } = result;
+  const { previous, kept, count } = result;
   if (previous.length === 0) return 0;
-  const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
+  // The words as the card counted them ("Mark 27 words"), not every row that changed (a word's other forms too).
+  const words = count === 1 ? '1 word' : `${formatCount(count)} words`;
   const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;
   // The note lets the words be looked over later in Sort (story SP1); Undo takes it back with the marks.
   const marked = previous.map((p) => p.word);
@@ -1194,7 +1197,7 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
     },
     at,
   );
-  return marked.length;
+  return count;
 }
 
 /** The kept words in the undo toast: "3 learning kept" with the default levels, the one level's name in its place, a general phrase for several levels. */
