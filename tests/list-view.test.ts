@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { listView, type ListInput } from '../src/vocab/list-view';
+import type { Level } from '../src/types';
+
+const at = (day: number) => new Date(2026, 11, day, 12).getTime();
+const LEVELS: Record<string, Level> = { tener: 4, gritar: 1, casa: 2, pelo: 4, miedo: 0, sol: 1 };
+const DATES: Record<string, number> = { gritar: at(6), pelo: at(5), sol: at(6) };
+const COUNTS: Record<string, number> = { tener: 46, gritar: 18, casa: 90, pelo: 3, miedo: 7, sol: 1 };
+const rows = Object.keys(LEVELS).map((key) => ({ key, words: [{ word: key, level: LEVELS[key]! }] }));
+
+function input(over: Partial<ListInput> = {}): ListInput {
+  return {
+    rows,
+    levelOf: (row) => LEVELS[row.key]!,
+    matchesText: () => true,
+    sentenceWords: null,
+    filter: 'all',
+    order: 'az',
+    dateOf: (row) => DATES[row.key],
+    countFrom: (row) => COUNTS[row.key] ?? 0,
+    collator: new Intl.Collator('es'),
+    ...over,
+  };
+}
+
+describe('the list of the Vocabulary tab', () => {
+  it('orders A to Z, and counts each level', () => {
+    const view = listView(input());
+    expect(view.rows.map((r) => r.key)).toEqual(['casa', 'gritar', 'miedo', 'pelo', 'sol', 'tener']);
+    expect(view.counts.get(4)).toBe(2);
+    expect(view.days).toBeNull();
+  });
+
+  it('groups Recent by day, newest first, the undated words last in A to Z order', () => {
+    const view = listView(input({ order: 'recent' }));
+    expect(view.days!.map((d) => [d.day, d.items.map((r) => r.key)])).toEqual([
+      ['2026-12-06', ['gritar', 'sol']],
+      ['2026-12-05', ['pelo']],
+      [null, ['casa', 'miedo', 'tener']],
+    ]);
+    expect(view.rows.map((r) => r.key)).toEqual(['gritar', 'sol', 'pelo', 'casa', 'miedo', 'tener']);
+  });
+
+  it('leaves Known words out of Most frequent and its counts, most often met first', () => {
+    const view = listView(input({ order: 'frequent' }));
+    expect(view.rows.map((r) => r.key)).toEqual(['tener', 'gritar', 'miedo', 'pelo', 'sol']);
+    expect(view.counts.has(2)).toBe(false);
+  });
+
+  it('lists only the level picked, and its count follows a word kept listed after a change', () => {
+    const view = listView(input({ filter: 4, pinned: (row) => row.key === 'sol' }));
+    expect(view.rows.map((r) => r.key)).toEqual(['pelo', 'sol', 'tener']);
+    expect(view.counts.get(4)).toBe(3);
+    expect(view.counts.get(1)).toBe(2);
+  });
+
+  it('finds saved words by the sentences they are met in, and says how many', () => {
+    const view = listView(input({ matchesText: (row) => row.key === 'pelo', sentenceWords: new Set(['gritar', 'miedo', 'casa']) }));
+    // miedo has no level: a sentence match lists only the reader's own words.
+    expect(view.rows.map((r) => r.key)).toEqual(['casa', 'gritar', 'pelo']);
+    expect(view.bySentence).toBe(2);
+    expect(view.counts.get(0)).toBeUndefined();
+  });
+});
