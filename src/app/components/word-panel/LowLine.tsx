@@ -6,7 +6,12 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
-import { targetLanguage, translate, translationSupport } from '../../../translate/translator';
+import { targetLanguage, translationLink } from '../../../translate/translator';
+import { translationShown, type ShownDefinition } from '../../../phrases/definition';
+import { noTranslationLine } from '../../../phrases/why-none';
+import { languageName } from '../../state';
+import { Icon } from '../Icon';
+import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
 
@@ -134,81 +139,105 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
 
 /**
  * A phrase's low line (as a word's, stories LP1 to LP7): the phrase in the book's face on its first line, its
- * translation under it, each cut with an ellipsis. A saved phrase shows the translation saved with it; another is
- * translated here when this device can do it without a download. Otherwise the line says that a tap gives the
- * translation: the whole panel asks about the download, or offers a translation site.
+ * definition under it with its source (PD1), each cut with an ellipsis. With no definition, the second line says
+ * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (the whole
+ * panel asks about it), Google Translate, and Add a definition, which opens a one-line box in its place (PD4).
  */
 export function PhraseLowLine(props: {
   text: string;
   lang: string;
-  /** The translation saved with the phrase, or null. */
-  saved: string | null;
+  /** The definition to show: saved, written by the reader, or found in the dictionary; null when none. */
+  definition: ShownDefinition | null;
+  /** The dictionary is still being asked. */
+  looking: boolean;
+  /** The phrase is saved: the line adds what happens next (PD3). */
+  saved: boolean;
   covered: boolean;
   onShow(): void;
-  /** Hears a translation made here, which the sheet keeps when the phrase is saved. */
+  /** Hears a translation made here, which the sheet keeps with the phrase. */
   onTranslated(text: string): void;
   onOpen(): void;
   /** Name, always at the line's right end (NM4): the phrase is one word that is a name. Null where it cannot be one. */
   onName: (() => void) | null;
+  /** Keeps the reader's own definition (an empty box keeps nothing). */
+  onOwn(text: string): void;
 }) {
-  const { text, lang, saved, covered, onShow, onTranslated, onOpen, onName } = props;
-  const made = useLineTranslation(saved === null ? text : null, lang);
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onName, onOwn } = props;
+  const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
   }, [made]);
-  const shown = saved ?? (made.kind === 'done' ? made.text : null);
+  const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : null);
+  const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
+  const [box, setBox] = useState<string | null>(null);
+  useEffect(() => setBox(null), [text]);
+  const wentAway = useBackFromLink(() => setBox(''));
   // Placeholder text, for the writer.
-  const standIn = made.kind === 'working' ? 'Translating…' : 'Tap for the translation';
+  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? noTranslationLine(reason, languageName(lang), saved) : '';
+  const missing = shown === null && reason !== null;
   return (
-    <div class="word-panel-low word-panel-low-phrase" onClick={onOpen}>
-      <div class="word-panel-low-phrase-text">
-        <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
-          {text}
-        </span>
-        {covered ? (
-          <button
-            type="button"
-            class="panel-button word-panel-low-show"
-            onClick={(event) => {
-              event.stopPropagation();
-              onShow();
-            }}
-          >
-            Show translation
-          </button>
-        ) : (
-          <span class="word-panel-low-gloss">{shown ?? <span class="word-panel-low-fact">{standIn}</span>}</span>
-        )}
+    <>
+      <div class="word-panel-low word-panel-low-phrase" onClick={onOpen}>
+        <div class="word-panel-low-phrase-text">
+          <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
+            {text}
+          </span>
+          {covered ? (
+            <button
+              type="button"
+              class="panel-button word-panel-low-show"
+              onClick={(event) => {
+                event.stopPropagation();
+                onShow();
+              }}
+            >
+              Show translation
+            </button>
+          ) : shown ? (
+            <span class="word-panel-low-gloss word-panel-low-definition">
+              <span class="word-panel-low-definition-text">{shown.shown}</span>
+              <SourceLabel source={shown.source} />
+            </span>
+          ) : (
+            <span class="word-panel-low-gloss word-panel-low-fact" title={standIn || undefined}>
+              {standIn}
+            </span>
+          )}
+        </div>
+        {onName && <NameButton name={{ kind: 'word', onName }} />}
       </div>
-      {onName && <NameButton name={{ kind: 'word', onName }} />}
-    </div>
+      {!covered && box !== null ? (
+        <DefinitionBox
+          class="phrase-low-box"
+          buttonClass="panel-button"
+          initial={box}
+          onDone={(own) => {
+            setBox(null);
+            onOwn(own);
+          }}
+          onLeave={() => setBox(null)}
+        />
+      ) : (
+        !covered &&
+        missing && (
+          <div class="phrase-low-actions">
+            {reason.kind === 'download' && (
+              <button type="button" class="panel-button" onClick={onOpen}>
+                Download
+              </button>
+            )}
+            {reason.kind === 'none' && (
+              <a class="panel-button" href={translationLink(text, lang, targetLanguage(lang))} target="_blank" rel="noopener noreferrer" onClick={wentAway}>
+                Google Translate
+                <Icon name="out" class="btn-arrow" />
+              </a>
+            )}
+            <button type="button" class="panel-button" onClick={() => setBox('')}>
+              Add a definition
+            </button>
+          </div>
+        )
+      )}
+    </>
   );
-}
-
-type LineTranslation = { kind: 'working' } | { kind: 'done'; text: string } | { kind: 'none' };
-
-/** The phrase's translation for the low line, when this device has what it needs; null text: none wanted. */
-function useLineTranslation(text: string | null, lang: string): LineTranslation {
-  const [state, setState] = useState<LineTranslation>({ kind: text === null ? 'none' : 'working' });
-  useEffect(() => {
-    if (text === null) return setState({ kind: 'none' });
-    let current = true;
-    setState({ kind: 'working' });
-    const to = targetLanguage(lang);
-    void (async () => {
-      try {
-        const support = await translationSupport(lang, to);
-        if (support !== 'ready') {
-          if (current) setState({ kind: 'none' });
-          return;
-        }
-        const done = await translate(text, lang, to);
-        if (current) setState({ kind: 'done', text: done });
-      } catch {
-        if (current) setState({ kind: 'none' });
-      }
-    })();
-    return () => void (current = false);
-  }, [text, lang]);
-  return state;
 }

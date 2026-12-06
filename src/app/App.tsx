@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { keepFillingIn } from '../phrases/fill-in';
 import { openBookFiles, reader } from './actions';
 import { opening } from './opening';
 import { openFailure } from './open-failure';
@@ -12,7 +13,7 @@ import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
 import { startPageScrollReset } from './page-scroll';
-import { modal, panel } from './state';
+import { language, modal, panel } from './state';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -50,6 +51,10 @@ export function App() {
 
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
   useEffect(startPageScrollReset, []);
+
+  // Saved phrases with no definition fill themselves in while a book is open (story PD5).
+  const fillingIn = reader.book.value ? language.value : null;
+  useEffect(() => (fillingIn ? keepFillingIn(() => fillingIn) : undefined), [fillingIn]);
 
   // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
   useEffect(() => {
