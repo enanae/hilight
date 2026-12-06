@@ -12,7 +12,7 @@ import { chapterAhead, knewLately, knownThere, mostFirst, readiness, restAhead, 
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
-import { tokenize } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
 import type { Book, Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import { chunkSource, reader } from './actions';
@@ -39,7 +39,7 @@ export interface PagesAhead {
 async function sectionWithWords(book: Book, language: string, from: number): Promise<number | null> {
   for (let i = from; i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => []);
-    if (blocks.some((block) => tokenize(block, language).some((t) => t.isWord))) return i;
+    if (blocks.some((block) => tokenizeBlock(block, language).some((t) => t.isWord))) return i;
   }
   return null;
 }

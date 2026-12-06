@@ -129,6 +129,21 @@ export function setSkippedWords(language: string, words: ReadonlySet<string>): v
   else skippedWords.delete(primaryTag(language));
 }
 
+/** A word with digits or underscores stuck to its start or end: the gap before, the word, the gap after. */
+const GLUED = /^([\d_]*)(\p{L}.*?\p{L}|\p{L})([\d_]*)$/su;
+/** Fewer letters than this after a number are its ending ("3rd", "1er", "2º"), not a word of their own. */
+const MIN_UNGLUED = 3;
+
+/** The word split from digits or underscores stuck to it (see GLUED); an ordinal stays whole. */
+function unglued(segment: string): string[] {
+  const match = GLUED.exec(segment);
+  if (!match) return [];
+  const [whole, lead = '', core = '', tail = ''] = match;
+  const digits = /\d/u.test(lead + tail);
+  if (digits && [...core].length < MIN_UNGLUED) return [whole, '', segment, ''];
+  return [whole, lead, core, tail];
+}
+
 function splitWords(text: string, locale: string): Token[] {
   const language = primaryTag(locale);
   const analyser = analysers.get(language);
@@ -137,12 +152,16 @@ function splitWords(text: string, locale: string): Token[] {
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {
     const isWord = part.isWordLike === true && /\p{L}/u.test(part.segment);
-    const elided = isWord ? elision?.exec(part.segment) : null;
+    // A page number or italic markup stuck to a word ("111ombrello", "_amen_") is not part of it.
+    const [, lead = '', core = part.segment, tail = ''] = isWord ? unglued(part.segment) : [];
+    if (lead) tokens.push({ text: lead, isWord: false });
+    const elided = isWord ? elision?.exec(core) : null;
     if (elided?.[1] && elided[2]) {
       tokens.push({ text: elided[1], isWord: false }, { text: elided[2], isWord: true });
     } else {
-      tokens.push({ text: part.segment, isWord });
+      tokens.push({ text: core, isWord });
     }
+    if (tail) tokens.push({ text: tail, isWord: false });
   }
   return language === 'ja' ? withoutPrintedReadings(tokens) : tokens;
 }

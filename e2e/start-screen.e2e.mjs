@@ -162,3 +162,19 @@ export async function continueKeepsTheSameFirstWord(ctx) {
     assert.equal(after.index, before.index, `after Continue a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
   }
 }
+
+export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.choose('Language you are learning', 'it', { within: '.start-language' });
+  // The three steps show words of the language being learned, not Spanish ones (R16 T1).
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.start-step-word')].map((p) => [p.lang, p.textContent])), [
+    ['it', 'volpe'],
+    ['it', 'cane'],
+  ]);
+  // A Spanish book is read as Spanish, but the reader is still learning Italian (R16 T6, R17 F4).
+  await page.openBook(ctx.books.spanish);
+  assert.equal(await page.evaluate(() => document.documentElement.querySelector('#upload-area.hidden') !== null), true, 'the book is open');
+  await closeBook(page);
+  await page.waitFor(() => document.querySelector('.start-language')?.textContent?.includes('Italian'), { message: 'the start screen says Italian again' });
+}

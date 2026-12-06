@@ -18,6 +18,7 @@ import { BookTrack } from './BookTrack';
 import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
+import { pointsWithMouse } from '../../input-modality';
 
 /** How many forms the peek shows before "N more". */
 const SHOWN_FORMS = 5;
@@ -141,6 +142,6 @@ export function lastMet(occurrences: readonly Occurrence[], readTo: number | nul
 
 /** How a level is changed here: with a mouse a click, with a finger a hold, as in the book. */
 export function changeHint(): string {
-  const mouse = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const mouse = pointsWithMouse();
   return mouse ? 'Click any marked word to change its level, as in the book.' : 'Hold any marked word to change its level, as in the book.';
 }

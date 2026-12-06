@@ -1,6 +1,7 @@
 /** Name suggestions for a Chinese book (see text/names.ts): the whole book is read in the background, then the reader confirms each name. */
 import { NameCounter, type NameCandidate } from '../text/names';
-import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { hasAnalyser, normalizeWord } from '../text/tokenizer';
 import type { Book } from '../types';
 import { analyserState } from './analysers';
 import { correctionsOf } from './corrections';
@@ -32,7 +33,7 @@ export async function suggestNames(
     signal?.throwIfAborted();
     const blocks = await book.textBlocks(i).catch(() => []);
     // After the corrections, so names already joined are one word and do not come up again.
-    for (const block of blocks) counter.add(tokenize(block, language));
+    for (const block of blocks) counter.add(tokenizeBlock(block, language));
     onProgress?.((i + 1) / book.sectionCount);
     await new Promise((resolve) => setTimeout(resolve, 0));
   }

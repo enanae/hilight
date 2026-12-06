@@ -32,6 +32,7 @@ import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { changeHint, lastMet, percentIn } from './WordPeek';
+import { pointsWithMouse, pressWord } from '../../input-modality';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
@@ -230,7 +231,7 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
                 onClick={onMore}
               >
                 <span class="vb-node-word">{formatCount(rest)} more</span>
-                <span class="vb-node-gloss">tap to list</span>
+                <span class="vb-node-gloss">{pressWord().toLowerCase()} to list</span>
               </button>
             </li>
           )}
@@ -500,7 +501,7 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
 
 /** The heading's hint: with a mouse a click on a word changes its level, as in the book, so the circle around it is what to click. */
 function lookHint(): string {
-  const mouse = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const mouse = pointsWithMouse();
   // The locked mockup's words for a finger; a mouse's click on a word changes its level, so the circle is what to click.
   return mouse ? 'click a circle to look, a word to set its level' : 'tap to look, hold to set a level';
 }

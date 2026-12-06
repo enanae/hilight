@@ -1,5 +1,6 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
-import { isVocabulary, normalizeWord, splitSentences, tokenize, wordKey, wordsOf } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { isVocabulary, normalizeWord, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 import { isGoodExample, tidyExample } from '../text/examples';
 
@@ -20,7 +21,7 @@ export async function scanBookWords(
   for (let i = 0; i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
-      for (const token of tokenize(block, language)) {
+      for (const token of tokenizeBlock(block, language)) {
         if (!isVocabulary(token)) continue;
         const word = wordKey(token, language);
         words.set(word, (words.get(word) ?? 0) + 1);
