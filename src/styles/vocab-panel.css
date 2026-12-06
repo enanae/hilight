@@ -1941,6 +1941,20 @@
   }
 }
 
+/* The book's words never marked, left out of the list with no level picked (R19 Q2): a line and one button. */
+.vt-unmarked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) var(--space-4) var(--space-6);
+  color: var(--text-muted);
+}
+.vt-unmarked > p {
+  margin: 0;
+}
+
 /* === Large text on a phone (a11y): the title row in two lines ===
    With the system text 125 % and up, "Vocabulary" (or Search and Choose, once the list has scrolled) and Words /
    Phrases no longer fit in one row: Choose ran under Words at 150 %. When the list is narrower than 22 of the

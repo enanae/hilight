@@ -340,37 +340,42 @@ describe('VocabPanel with a book open', () => {
     bookSignal.value = fakeBook;
   });
 
-  it('lists every word of the book with its level, the reader\'s own first under Today', async () => {
+  it('lists the reader\'s own words of the book, and its words never marked behind Unknown (R19 Q2)', async () => {
     await openPanel();
     await scanned();
     expect(orders()).toEqual({ labels: ['Recent', 'Most frequent', 'A to Z'], chosen: 'Recent' });
+    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('9 words in this book not marked yet'));
+    expect(listedWords()).toEqual(['casa']);
+    expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Today']);
+    fireEvent.click(screen.getByRole('button', { name: 'Show them' }));
     // One row per dictionary word: "casas" is listed under "casa".
-    await waitFor(() => expect(listedWords()).toHaveLength(10));
-    expect(listedWords()[0]).toBe('casa');
-    expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Today', 'Earlier']);
+    await waitFor(() => expect(listedWords()).toHaveLength(9));
+    expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Not marked yet']);
+    expect(listedWords()).not.toContain('casa');
     expect(listedWords()).not.toContain('casas');
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
     expect(rowWord('grande').dataset.level).toBe('0');
-    fireEvent.click(filterButton('Unknown'));
-    await waitFor(() => expect(listedWords()).not.toContain('casa'));
   });
 
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {
     await openPanel();
     await scanned();
-    await waitFor(() => expect(listedWords()).toHaveLength(10));
+    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('9 words in this book not marked yet'));
+    fireEvent.click(filterButton('Unknown'));
+    await waitFor(() => expect(listedWords()).toHaveLength(9));
     const before = listedWords();
     clickWithMouse(rowWord('grande'));
     await waitFor(() => expect(vocabulary.level('es', 'grande')).toBe(1));
-    expect(listedWords()).toEqual(before);
-    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'A to Z' }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'Recent' }));
-    await waitFor(() => expect(listedWords().slice(0, 2).sort()).toEqual(['casa', 'grande']));
+    await waitFor(() => expect(listedWords()).toEqual(before));
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords().sort()).toEqual(['casa', 'grande']));
   });
 
   it('reads the book again when the word splitting changes', async () => {
     await openPanel();
+    await scanned();
+    fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toContain('perro'));
     // An analyser that gives "perro" the dictionary form "casa".
     setAnalyser('es', {
@@ -389,19 +394,29 @@ describe('VocabPanel with a book open', () => {
   });
 
   it('opens on the list with no word open, the word looked at last kept (story VT7)', async () => {
+    lastLooked.value = { language: 'es', word: 'casa' };
+    await openPanel();
+    await scanned();
+    await waitFor(() => expect(listedWords()).toContain('casa'));
+    expect(document.querySelector('.vt-word')).toBeNull();
+    expect(lastLooked.value).toEqual({ language: 'es', word: 'casa' });
+  });
+
+  it('opens at the top when the word looked at last was never marked, leaving the filter as it was (R19 Q2)', async () => {
     lastLooked.value = { language: 'es', word: 'perro' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(listedWords()).toContain('perro'));
-    expect(document.querySelector('.vt-word')).toBeNull();
-    expect(lastLooked.value).toEqual({ language: 'es', word: 'perro' });
+    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
+    expect(listedWords()).toEqual(['casa']);
+    expect(allLevelsListed()).toBe(true);
+    expect(document.querySelector('.vb-row.kb')).toBeNull();
   });
 
   it('opens with no row picked when no word was looked at, or it is not in the list', async () => {
     lastLooked.value = { language: 'es', word: 'nunca' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(listedWords()).toHaveLength(10));
+    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
     expect(document.querySelector('.vb-row.kb')).toBeNull();
   });
 
@@ -427,7 +442,8 @@ describe('VocabPanel with a book open', () => {
       panel.value = 'vocab';
     });
     expect(orders().chosen).toBe('A to Z');
-    expect(listedWords().slice(0, 3)).toEqual(['casa', 'come', 'el']);
+    fireEvent.click(filterButton('Unknown'));
+    await waitFor(() => expect(listedWords().slice(0, 3)).toEqual(['come', 'el', 'es']));
   });
 
   it('finds the reader\'s words met in sentences that hold the text typed (story VT5)', async () => {
@@ -451,8 +467,10 @@ describe('VocabPanel with a book open', () => {
     await act(() => {
       panel.value = 'vocab';
     });
-    await waitFor(() => expect(listedWords()).toEqual(['duerme', 'el', 'gato']));
+    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('3 words in this book not marked yet'));
     expect(allLevelsListed()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Show them' }));
+    await waitFor(() => expect(listedWords()).toEqual(['duerme', 'el', 'gato']));
   });
 
   it('shows a word\'s definition when opened, and offers to look it up again when that failed', async () => {
@@ -476,6 +494,8 @@ describe('VocabPanel with a book open', () => {
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));
     await waitFor(() => expect(document.querySelector('.vt-word')).toBeNull());
+    fireEvent.click(filterButton('Unknown'));
+    await waitFor(() => row('come'));
     fireEvent.click(row('come'));
     fireEvent.click(await screen.findByText('Look up again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'come', { fresh: true, signal: expect.any(AbortSignal) }));
@@ -511,7 +531,9 @@ describe('VocabPanel with names', () => {
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = fakeBook;
     await openPanel();
-    await waitFor(() => expect(listedWords()).toHaveLength(9));
+    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
+    fireEvent.click(filterButton('Unknown'));
+    await waitFor(() => expect(listedWords()).toHaveLength(8));
     expect(listedWords()).not.toContain('perro');
     expect(listedWords()).toContain('come');
   });
