@@ -524,15 +524,20 @@ export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promis
   });
 }
 
-/** "Back to the phrase", in the header of the definition of a word opened from the phrase's panel. */
+/**
+ * The step back to the phrase, in the header of the definition of a word opened from the phrase's panel: "‹ " and the
+ * phrase itself, cut short with … when it is long, as every step back names where it goes (round E).
+ */
 export function PhraseBack() {
   const p = phraseSignal.value;
   const span = pressedWordSpan();
   if (!p?.viewing || !span || !p.words.includes(span)) return null;
   return (
-    <button type="button" class="btn btn-secondary btn-small phrase-back" onClick={backToPhrase}>
+    <button type="button" class="btn btn-secondary btn-small phrase-back" aria-label={`Back to the phrase ${p.text}`} onClick={backToPhrase}>
       <Icon name="chevron-left" size={16} />
-      Back to the phrase
+      <span class="phrase-back-label" lang={language.value} dir="auto">
+        {p.text}
+      </span>
     </button>
   );
 }

@@ -234,7 +234,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
           </div>
         ) : toast.kind === 'notice' ? (
           <div key={toast} class="notice-toast" {...swipeAway(() => close(toast))}>
-            <span class="toast-message">{toast.message}</span>
+            <span class="toast-message">
+              {toast.message}
+              {toast.detail && <small class="slip-detail">{toast.detail}</small>}
+            </span>
             <CloseButton class="toast-close" onClose={() => close(toast)} />
           </div>
         ) : (
@@ -272,7 +275,10 @@ function ToastSlip({ toast }: { toast: Toast }) {
   if (toast.kind === 'notice') {
     return (
       <div class="slip slip-toast notice-toast" {...swipeAway(gone)}>
-        <p class="slip-text toast-message">{toast.message}</p>
+        <p class="slip-text toast-message">
+          {toast.message}
+          {toast.detail && <small class="slip-detail">{toast.detail}</small>}
+        </p>
         <CloseButton onClose={gone} />
       </div>
     );

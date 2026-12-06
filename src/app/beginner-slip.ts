@@ -1,7 +1,8 @@
 /**
- * The slip for a reader new to a language (study D2-B, the fallback to the question before page one): a reader with
+ * The message for a reader new to a language (study D2-B, the fallback to the question before page one): a reader with
  * almost no saved words in the language, on a book they know little of, who has looked up a few words, is told once
- * that so many underlined words is normal at the start. A reader who already said "New to <language>" before page one
+ * that so many underlined words is normal at the start. It is a notice in the page's one message place, with × only,
+ * and goes with the reader's next step like every message (round A, MA9). A reader who already said "New to <language>" before page one
  * heard this there, and never gets it.
  */
 import { computed, effect, signal } from '@preact/signals';
@@ -11,7 +12,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
 import { pressWord } from './input-modality';
 import { offPath } from './level-order';
-import { actionToast, definition, language, languageName, levels, type ActionToast } from './state';
+import { actionToast, definition, language, languageName, levels, showNotice, toasts } from './state';
 
 /** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
 export const BEGINNER_SLIP_KEY = 'hilight-beginner-slip-shown';
@@ -22,9 +23,10 @@ export const LOOKUPS_BEFORE = 3;
 /** Knowing less of the book than this share of its running words: most of the page is underlined. */
 export const MOSTLY_NEW = 0.3;
 
-let shownSlip: ActionToast | null = null;
-/** The slip is up or waiting: a tip steps aside for it, as it does for the slip saying what was assumed. */
-export const beginnerSlipShown = computed(() => actionToast.value !== null && actionToast.value === shownSlip);
+/** The words of the message, once it is shown: a tip steps aside while it is up. */
+let shownSlip: { message: string; detail: string } | null = null;
+/** The message is up: a tip steps aside for it, as it does for the line saying what was assumed. */
+export const beginnerSlipShown = computed(() => shownSlip !== null && toasts.value.some((toast) => toast.kind === 'notice' && toast.message === shownSlip?.message));
 
 export function beginnerSlipDoneIn(): string[] {
   try {
@@ -72,17 +74,12 @@ export function isBeginnerHere(savedWords: number, knownOfBook: number | null): 
   return savedWords < BEGINNER_BELOW && knownOfBook !== null && knownOfBook < MOSTLY_NEW;
 }
 
-export function beginnerSlip(lang: string): ActionToast {
-  const dismiss = () => {
-    if (actionToast.peek() === slip) actionToast.value = null;
-  };
-  const slip: ActionToast = {
+/** What the message says: that so many underlined words is normal, and what to tap. */
+export function beginnerSlip(lang: string): { message: string; detail: string } {
+  return {
     message: `Lots of underlined words? That is normal when you are new to ${languageName(lang)}.`,
     detail: `${pressWord()} only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
-    label: 'Got it',
-    run: dismiss,
   };
-  return slip;
 }
 
 /**
@@ -108,6 +105,6 @@ export function watchForBeginners(): () => void {
     if (!isBeginnerHere(vocabulary.saved(lang).length, known)) return;
     beginnerSlipDone(lang);
     shownSlip = beginnerSlip(lang);
-    actionToast.value = shownSlip;
+    showNotice(shownSlip.message, shownSlip.detail);
   });
 }

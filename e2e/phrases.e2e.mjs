@@ -267,7 +267,7 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   // A click on the line opens the word; Back returns to the phrase.
   await page.clickButton('casa', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
-  await page.clickButton('Back to the phrase', { within: '.hl-popup' });
+  await page.clickButton('Back to the phrase', { within: '.hl-popup', partial: true });
   await phraseSheet(page, 'the sheet again after Back');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the sheet' });
