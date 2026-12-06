@@ -38,7 +38,7 @@ import { download } from './download';
 import { analyserBookText, analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiWorkerReply, KiwiWorkerRequest } from './kiwi.worker';
 import { koreanLemma, type Morpheme } from './korean';
-import { KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
+import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 
 /** What the adapter reads of one of Kiwi's morphemes; positions are in UTF-16 code units, like JavaScript's. */
 export interface KiwiMorpheme {
@@ -353,7 +353,7 @@ function ownBuffer(bytes: Uint8Array): ArrayBuffer {
 }
 
 /** Share of the progress bar each step takes: downloading, starting Kiwi, then splitting the shown book. */
-const DOWNLOAD_SHARE = 0.8;
+const DOWNLOAD_SHARE = KIWI_DOWNLOAD_SHARE;
 const START_SHARE = 0.1;
 
 /** Start the worker, hand it the files, and resolve once Kiwi is built there. */

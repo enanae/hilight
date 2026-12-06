@@ -28,3 +28,6 @@ export function kiwiModelFiles(): KiwiFile[] {
 export function kiwiUrls(): string[] {
   return [KIWI_WASM.url, ...kiwiModelFiles().map((file) => file.url)];
 }
+
+/** The share of Kiwi's load progress that is downloading; starting it and splitting the shown book take the rest (korean-kiwi.ts). */
+export const KIWI_DOWNLOAD_SHARE = 0.8;

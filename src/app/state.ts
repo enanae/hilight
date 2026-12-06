@@ -708,6 +708,12 @@ export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: numbe
 /** What each language's analyser is doing; a language not listed is off. */
 export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({});
 /** Whether each language's analyser file is stored on this device; a language not listed is not, or not known yet. */
+/**
+ * The language pack of the language shown is getting ready (downloading, starting, splitting the book): until it is,
+ * the book's words are not split as they will be, so the page shows its progress in the book's place and nothing
+ * that marks or sorts words opens (Ane, 6 Dec).
+ */
+export const languagePackLoading = computed(() => analyserStates.value[language.value]?.kind === 'loading');
 export const analyserDownloaded = signal<Readonly<Record<string, boolean>>>({});
 /** How long an analyser's last start took: reading or downloading the file, then starting it, in ms. */
 export interface AnalyserTiming {

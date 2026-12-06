@@ -1983,3 +1983,26 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* While the book's language pack gets ready (LanguagePackProgress.tsx): the word list question's place and cover, with
+   a bar that fills as it goes. The bar grows by transform, so that it moves smoothly while the page is busy. */
+.language-pack-progress {
+  z-index: 7;
+}
+.language-pack-bar {
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.language-pack-bar > b {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform var(--dur-fast);
+}
+.language-pack-progress .hl-opening-steps {
+  margin-top: var(--space-3);
+}

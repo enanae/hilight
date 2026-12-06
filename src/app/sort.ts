@@ -20,7 +20,7 @@ import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
-import { language, modal, wordSplitting } from './state';
+import { language, languagePackLoading, modal, wordSplitting } from './state';
 
 const SORT_KEY = 'hilight-sort';
 const SIZE_KEY = 'hilight-sort-size';
@@ -47,8 +47,25 @@ function readSort(): Sort | null {
   }
 }
 
+/**
+ * Run `open` now, or once the shown language's pack is ready: words sorted before it has split them would be the
+ * wrong words (see languagePackLoading). A pack that fails stops the wait too; Sort then works with the rougher split.
+ */
+function whenWordsReady(open: () => void): void {
+  if (!languagePackLoading.peek()) return open();
+  const stop = languagePackLoading.subscribe((loading) => {
+    if (loading) return;
+    queueMicrotask(() => stop());
+    open();
+  });
+}
+
 /** Open Sort (the desk's tray), at its start screen, or at the sort closed half done; with `only`, one sitting's words. */
 export function openSort(only: ReadonlySet<string> | null = null, sitting: string | null = null): void {
+  whenWordsReady(() => showSort(only, sitting));
+}
+
+function showSort(only: ReadonlySet<string> | null, sitting: string | null): void {
   sortStraight.value = false;
   sortOnly.value = only;
   sortSitting.value = only ? sitting : null;
@@ -86,6 +103,10 @@ export const sortStraight = signal(false);
  * chapter's words). A sort closed half done is dropped: the reader asked for a new one.
  */
 export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd: RoundAtEnd | null = null): void {
+  whenWordsReady(() => sortStraightAway(only, atEnd));
+}
+
+function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | null): void {
   if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
   sortOnly.value = only;
   roundAtEnd.value = atEnd;

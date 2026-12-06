@@ -10,7 +10,7 @@ import { isDownloaded, pruneDownloads, removeDownload } from './download';
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import koreanUrl from 'lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
-import { kiwiUrls } from './kiwi-urls';
+import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
 
 export interface AnalyserInfo {
   language: string;
@@ -24,6 +24,8 @@ export interface AnalyserInfo {
   credit: string;
   /** one sentence for the reader on what the analyser changes, shown when asking whether to download it */
   benefit: string;
+  /** the share of its load progress that is the download (the rest is starting it and splitting the book); 1 when absent */
+  downloadShare?: number;
 }
 
 /** What an adapter's loader returns: the analyser, and how to free what it holds. */
@@ -85,6 +87,7 @@ const KOREAN_KIWI: Entry = {
     sizeMb: 102.8,
     memoryMb: 750,
     credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
+    downloadShare: KIWI_DOWNLOAD_SHARE,
     benefit:
       'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
   },
