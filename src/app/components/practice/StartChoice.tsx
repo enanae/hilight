@@ -69,8 +69,9 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         <div class="joined-row practice-type" role="group" aria-label="Session">
           {(
             [
-              ['any', 'Saved words'],
-              ['phrases', 'My phrases'],
+              // Plain names under "Any of my … words", not a second name for the vocabulary (R18 Q8).
+              ['any', 'Words'],
+              ['phrases', 'Phrases'],
             ] as const
           ).map(([value, label]) => (
             <button type="button" key={value} class={source === value ? 'active' : undefined} aria-pressed={source === value} onClick={() => onSource(value)}>

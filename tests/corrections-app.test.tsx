@@ -222,7 +222,7 @@ describe('The Fix tab', () => {
     const rows = menu(dialog);
     const name = rows.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;
     expect(name.getAttribute('aria-keyshortcuts')).toBe('I');
-    fireEvent.click(within(dialog).getByRole('tab', { name: 'Forms' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Other forms' }));
     expect(popup.queryByRole('button', { name: /name/ })).toBeNull();
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Fix' }));
     const again = popup.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;

@@ -536,12 +536,12 @@ const SCENES = [
       };
       await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Definitions', () => window.__e2e.popup().querySelectorAll('.meanings-list li').length >= 2);
       await closePopup(page);
-      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips') !== null);
+      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Other forms', () => window.__e2e.popup().querySelector('.forms-chips') !== null);
       await closePopup(page);
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are at the foot of Forms.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
-        await page.clickButton('Forms', { within: '.hl-popup .word-panel-tabs' });
+        await page.clickButton('Other forms', { within: '.hl-popup .word-panel-tabs' });
         await page.waitFor(() => document.querySelector('.hl-popup .forms-fixes'), { message: 'the fixes in Forms' });
         await settle(page);
         const inside = await page.evaluate(() => {
@@ -580,7 +580,7 @@ const SCENES = [
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
-      for (const [tab, key] of [['Definitions', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
+      for (const [tab, key] of [['Definitions', 'panel-meanings'], ['Other forms', 'panel-forms'], ['Note', 'panel-note']]) {
         await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page);
         await ctx.capture(key, { note: `"${word}"` });

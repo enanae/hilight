@@ -48,7 +48,7 @@ describe('the place Settings opens at', () => {
 describe('the settings book', () => {
   it('opens at the contents, with the Contents tab current and the title hidden', async () => {
     render(<SettingsBook />);
-    expect(openTab()).toBe('Contents');
+    expect(openTab()).toBe('Overview');
     expect(dialog().querySelector('.book-folio')?.textContent).toBe('1');
   });
 

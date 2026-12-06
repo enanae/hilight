@@ -20,7 +20,7 @@ import { FixPage } from './FixPage';
 import { StudyPage } from './StudyPage';
 import { TryOnPage } from './TryOnPage';
 
-const TAB_NAMES: Record<SettingsPage, string> = { contents: 'Contents', try: 'Try on', study: 'Study', fix: 'Fix', data: 'Data' };
+const TAB_NAMES: Record<SettingsPage, string> = { contents: 'Overview', try: 'Try on', study: 'Study', fix: 'Fix', data: 'Data' };
 /** A finger that moves this far sideways, and twice as far sideways as up or down, turns the page. */
 const SWIPE_PX = 60;
 /** Where a sideways swipe is the element's own (a slide on the book card, a drag, typing). */

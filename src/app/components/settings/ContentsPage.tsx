@@ -37,7 +37,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
   const stored = useStoredSize();
   const lines: Record<Exclude<SettingsPage, 'contents'>, [string, string, SettingsPlace][]> = {
     try: [
-      ['Page', `${THEME_WORDS[theme.value]} · ${fontSize.value} px`, { page: 'try', tab: 'page' }],
+      ['Text', `${THEME_WORDS[theme.value]} · ${fontSize.value} px`, { page: 'try', tab: 'page' }],
       ['Levels and how they look', `${levels.value.length} levels`, { page: 'try', tab: 'marks' }],
       [hasTouch() ? (hasMouse() ? 'Taps and clicks' : 'Taps') : 'Clicks', hasTouch() ? `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'marks'}` : `Click: ${clickChangesLevel.value ? 'level' : 'definition'}`, { page: 'try', tab: 'taps' }],
       ['Sound', `${soundsOn.value ? 'On' : 'Off'}${canVibrate() ? ` · vibration ${vibrationOn.value ? 'on' : 'off'}` : ''}`, { page: 'try', tab: 'sound' }],
