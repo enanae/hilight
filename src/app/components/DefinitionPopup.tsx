@@ -384,11 +384,12 @@ const SHORT_SCREEN_PX = 500;
 const PINNED_SHARE = 0.42;
 
 /**
- * A phone on its side (R18): a card, not a sheet, on a touch screen at most SHORT_SCREEN_PX tall, for horizontal text.
+ * A phone on its side (R18): a card, not a sheet, on a screen without a mouse at most SHORT_SCREEN_PX tall, for horizontal text.
  * Its card is pinned to one side (see cardBeside) rather than placed by the word.
  */
-function pinsCard(area: Box, vertical: boolean): boolean {
-  return !asSheet() && !vertical && !pointsWithMouse() && area.bottom - area.top <= SHORT_SCREEN_PX;
+function pinsCard(vertical: boolean): boolean {
+  // The layout's height, not the visible area's: a tablet's keyboard makes the visible area short, not the screen.
+  return !asSheet() && !vertical && !pointsWithMouse() && window.innerHeight <= SHORT_SCREEN_PX;
 }
 
 /** The pinned card's box: the whole height of the room, on the reading hand's side, where the thumb reaches it. */
@@ -677,7 +678,7 @@ export function DefinitionPopup() {
     // little of the body. A card keeps clear of its word instead; where its side of the word is too short for those
     // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
     const least = fixed + leastBody(inner);
-    if (pinsCard(area, surface.vertical)) {
+    if (pinsCard(surface.vertical)) {
       // Nothing about the word moves it (press in place): the text made room for it, and only scrolls.
       const pin = pinnedCard(room, area, readingHand.value);
       const side = readingHand.value;
