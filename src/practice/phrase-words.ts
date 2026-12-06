@@ -19,6 +19,7 @@
 import { effect, signal } from '@preact/signals';
 import type { SavedPhrase } from '../phrases/db';
 import { phrasesOfForm, type WordIndex } from '../phrases/word-index';
+import { definitionText } from '../phrases/definition';
 import { readStored, writeStored } from '../storage';
 import { KNOWN, type Level } from '../types';
 
@@ -113,8 +114,8 @@ export function phraseWordCardsOf(phrases: readonly SavedPhrase[], index: WordIn
   for (const phrase of phrases) {
     for (const { form, place } of blankedWords(phrase, options)) {
       if (kinds.has('gap')) cards.push({ kind: 'gap', key: cardKey('gap', form, phrase.id), form, phraseId: phrase.id, place });
-      // Without a translation there is nothing to compare the word's meaning here with.
-      if (kinds.has('meaning') && phrase.translation) cards.push({ kind: 'meaning', key: cardKey('meaning', form, phrase.id), form, phraseId: phrase.id, place });
+      // Without a definition there is nothing to compare the word's meaning here with.
+      if (kinds.has('meaning') && definitionText(phrase)) cards.push({ kind: 'meaning', key: cardKey('meaning', form, phrase.id), form, phraseId: phrase.id, place });
     }
   }
   if (kinds.has('side')) {

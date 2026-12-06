@@ -9,6 +9,7 @@ import { reader } from '../../actions';
 import { Icon } from '../Icon';
 import { languageName } from '../../state';
 import { openStarterBook, starterBook } from '../../starter-books';
+import { howToMarkAWord } from '../../gesture-scheme';
 
 interface Props {
   lang: string;
@@ -24,7 +25,7 @@ export function NothingSaved({ lang, onClose }: Props): JSX.Element {
       <div class="practice-nothing">
         <p class="practice-nothing-title">No saved words yet in {languageName(lang)}.</p>
         <p class="practice-note">
-          While you read, hold a word and choose how well you know it. Words you are learning come here to practise.
+          While you read, {howToMarkAWord()}. Words you are learning come here to practise.
         </p>
       </div>
       {next && (

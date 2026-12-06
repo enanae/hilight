@@ -18,6 +18,8 @@
 import { effect, signal } from '@preact/signals';
 import type { GestureScheme } from '../reader/gestures';
 import { readStored, writeStored } from '../storage';
+import { pointsWithMouse } from './input-modality';
+import { clickChangesLevel } from './level-ring';
 
 export const GESTURE_SCHEME_KEY = 'hilight-touch-gestures';
 const DEFAULT_SCHEME: GestureScheme = 'hold-menu';
@@ -61,4 +63,13 @@ export function tapGivesMeaning(scheme: GestureScheme): boolean {
 export function setTapMarks(marks: boolean): void {
   gestureScheme.value = marks ? TAP_MARKS : 'hold-menu';
   keepTapChoice();
+}
+
+/**
+ * How to give a word a level, in a sentence's middle ("While you read, … ."), for the device in hand and what a press
+ * does on it (R16 T2: the empty word list and practice said "hold a word", which no longer marks it).
+ */
+export function howToMarkAWord(): string {
+  if (pointsWithMouse()) return clickChangesLevel.value ? 'click a word to mark it' : 'click a word, then pick a level under it';
+  return tapGivesMeaning(gestureScheme.value) ? 'tap a word, then pick a level under it' : 'tap a word to mark it';
 }

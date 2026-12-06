@@ -67,6 +67,7 @@ import {
   language,
   languagePackLoading,
   defaultBookLanguage,
+  learningLanguage,
   levels,
   lineSpacing,
   markLearningAsked,
@@ -391,6 +392,7 @@ export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
   if (key) rememberBookLanguage(key, code);
+  else learningLanguage.value = code;
   await switchLanguage(code);
   if (book) {
     offerAnalyser(code);
@@ -690,7 +692,7 @@ async function bookLanguage(book: Book): Promise<{ language: string; source: Lan
   const remembered = key === null ? null : rememberedLanguage(key);
   // The sample is only read when there is no remembered choice.
   const sample = remembered ? '' : await textSample(book);
-  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? language.value });
+  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? learningLanguage.value });
   if (key && choice.source === 'remembered') rememberBookLanguage(key, choice.language);
   return choice;
 }

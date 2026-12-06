@@ -71,6 +71,38 @@ export function fontSample(code: string): { text: string; lang: string; dir: 'lt
   return { text, lang: code, dir: code === 'ar' ? 'rtl' : 'ltr' };
 }
 
+/** Two words of the font preview's sentence (fox, dog) per language: the start page shows them as a new word and a word being learned (R16 T1). */
+const SAMPLE_WORDS: Record<string, readonly [string, string]> = {
+  en: ['fox', 'dog'],
+  es: ['zorro', 'perro'],
+  fr: ['renard', 'chien'],
+  de: ['Fuchs', 'Hund'],
+  it: ['volpe', 'cane'],
+  pt: ['raposa', 'cão'],
+  ko: ['여우', '개'],
+  ja: ['狐', '犬'],
+  zh: ['狐狸', '狗'],
+  ar: ['الثعلب', 'الكلب'],
+  ru: ['лиса', 'собака'],
+  hi: ['लोमड़ी', 'कुत्ता'],
+  th: ['สุนัขจิ้งจอก', 'สุนัข'],
+  vi: ['cáo', 'chó'],
+  tr: ['tilki', 'köpek'],
+  pl: ['lis', 'pies'],
+  nl: ['vos', 'hond'],
+  sv: ['räv', 'hund'],
+  nb: ['rev', 'hund'],
+  da: ['ræv', 'hund'],
+  fi: ['kettu', 'koira'],
+};
+
+/** A new word and a word being learned in the language (English words when the language has none), with its tag and direction. */
+export function sampleWords(code: string): { words: readonly [string, string]; lang: string; dir: 'ltr' | 'rtl' } {
+  const words = SAMPLE_WORDS[code];
+  if (words === undefined) return { words: SAMPLE_WORDS.en!, lang: 'en', dir: 'ltr' };
+  return { words, lang: code, dir: code === 'ar' ? 'rtl' : 'ltr' };
+}
+
 /** Codes books use for a language that LANGUAGES lists under another code. */
 const LANGUAGE_ALIASES: Record<string, string> = { no: 'nb', nn: 'nb' };
 
@@ -164,6 +196,12 @@ const LEARNING_ASKED_KEY = 'hilight-learning-asked';
 
 /** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). A new reader's is guessed. */
 export const language = signal(readStored('hilight-lang') ?? guessLearningLanguage(browserLanguages()));
+/**
+ * The language the reader is learning: "I am learning" on the start page. Kept apart from the open book's language,
+ * so that opening a book in another language does not change it (R16 T6, R17 F4). Set only with no book open
+ * (changeLanguage); the start page goes back to it when the book is closed.
+ */
+export const learningLanguage = signal(readStored('hilight-learning') ?? language.peek());
 
 /**
  * The language a book is read as when it doesn't say its language and its
@@ -252,6 +290,7 @@ const storedTheme = readStored(THEME_KEY);
 export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system');
 
 effect(() => void writeStored('hilight-lang', language.value));
+effect(() => void writeStored('hilight-learning', learningLanguage.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
 effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));

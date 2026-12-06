@@ -41,9 +41,12 @@ import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { forms } from '../../phrases/forms';
 import { openSavedPhrase } from '../../phrases/selection';
+import { lacksDefinition } from '../../phrases/definition';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
+import { howToMarkAWord } from '../gesture-scheme';
+import { pointsWithMouse } from '../input-modality';
 
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
@@ -374,21 +377,28 @@ export function VocabPanel(): JSX.Element {
   }, [open, lang]);
   const phraseQuery = search.trim().toLowerCase();
   const phraseMatches = (p: SavedPhrase) =>
-    !phraseQuery || [p.text, p.translation, p.sentence, p.note].some((t) => t?.toLowerCase().includes(phraseQuery));
+    !phraseQuery || [p.text, p.translation, p.definition?.text, p.definition?.head, p.sentence, p.note].some((t) => t?.toLowerCase().includes(phraseQuery));
   const savedPhrases = useMemo(() => phraseStore.list(lang), [lang, phraseVer]);
+  // "All | No translation" (PD6): the phrases with none, and those filled in while this view is on, so that a row just
+  // filled stays under the finger.
+  const [missingOnly, setMissingOnly] = useState<ReadonlySet<string> | null>(null);
+  const missingCount = useMemo(() => savedPhrases.filter(lacksDefinition).length, [savedPhrases]);
   const visiblePhrases = useMemo(
-    () => savedPhrases.filter((p) => (filter === 'all' || displayLevel(config, p.level) === filter) && phraseMatches(p)),
-    [savedPhrases, filter, phraseQuery, config],
+    () =>
+      savedPhrases.filter(
+        (p) => (filter === 'all' || displayLevel(config, p.level) === filter) && phraseMatches(p) && (!missingOnly || missingOnly.has(p.id) || lacksDefinition(p)),
+      ),
+    [savedPhrases, filter, phraseQuery, config, missingOnly],
   );
   const phraseLevelCounts = useMemo(() => {
     const tally = new Map<Level, number>();
     for (const p of savedPhrases) {
-      if (!phraseMatches(p)) continue;
+      if (!phraseMatches(p) || (missingOnly && !missingOnly.has(p.id) && !lacksDefinition(p))) continue;
       const shown = displayLevel(config, p.level);
       tally.set(shown, (tally.get(shown) ?? 0) + 1);
     }
     return tally;
-  }, [savedPhrases, phraseQuery, config]);
+  }, [savedPhrases, phraseQuery, config, missingOnly]);
   const showingPhrases = kind === 'phrases';
 
   const query = normalizeWord(search, lang);
@@ -731,11 +741,18 @@ export function VocabPanel(): JSX.Element {
         </div>
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
+          {showingPhrases && (missingCount > 0 || missingOnly) && (
+            <MissingFilter
+              count={missingCount}
+              on={missingOnly !== null}
+              onPick={(on) => refilter(() => setMissingOnly(on ? new Set(savedPhrases.filter(lacksDefinition).map((p) => p.id)) : null))}
+            />
+          )}
           {showingPhrases ? (
             visiblePhrases.length === 0 ? (
-              <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
+              <div class="vb-empty">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
-              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} shown={shownPhrase} />
+              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 ? (
             <div class="vb-empty">
@@ -807,6 +824,21 @@ function groupLevel(language: string, group: WordGroup): Level {
   const own = vocabulary.level(language, group.key);
   if (own !== 0 || group.words.some((w) => w.word === group.key)) return own;
   return group.words.find((w) => w.level !== 0)?.level ?? 0;
+}
+
+/** "All | No translation (N)" above the phrase list (PD6): two joined buttons, N the phrases with none. */
+function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPick(on: boolean): void }): JSX.Element {
+  return (
+    // Placeholder text, for the writer.
+    <div class="joined-row vb-missing-filter" role="group" aria-label="Show phrases">
+      <button type="button" aria-pressed={!on} onClick={() => on && onPick(false)}>
+        All
+      </button>
+      <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
+        No translation ({count})
+      </button>
+    </div>
+  );
 }
 
 /** The level filters of the phrase list: All, then each level with the number of phrases it lists. */
@@ -1101,7 +1133,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 
 /** Why the phrase list is empty. Placeholder text, for the writer. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
-  if (total === 0) return <EmptyPlace text="No phrases yet. Hold a word in the book and slide along the line, then give the phrase a level." hasBook={hasBook} />;
+  if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
   if (query) return `No phrases matching “${query}” in this filter.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
@@ -1141,7 +1173,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       </>
     );
   }
-  if (total === 0) return <EmptyPlace text="No words yet. Hold a word while you read and choose how well you know it." hasBook={hasBook} />;
+  if (total === 0) return <EmptyPlace text={`No words yet. While you read, ${howToMarkAWord()}.`} hasBook={hasBook} />;
   if (filter === 0 && !inBook) {
     // Without a book there are no "Words in this book" to choose. Placeholder text, for the writer's review.
     return hasBook

@@ -13,11 +13,11 @@ import { signal } from '@preact/signals';
 import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
 import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
-import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseVariant, type SavedPhrase } from './db';
+import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
 import { cleanNoteText, joinNotes } from '../notes/store';
 
-export type { PhraseVariant, SavedPhrase } from './db';
+export type { PhraseDefinition, PhraseVariant, SavedPhrase } from './db';
 
 /** The id a phrase is saved under: its words' saved forms, in order. */
 export function phraseId(words: readonly string[]): string {
@@ -50,6 +50,18 @@ export function cleanPhrase(value: unknown): SavedPhrase | null {
   if (aside) clean.aside = aside;
   const note = typeof row.note === 'string' ? cleanNoteText(row.note) : '';
   if (note) clean.note = note;
+  const definition = cleanDefinition(row.definition);
+  if (definition) clean.definition = definition;
+  return clean;
+}
+
+/** A well-formed definition (story PD1), cleaned; null for anything else, so an older backup's row keeps its translation only. */
+function cleanDefinition(value: unknown): PhraseDefinition | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { text, from, head } = value as Record<string, unknown>;
+  if (typeof text !== 'string' || !text.trim() || (from !== 'dictionary' && from !== 'yours')) return null;
+  const clean: PhraseDefinition = { text: text.trim(), from };
+  if (from === 'dictionary' && typeof head === 'string' && head.trim()) clean.head = head.trim();
   return clean;
 }
 

@@ -42,6 +42,7 @@ import { StartChoice, type Source } from './practice/StartChoice';
 import { PracticeBack } from './practice/BackButton';
 import { PhraseCard, WordCard } from './practice/StepCard';
 import { NothingSaved } from './practice/NothingSaved';
+import { definitionOf, definitionText } from '../../phrases/definition';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -209,7 +210,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const fromWords = [...lookups.current.entries()].flatMap(([word, result]) => (word !== own && result?.ok ? [shortMeaning(result.entry) ?? []].flat() : []));
     const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target) => {
       const id = phraseIdOf(target);
-      const translation = id !== null && target !== own ? phraseStore.get(lang, id)?.translation : null;
+      const translation = id !== null && target !== own ? definitionText(phraseStore.get(lang, id)) : null;
       return translation ? [translation] : [];
     });
     return new Set([...fromWords, ...fromPhrases]);
@@ -217,7 +218,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
 
   /** Wrong meanings for an item: other saved words' meanings and the phrases' translations; the round's own come last. */
   function meaningsBesides(own: string): string[] {
-    const fromPhrases = allPhrases.flatMap((p) => (p.translation && phraseItem(p.id) !== own ? [p.translation] : []));
+    const fromPhrases = allPhrases.flatMap((p) => {
+      const definition = definitionText(p);
+      return definition && phraseItem(p.id) !== own ? [definition] : [];
+    });
     return [...pool.current, ...fromPhrases, ...roundMeaningsBesides(own)];
   }
 
@@ -238,7 +242,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   function cardOf(target: string): { step: Step; choices: string[] | null; right: string | null } {
     const step = stepOf(target);
     const id = phraseIdOf(target);
-    const meaning = id !== null ? (phraseStore.get(lang, id)?.translation ?? null) : (() => {
+    const meaning = id !== null ? definitionText(phraseStore.get(lang, id)) : (() => {
       const result = lookups.current.get(target);
       return result?.ok ? shortMeaning(result.entry) : null;
     })();
@@ -392,7 +396,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           text={row.text}
           level={displayLevel(config, row.level)}
           step={shown.step}
-          translation={row.translation}
+          translation={definitionText(row)}
+          source={definitionOf(row)?.source ?? null}
+          row={row}
           sentence={row.sentence}
           note={row.note ?? null}
           choices={shown.choices}

@@ -16,7 +16,8 @@ import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, ty
 import { bookSections, countsAround, wordsAfter, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
 import { blockOf, NOT_TEXT } from '../text/blocks';
-import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { isVocabulary, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
@@ -290,7 +291,7 @@ async function nextSectionBlocks(book: Book, index: number): Promise<PageSegment
   let chars = 0;
   for (const text of texts) {
     if (out.length >= PREVIEW_MAX_BLOCKS || (out.length >= PREVIEW_BLOCKS && chars >= PREVIEW_CHARS)) break;
-    out.push(tokenize(text, lang).map((token) => (isVocabulary(token) ? { text: token.text, word: wordKey(token, lang) } : { text: token.text })));
+    out.push(tokenizeBlock(text, lang).map((token) => (isVocabulary(token) ? { text: token.text, word: wordKey(token, lang) } : { text: token.text })));
     chars += text.length;
   }
   return out;
