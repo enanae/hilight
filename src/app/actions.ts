@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { SIDE_BY_SIDE } from './use-media';
 import { slipCover } from './slip';
 import { assumedLine, createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
@@ -236,7 +237,8 @@ function findInVocabulary(span: HTMLElement): boolean {
   }
   markPressed({ span, pieces: wordPieces(span) });
   lastLooked.value = { language: language.value, word };
-  vocabularySeek.value = { language: language.value, word };
+  // With the list and a word side by side (VT10), the word's page opens beside its row.
+  vocabularySeek.value = { language: language.value, word, ...(window.matchMedia(SIDE_BY_SIDE).matches && { page: true }) };
   return true;
 }
 
