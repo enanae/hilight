@@ -13,6 +13,8 @@ import './styles/diary.css';
 import './styles/panel-frame.css';
 // Last: the one greyed-out look wins over each button's own fill.
 import './styles/greyed-out.css';
+// After it: the iPhone-native controls (segmented rows, filled buttons, the greyed-out look that replaced the dashed edge).
+import './styles/iphone-controls.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';

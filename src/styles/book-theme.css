@@ -4,6 +4,7 @@
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 @import './greyed-out.css';
+@import './iphone-controls.css';
 
 /* The app's theme for a book section inside a shadow root, in the reader and
    the reference pane. Books ship their own colours: the ID selector and

@@ -47,7 +47,7 @@ const current = (page) =>
 async function choose(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },
@@ -73,7 +73,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the status control' });
   assert.equal(await current(page), null, 'a new phrase has no level picked (story R12)');
   await choose(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), { message: 'Learning marked as current' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), { message: 'Learning marked as current' });
   if (SHOTS) await page.screenshot(`${SHOTS}/sheet-status.png`);
   assert.deepEqual(await page.counts(), before, 'saving a phrase changed no word count');
 
@@ -94,7 +94,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-item .vb-row-btn')));
   await page.click(rect.x, rect.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word[aria-label="Marta vivía en"]'), { message: 'the saved phrase page' });
-  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-levels [aria-pressed="true"]')?.textContent.trim()), 'Learning');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-levels [aria-pressed="true"]')?.getAttribute('aria-label')), 'Learning');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel opened over it');
 }
 

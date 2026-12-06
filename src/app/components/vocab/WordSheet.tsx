@@ -71,7 +71,6 @@ export function WordSheet(props: Props): JSX.Element {
       label={group.key}
       openKey={group.key}
       head={<WordHead group={group} language={language} note={props.note} />}
-      levelCaption="Your level for this word"
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -169,7 +168,7 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
       showError('Could not save that change. Please try again.');
     }
   };
-  return <LevelRow label={`Level of ${word}`} level={level} onChoose={(chosen) => void choose(chosen)} />;
+  return <LevelRow label={`Level of ${word}`} level={level} caption="your level for this word" onChoose={(chosen) => void choose(chosen)} />;
 }
 
 /** In context (VT6): one sentence of the book at a time with the word marked, "9 of 46" and its chapter, and Open in book. */

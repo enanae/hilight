@@ -229,7 +229,7 @@ export async function noteOnASavedPhrase(ctx) {
   const page = await openBook(ctx);
   await selectThree(page);
   const learning = await page.waitFor(() => {
-    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
+    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === 'Learning');
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
@@ -246,7 +246,7 @@ export async function noteOnASavedPhrase(ctx) {
   }, text);
   await sleep(600);
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the panel stayed on its phrase');
-  assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), /Learning/, 'the note left the level as it was');
+  assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), /Learning/, 'the note left the level as it was');
   await shot(page, 'phrase-sheet-with-note');
   await closePopup(page);
 

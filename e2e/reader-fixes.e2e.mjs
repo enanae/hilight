@@ -356,7 +356,7 @@ export async function savePhraseByTouch(ctx) {
       await page.close();
       continue;
     }
-    const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => /Learning/.test(b.textContent))));
+    const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => b.getAttribute('aria-label') === 'Learning')));
     await page.click(learning.x, learning.y);
     await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the header says so' });
     await shot(page, 'phone-05-phrase-saved-state-line');
@@ -382,7 +382,7 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.key('ArrowRight', { shift: true });
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'a phrase of three words' });
   const chips = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] .key-chip')].map((c) => c.textContent));
-  assert.deepEqual(chips, ['1', '2', '3'], 'number chips on the phrase\'s levels');
+  assert.deepEqual(chips, ['1', '2', '3', 'I'], 'number chips on the phrase\'s levels, and I for Ignore at the end of the same row');
   await shot(page, 'desktop-05-phrase-sheet-keys');
   await page.key('3');
   await page.waitFor(() => /Known/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: '3 saves it as Known' });

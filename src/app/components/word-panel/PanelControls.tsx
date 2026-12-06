@@ -10,8 +10,7 @@ import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
-import { language, levels } from '../../state';
-import { LEVEL_KEY_TEXT, levelKeyShown } from '../../level-key';
+import { language } from '../../state';
 import { markWith, moveAfterMark, stepWord, toggleName } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../actions';
@@ -67,7 +66,8 @@ export function PanelBand(props: {
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} />
         </div>
-        {marks && levelKeyShown(levels.value, vocabulary.saved(language.value).length) && <p class="level-key">{LEVEL_KEY_TEXT}</p>}
+        {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
+            (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
         <PanelNav />
       </div>
     </div>

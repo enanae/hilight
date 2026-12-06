@@ -1,7 +1,8 @@
 /**
  * Round B, the button looks (locked by Ane, 6 Dec): one main button per screen, Undo a small ordinary button, a
- * greyed-out button with no fill and a dashed edge and a line that says why, one chosen look (outline and tick), the
- * focus ring only after a key press, and Stronger marks on by default for Chinese and Japanese.
+ * greyed-out button with no fill, dimmed (since the iPhone-native round: no dashed edge) and a line that says why, one
+ * chosen look (since the iPhone-native round, Ane's "Ink 3": filled with ink, no tick), the focus ring only after a key
+ * press, and Stronger marks on by default for Chinese and Japanese.
  */
 import assert from 'node:assert/strict';
 
@@ -17,7 +18,7 @@ function looks(selector) {
   const b = document.querySelector(selector);
   if (!b) return null;
   const s = getComputedStyle(b);
-  return { disabled: b.disabled, outline: s.outlineStyle, fill: s.backgroundColor, primary: b.classList.contains('btn-primary') };
+  return { disabled: b.disabled, dimmed: Number(s.opacity) < 0.5, fill: s.backgroundColor, primary: b.classList.contains('btn-primary') };
 }
 
 async function learningWords(page, words) {
@@ -49,13 +50,13 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });
 
-  // Undo on the first card: an ordinary button, greyed out (no fill, a dashed edge).
+  // Undo on the first card: an ordinary button, greyed out (no fill, dimmed).
   const undo = await page.evaluate(looks, '.practice-back');
-  assert.deepEqual(undo, { disabled: true, outline: 'dashed', fill: 'rgba(0, 0, 0, 0)', primary: false }, 'Undo with nothing to take back is greyed out');
+  assert.deepEqual(undo, { disabled: true, dimmed: true, fill: 'rgba(0, 0, 0, 0)', primary: false }, 'Undo with nothing to take back is greyed out');
 
   if (kind === 'recognise') {
     assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), 'Pick a definition first', 'the reason line says why Next waits');
-    assert.equal((await page.evaluate(looks, '.practice-next')).outline, 'dashed', 'Next is greyed out until a pick');
+    assert.equal((await page.evaluate(looks, '.practice-next')).dimmed, true, 'Next is greyed out until a pick');
     const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
     await tap(page, '.practice-choice');
     await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right definition shown' });
@@ -102,7 +103,7 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
 }
 
-export async function phoneChosenOptionsWearAnOutlineAndATick(ctx) {
+export async function phoneChosenOptionsAreFilledWithInk(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -112,15 +113,21 @@ export async function phoneChosenOptionsWearAnOutlineAndATick(ctx) {
     ['.theme-thumbs', '.spacing-choice'].map((row) => {
       const chosen = document.querySelector(`#text-sheet ${row} > label:has(> input:checked)`);
       const other = document.querySelector(`#text-sheet ${row} > label:has(> input:not(:checked))`);
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+      const probe = document.createElement('i');
+      probe.style.color = ink;
+      document.body.append(probe);
+      const inkRgb = getComputedStyle(probe).color;
+      probe.remove();
       return {
         row,
         tick: getComputedStyle(chosen, '::after').content.includes('✓'),
-        otherTick: getComputedStyle(other, '::after').content.includes('✓'),
-        outline: getComputedStyle(chosen).boxShadow.includes('inset'),
+        ink: getComputedStyle(chosen).backgroundColor === inkRgb,
+        otherInk: getComputedStyle(other).backgroundColor === inkRgb,
       };
     }),
   );
-  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, outline: true }, `the chosen cell of ${m.row} has an outline and a tick in its corner`);
+  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: false, ink: true, otherInk: false }, `the chosen cell of ${m.row} is filled with ink, with no tick`);
   await page.key('Escape');
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content'), { message: 'practice open' });
@@ -128,8 +135,8 @@ export async function phoneChosenOptionsWearAnOutlineAndATick(ctx) {
     const chosen = document.querySelector('.practice-content [aria-pressed="true"] .cell-label');
     return chosen ? getComputedStyle(chosen, '::before').content : null;
   });
-  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries the tick.
-  if (size !== null) assert.ok(size.includes('✓'), 'a chosen cell carries a tick before its label');
+  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries no tick.
+  if (size !== null) assert.ok(!size.includes('✓'), 'a chosen cell carries no tick');
 }
 
 export async function strongerMarksAreOnForJapaneseUntilTheReaderChooses(ctx) {

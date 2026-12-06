@@ -7,7 +7,7 @@
 import { DEFAULT_LEVELS, type LevelConfig } from '../levels/config';
 
 export const KEY_UNTIL = 10;
-export const LEVEL_KEY_TEXT = 'Unknown: new · Learning: practising · Known: plain text';
+export const LEVEL_KEY_TEXT = 'Unknown: new · Learning: practising · Known: plain text · Ignore: names and other languages';
 
 let decided: boolean | null = null;
 

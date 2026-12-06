@@ -2075,21 +2075,6 @@ span.panel-nav-close {
   margin-top: var(--space-5);
 }
 
-/* The chosen level's tick (study D3-C). */
-.level-band-tick {
-  margin-right: 3px;
-  font-weight: 700;
-}
-/* Beside Ignore the levels are narrower: they give up their padding, and the tick moves to the button's top corner,
-   opposite the key, so that the chosen level's whole name still fits on a small phone (R18 Q7). */
-.level-band:has(.level-band-ignore) .level-band-tick {
-  position: absolute;
-  top: 3px;
-  right: 5px;
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1;
-}
 .level-band:has(.level-band-ignore) .level-band-row > button:not(.level-band-ignore) {
   padding: 0 1px;
 }
