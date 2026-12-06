@@ -752,7 +752,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       delete summary.language;
     }
     // The undo puts word levels back; with none changed there is nothing for it to do.
-    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before), RESTORE_UNDO_MS);
+    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before));
     else showNotice(describeRestore(summary));
   } catch (error) {
     if (error instanceof BackupError) showError(error.message);
@@ -762,9 +762,6 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     }
   }
 }
-
-/** How long the undo of a restore is offered: long enough to read what was restored and decide. */
-const RESTORE_UNDO_MS = 15_000;
 
 /** Each language's saved words (word to level), for the languages whose words a parsed file holds. */
 type SavedLevels = Map<string, Map<string, Level>>;

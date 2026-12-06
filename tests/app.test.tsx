@@ -311,44 +311,38 @@ describe('App', () => {
     expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
   });
 
-  it('keeps an undo toast for 20 s, until it is used or replaced by another', async () => {
+  it('keeps an undo or a notice on no timer, until the next step outside it, and replaces it with a newer one (MA9)', async () => {
     vi.useFakeTimers();
     try {
       render(<App />);
       act(() => showUndo('Marked 3 words as known', async () => {}));
-      act(() => void vi.advanceTimersByTime(15 * 1000));
+      act(() => void vi.advanceTimersByTime(10 * 60 * 1000));
       expect(screen.getByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeTruthy();
-      // A newer toast of the same kind replaces it; the older one's timer cannot touch the new one.
+      // A newer toast of the same kind replaces it.
       act(() => showUndo('Marked 5 words', async () => {}));
       expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
-      act(() => void vi.advanceTimersByTime(15 * 1000));
+      // Reading is not a step; a press outside the toast is.
+      act(() => void vi.advanceTimersByTime(60 * 1000));
       expect(screen.getByText('Marked 5 words', { selector: '.toast-area *' })).toBeTruthy();
-      act(() => void vi.advanceTimersByTime(5 * 1000));
+      act(() => void fireEvent.click(document.body));
       expect(screen.queryByText('Marked 5 words', { selector: '.toast-area *' })).toBeNull();
+      act(() => showNotice('Second'));
+      act(() => void fireEvent.keyDown(document.body, { key: 'Tab' }));
+      expect(screen.getByText('Second', { selector: '.toast-area *' })).toBeTruthy();
+      act(() => void fireEvent.keyDown(document.body, { key: 'ArrowDown' }));
+      expect(screen.queryByText('Second', { selector: '.toast-area *' })).toBeNull();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('hides a notice after its time, an old timer does not remove a newer toast, and an error stays until closed', async () => {
-    vi.useFakeTimers();
-    try {
-      render(<App />);
-      act(() => showNotice('First'));
-      act(() => void vi.advanceTimersByTime(5000));
-      act(() => showNotice('Second'));
-      act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.getByText('Second', { selector: '.toast-area *' })).toBeTruthy();
-      act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.queryByText('Second', { selector: '.toast-area *' })).toBeNull();
-      act(() => showError('Broken'));
-      act(() => void vi.advanceTimersByTime(60_000));
-      expect(screen.getByText('Broken', { selector: '.toast-area *' })).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-      expect(screen.queryByText('Broken', { selector: '.toast-area *' })).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+  it('keeps an error through every step, until closed (MA7)', async () => {
+    render(<App />);
+    act(() => showError('Broken'));
+    act(() => void fireEvent.click(document.body));
+    expect(screen.getByText('Broken', { selector: '.toast-area *' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Broken', { selector: '.toast-area *' })).toBeNull();
   });
 
   it('reports a failed undo', async () => {

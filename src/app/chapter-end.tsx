@@ -13,6 +13,11 @@
  *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
  *   the next chapter has at least MIN_ITEMS saved words or phrases to practise.
  *
+ * - A request waiting for a chapter end (story MA6): the storage note, the backup reminder or the Home Screen invite,
+ *   one per chapter end, with its button and Not now.
+ * - This reading session as one line with Open (story MA10), at the chapter ends after the first of a reading session,
+ *   which shows it in full on top.
+ *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
  * At the end of the book (story Q14), "The end of <title>" and what the book
@@ -49,7 +54,8 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
-import { placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
+import { marksOf, placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
+import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
 import { UndoMarks } from './components/diary/UndoMarks';
@@ -126,28 +132,69 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         ❦
       </p>
       <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
-      <ThisSitting />
+      <ThisSitting section={sectionIndex} />
       <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
       <GiveLevelsCard section={sectionIndex} noun={noun} />
       <WarmUpCard ahead={ahead} />
+      <RequestCard />
+      <ThisSittingLine section={sectionIndex} />
     </section>
   );
 }
 
-/**
- * "This sitting" (story RD5), on top of the chapter end: where the sitting under way began, when, and the words
- * looked up or marked in it, each answering as in the book; Open in the diary, and Undo the marks from this sitting.
- * Left out when the sitting has no words yet.
- */
-function ThisSitting(): JSX.Element | null {
+/** The reading session under way, when it has words yet. */
+function sittingNow(): Sitting | null {
   const id = currentSitting.value;
   vocabularyVersion.value;
-  const sitting: Sitting | undefined = id ? sittings.value.find((s) => s.id === id) : undefined;
-  if (!sitting || sitting.words.length === 0) return null;
+  const sitting = id ? sittings.value.find((s) => s.id === id) : undefined;
+  return sitting && sitting.words.length > 0 ? sitting : null;
+}
+
+/**
+ * The chapter end each reading session was first shown in full at (story MA10): that one keeps showing it in full,
+ * every later chapter end of the same reading session shows one line.
+ */
+const shownInFull = new Map<string, number>();
+
+/** Whether this chapter end shows the reading session in full: the first of the session to come into view. */
+function inFullHere(sitting: Sitting, section: number): boolean {
+  const first = shownInFull.get(sitting.id);
+  return first === undefined || first === section;
+}
+
+/** Call `seen` once the element comes into view (a chapter end is drawn under the text before it is reached). */
+function useSeen(seen: () => void): { current: HTMLDivElement | null } {
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = element.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      seen();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return element;
+}
+
+/**
+ * "This reading session" (stories RD5 and MA10), on top of the chapter end, at the first chapter end of a reading
+ * session: where it began, when, and the words looked up or marked in it, each answering as in the book; Open in the
+ * diary, and Undo the marks from this reading session. Left out when the reading session has no words yet, and at its
+ * later chapter ends, which show ThisSittingLine.
+ */
+function ThisSitting({ section }: { section: number }): JSX.Element | null {
+  const sitting = sittingNow();
+  const seen = useSeen(() => {
+    if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
+  });
+  if (!sitting || !inFullHere(sitting, section)) return null;
   const from = sitting.firstLine ? `From «${clipStart(sitting.firstLine)}» to here` : placeOf(sitting) ? `From ${placeOf(sitting)} to here` : 'Up to here';
   return (
-    <div class="hl-end-card hl-this-sitting" role="group" aria-label="This session">
-      <p class="hl-end-kicker">This session</p>
+    <div ref={seen} class="hl-end-card hl-this-sitting" role="group" aria-label="This reading session">
+      <p class="hl-end-kicker">This reading session</p>
       <p class="hl-end-legend" lang={sitting.language}>
         {from}, {whenSaid(sitting.start)}.
       </p>
@@ -164,6 +211,51 @@ function ThisSitting(): JSX.Element | null {
           Open in the diary
         </button>
         <UndoMarks key={sitting.id} sitting={sitting} look="book" />
+      </div>
+    </div>
+  );
+}
+
+/** "This reading session: 23 words marked" with Open (story MA10), just above Go on to …, after the first chapter end. */
+function ThisSittingLine({ section }: { section: number }): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting || inFullHere(sitting, section)) return null;
+  const marked = marksOf(sitting).length;
+  const said = marked > 0 ? `${formatCount(marked)} ${marked === 1 ? 'word' : 'words'} marked` : `${formatCount(sitting.words.length)} ${sitting.words.length === 1 ? 'word' : 'words'} looked up`;
+  return (
+    <div class="hl-sitting-line" role="group" aria-label="This reading session">
+      <p class="hl-sitting-line-text">This reading session: {said}</p>
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+        Open
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The request waiting for a chapter end (story MA6): its message, its button and Not now. One per chapter end: the one
+ * shown when it came into view stays the one this chapter end asks, and another waits for the next chapter end.
+ */
+function RequestCard(): JSX.Element | null {
+  const waiting = requestForChapterEnd.value;
+  const [asked, setAsked] = useState<Request | null>(null);
+  const shown = asked ?? waiting;
+  const seen = useSeen(() => {
+    chapterEndReached();
+    setAsked(requestForChapterEnd.peek());
+  });
+  if (!shown || !waitingRequests.value.includes(shown)) return <div ref={seen} class="hl-request-place" />;
+  return (
+    <div ref={seen} class="hl-end-card hl-request" role="group" aria-label={shown.message}>
+      <p class="hl-request-text">{shown.message}</p>
+      {shown.detail && <p class="hl-end-legend">{shown.detail}</p>}
+      <div class="hl-request-buttons">
+        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => answer(shown)}>
+          {shown.label}
+        </button>
+        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => putAway(shown)}>
+          Not now
+        </button>
       </div>
     </div>
   );

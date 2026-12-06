@@ -573,64 +573,33 @@ export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
   undo?: () => Promise<unknown>;
-  /** How long it stays, when not its kind's time (TOAST_MS). */
-  ms?: number;
+  /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
+  at: number;
 }
 /** At most one toast of each kind is shown. */
 export const toasts = signal<Toast[]>([]);
 
+const now = (): number => (typeof performance === 'undefined' ? Date.now() : performance.now());
+
 /**
- * How long each kind stays. An error stays until it is closed (CS22). An
- * undo toast stays long enough to be read and reached, and its timer stops
- * while the pointer or focus is on it (see holdToast), so it does not vanish
- * under a finger.
+ * Nothing goes on a timer (round A, story MA9). An undo or a notice stays until the reader's next step (see
+ * stepTaken), an error until × or until it no longer applies (MA7).
  */
-const TOAST_MS: Record<Toast['kind'], number> = { error: Infinity, undo: 20_000, notice: 8000 };
-const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
-
-function startTimer(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  const ms = toast.ms ?? TOAST_MS[toast.kind];
-  if (Number.isFinite(ms))
-    toastTimers.set(
-      toast,
-      setTimeout(() => {
-        markToastTimedOut();
-        dismissToast(toast);
-      }, ms),
-    );
-}
-
-/** When a toast last went by itself (its time ran out), by performance.now(); read by Toasts.tsx. */
-export let toastTimedOutAt = -Infinity;
-
-/** A toast or slip is going by itself now: a press where it stood, just after, is meant for it (Toasts.tsx). */
-export function markToastTimedOut(): void {
-  toastTimedOutAt = typeof performance === 'undefined' ? 0 : performance.now();
-}
-
-function showToast(toast: Toast): void {
-  // A toast replaced by a newer one of its kind loses its timer too.
-  for (const old of toasts.value) if (old.kind === toast.kind) dismissToast(old);
-  toasts.value = [...toasts.value, toast];
-  startTimer(toast);
-}
-
-/** Stop a toast's timer while the pointer is over it or focus is inside it. */
-export function holdToast(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  toastTimers.delete(toast);
-}
-
-/** Start a held toast's timer again, from the beginning; nothing for a toast already gone. */
-export function releaseToast(toast: Toast): void {
-  if (toasts.value.includes(toast)) startTimer(toast);
+function showToast(toast: Omit<Toast, 'at'>): void {
+  const shown: Toast = { ...toast, at: now() };
+  toasts.value = [...toasts.value.filter((old) => old.kind !== shown.kind), shown];
 }
 
 export function dismissToast(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  toastTimers.delete(toast);
   toasts.value = toasts.value.filter((t) => t !== toast);
+}
+
+/**
+ * The reader took a step at `when` (a press, a key, a page turn; story MA9): an undo or a notice that came before it
+ * has had its moment and goes. Reading is not a step.
+ */
+export function stepTaken(when: number = now()): void {
+  if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < when)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= when);
 }
 
 export function showError(message: string): void {
@@ -644,15 +613,14 @@ export function showNotice(message: string): void {
 
 /**
  * Where an undo goes instead of a toast while it is set: the definition
- * popup's state line, for an action taken in the popup (popup-undo.ts), so
+ * popup's top row, for an action taken in the popup (popup-undo.ts), so
  * that the same undo is not offered twice.
  */
 export const undoTarget: { current: ((message: string, undo: () => Promise<unknown>) => void) | null } = { current: null };
 
-/** `ms`: how long the toast stays, when not the undo toast's usual time. */
-export function showUndo(message: string, undo: () => Promise<unknown>, ms?: number): void {
+export function showUndo(message: string, undo: () => Promise<unknown>): void {
   if (undoTarget.current) undoTarget.current(message, undo);
-  else showToast({ kind: 'undo', message, undo, ...(ms !== undefined && { ms }) });
+  else showToast({ kind: 'undo', message, undo });
 }
 
 /** Drop the undo toast, for when another book or language makes it meaningless. */

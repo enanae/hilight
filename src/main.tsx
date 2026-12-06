@@ -36,6 +36,7 @@ import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
 import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
+import { watchReadingTime } from './app/requests';
 
 startTheme();
 startPressFeedback();
@@ -47,6 +48,8 @@ watchForBeginners();
 startTipEvents();
 startUseRecord({ book: reader.book });
 startDiary(reader);
+// Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
+watchReadingTime(() => reader.book.peek() !== null);
 registerServiceWorker();
 void countVisit();
 

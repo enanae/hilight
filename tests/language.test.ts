@@ -1,3 +1,4 @@
+import { assumedLine } from '../src/app/assumed-line';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, closeBook, openBookFile, UNSAFE_BOOK } from '../src/app/actions';
 import {
@@ -166,8 +167,9 @@ describe('opening a book', () => {
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections }));
     await openBookFile(epubFile());
     expect(language.value).toBe('ko');
-    // The slip says it, with Change (story O2).
-    expect(actionToast.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^Opened in Korean\b/), detail: expect.stringMatching(/The book said English\.$/), label: 'Change' }));
+    // A line in the book says it, with Change (stories O2 and MA5); nothing over the page.
+    expect(assumedLine.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^Opened in Korean\b/), detail: expect.stringMatching(/The book said English\.$/) }));
+    expect(actionToast.value).toBeNull();
   });
 
   it('remembers a language chosen while the book is open, and uses it when the book is opened again', async () => {

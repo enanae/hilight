@@ -15,12 +15,6 @@ import { whatChangedDue } from './what-changed';
 export const tipInSlip = signal(false);
 
 /**
- * Whether the slip saying what was assumed on opening a book is offered (actions.ts): the first tip waits for it,
- * since the two share the slip's place and the tip pushed it out within seconds, before Change could be reached (R17).
- */
-export const assumedSlipShown = signal(false);
-
-/**
  * Something takes the slip's place above the footline (the What changed card waits for a book, then lies there), or a
  * file that did not open takes the page's place, with its buttons where the slip would lie.
  */

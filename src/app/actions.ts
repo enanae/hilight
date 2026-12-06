@@ -1,5 +1,6 @@
 /** The operations behind the buttons and shortcuts. */
-import { assumedSlipShown, slipCover } from './slip';
+import { slipCover } from './slip';
+import { assumedLine, createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, offPath, shownLevels } from './level-order';
 import { isFirstMark, tapResult } from './tap-marks';
@@ -26,11 +27,9 @@ import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
-import { onePage } from './contents';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
-import { bookAsReadOpen } from './light-surfaces';
 import { reportStorageProblem } from '../storage';
 import { openOnShelf, refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
@@ -55,8 +54,6 @@ import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
 import { clearPanelMessage } from './panel-state';
 import {
-  actionToast,
-  markToastTimedOut,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -66,7 +63,6 @@ import {
   fontSize,
   justify,
   language,
-  languagePackLoading,
   defaultBookLanguage,
   levels,
   lineSpacing,
@@ -88,7 +84,6 @@ import {
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
-  type ActionToast,
   type LanguageSource,
   type ReadingPosition,
   type WordContext,
@@ -101,6 +96,7 @@ export const reader = createReader({
   vocabulary,
   // Under a chapter's last line: its title, mark the rest, the warm-up for the next one; or the end of the book.
   chapterEnd: (doc) => createChapterEnd(doc),
+  chapterStart: (doc) => createAssumedLine(doc),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
   onDefine: (span, byRightClick) => {
@@ -509,7 +505,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     keptOnShelf(false);
     return;
   }
-  sayWhatWasAssumed(firstOpen);
+  sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
   if (openedIn) void offerSortFirst(openedIn);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
@@ -528,65 +524,15 @@ async function picturesIn(book: Book): Promise<number> {
   return count;
 }
 
-/** Placeholder text, for the writer: the slip's button that opens "This book, as HiLight read it". */
-export const CHANGE_ASSUMED = 'Change';
-
-/** The slip saying what was assumed, while it is offered, and where the reader was when it was (Reader.progress). */
-let assumedOffer: ActionToast | null = null;
-let assumedAt: number | null = null;
-/** How long the slip saying what was assumed stays, when the reader neither reads on nor puts it away (Ane: it stayed forever on a one-page tale). */
-export const ASSUMED_SLIP_MS = 12_000;
-let assumedTimer: ReturnType<typeof setTimeout> | undefined;
-
-function dropAssumedOffer(): void {
-  clearTimeout(assumedTimer);
-  assumedSlipShown.value = false;
-  if (assumedOffer && actionToast.peek() === assumedOffer) actionToast.value = null;
-  assumedOffer = null;
-}
-
 /**
- * The slip after a book's first opening: what HiLight decided, when it differs from the file, with Change (story
- * O2). It goes by itself after a few seconds, once the reader reads on for a page, or another book opens, and × puts it away.
+ * The line after a book's first opening saying what HiLight decided, when it differs from the file, with Change (stories
+ * O2 and MA5): in the book, above the chapter it opened at, so nothing covers the page as a book opens.
  */
-function sayWhatWasAssumed(read: AsRead | null): void {
-  // Said about the book: while its language pack gets ready the book is not shown yet (LanguagePackProgress), so it waits.
-  if (languagePackLoading.peek()) {
-    const book = reader.book.peek();
-    const stop = languagePackLoading.subscribe((loading) => {
-      if (loading) return;
-      queueMicrotask(() => stop());
-      if (reader.book.peek() === book) sayWhatWasAssumed(read);
-    });
-    return;
-  }
+function sayWhatWasAssumed(read: AsRead | null, sectionIndex: number): void {
   asRead.value = read;
-  dropAssumedOffer();
   const slip = read && assumedSlip(read);
-  assumedOffer = slip && {
-    ...slip,
-    label: CHANGE_ASSUMED,
-    run: () => (bookAsReadOpen.value = true),
-    dismissed: dropAssumedOffer,
-  };
-  assumedAt = reader.progress.peek();
-  if (!assumedOffer) return;
-  actionToast.value = assumedOffer;
-  assumedSlipShown.value = true;
-  assumedTimer = setTimeout(() => {
-    markToastTimedOut();
-    dropAssumedOffer();
-  }, ASSUMED_SLIP_MS);
-  stopWatchingReadingOn ??= effect(() => {
-    const progress = reader.progress.value;
-    if (assumedAt === null) assumedAt = progress;
-    if (!assumedOffer || progress === null || assumedAt === null || Math.abs(progress - assumedAt) < onePage(reader.sectionLengths.value)) return;
-    dropAssumedOffer();
-  });
+  assumedLine.value = slip ? { ...slip, sectionIndex } : null;
 }
-
-/** Watches for the reader reading on, from the first slip saying what was assumed. */
-let stopWatchingReadingOn: (() => void) | undefined;
 
 /** The title the reader gives the open book in "This book, as HiLight read it": shown at once, and on the shelf. */
 export function renameOpenBook(title: string): void {
@@ -836,6 +782,7 @@ export function closeBook(): void {
   definition.value = null;
   referenceOpen.value = false;
   dismissUndo();
+  assumedLine.value = null;
   opening.value = null;
   forgetLastTitle();
   clearBook().then(refreshShelf, () => {});

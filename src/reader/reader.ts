@@ -78,6 +78,11 @@ export interface ReaderOptions {
    */
   chapterEnd?(doc: Document): ChapterEnd;
   /**
+   * What is shown at a chapter's start, above its text (a line saying what HiLight guessed about the book, story MA5):
+   * made once with its row, then told the section shown (null while one loads or none is shown).
+   */
+  chapterStart?(doc: Document): ChapterStart;
+  /**
    * Changes whenever a setting changes how the text is laid out (text size,
    * line spacing, justification, the page's width). The first word on screen
    * is kept where it is while the text is laid out again.
@@ -94,6 +99,12 @@ export interface ChapterEnd {
    * before the next part; null takes it away.
    */
   part?(box: HTMLElement, at: { sectionIndex: number; part: number; label: string | null } | null): void;
+}
+
+/** What the reader shows at a chapter's start, above its text (see ReaderOptions.chapterStart). */
+export interface ChapterStart {
+  readonly row: HTMLElement;
+  show(sectionIndex: number | null): void;
 }
 
 /**
@@ -283,7 +294,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -309,6 +320,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     end: HTMLElement;
     startNext: HTMLElement;
     endOffer: ChapterEnd | null;
+    startNote: ChapterStart | null;
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
@@ -976,6 +988,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     const index = sectionIndex.value;
     mounted.endOffer?.show(index);
+    mounted.startNote?.show(index);
     placePartEnds(index);
     const b = book.value;
     const noun = sectionNoun(b);
@@ -1058,6 +1071,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (button.parentElement) button.parentElement.hidden = rows;
     }
     mounted.endOffer?.show(null);
+    mounted.startNote?.show(null);
     clearPartEnds();
     // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
     // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
@@ -1256,7 +1270,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       view.content.after(endRow);
       const endOffer = chapterEnd?.(doc) ?? null;
       if (endOffer) endRow.before(endOffer.row);
-      mounted = { scroller, host, view, start, end, startNext, endOffer };
+      const startNote = chapterStart?.(doc) ?? null;
+      if (startNote) view.content.before(startNote.row);
+      mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span, finger) => {
