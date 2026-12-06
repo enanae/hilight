@@ -8,11 +8,16 @@ import { gunzipText } from './download';
 
 export type ParadigmKind = 'verb' | 'noun' | 'adj';
 
+/** A noun's gender, for its article ("el / los"): masculine, feminine, or either ("el / la estudiante"). */
+export type NounGender = 'm' | 'f' | 'mf';
+
 /** One word's table: each cell's form, by the cell's name ("ind.pres.1s", "pl"); a cell with no form is absent. */
 export interface Paradigm {
   word: string;
   kind: ParadigmKind;
   cells: ReadonlyMap<string, string>;
+  /** A noun's gender, where the file gives it. */
+  gender?: NounGender;
 }
 
 /** The languages with a table file (public/forms/paradigms.<language>.txt.gz). */
@@ -44,7 +49,7 @@ export function parseParadigms(text: string): ParadigmTable {
   return {
     of(word) {
       return (lines.get(word) ?? []).flatMap((line) => {
-        const [, kind, forms] = line.split('\t');
+        const [, kind, forms, gender] = line.split('\t');
         const names = kind ? cellsOf.get(kind) : undefined;
         if (!names || !forms || !isKind(kind)) return [];
         const cells = new Map<string, string>();
@@ -53,10 +58,14 @@ export function parseParadigms(text: string): ParadigmTable {
           const name = names[i];
           if (form !== null && name) cells.set(name, form);
         });
-        return [{ word, kind, cells }];
+        return [{ word, kind, cells, ...(isGender(gender) && { gender }) }];
       });
     },
   };
+}
+
+function isGender(gender: string | undefined): gender is NounGender {
+  return gender === 'm' || gender === 'f' || gender === 'mf';
 }
 
 function isKind(kind: string | undefined): kind is ParadigmKind {

@@ -10,7 +10,8 @@ The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
     @<kind> <cell> <cell> ...          the cells of each kind of table, in order
     <word>\t<kind>\t<form> <form> ...   one form per cell; "-" for none, "=" for the word itself, else the number of
-                                         letters kept from the word followed by the rest ("4go" from tener is "tengo")
+                                         letters kept from the word followed by the rest ("4go" from tener is "tengo");
+                                         a noun may add \t<gender>: m, f or mf (for its article, "el / los")
 A cell with two forms keeps the first. Forms with a space or a hyphen are left out. Nothing is made up: a cell
 Wiktionary does not fill stays empty, apart from an adjective that is the same for both genders, whose feminine
 singular is the word itself.
@@ -20,6 +21,14 @@ import gzip, json, sys, unicodedata
 PERSONS = [('1s', {'first-person', 'singular'}), ('2s', {'second-person', 'singular'}), ('3s', {'third-person', 'singular'}),
            ('1p', {'first-person', 'plural'}), ('2p', {'second-person', 'plural'}), ('3p', {'third-person', 'plural'})]
 SKIP_ALWAYS = {'vos-form', 'negative', 'combined-form', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard', 'misspelling', 'alternative'}
+
+def noun_gender(d):
+    """m, f or mf from the noun's head template ({{es-noun|m}}, {{es-noun|mfbysense}}); None when it gives none."""
+    for h in d.get('head_templates', []):
+        g = (h.get('args') or {}).get('1', '').split('-')[0]
+        if g.startswith('mf'): return 'mf'
+        if g in ('m', 'f'): return g
+    return None
 
 def tense(cell, tags, skip=()):
     return [(f'{cell}.{p}', tags | ptags, set(skip)) for p, ptags in PERSONS]
@@ -77,10 +86,10 @@ def main():
         filled = sum(1 for c in cells[1:] if c is not None) if kind != 'verb' else sum(1 for c in cells if c is not None)
         if filled == 0 or (kind == 'verb' and filled < 12): continue
         key = (word, kind)
-        if key not in entries: entries[key] = cells
+        if key not in entries: entries[key] = (cells, noun_gender(d) if kind == 'noun' else None)
     out = [f'#hilight-paradigms 1 {lang}'] + [f'@{k} ' + ' '.join(c for c, *_ in v) for k, v in kinds.items()]
-    for (word, kind), cells in sorted(entries.items()):
-        out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells))
+    for (word, kind), (cells, gender) in sorted(entries.items()):
+        out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))
     data = ('\n'.join(out) + '\n').encode()
     with open(f'public/forms/paradigms.{lang}.txt.gz', 'wb') as fh:
         fh.write(gzip.compress(data, 9, mtime=0))

@@ -145,10 +145,11 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(400);
-  // One step in: "‹ Vocabulary" and Close, side by side, in the last row (CF3).
-  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .frame-last button')].map((b) => ({ text: b.textContent.trim(), width: Math.round(b.getBoundingClientRect().width) })));
-  assert.deepEqual(row.map((b) => b.text), ['Vocabulary', 'Close'], 'the last row one step in');
-  assert.ok(row[0].width < row[1].width, `"‹ Vocabulary" is narrower than Close (${row[0].width} < ${row[1].width})`);
+  // The word's sheet ends with "‹ | Back to list | ›" (story VT6); its middle button is the widest.
+  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => ({ text: b.textContent.trim(), width: Math.round(b.getBoundingClientRect().width) })));
+  assert.equal(row.length, 3, `the word's last row (${JSON.stringify(row)})`);
+  assert.equal(row[1].text, 'Back to list', 'the middle button of the last row');
+  assert.ok(row[0].width < row[1].width && row[2].width < row[1].width, `the arrows are narrower than Back to list (${JSON.stringify(row)})`);
 
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('#vocab-panel.open:not(.showing-entry)'), { message: 'back: the list again, the panel open' });

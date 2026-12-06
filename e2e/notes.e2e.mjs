@@ -242,11 +242,15 @@ export async function noteOnASavedPhrase(ctx) {
   const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
   await page.click(search.x, search.y);
   await type(page, 'she lived');
-  const row = await page.waitFor(() => {
-    const r = document.querySelector('#vocab-panel .vb-phrase-row');
-    return r ? { note: r.querySelector('.vb-note-text')?.textContent ?? null, mark: r.querySelector('.vb-note-mark') !== null } : null;
+  // Found by its note: one row wearing the note's mark (VT9); opened, its page shows the note under the definition.
+  const mark = await page.waitFor(() => {
+    const r = document.querySelector('#vocab-panel .vb-item');
+    return r ? r.querySelector('.vb-note-mark') !== null : null;
   }, { message: 'the phrase found by its note' });
-  assert.deepEqual(row, { note: text, mark: true });
+  assert.equal(mark, true, 'the row wears the note mark');
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-item .vb-row-btn').click());
+  const shown = await page.waitFor(() => document.querySelector('#vocab-panel .vt-word .vt-word-note-text')?.textContent ?? null, { message: 'the note on the phrase page' });
+  assert.equal(shown, `“${text}”`);
 }
 
 /** Two saved phrases that share "señales", written into the phrases' database before the app reads it. */

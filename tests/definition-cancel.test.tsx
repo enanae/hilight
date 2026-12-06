@@ -18,7 +18,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 const { defineWord, retryDefinition } = await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
-const { WordEntry } = await import('../src/app/components/vocab/WordEntry');
+const { WordSheet } = await import('../src/app/components/vocab/WordSheet');
 
 function span(word: string, parts?: string): HTMLElement {
   const element = document.createElement('span');
@@ -63,13 +63,13 @@ describe('the popup lookup', () => {
 });
 
 describe('the word entry\'s lookup', () => {
-  const props = { language: 'nb', book: null, splitting: 0, position: null, note: null, onReadThere: () => {} };
+  const props = { language: 'nb', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, steps: { previous: null, next: null, orderName: 'Recent', onStep: () => {} }, backLabel: 'Back to list', onBack: () => {} };
   const group = (word: string) => ({ key: word, words: [{ word, level: 0 as const }] });
 
   it('is cancelled when the entry shows another word', () => {
-    const { rerender } = render(<WordEntry {...props} group={group('hund')} />);
+    const { rerender } = render(<WordSheet {...props} group={group('hund')} />);
     const first = signals.get('hund');
-    rerender(<WordEntry {...props} group={group('katt')} />);
+    rerender(<WordSheet {...props} group={group('katt')} />);
     expect(first?.aborted).toBe(true);
     expect(signals.get('katt')?.aborted).toBe(false);
   });

@@ -23,7 +23,7 @@ import { familyOf, loadFamilies, splitShared, syllableFacts, syllablesOf, type F
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, RELATIVE_RADIUS, CENTRE_RADIUS, TREE_HEIGHT, TREE_WIDTH, type Place } from '../../../families/tree';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
-import { placeInBook } from '../../../vocab/occurrences';
+import { placeInBook, type Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { formatCount } from '../../format';
@@ -31,7 +31,7 @@ import { Icon } from '../Icon';
 import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
-import { changeHint, lastMet, percentIn } from './WordPeek';
+import { percentText } from '../../percent';
 import { pointsWithMouse, pressWord } from '../../input-modality';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
@@ -110,9 +110,6 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 
   return (
     <section class="vb-entry-section vb-family" lang={language}>
-      <h4 class="vb-entry-heading">
-        Family <span class="vb-entry-count">{lookHint()}</span>
-      </h4>
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
         family={family}
@@ -287,7 +284,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       style={circleStyle(place, radius)}
       onClick={onPress}
     >
-      <span class={'vb-node-word book-lang' + (relative.word.length > 8 ? ' long' : '')} lang={language}>
+      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 8 ? ' long' : '')} lang={language}>
         <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
@@ -448,7 +445,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         ) : occurrence ? (
           <SentenceText text={occurrence.sentence} language={language} matches={matches} />
         ) : (
-          <span class="vb-quiet">Not in the book open now. {changeHint().replace('any marked word', 'the word')}</span>
+          <span class="vb-quiet">Not in the book open now. {changeHint()}</span>
         )}
       </p>
       <div class="vb-tp-foot">
@@ -456,7 +453,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           <Icon name="chevron-left" size={20} />
         </button>
         <span class="vb-tp-where" aria-live="polite">
-          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentIn(occurrence.at)} in` : 'No sentences'}
+          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentText(occurrence.at)} in` : 'No sentences'}
         </span>
         <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
           <Icon name="chevron-right" size={20} />
@@ -499,19 +496,26 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
   );
 }
 
-/** The heading's hint: with a mouse a click on a word changes its level, as in the book, so the circle around it is what to click. */
-function lookHint(): string {
-  const mouse = pointsWithMouse();
-  // The locked mockup's words for a finger; a mouse's click on a word changes its level, so the circle is what to click.
-  return mouse ? 'click a circle to look, a word to set its level' : 'tap to look, hold to set a level';
-}
-
 /** Where a word has no family to show: said, so that the reader doesn't look for one (round finding). */
 export function NoFamily({ text }: { text: string }): JSX.Element {
   return (
     <section class="vb-entry-section vb-family">
-      <h4 class="vb-entry-heading">Family</h4>
       <p class="vb-hint">{text}</p>
     </section>
   );
+}
+
+/** The last sentence at or before the reader's place, else the first. */
+function lastMet(occurrences: readonly Occurrence[], readTo: number | null): number {
+  if (readTo === null) return 0;
+  let last = 0;
+  occurrences.forEach((o, i) => {
+    if (o.at <= readTo) last = i;
+  });
+  return last;
+}
+
+/** How a level is changed here: with a mouse a click, with a finger a hold, as in the book. */
+function changeHint(): string {
+  return pointsWithMouse() ? 'Click the word to change its level, as in the book.' : 'Hold the word to change its level, as in the book.';
 }

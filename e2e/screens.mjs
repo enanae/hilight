@@ -739,7 +739,7 @@ const SCENES = [
         await pause(page, 100);
         const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry .vb-entry-meaning:not(:has(.vb-quiet))') ?? document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'the word' });
+        await page.waitFor(() => document.querySelector('#vocab-panel .vt-word .vb-entry-meaning:not(:has(.vb-quiet))') ?? document.querySelector('#vocab-panel .vt-word'), { timeout: 30_000, message: 'the word' });
         await pause(page, 300);
         await ctx.capture('vocab-detail', { note: `"${row.word}", opened from its row` });
         await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });

@@ -62,7 +62,9 @@ async function openPhrases(page) {
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
 }
 
-const rows = (page) => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-phrase-row')].map((r) => r.textContent));
+const rows = (page) => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-item')].map((r) => r.textContent));
+/** A listed phrase's level, as its mark says it (VT9: one line, the phrase in its mark). */
+const rowLevels = (page) => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-item .vb-phrase-text')].map((m) => m.dataset.level));
 
 export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
@@ -79,20 +81,21 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   await page.waitForBook();
   assert.deepEqual(await page.counts(), before, 'the counts are the same after a reload');
   await openPhrases(page);
-  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-phrase-row').length === 1, { message: 'the saved phrase listed' });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 1, { message: 'the saved phrase listed' });
   const [row] = await rows(page);
   assert.ok(row.startsWith('Marta vivía en'), `the row shows the phrase: ${row}`);
-  assert.ok(row.includes('Marta vivía en') && /learning/i.test(row), `the row shows its status: ${row}`);
+  assert.deepEqual(await rowLevels(page), ['1'], 'the row wears the Learning mark');
   if (SHOTS) await page.screenshot(`${SHOTS}/phrases-list.png`);
 
   // Words stay as they were: the Words list does not hold the phrase.
   assert.deepEqual(await page.counts(), before, 'the phrase is not counted with the words');
 
-  // A tap opens the sheet, with its status.
-  const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-phrase-row')));
+  // A tap opens the phrase's own page in Vocabulary (VT9, VT17), with its level picked; no second sheet on top.
+  const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-item .vb-row-btn')));
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the saved phrase sheet' });
-  assert.match(await current(page), /Learning/);
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word[aria-label="Marta vivía en"]'), { message: 'the saved phrase page' });
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-levels [aria-pressed="true"]')?.textContent.trim()), 'Learning');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel opened over it');
 }
 
 export async function phoneUndoTakesTheSavedPhraseBack(ctx) {

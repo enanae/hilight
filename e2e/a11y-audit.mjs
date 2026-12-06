@@ -968,7 +968,7 @@ async function main() {
           await pause(page, 150);
           const f2 = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
           await page.click(f2.x, f2.y);
-          await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
+          await page.waitFor(() => document.querySelector('#vocab-panel .vt-word'), { timeout: 30_000, message: 'entry' });
           await survey('vocab-entry', { scope: '#vocab-panel', keys: false });
           await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
         }

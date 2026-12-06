@@ -11,6 +11,7 @@ import { settleFormTable } from '../src/forms/registry';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { phraseStore } from '../src/phrases/store';
 
 vi.mock('../src/dictionary/lookup', () => ({
   lookupWord: vi.fn(),
@@ -151,6 +152,40 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
   });
 
+  it('says when saved phrases match the search too, with a button to show them', async () => {
+    const words = ['el', 'perro', 'viejo'];
+    await phraseStore.put({ language: 'es', id: words.join(' '), text: 'el perro viejo', words, translation: 'the old dog', sentence: null, book: null, level: 1, saved: '2026-11-30T10:00:00.000Z' });
+    await openPanel();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'perro' } });
+    await waitFor(() => expect(screen.getByText('1 of your phrases matches too')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Show phrases' }));
+    await waitFor(() => expect(screen.getByText('el perro viejo')).toBeTruthy());
+    expect(screen.queryByText(/phrases match/)).toBeNull();
+    await phraseStore.remove('es', 'el perro viejo');
+  });
+
+  it('opens a phrase in the same sheet as a word: its level, its words, and Forget with Undo (VT9)', async () => {
+    const words = ['el', 'perro', 'viejo'];
+    await phraseStore.put({ language: 'es', id: words.join(' '), text: 'el perro viejo', words, translation: 'the old dog', sentence: 'Vino el perro viejo.', book: 'Test', level: 1, saved: '2026-11-30T10:00:00.000Z' });
+    await openPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Phrases' }));
+    fireEvent.click(await screen.findByText('el perro viejo', { selector: '.vb-row-word' }));
+    const sheet = await screen.findByRole('dialog', { name: 'el perro viejo' });
+    expect(within(sheet).getByText('the old dog')).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Back to list' })).toBeTruthy();
+    // One sheet: the book's own phrase panel is not opened on top.
+    expect(document.querySelectorAll('.vt-word')).toHaveLength(1);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));
+    await waitFor(() => expect(phraseStore.get('es', 'el perro viejo')?.level).toBe(2));
+    fireEvent.click(within(sheet).getByRole('tab', { name: 'Words' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Forget this phrase' }));
+    await waitFor(() => expect(phraseStore.get('es', 'el perro viejo')).toBeUndefined());
+    expect(screen.queryByRole('dialog', { name: 'el perro viejo' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(phraseStore.get('es', 'el perro viejo')?.level).toBe(2));
+    await phraseStore.remove('es', 'el perro viejo');
+  });
+
   it('clears the search with its own ×, shown only while the field holds text', async () => {
     await openPanel();
     expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
@@ -170,7 +205,7 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
     await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     // The click is the word's: the word is not opened.
-    expect(document.querySelector('.vb-entry')).toBeNull();
+    expect(document.querySelector('.vt-word')).toBeNull();
     // A click is easily given by accident in a list: it can be undone.
     await waitFor(() => expect(placedMessage.value?.message).toBe('“casa” is now Known'));
     const undo = placedMessage.value;
@@ -238,7 +273,7 @@ describe('VocabPanel with saved words', () => {
     await openPanel();
     await waitFor(() => row('casa'));
     fireEvent.click(row('casa'));
-    await waitFor(() => expect(document.querySelector('.vb-entry')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.vt-word')).not.toBeNull());
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(lastLooked.value).toEqual({ language: 'es', word: 'casa' });
   });
@@ -358,7 +393,7 @@ describe('VocabPanel with a book open', () => {
     await openPanel();
     await scanned();
     await waitFor(() => expect(listedWords()).toContain('perro'));
-    expect(document.querySelector('.vb-entry')).toBeNull();
+    expect(document.querySelector('.vt-word')).toBeNull();
     expect(lastLooked.value).toEqual({ language: 'es', word: 'perro' });
   });
 
@@ -439,9 +474,8 @@ describe('VocabPanel with a book open', () => {
     expect(lookupWord).toHaveBeenCalledWith('es', 'casa', { fresh: false, signal: expect.any(AbortSignal) });
     expect(screen.queryByText('Look up again')).toBeNull();
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
-    // "‹ Vocabulary": in the last row on a phone (both drawn; CSS shows one).
-    fireEvent.click(document.querySelector<HTMLElement>('#vocab-panel .frame-last .frame-back')!);
-    await waitFor(() => expect(document.querySelector('.vb-entry')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));
+    await waitFor(() => expect(document.querySelector('.vt-word')).toBeNull());
     fireEvent.click(row('come'));
     fireEvent.click(await screen.findByText('Look up again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'come', { fresh: true, signal: expect.any(AbortSignal) }));
@@ -594,7 +628,7 @@ describe('a word\'s entry in a language without family data (story Q7)', () => {
     await openPanel();
     await waitFor(() => row('chat'));
     fireEvent.click(row('chat'));
-    await waitFor(() => expect(document.querySelector('.vb-entry')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.vt-word')).not.toBeNull());
     expect(document.querySelector('.vb-family')).toBeNull();
     expect(screen.queryByText('Family', { selector: 'h4' })).toBeNull();
   });
