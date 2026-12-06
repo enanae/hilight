@@ -75,6 +75,16 @@ export function pointsWithMouse(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+/** Whether the device has a touch screen (a phone, a tablet, a laptop with one): a finger's gestures apply. */
+export function hasTouch(): boolean {
+  return typeof window.matchMedia !== 'function' || window.matchMedia('(any-pointer: coarse)').matches;
+}
+
+/** Whether the device has a mouse or trackpad: the mouse's gestures apply. */
+export function hasMouse(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(any-pointer: fine)').matches;
+}
+
 /** "Tap" or "Click", for the device in hand. */
 export function pressWord(): 'Tap' | 'Click' {
   return pointsWithMouse() ? 'Click' : 'Tap';

@@ -89,7 +89,9 @@
   font-family: var(--font-book);
   font-weight: 500;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  /* A long word is hyphenated by the title's language ("Story-books"), not cut at any letter ("Storybook s", R18). */
+  hyphens: auto;
+  overflow-wrap: break-word;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }

@@ -122,6 +122,16 @@ export async function phoneIKnowSomeSwitchesTheQuestionToMarksIt(ctx) {
   await again.close();
 }
 
+export async function desktopWithNoTouchIsNotAskedWhatATapDoes(ctx) {
+  // A laptop with only a mouse: a tap means nothing there, so the box says what a click does instead (R18).
+  const page = await openSpanish(ctx, { size: DESKTOP, sortFirst: true, gestures: null });
+  await page.waitFor(`(${LEAD})()?.textContent.includes('How much Spanish')`, { message: 'the box' });
+  const text = await leadText(page);
+  assert.ok(!text.includes('A tap on a word'), 'no tap question');
+  assert.ok(text.includes('Click a word'), 'says what a click does');
+  await page.close();
+}
+
 export async function phoneAReaderWhoChoseIsNotAsked(ctx) {
   // A stored choice (a reader from before, or a later book): the box has no question.
   const page = await openSpanish(ctx, { sortFirst: true, gestures: 'hold-menu' });
@@ -291,14 +301,17 @@ export async function keysGiveLevelsInSort(ctx) {
 export async function screensForTheMockupCheck(ctx) {
   if (!process.env.E2E_SHOTS) return;
   for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
-    const first = await openSpanish(ctx, { size, sortFirst: true, gestures: null, levels: FIVE });
-    await first.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-    await sleep(300);
-    await shot(first, `${name}-1-box`);
-    await first.evaluate(`(${LEAD})().querySelectorAll('.tap-question button')[1].click()`);
-    await sleep(200);
-    await shot(first, `${name}-2-box-marks`);
-    await first.close();
+    // A device with no touch screen is not asked what a tap does (R18).
+    if (name === 'phone') {
+      const first = await openSpanish(ctx, { size, sortFirst: true, gestures: null, levels: FIVE });
+      await first.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
+      await sleep(300);
+      await shot(first, `${name}-1-box`);
+      await first.evaluate(`(${LEAD})().querySelectorAll('.tap-question button')[1].click()`);
+      await sleep(200);
+      await shot(first, `${name}-2-box-marks`);
+      await first.close();
+    }
 
     const page = await openSpanish(ctx, { size, gestures: 'ring', levels: FIVE });
     for (const word of ['casa', 'río', 'ventana', 'agua']) {

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsBook } from '../src/app/components/settings/SettingsBook';
 import { TapsTab } from '../src/app/components/settings/TapsTab';
 import { gestureScheme } from '../src/app/gesture-scheme';
@@ -93,10 +93,32 @@ describe('the settings book', () => {
   });
 });
 
+/** A device whose pointers are these: 'coarse' a finger, 'fine' a mouse or trackpad. */
+function pointers(...kinds: ('coarse' | 'fine')[]): void {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: kinds.some((kind) => query.includes(`any-pointer: ${kind}`)) }));
+}
+
 describe('the gesture map', () => {
+  // A laptop with a touch screen: both ways are asked.
+  beforeEach(() => pointers('coarse', 'fine'));
   afterEach(() => {
+    vi.unstubAllGlobals();
     gestureScheme.value = 'hold-menu';
     clickChangesLevel.value = false;
+  });
+
+  it('on a phone, asks only what a tap does: no mouse squares (R18)', () => {
+    pointers('coarse');
+    render(<TapsTab lit={null} />);
+    expect(screen.getByText('A tap on a word')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Mouse,/ })).toBeNull();
+  });
+
+  it('with a mouse and no touch screen, shows only the mouse squares: no tap question (R18)', () => {
+    pointers('fine');
+    render(<TapsTab lit={null} />);
+    expect(screen.queryByText('A tap on a word')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Mouse, Click: Definition/ })).toBeTruthy();
   });
 
   it('asks what a tap on a word does for a finger, and keeps the squares for the mouse (QM2)', () => {

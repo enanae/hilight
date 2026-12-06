@@ -59,3 +59,8 @@ export function isRightToLeft(language: string): boolean {
 export function formArrow(language: string): '→' | '←' {
   return isRightToLeft(language) ? '←' : '→';
 }
+
+/** Whether a language is written without spaces between its words (Japanese, Chinese, Thai and its neighbours). */
+export function writtenWithoutSpaces(language: string): boolean {
+  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(language.split('-')[0]!.toLowerCase());
+}

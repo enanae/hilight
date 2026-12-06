@@ -10,6 +10,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { colourValues } from '../../../levels/marks';
 import { TapQuestion } from '../../sort-first';
 import { clickChangesLevel } from '../../level-ring';
+import { hasMouse, hasTouch } from '../../input-modality';
 import { levels, showLastSeen } from '../../state';
 import type { GestureUsed } from './BookCard';
 import { BookSwitch } from './parts';
@@ -36,7 +37,17 @@ function swapMouse(): void {
 export function TapsTab({ lit }: { lit: GestureUsed | null }): JSX.Element {
   return (
     <div class="try-tab">
-      <TapQuestion look="app" />
+      {hasTouch() && <TapQuestion look="app" />}
+      {hasMouse() && <MouseMap lit={lit} />}
+      <BookSwitch label="Show where I last looked it up" hint="Under the definition, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
+    </div>
+  );
+}
+
+/** The mouse's row: what a click and a right-click give a word, two squares that swap. Only on a device with a mouse. */
+function MouseMap({ lit }: { lit: GestureUsed | null }): JSX.Element {
+  return (
+    <>
       <div class="gesture-map gesture-map-mouse" role="group" aria-label="What each mouse gesture does to a word">
         <span />
         {(['tap', 'hold'] as const).map((column) => (
@@ -47,8 +58,7 @@ export function TapsTab({ lit }: { lit: GestureUsed | null }): JSX.Element {
         <Row row="mouse" lit={lit?.row === 'mouse' ? lit.column : null} />
       </div>
       <p class="try-hint">Click a square to swap them. Then click or right-click a word above: the square you used lights up.</p>
-      <BookSwitch label="Show where I last looked it up" hint="Under the definition, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
-    </div>
+    </>
   );
 }
 
