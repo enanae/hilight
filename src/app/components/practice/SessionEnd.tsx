@@ -52,7 +52,7 @@ interface Props {
   /** For any other session: the language whose saved words are counted by level ("Your words in Spanish"). */
   wordsIn: string | null;
   /** The main button: "Start chapter III", "Read on" or "Close". */
-  doneLabel: string;
+  doneLabel: string | null;
   onDone(): void;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
@@ -113,7 +113,11 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   return (
     <>
       <div class="practice-end">
-        <h3 class="practice-end-title">{title}</h3>
+        {/* "‹ Undo" beside the result, away from Close in the last row (round E, CF9). */}
+        <div class="practice-end-head">
+          <h3 class="practice-end-title">{title}</h3>
+          <BackButton small />
+        </div>
         <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
           {summary}
         </p>
@@ -186,12 +190,14 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           })}
         </ul>
       </div>
-      <div class="practice-actions practice-end-actions">
-        <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
-          {doneLabel}
-        </button>
-        <BackButton />
-      </div>
+      {/* The main action ("Read on", "Start chapter III") above the Close row; with none, no second Close (CF9). */}
+      {doneLabel !== null && (
+        <div class="practice-actions practice-end-actions">
+          <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
+            {doneLabel}
+          </button>
+        </div>
+      )}
     </>
   );
 }

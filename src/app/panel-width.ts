@@ -18,8 +18,8 @@ export const BOOK_ROOM_REM = 22.5;
 export const KEY_STEP_PX = 16;
 
 /** The narrowest and widest the panel may be, in pixels, for a window of that width and a rem of that size. */
-export function widthBounds(viewportPx: number, remPx: number): { min: number; max: number } {
-  const min = DEFAULT_WIDTH_REM * remPx;
+export function widthBounds(viewportPx: number, remPx: number, ownPx = DEFAULT_WIDTH_REM * remPx): { min: number; max: number } {
+  const min = ownPx;
   const max = Math.max(min, Math.min(MAX_WIDTH_REM * remPx, viewportPx - BOOK_ROOM_REM * remPx));
   return { min, max };
 }
@@ -29,13 +29,21 @@ export function clampWidth(widthPx: number, bounds: { min: number; max: number }
   return Math.round(Math.min(Math.max(widthPx, bounds.min), bounds.max));
 }
 
+/**
+ * Where a place's width is kept: Vocabulary's as before; every other place in the column on a computer its own
+ * (round E, Frame A: a width the reader drags is kept per place).
+ */
+export function widthKey(place: string | null = null): string {
+  return place === null ? PANEL_WIDTH_KEY : `hilight-column-width-${place}`;
+}
+
 /** The width stored last, or null when none is (or what is stored is not a width). */
-export function readPanelWidth(): number | null {
-  const stored = Number(readStored(PANEL_WIDTH_KEY));
+export function readPanelWidth(place: string | null = null): number | null {
+  const stored = Number(readStored(widthKey(place)));
   return Number.isFinite(stored) && stored > 0 ? stored : null;
 }
 
 /** Keep the width for next time; null goes back to the panel's own width. */
-export function savePanelWidth(widthPx: number | null): void {
-  writeStored(PANEL_WIDTH_KEY, widthPx === null ? '' : String(Math.round(widthPx)));
+export function savePanelWidth(widthPx: number | null, place: string | null = null): void {
+  writeStored(widthKey(place), widthPx === null ? '' : String(Math.round(widthPx)));
 }

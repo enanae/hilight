@@ -182,7 +182,7 @@ describe('practice: the start', () => {
   it('closes with Escape', async () => {
     modal.value = 'practice';
     await open();
-    await act(() => void fireEvent.keyDown(screen.getByRole('dialog', { name: 'Practice' }), { key: 'Escape' }));
+    await act(() => void fireEvent.keyDown(screen.getByRole('dialog', { name: 'Practice' }).querySelector('.practice')!, { key: 'Escape' }));
     expect(modal.value).toBe(null);
   });
 });
@@ -469,7 +469,9 @@ describe('practice: the end screen', () => {
     expect(document.querySelector('.practice-end .practice-known-line')?.textContent).toBe('0 Known · 1 Learning');
     expect(document.querySelector('.practice-end .practice-known .practice-ready-bar')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Practise again' })).toBeNull();
-    await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.practice-end-actions')!).getByRole('button', { name: 'Close' })));
+    // No second Close above the frame's last row (round E, CF9): the frame's Close ends it.
+    expect(document.querySelector('.practice-end-actions')).toBeNull();
+    await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.frame-last')!).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBeNull();
   });
 });

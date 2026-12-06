@@ -632,7 +632,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   await sleep(3000);
   const visit = (await page.evaluate(() => window.__dict.count)) - start;
   const looked = await page.evaluate((from) => new Set(window.__dict.entries.slice(from)).size, startEntries);
-  await page.clickButton('Close', { within: '#footline' });
+  await page.clickButton('Close vocabulary', { within: '#vocab-panel .frame-last' });
   await sleep(1500);
   const after = (await page.evaluate(() => window.__dict.count)) - start;
   ctx.measure('vocabulary panel | Wiktionary requests for 300 saved words: on opening (3 s)', onOpen, '');

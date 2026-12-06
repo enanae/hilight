@@ -200,14 +200,17 @@ describe('App', () => {
     expect(within(dialog).queryByRole('textbox', { name: 'Dictionary link' })).toBeNull();
   });
 
-  it('saves a typed dictionary link when Escape closes Settings, and shows it on Data too', async () => {
+  it('saves a typed dictionary link when Escape leaves its page, and shows it on Data too', async () => {
     render(<App />);
     const dialog = await chooseOwnDictionary();
     const field = within(dialog).getByRole('textbox', { name: 'Dictionary link' });
     fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
     fireEvent.keyDown(field, { key: 'Escape' });
-    expect(modal.value).toBeNull();
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
+    // Escape goes one step at a time (round E, CF8): from the Fix page to the contents page, then out of Settings.
+    expect(modal.value).toBe('settings');
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Close' }), { key: 'Escape' });
+    expect(modal.value).toBeNull();
 
     act(() => void (modal.value = 'settings'));
     const again = await findDialog('Settings');
@@ -256,9 +259,9 @@ describe('App', () => {
     expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
     for (const name of ['What HiLight sends', 'See the tips again', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
     for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
-    // Close is a paper button at the bottom; no × in the title bar.
+    // Close is in the frame's last row (round E); no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });
-    expect(close.closest('.modal-closebar')).not.toBeNull();
+    expect(close.closest('.frame-last')).not.toBeNull();
     expect(dialog.querySelector('.modal-header button')).toBeNull();
     // Nothing about Focus mode, More, the toolbar or Word by word.
     expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);

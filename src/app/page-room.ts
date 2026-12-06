@@ -45,9 +45,9 @@ export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: 
   return Math.round(Math.min(0, left - textLeft));
 }
 
-/** The open column: Contents, Vocabulary or Practice, whichever is open. */
+/** The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). */
 function openColumn(doc: Document): HTMLElement | null {
-  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .practice-column');
+  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]');
 }
 
 /**

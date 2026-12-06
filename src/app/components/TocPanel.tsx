@@ -11,6 +11,9 @@ import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
+import { FrameHandle, FrameLastRow } from './frame/FrameParts';
+import { useBackCloses } from '../back-closes';
+import { useSwipeDownToClose } from '../swipe-close';
 import { scrollWithin } from '../scroll-within';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
@@ -46,6 +49,10 @@ export function TocPanel() {
   // Opening moves focus to the entry of the chapter on screen, else the first entry (with a book open the panel has no
   // close button of its own, story DD2; the slider is not first, as letter keys typed on it would not reach the
   // shortcuts); closing returns it to the button that opened the panel.
+  // The phone's back closes it (CF8).
+  useBackCloses(open, () => (panel.value = null));
+  // Swipe down closes it, following the finger (CF7).
+  useSwipeDownToClose(panelElement, () => (panel.value = null));
   useFocusReturn(open, panelElement, (root) => root.querySelector<HTMLElement>('.toc-link[aria-current="true"]') ?? root.querySelector<HTMLElement>('.toc-link'));
 
   useLayoutEffect(() => {
@@ -103,22 +110,17 @@ export function TocPanel() {
     <div
       ref={panelElement}
       id="toc-panel"
-      class={open ? 'toc-panel open' : 'toc-panel'}
+      class={open ? 'toc-panel frame frame-page frame-footline-closes open' : 'toc-panel frame frame-page frame-footline-closes'}
       dir={rtl ? 'rtl' : undefined}
       inert={!open}
       role="region"
       aria-labelledby="toc-panel-title"
     >
-      <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
-        <h2 id="toc-panel-title" class="sheet-title">
+      <FrameHandle />
+      <div class="toc-header frame-head" dir={rtl ? 'ltr' : undefined}>
+        <h2 id="toc-panel-title" class="sheet-title frame-title">
           Contents
         </h2>
-        {/* With a book open, the footline's Close (where ⋯ was) closes the panel: one Close, in thumb reach (story DD2). */}
-        {book === null && (
-          <button type="button" class="toolbar-btn" aria-label="Close contents" onClick={() => (panel.value = null)}>
-            <Icon name="close" />
-          </button>
-        )}
       </div>
       {choosingEdge.value && (
         <p class="toc-choosing" role="status">
@@ -163,6 +165,8 @@ export function TocPanel() {
           }}
         />
       </ul>
+      {/* One Close, where ⋯ was (round E, CF2); on a computer with a book open the footline's Close does it. */}
+      <FrameLastRow onClose={() => (panel.value = null)} closeName="Close contents" />
     </div>
   );
 }
