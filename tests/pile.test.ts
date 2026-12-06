@@ -13,6 +13,7 @@ import {
   saveCheck,
   skipName,
   gettingHarder,
+  keepAnswered,
   sourcesWithWords,
   startSort,
   tally,
@@ -120,6 +121,20 @@ describe('one sort (SP4 to SP7)', () => {
     expect(s.answers).toEqual(['skip', 'unsure', 'name']);
     expect(s.saved).toEqual({});
     expect(tally(s)).toEqual({ know: 0, unsure: 1, name: 1, skip: 1 });
+  });
+
+  it('closed half way through the pass, saves the words answered and keeps the rest to carry on (R18)', () => {
+    const none: Before = { level: UNKNOWN, name: false, skip: false };
+    const half = answer(answer(sortOf('ratón', 'diente', 'casa', 'perro'), 'know'), 'unsure');
+    const kept = keepAnswered(half, { ratón: none, diente: none, casa: none, perro: none })!;
+    expect(kept.save).toEqual({ ratón: { level: 2 } });
+    expect(kept.sort?.items.map((i) => i.word)).toEqual(['casa', 'perro']);
+    expect(kept.sort?.step).toBe('pass');
+    expect(kept.sort?.at).toBe(0);
+    expect(keepAnswered(sortOf('ratón'), { ratón: none })).toBeNull();
+    const all = keepAnswered(answer(sortOf('ratón'), 'know'), { ratón: none })!;
+    expect(all.save).toEqual({ ratón: { level: 2 } });
+    expect(all.sort?.step).toBe('end');
   });
 
   it('saves the check, then gives each Not sure card a level, then ends', () => {

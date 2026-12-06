@@ -4,7 +4,7 @@
  * that so many underlined words is normal at the start. A reader who already said "New to <language>" before page one
  * heard this there, and never gets it.
  */
-import { computed, effect } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
@@ -39,6 +39,32 @@ export function beginnerSlipDoneIn(): string[] {
 export function beginnerSlipDone(lang: string): void {
   const done = beginnerSlipDoneIn();
   if (!done.includes(lang)) writeStored(BEGINNER_SLIP_KEY, JSON.stringify([...done, lang]));
+}
+
+const NEW_TO_KEY = 'hilight-new-to';
+
+/** The languages the reader said they were new to, before page one ("New to Spanish"). */
+function newToLanguages(): string[] {
+  try {
+    const value: unknown = JSON.parse(readStored(NEW_TO_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The same, followed: a chapter end drawn before the answer takes it as soon as it is given. */
+const newTo = signal(newToLanguages());
+
+/** The reader said they are new to this language: the chapter end does not offer to mark its words Known (R18, Q4). */
+export function noteNewTo(lang: string): void {
+  if (newTo.peek().includes(lang)) return;
+  newTo.value = [...newTo.peek(), lang];
+  writeStored(NEW_TO_KEY, JSON.stringify(newTo.peek()));
+}
+
+export function saidNewTo(lang: string): boolean {
+  return newTo.value.includes(lang);
 }
 
 /** Whether the reader is a beginner on this book, by their words in the language and what they know of the book. */

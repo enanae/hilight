@@ -48,12 +48,13 @@ import { Icon } from './components/Icon';
 import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
 import { quickMarksVersion } from '../vocab/quick-marks';
 import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
+import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
-import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion } from './state';
+import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { withMiddleLabel } from './known-words';
 import { percentOf, percentText } from './percent';
@@ -105,12 +106,6 @@ function useQuestion(asking: boolean): void {
   }, [asking, open]);
 }
 
-/** Whether no card on this chapter end is asking a question now. */
-function useNoQuestion(): boolean {
-  const open = useContext(OpenQuestions);
-  return (open?.value ?? 0) === 0;
-}
-
 function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
   const book = reader.book.peek();
   // A tale's heading may end in a full stop ("Una donnina.") or carry a note's mark ("LES TROIS OURS. [1]", Ines,
@@ -149,15 +144,13 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   }, [sectionIndex, lang]);
   const unmarked = useUnmarked() ?? 0;
   const questions = useSignal(0);
-  // Sort the most used first leads while it is offered (MarkRestCard).
-  const sortLeads = useSortFirst() && unmarked > 0;
   if (!book || ahead === undefined) return null;
   const noun = sectionNoun(book);
   // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
   if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
     return (
       <OpenQuestions.Provider value={questions}>
-        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} main={!sortLeads && questions.value === 0} />
+        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} main={questions.value === 0} />
       </OpenQuestions.Provider>
     );
   }
@@ -173,7 +166,8 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         <ThisSitting section={sectionIndex} />
         <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
         <GiveLevelsCard section={sectionIndex} noun={noun} />
-        <WarmUpCard ahead={ahead} main={!sortLeads && questions.value === 0} />
+        {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
+        <WarmUpCard ahead={ahead} main={false} />
         <RequestCard />
         <ThisSittingLine section={sectionIndex} />
       </section>
@@ -340,7 +334,8 @@ const markedHere = signal<{ book: Book | null; section: number; part?: number; c
 
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
 function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
-  if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
+  vocabularyVersion.value;
+  if (unmarked > 0) return newHere(language.value) ? null : <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
   const marked = markedHere.value;
   if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
   // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
@@ -354,6 +349,9 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
             Undo
           </button>
         )}
+        <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
+          <Icon name="close" size={18} />
+        </button>
       </div>
     );
   }
@@ -440,7 +438,6 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
   const mark = useRef<HTMLButtonElement>(null);
   const sortFirst = useSortFirst();
   useQuestion(asking);
-  const noQuestion = useNoQuestion();
   const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
   // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
   // take focus from the text or from Contents open beside the page.
@@ -474,7 +471,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
         <button
           type="button"
           // While a question is asked (Mark them Known, Undo the marks), its answer is the one main button.
-          class={`hl-end-button hl-sort-first-btn${noQuestion && !asking ? ' hl-end-primary' : ''}`}
+          class="hl-end-button hl-sort-first-btn"
           tabIndex={-1}
           disabled={count === null || busy}
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
@@ -554,7 +551,15 @@ function GiveLevelsCard({ section, noun }: { section: number; noun: string }): J
 function useSortFirst(): boolean {
   const lang = language.value;
   vocabularyVersion.value;
-  return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
+  return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW && !newHere(lang);
+}
+
+/**
+ * The reader said they are new to the language and has few words in it yet: marking a chapter's words Known, or
+ * sorting them, is not for them (R18, Q4: a beginner was offered to mark 136 words Known).
+ */
+function newHere(lang: string): boolean {
+  return saidNewTo(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
 }
 
 /** "Known in Chapter III: 64%", "With your Learning words: 82%", its bar, the 6/12/20 choice and Warm up. */

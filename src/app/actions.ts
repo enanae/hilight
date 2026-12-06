@@ -964,6 +964,30 @@ export function defineWord(span: HTMLElement): void {
   showDefinition(popup, false);
 }
 
+/** Until when the next word opened is the panel moving on by itself after a mark, not a word the reader asked for. */
+let movedOnUntil = 0;
+/** How long a move-on may take to open its word (it may scroll there first). */
+const MOVE_ON_MS = 1500;
+
+/**
+ * The next word opened is the panel moving on after a mark (R18): it is not a lookup, so it does not go in the
+ * reading diary as looked up, nor become the word's "last looked up" place.
+ */
+export function nextOpenMovesOn(): void {
+  movedOnUntil = performance.now() + MOVE_ON_MS;
+}
+
+/** A move-on that opened something else (a saved phrase's sheet): the next word opened is asked for again. */
+export function forgetMoveOn(): void {
+  movedOnUntil = 0;
+}
+
+function tookMoveOn(): boolean {
+  const movedOn = performance.now() < movedOnUntil;
+  movedOnUntil = 0;
+  return movedOn;
+}
+
 /** Put the word's previous lookup on the popup, then remember this one in its place. */
 function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPopup, 'result'>): void {
   const lang = language.value;
@@ -972,6 +996,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
+  if (tookMoveOn()) return;
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.

@@ -314,6 +314,20 @@ export function saveCheck(sort: Sort, before: Record<string, Before>): { sort: S
   return { sort: { ...sort, step, card: 0, cards: [], before: { ...sort.before, ...before }, saved: { ...sort.saved, ...save } }, save };
 }
 
+/**
+ * A sort closed during the pass or the check keeps what was answered (R18: closing lost every Know it). In the pass,
+ * the words answered are saved as Save on the check would save them, and the sort left half done holds the words not
+ * reached yet, for Carry on. At the check every word is answered: closing saves it as Save does. Null when nothing was
+ * answered.
+ */
+export function keepAnswered(sort: Sort, before: Record<string, Before>): { sort: Sort | null; save: Record<string, Outcome> } | null {
+  if (sort.step === 'check') return saveCheck(sort, before);
+  if (sort.step !== 'pass' || sort.at === 0) return null;
+  const answered = saveCheck({ ...sort, items: sort.items.slice(0, sort.at), answers: sort.answers.slice(0, sort.at) }, before);
+  const rest = sort.items.slice(sort.at);
+  return { sort: rest.length > 0 ? { ...startSort(sort.language, sort.book, sort.source, rest), ...(sort.cut && { cut: sort.cut }) } : null, save: answered.save };
+}
+
 /** A Not sure card given its outcome: saved at once, and on to the next card, or the end after the last. */
 export function chooseCard(sort: Sort, outcome: Outcome): { sort: Sort; word: string } | null {
   const cards = unsure(sort);

@@ -410,3 +410,6 @@
     box-shadow: 0 0 0 2px Canvas;
   }
 }
+
+/* STUDY: a long section's paragraphs off screen are not laid out until near the screen. */
+#hilight-book[data-hl-long] p { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }

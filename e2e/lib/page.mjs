@@ -646,7 +646,14 @@ export class Page {
     return { usedSize, totalSize, nodes: metric('Nodes'), jsHeapUsed: metric('JSHeapUsedSize') };
   }
 
+  /**
+   * Close the tab and wait until it is gone, so that its last writes (the reading place, saved as it goes) are made
+   * before the next test clears the storage: a tab still closing wrote after that clear, and the next test opened the
+   * book at this one's place (place:reopenedBook…WithoutScrollAnchoring, 6 Dec).
+   */
   async close() {
+    const gone = this.connection.once('Target.detachedFromTarget', { test: (e) => e.targetId === this.targetId || e.sessionId === this.sessionId, timeout: 5000 }).catch(() => {});
     await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});
+    await gone;
   }
 }
