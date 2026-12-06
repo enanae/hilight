@@ -49,6 +49,11 @@ export function bandRows<T>(shown: readonly T[], nameOf: (level: T) => string = 
 export interface BandIgnore {
   /** Null where Ignore does not apply (a phrase already saved): the button stays, greyed out. */
   onIgnore: (() => void) | null;
+  /**
+   * A saved phrase: the slot says Forget instead (R19 Q9), so "Forget this phrase" sits where Ignore sits for a word.
+   * It has no key, so that I never forgets a phrase by accident.
+   */
+  forget?: () => void;
 }
 
 /**
@@ -136,7 +141,21 @@ export function LevelBand({
 }
 
 function IgnoreButton({ ignore, keys, disabled }: { ignore: BandIgnore; keys: boolean; disabled: boolean }) {
-  const { onIgnore } = ignore;
+  const { onIgnore, forget } = ignore;
+  if (forget) {
+    return (
+      <button
+        type="button"
+        class="level-band-ignore phrase-forget"
+        aria-label="Forget this phrase"
+        title="Take this phrase out of your saved phrases (Undo brings it back)"
+        disabled={disabled}
+        onClick={forget}
+      >
+        Forget
+      </button>
+    );
+  }
   return (
     <button
       type="button"

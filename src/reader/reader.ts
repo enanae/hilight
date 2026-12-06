@@ -210,6 +210,11 @@ export interface Reader {
   /** The shown section's text on screen (see ScreenSpan), or null while a section loads or nothing is laid out. */
   screenSpan(): ScreenSpan | null;
   /**
+   * How many screens of the chapter on screen are still below the screen, at the reader's own text size: 0 when the
+   * chapter's last line is on screen. Null while nothing is shown, or in vertical text.
+   */
+  screensLeft(): number | null;
+  /**
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
@@ -1704,6 +1709,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const to = atSectionEnd() || !last ? 1 : Math.min(1, (textOffsetOf(content, last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
       return { sectionIndex: sectionIndex.value, from, to: Math.max(from, to), parts };
+    },
+
+    screensLeft() {
+      if (!mounted || !shown || busy.value || vertical.value) return null;
+      const { scroller, view } = mounted;
+      const box = scroller.getBoundingClientRect();
+      if (box.height <= 0) return null;
+      // The chapter ends where the next part of the file starts, else where the section's text ends.
+      const next = words.parts[partOnScreen() + 1]?.start ?? null;
+      const end = next ? next.getBoundingClientRect().top : view.content.getBoundingClientRect().bottom;
+      return Math.max(0, (end - box.bottom) / box.height);
     },
 
     async markSectionKnown(atEnd: boolean | number = false) {

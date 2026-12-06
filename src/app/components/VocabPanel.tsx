@@ -474,6 +474,9 @@ export function VocabPanel(): JSX.Element {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     setShownPhrase(id);
     setOpenPhraseId(id);
+    // A phrase picked in the list takes the page's place: a word's page open beside the list (a laptop) closes, or
+    // the phrase showed only a click later (R19).
+    setEntries([]);
   };
   const families = useFamilies(lang);
   // The words the reader has met: those of the open book (by the forms they show too), and every saved word.
@@ -683,7 +686,12 @@ export function VocabPanel(): JSX.Element {
   /** "Open in book": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
-    void reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth });
+    // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
+    const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
+    // Loaded when used: back-to-place watches the reader from the moment it loads.
+    void import('../back-to-place').then(({ goKeepingPlace }) =>
+      goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name),
+    );
   }
 
   /** The phrases before and after the open one, as for a word. */

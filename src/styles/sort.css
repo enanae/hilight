@@ -501,6 +501,14 @@ button.sort-list-row:focus-visible {
   border: 0;
   background: none;
 }
+/* On a touch screen (an iPad) the answers sit at the column's foot, where the thumbs are, and stay there from card to
+   card: following the card, they moved 70 px when a sentence wrapped, and a second tap answered wrongly (R19). */
+@media (pointer: coarse) {
+  .sort-lap .sort-band {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+}
 .sort-lap .sort-answers {
   display: flex;
   flex-wrap: wrap;
@@ -752,4 +760,9 @@ button.sort-list-row:focus-visible {
 }
 .give-done-back {
   min-height: 48px;
+}
+/* Hidden for "Most common in this book", but its room is kept (R19: the Sort button moved 80 px). */
+.sort-how-many[hidden] {
+  display: block;
+  visibility: hidden;
 }
