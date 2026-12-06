@@ -27,14 +27,14 @@ const row = (page) =>
     const control = window.__e2e.popup()?.querySelector('.level-band');
     if (!control) return null;
     const buttons = [...control.querySelectorAll('button')];
-    const name = (b) => window.__e2e.text(b).trim();
+    const name = (b) => b.getAttribute('aria-label') ?? window.__e2e.text(b).trim();
     return { names: buttons.map(name), pressed: buttons.filter((b) => (b.getAttribute('aria-pressed') ?? b.getAttribute('aria-current')) === 'true').map(name) };
   });
 
 async function tapInRow(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button` },
@@ -79,7 +79,8 @@ const savedPhrases = (page) =>
       }),
   );
 
-const ROW = ['Unknown', 'Learning', 'Known'];
+// Ignore ends the same row since the level row became "Aa" samples (iPhone-native round, Row 3).
+const ROW = ['Unknown', 'Learning', 'Known', 'Ignore'];
 
 /** The word whose popup is open, as printed. */
 const pressedWord = () => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent ?? null;
@@ -96,7 +97,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   await page.waitFor(() => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent !== 'casa', { message: 'moved on after Learning' });
   const again = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(again.x, again.y);
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), { message: 'casa\'s popup at Learning' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), { message: 'casa\'s popup at Learning' });
   await tapInRow(page, 'Unknown');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '0', { message: 'casa unknown again' });
   await sleep(400);

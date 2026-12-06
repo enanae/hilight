@@ -176,7 +176,7 @@ async function select(page, words) {
 /** Choose a level in the open sheet's level row. */
 async function choose(page, name) {
   const rect = await page.evaluate((n) => {
-    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === n);
+    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === n);
     return b ? window.__e2e.rect(b) : null;
   }, name);
   assert.ok(rect, `the level ${name}`);

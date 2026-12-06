@@ -3,7 +3,7 @@
  * one surface: the top bar and the bottom bar are on the desk tone and stay put; the page between them is paper and
  * alone scrolls. The top bar holds the headword, its definition on the line under it and the reader's note; it keeps
  * its size while the page scrolls, so nothing jumps (story IN6). The bottom bar, where the thumb is, holds the tabs
- * (In context, Other forms, Family) as a pick-one row (IN1), "Your level for this word", the level row, and the row
+ * (In context, Other forms, Family) as a pick-one row (IN1), the level row with the line naming the chosen level, and the row
  * before and after in the list with Back to list between them. The list stays underneath, so Back to list finds it
  * scrolled where it was.
  */
@@ -35,8 +35,6 @@ export function SheetFrame<T extends string>(props: {
   /** "About this word". */
   tabsLabel: string;
   steps: SheetSteps;
-  /** "Your level for this word", above the level row. */
-  levelCaption: string;
   /** The level row (LevelRow). */
   levels: ComponentChildren;
   /** "word" or "phrase": "Previous word". */
@@ -104,7 +102,6 @@ export function SheetFrame<T extends string>(props: {
             </button>
           ))}
         </div>
-        <p class="vt-word-level-caption">{props.levelCaption}</p>
         {props.levels}
         <div ref={nav} class={'vt-word-nav' + (arrowsOnly ? ' arrows-only' : '')}>
           <StepButton target={steps.previous} language={language} side="previous" noun={noun} onStep={steps.onStep} />
@@ -155,15 +152,44 @@ function StepButton({
   );
 }
 
-/** The reader's levels in one joined row, each name wearing its mark, the current one picked (VT6). */
-export function LevelRow({ label, level, onChoose }: { label: string; level: Level | null; onChoose(level: Level): void }): JSX.Element {
+/**
+ * The reader's levels in one joined row (VT6), drawn as the word panel draws them (Row 3 of the iPhone-native
+ * round): each level is an "Aa" sample in its mark, named in its label and in the bubble a press or hover shows;
+ * the line under the row names the chosen level.
+ */
+export function LevelRow({
+  label,
+  level,
+  onChoose,
+  caption,
+}: {
+  label: string;
+  level: Level | null;
+  onChoose(level: Level): void;
+  /** Said after the chosen level's name: "your level for this word". */
+  caption?: string;
+}): JSX.Element {
+  const chosen = shownLevels.value.find((option) => option.id === level) ?? null;
   return (
-    <div class="joined-row icon-cells vt-word-levels" role="group" aria-label={label}>
-      {shownLevels.value.map((option) => (
-        <button key={option.id} type="button" aria-pressed={option.id === level} onClick={() => option.id !== level && onChoose(option.id)}>
-          <LevelMark level={option.id}>{option.name}</LevelMark>
-        </button>
-      ))}
+    <div class="level-band-samples vt-level-samples">
+      <div class="joined-row icon-cells vt-word-levels level-band-row" role="group" aria-label={label}>
+        {shownLevels.value.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-label={option.name}
+            data-name={option.name}
+            aria-pressed={option.id === level}
+            onClick={() => option.id !== level && onChoose(option.id)}
+          >
+            <LevelMark level={option.id}>Aa</LevelMark>
+          </button>
+        ))}
+      </div>
+      <p class="level-band-chosen" aria-hidden="true">
+        {chosen ? <b>{chosen.name}</b> : '\u00a0'}
+        {chosen && caption && ` · ${caption}`}
+      </p>
     </div>
   );
 }

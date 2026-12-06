@@ -125,6 +125,11 @@
 .joined-row > label:has(> input:focus-visible) {
   outline-offset: -3px;
 }
+/* On an ink cell the ring is drawn in the page colour, which stands out against the ink as its label does. */
+:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current):focus-visible,
+.joined-row > label:has(> input:checked:focus-visible) {
+  outline-color: var(--on-chosen);
+}
 
 /* --- Ordinary buttons and fields: a fill, no outline --- */
 .btn-secondary,

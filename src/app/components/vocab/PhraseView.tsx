@@ -38,8 +38,7 @@ export function PhraseView(props: {
       label={row.text}
       openKey={row.id}
       head={<PhraseHead row={row} />}
-      levelCaption="Your level for this phrase"
-      levels={<LevelRow label={`Level of ${row.text}`} level={row.level} onChoose={props.onChoose} />}
+      levels={<LevelRow label={`Level of ${row.text}`} level={row.level} caption="your level for this phrase" onChoose={props.onChoose} />}
       tabs={TABS}
       tab={tab}
       onTab={(next) => setTab(next)}

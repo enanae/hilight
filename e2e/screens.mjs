@@ -573,7 +573,7 @@ const SCENES = [
         await openPopup(page, word, { low: true });
         await settle(page);
         await ctx.capture('panel-low', { note: `"${word}"` });
-        await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
+        await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
         await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
         await settle(page);
         await ctx.capture('panel-low-marked', { note: `"${word}" marked Learning, the panel moved on` });
@@ -589,7 +589,7 @@ const SCENES = [
         await ctx.capture(key, { note: `"${word}"` });
       }
       await page.clickButton('In context', { within: '.hl-popup' });
-      await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
+      await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
       await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
       await settle(page);
       await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });

@@ -1320,13 +1320,10 @@
   font: normal 12px var(--font-ui);
   color: var(--text-muted);
 }
-.vt-word-level-caption {
-  margin: 2px 2px 4px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
 .vt-word-levels {
   display: flex;
+}
+.vt-level-samples {
   margin-bottom: 8px;
 }
 .vt-word-levels > button {
@@ -1334,13 +1331,6 @@
   min-width: 0;
   min-height: 44px;
   padding: 0 4px;
-  font: 12.5px var(--font-book);
-}
-/* On a narrow phone (375 px) the names keep room around them. */
-@media (max-width: 389.98px) {
-  .vt-word-levels > button {
-    font-size: 12px;
-  }
 }
 /* The tabs (In context, Other forms, Family): a pick-one row in the bottom bar, in thumb reach (story IN1). */
 .vt-tabs {
@@ -1940,4 +1930,13 @@
   top: 0;
   left: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
   white-space: nowrap;
+}
+
+/* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
+   a little narrower there so the title is never covered (finished edges, iPhone-native round). */
+@media (min-width: 600.02px) {
+  .vocab-panel > .vocab-header .vt-kind > button {
+    width: 4.5rem;
+    padding: 0 6px;
+  }
 }

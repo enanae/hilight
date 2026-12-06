@@ -112,7 +112,8 @@ describe('the last row', () => {
     const onStep = vi.fn();
     const onBack = vi.fn();
     sheet({ book: null, steps: { previous: 'bailar', next: null, orderName: 'A to Z', onStep }, onBack });
-    expect(screen.getByText('Your level for this word')).toBeTruthy();
+    // The line under the "Aa" samples names the level and says whose it is (iPhone-native round, Row 3).
+    expect(document.querySelector('.level-band-chosen')?.textContent).toBe('Unknown · your level for this word');
     fireEvent.click(screen.getByRole('button', { name: 'Previous word: bailar' }));
     expect(onStep).toHaveBeenCalledWith('bailar');
     expect(screen.getByRole('button', { name: 'Next word' })).toHaveProperty('disabled', true);
