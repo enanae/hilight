@@ -456,6 +456,18 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Each label keeps the room it takes in bold, so that choosing a level (bold) does not push its neighbours aside. */
+.vb-band-keys > .vb-band-key > :is(.vb-band-count, .vb-band-name) {
+  display: inline-flex;
+  flex-direction: column;
+}
+.vb-band-keys > .vb-band-key > :is(.vb-band-count, .vb-band-name)::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
 .vb-band-keys::-webkit-scrollbar {
   display: none;
 }

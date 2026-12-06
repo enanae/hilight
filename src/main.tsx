@@ -35,9 +35,11 @@ import { startSoundFeedback } from './sound/feedback';
 import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
 import { startPressFeedback } from './app/press-feedback';
+import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 
 startTheme();
 startPressFeedback();
+keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();
