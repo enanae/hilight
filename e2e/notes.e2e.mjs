@@ -162,7 +162,7 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   // The vocabulary panel lists the word with its note's mark, and its search finds the note.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
+  const search = await searchField(page);
   await page.click(search.x, search.y);
   await type(page, 'sik');
   const rows = await page.waitFor(
@@ -179,6 +179,22 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   await page.click(row.x, row.y);
   await page.waitFor((t) => document.querySelector('#vocab-panel .vb-entry-note')?.textContent.includes(t), { message: 'the note in the word\'s entry' }, text);
   await shot(page, 'panel-word-note');
+}
+
+/**
+ * The search field's place, brought into view first: on a phone Vocabulary opens on the word looked at last, with the
+ * field scrolled away under the title row (VT17); a reader then presses the Search button that has faded in there.
+ */
+async function searchField(page) {
+  const hidden = await page.evaluate(() => {
+    const shortcut = document.querySelector('#vocab-panel .vt-search-shortcut');
+    return shortcut && getComputedStyle(shortcut).visibility === 'visible' ? window.__e2e.rect(shortcut) : null;
+  });
+  if (hidden) {
+    await page.click(hidden.x, hidden.y);
+    await page.waitFor(() => (document.querySelector('#vocab-panel .vocab-scroll')?.scrollTop ?? 0) < 2, { message: 'the list back at its top' });
+  }
+  return page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
 }
 
 /** Drag along "Marta vivía en" to select the phrase. */
@@ -239,7 +255,7 @@ export async function noteOnASavedPhrase(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
-  const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
+  const search = await searchField(page);
   await page.click(search.x, search.y);
   await type(page, 'she lived');
   // Found by its note: one row wearing the note's mark (VT9); opened, its page shows the note under the definition.

@@ -1051,8 +1051,11 @@
 }
 .vt-kind > button {
   position: relative;
+  box-sizing: border-box;
+  /* A set width: picking one never changes either button's size, whatever the font draws bold (design rule 2). */
+  width: 5.5rem;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 8px;
   font-size: 14px;
 }
 /* Drawn 36 px high as in the mockup; a finger can press 44 px. */
@@ -1645,6 +1648,11 @@
     box-shadow: none;
     background: var(--desk);
   }
+  /* The status bar shows the page's own background: the desk tone while Vocabulary is open. */
+  html:has(#vocab-panel.open),
+  html:has(#vocab-panel.open) body {
+    background: var(--desk);
+  }
   .vocab-panel.open::before {
     content: '';
     position: absolute;
@@ -1662,28 +1670,53 @@
   }
 }
 
-/* === Folded while the list scrolls down (VT17, phone held upright) ===
-   The top is one short bar: Words / Phrases at the start, Search at the end, the hard line under it. The bottom is the
-   level row alone: no caption, no Close. Any scroll up brings both back (use-fold.ts). */
+/* === A phone held upright (VT17): the title row stays, the rest of the top scrolls away ===
+   The title row (Vocabulary, Words / Phrases) is the list's first part and sticks at its top, on the desk tone with
+   the hard line under it; the search field, the share line and the order row scroll away under it. A Search button
+   fades in, in room kept for it, once the field has gone (use-fold.ts). Nothing changes height, nothing moves
+   sideways. The days of Recent stick under the title row. */
+.vocab-panel > .vocab-scroll {
+  position: relative;
+}
+.vocab-scroll > .vocab-header.frame-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+  box-sizing: border-box;
+  height: var(--vt-title-h, 64px);
+  margin: 0;
+  padding: 4px var(--space-6) 0;
+  border-bottom: 1px solid var(--border-control);
+  background: var(--desk);
+}
+.vocab-scroll > .vocab-header .frame-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 24px / 1.25 var(--font-book);
+}
+.vocab-scroll > .vocab-header + .vt-top {
+  padding-top: 10px;
+  margin-top: -1px;
+  border-top: 0;
+}
+.vt-search-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  will-change: opacity;
+}
 .vt-share-item {
   padding: 2px var(--space-6) 10px;
 }
-.vocab-panel.folded > .vocab-header.frame-head {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-control);
-}
-.vt-fold-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  margin-inline-start: auto;
-}
-.vocab-panel.folded .vt-bottom .vt-caption,
-.vocab-panel.folded > .frame-last {
-  display: none;
-}
-.vocab-panel.folded > .vt-bottom {
-  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+@media (max-width: 600px) and (min-height: 500.02px) {
+  .vt-day-head {
+    top: var(--vt-title-h, 64px);
+  }
 }

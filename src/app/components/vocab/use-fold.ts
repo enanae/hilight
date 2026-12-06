@@ -1,47 +1,44 @@
 /**
- * The list's bars fold away while the reader scrolls down through it, and come back with any scroll up (story VT17):
- * on a phone held upright the top folds to one short bar and the bottom to the level row alone. Only the reader's own
- * scrolling folds them: the list scrolled for them (to the word looked at last) leaves the bars as they are.
+ * On a phone held upright, Vocabulary's title row (the title and Words / Phrases) sticks at the top of the list, and the
+ * search field, the share line and the order row scroll away under it with the list (story VT17). Once the search
+ * field has gone under the title row, a Search button fades in where room was kept for it. Nothing changes height and
+ * nothing moves sideways, so the list never jumps under the finger: the button's opacity follows the scroll position,
+ * set straight on the element on each scroll, with no redraw of the panel.
  */
 import type { RefObject } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 
-/** How far down the list must be before the bars fold, and how far a scroll must go to count, in pixels. */
-const FOLD_BELOW_PX = 48;
-const STEP_PX = 6;
-/** How long after a touch or the wheel a scroll counts as the reader's own. */
-const OWN_SCROLL_MS = 600;
+/** Over how many pixels of scrolling the button fades in. */
+const FADE_PX = 24;
 
-export function useFoldOnScroll(scroller: RefObject<HTMLElement | null>, enabled: boolean, resetKey: string): [folded: boolean, unfold: () => void] {
-  const [folded, setFolded] = useState(false);
-  const last = useRef(0);
-  const touched = useRef(0);
+/** The button's opacity: 0 while the search field shows below the title row, 1 once it has gone under it. */
+export function compactOpacity(scrollTop: number, fieldBottom: number, rowHeight: number): number {
+  const from = fieldBottom - rowHeight - FADE_PX;
+  return Math.min(1, Math.max(0, (scrollTop - from) / FADE_PX));
+}
 
-  // Another list (words or phrases, a search, another order or level) starts with its bars open.
-  useEffect(() => setFolded(false), [resetKey, enabled]);
-
-  useEffect(() => {
-    const element = scroller.current;
-    if (!element || !enabled) return;
-    last.current = element.scrollTop;
-    const own = () => (touched.current = Date.now());
-    const onScroll = () => {
-      const top = element.scrollTop;
-      const moved = top - last.current;
-      if (Math.abs(moved) < STEP_PX) return;
-      last.current = top;
-      if (moved < 0 || top <= 0) setFolded(false);
-      else if (top > FOLD_BELOW_PX && Date.now() - touched.current < OWN_SCROLL_MS) setFolded(true);
+export function useCompactBar(scroller: RefObject<HTMLElement | null>, button: RefObject<HTMLElement | null>, enabled: boolean): void {
+  useLayoutEffect(() => {
+    const list = scroller.current;
+    const shortcut = button.current;
+    if (!list || !shortcut || !enabled) return;
+    let shown = -1;
+    const update = () => {
+      const field = list.querySelector<HTMLElement>('.vt-search-row');
+      const row = list.querySelector<HTMLElement>('.vocab-header');
+      const opacity = field && row ? compactOpacity(list.scrollTop, field.offsetTop + field.offsetHeight, row.offsetHeight) : 0;
+      if (opacity === shown) return;
+      shown = opacity;
+      shortcut.style.opacity = String(opacity);
+      shortcut.style.visibility = opacity > 0 ? 'visible' : 'hidden';
     };
-    element.addEventListener('scroll', onScroll, { passive: true });
-    element.addEventListener('touchmove', own, { passive: true });
-    element.addEventListener('wheel', own, { passive: true });
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(list);
     return () => {
-      element.removeEventListener('scroll', onScroll);
-      element.removeEventListener('touchmove', own);
-      element.removeEventListener('wheel', own);
+      list.removeEventListener('scroll', update);
+      observer?.disconnect();
     };
-  }, [scroller, enabled]);
-
-  return [folded, () => setFolded(false)];
+  }, [scroller, button, enabled]);
 }
