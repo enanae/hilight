@@ -25,7 +25,6 @@ import type { DayPart } from '../../vocab/recent';
 import type { Occurrence } from '../../vocab/occurrences';
 import { dayName, dayOf, dayReading, lastChangeDates } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
-import { goKeepingPlace } from '../back-to-place';
 import { chapterNamer, dayChaptersText } from '../chapter-names';
 import { storyChapters } from '../chapter-place';
 import { openStory } from '../story-range';
@@ -689,7 +688,10 @@ export function VocabPanel(): JSX.Element {
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
     // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
     const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
-    void goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name);
+    // Loaded when used: back-to-place watches the reader from the moment it loads.
+    void import('../back-to-place').then(({ goKeepingPlace }) =>
+      goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name),
+    );
   }
 
   /** The phrases before and after the open one, as for a word. */
