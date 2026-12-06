@@ -5,7 +5,7 @@ import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
-import { columnPlace, opensInColumn } from './frame/frame-place';
+import { columnPlace, frameCloseIsMain, opensInColumn } from './frame/frame-place';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
 import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
@@ -123,7 +123,7 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
         {children}
       </div>
       {footer}
-      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} />}
+      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} />}
       {!column && <Toasts place="dialog" />}
       {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
       {column && place && <PanelResizer panel={dialog} place={place} />}
