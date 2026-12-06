@@ -337,7 +337,7 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('[data-cont]')!));
     expect(definition.value).toMatchObject({ word: '言い聞かせる', printed: '言い聞かせた', reading: 'いいきかせた' });
-    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal) });
+    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal), printed: '言い聞かせた' });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('言い聞かせた · いいきかせた → 言い聞かせる');
     host.remove();
