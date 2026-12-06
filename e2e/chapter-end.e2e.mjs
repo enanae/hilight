@@ -59,6 +59,26 @@ const endParts = (page) =>
       goWidth: go ? Math.round(go.getBoundingClientRect().width) : null,
       cardWidth: Math.round(end.querySelector('.hl-end-card')?.getBoundingClientRect().width ?? 0),
       goBelow: go ? go.getBoundingClientRect().top >= end.getBoundingClientRect().bottom : null,
+      goContrast: go
+        ? (() => {
+            // A see-through fill is laid over the page's paper first, as the eye sees it.
+            const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+            const page = rgb(getComputedStyle(document.body).backgroundColor);
+            const over = (c) => {
+              const [r, g, b, a = 1] = rgb(c);
+              return [r, g, b].map((v, i) => v * a + page[i] * (1 - a));
+            };
+            const lum = (c) => {
+              const [r, g, b] = over(c).map((v) => {
+                const x = v / 255;
+                return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const [a, b] = [lum(getComputedStyle(go).color), lum(getComputedStyle(go).backgroundColor)].sort((x, y) => y - x);
+            return Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100;
+          })()
+        : null,
     };
   });
 
@@ -77,6 +97,8 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
+  // Its words can be read on its fill: it never looks switched off (R19, 7 of 9 readers).
+  assert.ok(parts.goContrast >= 4.5, `Go on's words stand out from its fill (contrast ${parts.goContrast})`);
   await page.close();
 }
 

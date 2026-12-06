@@ -1004,6 +1004,8 @@
   flex-wrap: wrap;
   gap: var(--gap-buttons);
   flex-shrink: 0;
+  /* Two pills side by side wrap under each other rather than run off a narrow phone (R19). */
+  max-width: 100%;
 }
 .data-row-text > .try-hint {
   font-size: var(--text-sm);

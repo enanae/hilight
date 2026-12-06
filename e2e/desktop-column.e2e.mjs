@@ -111,7 +111,13 @@ export async function vocabularyListWorksFromTheKeyboard(ctx) {
   assert.notEqual(after, before, `3 sets the level of the word in focus (${before} → ${after})`);
   await step('/');
   assert.ok(await page.evaluate(() => document.activeElement?.matches('#vocab-panel .vocab-search')), '/ goes to the search');
-  await page.evaluate(() => document.activeElement.blur());
+  // Escape in the search goes back one step at a time (R19): it clears the words typed, then leaves the field.
+  await page.session.send('Input.insertText', { text: 'casa' });
+  state = await step('Escape');
+  assert.ok(state.open, 'Escape in the search keeps Vocabulary open');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vocab-search').value), '', 'Escape clears the search');
+  state = await step('Escape');
+  assert.ok(state.open && !(await page.evaluate(() => document.activeElement?.matches('#vocab-panel .vocab-search'))), 'Escape again leaves the field');
   state = await step('Escape');
   assert.equal(state.open, false, 'Escape with nothing open closes Vocabulary');
 }

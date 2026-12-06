@@ -608,13 +608,21 @@ export function VocabPanel(): JSX.Element {
   // The list's keys (story W2). Taken before the page's shortcuts, while nothing lies over the list (the word card, a
   // dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
   const keyState = useRef({ rows: [] as string[], focused, peeked: null as string | null, entry: entryGroup !== null });
-  keyState.current = { rows: showingPhrases ? [] : groups.slice(0, limit).map((group) => group.key), focused, peeked: null, entry: entryGroup !== null };
+  // A phrase's page is an entry too: Escape goes back from it to the list (R19), as from a word's.
+  keyState.current = { rows: showingPhrases ? [] : groups.slice(0, limit).map((group) => group.key), focused, peeked: null, entry: entryGroup !== null || openPhrase !== null };
   const keyActions = useRef<(event: KeyboardEvent) => boolean>(() => false);
   keyActions.current = (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (definition.value || modal.value || target?.closest('.hl-popup, [role="menu"], select, textarea')) return false;
     if (target?.closest('[aria-haspopup]')) return false;
     const inSearch = target?.matches('input') ?? false;
+    // Escape in the search goes back one step, as everywhere else (R19): it clears what was typed, then leaves the
+    // field; it closes Vocabulary only from the list.
+    if (inSearch && event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (search) setSearch('');
+      else (target as HTMLInputElement).blur();
+      return true;
+    }
     if (inSearch && event.key !== 'ArrowDown') return false;
     // Enter on another button of the panel presses that button.
     if (event.key === 'Enter' && target?.closest('button, a') && !target.closest('.vb-row-btn')) return false;
@@ -631,7 +639,8 @@ export function VocabPanel(): JSX.Element {
         openWord(action.key);
         break;
       case 'back':
-        setEntries(entries.slice(0, -1));
+        if (openPhrase !== null) setOpenPhraseId(null);
+        else setEntries(entries.slice(0, -1));
         break;
       case 'close-peek':
       case 'close':
