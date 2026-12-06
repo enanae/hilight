@@ -85,13 +85,17 @@ describe('any of my words, with pages ahead (FS7)', () => {
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await runAnyOfMyWords();
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(document.querySelector('.practice-ready-line')!.textContent).toMatch(/^Words you know in Chapter III of \S.* \d+% → \d+%/);
+    // "Known" is the Known level only (RK4): the Learning words got right count on the second line.
+    const lines = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
+    expect(lines[0]).toMatch(/^Known in Chapter III of \S.* \d+%$/);
+    expect(lines[1]).toMatch(/^With your Learning words \d+% → \d+%/);
   });
 
   it('shows how many words are Known instead, when none of its words are there', async () => {
     await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await runAnyOfMyWords();
-    expect(document.querySelector('.practice-known-line')!.textContent).toMatch(/words? known in Spanish$/);
+    expect(document.querySelector('.practice-known-heading')!.textContent).toBe('Your words in Spanish');
+    expect(document.querySelector('.practice-known-line')!.textContent).toBe('0 Known · 3 Learning');
   });
 });

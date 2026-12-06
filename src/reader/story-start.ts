@@ -62,6 +62,8 @@ const MAX_LABEL = 40;
 export interface StoryStart {
   sectionIndex: number;
   textOffset: number;
+  /** The text before the place as a share of the section's text (0..1): what how far the reader is counts from (story RK3). */
+  share: number;
 }
 
 /** A story start as found, with what is said about it: the heading it is under, and about how many pages come before it. */
@@ -73,7 +75,7 @@ export interface FoundStart extends StoryStart {
 /** Where a book's own text starts, or null for a book that starts at its beginning. */
 export async function storyStart(book: Book, language: string): Promise<StoryStart | null> {
   const found = await findStoryStart(book, language);
-  return found && { sectionIndex: found.sectionIndex, textOffset: found.textOffset };
+  return found && { sectionIndex: found.sectionIndex, textOffset: found.textOffset, share: found.share };
 }
 
 /** Where a book's own text starts, with the heading it is under and the pages passed over, or null (see storyStart). */
@@ -84,6 +86,7 @@ export async function findStoryStart(book: Pick<Book, 'sectionCount' | 'section'
   const found = (sectionIndex: number, textOffset: number): FoundStart => ({
     sectionIndex,
     textOffset,
+    share: textOffset / Math.max(1, copy.textContent?.length ?? 0),
     label: headingAt(copy, textOffset, book.title),
     skippedPages: [...passed, textOffset].filter((n, i) => i < passed.length || n > 0).reduce((sum, n) => sum + Math.max(1, Math.round(n / CHARS_PER_PAGE)), 0),
   });

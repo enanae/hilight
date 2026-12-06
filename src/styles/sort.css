@@ -335,6 +335,16 @@
   font: 600 13px var(--font-ui);
   color: var(--text-muted);
 }
+/* "20 in this round", small under the total (RK6). */
+.modal-body .sort-end-round {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.sort-round-end .sort-end-round {
+  margin: -10px 0 14px;
+}
 .modal-body .sort-end-hint {
   margin: 6px 0 10px;
   font-size: 13px;

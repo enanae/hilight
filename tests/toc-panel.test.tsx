@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { bookReading, updateReading } from '../src/app/book-reading';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { TocPanel } from '../src/app/components/TocPanel';
@@ -10,6 +11,7 @@ vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
+      screenSpan: () => null,
       book: signal(null),
       sectionIndex: signal(0),
       partFragment: signal(undefined),
@@ -64,6 +66,7 @@ const toggleFor = (label: string) => screen.getByRole('button', { name: `Subsect
 const scrollIntoView = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
+  bookReading.value = {};
   Element.prototype.scrollIntoView = scrollIntoView;
   reader.book.value = null;
   reader.sectionIndex.value = 0;
@@ -316,19 +319,27 @@ describe('a contents page (D2)', () => {
     expect(screen.queryByRole('slider')).toBeNull();
   });
 
-  it('ticks the chapters read, shades the one the reader is in with how far in, and gives the rest in pages', () => {
+  it('ticks only the chapters read to their end, says the pages left in the one the reader is in, and gives the rest in pages (RK1)', () => {
+    // Uno was read to its end; Dos was jumped over.
+    updateReading(reader.book.value!, (entry) => ({ ...entry, read: ['0'] }));
     render(<TocPanel />);
-    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', 'Read', 'You are here · 50%', '1 page']);
+    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', '1 page', 'You are here · 2 pages left', '1 page']);
     const entries = [...document.querySelectorAll('.toc-entry')];
-    expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry read', 'toc-entry here', 'toc-entry ahead']);
-    expect(entries.map((li) => li.querySelector('.toc-mark')?.textContent)).toEqual(['✓', '✓', '●', '']);
+    expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry ahead', 'toc-entry here', 'toc-entry ahead']);
+    expect(entries.map((li) => li.querySelector('.toc-mark')?.textContent)).toEqual(['✓', '', '●', '']);
   });
 
-  it('draws each chapter as long as it is against the longest, filled as far as it is read', () => {
+  it('says "less than a page left" near a chapter\'s end', () => {
+    reader.progress.value = 10000 / 12000;
+    render(<TocPanel />);
+    expect(noteOf('Tres')).toBe('You are here · less than a page left');
+  });
+
+  it('draws each chapter as long as it is against the longest, its length only, with no track to fill (RK1)', () => {
     render(<TocPanel />);
     const bars = linkButtons().map((b) => b.querySelector<HTMLElement>('.toc-length')!);
     expect(bars.map((bar) => bar.style.width)).toEqual(['38px', '27px', '60px', '27px']);
-    expect(bars.map((bar) => (bar.firstElementChild as HTMLElement).style.width)).toEqual(['100%', '100%', '50%', '0%']);
+    expect(bars.every((bar) => bar.childElementCount === 0)).toBe(true);
   });
 
   it('after a jump, offers the way back to the place left in the slip, and goes back there', async () => {
