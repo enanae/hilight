@@ -52,8 +52,15 @@ export function lazyComponent<P extends object>(
     const latestOnFail = useRef(onFail);
     latestOnFail.current = onFail;
 
+    // Drawn without the part: its code may arrive before this effect runs (the idle preload landing in between), and
+    // then nothing else would draw it again, leaving the frame's grey bars for good.
+    const drewFrame = !component;
     useEffect(() => {
-      if (!when || component) return;
+      if (!when) return;
+      if (component) {
+        if (drewFrame) setArrived(true);
+        return;
+      }
       start().then(
         () => setArrived(true),
         () => {
