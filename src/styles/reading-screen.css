@@ -1255,7 +1255,7 @@
   line-height: 1;
 }
 
-/* ‹ Close ›: the arrows 44 px square, Close between them as plain text. */
+/* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). */
 .hl-popup-moves.panel-nav {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
@@ -1275,14 +1275,22 @@
   color: var(--text);
   cursor: pointer;
 }
+/* Close drawn as a button between the arrows, as the arrows are (round E, CF4, CF12): a secondary button. */
 .panel-nav-close {
   height: 44px;
-  border: none;
-  background: none;
-  color: var(--text-muted);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   cursor: pointer;
+}
+/* Beside the columns of vertical text (V1) the footline's Close closes the panel: the space between the arrows stays empty. */
+span.panel-nav-close {
+  border: 0;
+  background: none;
 }
 
 /* Writing a note with a phone's keyboard up: the sheet stands on the keyboard, with the field and the tabs only. */

@@ -2,6 +2,9 @@ import { useEffect, useId, useRef } from 'preact/hooks';
 import { homeScreenHowOpen } from '../light-surfaces';
 import { Icon, type IconName } from './Icon';
 import { focusBackToFootline, useSheet } from './use-sheet';
+import { FrameHandle, FrameLastRow } from './frame/FrameParts';
+import { useSwipeDownToClose } from '../swipe-close';
+import { useBackCloses } from '../back-closes';
 
 /** Placeholder text, for the writer. WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
  * site's stored data after seven days of use without a visit; a Home Screen web app counts only the days it is used. */
@@ -28,6 +31,8 @@ export function HomeScreenHow() {
   const titleId = useId();
   useEffect(() => () => void (homeScreenHowOpen.value = false), []);
   useSheet(open, sheet, close);
+  useSwipeDownToClose(sheet, close, open);
+  useBackCloses(open, close);
 
   function close(): void {
     focusBackToFootline(sheet.current);
@@ -35,12 +40,16 @@ export function HomeScreenHow() {
   }
 
   return (
-    <div ref={sheet} id="home-screen-how" class={open ? 'text-sheet home-screen-how open' : 'text-sheet home-screen-how'} role="group" aria-labelledby={titleId}>
+    <div ref={sheet} id="home-screen-how" class={open ? 'text-sheet frame-sheet home-screen-how open' : 'text-sheet frame-sheet home-screen-how'} role="group" aria-labelledby={titleId}>
       {open && (
         <>
-          <h2 id={titleId} class="sheet-title">
-            {TITLE}
-          </h2>
+          <FrameHandle />
+          <div class="frame-head">
+            <h2 id={titleId} class="frame-title sheet-title">
+              {TITLE}
+            </h2>
+          </div>
+          <div class="frame-body home-screen-how-body">
           <p class="home-screen-why">{WHY}</p>
           <ol class="home-screen-howto">
             {STEPS.map(({ icon, text }) => (
@@ -55,6 +64,8 @@ export function HomeScreenHow() {
           <button type="button" class="btn btn-primary home-screen-make" onClick={makeTheFile}>
             {MAKE_THE_FILE}
           </button>
+          </div>
+          <FrameLastRow onClose={close} />
         </>
       )}
     </div>

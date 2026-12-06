@@ -1,9 +1,11 @@
 /**
  * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
  * toolbar and the bottom bar. It shows where the reader is (the chapter and what the reader chose to see of how far,
- * story RK2), a small bar of the book's words in their levels beside "64% known", and ⋯, which opens the desk: the seven places that are not the page, each a
- * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
- * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
+ * story RK2), a small bar of the book's words in their levels beside "64% known", and ⋯, which opens the desk: the
+ * seven places that are not the page, each a drawn desk object, Vocabulary first. The desk lies over the page (design
+ * rule 1). On a phone the desk, like every panel, covers the footline and ends in its own Close row where ⋯ was
+ * (round E, CF2, CF6); on a computer the footline stays in view and its button turns into Close in ⋯'s place, for the
+ * desk, the Text card and every place in the column (Frame A, CF11).
  */
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
@@ -18,7 +20,8 @@ import { openBookWords } from '../book-words';
 import { reader } from '../actions';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { offPath } from '../level-order';
-import { analyserStates, inColumnModal, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
+import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
+import { columnPlace } from './frame/frame-place';
 import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
 import { chapterPlace, pagesLeftText } from '../chapter-place';
@@ -27,6 +30,9 @@ import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
 import { opening } from '../opening';
+import { FrameHandle, FrameLastRow } from './frame/FrameParts';
+import { useSwipeDownToClose } from '../swipe-close';
+import { useBackCloses } from '../back-closes';
 import { Icon } from './Icon';
 
 interface Place {
@@ -53,18 +59,22 @@ const PLACES: Place[] = [
   { icon: 'sort', name: 'Sort', title: 'Sort the words you passed without marking, a few at a time', run: () => openSort() },
 ];
 
-/** Whether something the desk opened lies over the page now, so that the footline's button closes it. */
+/**
+ * Whether something the desk opened lies over the page now, so that the footline's button closes it. On a phone
+ * each of these covers the footline with its own Close row (round E, CF2); on a computer they leave it in view and
+ * its button, where ⋯ was, is their Close (Frame A, CF11).
+ */
 function openedFromDesk(): boolean {
-  // Practice, too, in the column on a computer (on a phone it is a dialog over the footline).
-  return panel.value !== null || textSheetOpen.value || inColumnModal();
+  return panel.value !== null || textSheetOpen.value || columnPlace.value !== null;
 }
 
-/** Close what the footline's button closes: the desk, or a panel or the text sheet it opened. */
+/** Close what the footline's button closes: the desk, or a panel, the text sheet or a place in the column it opened. */
 function closeOver(): void {
   deskOpen.value = false;
+  // A place in the column closes alone, back to what opened it (Settings from the Text sheet gives the sheet back).
+  if (modal.value === 'sort') return closeSort();
+  if (columnPlace.value !== null) return closeDialog();
   panel.value = null;
-  if (modal.value === 'practice') modal.value = null;
-  if (modal.value === 'sort') closeSort();
   textSheetOpen.value = false;
 }
 
@@ -78,6 +88,10 @@ export function Footline() {
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
   const focusFirst = useRef(false);
+  const deskSheet = useRef<HTMLElement>(null);
+  // On a phone the desk is a sheet: swipe down and the phone's back close it (CF7, CF8).
+  useSwipeDownToClose(deskSheet, () => (deskOpen.value = false), open);
+  useBackCloses(open, () => (deskOpen.value = false));
 
   // The desk goes with the book; a click outside it or Escape closes it.
   useEffect(() => () => void (deskOpen.value = false), []);
@@ -129,6 +143,10 @@ export function Footline() {
     focusFirst.current = event.detail === 0;
     deskOpen.value = true;
   };
+  const closeDesk = () => {
+    if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
+    deskOpen.value = false;
+  };
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -139,13 +157,18 @@ export function Footline() {
   return (
     <div ref={root} id="footline" class={open ? 'footline desk-open' : 'footline'}>
       {open && (
-        <nav id="desk" class="desk" aria-label="Menu">
-          {PLACES.map((place) => (
-            <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
-              <DeskIcon name={place.icon} />
-              <span>{place.name}</span>
-            </button>
-          ))}
+        <nav ref={deskSheet} id="desk" class="desk frame-sheet" aria-label="Menu">
+          <FrameHandle />
+          <div class="desk-places">
+            {PLACES.map((place) => (
+              <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
+                <DeskIcon name={place.icon} />
+                <span>{place.name}</span>
+              </button>
+            ))}
+          </div>
+          {/* On a phone, where ⋯ was: pressing the same spot twice opens and closes the desk (CF6). */}
+          <FrameLastRow onClose={closeDesk} closeName="Close the menu" />
         </nav>
       )}
       {/* One button, the whole line: where you are, the book's words, and ⋯ (or Close ▾ in its place). */}
@@ -165,15 +188,9 @@ export function Footline() {
         <KnownShare />
         {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
-        <span class="footline-end" aria-hidden="true">
-          {closes ? (
-            <>
-              Close
-              {!beside && <Icon name="chevron-down" class="footline-end-icon" />}
-            </>
-          ) : (
-            <Icon name="more" class="footline-end-icon" />
-          )}
+        {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
+        <span class={closes ? 'footline-end footline-close' : 'footline-end'} aria-hidden="true">
+          {closes ? 'Close' : <Icon name="more" class="footline-end-icon" />}
         </span>
       </button>
       <AnalyserAnnouncer />

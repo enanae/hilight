@@ -31,7 +31,8 @@ const SURFACES = {
     },
     isOpen: (s) => s.dialog === 'Help',
     opener: '#btn-desk',
-    closeButton: 'dialog[open] [aria-label="Close"]',
+    // On a computer every place opens in the column, and the footline's Close closes it (story CF2).
+    closeButton: '#btn-desk',
   },
   settings: {
     open: async (page) => {
@@ -39,7 +40,8 @@ const SURFACES = {
     },
     isOpen: (s) => s.dialog === 'Settings',
     opener: '#btn-desk',
-    closeButton: 'dialog[open] [aria-label="Close"]',
+    // On a computer every place opens in the column, and the footline's Close closes it (story CF2).
+    closeButton: '#btn-desk',
   },
   text: {
     open: (page) => page.openPlace('Text'),
@@ -109,8 +111,8 @@ export async function everySurfaceClosesByEachRouteAndTabStartsTheWords(ctx) {
       if (name === 'contents' && route === 'outside') continue;
       // A side panel has no outside to click (see sidePanelsDoNotCloseOnAClickOutside).
       if (name === 'vocabulary' && route === 'outside') continue;
-      // On a computer Help is a page the window's size (CS12): there is no outside to click.
-      if (name === 'help' && route === 'outside') continue;
+      // On a computer Help and Settings open in the column beside the page (story CF2): no outside to click.
+      if ((name === 'help' || name === 'settings') && route === 'outside') continue;
       const label = `${name} closed by ${route}`;
       await clearAll(page);
       await surface.open(page);
