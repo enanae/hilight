@@ -16,6 +16,7 @@ import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
+import { startsWithCapital } from '../../text/name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
@@ -757,7 +758,8 @@ export function DefinitionPopup() {
     const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
     if (!drawn && guess <= 0) return;
     const sheetTop = drawn ? drawn.top : room.bottom - guess;
-    const wanted = revealScroll(word, room, sheetTop);
+    // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
+    const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
     if (wanted === 0) return;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
@@ -1194,6 +1196,7 @@ export function DefinitionPopup() {
     }
     dragged.current = performance.now();
     restoreDrawnPose();
+    revealAfterDrag();
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (cancelled || placement?.large === undefined) return settleSheet(d.from, shownPose);
     const velocity = d.speed.at(y, t);
@@ -1201,6 +1204,28 @@ export function DefinitionPopup() {
     // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
     const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
     settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large }), shownPose, velocity);
+  };
+
+  /**
+   * Once the sheet has settled after a drag, the word is shown again if it went under the book's bar: Safari on an
+   * iPhone can scroll the page under a quick flick of the sheet (walk of 6 Dec: hermana under the bar after a flick
+   * up from the low line). Run when the page's scroll ends, or after the settle at the latest.
+   */
+  const revealAfterDrag = () => {
+    const scroller = liveScroller();
+    if (!scroller || !asSheet()) return;
+    let done = false;
+    const check = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      scroller.removeEventListener('scrollend', check);
+      const word = liveRect();
+      const room = roomBetweenBars(visibleArea());
+      if (word && word.top < room.top + END_DOT_ROOM_PX) reveal();
+    };
+    const timer = setTimeout(check, REVEAL_AFTER_DRAG_MS);
+    scroller.addEventListener('scrollend', check, { passive: true });
   };
 
   const onPointerEnd = (event: PointerEvent) => {
@@ -1715,8 +1740,11 @@ function WordPanelBody(props: {
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
   if (low) {
     const sense = senses[here] ?? null;
-    // A word with two dictionary forms the app knows is a word: their choice comes before a guess that it is a name.
-    const forms = lineForms(popup, entry);
+    // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
+    // mid-sentence: rosa, roso): its capital says more (Ane, 6 Dec); its forms stay in the Fix tab. A word in lower
+    // case keeps its forms there instead.
+    const nameFirst = name !== null && (name.kind !== 'word' || startsWithCapital(printed));
+    const forms = nameFirst ? null : lineForms(popup, entry);
     return (
       <LowLine
         word={printed}
@@ -1728,8 +1756,8 @@ function WordPanelBody(props: {
         covered={low.covered}
         onShow={low.onShow}
         onOpen={low.onOpen}
-        name={name?.kind === 'word' && forms ? null : name}
-        forms={name && name.kind !== 'word' ? null : forms}
+        name={forms ? null : name}
+        forms={forms}
       />
     );
   }
@@ -1797,6 +1825,12 @@ function lineForms(popup: DefinitionPopupState, entry: DictionaryEntry | null): 
   const at = [context.previous?.printed ?? '', context.next?.printed ?? ''] as const;
   return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: form === plain, at })) };
 }
+
+/** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
+const END_DOT_ROOM_PX = 14;
+
+/** How long after a drag of the sheet the word is checked to be clear of the book's bar, when no scroll ends before. */
+const REVEAL_AFTER_DRAG_MS = 700;
 
 /** The longest dictionary form the low line offers at its end (FX5), in characters. */
 const LINE_FORM_CHARS = 9;

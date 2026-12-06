@@ -8,6 +8,7 @@ import { fallbackForms } from './fallback-forms';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaOf } from './wiktionary';
+import { commonWords } from '../phrases/grammar-words';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
@@ -18,7 +19,7 @@ const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2'];
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -54,7 +55,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   if (!lemma || lemma === entry.word) return;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
-  const lemmaEntry = entryFrom(answer.sections, lemma);
+  const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language));
   if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
 }
 
@@ -71,7 +72,7 @@ function formLookup(language: string, word: string, template: string | null, lim
     }
     const answer = await fetchWiktionary(language, word, { signal, limit });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
-    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
 }
@@ -198,7 +199,7 @@ const compounds = new Map<string, DictionaryEntry[] | null>();
 async function searchLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
   const answer = await fetchBySearch(language, word, { signal, limit });
   if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
-  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
   return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
 }
 
