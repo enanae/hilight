@@ -1,0 +1,411 @@
+/* === One frame for every panel, sheet and page (round E, stories CF1 to CF14, locked 6 Dec 2026) ===
+   Phone, Study 2: every panel covers the footline and ends in its own last row, as tall as the footline and exactly
+   over it, so that a finger that pressed ⋯ lands on Close. Parts, top to bottom: a handle, the title in the book face
+   (18 px, 600) over a hairline, the scrolling body, and the last row. Two heights only: a sheet over part of the page
+   (the word panel, the ⋯ menu, Text, the book's title sheet, the Home Screen how-to) and a page from under the book's
+   name to the bottom (Contents, Vocabulary, Settings, Help, the Diary, Practice, Sort, the language pack question, a
+   place loading). The same 12 px top corners, surface, edge and shadow on all of them, and nothing dimmed behind.
+   Laptop, Frame A: every place opens in one column on the right, below the book's name and above the footline,
+   whose button, where ⋯ was, is its Close: no handle and no last row there; one step in, "‹ <place>" opens the
+   title row. Round B owns the buttons' fills; Close and "‹ <place>" are today's secondary button. */
+
+:root {
+  /* Under the book's name with a book open, else from the top (below the iPhone's blur band, style.css). */
+  --frame-top: var(--top-blur, 0px);
+  /* The footline's height, which the last row matches (reading-screen.css, --hl-foot-h). */
+  --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+  /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
+  --frame-w: 21.25rem;
+}
+:root:has(.reader-area.open) {
+  --frame-top: calc(var(--top-blur, 0px) + 2rem);
+}
+
+/* --- The parts --- */
+
+/* The handle: a swipe down from it, or from the title, closes the frame (CF7). */
+.frame-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  touch-action: none;
+  cursor: grab;
+}
+.frame-handle::before {
+  content: '';
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-control);
+  opacity: 0.6;
+}
+
+/* The title row: the title in the book face at the start, anything else at the end, a hairline under it. */
+.frame > .frame-head,
+.frame-sheet > .frame-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-height: 44px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 var(--space-5) 0 var(--space-6);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  touch-action: none;
+}
+.frame .frame-title,
+.frame-sheet .frame-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 var(--text-xl) / 1.25 var(--font-book);
+  color: var(--text);
+}
+.frame .frame-title:focus-visible[data-quiet-focus] {
+  outline: none;
+}
+
+/* The last row: one full-width Close, or "‹ <place>" (narrower) and Close (wider), 8 px apart (CF2, CF3). */
+.frame-last {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-buttons);
+  box-sizing: border-box;
+  min-height: var(--frame-last-h);
+  margin: 0;
+  padding: 4px var(--space-5) calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.frame-last > .btn,
+.frame-head-back.btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background-color: var(--control);
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: 400;
+}
+.frame-close {
+  flex: 3 1 0;
+  min-width: 0;
+}
+.frame-last > .frame-back {
+  flex: 2 1 0;
+  min-width: 0;
+}
+.frame-back {
+  gap: var(--space-2);
+}
+.frame-back-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* In the title row (a column on a computer) the step back is a smaller button at its start. */
+.frame-head-back.btn {
+  flex: none;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 var(--space-5) 0 var(--space-4);
+  font-size: var(--text-base);
+}
+
+/* --- Pages that are dialogs (Modal.tsx): on a phone, or with no book open --- */
+.modal.frame-modal {
+  position: fixed;
+  inset: var(--frame-top) 0 0 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: solid var(--border);
+  border-width: 1px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+}
+.modal.frame-modal::backdrop {
+  background: transparent;
+}
+.modal.frame > .frame-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* --- Places in the column on a computer (Frame A, CF11): a dialog shown without a backdrop --- */
+.modal.frame-column {
+  position: fixed;
+  inset: var(--frame-top) 0 var(--frame-last-h) auto;
+  z-index: var(--z-panel);
+  width: var(--frame-w);
+  max-width: 100vw;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: solid var(--border);
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-panel-right);
+}
+.modal.frame-column[open] {
+  display: flex;
+  flex-direction: column;
+}
+.modal.frame-column > .frame-body {
+  --practice-pad: var(--space-6);
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Settings and Help open wider, about 480 px (CF11); Sort keeps its wider column (sort.css). */
+.modal.frame-column:is(.settings-book, .help-content:not(.diary-content)) {
+  --frame-w: 30rem;
+}
+.modal.frame-column.sort-column {
+  width: min(42rem, 62vw);
+}
+
+/* With no book open on a computer (the start page) a place is the same column, from the top, with its own Close row. */
+@media (min-width: 601px) and (min-height: 501px) {
+  .modal.frame-modal {
+    inset: var(--frame-top) 0 0 auto;
+    width: var(--frame-w);
+    max-width: 100vw;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: var(--shadow-panel-right);
+  }
+  .modal.frame-modal:is(.settings-book, .help-content:not(.diary-content)) {
+    --frame-w: 30rem;
+  }
+  .modal.frame-modal.sort-column {
+    width: min(42rem, 62vw);
+  }
+  .modal.frame-modal > .frame-handle {
+    display: none;
+  }
+}
+
+/* --- Contents and Vocabulary, panels of their own (TocPanel.tsx, VocabPanel.tsx) --- */
+.frame.toc-panel,
+.frame.vocab-panel {
+  display: flex;
+  flex-direction: column;
+}
+.vocab-panel > .vocab-scroll,
+.vocab-panel > .vocab-entry-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* On a phone (and a phone held sideways) a page of the frame rising from the bottom, over the footline. */
+@media (max-width: 600px), (max-height: 500px) {
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .toc-panel[dir='rtl'],
+  .reader-area.open ~ .vocab-panel,
+  .toc-panel,
+  .vocab-panel {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    z-index: calc(var(--z-menu) + 1);
+    border: solid var(--border);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+    transform: translateY(calc(100% + 24px));
+    visibility: hidden;
+    transition: transform var(--dur-panel) ease, visibility 0s linear var(--dur-panel);
+  }
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .toc-panel[dir='rtl'],
+  .reader-area.open ~ .vocab-panel {
+    top: var(--hl-head-h);
+  }
+  .reader-area.open ~ .toc-panel.open,
+  .reader-area.open ~ .vocab-panel.open,
+  .toc-panel.open,
+  .vocab-panel.open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--dur-panel) ease;
+  }
+  /* In a word's entry the step back is in the last row: the title row would hold nothing (the headword is the title). */
+  .vocab-panel.showing-entry > .vocab-header {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .vocab-panel {
+    top: 0;
+  }
+}
+
+/* --- Sheets over part of the page on a phone: the ⋯ menu, Text, the book's title sheet, the Home Screen how-to --- */
+.reader-area .text-sheet.frame-sheet.open {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.text-sheet.frame-sheet > .frame-body {
+  display: grid;
+  row-gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.desk.frame-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.desk.frame-sheet > .desk-places {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap-buttons);
+  min-height: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  overflow-y: auto;
+}
+
+@media (max-width: 599.98px), (max-height: 500px) {
+  /* Over the footline, from the bottom of the screen, under the book's name at the most. */
+  .reader-area .text-sheet.frame-sheet,
+  .footline .desk.frame-sheet {
+    bottom: 0;
+    z-index: calc(var(--z-menu) + 1);
+    max-height: calc(100% - var(--hl-head-h));
+    border: solid var(--border);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+  }
+  .footline .desk.frame-sheet {
+    max-height: calc(100dvh - var(--frame-top));
+  }
+}
+
+/* On a computer the ⋯ menu and Text are cards above the footline's end, which closes them: no handle, no Close row.
+   The book's title sheet and the Home Screen how-to are not opened from ⋯: they keep their Close row. */
+@media (min-width: 600px) and (min-height: 500.02px) {
+  .frame-sheet > .frame-handle,
+  .frame-footline-closes.text-sheet > .frame-last,
+  .desk.frame-sheet > .frame-last {
+    display: none;
+  }
+}
+
+/* --- The column on a computer with a book open: Contents and Vocabulary, as the dialog places above --- */
+@media (min-width: 601px) and (min-height: 501px) {
+  .reader-area.open ~ .frame > .frame-handle,
+  .reader-area.open ~ .frame-footline-closes > .frame-last,
+  .modal.frame-column > .frame-handle {
+    display: none;
+  }
+  /* Without a book they keep their own Close row, and need no handle (nothing to swipe on a computer). */
+  .frame.toc-panel > .frame-handle,
+  .frame.vocab-panel > .frame-handle {
+    display: none;
+  }
+}
+/* On a phone the step back is in the last row only. */
+@media (max-width: 600px), (max-height: 500px) {
+  .frame-head-back {
+    display: none !important;
+  }
+}
+/* With no book open the column keeps its own last row, which holds the step back. */
+.modal.frame-modal .frame-head-back,
+.reader-area:not(.open) ~ .frame .frame-head-back {
+  display: none !important;
+}
+
+/* The footline's Close, in ⋯'s place (CF2, CF11): drawn as a small secondary button; the whole line still presses it. */
+.footline-end.footline-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-size: var(--text-base);
+}
+
+/* The keyboard up (writing a note, a Fix): the tab bar and the last row stand on the keyboard with a clear edge, and
+   the field and Save above them stay whole: no fade at the foot of the body, which made them melt into the tab bar
+   (round E, CF13; Fix tab simulator walk, 6 Dec). */
+.word-panel-over-keyboard .hl-popup-body.hl-popup-body-more {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.word-panel-over-keyboard .hl-popup-body {
+  scroll-padding-bottom: var(--space-6);
+}
+.word-panel-over-keyboard .hl-popup-controls {
+  box-shadow: 0 -1px 0 var(--border-control);
+}
+
+/* One step inside the word panel (a Fix tool, writing a note): "‹ Fix" or "‹ casa", narrower, and Close, in the row
+   where ‹ Close › was, at its height (CF3, CF4). It stays on the keyboard while a note is written (CF13). */
+.hl-popup-moves.panel-nav.panel-nav-step,
+.word-panel-over-keyboard .panel-nav.panel-nav-step {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.panel-nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.panel-nav-back-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hl-popup-noting > .hl-popup-controls {
+  padding-top: var(--space-4);
+}
+
+/* The column's left edge, which a drag moves (PanelResizer.tsx): over the border, as Vocabulary's. */
+.modal.frame-column {
+  overflow: visible;
+}
+.modal.frame-column.resizing {
+  transition: none;
+}

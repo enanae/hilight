@@ -210,6 +210,22 @@ export async function phoneRightToLeftSelectsInReadingOrder(ctx) {
   assert.ok(sheet.label.startsWith(`Phrase: ${run[0].text}`), sheet.label);
 }
 
+/**
+ * Some Linux machines (the cloud test machines) fall back for kanji to a font with no vertical metrics: in vertical
+ * text every kanji then has no height and they all overlap, so no finger can find one. A phone or a Mac has a proper
+ * Japanese font. When the words have no height, the test gives the book an installed font that has them.
+ */
+async function usableVerticalFont(page) {
+  const flat = await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height === 0));
+  if (!flat) return;
+  await page.evaluate(() => {
+    window.__e2e.content().style.fontFamily = "'IPAGothic', 'IPAexGothic', 'Noto Sans CJK JP', sans-serif";
+  });
+  await page.waitFor(() => !window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height === 0), {
+    message: 'kanji with a height in vertical text (no Japanese font with vertical metrics on this machine)',
+  });
+}
+
 export async function phoneVerticalTextSelectsDownAColumn(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
@@ -224,6 +240,7 @@ export async function phoneVerticalTextSelectsDownAColumn(ctx) {
     // The setting's storage key is not the one guessed: the rest of this test needs vertical text.
     throw new Error(`vertical text not on (writing mode ${vertical})`);
   }
+  await usableVerticalFont(page);
   const run = await wordsInARow(page, 3, { from: '' });
   assert.ok(run[2].y > run[0].y && Math.abs(run[2].x - run[0].x) < 4, 'three words down one column');
   await fingerDrag(page, path(run[0], run[2]));

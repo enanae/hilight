@@ -237,10 +237,10 @@ describe('a level digit in the word-by-word mode', () => {
     expect(headerNote.value?.undo).toBeTypeOf('function');
   });
 
-  it('the header says only the level while the panel stays on the word', async () => {
+  it('the top row names the word and its level while the panel stays on the word (MA1)', async () => {
     open();
     press({ key: '2', code: 'Digit2' });
-    await vi.waitFor(() => expect(headerNote.value?.text).toBe('Learning'));
+    await vi.waitFor(() => expect(headerNote.value?.text).toMatch(/^.+: Learning$/));
   });
 
   it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {

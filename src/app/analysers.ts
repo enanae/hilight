@@ -307,7 +307,9 @@ async function convertSavedWords(language: string): Promise<void> {
     // Read again: another tab may have converted a language meanwhile.
     const others = convertedLanguages().filter((l) => l !== language && !l.startsWith(`${language}-`));
     writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
-    if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous));
+    // A change of script in Settings is said under that choice (MA4).
+    const inSettings = language === 'zh' && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
+    if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous), inSettings);
   } catch (error) {
     console.error('[hilight] converting saved words failed:', error);
     showError('Could not update your saved words to their dictionary forms. Your existing list was left unchanged.');

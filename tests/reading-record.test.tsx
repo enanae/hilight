@@ -36,6 +36,7 @@ function fakeReader(onScreen: () => { span: HTMLElement; at: number }[]) {
     book: signal<Book | null>(BOOK),
     sectionIndex: signal(3),
     partLabel: signal<string | null>('chapter II'),
+    marking: signal(false),
     firstWordOnScreen: () => null,
     wordsOnScreen: onScreen,
   } as unknown as Reader;
@@ -69,6 +70,20 @@ describe('the words passed in a sitting', () => {
     noteReading();
     noteReading();
     expect(current().passed).toEqual([{ word: 'ratón', n: 2 }]);
+  });
+
+  it('waits for a long chapter to be marked before noting its words, and does not hurry the marking', async () => {
+    let finishMarking = () => {};
+    const marked = new Promise<void>((resolve) => (finishMarking = resolve));
+    const reader = { ...fakeReader(() => [{ span: span('ratón'), at: 0 }]), marking: signal(true), whenMarked: () => marked } as unknown as Reader;
+    stop = startDiary(reader);
+    noteReading();
+    expect(current().passed ?? []).toEqual([]);
+    (reader.marking as ReturnType<typeof signal<boolean>>).value = false;
+    finishMarking();
+    await marked;
+    await Promise.resolve();
+    expect(current().passed).toEqual([{ word: 'ratón', n: 1 }]);
   });
 
   it('counts a word met again in a later sitting, and adds the lookups', () => {

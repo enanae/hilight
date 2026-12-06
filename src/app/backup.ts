@@ -73,6 +73,9 @@ import {
   COVER_LEARNING_KEY,
   showNotice,
   showUndo,
+  sayErrorInPlace,
+  sayInPlace,
+  type MessagePlace,
   theme,
   THEME_KEY,
   type BookPosition,
@@ -724,8 +727,21 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
+/** Where a backup's result is said: under its button in Settings → Data (MA4, MA7), or as a toast elsewhere. */
+type MessageAt = { place: MessagePlace; key: string };
+
+function notice(message: string, at?: MessageAt): void {
+  if (at) sayInPlace(at.place, at.key, message);
+  else showNotice(message);
+}
+
+function failure(message: string, at?: MessageAt): void {
+  if (at) sayErrorInPlace(at.place, at.key, message);
+  else showError(message);
+}
+
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
-export async function downloadBackup(options: BackupOptions = {}): Promise<void> {
+export async function downloadBackup(options: BackupOptions = {}, at?: MessageAt): Promise<void> {
   try {
     const backup = await sealBackup(await makeBackup(options));
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
@@ -736,10 +752,10 @@ export async function downloadBackup(options: BackupOptions = {}): Promise<void>
     link.click();
     URL.revokeObjectURL(url);
     backupMade();
-    showNotice(describeBackup(backup, file));
+    notice(describeBackup(backup, file), at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
-    showError('Could not create the backup file.');
+    failure('Could not create the backup file.', at);
   }
 }
 
@@ -749,7 +765,7 @@ export async function downloadBackup(options: BackupOptions = {}): Promise<void>
  * app's own) switches to the language the file chose at once, so that no
  * reload is needed for it.
  */
-export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>): Promise<void> {
+export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>, at?: MessageAt): Promise<void> {
   try {
     let data: unknown;
     try {
@@ -772,19 +788,16 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       delete summary.language;
     }
     // The undo puts word levels back; with none changed there is nothing for it to do.
-    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before), RESTORE_UNDO_MS);
-    else showNotice(describeRestore(summary));
+    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before), at);
+    else notice(describeRestore(summary), at);
   } catch (error) {
-    if (error instanceof BackupError) showError(error.message);
+    if (error instanceof BackupError) failure(error.message, at);
     else {
       console.error('[vocab] import failed:', error);
-      showError('Could not restore that file. Nothing in your vocabulary was changed.');
+      failure('Could not restore that file. Nothing in your vocabulary was changed.', at);
     }
   }
 }
-
-/** How long the undo of a restore is offered: long enough to read what was restored and decide. */
-const RESTORE_UNDO_MS = 15_000;
 
 /** Each language's saved words (word to level), for the languages whose words a parsed file holds. */
 type SavedLevels = Map<string, Map<string, Level>>;

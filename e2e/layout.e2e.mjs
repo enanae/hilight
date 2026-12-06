@@ -335,7 +335,10 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
         await page.clickButton(name, { within: '#desk' });
         const dialog = await page.waitFor(() => {
           const modal = document.querySelector('.modal[open]');
-          const close = modal?.querySelector('[aria-label="Close"]');
+          if (!modal) return null;
+          // Its Close: in the frame's last row, or in the column on a wider screen the footline's (round E).
+          const own = modal.querySelector('.frame-last .frame-close');
+          const close = own && own.getBoundingClientRect().width > 0 ? own : document.querySelector('#footline [aria-label="Close"]');
           if (!close) return null;
           const c = close.getBoundingClientRect();
           const m = modal.getBoundingClientRect();

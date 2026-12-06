@@ -425,6 +425,13 @@
   line-height: 28px;
   text-align: center;
 }
+.theme-thumb-aa:has(> .theme-thumb-half) {
+  display: flex;
+}
+.theme-thumb-half {
+  flex: 1 1 0;
+  text-align: center;
+}
 .theme-thumb-name {
   font-size: var(--text-sm);
 }

@@ -138,6 +138,11 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   const vertical = await isVertical(zip, metadata, spine, items);
 
   const blobUrls = new Map<string, string>();
+  /**
+   * The sections read last, as promises, most recent last: reading a long one costs a phone a quarter of a second,
+   * and the reader goes back to the same few (the one shown, the next one read ahead, a contents check of either).
+   */
+  const recentSections = new Map<number, Promise<Section>>();
   /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip or cannot be read. */
   const imageUrl = async (base: string, href: string): Promise<string | undefined> => {
     if (hasScheme(href)) return undefined;
@@ -163,6 +168,46 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     return { path, doc };
   };
 
+  /** A section read from the book: its body made safe, its pictures given blob URLs, its stylesheets gathered. */
+  async function readSection(index: number): Promise<Section> {
+    const { path, doc } = await load(index);
+    for (const el of Array.from(doc.querySelectorAll('[srcset]'))) el.removeAttribute('srcset');
+    for (const img of all(doc, 'img')) {
+      const src = img.getAttribute('src');
+      if (src === null || /^data:/i.test(src)) continue;
+      const url = await imageUrl(path, src);
+      if (url) img.setAttribute('src', url);
+      else img.removeAttribute('src');
+    }
+    for (const image of all(doc, 'image')) {
+      const href = image.getAttributeNS(XLINK, 'href') ?? image.getAttribute('href');
+      image.removeAttributeNS(XLINK, 'href');
+      image.removeAttribute('href');
+      const url = href === null ? undefined : await imageUrl(path, href);
+      if (url) image.setAttribute('href', url);
+    }
+
+    const css: string[] = [];
+    for (const el of Array.from(first(doc, 'head')?.children ?? [])) {
+      const rel = (el.getAttribute('rel') ?? '').toLowerCase().split(/\s+/);
+      const href = el.getAttribute('href');
+      if (el.localName === 'style') css.push(el.textContent ?? '');
+      else if (el.localName === 'link' && rel.includes('stylesheet') && href && !hasScheme(href)) {
+        css.push((await zip.text(resolvePath(path, splitHref(href).path))) ?? '');
+      }
+    }
+
+    const body = first(doc, 'body') ?? doc.documentElement;
+    // The text direction is usually set on <html> or <body>, which are not carried over.
+    const dir = (body.getAttribute('dir') ?? doc.documentElement.getAttribute('dir'))?.toLowerCase();
+    const html = sanitizeBody(body);
+    return {
+      index,
+      html: dir === 'rtl' || dir === 'ltr' ? `<div dir="${dir}">${html}</div>` : html,
+      css: cleanCss(css.join('\n')),
+    };
+  }
+
   return {
     title: first(metadata, 'title')?.textContent?.trim() || 'Untitled',
     author: first(metadata, 'creator')?.textContent?.trim() ?? '',
@@ -171,43 +216,22 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     toc,
     sectionCount: sectionPaths.length,
 
-    async section(index: number): Promise<Section> {
-      const { path, doc } = await load(index);
-      for (const el of Array.from(doc.querySelectorAll('[srcset]'))) el.removeAttribute('srcset');
-      for (const img of all(doc, 'img')) {
-        const src = img.getAttribute('src');
-        if (src === null || /^data:/i.test(src)) continue;
-        const url = await imageUrl(path, src);
-        if (url) img.setAttribute('src', url);
-        else img.removeAttribute('src');
+    section(index: number): Promise<Section> {
+      const kept = recentSections.get(index);
+      if (kept) {
+        // Kept as the most recent: the map's order is the order of use.
+        recentSections.delete(index);
+        recentSections.set(index, kept);
+        return kept;
       }
-      for (const image of all(doc, 'image')) {
-        const href = image.getAttributeNS(XLINK, 'href') ?? image.getAttribute('href');
-        image.removeAttributeNS(XLINK, 'href');
-        image.removeAttribute('href');
-        const url = href === null ? undefined : await imageUrl(path, href);
-        if (url) image.setAttribute('href', url);
+      const read = readSection(index);
+      recentSections.set(index, read);
+      read.catch(() => recentSections.delete(index));
+      for (const old of recentSections.keys()) {
+        if (recentSections.size <= RECENT_SECTIONS) break;
+        recentSections.delete(old);
       }
-
-      const css: string[] = [];
-      for (const el of Array.from(first(doc, 'head')?.children ?? [])) {
-        const rel = (el.getAttribute('rel') ?? '').toLowerCase().split(/\s+/);
-        const href = el.getAttribute('href');
-        if (el.localName === 'style') css.push(el.textContent ?? '');
-        else if (el.localName === 'link' && rel.includes('stylesheet') && href && !hasScheme(href)) {
-          css.push((await zip.text(resolvePath(path, splitHref(href).path))) ?? '');
-        }
-      }
-
-      const body = first(doc, 'body') ?? doc.documentElement;
-      // The text direction is usually set on <html> or <body>, which are not carried over.
-      const dir = (body.getAttribute('dir') ?? doc.documentElement.getAttribute('dir'))?.toLowerCase();
-      const html = sanitizeBody(body);
-      return {
-        index,
-        html: dir === 'rtl' || dir === 'ltr' ? `<div dir="${dir}">${html}</div>` : html,
-        css: cleanCss(css.join('\n')),
-      };
+      return read;
     },
 
     async textBlocks(index: number): Promise<string[]> {
@@ -221,11 +245,16 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     },
 
     close(): void {
+      recentSections.clear();
       for (const url of blobUrls.values()) URL.revokeObjectURL(url);
       blobUrls.clear();
     },
   };
+
 }
+
+/** How many sections are kept once read (see recentSections). */
+const RECENT_SECTIONS = 3;
 
 function all(root: Document | Element, localName: string): Element[] {
   return Array.from(root.getElementsByTagNameNS('*', localName));

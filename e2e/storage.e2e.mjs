@@ -106,7 +106,8 @@ export async function backupAndImport(ctx) {
   await openSettingsAt(page, 'data');
   await page.setInputFiles('.backup-open-input', [join(downloads, file)]);
   // A restore that changed words says so with Undo beside it.
-  const notice = await page.waitFor(() => document.querySelector('.undo-toast, .notice-toast, .error-toast')?.textContent ?? null, { message: 'a notice after importing' });
+  // Said under the buttons (round A, MA4).
+  const notice = await page.waitFor(() => document.querySelector('.modal .data-row-message')?.textContent ?? null, { message: 'a notice after importing' });
   assert.doesNotMatch(notice, /could not|not a backup/i, `the import succeeded: "${notice}"`);
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: `"casa" learning again after the import (notice: ${notice})` });
 }

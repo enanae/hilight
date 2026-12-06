@@ -560,7 +560,7 @@ const SCENES = [
       await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
       await pause(page, 700);
       await waitForLookup(page);
-      await t.cap('state', 'After a join', 'The joined word, its undo in the state line ("... is now treated as one word · Undo"), no toast.');
+      await t.cap('state', 'After a join', 'The joined word, its undo in the state line ("...: one word · Undo"), no toast.');
       if (!(await page.evaluate(() => window.__e2e.popup() !== null))) {
         // The mode ended with the join: open the joined word again.
         const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.word?.includes(' '))?.textContent ?? null);

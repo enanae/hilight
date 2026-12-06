@@ -396,6 +396,19 @@ export class Page {
    * Settings or Help. A panel or the Text sheet the place opens closes again with the footline's
    * Close, as its button did; with something else open over the page, that is closed first.
    */
+  /**
+   * Escape until no dialog place is open: Escape goes one step at a time (story CF8), so a page inside Settings
+   * takes two presses, one to its contents and one out.
+   */
+  async escapeOut({ message = 'the dialog closed' } = {}) {
+    for (let i = 0; i < 3; i++) {
+      if (await this.evaluate(() => document.querySelector('.modal') === null)) return;
+      await this.key('Escape');
+      await sleep(150);
+    }
+    await this.waitFor(() => document.querySelector('.modal') === null, { message });
+  }
+
   async openPlace(name) {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(
@@ -411,6 +424,8 @@ export class Page {
       if (state.same) return;
     }
     await this.openDesk();
+    // In a short window the places scroll between the menu's handle and its Close row: brought into view first.
+    await this.evaluate((n) => window.__e2e.button(n, '#desk')?.scrollIntoView({ block: 'nearest' }), name);
     await this.clickButton(name, { within: '#desk' });
   }
 

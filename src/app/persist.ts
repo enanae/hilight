@@ -1,7 +1,7 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
 import { currentPlace } from './home-screen';
-import { actionToast } from './state';
+import { ask, isWaiting } from './requests';
 
 /**
  * Ask the browser to keep this site's data (saved words, the open book)
@@ -33,19 +33,26 @@ export const NOT_KEPT_ON_HOME_SCREEN = 'Your device may delete your words when i
 
 /**
  * When the browser did not promise to keep the data (`kept` false) and there
- * are words that are in no backup yet, say so once, with a Back up button.
- * Waits for a later start while another message with a button is on screen, or after a storage problem.
+ * are words that are in no backup yet, say so once per device, with a Back up
+ * button: at the next chapter end (story MA6). Waits for a later start after a
+ * storage problem. It counts as said once the reader answers or puts it away.
  */
 export function tellIfDataNotKept(kept: boolean, backUp: () => void): void {
   if (kept || readStored(KEEP_DATA_NOTE_KEY) === 'shown' || changesSinceBackup() === 0) return;
   // One storage message at a time: after a problem this page load, this waits for a later start (story M7).
-  if (actionToast.value !== null || storageProblemReported()) return;
-  writeStored(KEEP_DATA_NOTE_KEY, 'shown');
-  actionToast.value = {
+  if (isWaiting('storage') || storageProblemReported()) return;
+  const said = () => void writeStored(KEEP_DATA_NOTE_KEY, 'shown');
+  ask({
+    id: 'storage',
     message: notKeptMessage(),
     label: 'Back up',
-    run: backUp,
-  };
+    run: () => {
+      said();
+      backUp();
+    },
+    dismissed: said,
+    atRisk: true,
+  });
 }
 
 /** What the note says, by where HiLight is open. */

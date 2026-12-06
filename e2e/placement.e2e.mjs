@@ -45,7 +45,8 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     const shown = await pageVisibleAbove(page);
     assert.ok(shown.inReader, `${phone ? 'phone' : 'desktop'}: the page shows above the sheet, with no backdrop over it`);
     // Settings' own Page controls (DD3) make the sheet a little taller than half the screen; the top of the page stays in view.
-    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.footlineTop) <= 1 && shown.sheetTop > shown.height / 3, `phone: a sheet on the footline, in the lower part (${JSON.stringify(shown)})`);
+    // Round E: on a phone the sheet covers the footline and ends in its own Close row at the screen's foot.
+    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.height) <= 1 && shown.sheetTop > shown.height / 3, `phone: a sheet over the footline, in the lower part (${JSON.stringify(shown)})`);
     else assert.ok(shown.sheetTop > shown.height / 3 && shown.height - shown.sheetBottom < 80, `desktop: a small card just above the footline (${JSON.stringify(shown)})`);
 
     await page.clickButton('Larger text', { within: '#text-sheet' });
@@ -71,7 +72,12 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   // A saved word, so that practice has something to offer.
-  await page.evaluate(() => localStorage.setItem('hilight-lang', 'es'));
+  // The language being learned is its own setting since the start page's "I am learning" was kept apart from the
+  // open book's language (7170b3d); the first load already wrote it, so both are set.
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-lang', 'es');
+    localStorage.setItem('hilight-learning', 'es');
+  });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen again' });
 

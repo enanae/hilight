@@ -201,14 +201,22 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await stays('the popup stays on era after following ser');
-  // ser becomes Known; then era is its own word again (Undo), and following ser, now Known, keeps the popup too.
+  // ser becomes Known; Undo on the top row takes back that last step (round A, MA1), and the popup stays.
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known' });
   await stays('the popup stays on era after marking it Known');
   await page.clickButton('Undo', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
+  await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '0'), { message: 'the mark undone' });
   await stays('the popup stays on era after the undo');
+  // Known again; then era is its own word again, and following ser, now Known, keeps the popup too.
+  await page.clickButton('Known', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known again' });
+  await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
+  await page.clickButton('era', { within: '.fix-choices', reveal: true });
+  await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
+  await stays('the popup stays on era as its own word');
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser' && s.dataset.level === '2'), { message: 'era follows ser, which is Known' });

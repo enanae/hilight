@@ -85,7 +85,8 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'the question' });
   assert.equal(await page.evaluate(() => document.querySelector('.hl-popup.open, .hl-popup[open]')), null, 'no word opened by the tap');
   await tap('.hl-mark-rest-yes[data-ready]');
-  const note = await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-note')?.textContent.match(/kept a note of (?:these ([\d,]+) words|this word)/), { message: 'the note after marking' });
+  // The tale's card says what it marked, with Undo (round A, MA4).
+  const note = await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-done')?.textContent.match(/^Marked ([\d,]+) words? Known/), { message: 'the card says what it marked' });
   assert.ok(note, 'marked');
   // The end of the file still counts the last tale's words, which were left as they were.
   const lastLeft = await page.evaluate(() => {

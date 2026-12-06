@@ -127,6 +127,9 @@
   --primary-fill: #fbfaf7;
   --on-primary: #1f1d1a;
   --border: #2f2f35;
+  /* The edge of an ordinary button. --border was nearly the button's own grey at night, so the button had no edge
+     (simulator walk, 6 Dec). */
+  --border-button: #57565d;
   /* The line between the vocabulary panel's groups. */
   --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
@@ -211,6 +214,7 @@
   --primary-fill: #1f1d1a;
   --on-primary: #fbfaf7;
   --border: #e3dfd6;
+  --border-button: var(--border);
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
   --accent: #2b4f96;
@@ -282,6 +286,7 @@
   --primary-fill: #3b3126;
   --on-primary: #f4ecd8;
   --border: #dccfb2;
+  --border-button: var(--border);
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;
   --accent: #2c4d8a;

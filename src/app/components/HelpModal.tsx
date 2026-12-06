@@ -1,7 +1,6 @@
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { reader } from '../actions';
 import { levels, modal, openDataPage } from '../state';
 import { lastInput, pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
@@ -14,13 +13,12 @@ import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/DataPage';
 import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
-import { startTipsAgain } from '../tips';
+import { startTipsAgain, tipsOn, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { LEARNING, UNKNOWN } from '../../types';
 import { Icon } from './Icon';
-import { titleOf } from '../book-titles';
 
-/** Help's "See the tips again": the tips start over, on the page once Help is closed. */
+/** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
 function showTipsAgain(): void {
   startTipsAgain();
   modal.value = null;
@@ -67,15 +65,22 @@ function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
   const all = pins(pointsWithMouse(), !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
-  const title = (reader.book.value && titleOf(reader.book.value)) || 'Your book';
   return (
     <figure class="help-map">
       <div class="help-map-frame">
         <div class="help-map-screen" aria-hidden="true">
-          <div class="help-map-head">{title} ▾</div>
-          <div class="help-map-page">
+          {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
+          <div class="help-map-head" lang="es">
+            El reloj de la montaña ▾
+          </div>
+          <div class="help-map-page" lang="es">
             Marta vivía en una casa <span class="help-map-unknown">pequeña</span> junto al río. Cada mañana abría la <span class="help-map-learning">ventana</span> y
-            miraba el <span class="help-map-unknown">agua</span>, que corría despacio entre las piedras…
+            miraba el <span class="help-map-unknown">agua</span>, que corría despacio entre las piedras.
+            {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
+            <span class="help-map-para">
+              Su hermano Tomás hablaba poco. Pasaba las tardes en el <span class="help-map-learning">taller</span>, donde arreglaba relojes antiguos para los
+              vecinos del pueblo…
+            </span>
           </div>
           <div class="help-map-foot">
             <span>12%</span>
@@ -192,7 +197,7 @@ export function HelpModal() {
     openDataPage('help');
   }
   return (
-    <Modal title="Help" class="help-content" closeBelow bodyRef={body} onClose={() => (modal.value = null)}>
+    <Modal title="Help" class="help-content" place="help" bodyRef={body} onClose={() => (modal.value = null)}>
       <ScreenMap />
       <section class="help-colophon" aria-labelledby="help-colophon-title">
         <p class="help-ornament" aria-hidden="true">
@@ -215,9 +220,15 @@ export function HelpModal() {
         </div>
         <p>New here, or forgot a gesture?</p>
         <div class="help-buttons">
-          <button type="button" class="btn btn-secondary" onClick={showTipsAgain}>
-            See the tips again
-          </button>
+          {tipsOn.value ? (
+            <button type="button" class="btn btn-secondary" onClick={turnTipsOff}>
+              Turn tips off
+            </button>
+          ) : (
+            <button type="button" class="btn btn-secondary" onClick={showTipsAgain}>
+              See the tips again
+            </button>
+          )}
           {(pointsWithMouse() || lastInput() === 'keyboard') && (
             <FoldOut label="Keys on a laptop">
               <Shortcuts />

@@ -50,12 +50,15 @@ export async function recentBookCanBeRemoved(ctx) {
   await page.openBook(ctx.books.arabic);
   await closeBook(page);
   await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
-  await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'one recent book left' });
-  // The × takes it off at once, with Undo (R17): Undo puts it back where it was.
-  await page.clickButton('Undo');
-  await page.waitFor(() => document.querySelectorAll('.start-book').length === 2, { message: 'the book back after Undo' });
+  await page.waitFor(() => document.querySelectorAll('.start-book:not(.start-removed-book)').length === 1, { message: 'one recent book left' });
+  // The × takes it off at once (R17); its row stays where it was, saying "Removed" with Undo (round A, MA4), no toast.
+  const removed = await page.evaluate(() => document.querySelector('.start-removed-book')?.textContent);
+  assert.match(removed ?? '', /El reloj de la montaña.*Removed.*Undo/);
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
+  await page.clickButton('Undo', { within: '.start-removed-book' });
+  await page.waitFor(() => document.querySelectorAll('.start-book').length === 2 && !document.querySelector('.start-removed-book'), { message: 'the book back after Undo' });
   await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
-  await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'one recent book left again' });
+  await page.waitFor(() => document.querySelectorAll('.start-book:not(.start-removed-book)').length === 1, { message: 'one recent book left again' });
   await page.reload();
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'still one after a reload' });
   assert.deepEqual(await recentTitles(page), ['الخريطة القديمة']);

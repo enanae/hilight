@@ -790,3 +790,98 @@
   margin-top: var(--space-3) !important;
   font-size: 0.8125rem !important;
 }
+
+/* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,
+   with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. Its box
+   (chapterStartBox) gives the space under it. */
+.hl-assumed-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 2px solid var(--border);
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-assumed-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+}
+.hl-assumed-change {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-base) / 1 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
+.hl-end-small-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-base) / 1 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .hl-end-small-button:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+/* A request waiting for the chapter end (story MA6): what it asks, then its button and Not now. */
+.hl-request-text {
+  margin-bottom: var(--space-3) !important;
+}
+.hl-request > .hl-end-legend {
+  margin-bottom: var(--space-4) !important;
+}
+.hl-request-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+/* Where a request would stand: no room, only a place to know when the chapter end is reached. */
+.hl-request-place {
+  height: 0;
+}
+/* "This reading session: 23 words marked" with Open (story MA10): one line between rules, above Go on to …. */
+.hl-sitting-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-sitting-line-text {
+  min-width: 0;
+  margin: 0 !important;
+}
+/* What a tap on a word does (round A, story MA8): the box's last line, in place of a tip as the book opens. */
+.hl-before-gesture {
+  margin-top: var(--space-4) !important;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+/* Undo after Mark them Known: small as drawn, centred where Mark N Known was pressed (press in place). */
+.hl-mark-rest-undo {
+  display: block;
+  margin-inline: auto;
+}

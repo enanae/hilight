@@ -48,7 +48,7 @@ describe('giving the levels back in the app', () => {
     const { setFormTable } = await import('../src/forms/registry');
     const { forms } = await import('../src/phrases/forms');
     const { vocabulary } = await import('../src/vocab/vocabulary');
-    const { toasts } = await import('../src/app/state');
+    const { placedMessage, toasts } = await import('../src/app/state');
     const { giveBackMovedLevels } = await import('../src/app/give-back-levels');
     // What the earlier version left: the level of "los" on "el", and the lookup's answer in the lemma cache.
     await putWords([{ language: 'es', word: 'el', level: 2 }]);
@@ -59,8 +59,10 @@ describe('giving the levels back in the app', () => {
     expect(await giveBackMovedLevels('es')).toBe(1);
     expect(vocabulary.level('es', 'los')).toBe(2);
     expect(vocabulary.level('es', 'el')).toBe(2);
-    const toast = toasts.value.find((t) => t.kind === 'undo');
-    expect(toast?.message).toContain('“los”');
+    // Said in the What changed card, with its Undo (MA4), not as a toast.
+    expect(toasts.value.find((t) => t.kind === 'undo')).toBeUndefined();
+    expect(placedMessage.value?.place).toBe('what-changed');
+    expect(placedMessage.value?.message).toContain('“los”');
     // Once only: a level the reader takes away later stays away.
     await vocabulary.set('es', [{ word: 'los', level: 0 }]);
     expect(await giveBackMovedLevels('es')).toBe(0);

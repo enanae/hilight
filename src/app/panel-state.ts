@@ -3,8 +3,7 @@
  *
  * - the tab picked, which stays picked as the reader steps from word to word
  *   and goes back to the first slot when the panel closes;
- * - the message at the right end of the header, in the word class's place for
- *   a few seconds after a level change ("Learning", with Undo).
+ * - the message on its top row after a level change ("pescado: Learning", with Undo).
  */
 import { effect, signal } from '@preact/signals';
 import { vocabulary } from '../vocab/vocabulary';
@@ -12,6 +11,7 @@ import { KNOWN, UNKNOWN, type Level } from '../types';
 import { offPath } from './level-order';
 import { coverLearning, definition, language } from './state';
 import { phrase } from '../phrases/selection';
+import { clearPopupUndo, popupUndo } from './popup-undo';
 
 /**
  * The tab slots of a word's panel: Here (or Recall, for a Learning word), Definitions, Forms, Note and Fix (story FX1).
@@ -22,12 +22,23 @@ export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix';
 export const wordTab = signal<WordTab>('here');
 
 /**
+ * One step inside the word panel (a Fix tool open from the Fix list): while set, the panel's last row is "‹ Fix" and
+ * Close in place of ‹ Close › (round E, story CF3).
+ */
+export const panelStepBack = signal<{ label: string; name: string; onBack(): void } | null>(null);
+
+/**
  * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
  * phrase made one word (story FX6), which comes back where the phrase was (iPhone check, 6 Dec: it dropped to low).
  */
 export const keepSheetSizeOnce = { next: false };
 
-/** A message in the header: what it says, and the way back when there is one. */
+/**
+ * The message on the panel's top row (round A, story MA1): what was just done, "pescado: Learning", and the way back
+ * when there is one. It stays until the reader's next step in the panel (story MA9): another mark replaces it, and
+ * closing the panel or tapping another word on the page takes it away. The panel moving on by itself after a mark,
+ * and ‹ or › inside it, keep it, so that the word just marked can still be undone from the next one.
+ */
 export interface HeaderNote {
   text: string;
   undo?: () => void;
@@ -35,21 +46,25 @@ export interface HeaderNote {
 
 export const headerNote = signal<HeaderNote | null>(null);
 
-/** How long a message stays before the word class comes back. */
-export const HEADER_NOTE_MS = 4000;
-
-let noteTimer: ReturnType<typeof setTimeout> | undefined;
-
 export function showHeaderNote(note: HeaderNote): void {
-  clearTimeout(noteTimer);
+  clearPopupUndo();
   headerNote.value = note;
-  noteTimer = setTimeout(clearHeaderNote, HEADER_NOTE_MS);
 }
 
 export function clearHeaderNote(): void {
-  clearTimeout(noteTimer);
   headerNote.value = null;
 }
+
+/** The reader's next step outside the panel's own buttons (a tap on another word on the page): the message goes. */
+export function clearPanelMessage(): void {
+  clearHeaderNote();
+  clearPopupUndo();
+}
+
+// One message at a time: an action's undo offered in the panel takes the level message's place.
+effect(() => {
+  if (popupUndo.value) headerNote.value = null;
+});
 
 // Closing the panel forgets both: the next word opens on the first slot, with its word class. Going from a word to
 // a phrase (or back) keeps the tab picked: a phrase's panel has the same four slots (story R12).
