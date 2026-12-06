@@ -46,7 +46,7 @@ import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet, type WordSteps } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
-import { useFoldOnScroll } from './vocab/use-fold';
+import { useCompactBar } from './vocab/use-fold';
 import { PHONE_UPRIGHT, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
@@ -651,9 +651,11 @@ export function VocabPanel(): JSX.Element {
     },
   };
   const close = () => (panel.value = null);
-  // A phone held upright (VT17): the share line is the list's first item, and the bars fold while the list scrolls.
+  // A phone held upright (VT17): the title row stays at the top of the list; search, share line and order scroll away under it.
   const upright = useMediaQuery(PHONE_UPRIGHT);
-  const [folded, unfold] = useFoldOnScroll(listScroll, open && upright && !covered, `${kind}\u0000${search}\u0000${order}\u0000${filter}\u0000${lang}`);
+  const inScroll = upright;
+  const searchShortcut = useRef<HTMLButtonElement>(null);
+  useCompactBar(listScroll, searchShortcut, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} order={config.map((level) => level.id)} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
@@ -666,22 +668,7 @@ export function VocabPanel(): JSX.Element {
     ...(order === 'frequent' && { timesOf: countFrom }),
   };
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
-
-  return (
-    <div
-      ref={panelElement}
-      id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (folded ? ' folded' : '')}
-      inert={!open}
-      role="region"
-      aria-labelledby="vocab-panel-title"
-    >
-      <FrameHandle />
-      <div class="vocab-header frame-head vt-bar">
-        <h2 id="vocab-panel-title" class={'panel-title frame-title' + (folded ? ' visually-hidden' : '')} tabIndex={-1}>
-          Vocabulary
-        </h2>
-        {(
+  const kindRow = (
           <div class="joined-row vt-kind" role="group" aria-label="Show" inert={covered}>
             {(['words', 'phrases'] as const).map((value) => (
               <button key={value} type="button" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
@@ -692,24 +679,34 @@ export function VocabPanel(): JSX.Element {
               </button>
             ))}
           </div>
-        )}
-        {/* Folded (VT17): Words / Phrases and a Search button that opens the bars again with the field ready. */}
-        {folded && (
+        );
+  /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
+  const topParts = (
+    <>
+      <div class="vocab-header frame-head vt-bar">
+        <h2 id="vocab-panel-title" class={'panel-title frame-title'} tabIndex={-1}>
+          Vocabulary
+        </h2>
+        {/* Once the search field has scrolled under the title row, a Search button fades in where room was kept for it. */}
+        {inScroll && (
           <button
+            ref={searchShortcut}
             type="button"
-            class="btn btn-secondary btn-small vt-fold-search"
-            inert={covered}
+            class="btn btn-secondary btn-small vt-search-shortcut"
+            aria-label="Search"
+            title="Search"
+            style={{ opacity: 0, visibility: 'hidden' }}
             onClick={() => {
-              unfold();
-              requestAnimationFrame(() => panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus());
+              listScroll.current?.scrollTo({ top: 0, behavior: 'smooth' });
+              panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
             }}
           >
-            <Icon name="search" size={16} />
-            Search
+            <Icon name="search" size={18} />
           </button>
         )}
+        {kindRow}
       </div>
-      <div class="vt-top vt-bar" inert={covered} hidden={folded}>
+      <div class="vt-top vt-bar" inert={covered}>
         <div class="vt-search-row">
           <div class="vocab-search-field">
             <Icon name="search" size={18} />
@@ -738,7 +735,7 @@ export function VocabPanel(): JSX.Element {
             )}
           </div>
         </div>
-        {!upright && shareLine}
+        {!inScroll && shareLine}
         {!search && (
           <div class="joined-row icon-cells vt-orders" role="group" aria-label="Order">
             {orders.map((value) => (
@@ -778,11 +775,27 @@ export function VocabPanel(): JSX.Element {
         )}
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>
+    </>
+  );
+
+  return (
+    <div
+      ref={panelElement}
+      id="vocab-panel"
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
+      inert={!open}
+      role="region"
+      aria-labelledby="vocab-panel-title"
+    >
+      <FrameHandle />
+      {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered}>
+        {inScroll && topParts}
+        {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
-          {upright && shareLine && <div class="vt-share-item">{shareLine}</div>}
+          
           <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
           {showingPhrases && (missingCount > 0 || missingOnly) && (
             <MissingFilter
