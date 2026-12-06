@@ -25,6 +25,7 @@ import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { BackButton } from './BackButton';
 import { ReadinessBar } from './ReadinessBar';
+import { frameCloseIsMain } from '../frame/frame-place';
 
 export interface EndRow {
   item: string;
@@ -93,7 +94,17 @@ function offersText(count: number): string | null {
 export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
+  const end = useRef<HTMLDivElement>(null);
+  // With no main action here, the frame's Close is the one way on: it wears the main look and takes the focus.
+  useLayoutEffect(() => {
+    if (doneLabel !== null) return void done.current?.focus({ preventScroll: true });
+    frameCloseIsMain.value = true;
+    const close = [...(end.current?.closest('.modal')?.querySelectorAll<HTMLElement>('.frame-last .frame-close') ?? [])].find((b) => b.getClientRects().length > 0);
+    close?.focus({ preventScroll: true });
+    return () => {
+      frameCloseIsMain.value = false;
+    };
+  }, [doneLabel]);
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(new Map());
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
@@ -112,7 +123,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
 
   return (
     <>
-      <div class="practice-end">
+      <div ref={end} class="practice-end">
         {/* "‹ Undo" beside the result, away from Close in the last row (round E, CF9). */}
         <div class="practice-end-head">
           <h3 class="practice-end-title">{title}</h3>

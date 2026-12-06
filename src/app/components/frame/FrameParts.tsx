@@ -43,14 +43,16 @@ interface LastRowProps {
   /** What a screen reader hears for Close, when the place is not named nearby ("Close vocabulary"). */
   closeName?: string;
   onCloseBlur?(): void;
+  /** Close is the screen's one way on (a practice's end with nothing else to do): the main button's look (round B). */
+  closeIsMain?: boolean;
 }
 
 /** The last row: one full-width Close, or "‹ <place>" and Close side by side one step inside (CF2, CF3). */
-export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur }: LastRowProps): JSX.Element {
+export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false }: LastRowProps): JSX.Element {
   return (
     <div class={back ? 'frame-last frame-last-split' : 'frame-last'}>
       {back && <FrameBackButton back={back} />}
-      <button ref={closeRef} type="button" class="btn btn-secondary frame-close" aria-label={closeName} onClick={onClose} onBlur={onCloseBlur}>
+      <button ref={closeRef} type="button" class={closeIsMain ? 'btn btn-primary frame-close' : 'btn btn-secondary frame-close'} aria-label={closeName} onClick={onClose} onBlur={onCloseBlur}>
         Close
       </button>
     </div>

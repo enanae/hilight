@@ -22,3 +22,6 @@ export function opensInColumn(): boolean {
 
 /** The dialog place (Settings, Help, the Diary, Practice, Sort) open in the column now, by its title; null when none. */
 export const columnPlace = signal<string | null>(null);
+
+/** Set while a place's own content has no main button and its Close is the one way on (practice's end, CF9 + round B). */
+export const frameCloseIsMain = signal(false);
