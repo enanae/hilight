@@ -18,5 +18,17 @@ HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz 
    Changes: only form-to-base-word pairs of single words were kept (from fullformsliste.txt and
    lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format.
 
+3. Labelled form tables (paradigms.<lang>.txt.gz)
+   The tables of Other forms (a word's forms by tense, person, number and gender) in paradigms.es.txt.gz are
+   derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+   Structured Data", LREC 2022), export of 2026-12.
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the forms in the cells of the usual grammar-book tables were kept (vos forms, negative and
+   combined imperatives, and rare, dated or alternative forms were left out); spellings were lower-cased and
+   normalised, and forms with spaces or hyphens were removed; the tables were re-encoded in a compact text format
+   (tools/build-paradigms.py). This table is shared under the same licence, CC BY-SA 4.0.
+
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.

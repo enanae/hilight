@@ -19,11 +19,6 @@ const TOLERANCE = 1;
 const LATE_MS = 6000;
 
 export const knownDefects = {
-  phoneSettingsButtonsStay:
-    'Settings opens one level card at a time: opening a card below an open one closes the one above, and near the top the page cannot scroll up far enough to keep the pressed card in place',
-  desktopSettingsButtonsStay: 'As on a phone: one level card open at a time',
-  phoneVocabularyButtonsStay:
-    'Near the top of the word list, opening a row closes the open row above it, and the list cannot scroll up far enough to keep the pressed row in place',
   phoneWordPanelButtonsStay: 'The low word panel grows 36 px for its state line after a mark and shrinks again: design round A',
 };
 

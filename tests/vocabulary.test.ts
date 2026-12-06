@@ -115,7 +115,8 @@ describe('vocabulary', () => {
     const db = await openDB('hilight-vocab', 3);
     expect(db.version).toBe(3);
     expect(Array.from(db.objectStoreNames).sort()).toEqual(['definition-cache', 'lemma-cache', 'words']);
-    expect(await db.getAll('words')).toEqual([{ language: 'es', word: 'hola', level: 2 }]);
+    // The old shape, with the date of the last change added (story VT3), which the old app ignores.
+    expect(await db.getAll('words')).toEqual([{ language: 'es', word: 'hola', level: 2, changed: expect.any(Number) }]);
     expect(await db.getAllFromIndex('words', 'by_level', ['es', 2])).toHaveLength(1);
     db.close();
   });

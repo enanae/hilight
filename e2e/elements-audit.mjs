@@ -373,12 +373,12 @@ async function main() {
         await snap('vocab-words');
       });
       await step('vocab-phrases', async () => {
-        await page.choose('Show', 'phrases', { within: '#vocab-panel' });
+        await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
         await pause(page, 300);
         await snap('vocab-phrases');
-        await page.choose('Show', 'book', { within: '#vocab-panel' });
+        await page.clickButton('Words', { within: '#vocab-panel .vt-kind' });
       });
-      await step('vocab-peek', async () => {
+      await step('vocab-entry', async () => {
         const row = await page.evaluate(() => {
           const b = document.querySelector('#vocab-panel .vb-row-btn');
           if (!b) return null;
@@ -389,21 +389,10 @@ async function main() {
         await pause(page, 150);
         const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'peek' });
-        await snap('vocab-peek');
-      });
-      await step('vocab-entry', async () => {
-        await page.clickButton('Open entry', { within: '#vocab-panel' });
         await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
         await pause(page, 300);
         await snap('vocab-entry');
         await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
-      });
-      await step('vocab-menu', async () => {
-        await page.clickButton('More', { within: '#vocab-panel' });
-        await page.waitFor(() => document.querySelector('#vocab-menu.open'), { message: 'vocab menu' });
-        await snap('vocab-menu');
-        await page.key('Escape');
         await closeAll();
       });
 

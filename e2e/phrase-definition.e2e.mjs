@@ -209,7 +209,7 @@ export async function wordListShowsWhatIsMissing(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.choose('Show', 'phrases', { within: '#vocab-panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 4, { message: 'four phrases' });
   const rows = await listRows(page);
   assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite ofTranslation', 'a filled row: the definition and its source');

@@ -89,11 +89,11 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
     const p = document.querySelector('#vocab-panel.open');
     if (!p) return null;
     const r = p.getBoundingClientRect();
-    const scope = p.querySelector('select[aria-label="Show"]');
-    return { visible: r.width > 0 && r.left < innerWidth && r.right > 0, inBook: [...(scope?.options ?? [])].some((o) => o.value === 'book'), markKnown: p.querySelector('.vocab-mark-page-btn') !== null };
+    const orders = [...p.querySelectorAll('.vt-orders button')].map((b) => b.textContent);
+    return { visible: r.width > 0 && r.left < innerWidth && r.right > 0, inBook: orders.includes('Most frequent'), markKnown: p.querySelector('.vocab-mark-page-btn') !== null };
   }, { message: 'the vocabulary panel open on the start screen' });
   assert.ok(panel.visible, 'the panel is on screen');
-  assert.equal(panel.inBook, false, 'no "Words in this book" without a book');
+  assert.equal(panel.inBook, false, 'no Most frequent without a book (VT12)');
   assert.equal(panel.markKnown, false, 'no Mark known without a book');
   await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed' });

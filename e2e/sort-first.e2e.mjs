@@ -3,6 +3,7 @@
  * that opens a round of "Before you read" straight away, which ends with the reader's next page as it looks now.
  * At the chapter ends of the first book in a language, "Sort the most used first" sorts that chapter's words.
  */
+import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
@@ -33,7 +34,15 @@ const pressInLead = (page, name) =>
     button.click();
   })()`);
 /** New to Spanish, then Start reading in its place (study D2-A). */
-async function startReading(page) {
+async function startReading(page, { knowsSome = false } = {}) {
+  if (knowsSome) {
+    // A reader who knows some: I know some, then Sort closed at once, to read first.
+    await pressInLead(page, 'I know some');
+    await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
+    await page.key('Escape');
+    await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+    return;
+  }
   await pressInLead(page, 'New to');
   await page.waitFor(`[...((${LEAD})()?.querySelectorAll('button') ?? [])].some((b) => b.textContent.trim() === 'Start reading')`, { message: 'Start reading' });
   await pressInLead(page, 'Start reading');
@@ -156,6 +165,22 @@ export async function phoneNewReaderGetsStartReadingInPlace(ctx) {
   await page.close();
 }
 
+/** A reader who said "New to Spanish" is not offered to mark a chapter's words Known, nor to sort them (R18, Q4). */
+export async function phoneNewReaderIsNotOfferedToMarkTheChapterKnown(ctx) {
+  const page = await openRaton(ctx, { book: ctx.books.spanish });
+  await startReading(page);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end') && window.__e2e.root().querySelector('.hl-end-banner:not([hidden])'), { message: 'the chapter end' });
+  await sleep(600);
+  const offered = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-chapter-end button')].map((b) => b.textContent.trim()));
+  assert.ok(!offered.some((b) => /Mark (them|it)|Sort the most used/.test(b)), `no Mark them Known or Sort: ${offered}`);
+  await page.close();
+}
+
 /** A round from Sort's start screen: "Before you read" first at the book's start, 20 words, no How many row. */
 export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
@@ -173,7 +198,7 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
 /** At a chapter end of the first book in a language: Sort the most used first, then back to the end (SF5). */
 export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   const page = await openRaton(ctx);
-  await startReading(page);
+  await startReading(page, { knowsSome: true });
   // A reader's own scroll (a wheel here) ends the hold on the place that opening the book keeps.
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
@@ -184,15 +209,20 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   const inBook = () => window.__e2e.root().querySelector('.hl-mark-rest')?.textContent ?? '';
   assert.match(await page.evaluate(inBook), /Know most of them\? Check the ones the book uses most, then mark the rest\./);
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
-  // One main button on the chapter end (round B, S1): Sort leads; Warm up, where there is one, is an ordinary button.
+  // One main button at the chapter end (round B, S1): Go on to … under it (R18, Q4); Sort and Warm up are ordinary buttons.
   const mains = () => [...window.__e2e.root().querySelectorAll('.hl-chapter-end:not(.hl-part-end) .hl-end-primary')].filter((b) => b.getClientRects().length > 0).map((b) => b.textContent.trim());
-  assert.deepEqual(await page.evaluate(mains), ['Sort the most used first'], 'Sort is the chapter end\'s one main button');
+  assert.deepEqual(await page.evaluate(mains), [], 'no main button in the chapter end\'s cards');
+  const goOnLooksMain = () => {
+    const go = window.__e2e.root().querySelector('.hl-end-banner');
+    return getComputedStyle(go).backgroundColor !== getComputedStyle(window.__e2e.root().querySelector('.hl-sort-first-btn')).backgroundColor;
+  };
+  assert.ok(await page.evaluate(goOnLooksMain), 'Go on looks like the main button');
   // While Mark them Known asks, its answer is the one main button.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark them Known asks' });
   assert.equal((await page.evaluate(mains)).length, 1, 'one main button while Mark them Known asks');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-keep').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn.hl-end-primary'), { message: 'Sort leads again' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort offered again' });
   await shot(page, 'sf5-chapter-end');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-sort-first-btn').click());
   await onScreen(page, ['Know it'], 'the round, straight away');
@@ -214,7 +244,7 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
 export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // A book of several chapters: the round's end has a next chapter to go on to.
   const page = await openRaton(ctx, { book: ctx.books.spanish });
-  await startReading(page);
+  await startReading(page, { knowsSome: true });
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));

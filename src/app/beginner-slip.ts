@@ -4,11 +4,12 @@
  * that so many underlined words is normal at the start. A reader who already said "New to <language>" before page one
  * heard this there, and never gets it.
  */
-import { computed, effect } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
+import { pressWord } from './input-modality';
 import { offPath } from './level-order';
 import { actionToast, definition, language, languageName, levels, type ActionToast } from './state';
 
@@ -40,6 +41,32 @@ export function beginnerSlipDone(lang: string): void {
   if (!done.includes(lang)) writeStored(BEGINNER_SLIP_KEY, JSON.stringify([...done, lang]));
 }
 
+const NEW_TO_KEY = 'hilight-new-to';
+
+/** The languages the reader said they were new to, before page one ("New to Spanish"). */
+function newToLanguages(): string[] {
+  try {
+    const value: unknown = JSON.parse(readStored(NEW_TO_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The same, followed: a chapter end drawn before the answer takes it as soon as it is given. */
+const newTo = signal(newToLanguages());
+
+/** The reader said they are new to this language: the chapter end does not offer to mark its words Known (R18, Q4). */
+export function noteNewTo(lang: string): void {
+  if (newTo.peek().includes(lang)) return;
+  newTo.value = [...newTo.peek(), lang];
+  writeStored(NEW_TO_KEY, JSON.stringify(newTo.peek()));
+}
+
+export function saidNewTo(lang: string): boolean {
+  return newTo.value.includes(lang);
+}
+
 /** Whether the reader is a beginner on this book, by their words in the language and what they know of the book. */
 export function isBeginnerHere(savedWords: number, knownOfBook: number | null): boolean {
   return savedWords < BEGINNER_BELOW && knownOfBook !== null && knownOfBook < MOSTLY_NEW;
@@ -51,7 +78,7 @@ export function beginnerSlip(lang: string): ActionToast {
   };
   const slip: ActionToast = {
     message: `Lots of underlined words? That is normal when you are new to ${languageName(lang)}.`,
-    detail: `Tap only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
+    detail: `${pressWord()} only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
     label: 'Got it',
     run: dismiss,
   };

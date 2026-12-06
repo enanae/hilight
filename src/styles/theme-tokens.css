@@ -110,6 +110,9 @@
   --surface: #232327;
   /* What floats over the page: the popup, toasts, the level ring. */
   --surface-raised: #232328;
+  /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
+  --desk: #18181b;
+  --paper: #26262b;
   /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
   --control: #2c2c31;
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
@@ -202,6 +205,8 @@
   color-scheme: light;
   --bg: #fbfaf7;
   --surface: #f3f0e9;
+  --desk: #ebe6dc;
+  --paper: #fbfaf7;
   --surface-raised: #f2f0eb;
   --control: #ffffff;
   --selected: #e8e3d8;
@@ -274,6 +279,8 @@
   color-scheme: light;
   --bg: #f4ecd8;
   --surface: #f9f3e3;
+  --desk: #e7dcc1;
+  --paper: #f9f3e3;
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
   --selected: #e4dbc9;

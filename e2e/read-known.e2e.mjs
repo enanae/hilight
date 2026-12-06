@@ -92,8 +92,8 @@ export async function phoneEveryNumberAgrees(ctx) {
   // RK3: "% known" in the bottom bar is the Vocabulary's "You know N% of this book's text".
   foot = await footline(page);
   await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-band-line'), { message: 'the vocabulary band' });
-  const band = await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-line').textContent);
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-line'), { message: 'the share line' });
+  const band = await page.evaluate(() => document.querySelector('#vocab-panel .vt-share-line').textContent);
   const known = /^(\d+)% known$/.exec(foot.known)?.[1];
   assert.match(band, new RegExp(`^You know ${known}% of this book’s text`), `the band and the bottom bar agree (${band} / ${foot.known})`);
   await page.clickButton('Close', { within: '#footline' });

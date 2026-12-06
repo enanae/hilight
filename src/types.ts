@@ -32,6 +32,8 @@ export interface VocabRow {
   language: string;
   word: string;
   level: StoredLevel;
+  /** When the level was last set, in milliseconds since 1970; absent for rows saved before this was kept (story VT3). */
+  changed?: number;
 }
 
 /** A word whose forms had different levels when they were joined under its dictionary form. */

@@ -112,10 +112,10 @@ const CATALOG = [
   ['contents', 'contents', BOTH, 'The contents panel.'],
   ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
   ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
-  ['vocab-peek', 'vocab-peek', BOTH, "The vocabulary panel with a word's peek open under its row."],
-  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word's full entry."],
-  ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with the Learning filter on.'],
-  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: search and filters stay at the top.'],
+  ['vocab-frequent', 'vocab-frequent', BOTH, 'The vocabulary panel in Most frequent: how often each word comes up, Known left out.'],
+  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word, opened from its row."],
+  ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with only Learning shown.'],
+  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: the top bar and the level row stay put.'],
   ['settings', 'settings', BOTH, 'Settings, each page of the book (and each tab of Try on your book) from its top to its end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese language pack, on opening the Japanese book.'],
@@ -139,8 +139,6 @@ const CATALOG = [
   ['focus-footline', 'focus-footline', ['desktop'], 'The footline focused from the keyboard (focus ring).'],
   ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
   ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
-  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all my words" asking for confirmation in its More menu.'],
-  ['vocab-menu', 'vocab-menu', BOTH, "The vocabulary panel's More menu: Back up, Import, Forget this book’s words, Forget all."],
   ['levels-settings', 'levels-settings', BOTH, 'Settings → Try on your book → Marks with the default levels.'],
   ['levels-settings-four', 'levels-settings-four', BOTH, 'Marks with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
@@ -716,17 +714,21 @@ const SCENES = [
   },
   {
     name: 'vocab',
-    keys: ['vocab-list', 'vocab-peek', 'vocab-detail', 'vocab-filter', 'vocab-bottom', 'vocab-menu'],
+    keys: ['vocab-list', 'vocab-frequent', 'vocab-filter', 'vocab-detail', 'vocab-bottom'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
-      await page.clickButton('Learning', { within: '.vb-band-keys', partial: true });
+      await page.clickButton('Most frequent', { within: '#vocab-panel .vt-orders' });
+      await pause(page, 300);
+      await ctx.capture('vocab-frequent');
+      await page.clickButton('Recent', { within: '#vocab-panel .vt-orders' });
+      await page.clickButton('Learning', { within: '#vocab-panel .vt-level-row', partial: true });
       await pause(page, 300);
       await ctx.capture('vocab-filter');
-      // A learning word's peek, then its entry (the filter still on).
+      // A Learning word, opened from its row (the filter still on).
       const row = await page.evaluate(() => {
         const button = document.querySelector('#vocab-panel .vb-row-btn');
         if (!button) return null;
@@ -735,25 +737,16 @@ const SCENES = [
       });
       if (row) {
         await pause(page, 100);
-        const fresh = await page.evaluate(() => {
-          const first = document.querySelector('#vocab-panel .vb-row');
-          return { ...window.__e2e.rect(first.querySelector('.vb-row-btn')), open: first.classList.contains('open') };
-        });
-        // Vocabulary may have opened on this word with its sentence open already (story W3): a tap would close it.
-        if (!fresh.open) await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'the peek open' });
-        await ctx.capture('vocab-peek', { note: `"${row.word}", with the Learning filter on` });
-        await page.clickButton('Open entry', { within: '#vocab-panel' });
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry .vb-entry-meaning:not(:has(.vb-quiet))') ?? document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'the entry' });
-        await pause(page, 300);
-        await ctx.capture('vocab-detail', { note: `the entry of "${row.word}"` });
-        await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
+        const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
+        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry .vb-entry-meaning:not(:has(.vb-quiet))') ?? document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'the word' });
+        await pause(page, 300);
+        await ctx.capture('vocab-detail', { note: `"${row.word}", opened from its row` });
+        await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
       } else {
-        ctx.skip('vocab-peek', 'the list has no words');
         ctx.skip('vocab-detail', 'the list has no words');
       }
-      await page.clickButton('Learning', { within: '.vb-band-keys', partial: true });
+      await page.clickButton('Learning', { within: '#vocab-panel .vt-level-row', partial: true });
       await page.evaluate(() => {
         const scroller = document.querySelector('#vocab-panel .vocab-scroll');
         scroller.scrollTop = Math.min(scroller.scrollHeight, 1200);
@@ -761,10 +754,6 @@ const SCENES = [
       });
       await pause(page, 200);
       await ctx.capture('vocab-bottom');
-      await page.clickButton('More', { within: '#vocab-panel' });
-      await page.waitFor(() => document.querySelector('#vocab-menu.open'), { message: "the vocabulary panel's More menu" });
-      await ctx.capture('vocab-menu');
-      await page.key('Escape');
       await page.key('Escape');
     },
   },
@@ -992,7 +981,7 @@ const SCENES = [
   },
   {
     name: 'arabic',
-    keys: ['ar-reading', 'ar-contents', 'ar-vocab', 'ar-vocab-forget'],
+    keys: ['ar-reading', 'ar-contents', 'ar-vocab'],
     async run(page, ctx) {
       await ctx.ensureBook('ar');
       await ctx.chapterTop();
@@ -1006,13 +995,6 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { timeout: 30_000, message: 'the Arabic word list' });
       await pause(page, 300);
       await ctx.capture('ar-vocab');
-      // Only the question is shown: Cancel follows, so nothing is forgotten.
-      await page.clickButton('More', { within: '#vocab-panel' });
-      await page.clickButton('Forget all my words', { within: '#vocab-panel' });
-      await page.waitFor(() => window.__e2e.button('Yes, forget', '#vocab-panel'), { message: 'the Forget all question' });
-      await ctx.capture('ar-vocab-forget');
-      await page.clickButton('Cancel', { within: '#vocab-panel' });
-      await page.key('Escape');
       await page.key('Escape');
     },
   },
