@@ -1,5 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
-import { slipCover } from './slip';
+import { assumedSlipShown, slipCover } from './slip';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
@@ -20,7 +20,9 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook,
+  shelfBookForUndo,
+  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
 import { countSavedWords } from './home-screen-invite';
@@ -50,6 +52,7 @@ import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
 import {
   actionToast,
+  markToastTimedOut,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -458,6 +461,7 @@ let assumedTimer: ReturnType<typeof setTimeout> | undefined;
 
 function dropAssumedOffer(): void {
   clearTimeout(assumedTimer);
+  assumedSlipShown.value = false;
   if (assumedOffer && actionToast.peek() === assumedOffer) actionToast.value = null;
   assumedOffer = null;
 }
@@ -479,7 +483,11 @@ function sayWhatWasAssumed(read: AsRead | null): void {
   assumedAt = reader.progress.peek();
   if (!assumedOffer) return;
   actionToast.value = assumedOffer;
-  assumedTimer = setTimeout(dropAssumedOffer, ASSUMED_SLIP_MS);
+  assumedSlipShown.value = true;
+  assumedTimer = setTimeout(() => {
+    markToastTimedOut();
+    dropAssumedOffer();
+  }, ASSUMED_SLIP_MS);
   stopWatchingReadingOn ??= effect(() => {
     const progress = reader.progress.value;
     if (assumedAt === null) assumedAt = progress;
@@ -561,8 +569,16 @@ export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Prom
 
 /** Take a book off the shelf; its words and its place are kept. */
 export async function removeFromShelf(id: string): Promise<void> {
+  // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
+  const kept = await shelfBookForUndo(id).catch(() => null);
   await removeShelfBook(id).catch(() => {});
   refreshShelf();
+  if (kept) {
+    showUndo(`Removed ${kept.entry.title || kept.entry.name} from recent books`, async () => {
+      await putBackShelfBook(kept);
+      refreshShelf();
+    });
+  }
 }
 
 /** Placeholder text, for the writer: what a book with no text in any section is told. */

@@ -3,12 +3,14 @@ import type { RefObject } from 'preact';
 import { reader } from '../actions';
 import { phrase } from '../../phrases/selection';
 import { definition, modal, toasts } from '../state';
-import { slipAside, tipInSlip } from '../slip';
+import { assumedSlipShown, slipAside, tipInSlip } from '../slip';
 import { currentTip, turnTipsOff, type Tip, type TipDemo } from '../tips';
 import { Icon } from './Icon';
 import { sortFirstOffered } from '../sort-first';
 
 const TIP_WORD_CLASS = 'hl-tip-word';
+/** Said after a tip that outlines a word to try it on. */
+const TRY_IT = 'Try the outlined word.';
 /** How long the page must be still after a scroll before another word is suggested. */
 const SCROLL_SETTLE_MS = 300;
 
@@ -21,7 +23,7 @@ const SCROLL_SETTLE_MS = 300;
 export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null>; scroller: RefObject<HTMLElement | null> }) {
   const tip = currentTip.value;
   // The block before page one asks first (SF4): the tip waits until it has gone.
-  const shown = tip?.place === 'page' && !sortFirstOffered.value && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !toasts.value.some((toast) => toast.kind === 'error');
+  const shown = tip?.place === 'page' && !sortFirstOffered.value && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !assumedSlipShown.value && !toasts.value.some((toast) => toast.kind === 'error');
   const suggestsWord = shown && tip.demo !== 'key';
   // A gesture tip waits while no word is in view (a cover picture, say), since there is nothing to try it on.
   const [wordInView, setWordInView] = useState(true);
@@ -37,7 +39,8 @@ export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null
       <span class="slip-demo">
         <TipDemoDrawing demo={tip.demo} />
       </span>
-      <p class="slip-text">{tip.text}</p>
+      {/* The outline is the tip's own, and says so: alone it read as a stray focus box (study T1). It goes with the tip. */}
+      <p class="slip-text">{suggestsWord ? `${tip.text} ${TRY_IT}` : tip.text}</p>
       <button type="button" class="slip-close" aria-label="No more tips" title="No more tips. You can turn them back on in Help." onClick={turnTipsOff}>
         <Icon name="close" size={20} />
       </button>

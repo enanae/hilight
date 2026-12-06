@@ -577,7 +577,7 @@ button.sort-list-row:focus-visible {
 .sort-next-page {
   max-height: 230px;
   overflow: hidden;
-  margin-bottom: var(--space-6);
+  margin-bottom: 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -592,6 +592,12 @@ button.sort-list-row:focus-visible {
 }
 .sort-next-page .level-mark {
   text-underline-offset: 0.22em;
+}
+/* How many words of the page are still unmarked (study E1). */
+.modal-body .sort-next-left {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--text);
 }
 /* In vertical text the page runs as the book does: columns from the right (SF7). */
 .sort-next-page.sort-next-vertical {
@@ -642,4 +648,24 @@ button.sort-list-row:focus-visible {
 }
 .sort-round-end .sort-end-rows {
   margin-bottom: 0;
+}
+
+/* "How well do you know it?" over a Not sure card's levels (study N1). */
+.modal-body .sort-band-question {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+/* Mark the rest at a chapter-end round's end (study R3): the chapter end's card; its answer under the finger (C1). */
+.sort-box.sort-round-rest {
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+}
+.sort-round-rest-stack {
+  display: grid;
+  gap: var(--gap-buttons);
+}
+.modal-body .sort-round-rest .sort-note {
+  margin: var(--space-4) 0 0;
 }

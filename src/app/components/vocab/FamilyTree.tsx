@@ -85,8 +85,18 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 
   const centre = trail.at(-1) ?? { word };
   const family = familyOf(data, centre.word, centre.syllable);
+  // Met words come first, but a word marked here keeps its circle: the circle a click set a level on stays under the
+  // pointer (R17: it jumped to the top of the ring). The order is kept for each centre while the tree is open.
+  const metThen = useRef(new Map<string, Set<string>>());
   if (!family) return <NoFamily text="No family is known for this word." />;
-  const { circles, rest } = arrange(family.relatives, isMet);
+  const centreKey = `${centre.word}\u0000${centre.syllable ?? ''}`;
+  let metAtFirst = metThen.current.get(centreKey);
+  if (!metAtFirst) {
+    metAtFirst = new Set(family.relatives.filter((r) => isMet(r.word)).map((r) => r.word));
+    metThen.current.set(centreKey, metAtFirst);
+  }
+  const seen = metAtFirst;
+  const { circles, rest } = arrange(family.relatives, (w) => seen.has(w));
 
   const recentre = (next: Centre) => {
     setTrail((steps) => [...(steps.length === 0 ? [{ word }] : steps), next]);

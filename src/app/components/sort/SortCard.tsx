@@ -1,16 +1,18 @@
 /**
  * A Not sure card (story SP6), as study B1 draws it: the word, how often it was met and the strip of where, its
  * sentence, and the definition behind a button. The level band is below, as on the reading page, with A name and
- * Not for me under it. A choice is saved at once and the next card comes at once; Undo goes back one card, and from
+ * Not for me under it; "How well do you know it?" over the band says why the round's answers became levels (study N1).
+ * A choice is saved at once and the next card comes at once; Undo goes back one card, and from
  * the first card back to the check.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { lookupWord } from '../../../dictionary/lookup';
 import type { LookupResult } from '../../../types';
 import { unsure, type Outcome, type Sort } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { LevelBand } from '../word-panel/LevelBand';
+import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
 
 interface Props {
@@ -24,15 +26,19 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   const item = cards[sort.card]!;
   const previous = sort.card > 0 ? cards[sort.card - 1]! : null;
   const last = previous ? `${previous.word}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
+  const body = useRef<HTMLDivElement>(null);
+  useSteadyHeight(body, 'cards', sort.card);
   return (
     <>
-      <div class="sort-body sort-cards">
+      <div ref={body} class="sort-body sort-cards">
         <TopLine label="Not sure" count={cards.length} done={sort.card} last={last} onUndo={onUndo} />
         <WordHead item={item} />
         <CardSentence item={item} lang={sort.language} />
         <Definition key={item.word} word={item.word} lang={sort.language} />
       </div>
       <div class="sort-band">
+        {/* The round asked Know it or Not sure; here the reader's own levels answer a question (study N1). */}
+        <p class="sort-band-question">How well do you know it?</p>
         <LevelBand current={null} label={`Level of ${item.word}`} keys onChoose={(level) => onChoose({ level })} />
         <OutsideRow current={null} onChoose={onChoose} keys />
       </div>

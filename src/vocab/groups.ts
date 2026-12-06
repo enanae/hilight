@@ -24,7 +24,10 @@ export interface Counts {
  * for groups by the sum of their words. With counts and 'alphabetical': groups and words alphabetical.
  * Ties break alphabetically.
  */
-export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, counts?: Counts): WordGroup[] {
+export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, counts?: Counts, language?: string): WordGroup[] {
+  // In the language's own alphabet order: Norwegian Å after Z, not with A (R17, Kasia).
+  const collator = new Intl.Collator(language);
+  const compare = (a: string, b: string): number => collator.compare(a, b);
   const byKey = new Map<string, WordLevel[]>();
   for (const entry of words) {
     const key = lemmas.get(entry.word) ?? entry.word;
@@ -32,10 +35,10 @@ export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, strin
     if (group) group.push(entry);
     else byKey.set(key, [entry]);
   }
-  const alphabetical = (a: WordLevel, b: WordLevel): number => a.word.localeCompare(b.word);
+  const alphabetical = (a: WordLevel, b: WordLevel): number => compare(a.word, b.word);
   if (!counts) {
     const groups = Array.from(byKey, ([key, members]) => ({ key, words: members.sort(alphabetical) }));
-    return groups.sort((a, b) => b.words.length - a.words.length || a.key.localeCompare(b.key));
+    return groups.sort((a, b) => b.words.length - a.words.length || compare(a.key, b.key));
   }
 
   const countOf = (word: string): number => counts.counts.get(word) ?? 0;
@@ -45,5 +48,5 @@ export function groupWords(words: WordLevel[], lemmas: ReadonlyMap<string, strin
     words: members.sort(byFrequency ? (a, b) => countOf(b.word) - countOf(a.word) || alphabetical(a, b) : alphabetical),
     count: members.reduce((sum, w) => sum + countOf(w.word), 0),
   }));
-  return groups.sort((a, b) => (byFrequency ? b.count - a.count : 0) || a.key.localeCompare(b.key));
+  return groups.sort((a, b) => (byFrequency ? b.count - a.count : 0) || compare(a.key, b.key));
 }

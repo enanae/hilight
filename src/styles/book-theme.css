@@ -553,7 +553,12 @@
 .hl-diary-ask > p {
   margin-bottom: var(--space-4) !important;
 }
-/* "Mark Known" and "Keep them" side by side, where "Mark them Known" was. */
+/* "Mark 14 Known" where "Mark them Known" was, "Leave them unmarked" under it (study C1). */
+.hl-end-stack {
+  display: grid;
+  gap: var(--gap-buttons);
+}
+/* Two answers side by side (the diary's Undo them / Keep them). */
 .hl-end-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
