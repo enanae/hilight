@@ -138,3 +138,39 @@ export async function aPhraseCanBeMadeOneWord(ctx) {
   await page.clickButton('Make it one word', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.words('casa pequeña').length > 0, { message: 'casa pequeña as one word' });
 }
+
+/**
+ * A word low on the page on a computer: the card above it was held at Here's height and the Fix list scrolled inside
+ * it. The card grows upwards for Fix, so the list shows whole, and its tabs, levels and ‹ Close › stay put.
+ */
+export async function aComputerCardGrowsUpwardsForFix(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  await openWord(page, 'era');
+  const measure = () =>
+    page.evaluate(() => {
+      const p = window.__e2e.popup();
+      const body = p.querySelector('.hl-popup-body');
+      const tabs = p.querySelector('.word-panel-tabs').getBoundingClientRect();
+      const word = window.__e2e.words('era')[0].getBoundingClientRect();
+      const card = p.getBoundingClientRect();
+      return { scrolls: body.scrollHeight > body.clientHeight + 1, over: body.scrollHeight - body.clientHeight, tabsTop: Math.round(tabs.top), cardTop: card.top, cardBottom: card.bottom, wordTop: word.top };
+    });
+  const here = await measure();
+  assert.ok(here.cardBottom <= here.wordTop, `the card is above era (${JSON.stringify(here)})`);
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
+  await wait(page, 300);
+  const fix = await measure();
+  assert.equal(fix.tabsTop, here.tabsTop, 'the tabs stay under the pointer');
+  assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
+  await shot(page, 'desktop-2-fix-low-word');
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
+  await wait(page, 300);
+  const tool = await measure();
+  await shot(page, 'desktop-3-tool-low-word');
+  assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
+  assert.equal(tool.scrolls, false, `the tool shows whole (${tool.over} px over)`);
+  await page.clickButton('Here', { within: '.hl-popup' });
+  await wait(page, 300);
+  assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
+}

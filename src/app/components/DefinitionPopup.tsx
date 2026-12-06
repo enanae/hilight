@@ -342,6 +342,18 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
+/**
+ * How much taller a word's card grows while its Fix tab is open, so that the list and its tools show whole rather than
+ * scroll in a card held at Here's height (a word low on the page). Only a card above its word grows, and only upwards:
+ * its bottom, with the tabs, the levels and ‹ Close ›, stays under the pointer. Up to the room above it and 60 % of the
+ * visible height.
+ */
+export function fixGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box): number {
+  if (wordTab.value !== 'fix' || top + held > word.top) return 0;
+  const cap = CARD_SHARE * (area.bottom - area.top);
+  return Math.max(0, Math.min(needed - held, top - (room.top + GAP), cap - held));
+}
+
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
 
@@ -719,7 +731,9 @@ export function DefinitionPopup() {
       // side); only where they do not fit does the whole card scroll.
       // Held where it was, too: its top as far from the word as it was when the height was held.
       if (locked !== null && placed.maxHeight >= locked) {
-        return setPlacement({ left: placed.left, width: placed.width, top: word.top + heldHeight.current!.fromWord, maxHeight: locked, minHeight: locked, sheet, cramped: false });
+        const top = word.top + heldHeight.current!.fromWord;
+        const grown = fixGrowth(top, locked, needed, word, room, area);
+        return setPlacement({ left: placed.left, width: placed.width, top: top - grown, maxHeight: locked + grown, minHeight: locked + grown, sheet, cramped: false });
       }
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (asPanel ? fixed : least) });
     }
@@ -1384,10 +1398,15 @@ export function DefinitionPopup() {
     const inner = body.current;
     if (!inner) return;
     const mark = () => inner.classList.toggle('hl-popup-body-more', inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2);
+    const resized = () => {
+      mark();
+      // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens).
+      if (wordTab.peek() === 'fix' && !asSheet()) latestPlace.current();
+    };
     inner.addEventListener('scroll', mark, { passive: true });
     // The observer's first call, after the frame's layout, marks it: read here, the sizes would force a layout of the
     // whole page at every render (a drag of the sheet renders at every move).
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resized) : null;
     if (!observer) mark();
     observer?.observe(inner);
     for (const child of inner.children) observer?.observe(child);
