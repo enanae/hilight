@@ -1,6 +1,7 @@
 import { effect } from '@preact/signals';
 import type { JSX } from 'preact';
-import { messageAt, modal, placedMessage, undoInPlace, type MessagePlace } from '../state';
+import { dismissPlaced, messageAt, modal, placedMessage, undoInPlace, type MessagePlace } from '../state';
+import { Icon } from './Icon';
 
 /**
  * What an action just did, said in the place it happened (round A, story MA4): one line, with Undo when the action can be
@@ -18,6 +19,9 @@ export function PlacedMessage({ place, itemKey, class: extra }: { place: Message
           Undo
         </button>
       )}
+      <button type="button" class="placed-message-close" aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(placed)}>
+        <Icon name="close" size={18} />
+      </button>
     </p>
   );
 }

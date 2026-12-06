@@ -54,7 +54,7 @@ import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
-import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion } from './state';
+import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { withMiddleLabel } from './known-words';
 import { percentOf, percentText } from './percent';
@@ -349,6 +349,9 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
             Undo
           </button>
         )}
+        <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
+          <Icon name="close" size={18} />
+        </button>
       </div>
     );
   }

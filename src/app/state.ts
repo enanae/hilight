@@ -703,6 +703,11 @@ export function undoInPlace(placed: PlacedMessage): void {
   });
 }
 
+/** The message put away with its ×, without undoing anything (every message can be closed, R18 Q6). */
+export function dismissPlaced(placed: PlacedMessage): void {
+  if (placedMessage.peek() === placed) placedMessage.value = null;
+}
+
 /** The message shown at `place` (and its `key`, when given), or null. */
 export function messageAt(place: MessagePlace, key?: string): PlacedMessage | null {
   const placed = placedMessage.value;

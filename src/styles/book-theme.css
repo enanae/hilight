@@ -841,6 +841,22 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The × that puts a message away (R18, Q6: every message can be closed), in the book. */
+:is(.hl-assumed-close, .hl-message-close) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 /* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
 .hl-end-small-button {
   flex: none;
