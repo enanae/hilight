@@ -590,6 +590,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
+      if (shown.section.html.length > LONG_SECTION_CHARS) view.content.dataset.hlLong = '';
+      else delete view.content.dataset.hlLong;
       view.show(shown.section);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
