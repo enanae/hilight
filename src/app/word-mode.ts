@@ -29,7 +29,7 @@ import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice, showUndo } from './state';
-import { clearHeaderNote, keepSheetSizeOnce, showHeaderNote } from './panel-state';
+import { clearHeaderNote, keepSheetSizeOnce, showHeaderNote, wordTab } from './panel-state';
 import { levelOf } from '../levels/config';
 import { vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
@@ -406,7 +406,16 @@ export function toggleName(): void {
     nameWholeRun(guess.text);
     return;
   }
-  keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
+  ignoreAndGoOn(() => addName(lang, context.printed, popup.word));
+}
+
+/**
+ * Ignore the word in focus with `change`, then open the next word on its first tab: the Fix tab Ignore was pressed
+ * in has nothing to fix on the next word (R18).
+ */
+function ignoreAndGoOn(change: () => unknown): void {
+  if (wordTab.value === 'fix') wordTab.value = 'here';
+  keepWordAfter(change, 'next');
 }
 
 /** Take back a word ignored by its key (the sorting pile's way), with the undo in the panel: "rosa: Not ignored". */
@@ -417,7 +426,7 @@ function stopIgnoring(language: string, key: string, printed: string): void {
 
 /** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
 export function nameWholeRun(text: string): void {
-  keepWordAfter(() => addNameRun(language.value, text), 'next');
+  ignoreAndGoOn(() => addNameRun(language.value, text));
 }
 
 /**

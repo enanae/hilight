@@ -90,7 +90,8 @@ export function LowLine(props: {
           </span>
         )}
       </div>
-      {name ? <NameButton name={name} /> : forms && <FormsChoice forms={forms} lang={lang} />}
+      {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
+      {name && name.kind !== 'word' ? <NameButton name={name} /> : forms && <FormsChoice forms={forms} lang={lang} />}
     </div>
   );
 }
@@ -111,7 +112,7 @@ function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
 
 /** The line's name button, at its right end (NM2): its own press, which does not open the full panel. */
 function NameButton({ name }: { name: LowName }) {
-  const label = name.kind === 'name' ? 'Stop ignoring' : name.kind === 'run' ? 'Ignore all of it' : 'Ignore';
+  const label = name.kind === 'name' ? 'Stop ignoring' : 'Ignore all of it';
   return (
     <button
       type="button"
@@ -157,12 +158,10 @@ export function PhraseLowLine(props: {
   /** Hears a translation made here, which the sheet keeps with the phrase. */
   onTranslated(text: string): void;
   onOpen(): void;
-  /** Name, always at the line's right end (NM4): the phrase is one word that is a name. Null where it cannot be one. */
-  onName: (() => void) | null;
   /** Keeps the reader's own definition (an empty box keeps nothing). */
   onOwn(text: string): void;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onName, onOwn } = props;
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -206,7 +205,6 @@ export function PhraseLowLine(props: {
             </span>
           )}
         </div>
-        {onName && <NameButton name={{ kind: 'word', onName }} />}
       </div>
       {!covered && box !== null ? (
         <DefinitionBox

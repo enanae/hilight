@@ -20,6 +20,11 @@ const line = (page) =>
       text: popup.querySelector('.word-panel-low, .word-panel-name-line')?.textContent ?? null,
       button: button?.textContent.replace(/I$/, '').trim() ?? null,
       box: button ? window.__e2e.rect(button) : null,
+      // Ignore beside the levels (R18 Q7), there for every word.
+      ignore: (() => {
+        const band = popup.querySelector('.level-band-ignore:not(:disabled)');
+        return band ? window.__e2e.rect(band) : null;
+      })(),
       state: popup.querySelector('.word-panel-state')?.textContent ?? null,
       outline: window.__e2e.root().querySelector('.hl-name-guess path') !== null,
     };
@@ -53,26 +58,25 @@ async function press(page, box) {
 export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
-  assert.equal(marta.button, 'Ignore', `Ignore in the line (${marta.text})`);
-  await press(page, marta.box);
+  assert.ok(marta.ignore, `Ignore beside the levels (${marta.text})`);
+  await press(page, marta.ignore);
   const next = await line(page);
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
   assert.match(next.state, /Marta: Ignored/);
   assert.match(next.state, /Undo/);
   assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
   // The next word has no definition either. With the state line shown, Ignore stays under the finger from word to word.
-  assert.equal(next.button, 'Ignore');
-  await press(page, next.box);
+  assert.ok(next.ignore);
+  await press(page, next.ignore);
   const third = await line(page);
   assert.equal(third.label, 'Definition of en');
-  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Ignore stays under the finger (${JSON.stringify([next.box, third.box])})`);
+  assert.ok(Math.abs(third.ignore.x - next.ignore.x) <= 1 && Math.abs(third.ignore.y - next.ignore.y) <= 1, `Ignore stays under the finger (${JSON.stringify([next.ignore, third.ignore])})`);
 }
 
 export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
   const page = await openNames(ctx);
   const rosa = await openWord(page, 'Rosa');
-  assert.equal(rosa.button, 'Ignore', 'a capital mid-sentence looks like a name');
-  await press(page, rosa.box);
+  await press(page, rosa.ignore);
   assert.equal(await isNamed(page, 'Rosa'), true, 'Rosa is a name');
   assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
 }
@@ -101,7 +105,7 @@ export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
 export async function aNameOffersNotANameWhichGivesItBack(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
-  await press(page, marta.box);
+  await press(page, marta.ignore);
   const named = await openWord(page, 'Marta');
   assert.equal(named.button, 'Stop ignoring');
   assert.match(named.text, /ignored/);
@@ -115,7 +119,7 @@ export async function aNameOffersNotANameWhichGivesItBack(ctx) {
 export async function aWordWithADefinitionInLowerCaseShowsNoName(ctx) {
   const page = await openNames(ctx);
   const casa = await openWord(page, 'casa');
-  assert.equal(casa.button, null, `no Name on casa (${casa.text})`);
+  assert.equal(casa.button, null, `no Ignore in casa's line (${casa.text})`);
 }
 
 export async function aPickedPhraseCanBeNamed(ctx) {
@@ -138,10 +142,10 @@ export async function aPickedPhraseCanBeNamed(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   await wait(page, 500);
   const box = await page.evaluate(() => {
-    const button = window.__e2e.popup().querySelector('.word-panel-low-name-button');
+    const button = window.__e2e.popup().querySelector('.level-band-ignore:not(:disabled)');
     return button ? window.__e2e.rect(button) : null;
   });
-  assert.ok(box, 'Name in the phrase line');
+  assert.ok(box, 'Ignore beside the phrase levels');
   await press(page, box);
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Buenos') && s.hasAttribute('data-name'))), true, 'Buenos Aires is one name');
 }
@@ -162,7 +166,7 @@ export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx)
   const page = await openNames(ctx);
   for (const name of ['Marta', 'Rosa']) {
     const open = await openWord(page, name);
-    await press(page, open.box);
+    await press(page, open.ignore);
   }
   await page.key('Escape');
   await page.openPlace('Vocabulary');
@@ -212,7 +216,7 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
 export async function theUndoMessageGoesWhenSortOpens(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
-  await press(page, marta.box);
+  await press(page, marta.ignore);
   await page.openPlace('Sort');
   await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
   await wait(page, 800);

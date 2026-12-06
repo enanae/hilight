@@ -175,8 +175,18 @@ export function PhraseSheet({
 
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
+  // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
+  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence;
   const band = (tabs: readonly string[] | null, before: ComponentChildren) => (
-    <PanelBand before={before} tabs={tabs} level={row?.level ?? null} marks={!single && ready} label="Phrase level" onChoose={(level) => void choose(level)} />
+    <PanelBand
+      before={before}
+      tabs={tabs}
+      level={row?.level ?? null}
+      marks={!single && ready}
+      label="Phrase level"
+      onChoose={(level) => void choose(level)}
+      ignore={{ onIgnore: ignorable ? namePhrase : null }}
+    />
   );
   if (low) {
     return (
@@ -200,7 +210,6 @@ export function PhraseSheet({
           onTranslated={heard}
           onOwn={keepOwn}
           onOpen={low.onOpen}
-          onName={phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence ? namePhrase : null}
         />
       </PopupLayout>
     );

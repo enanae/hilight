@@ -38,18 +38,17 @@ export function HereView(props: {
   window: SentenceWindow | null;
   waiting: Waiting;
   /** "This is a name", offered when a word is not found. */
-  nameLink: ComponentChildren;
   /** "Another form of your phrase …?", when the word is in a near match of a saved phrase. */
   like: ComponentChildren;
   /** For a word with no entry: its part of the sentence's machine translation (F1), when this device made one. */
   machine?: string | null;
   onResize(): void;
 }) {
-  const { word, result, sense, index, window: shown, waiting, nameLink, like, machine, onResize } = props;
+  const { word, result, sense, index, window: shown, waiting, like, machine, onResize } = props;
   return (
     // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
     <div class="here-view" data-sheet-whole="">
-      <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} machine={machine ?? null} />
+      <Meaning word={word} result={result} sense={sense} waiting={waiting} machine={machine ?? null} />
       {sense && index > 0 && <p class="here-where">Definition {index + 1} in the dictionary, picked for this sentence</p>}
       {like}
       {shown && <HereSentence window={shown} onResize={onResize} />}
@@ -94,7 +93,7 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
 }
 
 /** The meaning, or what stands in its place while there is none. Placeholder text, for the writer. */
-function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; nameLink: ComponentChildren; machine: string | null }) {
+function Meaning({ word, result, sense, waiting, machine }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; machine: string | null }) {
   if (sense) {
     const { gloss, explanation } = meaningParts(sense.text);
     return (
@@ -157,7 +156,6 @@ function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: st
         <button type="button" class="btn btn-secondary btn-small" onClick={() => (wordTab.value = 'note')}>
           Add my own
         </button>
-        {nameLink}
       </div>
     </div>
   );

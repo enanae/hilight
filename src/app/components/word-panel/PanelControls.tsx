@@ -12,11 +12,11 @@ import { closePopup } from '../../../phrases/selection';
 import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language, levels } from '../../state';
 import { LEVEL_KEY_TEXT, levelKeyShown } from '../../level-key';
-import { markWith, moveAfterMark, stepWord } from '../../word-mode';
+import { markWith, moveAfterMark, stepWord, toggleName } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../actions';
 import { sidePanelOpen } from '../../side-panel';
-import { LevelBand } from './LevelBand';
+import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
 
 /** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
@@ -34,11 +34,15 @@ export function PanelControls({ word, marks, firstTab, low = false }: { word: st
       level={level}
       marks={marks}
       label="Word level"
+      ignore={WORD_IGNORE}
       // Unknown puts a word back as it was, a correction: the panel stays on it.
       onChoose={(chosen) => markWith(chosen, moveAfterMark.value && chosen !== UNKNOWN, 'button')}
     />
   );
 }
+
+/** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
+const WORD_IGNORE: BandIgnore = { onIgnore: toggleName };
 
 /**
  * The bottom band of a word's or a phrase's panel (stories R5 and R12): the four tabs, the level buttons (none
@@ -52,15 +56,16 @@ export function PanelBand(props: {
   label: string;
   onChoose(level: Level): void;
   before?: ComponentChildren;
+  ignore?: BandIgnore;
 }) {
-  const { tabs, level, marks, label, onChoose, before } = props;
+  const { tabs, level, marks, label, onChoose, before, ignore } = props;
   return (
     <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
       {tabs && <PanelTabs names={tabs} />}
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-          <LevelBand current={level} label={label} onChoose={onChoose} />
+          <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} />
         </div>
         {marks && levelKeyShown(levels.value, vocabulary.saved(language.value).length) && <p class="level-key">{LEVEL_KEY_TEXT}</p>}
         <PanelNav />
