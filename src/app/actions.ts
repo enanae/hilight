@@ -51,6 +51,7 @@ import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import {
   actionToast,
+  markToastTimedOut,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -479,7 +480,10 @@ function sayWhatWasAssumed(read: AsRead | null): void {
   if (!assumedOffer) return;
   actionToast.value = assumedOffer;
   assumedSlipShown.value = true;
-  assumedTimer = setTimeout(dropAssumedOffer, ASSUMED_SLIP_MS);
+  assumedTimer = setTimeout(() => {
+    markToastTimedOut();
+    dropAssumedOffer();
+  }, ASSUMED_SLIP_MS);
   stopWatchingReadingOn ??= effect(() => {
     const progress = reader.progress.value;
     if (assumedAt === null) assumedAt = progress;

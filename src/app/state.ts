@@ -569,7 +569,22 @@ const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
 function startTimer(toast: Toast): void {
   clearTimeout(toastTimers.get(toast));
   const ms = toast.ms ?? TOAST_MS[toast.kind];
-  if (Number.isFinite(ms)) toastTimers.set(toast, setTimeout(() => dismissToast(toast), ms));
+  if (Number.isFinite(ms))
+    toastTimers.set(
+      toast,
+      setTimeout(() => {
+        markToastTimedOut();
+        dismissToast(toast);
+      }, ms),
+    );
+}
+
+/** When a toast last went by itself (its time ran out), by performance.now(); read by Toasts.tsx. */
+export let toastTimedOutAt = -Infinity;
+
+/** A toast or slip is going by itself now: a press where it stood, just after, is meant for it (Toasts.tsx). */
+export function markToastTimedOut(): void {
+  toastTimedOutAt = typeof performance === 'undefined' ? 0 : performance.now();
 }
 
 function showToast(toast: Toast): void {

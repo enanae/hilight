@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, dismissToast, holdToast, panel, releaseToast, showError, toasts } from '../state';
+import { actionToast, dismissToast, holdToast, panel, releaseToast, showError, toastTimedOutAt, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { Icon } from './Icon';
 import { LiveRegion } from './LiveRegion';
@@ -301,6 +301,8 @@ function ToastSlip({ toast }: { toast: Toast }) {
 
 /** How long after a toast goes a press where it stood is taken as meant for it. */
 const GONE_TOAST_GUARD_MS = 600;
+/** A toast that went within this long of its timer running out went by itself. */
+const TIMED_OUT_RENDER_MS = 250;
 /** Where the last toast stood when it went, and when. */
 let goneToast: { rect: DOMRect; at: number } | null = null;
 
@@ -335,7 +337,9 @@ function useGoneToastGuard(area: { current: HTMLDivElement | null }): void {
       const bottom = Math.max(...shown.map((r) => r.bottom));
       last.current = new DOMRect(left, top, right - left, bottom - top);
     } else if (last.current) {
-      goneToast = { rect: last.current, at: performance.now() };
+      // Only a toast whose time ran out: one put away by the reader, or by a panel opening, was not reached for.
+      const now = performance.now();
+      if (now - toastTimedOutAt < TIMED_OUT_RENDER_MS) goneToast = { rect: last.current, at: now };
       last.current = null;
     }
   });
