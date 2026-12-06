@@ -17,7 +17,7 @@ import { soundsOn, vibrationOn } from '../../../sound/settings';
 import { canVibrate } from '../../../sound/vibration';
 import { practicePhrases } from '../../../practice/settings';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
-import { hasMouse, hasTouch, pointsWithMouse } from '../../input-modality';
+import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
 import { fontSize, language, languageName, levels, theme } from '../../state';
 import type { SettingsPlace, SettingsPage } from '../../settings-book';
@@ -39,7 +39,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
     try: [
       ['Page', `${THEME_WORDS[theme.value]} · ${fontSize.value} px`, { page: 'try', tab: 'page' }],
       ['Levels and how they look', `${levels.value.length} levels`, { page: 'try', tab: 'marks' }],
-      [hasTouch() ? (hasMouse() ? 'Taps and clicks' : 'Taps') : 'Clicks', pointsWithMouse() ? `Click: ${clickChangesLevel.value ? 'level' : 'definition'}` : `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'marks'}`, { page: 'try', tab: 'taps' }],
+      [hasTouch() ? (hasMouse() ? 'Taps and clicks' : 'Taps') : 'Clicks', hasTouch() ? `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'marks'}` : `Click: ${clickChangesLevel.value ? 'level' : 'definition'}`, { page: 'try', tab: 'taps' }],
       ['Sound', `${soundsOn.value ? 'On' : 'Off'}${canVibrate() ? ` · vibration ${vibrationOn.value ? 'on' : 'off'}` : ''}`, { page: 'try', tab: 'sound' }],
     ],
     study: [

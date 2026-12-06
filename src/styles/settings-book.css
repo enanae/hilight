@@ -58,6 +58,8 @@
 .settings-book .modal-body {
   flex: 1;
   padding: 0;
+  /* A tab too short to scroll keeps the scrollbar's room: the tabs and buttons stay put from tab to tab. */
+  scrollbar-gutter: stable;
   background: var(--bg);
   /* A sideways swipe turns the page (SettingsBook.tsx): the browser keeps only the scrolling up and down. */
   touch-action: pan-y;
@@ -260,6 +262,8 @@
 }
 .try-tab-button {
   flex: 1 1 0;
+  /* Equal shares whatever the label: a chosen tab's bold label does not push its neighbours. */
+  min-width: 0;
   min-height: var(--target-min);
   margin-bottom: -1px;
   border: none;

@@ -9,6 +9,7 @@ import { render } from 'preact';
 import type { ChapterStart } from '../reader/reader';
 import { chapterStartBox } from '../reader/section-view';
 import { bookAsReadOpen } from './light-surfaces';
+import { Icon } from './components/Icon';
 
 /** Placeholder text, for the writer: the line's button that opens "This book, as HiLight read it". */
 export const CHANGE_ASSUMED = 'Change';
@@ -37,6 +38,9 @@ function Line({ line }: { line: AssumedLine }) {
       </p>
       <button type="button" class="hl-assumed-change" tabIndex={-1} onClick={() => (bookAsReadOpen.value = true)}>
         {CHANGE_ASSUMED}
+      </button>
+      <button type="button" class="hl-assumed-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (assumedLine.value = null)}>
+        <Icon name="close" size={18} />
       </button>
     </div>
   );

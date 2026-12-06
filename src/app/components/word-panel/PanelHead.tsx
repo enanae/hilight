@@ -6,7 +6,8 @@
  * The row is 40 px tall whatever it says, so the panel never changes height.
  */
 import type { ComponentChildren } from 'preact';
-import { headerNote, type HeaderNote } from '../../panel-state';
+import { clearHeaderNote, headerNote, type HeaderNote } from '../../panel-state';
+import { Icon } from '../Icon';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
 
 /** Whether this browser can read a word aloud. */
@@ -22,17 +23,20 @@ export function speak(text: string, lang: string): void {
 }
 
 /** An action's undo (a name, a fix, a note removed), else a level just set with its Undo: they say themselves in the same place. */
-function panelNote(): HeaderNote | null {
+function panelNote(): (HeaderNote & { dismiss(): void }) | null {
   const offer = popupUndo.value;
-  return offer
-    ? {
-        text: offer.message,
-        undo: () => {
-          clearPopupUndo();
-          void offer.undo();
-        },
-      }
-    : headerNote.value;
+  if (offer) {
+    return {
+      text: offer.message,
+      undo: () => {
+        clearPopupUndo();
+        void offer.undo();
+      },
+      dismiss: clearPopupUndo,
+    };
+  }
+  const note = headerNote.value;
+  return note && { ...note, dismiss: clearHeaderNote };
 }
 
 /**
@@ -50,7 +54,8 @@ export function messageParts(text: string): { word: string; rest: string } {
  */
 export function PanelTopRow({ edge }: { edge: string | null }) {
   // The last mark's Undo first: at a chapter's end the word just marked can still be put right.
-  const note = panelNote() ?? (edge ? { text: edge } : null);
+  const message = panelNote();
+  const note: HeaderNote | null = message ?? (edge ? { text: edge } : null);
   const parts = note ? messageParts(note.text) : null;
   return (
     <div class={note ? 'word-panel-state' : 'word-panel-state word-panel-state-empty'}>
@@ -71,6 +76,22 @@ export function PanelTopRow({ edge }: { edge: string | null }) {
             }}
           >
             Undo
+          </button>
+        )}
+        {/* Every message can be closed (R18, Q6): the chapter's edge is no message and has none. */}
+        {message && (
+          <button
+            type="button"
+            class="word-panel-dismiss"
+            aria-label="Dismiss"
+            title="Dismiss"
+            onClick={(event) => {
+              const panel = event.currentTarget.closest<HTMLElement>('.hl-popup');
+              if (document.activeElement === event.currentTarget) panel?.focus({ preventScroll: true });
+              message.dismiss();
+            }}
+          >
+            <Icon name="close" size={18} />
           </button>
         )}
       </span>

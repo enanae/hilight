@@ -40,3 +40,18 @@ export async function aWordReachedByMovingOnIsNotLookedUp(ctx) {
   assert.ok(looked.includes(first.word), `the word asked for is looked up: ${looked}`);
   assert.ok(!looked.includes(next), `the word moved on to is not: ${next} in ${looked}`);
 }
+
+/** Every message can be closed (R18, Q6): the panel's "word: Learning" line with Undo has a × that puts it away. */
+export async function thePanelsMessageCanBeClosed(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((s) => window.__e2e.inView(s))));
+  await page.longPress(first.x, first.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
+  await page.clickButton('Learning', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.word-panel-state .word-panel-undo') !== null, { message: 'the message with Undo' });
+  await page.clickButton('Dismiss', { within: '.word-panel-state' });
+  await page.waitFor(() => document.querySelector('.word-panel-state .word-panel-undo') === null, { message: 'the message put away' });
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the panel stays open');
+}
