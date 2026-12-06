@@ -161,7 +161,7 @@ function BottomBarChoice(): JSX.Element {
         {BOTTOM_BAR_CHOICES.map((choice) => (
           <label key={choice}>
             <input type="radio" name={id} value={choice} checked={bottomBarShows.value === choice} onChange={() => (bottomBarShows.value = choice)} />
-            <span>{BOTTOM_BAR_NAMES[choice]}</span>
+            <span class="cell-label">{BOTTOM_BAR_NAMES[choice]}</span>
           </label>
         ))}
       </div>

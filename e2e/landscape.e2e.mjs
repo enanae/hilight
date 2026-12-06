@@ -173,3 +173,40 @@ export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
   assert.ok(back.open && back.word && back.panel, `upright again: the word and its panel on screen (${JSON.stringify(back)})`);
   await page.close();
 }
+
+/**
+ * Sideways, the word card is pinned to the reading hand's side and the text makes room for it (R18, product owner's
+ * pick): stepping through 20 words with Next never moves the card or Next, and no word is under the card. Closing
+ * gives the text its room back. A left-handed reader gets the card on the left.
+ */
+export async function sidewaysCardStaysPutFromWordToWord(ctx) {
+  for (const hand of ['right', 'left']) {
+    const page = await ctx.newPage({ ...SIDEWAYS, mobile: true });
+    await page.goto(ctx.appUrl);
+    await page.evaluate((h) => localStorage.setItem('hilight-reading-hand', h), hand);
+    await page.reload();
+    await page.openBook(ctx.books.spanish);
+    const rect = await page.wordRect('casa', 0, { scroll: true });
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup(), { message: 'the card' });
+    await new Promise((r) => setTimeout(r, 500));
+    const look = () =>
+      page.evaluate(() => {
+        const card = window.__e2e.popup().getBoundingClientRect();
+        const next = [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Next word').getBoundingClientRect();
+        const word = window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.getBoundingClientRect();
+        return { card: [Math.round(card.left), Math.round(card.top), Math.round(card.width)], next: { x: next.x + next.width / 2, y: next.y + next.height / 2 }, under: word ? word.right > card.left && word.left < card.right : null };
+      });
+    const first = await look();
+    assert.ok(hand === 'right' ? first.card[0] > SIDEWAYS.width / 2 : first.card[0] < SIDEWAYS.width / 2, `${hand} hand: the card on that side (${first.card})`);
+    for (let i = 0; i < 20; i++) {
+      await page.click(first.next.x, first.next.y);
+      await new Promise((r) => setTimeout(r, 250));
+      const now = await look();
+      assert.deepEqual(now.card, first.card, `${hand} hand, step ${i + 1}: the card stays put`);
+      assert.equal(now.under, false, `${hand} hand, step ${i + 1}: the word is not under the card`);
+    }
+    await page.key('Escape');
+    await page.waitFor(() => !window.__e2e.popup() && getComputedStyle(document.querySelector('.epub-scroller')).paddingLeft === '0px' && getComputedStyle(document.querySelector('.epub-scroller')).paddingRight === '0px', { message: 'the text gets its room back' });
+  }
+}

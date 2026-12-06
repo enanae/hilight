@@ -329,10 +329,10 @@ describe('a contents page (D2)', () => {
     expect(entries.map((li) => li.querySelector('.toc-mark')?.textContent)).toEqual(['✓', '', '●', '']);
   });
 
-  it('says "less than a page left" near a chapter\'s end', () => {
+  it('says "last page" near a chapter\'s end, as the bottom bar does', () => {
     reader.progress.value = 10000 / 12000;
     render(<TocPanel />);
-    expect(noteOf('Tres')).toBe('You are here · less than a page left');
+    expect(noteOf('Tres')).toBe('You are here · last page');
   });
 
   it('draws each chapter as long as it is against the longest, its length only, with no track to fill (RK1)', () => {

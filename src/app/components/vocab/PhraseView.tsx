@@ -37,7 +37,7 @@ export function PhraseView(props: {
     <SheetFrame
       label={row.text}
       openKey={row.id}
-      head={(small) => <PhraseHead row={row} small={small} />}
+      head={<PhraseHead row={row} />}
       levelCaption="Your level for this phrase"
       levels={<LevelRow label={`Level of ${row.text}`} level={row.level} onChoose={props.onChoose} />}
       tabs={TABS}
@@ -55,10 +55,10 @@ export function PhraseView(props: {
   );
 }
 
-/** The phrase in its mark, its definition and the note; smaller once the page is scrolled. */
-function PhraseHead({ row, small }: { row: SavedPhrase; small: boolean }): JSX.Element {
+/** The phrase in its mark, its definition and the note. */
+function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
   return (
-    <div class={'vt-word-head' + (small ? ' small' : '')}>
+    <div class="vt-word-head">
       <div class="vt-word-title">
         <h3 class="vt-word-word vt-phrase-word book-lang" lang={row.language} dir="auto">
           <LevelMark level={row.level}>{row.text}</LevelMark>

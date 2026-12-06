@@ -213,7 +213,7 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
   return (
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
-        <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+        <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
           {w.word}
         </PanelWord>
       ))}
@@ -245,7 +245,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
             {sitting.words.map((w) => (
               <li key={w.word}>
                 <span class="book-lang" lang={sitting.language}>
-                  <PanelWord word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+                  <PanelWord word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
                     {w.word}
                   </PanelWord>
                 </span>
