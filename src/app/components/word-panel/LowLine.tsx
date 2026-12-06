@@ -58,10 +58,10 @@ export function LowLine(props: {
           {run ?? word}
         </span>
         {run !== null ? (
-          // Placeholder text, for the writer.
-          <span class="word-panel-low-gloss word-panel-low-fact">looks like a name</span>
+          // Short, so that the whole name and Ignore all of it fit beside it on a phone.
+          <span class="word-panel-low-gloss word-panel-low-fact">a name?</span>
         ) : name?.kind === 'name' ? (
-          <span class="word-panel-low-gloss word-panel-low-fact">ignored, not counted</span>
+          <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
         ) : covered ? (
           <button
             type="button"

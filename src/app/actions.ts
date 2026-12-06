@@ -328,6 +328,15 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
       : `Forms of ${formatCount(n)} words had different levels. Each word now has the one further along.`;
   showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))));
 });
+// The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
+// it is about the page left behind, and would cover the bottom of the place's own buttons.
+let shownModal: typeof modal.value = null;
+effect(() => {
+  const now = modal.value;
+  if (now !== null && shownModal === null) untracked(dismissUndo);
+  shownModal = now;
+});
+
 // A reminder held back by a dialog or the word-by-word mode comes when both are over.
 effect(() => {
   void modal.value;

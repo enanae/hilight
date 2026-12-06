@@ -407,10 +407,10 @@ export function toggleName(): void {
   keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
 }
 
-/** Take back a word ignored by its key (the sorting pile's way), with the undo in the panel: "rosa: not ignored". */
+/** Take back a word ignored by its key (the sorting pile's way), with the undo in the panel: "rosa: Not ignored". */
 function stopIgnoring(language: string, key: string, printed: string): void {
   setNotForMe(language, [key], false);
-  showUndo(`${printed.trim()}: not ignored`, async () => setNotForMe(language, [key], true));
+  showUndo(`${printed.trim()}: Not ignored`, async () => setNotForMe(language, [key], true));
 }
 
 /** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */

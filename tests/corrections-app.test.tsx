@@ -183,7 +183,7 @@ describe('The Fix tab', () => {
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
     expect(definition.value).not.toBeNull();
-    expect(popupUndo.value?.message).toBe('Albus: ignored');
+    expect(popupUndo.value?.message).toBe('Albus: Ignored');
     expect(toasts.value).toEqual([]);
     cleanup();
     clearPopupUndo();
@@ -193,7 +193,7 @@ describe('The Fix tab', () => {
     expect(rows.queryByRole('button', { name: /^Ignore/ })).toBeNull();
     fireEvent.click(rows.getByRole('button', { name: /^Stop ignoring/ }));
     expect(corrections.value.en).toBeUndefined();
-    expect(popupUndo.value?.message).toBe('Albus: not ignored');
+    expect(popupUndo.value?.message).toBe('Albus: Not ignored');
   });
 
   it('offers Ignore under "No definition found", and only there', async () => {
@@ -238,7 +238,7 @@ describe('The Fix tab', () => {
     const popup = await open(harry!);
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(popupUndo.value?.message).toBe('해리: ignored');
+    expect(popupUndo.value?.message).toBe('해리: Ignored');
   });
 });
 
