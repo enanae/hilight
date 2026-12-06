@@ -11,6 +11,7 @@ import { DOUBLE_TAP_MS, noteMarkedAtEnd } from "../../chapter-end";
 import { formatCount } from "../../format";
 import type { RoundAtEnd } from "../../sort";
 import { levels, messageAt, vocabularyVersion } from "../../state";
+import { Icon } from "../Icon";
 import { PlacedMessage } from "../PlacedMessage";
 
 /** Where this card's Mark them Known message goes (MA4). */
@@ -36,6 +37,7 @@ export function RoundMarkRest({
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [marked, setMarked] = useState<number | null>(null);
+  const [noteClosed, setNoteClosed] = useState(false);
   // The question takes the line's place at the line's height, so that the answer is where the button was (Ines, SF8b).
   const line = useRef<HTMLParagraphElement>(null);
   const [lineHeight, setLineHeight] = useState<number | null>(null);
@@ -64,14 +66,18 @@ export function RoundMarkRest({
         </div>
       );
     }
+    if (noteClosed) return null;
     return (
-      <div class="sort-box sort-round-rest" role="status">
+      <div class="sort-box sort-round-rest placed-message" role="status">
         <p>
           HiLight kept a note of{" "}
           {marked === 1 ? "this word" : `these ${formatCount(marked)} words`}.
-          When you have a minute, open Sort and choose "Marked known in one go".
-          Nothing reminds you.
+          To look them over, open Sort and choose "Marked known in one go".
         </p>
+        {/* Every message can be closed (R19). */}
+        <button type="button" class="placed-message-close" aria-label="Dismiss" title="Dismiss" onClick={() => setNoteClosed(true)}>
+          <Icon name="close" size={18} />
+        </button>
       </div>
     );
   }

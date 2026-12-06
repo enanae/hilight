@@ -192,6 +192,15 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   await page.clickButton('Most common in this book', { partial: true });
   assert.ok(!(await sortText(page)).includes('How many'), 'a round is always 20');
   await onScreen(page, ['Sort 20 words'], 'Sort 20 words');
+  // Another source brings How many back in the room kept for it: Sort stays where it was (R19).
+  const sortAt = () => page.evaluate(() => Math.round(document.querySelector('.sort-begin').getBoundingClientRect().top));
+  const before = await sortAt();
+  const other = await page.evaluate(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label').textContent).find((t) => !/Most common/.test(t)) ?? null);
+  if (other) {
+    await page.clickButton(other, { partial: true });
+    await onScreen(page, ['How many'], 'How many');
+    assert.equal(await sortAt(), before, 'Sort does not move when How many shows');
+  }
   await page.close();
 }
 

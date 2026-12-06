@@ -67,20 +67,20 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               );
             })}
           </div>
-          {source.id !== 'before' && (
-            <>
-              <p class="sort-label" id="sort-how-many">
-                How many
-              </p>
-              <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
-                {SESSION_SIZES.map((n) => (
-                  <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
-                    <span class="cell-label">{n}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden but keeps its
+              room, so the Sort button below stays under the finger from one choice to the other (R19). */}
+          <div class="sort-how-many" hidden={source.id === 'before'} inert={source.id === 'before'}>
+            <p class="sort-label" id="sort-how-many">
+              How many
+            </p>
+            <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
+              {SESSION_SIZES.map((n) => (
+                <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
+                  <span class="cell-label">{n}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           {take < size ? (
             <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>
           ) : (
