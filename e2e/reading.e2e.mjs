@@ -135,16 +135,19 @@ export async function longPressShowsDefinition(ctx) {
   assert.ok(state.sheet, 'on a phone the popup is a sheet at the bottom');
   await expectPopupClear(page);
 
-  // A tap on another word moves the word-by-word mode there, without changing the word's level.
+  // A tap on another word marks it and closes the popup, so that it never covers the word just marked (QM3).
   const other = await page.evaluate(() => {
     const h = window.__e2e;
     const p = h.popup().getBoundingClientRect();
-    const span = h.words().find((s) => h.inView(s) && s.textContent !== 'casa' && s.dataset.name === undefined && (s.getBoundingClientRect().bottom < p.top - 20));
-    return span ? { ...h.rect(span), index: h.words().indexOf(span), level: span.dataset.level, text: span.textContent } : null;
+    const span = h.words().find((s) => h.inView(s) && s.textContent !== 'casa' && s.dataset.name === undefined && s.dataset.level === '0' && (s.getBoundingClientRect().bottom < p.top - 20));
+    return span ? { ...h.rect(span), index: h.words().indexOf(span), text: span.textContent } : null;
   });
   await page.click(other.x, other.y);
-  await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t.toLowerCase()}` || window.__e2e.popupLabel()?.includes(t), { message: 'the tap moved the popup to the other word' }, other.text);
-  assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, other.index), other.level, 'the tap that moved the popup did not change the word');
+  await page.waitFor((i) => window.__e2e.popup() === null && window.__e2e.words()[i].dataset.level === '1', { message: 'the tap marked the other word and closed the popup' }, other.index);
+
+  const again = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(again.x, again.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition again' });
 
   // A tap on the page outside the popup and outside any word closes it.
   const outside = await page.tapOutsidePopup();
