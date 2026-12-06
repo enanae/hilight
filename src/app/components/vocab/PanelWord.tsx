@@ -40,6 +40,11 @@ interface Props {
   onMeaning?: () => void;
   /** The word heads a row of Vocabulary's list: a change of its level is said in that row, with Undo (MA4). */
   inRow?: boolean;
+  /**
+   * Where a level chosen on the word goes when it is not saved at once (Sort's review list, where nothing counts before
+   * Save): the word's level is then `level`, not the saved one, and a click's change needs no Undo of its own.
+   */
+  onLevel?: (level: Level) => void;
   children: ComponentChildren;
 }
 
@@ -53,7 +58,7 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, inRow, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, inRow, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
   const press = useRef<Press | null>(null);
   // The click that follows a hold, or a mouse click that changed the level, is not the row's.
@@ -79,8 +84,13 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     const panel = span.closest('.vocab-panel') ?? document.body;
     const area = panel.getBoundingClientRect();
     const box = span.getBoundingClientRect();
-    showRing(box, area, vocabulary.level(language.value, word), levels.value.length, 'horizontal');
+    showRing(box, area, currentLevel(), levels.value.length, 'horizontal');
     holdTook();
+  }
+
+  /** The level the word has now: the one shown when the choice is not saved at once. */
+  function currentLevel(): Level {
+    return onLevel ? level : vocabulary.level(language.value, word);
   }
 
   function setLevel(index: number): void {
@@ -91,6 +101,10 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
 
   /** Whether the change was saved. */
   async function store(chosen: Level): Promise<boolean> {
+    if (onLevel) {
+      onLevel(chosen);
+      return true;
+    }
     levelSetBy('ring', element.current);
     try {
       await vocabulary.set(language.value, [word, ...alsoWords].map((w) => ({ word: w, level: chosen })));
@@ -149,7 +163,9 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   };
 
   function stepLevel(): void {
-    void storeWithUndo(nextLevelOnPath(vocabulary.level(language.value, word)));
+    const next = nextLevelOnPath(currentLevel());
+    if (onLevel) return onLevel(next);
+    void storeWithUndo(next);
   }
 
   /** A click is easy to give by accident in a list (round finding): the change it makes can be undone. */

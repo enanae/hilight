@@ -511,6 +511,12 @@ const SETTINGS: Setting[] = [
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
   },
+  {
+    name: 'learningLanguage',
+    key: 'hilight-learning',
+    format: 'text',
+    clean: (v) => (isLanguage(v) ? v : undefined),
+  },
 ];
 
 /** Rows in one of the app's languages; the vocabulary drops the rest of what is malformed (see importRows). */

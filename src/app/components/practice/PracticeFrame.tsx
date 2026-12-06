@@ -7,8 +7,16 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { reader } from '../../actions';
+import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
+
+/**
+ * Whether practice or Sort is open as a dialog now. A dialog makes the rest of the page inert, so it draws its own strip
+ * of levels, as the settings book does, and the app's own stays away (App.tsx).
+ */
+export const frameIsDialog = signal(false);
 
 /** A computer's screen: the same line as the vocabulary panel's column (vocab-panel.css). */
 const COLUMN_QUERY = '(min-width: 601px) and (min-height: 501px)';
@@ -28,10 +36,19 @@ interface Props {
 
 export function PracticeFrame({ title, onClose, children, columnClass }: Props): JSX.Element {
   const [column] = useState(practiceInColumn);
+  useEffect(() => {
+    if (column) return;
+    frameIsDialog.value = true;
+    return () => {
+      frameIsDialog.value = false;
+    };
+  }, [column]);
   if (!column) {
     return (
       <Modal title={title} class="practice-content" onClose={onClose}>
         {children}
+        {/* A word held in here opens its strip of levels in the dialog, where it can be pressed (rule 1). */}
+        <LevelRing />
       </Modal>
     );
   }

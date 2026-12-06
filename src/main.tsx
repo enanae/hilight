@@ -37,9 +37,11 @@ import { startDiary } from './app/diary';
 import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
 import { watchReadingTime } from './app/requests';
+import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 
 startTheme();
 startPressFeedback();
+keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();

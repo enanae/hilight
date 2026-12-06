@@ -9,8 +9,9 @@ import { removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, language, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, language, learningLanguage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
+import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
 import { InkPill } from './InkPill';
 import { Icon } from './Icon';
@@ -28,6 +29,10 @@ import { LevelMark, levelWord } from './LevelMark';
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
   const returning = shelf.value.length > 0;
+  // Back on the start page after a book in another language: the page is about the language being learned again.
+  useEffect(() => {
+    if (!hidden && language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
+  }, [hidden]);
 
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
   return (
@@ -115,6 +120,8 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
 /** What reading in HiLight is, in three steps, each with what the book shows. */
 function Steps() {
   const learning = readerLevels(levels.value)[0]?.id ?? KNOWN;
+  const sample = sampleWords(language.value);
+  const [newWord, learnedWord] = sample.words;
   return (
     <ol class="start-steps">
       <li class="start-tile start-step">
@@ -122,15 +129,15 @@ function Steps() {
         <Icon name="open-book" size={22} class="start-step-picture" />
       </li>
       <li class="start-tile start-step">
-        <p class="start-tile-title">Tap a word</p>
-        <p class="start-step-picture start-step-word" lang="es">
-          <LevelMark level={UNKNOWN}>vacía</LevelMark>
+        <p class="start-tile-title">{pressWord()} a word</p>
+        <p class="start-step-picture start-step-word" lang={sample.lang} dir={sample.dir}>
+          <LevelMark level={UNKNOWN}>{newWord}</LevelMark>
         </p>
       </li>
       <li class="start-tile start-step">
         <p class="start-tile-title">Mark how well you know it</p>
-        <p class="start-step-picture start-step-word" lang="es">
-          <LevelMark level={learning}>calle</LevelMark>
+        <p class="start-step-picture start-step-word" lang={sample.lang} dir={sample.dir}>
+          <LevelMark level={learning}>{learnedWord}</LevelMark>
         </p>
       </li>
     </ol>

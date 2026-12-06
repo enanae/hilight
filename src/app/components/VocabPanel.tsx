@@ -43,6 +43,8 @@ import { openSavedPhrase } from '../../phrases/selection';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
+import { howToMarkAWord } from '../gesture-scheme';
+import { pointsWithMouse } from '../input-modality';
 
 /** Rows rendered at first and added by each "Show more". */
 /** Where a change to many words of the list at once is said: at the top of the list (MA4). */
@@ -1104,7 +1106,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 
 /** Why the phrase list is empty. Placeholder text, for the writer. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
-  if (total === 0) return <EmptyPlace text="No phrases yet. Hold a word in the book and slide along the line, then give the phrase a level." hasBook={hasBook} />;
+  if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
   if (query) return `No phrases matching “${query}” in this filter.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
@@ -1144,7 +1146,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       </>
     );
   }
-  if (total === 0) return <EmptyPlace text="No words yet. Hold a word while you read and choose how well you know it." hasBook={hasBook} />;
+  if (total === 0) return <EmptyPlace text={`No words yet. While you read, ${howToMarkAWord()}.`} hasBook={hasBook} />;
   if (filter === 0 && !inBook) {
     // Without a book there are no "Words in this book" to choose. Placeholder text, for the writer's review.
     return hasBook

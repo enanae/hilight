@@ -11,7 +11,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { nextPageBlocks, type PageSegment } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
-import { LevelMark } from '../LevelMark';
+import { PanelWord } from '../vocab/PanelWord';
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { isNotForMe } from '../../../vocab/not-for-me';
@@ -42,9 +42,10 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
             piece.word === undefined ? (
               piece.text
             ) : (
-              <LevelMark key={j} level={displayLevel(config, vocabulary.level(lang, piece.word))}>
+              // Held or clicked, a word here takes a level as it does on the page (design rule 1, snag audit RC3).
+              <PanelWord key={j} word={piece.word} level={displayLevel(config, vocabulary.level(lang, piece.word))} lang={lang}>
                 {piece.text}
-              </LevelMark>
+              </PanelWord>
             ),
           )}
         </p>

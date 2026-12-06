@@ -12,7 +12,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, koreanWordData, language } from '../../state';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, koreanWordData, language, learningLanguage } from '../../state';
 import { koreanWordDataSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -66,7 +66,7 @@ function namesFound(book: Book, lang: string): ReadonlySet<string> {
 }
 
 function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
-  const fallback = defaultBookLanguage.value ?? language.value;
+  const fallback = defaultBookLanguage.value ?? learningLanguage.value;
   const chooseFallback = (code: string): void => {
     defaultBookLanguage.value = code;
     // With no book open, the language in use is the one books will be read as.

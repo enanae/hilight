@@ -6,9 +6,10 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../Icon';
-import { outcomeOf, shownWord, skipName, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
-import { UNKNOWN } from '../../../types';
+import { outcomeAt, outcomeOf, shownWord, skipName, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
+import { UNKNOWN, type Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
+import { AnswerMark } from './SortCheck';
 import { outcomeName } from './sort-parts';
 
 const ANSWER_NAMES: Record<Answer, string> = {
@@ -22,11 +23,13 @@ interface Props {
   sort: Sort;
   /** At the check: switch a word between Know it and Not sure. */
   onFlip(index: number): void;
+  /** At the check: a level chosen on a word's level strip (design rule 1). */
+  onLevel(index: number, level: Level): void;
   /** The short check (SF3): at the check, the Know it words are one row, which opens to them. */
   short?: boolean;
 }
 
-export function SortList({ sort, onFlip, short = false }: Props): JSX.Element {
+export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.Element {
   const cards = unsure(sort);
   // The rows folded are those answered Know it when the check opened: a row changed there stays where it is.
   const [folded, setFolded] = useState<ReadonlySet<number>>(new Set());
@@ -56,13 +59,19 @@ export function SortList({ sort, onFlip, short = false }: Props): JSX.Element {
         const given = sort.answers[i];
         const card = given === 'unsure' ? cards.indexOf(item) : -1;
         const chosen: Outcome | undefined = card >= 0 && card < sort.card ? sort.cards[card] : undefined;
-        const shown: Outcome = chosen ?? (given ? outcomeOf(given) : { level: UNKNOWN });
+        const shown: Outcome = chosen ?? (sort.step === 'check' ? outcomeAt(sort, i) : given ? outcomeOf(given) : { level: UNKNOWN });
         const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? ANSWER_NAMES[given] : metShort(item.met);
         const row = (
           <>
-            <ListWord outcome={shown} lang={sort.language}>
-              {shownWord(item)}
-            </ListWord>
+            {sort.step === 'check' ? (
+              <AnswerMark word={item.word} outcome={shown} lang={sort.language} class="sort-list-word" onLevel={(level) => onLevel(i, level)}>
+                {shownWord(item)}
+              </AnswerMark>
+            ) : (
+              <ListWord outcome={shown} lang={sort.language}>
+                {shownWord(item)}
+              </ListWord>
+            )}
             <span class="sort-list-said">{said}</span>
           </>
         );

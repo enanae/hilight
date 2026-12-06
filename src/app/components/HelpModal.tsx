@@ -3,6 +3,7 @@ import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { levels, modal, openDataPage } from '../state';
+import { lastInput, pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
@@ -25,10 +26,6 @@ function showTipsAgain(): void {
   modal.value = null;
 }
 
-/** Whether the reader points with a mouse (a pointer that hovers) rather than a finger. */
-function withMouse(): boolean {
-  return window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
-}
 
 /** A part of the reading screen, pinned on the map: its name, what it is, and what fingers (or the mouse) do there. */
 interface Pin {
@@ -68,7 +65,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
  */
 function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
-  const all = pins(withMouse(), !tapGivesMeaning(gestureScheme.value));
+  const all = pins(pointsWithMouse(), !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
   const title = (reader.book.value && titleOf(reader.book.value)) || 'Your book';
   return (
@@ -227,9 +224,11 @@ export function HelpModal() {
               See the tips again
             </button>
           )}
-          <FoldOut label="Keys on a laptop">
-            <Shortcuts />
-          </FoldOut>
+          {(pointsWithMouse() || lastInput() === 'keyboard') && (
+            <FoldOut label="Keys on a laptop">
+              <Shortcuts />
+            </FoldOut>
+          )}
         </div>
         <p>How does practice choose where a word starts?</p>
         <div class="help-buttons">

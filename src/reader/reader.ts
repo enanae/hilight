@@ -7,8 +7,7 @@ import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/s
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
-import { isForeignBlock } from '../text/foreign-blocks';
-import { tokenize } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
@@ -418,7 +417,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!result) {
       const locale = language;
       result = b.textBlocks(index).then(async (blocks) => {
-        if (blocks.some((block) => tokenize(block, locale).some((t) => t.isWord))) return true;
+        if (blocks.some((block) => tokenizeBlock(block, locale).some((t) => t.isWord))) return true;
         // A page that is only a picture (a cover, a photo, a map) is worth stopping at.
         return /<(img|image|svg)\b/i.test((await b.section(index)).html);
       });
@@ -563,18 +562,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const unknown = new Set<string>();
     const kept = new Set<string>();
     const spelled = new Set<string>();
-    // A block in another language (Gutenberg's credits, a publisher's ads) is not the book's words to call known.
-    const foreign = new Map<Element, boolean>();
-    const inForeignBlock = (span: HTMLElement) => {
-      const block = blockOf(span);
-      let is = foreign.get(block);
-      if (is === undefined) foreign.set(block, (is = isForeignBlock(block.textContent ?? '', language)));
-      return is;
-    };
     const collect = (i: number) => {
       for (const span of spans.slice(i * COLLECT_STEP, (i + 1) * COLLECT_STEP)) {
         const word = span.dataset.word;
-        if (!word || !isVocabularySpan(span) || inForeignBlock(span)) continue;
+        if (!word || !isVocabularySpan(span)) continue;
         const level = Number(span.dataset.level) || UNKNOWN;
         // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
         // Counted by the word a level belongs to (niños and niño are one), so that the count asked is the count marked.

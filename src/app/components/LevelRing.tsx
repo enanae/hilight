@@ -86,6 +86,8 @@ function useClosesOutside(pinned: boolean): void {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      // Escape closes the strip only: not the place under it (a <dialog> closes on Escape's default, Sort did).
+      event.preventDefault();
       event.stopPropagation();
       closeRing(null);
     };

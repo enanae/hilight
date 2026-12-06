@@ -4,7 +4,8 @@
  * data-level attribute alone.
  */
 import { NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
-import { tokenize, wordKey } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { wordKey } from '../text/tokenizer';
 import type { Level, WordLevel } from '../types';
 
 // Besides what is never text, words that are already wrapped are left alone.
@@ -40,7 +41,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
   const pieces: (string | HTMLElement)[][] = run.nodes.map(() => []);
   let position = 0;
   let n = 0;
-  for (const token of tokenize(run.text, language)) {
+  for (const token of tokenizeBlock(run.text, language)) {
     const word = token.isWord ? wordKey(token, language) : '';
     const end = position + token.text.length;
     let first = true;
