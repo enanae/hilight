@@ -137,6 +137,7 @@
 }
 
 .footline-row {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -172,6 +173,15 @@
 .footline-sep,
 .footline-how {
   flex: none;
+}
+
+/* On a phone "2 pages left in this chapter" takes the room the chapter's name had: the name goes, never "in this
+   chapter" (RK2). */
+@container (max-width: 30rem) {
+  .footline-place-long .footline-chapter,
+  .footline-place-long .footline-sep {
+    display: none;
+  }
 }
 
 .footline-how b {

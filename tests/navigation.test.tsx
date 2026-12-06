@@ -97,7 +97,7 @@ describe('position in the book', () => {
     const { container } = render(<Footline />);
     expect(place(container)).toBe('Capítulo 2 · 2 pages left in this chapter');
     act(() => void (reader.progress.value = 8900 / 13500));
-    expect(place(container)).toBe('Capítulo 2 · Less than a page left in this chapter');
+    expect(place(container)).toBe('Capítulo 2 · Last page of this chapter');
     (reader.sectionLengths as { value: number[] | null }).value = null;
   });
 

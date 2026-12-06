@@ -76,7 +76,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Learning');
   await page.clickButton('Ignore');
 
-  await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this sort'], 'the end');
+  await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this round'], 'the end');
   await shot(page, 'sort-end');
   const end = await text(page);
   const row = await page.evaluate((w) => [...document.querySelectorAll('.sort-end-row')].find((r) => r.innerText.includes(w))?.innerText ?? '', learning);
@@ -84,8 +84,8 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   assert.match(end, /Ignored/);
 
   // Undo this sort asks once more, then puts every word back and returns to the start.
-  await page.clickButton('Undo this sort');
-  await page.clickButton('Press again to undo all 6');
+  await page.clickButton('Undo this round');
+  await page.clickButton('Press again to undo these 6');
   await onScreen(page, ['Which words'], 'the start screen after undoing the sort');
   await page.close();
 }

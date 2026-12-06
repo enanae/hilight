@@ -191,9 +191,10 @@ function Position() {
   const story = storyProgress.value;
   // At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book.
   if (story !== null && story >= 1 && readingOf(reader.book.value).finished) return <span class="footline-place">Finished</span>;
-  const how = howFar(bottomBarShows.value, story);
+  const shows = bottomBarShows.value;
+  const how = howFar(shows, story);
   return (
-    <span class="footline-place">
+    <span class={shows === 'pages-left' && how ? 'footline-place footline-place-long' : 'footline-place'}>
       {/* The chapter's name is the book's text, read in its language. */}
       {label && (
         <bdi class="footline-chapter" lang={language.value}>
@@ -224,6 +225,14 @@ function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null
   if (shows === 'chapter-of') return place.number ? <>Chapter {formatCount(place.number.at)} of {formatCount(place.number.of)}</> : null;
   const left = place.facts?.pagesLeft;
   if (left === null || left === undefined) return null;
+  // "Less than a page left in this chapter" does not fit beside "64% known" on a phone: on the last page it says so.
+  if (Math.round(left) < 1) {
+    return (
+      <>
+        <b>Last page</b> of this chapter
+      </>
+    );
+  }
   return (
     <>
       <b>{pagesLeftText(left)}</b> in this chapter
