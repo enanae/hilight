@@ -441,11 +441,12 @@ export function listenForWordGestures(
     // A menu opened by the hold alone and lifted where the finger came down chooses nothing.
     const unmoved = ring.still !== undefined && !slidAfterHold(event.clientX - ring.still.x, event.clientY - ring.still.y);
     const held = ring.held;
+    const still = ring.still;
     forgetRing();
     longPressed = true;
     handlers.onRingEnd?.(event.type === 'pointercancel' || unmoved ? null : { x: event.clientX, y: event.clientY });
     // The menu lifted without sliding: the word's meaning, as lifting a hold gives.
-    if (held && unmoved && event.type === 'pointerup') define(held);
+    if (held && still && unmoved && event.type === 'pointerup') defineHeld(held, still.x, still.y);
     return true;
   }
 
@@ -497,6 +498,17 @@ export function listenForWordGestures(
     longPressed = true;
     if (event.type === 'pointercancel') handlers.onSelectCancel?.();
     else handlers.onSelect?.(from, to, true);
+  }
+
+  /**
+   * A word held until the finger lifts. The words can be split anew while it is held (a language pack that finishes
+   * splitting the book a moment after it is ready): the span held is then off the page, and the word now under the
+   * place pressed is defined instead, so that its panel has a word to mark and step from.
+   */
+  function defineHeld(span: HTMLElement, x: number, y: number): void {
+    const word = span.isConnected ? span : wordNear(content, null, x, y);
+    if (word) define(word);
+    else cancelPress();
   }
 
   function define(span: HTMLElement, byRightClick = false): void {
@@ -568,10 +580,10 @@ export function listenForWordGestures(
 
   function onPointerEnd(event: PointerEvent): void {
     if (endRing(event)) return;
-    const held = press && press.id === event.pointerId && event.type === 'pointerup' ? press.held : undefined;
+    const lifted = press && press.id === event.pointerId && event.type === 'pointerup' && press.held ? { held: press.held, x: press.x, y: press.y } : null;
     cancelPress();
     // A finger held and lifted without sliding: the definition, now.
-    if (held) define(held);
+    if (lifted) defineHeld(lifted.held, lifted.x, lifted.y);
     endDrag(event);
   }
 
