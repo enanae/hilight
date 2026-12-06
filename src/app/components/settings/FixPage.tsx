@@ -3,6 +3,7 @@
  * sentence of ink pills, the word corrections the reader made from a
  * definition, and, for a book whose language has it, the search for names.
  */
+import { PlacedMessage } from '../PlacedMessage';
 import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
@@ -119,6 +120,7 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           </>
         )}
       </p>
+      {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
     </div>
   );
 }
@@ -177,6 +179,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
           })}
         </ul>
       )}
+      <PlacedMessage place="corrections" itemKey={lang} class="correction-message" />
     </>
   );
 }

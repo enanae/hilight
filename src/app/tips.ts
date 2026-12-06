@@ -1,18 +1,17 @@
 /**
- * First-time teaching (launch plan D2): one tip at a time on the reading page,
- * each for one gesture, shown when the reader is ready for it and gone for
- * good once they have done what it says. A gesture the reader finds before its
- * tip comes is never taught. No slideshow before reading.
+ * Tips (round A, story MA8): a tip shows only right after the reader did something the long way, once each, ever, and
+ * never once they have used the gesture it teaches. No tip shows as a book opens, and no word is outlined. What a tap
+ * on a word does is said once, by a line in the box above page one (firstGestureLine).
  *
- * Which tips, and in what order, follows how the reader touches the page: a
- * finger in the scheme where a tap gives the meaning (the hold menu, the
- * default), a finger in a scheme where a tap changes the level, or a mouse,
- * whose click changes the level or, with the gesture map's mouse row swapped,
- * gives the meaning.
+ * The four tips and what brings each:
+ * - › in an open word: the reader opened the next new word by tapping it, three times in a row (tip-triggers.ts);
+ * - with a mouse, → or Tab: the same with three clicks;
+ * - a phrase: the reader opened two words side by side within a few seconds;
+ * - the dots at a phrase's ends: the reader closed a phrase and selected it again with different ends.
  *
- * Only new readers get tips: a device that has shown the earlier first-visit
- * hint (first-hint, before 2026-12-02) belongs to a reader who knows the
- * gestures. The × on a tip turns all tips off; Help can start them over.
+ * A tip sits just above the open panel, or above the bottom bar when nothing is open, until × or the reader's next
+ * step. Only new readers get tips: a device that has shown the earlier first-visit hint (first-hint, before
+ * 2026-12-02) belongs to a reader who knows the gestures. Help turns tips on and off.
  */
 import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
@@ -34,74 +33,70 @@ export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends
 /** How the small drawing beside a tip moves (style.css, .tip-demo); 'arrows' and 'key' show the key or button to press. */
 export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key' | 'arrows';
 
-/** Where a tip shows: the line under the text, or inside the phrase's sheet. */
-export type TipPlace = 'page' | 'phrase';
-
 export interface Tip {
-  /** Done once the reader has done this. */
+  /** Done once the reader has done this, or once the tip has shown. */
   event: TipEvent;
   text: string;
   demo: TipDemo;
-  place: TipPlace;
 }
 
 /** How the reader touches the page, which decides the tips. */
 export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse' | 'click-for-meaning';
 
-const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot', place: 'phrase' };
+/** What the reader did the long way, which a tip has a shorter way for. */
+export type LongWay = 'next-word-by-tap' | 'neighbours' | 'phrase-again';
 
-/** The arrows in an open word's panel (story R9), taught after the first meaning (seam fix C1). */
-const ARROWS: Tip = { event: 'word-by-word', text: 'In an open word, › goes on to the next new word.', demo: 'arrows', place: 'page' };
-/** The keyboard way in (seam fix Q5), in place of the earlier Tab tip. */
-const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open the first new word on screen.', demo: 'key', place: 'page' };
+/** The dots at a phrase's ends, after the reader selected the phrase again with different ends. */
+const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot' };
+/** The arrows in an open word's panel (story R9), after three taps on the next new word. */
+const ARROWS: Tip = { event: 'word-by-word', text: 'In an open word, › goes on to the next new word.', demo: 'arrows' };
+/** The keyboard way (seam fix Q5), after three clicks on the next new word. */
+const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open the first new word on screen.', demo: 'key' };
 
-/** The tips for the reading screen of 3 Dec 2026 (seam fix C1, round 6 Q10): a word first, then the arrows, then a phrase. */
-export const TIPS: Record<TipWay, readonly Tip[]> = {
-  'tap-for-meaning': [
-    { event: 'meaning', text: 'Tap a word to see its definition.', demo: 'tap', place: 'page' },
-    ARROWS,
-    { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
-    DRAG_ENDS,
-  ],
-  'tap-for-level': [
-    { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Long-press a word and let go to see its definition.', demo: 'hold', place: 'page' },
-    ARROWS,
-    { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
-    DRAG_ENDS,
-  ],
-  mouse: [
-    { event: 'level-tap', text: 'Click a word to mark it Learning. Click again for Known.', demo: 'click', place: 'page' },
-    // Right after the first click (story RT9, Ane's pick): what a click does, also with a card open, and the other way.
-    { event: 'meaning', text: 'A click changes a word\'s level, also while a word is open. Right-click a word for its definition.', demo: 'right-click', place: 'page' },
-    { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
-    KEYBOARD,
-  ],
-  'click-for-meaning': [
-    { event: 'meaning', text: 'Click a word to see its definition.', demo: 'click', place: 'page' },
-    { event: 'level-tap', text: 'Right-click a word to mark it Learning. Right-click again for Known.', demo: 'right-click', place: 'page' },
-    { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
-    KEYBOARD,
-  ],
+/** The phrase tip by how the reader touches the page. */
+const PHRASE: Record<TipWay, Tip> = {
+  'tap-for-meaning': { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along' },
+  'tap-for-level': { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along' },
+  mouse: { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag' },
+  'click-for-meaning': { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag' },
 };
 
-/** The ends tip goes after it has been shown in this many phrases, dragged or not. */
-const ENDS_SHOWINGS = 2;
+/** The tip for a longer way, by how the reader touches the page. */
+export function tipFor(way: LongWay, how: TipWay): Tip {
+  if (way === 'phrase-again') return DRAG_ENDS;
+  if (way === 'neighbours') return PHRASE[how];
+  return how === 'mouse' || how === 'click-for-meaning' ? KEYBOARD : ARROWS;
+}
+
+/** The line in the box above page one (MA8): what a tap (or a click) on a word does, in the reader's way. */
+export function firstGestureLine(how: TipWay): string {
+  const first = firstLevelName();
+  const known = levels.value.at(-1)?.name ?? 'Known';
+  switch (how) {
+    case 'tap-for-meaning':
+      return 'Tap a word to see its definition.';
+    case 'tap-for-level':
+      return `Tap a word to mark it ${first}. Tap again for ${known}.`;
+    case 'mouse':
+      return `Click a word to mark it ${first}. Click again for ${known}.`;
+    case 'click-for-meaning':
+      return 'Click a word to see its definition.';
+  }
+}
 
 interface Stored {
   off: boolean;
   done: TipEvent[];
-  endsShown: number;
 }
 
 function readTips(): Stored {
   const raw = readStored(TIPS_KEY);
-  if (raw === null) return { off: readStored(OLD_HINT_KEY) !== null, done: [], endsShown: 0 };
+  if (raw === null) return { off: readStored(OLD_HINT_KEY) !== null, done: [] };
   try {
     const value = JSON.parse(raw) as Partial<Stored>;
-    return { off: value.off === true, done: Array.isArray(value.done) ? value.done : [], endsShown: Number(value.endsShown) || 0 };
+    return { off: value.off === true, done: Array.isArray(value.done) ? value.done : [] };
   } catch {
-    return { off: true, done: [], endsShown: 0 };
+    return { off: true, done: [] };
   }
 }
 
@@ -124,43 +119,42 @@ export const tipWay = computed<TipWay>(() => {
   return tapGivesMeaning(gestureScheme.value) ? 'tap-for-meaning' : 'tap-for-level';
 });
 
-/** The tip the reader is at: the first of their way not yet done, or null when all are done or tips are off. */
-export const currentTip = computed<Tip | null>(() => {
-  const { off, done } = state.value;
-  if (off) return null;
-  const tip = TIPS[tipWay.value].find((tip) => !done.includes(tip.event)) ?? null;
-  return tip && withLevelNames(tip);
-});
+/** The tip on screen and when it came (performance.now()), or null. */
+export const shownTip = signal<{ tip: Tip; at: number } | null>(null);
 
-/** A tip about marking says the reader's own level names: "mark it New" when their first level is New. */
-function withLevelNames(tip: Tip): Tip {
-  if (tip.event !== 'level-tap') return tip;
-  const known = levels.value.at(-1)?.name ?? 'Known';
-  return { ...tip, text: tip.text.replace('Learning', firstLevelName()).replace(/Known\.$/, `${known}.`) };
+/** The reader just did `way` the long way: its tip shows, unless tips are off or it was shown or used before. */
+export function offerTip(way: LongWay): void {
+  const { off, done } = state.peek();
+  const tip = tipFor(way, tipWay.peek());
+  if (off || done.includes(tip.event) || shownTip.peek()?.tip.event === tip.event) return;
+  // Once ever: shown is as good as used.
+  save({ ...state.peek(), done: [...done, tip.event] });
+  shownTip.value = { tip, at: typeof performance === 'undefined' ? Date.now() : performance.now() };
 }
 
-/** The reader did something a tip teaches: that tip is never shown again, wherever it is in the order. */
+/** × on the tip, or the reader's next step after it came at `when` (story MA9): it goes. */
+export function closeTip(when?: number): void {
+  const shown = shownTip.peek();
+  if (shown && (when === undefined || shown.at < when)) shownTip.value = null;
+}
+
+/** The reader did something a tip teaches: that tip is never shown again, and goes if it is showing. */
 export function tipDone(event: TipEvent): void {
+  if (shownTip.peek()?.tip.event === event) shownTip.value = null;
   const now = state.peek();
   if (now.off || now.done.includes(event)) return;
   save({ ...now, done: [...now.done, event] });
 }
 
-/** The ends tip was shown in a phrase's sheet; after ENDS_SHOWINGS phrases it counts as done. */
-export function endsTipShown(): void {
-  const now = state.peek();
-  const endsShown = now.endsShown + 1;
-  save({ ...now, endsShown, done: endsShown >= ENDS_SHOWINGS && !now.done.includes('ends') ? [...now.done, 'ends'] : now.done });
-}
-
-/** The × on a tip: no more tips. */
+/** Help's Tips off. */
 export function turnTipsOff(): void {
+  shownTip.value = null;
   save({ ...state.peek(), off: true });
 }
 
-/** Help's "Show the tips again": from the first tip, as for a new reader. */
+/** Help's "Show the tips again": every tip can come again, as for a new reader. */
 export function startTipsAgain(): void {
-  save({ off: false, done: [], endsShown: 0 });
+  save({ off: false, done: [] });
 }
 
 /** Whether tips are on (for Help's wording). */

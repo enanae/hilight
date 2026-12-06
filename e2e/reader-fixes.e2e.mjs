@@ -256,7 +256,8 @@ export async function backupSaysWhatItSaved(ctx) {
   await page.evaluate(() => [...document.querySelectorAll('.modal button')].find((b) => b.textContent.trim() === 'Back up').scrollIntoView({ block: 'center' }));
   await sleep(300);
   await page.clickButton('Back up', { within: '.modal' });
-  const notice = await page.waitFor(() => document.querySelector('.notice-toast')?.textContent, { message: 'the backup notice' });
+  // Said under the buttons (round A, MA4), not as a toast.
+  const notice = await page.waitFor(() => document.querySelector('.modal .data-row-message')?.textContent, { message: 'the backup notice' });
   assert.match(notice, /^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds 2 words, 0 phrases and 0 notes\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
@@ -457,45 +458,39 @@ async function chooseFromLevels(page, word, level) {
   await sleep(200);
 }
 
-export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
+/**
+ * Round A (MA8): no tip as a book opens and no outlined word. A tip comes only when a longer way was used: here, the
+ * panel closed and the next new word tapped three times in a row brings the › tip, above the bottom bar. × closes it,
+ * and it never comes again.
+ */
+export async function tipsComeOnlyAfterALongerWay(ctx) {
   const page = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
-  const first = await tipOnPage(page);
-  assert.match(first?.text ?? '', /Tap a word to see its definition/, 'the first tip on the first visit');
-  // Round 6 (Q10): a slip over the page, just above the footline.
-  assert.ok(first.bottom <= first.footline && first.bottom >= first.footline - 20, `just above the footline (${first.bottom}, ${first.footline})`);
-  assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), 'a word to try it on');
-  await shot(page, 'phone-06-tip-tap');
-
-  const marta = await page.wordRect('Marta', 0, { scroll: true });
-  await page.click(marta.x, marta.y);
-  await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
-  assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
-  await closePopup(page);
-  await page.waitFor(() => /› goes on to the next new word/.test(document.querySelector('.slip-tip')?.textContent ?? ''), { message: 'the second tip: the arrows' });
+  await sleep(500);
+  assert.equal(await tipOnPage(page), null, 'no tip as the book opens');
+  assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), false, 'no outlined word');
+  // Four new words in a row, each opened by a tap with the panel closed between; slower than the phrase tip's few seconds.
+  const words = await page.evaluate(() => {
+    const h = window.__e2e;
+    const all = h.words().filter((s) => h.inView(s) && s.dataset.level === '0');
+    return all.slice(0, 4).map((s, i) => ({ ...h.rect(s), i }));
+  });
+  assert.equal(words.length, 4, 'four new words on screen');
+  for (const [n, word] of words.entries()) {
+    await page.click(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup(), { message: `word ${n + 1} open` });
+    if (n < 3) {
+      assert.equal(await tipOnPage(page), null, `no tip after ${n + 1} taps`);
+      await closePopup(page);
+      await sleep(4200);
+    }
+  }
+  const tip = await page.waitFor(() => document.querySelector('.slip-tip')?.textContent, { message: 'the › tip' });
+  assert.match(tip, /›/);
   await shot(page, 'phone-06-tip-arrows');
-
-  // An open word, then its ›.
-  await page.click(marta.x, marta.y);
-  await page.waitFor(() => window.__e2e.popup(), { message: 'the definition again' });
-  await page.clickButton('Next word', { within: '.hl-popup' });
-  await closePopup(page);
-  await page.waitFor(() => /slide along the line/.test(document.querySelector('.slip-tip')?.textContent ?? ''), { message: 'the third tip: a phrase' });
-
-  await slide(page, 'vivía', 3);
-  await page.waitFor(() => /Drag a dot/.test(window.__e2e.popup()?.querySelector('.tip-in-sheet')?.textContent ?? ''), { message: 'the ends tip in the sheet' });
-  await shot(page, 'phone-06-tip-ends');
-  await closePopup(page);
-
-  await page.reload();
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') || window.__e2e.words().length > 0, { message: 'the app again' });
-  await page.openBook(ctx.books.spanish).catch(() => {});
-  await page.waitForBook();
-  assert.equal(await tipOnPage(page), null, 'the tips done stay done');
-
-  const other = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
-  await other.clickButton('No more tips');
-  await other.waitFor(() => document.querySelector('.slip-tip') === null, { message: 'tips off' });
-  assert.equal(JSON.parse(await other.evaluate(() => localStorage.getItem('hilight-tips'))).off, true);
+  await page.clickButton('Close tip');
+  await page.waitFor(() => document.querySelector('.slip-tip') === null, { message: 'the tip closed' });
+  const stored = JSON.parse(await page.evaluate(() => localStorage.getItem('hilight-tips')));
+  assert.ok(stored.done.length > 0, `kept as shown (${JSON.stringify(stored)})`);
 }
 
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
@@ -614,7 +609,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   await openSettingsAt(page, 'data');
   await page.setInputFiles('.backup-open-input', [file]);
   // A restore that changed words says so with Undo beside it.
-  await page.waitFor(() => /Restored 300 words/.test(document.querySelector('.undo-toast')?.textContent ?? ''), { message: 'the words imported' });
+  await page.waitFor(() => /Restored 300 words.*Undo/.test(document.querySelector('.modal .data-row-message')?.textContent ?? ''), { message: 'the words imported' });
   await closeSettings(page);
   await sleep(500);
   const start = await page.evaluate(() => window.__dict.count);

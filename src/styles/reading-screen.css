@@ -748,28 +748,34 @@
 }
 
 /* === The word panel (stories R5 to R8, Q11, Q15; DefinitionPopup.tsx and components/word-panel/) ===
-   From the top: the grab handle, the header (the word, ▶, the word class or a message), the view of the tab picked,
+   From the top: the top row (a message, the grab handle, Undo), the header (the word, ▶, the word class), the view of the tab picked,
    then the bottom band that never moves: the four tabs, the level buttons, and ‹ Close ›. Sizes follow the locked
    mockups ("The reading screen, as it stands", round 4 and round 6). */
 .hl-popup.word-panel {
   --panel-gutter: 16px;
-  padding: 12px 0 0;
+  --top-row: 40px;
+  padding: var(--top-row) 0 0;
   background: var(--surface);
+}
+/* A card beside the word has no handle: its top row is as tall as its Undo, so that it fits as much above the word. */
+.hl-popup.word-panel:not(.hl-popup-sheet, .hl-popup-side) {
+  --top-row: 36px;
 }
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
-  padding: 28px 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--top-row) 0 env(safe-area-inset-bottom, 0px);
 }
-/* The handle: the whole 28 px strip at the top, with the 36 × 4 bar in its middle. Only it drags (design rule 5). */
+/* The handle: the whole 40 px top row, with the 36 × 4 bar in its middle. Only it drags (design rule 5); the message
+   and Undo lie over it (round A, story MA1). */
 .word-panel .hl-popup-handle {
   left: 0;
   width: 100%;
-  height: 28px;
+  height: var(--top-row);
   margin-left: 0;
 }
 .word-panel .hl-popup-handle::before {
-  top: 12px;
+  top: 18px;
   width: 36px;
   margin-left: -18px;
   border-radius: var(--radius-sm);
@@ -816,51 +822,71 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* A message takes the right end of the word's line for a few seconds, and no height (Q11, study 1D). */
-.word-panel-state {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  /* One line, whatever it says: the header keeps its height (Q11), and what is under the finger stays put. */
-  white-space: nowrap;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  line-height: 1.3;
-  color: var(--text-muted);
-  text-align: end;
-}
-/* The word keeps its own width: a long message ("hermana is now looked up as hermano") wraps, not the word. */
-.word-panel-state > button {
-  flex: none;
-}
-/* A phrase gives way to the message instead (story RT6): the phrase wraps onto more lines, and the level and its
-   Undo stay whole at the right end, up to most of the line. */
+/* A long phrase wraps onto more lines beside its word class. */
 .word-panel-word:has(> .phrase-text) {
   flex: 0 1 auto;
   min-width: 0;
 }
-.word-panel-head:has(.phrase-text) > .word-panel-state {
-  flex: none;
-  max-width: 60%;
+/* The panel's top row (round A, stories MA1 and MA2): what was just done at its left, the handle's bar in the middle,
+   Undo at its right. 40 px whatever it says, so nothing in the panel moves. Drags pass through it to the handle,
+   except on Undo. Only the word in a message is cut short ("comer cés…: one word"), never what happened to it. */
+.word-panel-state {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: center;
+  height: var(--top-row);
+  padding: 0 var(--panel-gutter);
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--text-muted);
+  pointer-events: none;
 }
-/* A long message gives way, never its Undo: the text ends in an ellipsis, the button stays whole. */
-.word-panel-state-text {
+.word-panel-top-message {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+/* With no Undo to its right, the message may run under the handle's bar and on to the row's end. */
+.word-panel-state:not(:has(.word-panel-undo)) > .word-panel-top-message {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+/* The word gives way first, down to two letters; only then what happened to it. */
+.word-panel-top-word {
+  flex: 0 1000 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--text);
+}
+.word-panel-top-rest {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.word-panel-top-end {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
 .word-panel-undo {
-  height: 32px;
+  /* As drawn (studies page, 1B): 14 px text, 10 px sides, 8 px corners; 36 px tall, the story's least (MA1). */
+  height: 36px;
   padding: 0 10px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .word-panel > .hl-popup-body {
@@ -1308,7 +1334,7 @@ span.panel-nav-close {
   border-left: 1px solid var(--border);
   border-radius: 0;
   box-shadow: -6px 0 20px rgba(0, 0, 0, 0.08);
-  padding: 12px 0 0;
+  padding: var(--top-row) 0 0;
 }
 .hl-popup-side.hl-popup-side-left.word-panel {
   border-left: none;
@@ -1318,11 +1344,6 @@ span.panel-nav-close {
 .hl-popup-side .word-panel-head {
   flex-wrap: wrap;
   row-gap: 4px;
-}
-.hl-popup-side .word-panel-state {
-  flex-basis: 100%;
-  margin-left: 0;
-  text-align: start;
 }
 /* The sentence runs to its end here (V1), and in the sheet at its large height the definition and the sentence too
    (bug check, 4 Dec: the tall sheet kept them cut at three lines over an empty half): the body scrolls if it must. */
@@ -1726,19 +1747,8 @@ span.panel-nav-close {
 .word-panel-low-phrase-text > .word-panel-low-show {
   align-self: flex-start;
 }
-/* The state line (LP5): the word just marked, its level and Undo, at the start of the line. */
-.word-panel-low-state {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 var(--panel-gutter);
-}
-.word-panel-low-state > .word-panel-state {
-  margin-left: 0;
-  text-align: start;
-}
-/* A tip over the low sheet's levels (a phrase's "Drag a dot…") keeps the sheet's gutter, as the state line does (walk of
-   6 Dec: its drawing stood at the screen's edge). */
+/* A tip over the low sheet's levels (a phrase's "Drag a dot…") keeps the sheet's gutter (walk of 6 Dec: its drawing
+   stood at the screen's edge). */
 .word-panel-controls-low > .tip-in-sheet {
   padding: 0 var(--panel-gutter);
 }
@@ -1762,11 +1772,6 @@ span.panel-nav-close {
 }
 .hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :last-child {
   order: 1;
-}
-/* Undo in the low sheet's state line: 36 px, as in study A. */
-.word-panel-low-state .word-panel-undo {
-  height: 36px;
-  padding: 0 12px;
 }
 
 /* === The Fix tab (stories FX1 to FX4, FixTab.tsx) ===
@@ -2071,6 +2076,11 @@ span.panel-nav-close {
   margin-top: var(--space-3);
 }
 
+/* A tip over a phone's open panel (round A, story MA8, study 3C): just above the panel's top edge, over the page. */
+.slip-tip.slip-tip-over-panel {
+  position: fixed;
+  z-index: calc(var(--z-popup) + 1);
+}
 /* === A phrase's definition and where it came from (stories PD1 to PD4) ===
    The small label beside a definition (Dictionary, Translation, Yours), as on the studies page: muted, outlined. */
 .definition-source {

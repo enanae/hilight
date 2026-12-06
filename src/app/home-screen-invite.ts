@@ -1,13 +1,13 @@
 /**
- * The Home Screen invitation (story O5). On an iPhone or iPad in Safari, once the reader has saved 50 words, the slip
- * asks "Keep HiLight on your Home Screen?" with How and ×. How opens a sheet with the three steps and the button that
- * makes the file the Home Screen app opens (HomeScreenHow.tsx). × means not now: it asks again after another 500 saved
+ * The Home Screen invitation (story O5). On an iPhone or iPad in Safari, once the reader has saved 50 words, the next
+ * chapter end asks "Keep HiLight on your Home Screen?" with How and Not now (story MA6). How opens a sheet with the three steps and the button that
+ * makes the file the Home Screen app opens (HomeScreenHow.tsx). Not now (or ×): it asks again after another 500 saved
  * words, and never a third time. The count is kept in localStorage, so it survives reloads.
  */
 import { readStored, writeStored } from '../storage';
 import { currentPlace } from './home-screen';
 import { homeScreenHowOpen } from './light-surfaces';
-import { actionToast, type ActionToast } from './state';
+import { ask as askAtChapterEnd, isWaiting } from './requests';
 
 export const HOME_SCREEN_INVITE_KEY = 'hilight-home-screen-invite';
 /** Saved words before the first ask. */
@@ -57,11 +57,10 @@ export function countSavedWords(count: number, place = currentPlace()): void {
   if (tally.saved >= tally.next) ask();
 }
 
-/** The slip's ask; it waits while another message with a button is shown, and comes with the next saved word. */
+/** The ask, at the next chapter end, after more urgent requests (story MA6). */
 function ask(): void {
-  if (actionToast.value !== null) return;
-  const invitation: ActionToast = { message: INVITE, detail: INVITE_DETAIL, label: HOW, run: showHow, dismissed: notNow };
-  actionToast.value = invitation;
+  if (isWaiting('home-screen')) return;
+  askAtChapterEnd({ id: 'home-screen', message: INVITE, detail: INVITE_DETAIL, label: HOW, run: showHow, dismissed: notNow, atRisk: false });
 }
 
 function showHow(): void {

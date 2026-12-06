@@ -171,12 +171,13 @@ const CATALOG = [
   ['panel-meanings', 'panel-meanings', BOTH, 'The word panel on Meanings: the meaning Here shows marked "here".'],
   ['panel-forms', 'panel-forms', BOTH, 'The word panel on Forms: what form this is, and the forms wearing their marks.'],
   ['panel-note', 'panel-note', BOTH, 'The word panel on Note: the empty field.'],
-  ['panel-marked', 'panel-marked', BOTH, 'The word panel just after a level change: the new level and Undo at the end of the header.'],
+  ['panel-marked', 'panel-marked', BOTH, "The word panel just after a level change: the word and its new level, and Undo, on the panel's top row (MA1)."],
   ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
   ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
   ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
   ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
   ['panel-low', 'panel-low', ['phone'], 'Story LP1: the low word sheet a phone opens with: one line (the word, its dictionary form, the definition), the levels and ‹ Close ›.'],
+  ['panel-low-marked', 'panel-low-marked', ['phone'], "Story MA1: the low sheet after a mark has moved it on: the word just marked and Undo on the top row, the sheet's height unchanged."],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -555,9 +556,9 @@ const SCENES = [
     },
   },
   {
-    // The word panel (stories R5 to R8, Q11): each tab, and the header's message after a level change.
+    // The word panel (stories R5 to R8, Q11): each tab, and the top row's message after a level change (MA1).
     name: 'word-panel',
-    keys: ['panel-low', 'panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
+    keys: ['panel-low', 'panel-low-marked', 'panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche']);
@@ -571,8 +572,13 @@ const SCENES = [
         await openPopup(page, word, { low: true });
         await settle(page);
         await ctx.capture('panel-low', { note: `"${word}"` });
+        await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
+        await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
+        await settle(page);
+        await ctx.capture('panel-low-marked', { note: `"${word}" marked Learning, the panel moved on` });
+        await page.clickButton('Undo', { within: '.hl-popup' });
         await closePopup(page);
-      }
+      } else ctx.skip('panel-low-marked', 'the low panel is on a phone only');
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
@@ -583,7 +589,7 @@ const SCENES = [
       }
       await page.clickButton('In context', { within: '.hl-popup' });
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
-      await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state'), { message: 'the level message in the header' });
+      await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
       await settle(page);
       await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);

@@ -20,7 +20,7 @@ const line = (page) =>
       text: popup.querySelector('.word-panel-low, .word-panel-name-line')?.textContent ?? null,
       button: button?.textContent.replace(/I$/, '').trim() ?? null,
       box: button ? window.__e2e.rect(button) : null,
-      state: popup.querySelector('.word-panel-low-state, .word-panel-state')?.textContent ?? null,
+      state: popup.querySelector('.word-panel-state')?.textContent ?? null,
       outline: window.__e2e.root().querySelector('.hl-name-guess path') !== null,
     };
   });

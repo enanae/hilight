@@ -95,7 +95,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
         </div>
         {referenceOpen.value && <ReferencePane />}
       </div>
-      <TipLine host={host} scroller={scroller} />
+      <TipLine />
       <TextSheet />
       <BookAsRead />
       <HomeScreenHow />

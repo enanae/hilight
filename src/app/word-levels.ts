@@ -3,7 +3,7 @@
  * in the book, and the changes in Settings that touch saved words (removing
  * a level that has some). The configuration itself is `levels` in state.ts.
  */
-import { effect } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { addLevel, MAX_READER_LEVELS, removeLevel, type LevelConfig, type LevelDef } from '../levels/config';
 import { levelsCss } from '../levels/marks';
 import { setLevelStyles } from '../reader/section-view';
@@ -47,6 +47,9 @@ export async function levelsInUse(): Promise<Set<Level>> {
   return new Set(LANGUAGES.flatMap(({ code }) => vocabulary.saved(code).map((w) => w.level)));
 }
 
+/** Where in the level list the level just removed was, so that its message can stand there (MA4). */
+export const removedLevelAt = signal(0);
+
 /** Add a level, with an id no saved word has where one is free. */
 export async function addReaderLevel(): Promise<void> {
   const inUse = await levelsInUse();
@@ -73,12 +76,17 @@ export async function removeReaderLevel(id: Level, moveTo: Level): Promise<void>
   const at = before.findIndex((level) => level.id === id);
   const removed = before[at];
   if (!removed) return;
-  // Placeholder text, for the writer's review.
-  showUndo(`Removed level “${removed.name}” and moved ${moved === 1 ? '1 word' : `${formatCount(moved)} words`}`, async () => {
-    // The level comes back where it was, unless the reader has used its id for a new level since.
-    levels.value = restoreLevel(levels.value, removed, at);
-    for (const undo of undos) await undo();
-  });
+  // Said in the level list, where the level was (MA4). Placeholder text, for the writer's review.
+  removedLevelAt.value = at;
+  showUndo(
+    `Removed level “${removed.name}” and moved ${moved === 1 ? '1 word' : `${formatCount(moved)} words`}`,
+    async () => {
+      // The level comes back where it was, unless the reader has used its id for a new level since.
+      levels.value = restoreLevel(levels.value, removed, at);
+      for (const undo of undos) await undo();
+    },
+    { place: 'level-list', key: 'removed' },
+  );
 }
 
 /** A removed level put back at its place in the order (or as near as the levels now allow); unchanged when its id is taken. */
