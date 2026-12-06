@@ -13,7 +13,7 @@ import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
 import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
-import { languagePackSizeMb } from '../../../text/analysers/index';
+import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
@@ -33,6 +33,12 @@ const JAPANESE_OPTIONS = [
   { value: 'sudachi', label: `more accurate (${Math.round(languagePackSizeMb('ja', 'sudachi'))} MB)` },
   { value: 'ipadic', label: `smaller (${Math.round(languagePackSizeMb('ja', 'ipadic'))} MB)` },
 ] as const;
+/** How much more memory the more accurate pack needs, rounded to 50 MB, so the reader knows what it costs on a phone. */
+function extraMemoryNote(extraMb: number): string {
+  return `The more accurate pack uses about ${Math.round(extraMb / 50) * 50} MB more memory while you read, which may slow down an older phone.`;
+}
+const KOREAN_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ko', 'kiwi') - languagePackMemoryMb('ko', 'small'));
+const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
   { value: 'zhuyin', label: 'Zhuyin' },
@@ -136,6 +142,8 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           </>
         )}
       </p>
+      {language.value === 'ko' && <p class="try-hint">{KOREAN_MEMORY_NOTE}</p>}
+      {language.value === 'ja' && <p class="try-hint">{JAPANESE_MEMORY_NOTE}</p>}
     </div>
   );
 }

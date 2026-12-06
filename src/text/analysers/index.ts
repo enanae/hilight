@@ -162,6 +162,11 @@ export function languagePackSizeMb<L extends ChoiceLanguage>(language: L, kind: 
   return CHOICES[language][kind].info.sizeMb;
 }
 
+/** About how much memory the pack uses while the reader reads, in MB. */
+export function languagePackMemoryMb<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): number {
+  return CHOICES[language][kind].info.memoryMb;
+}
+
 /** Every analyser the app can use, both of each choice included, for the credits. */
 export function allAnalysers(): AnalyserInfo[] {
   return [JAPANESE_SMALL.info, JAPANESE_SUDACHI.info, KOREAN_KIWI.info, KOREAN_SMALL.info, ENTRIES.get('zh')!.info];
