@@ -25,8 +25,8 @@ const CHINESE_OPTIONS = [
 ] as const;
 /** The two Korean language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [
-  { value: 'kiwi', label: `the more accurate language pack (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
-  { value: 'small', label: `the smaller language pack (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
+  { value: 'kiwi', label: `more accurate (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
+  { value: 'small', label: `smaller (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
 ] as const;
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
@@ -106,15 +106,15 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
         )}
         {language.value === 'ko' && (
           <>
-            {' '}Split Korean words with{' '}
+            {' '}Split Korean words with the{' '}
             <InkPill
               name="Korean language pack"
               question="Which Korean language pack should split words?"
               options={KOREAN_OPTIONS}
               value={koreanWordData.value}
               onChange={(v) => (koreanWordData.value = v)}
-            />
-            .
+            />{' '}
+            language pack.
           </>
         )}
       </p>
