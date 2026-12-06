@@ -63,7 +63,7 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Hold a word and let go to see its definition.', demo: 'hold', place: 'page' },
+    { event: 'meaning', text: 'Long-press a word and let go to see its definition.', demo: 'hold', place: 'page' },
     ARROWS,
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,

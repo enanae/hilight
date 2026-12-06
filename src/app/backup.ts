@@ -43,6 +43,7 @@ import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
+import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { refreshShelf } from './shelf';
@@ -301,6 +302,8 @@ const SETTINGS: Setting[] = [
     merge: (v) => mergeShown(v as string[]),
   },
   { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
+  // Words a tap marked, still waiting for their own level (QM4): per word, the newer note wins.
+  { name: 'quickMarks', key: QUICK_MARKS_KEY, format: 'json', clean: cleanQuickMarks, merge: (v) => mergeQuickMarks(v as Parameters<typeof mergeQuickMarks>[0]) },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.

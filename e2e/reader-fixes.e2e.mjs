@@ -512,13 +512,13 @@ export async function tapRaisesNoNotice(ctx) {
     assert.equal(await toasts(), 0, `no notice after the tap on ${w}`);
   }
   await shot(page, 'phone-07-tap-no-notice');
-  // With the sheet open, a tap on another word moves the sheet and marks nothing.
+  // With the sheet open, a tap on another word marks it and closes the sheet (QM3), still without a notice.
   await press(page, 'agua');
-  const before = await page.counts();
   const rio = await page.wordRect('río', 1);
   await page.click(rio.x, rio.y);
-  await page.waitFor(() => /río/.test(window.__e2e.popupLabel() ?? ''), { message: 'the sheet on río' });
-  assert.deepEqual(await page.counts(), before, 'nothing marked');
+  await page.waitFor(() => window.__e2e.popup() === null && window.__e2e.levelsOf('río').every((l) => l === '1'), { message: 'río marked, the sheet closed' });
+  await sleep(400);
+  assert.equal(await toasts(), 0, 'no notice after the tap on río');
 }
 
 // ─── 10. Right to left and vertical text ──────────────────────────────

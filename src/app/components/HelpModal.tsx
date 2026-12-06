@@ -12,7 +12,7 @@ import { HomeScreenHelp } from './HomeScreenMove';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/DataPage';
 import { TipDemoDrawing } from './TipLine';
-import { gestureScheme } from '../gesture-scheme';
+import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
 import { startTipsAgain } from '../tips';
 import type { TipDemo } from '../tips';
 import { LEARNING, UNKNOWN } from '../../types';
@@ -37,20 +37,21 @@ interface Pin {
   text: JSX.Element | string;
 }
 
-function pins(mouse: boolean, ring: boolean): Pin[] {
+function pins(mouse: boolean, tapMarks: boolean): Pin[] {
   const config = levels.value;
   const unknown = <LevelMark level={UNKNOWN}>{config.find((l) => l.id === UNKNOWN)?.name ?? 'Unknown'}</LevelMark>;
   const learning = <LevelMark level={LEARNING}>{config.find((l) => l.id === LEARNING)?.name ?? 'Learning'}</LevelMark>;
+  const known = config.at(-1)?.name ?? 'Known';
   const marks = (
     <>
-      {' '}A line under a word means {unknown}; a colour behind it means {learning} or a level of your own.
+      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own.
     </>
   );
   const word: Pin = mouse
     ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it for its definition, drag across words for a phrase.{marks}</> }
-    : ring
-      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to change its level. Hold it for its definition, and slide along the line for a phrase.{marks}</> }
-      : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Hold it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
+    : tapMarks
+      ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and again for {known}. Long-press it for its definition, and slide along the line for a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
     { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for the shelf of your books; More books at its end goes to the start page.` },
@@ -67,7 +68,7 @@ function pins(mouse: boolean, ring: boolean): Pin[] {
  */
 function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
-  const all = pins(withMouse(), gestureScheme.value === 'ring');
+  const all = pins(withMouse(), !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
   const title = (reader.book.value && titleOf(reader.book.value)) || 'Your book';
   return (

@@ -16,7 +16,8 @@
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { nextLevelOnPath, shownLevels } from '../../level-order';
+import { nextLevelOnPath, offPath, shownLevels } from '../../level-order';
+import { tapResult } from '../../tap-marks';
 import { blockOf } from '../../../text/blocks';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
@@ -39,8 +40,8 @@ export interface GestureUsed {
   column: 'tap' | 'hold';
 }
 
-/** What a gesture on a word of the card does. */
-type CardAction = 'meaning' | 'step' | 'strip';
+/** What a gesture on the card does: the definition, one level along (a click), the tap rule (QM3), or the strip of levels. */
+type CardAction = 'meaning' | 'step' | 'mark' | 'strip';
 
 /** The most paragraphs taken from the book: enough to scroll through at the smallest text size. */
 const BLOCKS_TAKEN = 8;
@@ -248,13 +249,20 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
 
     const wordAt = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement>('.hl-word') : null);
     const fingerHold = (): CardAction => (tapGivesMeaning(gestureScheme.value) ? 'strip' : 'meaning');
-    const fingerTap = (): CardAction => (tapGivesMeaning(gestureScheme.value) ? 'meaning' : 'step');
+    const fingerTap = (): CardAction => (tapGivesMeaning(gestureScheme.value) ? 'meaning' : 'mark');
     const click = (): CardAction => (clickChangesLevel.value ? 'step' : 'meaning');
     const rightClick = (): CardAction => (clickChangesLevel.value ? 'meaning' : 'step');
 
     function act(action: CardAction, span: HTMLElement): void {
       const word = span.dataset.word;
       if (!word) return;
+      if (action === 'mark') {
+        // As a tap on the page marks (QM3): its next level, or its definition on a Known word or a name.
+        const result = isVocabularySpan(span) ? tapResult(levels.value, offPath.value, vocabulary.level(lang, word)) : 'definition';
+        if (result === 'definition') return showMeaning(word);
+        showMeaning(null);
+        return void store(span, result.level);
+      }
       if (action === 'meaning') return showMeaning(word);
       showMeaning(null);
       if (!isVocabularySpan(span)) return;

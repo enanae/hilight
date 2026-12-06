@@ -25,7 +25,7 @@ async function openRaton(ctx, { size = PHONE, theme = null, book = RATON } = {})
 
 /** The block before page one, in its own shadow root inside the book's. */
 const LEAD = () => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot ?? null;
-const leadText = (page) => page.evaluate(`(${LEAD})()?.textContent ?? ''`);
+const leadText = (page) => page.evaluate(`(${LEAD})()?.querySelector('section')?.textContent ?? ''`);
 const pressInLead = (page, name) =>
   page.evaluate(`(() => {
     const button = [...((${LEAD})()?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim().startsWith(${JSON.stringify(name)}));
@@ -57,7 +57,7 @@ async function answerRound(page, { keys = false } = {}) {
 export async function phoneBlockBeforePageOneOpensARound(ctx) {
   const page = await openRaton(ctx);
   await page.waitFor(`(${LEAD})()?.textContent.includes('How much Spanish do you know?')`, { message: 'the block before page one' });
-  assert.match(await leadText(page), /Every word has a line until you tell HiLight you know it\./);
+  assert.match(await leadText(page), /Every word is underlined until you tell HiLight you know it\./);
   assert.equal(await page.evaluate(() => document.querySelector('.slip-tip')), null, 'no tip while the block is there');
   // It stands at the top, the first paragraph under it.
   const top = await page.evaluate(() => {
@@ -136,7 +136,7 @@ export async function phoneNewReaderGetsStartReadingInPlace(ctx) {
     })()`);
   const before = await box('New to');
   await pressInLead(page, 'New to');
-  await page.waitFor(`(${LEAD})()?.textContent.includes('lines are expected')`, { message: 'the reassurance' });
+  await page.waitFor(`(${LEAD})()?.textContent.includes('underlined words are expected')`, { message: 'the reassurance' });
   assert.deepEqual(await box('Start reading'), before, 'Start reading under the finger');
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-sort-first-shown')), null, 'not yet put away');
   await pressInLead(page, 'Start reading');

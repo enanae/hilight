@@ -67,20 +67,25 @@ async function fourLevels(ctx) {
 export async function levelsSetInSettingsCycleAndShow(ctx) {
   const page = await fourLevels(ctx);
 
-  // A tap moves a word through every level in order, back to unknown.
+  // A click moves a word through every level in order, back to unknown (QM7).
   const word = await page.evaluate(() => {
     const h = window.__e2e;
     return h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.dataset.name === undefined && s.textContent.length >= 4).dataset.word;
   });
-  const seen = [];
-  for (let i = 0; i < 4; i++) {
-    const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
-    const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
-    await page.click(rect.x, rect.y);
-    await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: `"${word}" changed` }, word, before);
-    seen.push(await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word));
-  }
-  assert.deepEqual(seen, ['1', '3', '2', '0'], 'taps go unknown → Learning → Useful nouns → Known → unknown');
+  const steps = async (count, pointer) => {
+    const seen = [];
+    for (let i = 0; i < count; i++) {
+      const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
+      const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
+      await page.click(rect.x, rect.y, { pointer });
+      await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: `"${word}" changed` }, word, before);
+      seen.push(await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word));
+    }
+    return seen;
+  };
+  assert.deepEqual(await steps(4, 'mouse'), ['1', '3', '2', '0'], 'clicks go unknown → Learning → Useful nouns → Known → unknown');
+  // A finger's tap marks: unknown → Learning, then Known (QM3).
+  assert.deepEqual(await steps(2, 'touch'), ['1', '2'], 'taps go unknown → Learning → Known');
 
   // Each level's mark on the page, from computed styles: all four differ.
   const marks = await page.evaluate(() => {
@@ -188,11 +193,11 @@ export async function levelOffThePath(ctx) {
   for (let i = 0; i < 3; i++) {
     const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
     const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
-    await page.click(rect.x, rect.y);
+    await page.click(rect.x, rect.y, { pointer: 'mouse' });
     await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: `"${word}" changed` }, word, before);
     seen.push(await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word));
   }
-  assert.deepEqual(seen, ['1', '2', '0'], 'taps go unknown → Learning → Known → unknown, past the level off the path');
+  assert.deepEqual(seen, ['1', '2', '0'], 'clicks go unknown → Learning → Known → unknown, past the level off the path');
 
   const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
   await page.longPress(rect.x, rect.y);

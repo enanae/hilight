@@ -7,8 +7,9 @@
  */
 import type { JSX } from 'preact';
 import { SESSION_SIZES } from '../../../practice/settings';
-import { roundSize, SOURCES, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
+import { roundSize, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { sortSitting, sortSize } from '../../sort';
+import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
 import { Key } from './sort-parts';
 
@@ -57,10 +58,11 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           <div class="joined-row joined-column sort-sources" role="group" aria-labelledby="sort-which">
             {sources.map(({ id }) => {
               const about = SOURCES.find((s) => s.id === id)!;
+              const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
               return (
                 <button type="button" key={id} aria-pressed={id === source.id} onClick={() => onChoose(id)}>
                   <span class="sort-source-name">{about.name}</span>
-                  <span class="sort-source-detail">{about.detail}</span>
+                  <span class="sort-source-detail">{detail}</span>
                 </button>
               );
             })}

@@ -93,16 +93,19 @@ export async function tapCyclesAWord(ctx) {
   const before = await page.counts();
 
   const states = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     await page.click(rect.x, rect.y);
-    const expected = String((i + 1) % 3);
+    const expected = String(i + 1);
     await page.waitFor((w, l) => window.__e2e.levelsOf(w).every((x) => x === l), { message: `every "casa" at level ${expected}` }, rect.word, expected);
     states.push(await page.counts());
   }
   // The counts count each word once, however often it appears (fix story S10).
   assert.deepEqual(states[0], { unknown: before.unknown - 1, learning: before.learning + 1, known: before.known }, 'one tap: unknown → learning, one word');
   assert.deepEqual(states[1], { unknown: before.unknown - 1, learning: before.learning, known: before.known + 1 }, 'two taps: learning → known');
-  assert.deepEqual(states[2], before, 'three taps: back to unknown');
+  // A third tap opens the Known word's definition and leaves it Known: no tap sends a word back to Unknown (QM3).
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition of a Known word' });
+  assert.deepEqual(await page.counts(), states[1], 'three taps: still known');
 }
 
 export async function longPressShowsDefinition(ctx) {

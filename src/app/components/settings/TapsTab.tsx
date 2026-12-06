@@ -1,15 +1,14 @@
 /**
- * Try on your book → Taps (story S4): the gesture map, two rows (a finger, a
- * mouse) by two columns (a tap or click, a hold or right-click). Each square
- * shows what that gesture gives a word: its meaning or its level. The two
- * squares of a row are always opposites, so tapping either swaps its row. The
- * square of the gesture just made on the book card lights up for a moment.
- * Under the map, the two settings that change what the book card shows.
+ * Try on your book → Taps (stories S4, QM2): for a finger, "A tap on a word" with the same two joined buttons and
+ * hints as the box above the first page (QM1); for a mouse, the gesture map's row, two squares (a click, a
+ * right-click), each showing what that gesture gives a word: its definition or its level. The two squares are always
+ * opposites, so clicking either swaps them. The square of the gesture just made on the book card lights up for a
+ * moment. Under them, the setting that changes what the book card shows.
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { colourValues } from '../../../levels/marks';
-import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
+import { TapQuestion } from '../../sort-first';
 import { clickChangesLevel } from '../../level-ring';
 import { levels, showLastSeen } from '../../state';
 import type { GestureUsed } from './BookCard';
@@ -21,36 +20,33 @@ export const LIT_MS = 700;
 type Gives = 'meaning' | 'level';
 
 const ROW_NAMES = { finger: 'Finger', mouse: 'Mouse' } as const;
-const COLUMN_NAMES = { tap: 'Tap · click', hold: 'Hold · right-click' } as const;
-const GESTURE_NAMES = { finger: { tap: 'Tap', hold: 'Hold' }, mouse: { tap: 'Click', hold: 'Right-click' } } as const;
+const COLUMN_NAMES = { tap: 'Click', hold: 'Right-click' } as const;
+const GESTURE_NAMES = { finger: { tap: 'Tap', hold: 'Long press' }, mouse: { tap: 'Click', hold: 'Right-click' } } as const;
 
-/** What the square at a row and column gives a word now. */
-function givesOf(row: GestureUsed['row'], column: GestureUsed['column']): Gives {
-  const tapMeaning = row === 'finger' ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
-  return (column === 'tap') === tapMeaning ? 'meaning' : 'level';
+/** What the mouse's square at a column gives a word now. */
+function givesOf(column: GestureUsed['column']): Gives {
+  return (column === 'tap') === !clickChangesLevel.value ? 'meaning' : 'level';
 }
 
-/** Swap what a row's two gestures give. */
-function swapRow(row: GestureUsed['row']): void {
-  if (row === 'finger') gestureScheme.value = tapGivesMeaning(gestureScheme.value) ? 'ring' : 'hold-menu';
-  else clickChangesLevel.value = !clickChangesLevel.value;
+/** Swap what the mouse's two gestures give. */
+function swapMouse(): void {
+  clickChangesLevel.value = !clickChangesLevel.value;
 }
 
 export function TapsTab({ lit }: { lit: GestureUsed | null }): JSX.Element {
   return (
     <div class="try-tab">
-      <div class="gesture-map" role="group" aria-label="What each gesture does to a word">
+      <TapQuestion look="app" />
+      <div class="gesture-map gesture-map-mouse" role="group" aria-label="What each mouse gesture does to a word">
         <span />
         {(['tap', 'hold'] as const).map((column) => (
           <span key={column} class="gesture-column" aria-hidden="true">
             {COLUMN_NAMES[column]}
           </span>
         ))}
-        {(['finger', 'mouse'] as const).map((row) => (
-          <Row key={row} row={row} lit={lit?.row === row ? lit.column : null} />
-        ))}
+        <Row row="mouse" lit={lit?.row === 'mouse' ? lit.column : null} />
       </div>
-      <p class="try-hint">Tap a square to swap its row. Then tap, hold or click a word above: the square you used lights up.</p>
+      <p class="try-hint">Click a square to swap them. Then click or right-click a word above: the square you used lights up.</p>
       <BookSwitch label="Show where I last looked it up" hint="Under the definition, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
     </div>
   );
@@ -64,14 +60,14 @@ function Row({ row, lit }: { row: GestureUsed['row']; lit: GestureUsed['column']
         {ROW_NAMES[row]}
       </span>
       {(['tap', 'hold'] as const).map((column) => {
-        const gives = givesOf(row, column);
+        const gives = givesOf(column);
         return (
           <button
             key={column}
             type="button"
             class={'gesture-square' + (lit === column ? ' gesture-square-lit' : '')}
-            aria-label={`${ROW_NAMES[row]}, ${GESTURE_NAMES[row][column]}: ${gives === 'meaning' ? 'Definition' : 'Level'}. Swap the ${ROW_NAMES[row].toLowerCase()} row`}
-            onClick={() => swapRow(row)}
+            aria-label={`${ROW_NAMES[row]}, ${GESTURE_NAMES[row][column]}: ${gives === 'meaning' ? 'Definition' : 'Level'}. Swap them`}
+            onClick={swapMouse}
           >
             {gives === 'meaning' ? <MeaningPicture /> : <LevelPicture />}
             <span class="gesture-gives">{gives === 'meaning' ? 'Definition' : 'Level'}</span>

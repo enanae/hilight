@@ -11,7 +11,9 @@ import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { readingStarted, sortBeforeReading } from './sort';
-import { languageName } from './state';
+import { languageName, levels } from './state';
+import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
+import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
 import { Icon } from './components/Icon';
 
@@ -52,6 +54,9 @@ export async function offerSortFirst(lang: string): Promise<void> {
   const book = reader.book.peek();
   await reader.whenMarked();
   if (reader.book.peek() !== book || shownIn().includes(lang)) return;
+  // In the reader's first book ever, the block also asks what a tap does (QM1); shown, it has been asked.
+  const asksTap = shownIn().length === 0 && !tapChoiceStored();
+  if (asksTap) keepTapChoice();
   let drawn: HTMLElement | null = null;
   let observer: IntersectionObserver | null = null;
   let stopWatching = () => {};
@@ -65,7 +70,7 @@ export async function offerSortFirst(lang: string): Promise<void> {
       return;
     }
     drawn = box;
-    render(<SortFirstOffer lang={lang} onRead={() => remove?.()} />, box);
+    render(<SortFirstOffer lang={lang} onRead={() => remove?.()} asksTap={asksTap} />, box);
     sortFirstOffered.value = true;
     // Scrolled past, it has been seen: it does not come back in this language.
     const host = (box.getRootNode() as ShadowRoot).host;
@@ -86,16 +91,18 @@ export async function offerSortFirst(lang: string): Promise<void> {
 
 /**
  * The block before page one (SF4, study A1; study D2-A): it asks how much of the language the reader knows. Some goes
- * to Sort first; New says that every line is expected and puts Start reading in the same place as the button just
- * pressed, the words under it, so that nothing moves under the finger.
+ * to Sort first; New says that every underlined word is expected and puts Start reading in the same place as the button
+ * just pressed, the words under it, so that nothing moves under the finger. In the reader's first book ever it also
+ * asks what a tap on a word does (QM1, study 1A).
  */
-function SortFirstOffer({ lang, onRead }: { lang: string; onRead(): void }): JSX.Element {
+function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): void; asksTap: boolean }): JSX.Element {
   const [isNew, setNew] = useState(false);
+  const [tapPicked, setTapPicked] = useState(false);
   const name = languageName(lang);
   return (
     <section class="hl-before" aria-label="Before page one" lang="en" dir="ltr">
       <p class="hl-before-title">How much {name} do you know?</p>
-      <p class="hl-before-text">Every word has a line until you tell HiLight you know it.</p>
+      <p class="hl-before-text">Every word is underlined until you tell HiLight you know it.</p>
       <div class="hl-before-buttons">
         {isNew ? (
           <button
@@ -119,6 +126,8 @@ function SortFirstOffer({ lang, onRead }: { lang: string; onRead(): void }): JSX
             type="button"
             class="hl-end-button"
             onClick={() => {
+              // A reader who knows some is most likely to mark and read on, unless they already said how they read.
+              if (asksTap && !tapPicked) setTapMarks(true);
               markShown(lang);
               sortBeforeReading();
             }}
@@ -130,11 +139,46 @@ function SortFirstOffer({ lang, onRead }: { lang: string; onRead(): void }): JSX
       {/* Both lines are laid out in the same place, one hidden: the block keeps its height, so the page does not move. */}
       <div class="hl-before-after">
         <p class={isNew ? undefined : 'hl-before-held'}>
-          All those lines are expected in a new language. Tap only the words you want to learn; leave the rest as they are.
+          All those underlined words are expected in a new language. Tap only the words you want to learn; leave the rest as they are.
         </p>
-        <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer lines.</p>
+        <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer underlined words.</p>
       </div>
+      {asksTap && <TapQuestion onPick={() => setTapPicked(true)} />}
     </section>
+  );
+}
+
+/**
+ * "A tap on a word": Shows its definition | Marks it (QM1, QM2), a pick-one row that changes the setting at once, and
+ * under it what each way does. Both hints are laid out in the same place, so the block keeps its height.
+ */
+export function TapQuestion({ onPick, look = 'book' }: { onPick?(): void; look?: 'book' | 'app' }): JSX.Element {
+  const marks = !tapGivesMeaning(gestureScheme.value);
+  const first = firstLevelName();
+  const pick = (on: boolean) => {
+    setTapMarks(on);
+    onPick?.();
+  };
+  return (
+    <div class={`tap-question tap-question-${look}`}>
+      <p class="tap-question-label" id={`tap-question-${look}`}>
+        A tap on a word
+      </p>
+      <div class="joined-row" role="group" aria-labelledby={`tap-question-${look}`}>
+        <button type="button" aria-pressed={!marks} onClick={() => pick(false)}>
+          Shows its definition
+        </button>
+        <button type="button" aria-pressed={marks} onClick={() => pick(true)}>
+          Marks it
+        </button>
+      </div>
+      <div class="tap-question-hints">
+        <p class={marks ? 'tap-question-held' : undefined}>Tap a word for its definition, then pick a level under it. Try it on the text below.</p>
+        <p class={marks ? undefined : 'tap-question-held'}>
+          Tap a word you don't know: {first}. Tap it again: {levels.value.at(-1)?.name ?? 'Known'}. Long-press a word for its definition. Try it on the text below.
+        </p>
+      </div>
+    </div>
   );
 }
 
