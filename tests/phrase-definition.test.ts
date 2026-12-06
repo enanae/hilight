@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import 'fake-indexeddb/auto';
+import { cleanPhrase, phraseStore, type SavedPhrase } from '../src/phrases/store';
+import { definitionOf, definitionText, lacksDefinition, ownDefinition, translationUnder, withFound } from '../src/phrases/definition';
+import { phraseCandidates } from '../src/phrases/dictionary';
+import { noTranslationLine, nothingFoundLine } from '../src/phrases/why-none';
+import type { LookupResult } from '../src/types';
+
+const route = vi.hoisted(() => ({
+  translationSupport: vi.fn(async (): Promise<unknown> => 'none'),
+  translate: vi.fn(async (text: string) => `[${text}]`),
+  targetLanguage: () => 'en',
+}));
+vi.mock('../src/translate/translator', () => route);
+
+const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, offline: false, asked: [] as string[][] }));
+vi.mock('../src/dictionary/lookup', () => ({
+  dictionaryAnsweredLately: () => false,
+  lookupWord: vi.fn(),
+  lookupExact: vi.fn(async (_lang: string, forms: readonly string[]): Promise<LookupResult> => {
+    entries.asked.push([...forms]);
+    if (entries.offline) return { ok: false, reason: 'offline' };
+    const form = forms.find((f) => entries.phrases[f]);
+    if (!form) return { ok: false, reason: 'not-found' };
+    return { ok: true, entry: { word: form, phonetic: '', definitions: [{ partOfSpeech: 'phrase', text: entries.phrases[form]! }] } };
+  }),
+}));
+
+const row = (text: string, extra: Partial<SavedPhrase> = {}): SavedPhrase => ({
+  language: 'es',
+  id: text,
+  text,
+  words: text.split(' '),
+  translation: null,
+  sentence: null,
+  book: null,
+  level: 1,
+  saved: '2026-12-01T00:00:00.000Z',
+  ...extra,
+});
+
+describe("a phrase's definition and its source (PD1)", () => {
+  it('names the source: the dictionary or the reader first, else the translation', () => {
+    expect(definitionOf(row('a pesar de', { translation: 'despite' }))).toEqual({ shown: 'despite', text: 'despite', source: 'Translation' });
+    const dictionary = row('echo de menos', { translation: 'I miss', definition: { text: 'to miss', from: 'dictionary', head: 'echar de menos' } });
+    expect(definitionOf(dictionary)).toEqual({ shown: 'echar de menos: to miss', text: 'to miss', source: 'Dictionary' });
+    expect(translationUnder(dictionary)).toBe('I miss');
+    expect(definitionText(dictionary)).toBe('to miss');
+    expect(definitionOf(row('x y', { definition: { text: 'mine', from: 'yours' } }))?.source).toBe('Yours');
+    expect(lacksDefinition(row('x y'))).toBe(true);
+    expect(definitionOf(row('x y'))).toBeNull();
+  });
+
+  it('never lets a later find replace a dictionary entry or the reader’s own; the reader’s own replaces a dictionary entry', () => {
+    const own = row('x y', { definition: { text: 'mine', from: 'yours' } });
+    expect(withFound(own, { definition: { text: 'theirs', from: 'dictionary' }, translation: null })).toBe(own);
+    const dict = row('x y', { definition: { text: 'entry', from: 'dictionary' } });
+    expect(withFound(dict, { definition: { text: 'other', from: 'dictionary' }, translation: 'tr' })).toEqual({ ...dict, translation: 'tr' });
+    expect(withFound(dict, { definition: { text: 'mine', from: 'yours' }, translation: null }).definition).toEqual({ text: 'mine', from: 'yours' });
+    const translated = row('x y', { translation: 'first' });
+    expect(withFound(translated, { definition: null, translation: 'second' })).toBe(translated);
+    expect(ownDefinition('   ')).toBeNull();
+    expect(ownDefinition(' to  miss ')).toEqual({ text: 'to miss', from: 'yours' });
+  });
+
+  it('keeps the source in a backup row; an older row, or a broken definition, keeps only its translation', () => {
+    const kept = cleanPhrase({ ...row('x y'), definition: { text: 'entry', from: 'dictionary', head: 'x z' } });
+    expect(kept?.definition).toEqual({ text: 'entry', from: 'dictionary', head: 'x z' });
+    const old = cleanPhrase({ ...row('x y', { translation: 'tr' }) });
+    expect(old?.definition).toBeUndefined();
+    expect(definitionOf(old!)?.source).toBe('Translation');
+    expect(cleanPhrase({ ...row('x y'), definition: { text: 'z', from: 'machine' } })?.definition).toBeUndefined();
+    expect(cleanPhrase({ ...row('x y'), definition: { text: 'z', from: 'yours', head: 'no' } })?.definition).toEqual({ text: 'z', from: 'yours' });
+  });
+});
+
+describe("a phrase's dictionary forms (PD2)", () => {
+  const formOf = (word: string) => ({ echo: 'echar', dio: 'dar', da: 'dar' })[word] ?? word;
+
+  it('asks as printed, then its words, then each in its dictionary form', () => {
+    expect(phraseCandidates('es', 'Echo de menos', ['echo', 'de', 'menos'], formOf)).toEqual(['echo de menos', 'echar de menos']);
+    expect(phraseCandidates('es', 'da en el clavo', ['da', 'en', 'el', 'clavo'], formOf)).toEqual(['da en el clavo', 'dar en el clavo']);
+  });
+
+  it('puts a Spanish reflexive pronoun after the verb', () => {
+    expect(phraseCandidates('es', 'se dio cuenta', ['se', 'dio', 'cuenta'], formOf)).toEqual(['se dio cuenta', 'se dar cuenta', 'darse cuenta']);
+    expect(phraseCandidates('fr', 'se dio cuenta', ['se', 'dio', 'cuenta'], formOf)).not.toContain('darse cuenta');
+  });
+});
+
+describe('why there is no translation (PD3)', () => {
+  it('says why in plain words, and after saving what happens next', () => {
+    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', false)).toBe('No translation yet: needs a one-time download (42 MB).');
+    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('No translation yet: needs a one-time download (42 MB). It is added after the download.');
+    expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('No translation yet: you are offline. It is added when you are back online.');
+    expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('No translation yet: this browser has no translator for Norwegian.');
+    expect(nothingFoundLine('Norwegian')).toBe('Not in the dictionary, and no translator for Norwegian in this browser.');
+  });
+});
+
+describe('saved phrases fill themselves in (PD5)', () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    entries.phrases = {};
+    entries.offline = false;
+    entries.asked = [];
+    route.translationSupport.mockImplementation(async () => 'none');
+    for (const saved of phraseStore.list('es')) await phraseStore.remove('es', saved.id);
+  });
+
+  async function freshFill() {
+    const { fillIn, forgetTriedInVain } = await import('../src/phrases/fill-in');
+    const { forgetPhraseLookups } = await import('../src/phrases/dictionary');
+    const { phraseStore: store } = await import('../src/phrases/store');
+    forgetTriedInVain();
+    forgetPhraseLookups();
+    return { fillIn, store };
+  }
+
+  it('gives the ones with none their dictionary entry, keeps the others as they are, and tries a phrase with nothing once', async () => {
+    const { fillIn, store } = await freshFill();
+    entries.phrases = { 'echo de menos': 'to miss' };
+    await store.put(row('echo de menos'));
+    await store.put(row('la sal del mar'));
+    await store.put(row('a pesar de', { translation: 'despite' }));
+    expect(await fillIn('es')).toBe(1);
+    expect(store.get('es', 'echo de menos')?.definition).toEqual({ text: 'to miss', from: 'dictionary' });
+    expect(store.get('es', 'la sal del mar')?.definition).toBeUndefined();
+    expect(store.get('es', 'a pesar de')?.definition).toBeUndefined();
+    const asked = entries.asked.length;
+    expect(await fillIn('es')).toBe(0);
+    // Nothing for la sal del mar: not asked again until the app starts again.
+    expect(entries.asked.length).toBe(asked);
+  });
+
+  it('translates them when this device can without asking, and stops at once when offline', async () => {
+    const { fillIn, store } = await freshFill();
+    await store.put(row('la sal del mar'));
+    entries.offline = true;
+    expect(await fillIn('es')).toBe(0);
+    entries.offline = false;
+    route.translationSupport.mockImplementation(async () => 'ready');
+    expect(await fillIn('es')).toBe(1);
+    expect(store.get('es', 'la sal del mar')?.translation).toBe('[la sal del mar]');
+  });
+});
