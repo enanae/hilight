@@ -46,6 +46,8 @@ import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet, type WordSteps } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
+import { useFoldOnScroll } from './vocab/use-fold';
+import { PHONE_UPRIGHT, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
@@ -649,6 +651,10 @@ export function VocabPanel(): JSX.Element {
     },
   };
   const close = () => (panel.value = null);
+  // A phone held upright (VT17): the share line is the list's first item, and the bars fold while the list scrolls.
+  const upright = useMediaQuery(PHONE_UPRIGHT);
+  const [folded, unfold] = useFoldOnScroll(listScroll, open && upright && !covered, `${kind}\u0000${search}\u0000${order}\u0000${filter}\u0000${lang}`);
+  const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} order={config.map((level) => level.id)} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
   const rowProps: RowProps = {
@@ -665,14 +671,14 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (folded ? ' folded' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
     >
       <FrameHandle />
       <div class="vocab-header frame-head vt-bar">
-        <h2 id="vocab-panel-title" class="panel-title frame-title" tabIndex={-1}>
+        <h2 id="vocab-panel-title" class={'panel-title frame-title' + (folded ? ' visually-hidden' : '')} tabIndex={-1}>
           Vocabulary
         </h2>
         {(
@@ -687,8 +693,23 @@ export function VocabPanel(): JSX.Element {
             ))}
           </div>
         )}
+        {/* Folded (VT17): Words / Phrases and a Search button that opens the bars again with the field ready. */}
+        {folded && (
+          <button
+            type="button"
+            class="btn btn-secondary btn-small vt-fold-search"
+            inert={covered}
+            onClick={() => {
+              unfold();
+              requestAnimationFrame(() => panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus());
+            }}
+          >
+            <Icon name="search" size={16} />
+            Search
+          </button>
+        )}
       </div>
-      <div class="vt-top vt-bar" inert={covered}>
+      <div class="vt-top vt-bar" inert={covered} hidden={folded}>
         <div class="vt-search-row">
           <div class="vocab-search-field">
             <Icon name="search" size={18} />
@@ -717,7 +738,7 @@ export function VocabPanel(): JSX.Element {
             )}
           </div>
         </div>
-        {!showingPhrases && !search && coverage && coverage.total > 0 && <ShareLine coverage={coverage} order={config.map((level) => level.id)} />}
+        {!upright && shareLine}
         {!search && (
           <div class="joined-row icon-cells vt-orders" role="group" aria-label="Order">
             {orders.map((value) => (
@@ -761,6 +782,7 @@ export function VocabPanel(): JSX.Element {
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered}>
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
+          {upright && shareLine && <div class="vt-share-item">{shareLine}</div>}
           <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
           {showingPhrases && (missingCount > 0 || missingOnly) && (
             <MissingFilter
