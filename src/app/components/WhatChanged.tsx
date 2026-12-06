@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { lastInput } from '../input-modality';
-import { definition, modal } from '../state';
+import { definition, messageAt, modal, placedMessage } from '../state';
+import { PlacedMessage } from './PlacedMessage';
 import { whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../../phrases/selection';
 
@@ -12,9 +13,12 @@ const CHANGES = [
   { picture: '‹ Close ›', text: 'Word by word is gone as a mode: any word you open has the arrows.' },
 ] as const;
 
-/** Whether the card shows now: once, over an open book, when nothing else is open over the page. */
+/**
+ * Whether the card shows now: once, over an open book, when nothing else is open over the page; and while it says that
+ * levels were given back after an update (MA4).
+ */
 export function whatChangedShown(): boolean {
-  return whatChangedDue.value && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
+  return (whatChangedDue.value || messageAt('what-changed') !== null) && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
 }
 
 /**
@@ -31,18 +35,25 @@ export function WhatChanged() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      whatChangedSeen();
+      if (whatChangedDue.peek()) whatChangedSeen();
+      placedMessage.value = null;
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [shown]);
   if (!shown) return null;
+  const due = whatChangedDue.value;
+  const close = () => {
+    if (due) whatChangedSeen();
+    placedMessage.value = null;
+  };
   return (
     <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <h2 id="what-changed-title" class="what-changed-title">
-        Where things moved
+        {due ? 'Where things moved' : 'What changed'}
       </h2>
-      {CHANGES.map((change) => (
+      <PlacedMessage place="what-changed" class="what-changed-row" />
+      {due && CHANGES.map((change) => (
         <div key={change.picture} class="what-changed-row">
           <span class="what-changed-picture" aria-hidden="true">
             {change.picture}
@@ -50,7 +61,7 @@ export function WhatChanged() {
           <span>{change.text}</span>
         </div>
       ))}
-      <button ref={back} type="button" class="what-changed-back" onClick={whatChangedSeen}>
+      <button ref={back} type="button" class="what-changed-back" onClick={close}>
         Back to the book
       </button>
     </section>

@@ -370,7 +370,10 @@ describe('stored corrections', () => {
     addName('en', 'Dedalus', 'dedalus');
     removeCorrections('en', [{ kind: 'name', text: 'Dedalus' }]);
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for Dedalus');
+    // Said in Settings under the list (MA4), not as a toast.
+    const { placedMessage } = await import('../src/app/state');
+    expect(placedMessage.value?.message).toBe('Removed word correction for Dedalus');
+    expect(toasts.value.at(-1)?.message).not.toBe('Removed word correction for Dedalus');
   });
 
   it("removes a name from the popup's Undo with its own message", async () => {

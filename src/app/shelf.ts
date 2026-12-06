@@ -9,6 +9,9 @@ import { shelfBooks, type ShelfBook } from '../vocab/db';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
+/** The book just taken off the shelf and where it was, so that its row can say "Removed" with Undo (MA4). */
+export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null>(null);
+
 /**
  * The open book and the id it is kept under on the shelf, once it is kept. Not always its title and author: two
  * files with the same title are kept under two ids (story M5).

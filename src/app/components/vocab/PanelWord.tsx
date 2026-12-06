@@ -38,6 +38,8 @@ interface Props {
   class?: string;
   /** Right-click with a mouse; the browser's own menu when absent. */
   onMeaning?: () => void;
+  /** The word heads a row of Vocabulary's list: a change of its level is said in that row, with Undo (MA4). */
+  inRow?: boolean;
   children: ComponentChildren;
 }
 
@@ -51,7 +53,7 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, inRow, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
   const press = useRef<Press | null>(null);
   // The click that follows a hold, or a mouse click that changed the level, is not the row's.
@@ -157,7 +159,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     if (!(await store(chosen))) return;
     const name = levels.value.find((l) => l.id === chosen)?.name ?? '';
     // Made after the change, so that only a later change of the word keeps it from being undone.
-    showUndo(`“${word}” is now ${name}`, undoSet(vocabulary, lang, previous));
+    showUndo(`“${word}” is now ${name}`, undoSet(vocabulary, lang, previous), inRow ? { place: 'vocab-row', key: word } : undefined);
   }
 
   return (

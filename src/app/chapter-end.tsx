@@ -51,7 +51,7 @@ import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
-import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
+import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
 import { marksOf, placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
@@ -304,6 +304,20 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
   const marked = markedHere.value;
   if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
+  // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
+  const done = messageAt('mark-rest', markRestKey(section, part));
+  if (done) {
+    return (
+      <div class="hl-end-card hl-mark-rest placed-message" role="status">
+        <p class="hl-mark-rest-done">{done.message}</p>
+        {done.undo && (
+          <button type="button" class="hl-end-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
+            Undo
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div class="hl-end-card hl-mark-rest">
       <p class="hl-mark-rest-note">
@@ -312,6 +326,12 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
       </p>
     </div>
   );
+}
+
+/** Which chapter end's card a Mark them Known message belongs in. */
+export function markRestKey(section: number, part?: number): string {
+  const book = reader.book.peek();
+  return `${book ? bookKey(book) : ''}:${section}:${part ?? ''}`;
 }
 
 /** How soon after Mark them Known a tap on its answer is taken as the same double tap. */
@@ -385,7 +405,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
               if (!ready) return;
               setBusy(true);
               try {
-                const marked = await markChapterKnown(part ?? true);
+                const marked = await markChapterKnown(part ?? true, { place: 'mark-rest', key: markRestKey(section, part) });
                 if (marked > 0) markedHere.value = { book: reader.book.peek(), section, part, count: marked };
               } finally {
                 setBusy(false);

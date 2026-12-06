@@ -31,7 +31,7 @@ import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { reportStorageProblem } from '../storage';
-import { openOnShelf, refreshShelf } from './shelf';
+import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
@@ -88,6 +88,7 @@ import {
   type LanguageSource,
   type ReadingPosition,
   type WordContext,
+  type MessagePlace,
 } from './state';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
@@ -333,7 +334,9 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
     n === 1
       ? `Forms of “${merged[0]!.word}” had different levels. They now all have the one further along.`
       : `Forms of ${formatCount(n)} words had different levels. Each word now has the one further along.`;
-  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))));
+  // In Practice, on that word's card (MA4), not over the round.
+  const onCard = untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined;
+  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))), onCard);
 });
 // The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
 // it is about the page left behind, and would cover the bottom of the place's own buttons.
@@ -610,13 +613,21 @@ export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Prom
 export async function removeFromShelf(id: string): Promise<void> {
   // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
   const kept = await shelfBookForUndo(id).catch(() => null);
+  // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
+  const lastBook = shelf.peek().length <= 1;
   await removeShelfBook(id).catch(() => {});
   refreshShelf();
   if (kept) {
-    showUndo(`Removed ${kept.entry.title || kept.entry.name} from recent books`, async () => {
-      await putBackShelfBook(kept);
-      refreshShelf();
-    });
+    // In the book's own row of Your books (MA4), which stays where the book was.
+    removedFromShelf.value = { book: kept.entry, index: kept.index };
+    showUndo(
+      `Removed ${kept.entry.title || kept.entry.name} from recent books`,
+      async () => {
+        await putBackShelfBook(kept);
+        refreshShelf();
+      },
+      lastBook ? undefined : { place: 'shelf-row', key: id },
+    );
   }
 }
 
@@ -1114,9 +1125,9 @@ let markingKnown: Promise<number> | null = null;
  * with a number, that part (from a tale's end, in a file of several).
  */
 /** Marks the rest of the section known; resolves with how many words it marked. */
-export function markChapterKnown(atEnd: boolean | number = false): Promise<number> {
+export function markChapterKnown(atEnd: boolean | number = false, at?: { place: MessagePlace; key: string }): Promise<number> {
   if (markingKnown) return markingKnown;
-  const run = markKnownNow(atEnd);
+  const run = markKnownNow(atEnd, at);
   markingKnown = run;
   const done = () => {
     if (markingKnown === run) markingKnown = null;
@@ -1125,7 +1136,7 @@ export function markChapterKnown(atEnd: boolean | number = false): Promise<numbe
   return run;
 }
 
-async function markKnownNow(atEnd: boolean | number): Promise<number> {
+async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace; key: string }): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
@@ -1144,11 +1155,16 @@ async function markKnownNow(atEnd: boolean | number): Promise<number> {
   const marked = previous.map((p) => p.word);
   noteBulkMark(lang, marked, KNOWN);
   const undo = undoSet(vocabulary, lang, previous);
-  showUndo(`Marked ${words} as known${keptNote}`, async () => {
-    const back = await undo();
-    noteBulkMark(lang, marked, KNOWN, true);
-    return back;
-  });
+  // In the card that asked (MA4); from the keyboard's K, with no card, as a toast.
+  showUndo(
+    `Marked ${words} ${levels.value.at(-1)!.name}${keptNote}.`,
+    async () => {
+      const back = await undo();
+      noteBulkMark(lang, marked, KNOWN, true);
+      return back;
+    },
+    at,
+  );
   return marked.length;
 }
 

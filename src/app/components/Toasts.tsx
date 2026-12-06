@@ -305,7 +305,8 @@ const PRESS_MS = 2000;
 function stepOutside(event: Event): void {
   if (event instanceof KeyboardEvent && NOT_A_STEP.has(event.key)) return;
   const target = event.composedPath()[0];
-  if (target instanceof Element && target.closest('.toast-area')) return;
+  // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
+  if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;
   const when = event.type === 'click' && event.timeStamp - pressStartedAt < PRESS_MS ? pressStartedAt : event.timeStamp;
   stepTaken(when);
   if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);

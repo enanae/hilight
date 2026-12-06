@@ -3724,3 +3724,39 @@ kbd,
 .contents-line > .row-go {
   align-self: center;
 }
+
+/* What an action just did, in the place it happened, with Undo (round A, MA4). */
+.placed-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+
+.placed-message-text {
+  min-width: 0;
+}
+
+.placed-message-undo {
+  flex: none;
+}
+
+.placed-message-error {
+  color: var(--danger, var(--text));
+}
+
+.level-card-removed {
+  padding: var(--space-2) var(--space-3);
+}
+
+.level-card-removed .placed-message {
+  margin: 0;
+}
+
+.vb-row-message {
+  padding: 0 var(--space-3) var(--space-2);
+  margin: 0;
+}

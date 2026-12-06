@@ -600,6 +600,54 @@ export function dismissToast(toast: Toast): void {
  */
 export function stepTaken(when: number = now()): void {
   if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < when)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= when);
+  const placed = placedMessage.peek();
+  if (placed && !placed.error && placed.at < when) placedMessage.value = null;
+}
+
+/**
+ * Where a message about an action is shown, in the place the action happened (round A, story MA4), instead of a toast:
+ * the chapter end's Mark the rest card, a row of Your books, the level list in Settings, a word's row in Vocabulary,
+ * the What changed card, a word's Practice card, a choice in Settings, Settings → Data.
+ */
+export type MessagePlace = 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections';
+
+/** A message in its place: which place, which row or item there (`key`), what it says, and Undo when there is one. */
+export interface PlacedMessage {
+  place: MessagePlace;
+  key: string;
+  message: string;
+  undo?: () => Promise<unknown>;
+  /** An error in its own place (MA7): it stays until the next message there, not only until the next step. */
+  error?: true;
+  at: number;
+}
+
+/** The one message in its place now, until the reader's next step (MA9), or null. */
+export const placedMessage = signal<PlacedMessage | null>(null);
+
+/** Say what an action did in the place it happened (MA4), with Undo when given; the next step takes it away. */
+export function sayInPlace(place: MessagePlace, key: string, message: string, undo?: () => Promise<unknown>): void {
+  placedMessage.value = { place, key, message, ...(undo && { undo }), at: now() };
+}
+
+/** An error said in its own place (MA7), such as under its button in Settings → Data; it stays until replaced. */
+export function sayErrorInPlace(place: MessagePlace, key: string, message: string): void {
+  placedMessage.value = { place, key, message, error: true, at: now() };
+}
+
+/** Undo the message's action: the message goes at once, and an error says so if the undo fails. */
+export function undoInPlace(placed: PlacedMessage): void {
+  if (placedMessage.peek() === placed) placedMessage.value = null;
+  placed.undo?.().catch((error: unknown) => {
+    console.error('[hilight] undo failed:', error);
+    showError('Could not undo that action. Please try again.');
+  });
+}
+
+/** The message shown at `place` (and its `key`, when given), or null. */
+export function messageAt(place: MessagePlace, key?: string): PlacedMessage | null {
+  const placed = placedMessage.value;
+  return placed && placed.place === place && (key === undefined || placed.key === key) ? placed : null;
 }
 
 export function showError(message: string): void {
@@ -618,8 +666,13 @@ export function showNotice(message: string): void {
  */
 export const undoTarget: { current: ((message: string, undo: () => Promise<unknown>) => void) | null } = { current: null };
 
-export function showUndo(message: string, undo: () => Promise<unknown>): void {
+/**
+ * Offer to undo an action: in the panel's top row while an action of the panel runs (undoTarget), in the action's own
+ * place when it has one (`at`, story MA4), else as a toast.
+ */
+export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }): void {
   if (undoTarget.current) undoTarget.current(message, undo);
+  else if (at) sayInPlace(at.place, at.key, message, undo);
   else showToast({ kind: 'undo', message, undo });
 }
 

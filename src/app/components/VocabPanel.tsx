@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
+import { PlacedMessage } from './PlacedMessage';
 import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
@@ -44,6 +45,9 @@ import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
 
 /** Rows rendered at first and added by each "Show more". */
+/** Where a change to many words of the list at once is said: at the top of the list (MA4). */
+const ALL_ROWS = "*all";
+
 const PAGE = 300;
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
@@ -457,7 +461,8 @@ export function VocabPanel(): JSX.Element {
 
   async function setLevels(entries: WordLevel[], message: (n: number) => string): Promise<void> {
     const previous = await save(entries);
-    if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous));
+    // Said at the top of the list the words left (MA4).
+    if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous), { place: 'vocab-row', key: ALL_ROWS });
   }
 
   function forget(inBookOnly: boolean): void {
@@ -722,6 +727,7 @@ export function VocabPanel(): JSX.Element {
         </div>
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
+          <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
           {showingPhrases ? (
             visiblePhrases.length === 0 ? (
               <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>

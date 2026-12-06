@@ -15,6 +15,7 @@
  * shows the answer, 1 did not know, 2 knew it. Did not know before the answer
  * shows turns the card over first, and Next goes on (fix story FS6).
  */
+import { PlacedMessage } from '../PlacedMessage';
 import { Reading } from '../Reading';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -326,6 +327,7 @@ function Headword({ word, level, lang, reading, wordClass }: { word: string; lev
       </PanelWord>
       {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
       {wordClass && <span class="practice-word-class"> {wordClass}</span>}
+      <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
     </div>
   );
 }

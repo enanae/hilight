@@ -9,7 +9,7 @@ import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord, setSkippedWords } from '../text/tokenizer';
 import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
-import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
+import { openSettingsAt, showUndo, wordSplitting, type MessagePlace, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
 
@@ -245,9 +245,9 @@ export function countCorrections(all: Readonly<Record<string, Corrections>>): nu
  * Make the edit and offer an undo that reverses only it: what it added goes, what it removed comes back. The message
  * names the word first, then what happened to it ("骆闻舟: one word"), short enough for the panel's top row (MA2).
  */
-function change(language: string, edit: Edit, message: string, quiet = false): void {
+function change(language: string, edit: Edit, message: string, quiet = false, at?: { place: MessagePlace; key: string }): void {
   store(language, edit);
-  if (!quiet) showUndo(message, async () => store(language, { removed: edit.added, added: edit.removed }, true));
+  if (!quiet) showUndo(message, async () => store(language, { removed: edit.added, added: edit.removed }, true), at);
 }
 
 /**
@@ -340,7 +340,11 @@ export function removeCorrection(language: string, correction: Correction): void
 export function removeCorrections(language: string, corrections: Correction[]): void {
   const [first] = corrections;
   if (!first) return;
-  change(language, { removed: corrections, added: [] }, `Removed word correction for ${first.kind === 'form' ? first.printed : first.text}`);
+  // Said in Settings under the list the row left (MA4).
+  change(language, { removed: corrections, added: [] }, `Removed word correction for ${first.kind === 'form' ? first.printed : first.text}`, false, {
+    place: 'corrections',
+    key: language,
+  });
 }
 
 /**

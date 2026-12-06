@@ -272,7 +272,10 @@ describe('Word corrections in Settings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo: 팔을 is a form of 팔' }));
     expect(corrections.value.ko?.forms).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Undo: 팔을 is a form of 팔' })).toBeNull();
-    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for 팔을');
+    // Said under the list, with its Undo (MA4), not as a toast.
+    expect(toasts.value.at(-1)?.message).not.toBe('Removed word correction for 팔을');
+    expect(document.querySelector('.correction-message')?.textContent).toBe('Removed word correction for 팔을Undo');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
   });
 
   it('shows a name and the join it came with as one row, taken back together', async () => {

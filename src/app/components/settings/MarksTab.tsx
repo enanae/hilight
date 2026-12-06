@@ -27,8 +27,9 @@ import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
 import { formatCount } from '../../format';
 import { strongerMarks } from '../../mark-strength';
-import { fontSample, language, levels } from '../../state';
-import { addReaderLevel, removeReaderLevel, wordsAtLevel } from '../../word-levels';
+import { fontSample, language, levels, messageAt } from '../../state';
+import { addReaderLevel, removedLevelAt, removeReaderLevel, wordsAtLevel } from '../../word-levels';
+import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { BookSwitch, SmallAction } from './parts';
 
@@ -84,7 +85,7 @@ export function MarksTab(): JSX.Element {
         return (
           <>
             <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
-              {config.filter((level) => !off(level.id)).map(cardOf)}
+              {withRemovedRow(config.filter((level) => !off(level.id)).map(cardOf))}
             </ol>
             {aside.length > 0 && (
               <>
@@ -111,6 +112,18 @@ export function MarksTab(): JSX.Element {
       </p>
     </div>
   );
+}
+
+/** The level list's cards, with a row where a level was just removed saying so, with Undo (MA4). */
+function withRemovedRow(cards: JSX.Element[]): JSX.Element[] {
+  if (!messageAt('level-list', 'removed')) return cards;
+  const at = Math.min(Math.max(removedLevelAt.value, 0), cards.length);
+  const row = (
+    <li key="removed" class="level-card level-card-removed">
+      <PlacedMessage place="level-list" itemKey="removed" />
+    </li>
+  );
+  return [...cards.slice(0, at), row, ...cards.slice(at)];
 }
 
 /**

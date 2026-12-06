@@ -5,11 +5,11 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
 import { formatCount } from '../format';
-import { shelf, shelfOfLanguages } from '../shelf';
+import { removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, language, languageName, levels, markLearningAsked, modal, openDataPage, openVocabulary, vocabularyVersion } from '../state';
+import { LANGUAGES, language, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { HomeScreenNote } from './HomeScreenMove';
 import { InkPill } from './InkPill';
@@ -176,9 +176,15 @@ function FreeBooks({ language: lang }: { language: string }) {
  * recent books; and another book to start.
  */
 function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
-  const [current, ...others] = books;
+  const [current, ...shown] = books;
   if (!current) return null;
   useLanguageLoaded();
+  // A book just removed keeps a row where it was, saying so with Undo, until the reader's next step (MA4). The book
+  // that was read last is the first row of Your books then.
+  const removed = removedFromShelf.value;
+  const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
+  const others: Array<ShelfBook | RemovedRow> = [...shown];
+  if (removedRow) others.splice(Math.min(Math.max(removedRow.index - 1, 0), others.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
       <CurrentBook book={current} />
@@ -192,9 +198,9 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
             Your books
           </h2>
           <ul class="start-recent-list">
-            {others.map((book) => (
-              <RecentBook key={book.id} book={book} />
-            ))}
+            {others.map((row) =>
+              'removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />,
+            )}
           </ul>
         </section>
       )}
@@ -272,6 +278,34 @@ function RecentBook({ book }: { book: ShelfBook }) {
         </span>
       </button>
       <RemoveButton book={book} />
+    </li>
+  );
+}
+
+/** A row of Your books for a book just removed. */
+interface RemovedRow {
+  removed: ShelfBook;
+}
+
+/** The row of a book just removed: its title, "Removed", and Undo where its × was (MA4). */
+function RemovedBook({ book }: { book: ShelfBook }) {
+  const placed = messageAt('shelf-row', book.id);
+  return (
+    <li class="start-book start-recent-book start-removed-book placed-message" role="status">
+      <span class="start-recent-open">
+        <BookCover title={book.title} author="" language={book.language} size="small" />
+        <span class="start-recent-text">
+          <span class="start-book-name start-book-title" lang={book.language}>
+            {book.title}
+          </span>
+          <span class="start-book-meta">Removed</span>
+        </span>
+      </span>
+      {placed?.undo && (
+        <button type="button" class="btn btn-secondary btn-small start-removed-undo" onClick={() => undoInPlace(placed)}>
+          Undo
+        </button>
+      )}
     </li>
   );
 }
