@@ -363,8 +363,9 @@
   }
 }
 
-/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a 12 px dot above the
-   outline's start and below its end. The handle element is as tall as the line and draws nothing itself, so that
+/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a 10 px dot on the
+   outline's top edge at its start and on its bottom edge at its end, half inside the outline, so that it stays clear
+   of the lines above and below (simulator walk, 6 Dec: a dot wholly below the outline covered the next line). The handle element is as tall as the line and draws nothing itself, so that
    the outline keeps its rounded ends (Ane, 3 Dec: no straight bars across them). The overlay takes no room and scrolls with the text, as the
    outline's. Nothing in it takes a press: end-handles.ts decides which presses are the handles'. */
 .hl-end-handles {
@@ -384,9 +385,9 @@
 /* The dot is drawn by a pseudo-element: the book's rules take every background off its elements (book-theme.css). */
 .hl-end-handle-knob {
   position: absolute;
-  left: -6px;
-  width: 12px;
-  height: 12px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
 }
 .hl-end-handle-knob::after {
   content: '';
@@ -397,10 +398,10 @@
   box-shadow: 0 0 0 2px var(--bg, Canvas);
 }
 .hl-end-handle-start .hl-end-handle-knob {
-  bottom: calc(100% - 1px);
+  bottom: calc(100% - 5px);
 }
 .hl-end-handle-end .hl-end-handle-knob {
-  top: calc(100% - 1px);
+  top: calc(100% - 5px);
 }
 @media (forced-colors: active) {
   .hl-end-handle-knob::after {

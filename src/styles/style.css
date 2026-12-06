@@ -1390,7 +1390,7 @@ label.setting-label {
 .undo-btn,
 .btn-danger,
 .vocab-forget-btn {
-  border-color: var(--border);
+  border-color: var(--border-button);
   background-color: var(--control);
 }
 
