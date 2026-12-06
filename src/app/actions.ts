@@ -129,8 +129,9 @@ export const reader = createReader({
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
-    if (!tapGivesMeaning(gestureScheme.value)) return false;
+    // With the More menu or the Text sheet open, the tap only closes it, whatever a tap does (round E, CF10).
     if (closeLightSurfaces()) return true;
+    if (!tapGivesMeaning(gestureScheme.value)) return false;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
     clearPanelMessage();
     closePhrase();

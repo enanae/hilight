@@ -22,6 +22,12 @@ export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix';
 export const wordTab = signal<WordTab>('here');
 
 /**
+ * One step inside the word panel (a Fix tool open from the Fix list): while set, the panel's last row is "‹ Fix" and
+ * Close in place of ‹ Close › (round E, story CF3).
+ */
+export const panelStepBack = signal<{ label: string; name: string; onBack(): void } | null>(null);
+
+/**
  * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
  * phrase made one word (story FX6), which comes back where the phrase was (iPhone check, 6 Dec: it dropped to low).
  */

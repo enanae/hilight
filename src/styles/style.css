@@ -956,8 +956,8 @@ input[type='range'] {
   opacity: calc(1 - var(--swipe-down, 0));
 }
 
-/* The page behind an open dialog is inert, so the dialog shows its own copy of the toasts. */
-.app:has(> .modal[open]) > .toast-area {
+/* The page behind an open modal dialog is inert, so the dialog shows its own copy of the toasts (not a place in the column). */
+.app:has(> .modal:modal) > .toast-area {
   display: none;
 }
 
@@ -1390,7 +1390,7 @@ label.setting-label {
 .undo-btn,
 .btn-danger,
 .vocab-forget-btn {
-  border-color: var(--border);
+  border-color: var(--border-button);
   background-color: var(--control);
 }
 

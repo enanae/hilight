@@ -156,6 +156,18 @@ describe('wiktionary parsing', () => {
     expect(wiktionaryUrl('año')).toBe('https://en.wiktionary.org/api/rest_v1/page/definition/a%C3%B1o');
   });
 
+  it('leaves out the Translingual section the endpoint files under English (ISO codes for "the")', () => {
+    const the = {
+      en: [
+        { partOfSpeech: 'Symbol', language: 'Translingual', definitions: [{ definition: 'ISO 639-3 language code for Chitwania Tharu.' }] },
+        { partOfSpeech: 'Article', language: 'English', definitions: [{ definition: 'Used before a noun.' }] },
+      ],
+    };
+    const sections = sectionsFor(the, 'en');
+    expect(sections.map((s) => s.partOfSpeech)).toEqual(['Article']);
+    expect(sectionsFor({ en: [the.en[0]] }, 'en')).toEqual([]);
+  });
+
   it('reads a plain entry and strips HTML', () => {
     expect(parseWiktionary(libroResponse, 'es', 'libro')).toEqual({
       word: 'libro',

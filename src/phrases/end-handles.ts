@@ -33,8 +33,10 @@ const OVERLAY_CLASS = 'hl-end-handles';
 const HANDLE_CLASS = 'hl-end-handle';
 /** How far the outline of a word or a phrase stands off its text (outline.ts, and the focused word's outline-offset). */
 const OUTLINE_PAD_PX = 3;
-/** A press this close to a knob's middle takes the handle, whatever is under it: the knob is 12 px, with a little room. */
+/** A press this close to a knob's middle takes the handle when it is on no word: the knob is 10 px, with a little room. */
 const KNOB_REACH_PX = 10;
+/** On a word, only a press on the knob itself takes it (10 px and its 2 px ring): the knob sits half on the outline, beside the words. */
+const KNOB_ON_WORD_PX = 7;
 /** A finger's press this close takes it too, when it is on no word: half of a 44 px target. */
 const FINGER_REACH_PX = 22;
 /** After a press on a handle, the click the browser sends belongs to it, if it comes within this time. */
@@ -74,7 +76,8 @@ export function hideEndHandles(): void {
 /**
  * The handle a press at (x, y) takes, or null: the nearest whose knob is
  * within KNOB_REACH_PX; for a finger or a pen, also within FINGER_REACH_PX
- * when the press is on no word (a word under the finger is the word's).
+ * when the press is on no word. A press on a word is the word's unless it is
+ * on the knob itself (KNOB_ON_WORD_PX).
  */
 export function endHandleAt(x: number, y: number, pointer: string): PhraseEnd | null {
   if (!shown) return null;
@@ -85,7 +88,7 @@ export function endHandleAt(x: number, y: number, pointer: string): PhraseEnd | 
     if (knob.width === 0) continue;
     const distance = Math.hypot(x - (knob.left + knob.width / 2), y - (knob.top + knob.height / 2));
     if (distance > reach || (best && best.distance <= distance)) continue;
-    if (distance > KNOB_REACH_PX && wordAt(shown.content, x, y)) continue;
+    if (distance > KNOB_ON_WORD_PX && wordAt(shown.content, x, y)) continue;
     best = { end, distance };
   }
   return best?.end ?? null;

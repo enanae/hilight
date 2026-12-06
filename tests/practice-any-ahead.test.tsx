@@ -87,7 +87,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     expect(screen.getByText('Done for now')).toBeTruthy();
     // "Known" is the Known level only (RK4): the Learning words got right count on the second line.
     const lines = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
-    expect(lines[0]).toMatch(/^Known in Chapter III \d+%$/);
+    expect(lines[0]).toMatch(/^Known in Chapter III of \S.* \d+%$/);
     expect(lines[1]).toMatch(/^With your Learning words \d+% → \d+%/);
   });
 

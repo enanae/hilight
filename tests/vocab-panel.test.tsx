@@ -298,15 +298,16 @@ describe('VocabPanel with saved words', () => {
   });
 });
 
-describe('closing the vocabulary panel (DD2)', () => {
-  it('has its own × only without a book: with one, the footline\'s Close closes it', async () => {
+describe('closing the vocabulary panel (round E, CF2)', () => {
+  it('ends in one Close row, with a book or without (on a computer with a book the footline\'s Close stands in, panel-frame.css)', async () => {
     await openPanel();
-    expect(screen.getByRole('button', { name: 'Close vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Close vocabulary' }).closest('.frame-last')).not.toBeNull();
     await act(() => {
       bookSignal.value = fakeBook;
     });
-    expect(screen.queryByRole('button', { name: 'Close vocabulary' })).toBeNull();
-    expect(document.querySelector('#vocab-panel .vocab-close-bottom')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Close vocabulary' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Close vocabulary' }));
+    expect(panel.value).toBeNull();
   });
 });
 
@@ -497,7 +498,8 @@ describe('VocabPanel with a book open', () => {
     // A meaning found reads alone, as in the locked mockup.
     expect(screen.queryByText('Look up again')).toBeNull();
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
-    fireEvent.click(screen.getByRole('button', { name: /Vocabulary/ }));
+    // "‹ Vocabulary": in the last row on a phone, opening the title row in a column (both drawn; CSS shows one).
+    fireEvent.click(document.querySelector<HTMLElement>('#vocab-panel .frame-last .frame-back')!);
     fireEvent.click(await screen.findByRole('button', { name: 'Open entry' }));
     fireEvent.click(await screen.findByText('Look up again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, signal: expect.any(AbortSignal) }));

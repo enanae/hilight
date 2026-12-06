@@ -220,8 +220,7 @@ export async function phoneTheRealSpanishTableLoadsAndKnowsFiveForms(ctx) {
   ctx.measure('array buffers with the table in use', after.buffers / 1e6, 'MB');
   ctx.measure('embedder heap before the table', before.embedder / 1e6, 'MB');
   ctx.measure('embedder heap with the table in use', after.embedder / 1e6, 'MB');
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('.modal'), { message: 'Settings closed' });
+  await page.escapeOut({ message: 'Settings closed' });
   for (const word of ['vivía', 'tenía', 'abría', 'corría', 'daba']) {
     await tap(page, word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);

@@ -1961,12 +1961,11 @@ function NoteView({
   onBack(): void;
   onDone(): void;
 }) {
+  // Writing a note is one step in: the phone's back goes back to the word (round E, CF8).
+  useBackCloses(true, onBack);
   return (
     <>
       <div class="hl-popup-head">
-        <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={onBack}>
-          <Icon name="chevron-left" />
-        </button>
         <div id={POPUP_NAME_ID} class="hl-popup-title hl-note-title" lang={language.value} dir="auto">
           {title}
         </div>
@@ -1974,6 +1973,20 @@ function NoteView({
       {corner}
       <div ref={bodyRef} class="hl-popup-body">
         {note && <NoteEditor text={note.text} onSave={note.save} onDone={onDone} onResize={onResize} discard={discard} />}
+      </div>
+      {/* "‹ casa" back to the word, beside Close, where ‹ Close › was (round E, CF3); no ‹ at the top left. */}
+      <div class="hl-popup-controls">
+        <div class="hl-popup-moves panel-nav panel-nav-step" role="group" aria-label="Back or close">
+          <button type="button" class="panel-nav-back" aria-label={`Back to ${title}`} onClick={onBack}>
+            <Icon name="chevron-left" size={18} />
+            <span class="panel-nav-back-label" lang={language.value} dir="auto">
+              {title}
+            </span>
+          </button>
+          <button type="button" class="panel-nav-close" onClick={closePopup}>
+            Close
+          </button>
+        </div>
       </div>
     </>
   );

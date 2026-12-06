@@ -192,7 +192,7 @@ export function HelpModal() {
     openDataPage('help');
   }
   return (
-    <Modal title="Help" class="help-content" closeBelow bodyRef={body} onClose={() => (modal.value = null)}>
+    <Modal title="Help" class="help-content" place="help" bodyRef={body} onClose={() => (modal.value = null)}>
       <ScreenMap />
       <section class="help-colophon" aria-labelledby="help-colophon-title">
         <p class="help-ornament" aria-hidden="true">

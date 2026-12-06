@@ -62,6 +62,9 @@ function toSection(value: unknown): Section | null {
   return { partOfSpeech, definitions };
 }
 
+/** The name the definition endpoint gives a section of signs and codes that belong to no one language. */
+const TRANSLINGUAL = 'Translingual';
+
 /**
  * The sections of a definition response that belong to one language. The
  * response groups entries by the language code of the headword (the
@@ -71,8 +74,11 @@ function toSection(value: unknown): Section | null {
 export function sectionsFor(data: unknown, language: string): Section[] {
   if (!isRecord(data)) return [];
   const own = data[language];
-  if (Array.isArray(own) && own.length > 0) {
-    return own.flatMap((s) => toSection(s) ?? []);
+  // The endpoint files a page's Translingual section (ISO codes, symbols: "ISO 639-3 language code for Chitwania
+  // Tharu" for "the") under the first language, often English: it is no entry of the word in that language.
+  const inLanguage = Array.isArray(own) ? own.filter((s) => !(isRecord(s) && s.language === TRANSLINGUAL)) : [];
+  if (inLanguage.length > 0) {
+    return inLanguage.flatMap((s) => toSection(s) ?? []);
   }
   const name = WIKTIONARY_LANGUAGE_NAMES[language];
   const other = data.other;

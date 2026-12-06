@@ -18,14 +18,32 @@ const KEY_STEPS: Readonly<Record<string, number>> = { ArrowLeft: KEY_STEP_PX, Ar
 interface Props {
   /** The panel whose width the edge sets. */
   panel: RefObject<HTMLElement | null>;
+  /**
+   * Another place in the column on a computer (round E, Frame A): its width is kept under its own name and set on the
+   * panel itself; its own width (the narrowest) is the one its CSS gives it. Without it, Vocabulary.
+   */
+  place?: string;
 }
 
-export function PanelResizer({ panel }: Props): JSX.Element {
-  const [width, setWidth] = useState<number | null>(readPanelWidth);
+export function PanelResizer({ panel, place }: Props): JSX.Element {
+  const [width, setWidth] = useState<number | null>(() => readPanelWidth(place ?? null));
   const [dragging, setDragging] = useState(false);
+  /** A place's own width, measured before any stored width is set on it. */
+  const [own] = useState(() => ({ px: 0 }));
 
-  // The stored width on the parent; none leaves the panel its own.
+  // The stored width on the parent (Vocabulary) or on the place itself; none leaves the panel its own.
   useEffect(() => {
+    if (place !== undefined) {
+      const box = panel.current;
+      if (!box) return;
+      if (!own.px) {
+        box.style.removeProperty('width');
+        own.px = box.getBoundingClientRect().width;
+      }
+      if (width === null) box.style.removeProperty('width');
+      else box.style.setProperty('width', `${width}px`);
+      return;
+    }
     const parent = panel.current?.parentElement;
     if (!parent) return;
     if (width === null) parent.style.removeProperty(WIDTH_PROPERTY);
@@ -38,13 +56,13 @@ export function PanelResizer({ panel }: Props): JSX.Element {
     document.documentElement.classList.toggle('resizing-panel', dragging);
   }, [panel, dragging]);
 
-  const bounds = () => widthBounds(window.innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  const bounds = () => widthBounds(window.innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, place !== undefined && own.px > 0 ? own.px : undefined);
   const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
 
   const resizeTo = (next: number | null, keep: boolean) => {
     const chosen = next === null ? null : clampWidth(next, bounds());
     setWidth(chosen);
-    if (keep) savePanelWidth(chosen);
+    if (keep) savePanelWidth(chosen, place ?? null);
   };
 
   const onPointerDown = (event: PointerEvent) => {

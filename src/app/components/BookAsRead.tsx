@@ -10,6 +10,9 @@ import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
 import { InkPill, openPill } from './InkPill';
 import { focusBackToFootline, useSheet } from './use-sheet';
+import { FrameHandle, FrameLastRow } from './frame/FrameParts';
+import { useSwipeDownToClose } from '../swipe-close';
+import { useBackCloses } from '../back-closes';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -41,7 +44,7 @@ export function languageHint(read: AsRead): string | null {
 /**
  * The sheet "This book, as HiLight read it" (story O2), opened from the slip's Change after a book's first opening:
  * its title, its language and where it starts, each as HiLight decided it and each one tap to correct. A change
- * applies at once and is remembered for this book; Done closes it. It lies over the page above the footline, as the
+ * applies at once and is remembered for this book; Close closes it. It lies over the page above the footline, as the
  * Text sheet does (reading-screen.css); Escape or a click outside it closes it too.
  */
 export function BookAsRead() {
@@ -63,6 +66,8 @@ export function BookAsRead() {
   }, [read]);
   // A language menu open in it takes Escape first.
   useSheet(open, sheet, close, () => openPill.value !== null);
+  useSwipeDownToClose(sheet, close, Boolean(open && read && book));
+  useBackCloses(Boolean(open && read && book), close);
 
   function close(): void {
     focusBackToFootline(sheet.current);
@@ -96,13 +101,16 @@ export function BookAsRead() {
   const other = !choices.includes(language.value);
   const hint = read && languageHint(read);
   return (
-    <div ref={sheet} id="book-as-read" class={shown ? 'text-sheet book-as-read open' : 'text-sheet book-as-read'} role="group" aria-labelledby={titleId}>
+    <div ref={sheet} id="book-as-read" class={shown ? 'text-sheet frame-sheet book-as-read open' : 'text-sheet frame-sheet book-as-read'} role="group" aria-labelledby={titleId}>
       {shown && (
         <>
-          <h2 id={titleId} class="sheet-title">
-            {TITLE}
-          </h2>
-          <div class="as-read-rows">
+          <FrameHandle />
+          <div class="frame-head">
+            <h2 id={titleId} class="frame-title sheet-title">
+              {TITLE}
+            </h2>
+          </div>
+          <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
               <input class="as-read-field" type="text" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
@@ -175,9 +183,8 @@ export function BookAsRead() {
               </div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary as-read-done" onClick={close}>
-            Done
-          </button>
+          {/* A change applies at once: Close is all it needs (round E, CF6, in place of Done). */}
+          <FrameLastRow onClose={close} />
         </>
       )}
     </div>

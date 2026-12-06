@@ -30,7 +30,15 @@ export function DiaryBook(): JSX.Element {
   const close = () => (modal.value = null);
   const open = id ? all.find((s) => s.id === id) : undefined;
   return (
-    <Modal title="Reading diary" class="help-content diary-content" titleHidden closeBelow onClose={close} footer={open ? <SittingNav sitting={open} /> : undefined}>
+    <Modal
+      title="Reading diary"
+      class="help-content diary-content"
+      place="diary"
+      onClose={close}
+      footer={open ? <SittingNav sitting={open} /> : undefined}
+      // A sitting's page is one step in: "‹ Diary" goes back to the list (round E, CF3).
+      back={open ? { label: 'Diary', onBack: () => (diarySitting.value = null) } : null}
+    >
       {open ? <SittingPage sitting={open} /> : <DiaryList />}
     </Modal>
   );
@@ -47,8 +55,8 @@ function DiaryList(): JSX.Element {
   const hits = query.trim() ? sittingsWith(all, lang, query) : null;
   return (
     <div class="diary">
+      {/* The frame's title names the diary (round E, CF1). */}
       <header class="diary-title">
-        <h2>Reading diary</h2>
         <p>Each time you sit down to read, the book keeps a page.</p>
       </header>
       <label class="diary-search">
@@ -219,10 +227,6 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
   const place = placeOf(sitting);
   return (
     <div class="diary diary-sitting">
-      <button type="button" class="btn btn-secondary diary-back" onClick={() => (diarySitting.value = null)}>
-        <Icon name="chevron-left" class="btn-arrow" />
-        All sessions
-      </button>
       <header class="diary-sitting-title">
         <p class="diary-kicker">
           {dayName(sitting.start)} · {timeOfDay(sitting.start)}

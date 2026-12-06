@@ -144,12 +144,15 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   };
 }
 
-/** listenForSwipeDown for a component's box while it is mounted. `close` is read at each swipe. */
-export function useSwipeDownToClose(ref: { readonly current: HTMLElement | null }, close: () => void): void {
+/**
+ * listenForSwipeDown for a component's box while it is mounted, or while `open` for a box drawn only then (the desk,
+ * the small sheets). `close` is read at each swipe.
+ */
+export function useSwipeDownToClose(ref: { readonly current: HTMLElement | null }, close: () => void, open = true): void {
   const latest = useRef(close);
   latest.current = close;
   useEffect(() => {
-    const root = ref.current;
+    const root = open ? ref.current : null;
     return root ? listenForSwipeDown(root, () => latest.current()) : undefined;
-  }, []);
+  }, [open]);
 }

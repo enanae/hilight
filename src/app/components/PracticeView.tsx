@@ -466,17 +466,19 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       return [{ item: target, phrase: id !== null, text, lang, level, before, correct, offer }];
     });
     // The pages ahead before and after: for a warm-up, and for any session that practised words found there (FS7).
+    // A session that did not start from the pages ahead names the book, as the reader did not choose those pages.
     const there = ahead && itemsAhead(ahead);
     const touchedAhead = there !== null && (current.source === 'ahead' || current.session.answered.some((target) => there.has(target)));
     const warmUp = current.before && ahead && touchedAhead ? { before: current.before, after: readinessOf(ahead, config, now()) } : null;
     const aheadDone = current.source === 'ahead' && ahead;
-    const doneLabel = !aheadDone ? 'Close' : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
+    // Only a warm-up for the pages ahead has a main action; any other session ends with the frame's Close alone (CF9).
+    const doneLabel = !aheadDone ? null : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
     return (
       <SessionEnd
         rows={rows}
         summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} right, ${formatCount(current.session.missed.length)} missed.`}
         title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : 'Done for now'}
-        scope={ahead ? scopeOf(ahead) : ''}
+        scope={ahead ? `${scopeOf(ahead)}${current.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
         warmUp={warmUp}
         wordsIn={warmUp ? null : lang}
         doneLabel={doneLabel}

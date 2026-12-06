@@ -59,7 +59,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   await page.clickButton('Diary', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
   const list = await page.evaluate(() => ({
-    title: document.querySelector('.diary-title h2')?.textContent,
+    title: document.querySelector('.diary-content .frame-title')?.textContent,
     days: document.querySelectorAll('.diary-day-head').length,
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
@@ -70,15 +70,15 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   assert.ok(list.words >= 1, 'the entry shows its words');
   await shot(page, 'diary-list');
 
-  // Its page: the words and what the sitting did to each, ‹ › and Close below.
+  // Its page: the words and what the sitting did to each, ‹ › and "‹ Diary" | Close below.
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
   await page.waitFor(() => document.querySelector('.diary-sitting'), { message: 'the sitting page' });
   const did = await page.evaluate(() => [...document.querySelectorAll('.diary-did')].map((d) => d.textContent));
   assert.ok(did.some((d) => d.includes('looked up')), `what the sitting did: ${did}`);
   await shot(page, 'diary-sitting');
 
-  // Search finds the sitting by the start of its word.
-  await page.evaluate(() => document.querySelector('.diary-back').click());
+  // "‹ Diary" in the last row goes back one step, to the list (round E, CF3); search finds the sitting by its word.
+  await page.clickButton('Diary', { within: '.diary-content .frame-last' });
   await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
   const looked = sitting.words.find((w) => w.looked).word;
   await page.evaluate((q) => {

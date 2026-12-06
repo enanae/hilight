@@ -4,8 +4,9 @@
  * Data), each with its part's colour line; the open page's tab is the page's
  * own paper and joined to it. A sideways swipe on a page turns to the next or
  * previous one, except on the book card, a level's handle, a field or an open
- * menu. The top bar names the open part; the contents page names none. On a
- * wide screen the book is a panel of a phone's width, with the same tabs.
+ * menu. The frame's title names the open part, "Settings" on the contents
+ * page; on a part, "‹ Settings" beside Close goes back to the contents page
+ * (round E). On a computer with a book open it is the column beside the book.
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -49,8 +50,10 @@ export function SettingsBook(): JSX.Element {
   return (
     <Modal
       title={page === 'contents' ? 'Settings' : PART_NAMES[page]}
-      titleHidden={page === 'contents'}
       class="settings-book"
+      place="settings"
+      // A part is one step in: "‹ Settings" goes back to the contents page (round E, CF3).
+      back={page === 'contents' ? null : { label: 'Settings', onBack: () => go({ page: 'contents' }) }}
       bodyRef={body}
       onClose={closeSettings}
       footer={<BookTabs page={page} onGo={(to) => go({ page: to })} />}
