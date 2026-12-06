@@ -28,6 +28,8 @@ jobs:
       # A known serious problem in a package the app ships stops the deploy.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
+      # Kiwi's Korean model (about 97 MB) is served from this site; fetched from PyPI and checked against its SHA-256 (tools/kiwi-model.mjs).
+      - run: npm run kiwi-model
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

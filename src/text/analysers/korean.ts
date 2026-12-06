@@ -100,7 +100,7 @@ export type { LinderaPiece, LinderaTokenizer };
 import wasmUrl from 'lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm?url';
 
 /** One morpheme: a piece, or a part of a piece lindera fused from several. */
-interface Morpheme {
+export interface Morpheme {
   surface: string;
   tag: string;
 }
@@ -142,8 +142,8 @@ function passedOver(tag: string): boolean {
   return tag.startsWith('E') || tag.startsWith('J') || tag === 'SN';
 }
 
-/** The dictionary form of a word from its morphemes (see the rule at the top of this file); undefined when none can carry it. */
-function koreanLemma(parts: readonly Morpheme[]): string | undefined {
+/** The dictionary form of a word from its morphemes (see the rule at the top of this file); undefined when none can carry it. Kiwi's adapter (korean-kiwi.ts) uses it too. */
+export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
   let i = 0;
   let prefix = '';
   for (; i < parts.length; i++) {

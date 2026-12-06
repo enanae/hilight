@@ -7,7 +7,23 @@
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
-import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, otherAnalyserHeld, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import {
+  analyserFor,
+  analyserTimings,
+  analyserWasStarted,
+  isAnalyserDownloaded,
+  isAnalyserLoaded,
+  loadAnalyser,
+  analyserBookText,
+  analyserRefined,
+  otherAnalyserHeld,
+  prepareAnalyser,
+  removeAnalyserData,
+  removeOtherKoreanData,
+  setKoreanWordData,
+  unloadAnalyser,
+  type KoreanWordData,
+} from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -21,6 +37,7 @@ import {
   analyserStates,
   chineseReadingStyle,
   chineseVariant,
+  koreanWordData,
   languageName,
   levels,
   modal,
@@ -92,7 +109,11 @@ export function analyserState(language: string): AnalyserState {
  * yes, ask if they were never asked, else nothing. Does not wait for the load.
  */
 export function offerAnalyser(language: string): void {
-  if (!analyserFor(language) || isAnalyserLoaded(language)) return;
+  if (!analyserFor(language)) return;
+  if (isAnalyserLoaded(language)) {
+    void prepareShownBook(language);
+    return;
+  }
   const answer = analyserAnswer(language);
   void refreshAnalyserDownloaded(language);
   if (answer === 'yes') void startAnalyser(language);
@@ -163,6 +184,20 @@ export function setAnalyserEnabled(language: string, enabled: boolean): void {
     if (wasLoaded) splittingChanged(language);
   }
 }
+
+/** For an analyser that splits ahead of time (Kiwi): split a newly shown book in the background, then split the page again. */
+async function prepareShownBook(language: string): Promise<void> {
+  try {
+    await prepareAnalyser(language, await analyserBookText.blocks());
+    if (isAnalyserLoaded(language)) splittingChanged(language);
+  } catch (error) {
+    console.error('[hilight] could not split the book ahead of time:', error);
+  }
+}
+
+analyserRefined.notify = (language) => {
+  if (isAnalyserLoaded(language)) splittingChanged(language);
+};
 
 function splittingChanged(language: string): void {
   wordSplitting.value = { count: wordSplitting.value.count + 1, language };
@@ -288,3 +323,31 @@ effect(() => {
   setChineseReading(chineseReadingStyle.value);
   if (isAnalyserLoaded('zh')) splittingChanged('zh');
 });
+
+/**
+ * Korean language pack follows the reader's pick in Settings. A new pick unloads
+ * the one in use, deletes the other's stored files, and starts the new one
+ * if the reader uses Korean language pack; that reloads the page when the old
+ * one's memory is held (see reloadForAnalyser).
+ */
+let koreanPicked: KoreanWordData = koreanWordData.peek();
+setKoreanWordData(koreanPicked);
+effect(() => {
+  const kind = koreanWordData.value;
+  if (kind === koreanPicked) return;
+  koreanPicked = kind;
+  void switchKoreanWordData(kind);
+});
+
+async function switchKoreanWordData(kind: KoreanWordData): Promise<void> {
+  const wasLoaded = isAnalyserLoaded('ko');
+  unloadAnalyser('ko');
+  attempts.delete('ko');
+  setState('ko', { kind: 'off' });
+  setKoreanWordData(kind);
+  setHeld('ko', false);
+  if (wasLoaded) splittingChanged('ko');
+  await removeOtherKoreanData();
+  await refreshAnalyserDownloaded('ko');
+  if (analyserAnswer('ko') === 'yes') await startAnalyser('ko');
+}

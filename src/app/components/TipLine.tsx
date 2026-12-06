@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { reader } from '../actions';
 import { phrase } from '../../phrases/selection';
-import { definition, modal, toasts } from '../state';
+import { definition, languagePackLoading, modal, toasts } from '../state';
 import { assumedSlipShown, slipAside, tipInSlip } from '../slip';
 import { currentTip, turnTipsOff, type Tip, type TipDemo } from '../tips';
 import { Icon } from './Icon';
@@ -23,7 +23,7 @@ const SCROLL_SETTLE_MS = 300;
 export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null>; scroller: RefObject<HTMLElement | null> }) {
   const tip = currentTip.value;
   // The block before page one asks first (SF4): the tip waits until it has gone.
-  const shown = tip?.place === 'page' && !sortFirstOffered.value && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !assumedSlipShown.value && !toasts.value.some((toast) => toast.kind === 'error');
+  const shown = tip?.place === 'page' && !sortFirstOffered.value && !languagePackLoading.value && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !assumedSlipShown.value && !toasts.value.some((toast) => toast.kind === 'error');
   const suggestsWord = shown && tip.demo !== 'key';
   // A gesture tip waits while no word is in view (a cover picture, say), since there is nothing to try it on.
   const [wordInView, setWordInView] = useState(true);

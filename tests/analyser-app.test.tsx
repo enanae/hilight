@@ -53,6 +53,13 @@ vi.mock('../src/text/analysers/index', () => ({
   loadAnalyser: vi.fn(),
   otherAnalyserHeld: vi.fn(),
   unloadAnalyser: vi.fn(),
+  setKoreanWordData: vi.fn(),
+  removeOtherKoreanData: vi.fn(() => Promise.resolve()),
+  koreanWordDataSizeMb: vi.fn(() => 0),
+  allAnalysers: vi.fn(() => []),
+  analyserBookText: { blocks: () => Promise.resolve([]) },
+  analyserRefined: { notify: () => {} },
+  prepareAnalyser: vi.fn(() => Promise.resolve()),
 }));
 
 /** A stand-in for the Japanese analyser: 開け is a form of 開ける, anything else is one word without a dictionary form. */

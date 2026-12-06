@@ -1,13 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LoadedAnalyser } from '../src/text/analysers';
-import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers';
+import {
+  analyserFor,
+  analyserTimings,
+  analyserWasStarted,
+  isAnalyserDownloaded,
+  isAnalyserLoaded,
+  loadAnalyser,
+  otherAnalyserHeld,
+  removeAnalyserData,
+  setKoreanWordData,
+  unloadAnalyser,
+} from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
 import { loadJapanese } from '../src/text/analysers/japanese';
 import { loadKorean } from '../src/text/analysers/korean';
+import { loadKiwi } from '../src/text/analysers/korean-kiwi';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
 
 vi.mock('../src/text/analysers/japanese', () => ({ loadJapanese: vi.fn() }));
 vi.mock('../src/text/analysers/korean', () => ({ loadKorean: vi.fn() }));
+vi.mock('../src/text/analysers/korean-kiwi', () => ({ loadKiwi: vi.fn() }));
 const loader = vi.mocked(loadJapanese);
 
 const fake: Analyser = { tokenize: (text) => [{ text, isWord: true, lemma: 'whole' }] };
@@ -36,11 +49,22 @@ describe('analyserFor', () => {
   it('describes the Japanese analyser and nothing for English', () => {
     expect(analyserFor('ja')).toMatchObject({ language: 'ja', name: 'Japanese', sizeMb: 17.8 });
     expect(analyserFor('ja')?.credit).toContain('IPADIC');
-    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 37.6 });
+    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 102.8 });
+    expect(analyserFor('ko')?.credit).toContain('Kiwi');
     expect(analyserFor('zh')).toMatchObject({ name: 'Chinese', sizeMb: 12.4 });
     for (const code of ['ja', 'ko', 'zh']) expect(analyserFor(code)?.benefit).toMatch(/\S/);
     expect(analyserFor('en')).toBeNull();
     expect(analyserFor('toString')).toBeNull();
+  });
+});
+
+describe('Korean word data', () => {
+  afterEach(() => setKoreanWordData('kiwi'));
+
+  it('is Kiwi unless the reader picks the smaller one', () => {
+    setKoreanWordData('small');
+    expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 37.6 });
+    expect(analyserFor('ko')?.credit).toContain('mecab-ko-dic');
   });
 });
 
@@ -138,7 +162,7 @@ describe('start-up timings and memory', () => {
   it('sets the memory flag when unloaded after the download but before start-up finished', async () => {
     // Korean, so that no earlier test has set the flag.
     let started!: () => void;
-    vi.mocked(loadKorean).mockImplementation(
+    vi.mocked(loadKiwi).mockImplementation(
       (onProgress) =>
         new Promise((resolve) => {
           onProgress(1);
@@ -146,13 +170,22 @@ describe('start-up timings and memory', () => {
         }),
     );
     const loading = loadAnalyser('ko');
-    await vi.waitFor(() => expect(loadKorean).toHaveBeenCalled());
+    await vi.waitFor(() => expect(loadKiwi).toHaveBeenCalled());
     unloadAnalyser('ko');
     expect(analyserWasStarted('ko')).toBe(false);
     started();
     await expect(loading).rejects.toThrow('unloaded');
     expect(analyserWasStarted('ko')).toBe(true);
     expect(isAnalyserLoaded('ko')).toBe(false);
+  });
+
+  it('counts the Korean word data not picked now as held, once started, so that picking the other reloads first', async () => {
+    // Kiwi was started by the test before; the smaller one has not been.
+    setKoreanWordData('small');
+    expect(analyserWasStarted('ko')).toBe(false);
+    expect(otherAnalyserHeld('ko')).not.toBeNull();
+    expect(loadKorean).not.toHaveBeenCalled();
+    setKoreanWordData('kiwi');
   });
 });
 

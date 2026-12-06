@@ -7,6 +7,7 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
+import type { KoreanWordData } from '../text/analysers/index';
 import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
@@ -222,6 +223,26 @@ const storedReading = readStored('hilight-chinese-reading');
 /** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
 export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
+/**
+ * Which Korean language pack the reader picked in Settings: 'kiwi', larger and
+ * more accurate, or 'small' (see text/analysers/index.ts). Kiwi unless the
+ * reader chose; readers who were already using Korean language pack before Kiwi
+ * came keep the smaller one they downloaded, so nothing large downloads
+ * without their asking.
+ */
+export const KOREAN_WORD_DATA_KEY = 'hilight-korean-word-data';
+function usedKoreanWordDataBefore(): boolean {
+  try {
+    return (JSON.parse(readStored('hilight-analysers') ?? '{}') as Record<string, unknown>)['ko'] === 'yes';
+  } catch {
+    return false;
+  }
+}
+const storedKoreanWordData = readStored(KOREAN_WORD_DATA_KEY);
+export const koreanWordData = signal<KoreanWordData>(
+  storedKoreanWordData === 'kiwi' || storedKoreanWordData === 'small' ? storedKoreanWordData : usedKoreanWordDataBefore() ? 'small' : 'kiwi',
+);
+
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -234,6 +255,7 @@ effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
 effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
+effect(() => void writeStored(KOREAN_WORD_DATA_KEY, koreanWordData.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
@@ -686,6 +708,12 @@ export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: numbe
 /** What each language's analyser is doing; a language not listed is off. */
 export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({});
 /** Whether each language's analyser file is stored on this device; a language not listed is not, or not known yet. */
+/**
+ * The language pack of the language shown is getting ready (downloading, starting, splitting the book): until it is,
+ * the book's words are not split as they will be, so the page shows its progress in the book's place and nothing
+ * that marks or sorts words opens (Ane, 6 Dec).
+ */
+export const languagePackLoading = computed(() => analyserStates.value[language.value]?.kind === 'loading');
 export const analyserDownloaded = signal<Readonly<Record<string, boolean>>>({});
 /** How long an analyser's last start took: reading or downloading the file, then starting it, in ms. */
 export interface AnalyserTiming {

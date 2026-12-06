@@ -245,6 +245,7 @@ Book content is untrusted: chapters go through [DOMPurify](https://github.com/cu
 
 ```bash
 npm install
+npm run kiwi-model   # once: Kiwi's Korean model (about 97 MB, from PyPI) into public/kiwi/, not in git
 npm run dev          # dev server at http://localhost:5173/hilight/
 npm test             # all tests once (Vitest)
 npm run test:watch   # tests again on each change
