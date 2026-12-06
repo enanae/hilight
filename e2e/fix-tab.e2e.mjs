@@ -58,7 +58,7 @@ export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
   await openWord(page, 'casa');
   await openFix(page);
   const rows = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.fix-row-title')].map((r) => r.textContent.trim()));
-  assert.deepEqual(rows, ['The outline takes too much or too little', 'It is looked up as the wrong word', 'The definition does not fit this sentence', 'It is a name', 'It is not Spanish']);
+  assert.deepEqual(rows, ['The outline takes too much or too little', 'It is looked up as the wrong word', 'The definition does not fit this sentence', 'Ignore']);
   await shot(page, 'phone-2-fix-list');
 }
 
@@ -69,7 +69,7 @@ export async function formsNoLongerHoldsTheFixes(ctx) {
   await page.clickButton('Forms', { within: '.hl-popup' });
   await wait(page, 200);
   const text = await panelText(page);
-  assert.ok(!/Fix this word|This is a name|Counts as/.test(text), `Forms has none of the fixes: ${text}`);
+  assert.ok(!/Fix this word|Ignore|Counts as/.test(text), `Forms has none of the fixes: ${text}`);
 }
 
 export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {

@@ -117,7 +117,7 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   assert.deepEqual(tabs, ['Here', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
   await desk.clickButton('Fix', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
-  for (const name of ['The outline takes too much or too little', 'It is looked up as the wrong word', 'It is a name'])
+  for (const name of ['The outline takes too much or too little', 'It is looked up as the wrong word', 'Ignore'])
     assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
   await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Definitions').focus());

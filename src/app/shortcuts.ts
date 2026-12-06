@@ -122,7 +122,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'I',
-    help: 'This is a name (then the next word)',
+    help: 'Ignore, such as a name (then the next word)',
     run: () => {},
   },
   {

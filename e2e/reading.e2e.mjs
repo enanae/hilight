@@ -344,9 +344,9 @@ export async function nameIsSetAside(ctx) {
   // The low sheet says "No definition found"; pulled up, the whole panel offers the ways out (story LP2).
   await page.wholeSheet();
   // "This is a name" is in the popup itself under "No definition found", or in its "⋯" menu.
-  const direct = await page.buttonCenter('This is a name', { within: '.hl-popup' });
+  const direct = await page.buttonCenter('Ignore', { within: '.hl-popup' });
   if (!direct) await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('This is a name', { within: '.hl-popup' });
+  await page.clickButton('Ignore', { within: '.hl-popup' });
   await page.waitFor((w) => {
     const spans = window.__e2e.words().filter((s) => s.dataset.word === w || s.textContent === 'Tomás');
     return spans.length > 0 && spans.every((s) => s.dataset.name !== undefined);

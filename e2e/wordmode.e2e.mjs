@@ -76,9 +76,9 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   await page.key('Escape');
   const tomas = await define(page, 'Tomás');
   // The name button is under "No definition found", else "It is a name" on the Fix tab.
-  const direct = await page.buttonCenter('This is a name', { within: '.hl-popup' });
+  const direct = await page.buttonCenter('Ignore', { within: '.hl-popup' });
   if (!direct) await page.clickButton('Fix', { within: '.hl-popup' });
-  const label = direct ? 'This is a name' : 'It is a name';
+  const label = 'Ignore';
   // In a low window the card keeps clear of Tomás's sentence and its body scrolls: the button is scrolled to first.
   await page.evaluate((l) => [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.textContent.includes(l))?.scrollIntoView({ block: 'nearest' }), label);
   await page.clickButton(label, { within: '.hl-popup', partial: !direct });

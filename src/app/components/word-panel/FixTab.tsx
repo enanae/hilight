@@ -7,7 +7,7 @@
  * - It is looked up as the wrong word: the dictionary forms the app knows as a pick-one row, a field for another, and
  *   whether that holds only here or for every time the word is printed.
  * - The definition does not fit: to Definitions (or, with only one, to Note for the reader's own).
- * - It is a name; it is not the book's language (Not for me, story SP11).
+ * - Ignore: a name, or a word not in the book's language; Stop ignoring takes it back.
  *
  * Placeholder text, for the writer.
  */
@@ -15,10 +15,10 @@ import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
-import { isNotForMe, notForMeVersion, setNotForMe } from '../../../vocab/not-for-me';
+import { isNotForMe, notForMeVersion } from '../../../vocab/not-for-me';
 import { correctionBehind, describeCorrection, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
 import { wordTab } from '../../panel-state';
-import { LANGUAGES, language, type DefinitionPopup, type NeighbourWord } from '../../state';
+import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
 import { keepWordAfter, toggleName } from '../../word-mode';
 import { nameLabel } from '../WordFix';
 import { formChoices } from './form-choices';
@@ -41,7 +41,6 @@ function undoesSplit(behind: Correction | null, joined: string, lang: string): b
   return behind?.kind === 'split' && normalizeWord(joined, lang) === behind.text;
 }
 
-const languageName = (code: string) => LANGUAGES.find((l) => l.code === code)?.name ?? 'in this language';
 
 type View = 'list' | 'edge' | 'form';
 
@@ -110,19 +109,15 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
         onClick={() => (wordTab.value = senseCount > 1 ? 'meanings' : 'note')}
         opens
       />
+      {/* One Ignore for a name and a word from another language: both are not counted and skipped when you step. */}
       {named && (
         <Row
-          title={named === 'This is a name' ? 'It is a name' : named}
-          line={named === 'This is a name' ? 'Not counted, skipped when you step' : 'It goes back to being a word'}
+          title={named === 'Ignore' && !aside ? 'Ignore' : 'Stop ignoring'}
+          line={named === 'Ignore' && !aside ? 'Such as a name or a word in another language: not counted, skipped when you step' : 'It goes back to being a word'}
           onClick={toggleName}
           keys="I"
         />
       )}
-      <Row
-        title={aside ? `Undo: ${popup.word} is Not for me` : `It is not ${languageName(lang)}`}
-        line={aside ? 'It goes back to the levels, unknown' : 'Not counted, skipped when you step'}
-        onClick={() => act(() => setNotForMe(lang, [popup.word], !aside))}
-      />
     </div>
   );
 }

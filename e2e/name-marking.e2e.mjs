@@ -53,25 +53,25 @@ async function press(page, box) {
 export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
-  assert.equal(marta.button, 'Name', `Name in the line (${marta.text})`);
+  assert.equal(marta.button, 'Ignore', `Ignore in the line (${marta.text})`);
   await press(page, marta.box);
   const next = await line(page);
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
-  assert.match(next.state, /Marta: a name/);
+  assert.match(next.state, /Marta: ignored/);
   assert.match(next.state, /Undo/);
   assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
-  // The next word has no definition either. With the state line shown, Name stays under the finger from word to word.
-  assert.equal(next.button, 'Name');
+  // The next word has no definition either. With the state line shown, Ignore stays under the finger from word to word.
+  assert.equal(next.button, 'Ignore');
   await press(page, next.box);
   const third = await line(page);
   assert.equal(third.label, 'Definition of en');
-  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Name stays under the finger (${JSON.stringify([next.box, third.box])})`);
+  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Ignore stays under the finger (${JSON.stringify([next.box, third.box])})`);
 }
 
 export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
   const page = await openNames(ctx);
   const rosa = await openWord(page, 'Rosa');
-  assert.equal(rosa.button, 'Name', 'a capital mid-sentence looks like a name');
+  assert.equal(rosa.button, 'Ignore', 'a capital mid-sentence looks like a name');
   await press(page, rosa.box);
   assert.equal(await isNamed(page, 'Rosa'), true, 'Rosa is a name');
   assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
@@ -80,14 +80,14 @@ export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
 export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
   const page = await openNames(ctx);
   const ruiz = await openWord(page, 'Ruiz');
-  assert.equal(ruiz.button, 'All of it is a name');
+  assert.equal(ruiz.button, 'Ignore all of it');
   assert.match(ruiz.text, /^Tomás Ruiz/);
   assert.match(ruiz.text, /looks like a name/);
   assert.ok(ruiz.outline, 'a dashed outline around the whole name');
   await press(page, ruiz.box);
   const next = await line(page);
   assert.equal(next.label, 'Definition of hablaba', 'the first word after the name opens');
-  assert.match(next.state, /Tomás Ruiz: a name/);
+  assert.match(next.state, /Tomás Ruiz: ignored/);
   assert.equal(next.outline, false, 'the outline goes with the guess');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
   const river = await openWord(page, 'Río');
@@ -101,12 +101,12 @@ export async function aNameOffersNotANameWhichGivesItBack(ctx) {
   const marta = await openWord(page, 'Marta');
   await press(page, marta.box);
   const named = await openWord(page, 'Marta');
-  assert.equal(named.button, 'Not a name');
-  assert.match(named.text, /a name, not counted/);
+  assert.equal(named.button, 'Stop ignoring');
+  assert.match(named.text, /ignored, not counted/);
   await press(page, named.box);
   const back = await line(page);
   assert.equal(back.label, 'Definition of Marta', 'the word stays open');
-  assert.match(back.state, /Marta: not a name/);
+  assert.match(back.state, /Marta: not ignored/);
   assert.equal(await isNamed(page, 'Marta'), false, 'Marta is a word again');
 }
 
@@ -147,7 +147,7 @@ export async function aPickedPhraseCanBeNamed(ctx) {
 export async function onALaptopTheCardOffersTheWholeNameAndKeyITakesIt(ctx) {
   const page = await openNames(ctx, { width: 1280, height: 800 });
   const ruiz = await openWord(page, 'Ruiz');
-  assert.equal(ruiz.button, 'All of it is a name', `the card's line (${ruiz.text})`);
+  assert.equal(ruiz.button, 'Ignore all of it', `the card's line (${ruiz.text})`);
   assert.ok(ruiz.outline, 'with the dashed outline');
   await page.key('i');
   await wait(page, 500);

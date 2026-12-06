@@ -499,7 +499,7 @@ describe('the keys in help and in the popup', () => {
       ['↑ ↓', 'Word on the line below / above'],
       ['Shift+← →', 'Add the next / previous word, to translate a phrase'],
       ['S', 'Select the whole sentence'],
-      ['I', 'This is a name (then the next word)'],
+      ['I', 'Ignore, such as a name (then the next word)'],
       ['F', 'Fix the word: its outline, the word it is looked up as, and more'],
       ['A', 'Include or skip known words'],
       ['Esc', 'Close the definition'],
