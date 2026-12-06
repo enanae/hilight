@@ -193,6 +193,26 @@ function arabic() {
   });
 }
 
+// ─── Chinese ─────────────────────────────────────────────────────────
+
+const CHINESE = [
+  '早上，小明在公园里散步。他看见一位老人坐在长椅上，手里拿着一本旧书。',
+  '老人说，这本书是他父亲留下的。书里有很多小字，写在每一页的旁边。',
+  '小明坐下来，和老人一起看书。天气很好，树上的鸟一直在唱歌。',
+];
+
+/** A short Chinese book: the word list offers "Find names in this book" only for Chinese. */
+function chinese() {
+  return epub({
+    id: 'e2e-zh-0001',
+    title: '公园里的书',
+    author: '测试',
+    lang: 'zh',
+    sections: [{ file: 'c1.xhtml', title: '第一章', body: `<h2>第一章</h2>\n${paragraphs([...CHINESE, ...CHINESE])}` }],
+    toc: [{ label: '第一章', href: 'c1.xhtml' }],
+  });
+}
+
 // ─── Japanese, vertical ──────────────────────────────────────────────
 
 const JAPANESE = [
@@ -348,6 +368,7 @@ export function writeBooks(dir) {
     names: names(),
     arabic: arabic(),
     japanese: japanese(),
+    chinese: chinese(),
     large: large(),
     chapters: chapters(),
     messy: messy(),
