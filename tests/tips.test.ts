@@ -19,7 +19,7 @@ describe('first-time tips', () => {
   it('teach a new reader on a phone one gesture at a time, in order', async () => {
     const tips = await loaded();
     touchThePage();
-    expect(tips.currentTip.value?.text).toBe('Tap a word to see what it means.');
+    expect(tips.currentTip.value?.text).toBe('Tap a word to see its definition.');
     tips.tipDone('meaning');
     expect(tips.currentTip.value).toMatchObject({ event: 'word-by-word', demo: 'arrows' });
     tips.tipDone('word-by-word');
@@ -56,7 +56,7 @@ describe('first-time tips', () => {
     const { clickChangesLevel } = await import('../src/app/level-ring');
     window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
     clickChangesLevel.value = false;
-    expect(tips.currentTip.value?.text).toBe('Click a word to see what it means.');
+    expect(tips.currentTip.value?.text).toBe('Click a word to see its definition.');
     tips.tipDone('meaning');
     expect(tips.currentTip.value?.text).toBe('Right-click a word to mark it Learning. Right-click again for Known.');
     clickChangesLevel.value = true;

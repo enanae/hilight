@@ -88,7 +88,10 @@ export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, DESKTOP);
 }
 
-/** Mark them Known asks in the same card; Keep them is where the finger was, and Mark them Known comes back there. */
+/**
+ * Mark them Known asks in the same card (study C1): "Mark N Known" takes the pressed button's place and size, "Leave
+ * them unmarked" comes under it, and a double tap does not answer the question.
+ */
 export async function phoneMarkTheRestAsksInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
   await scrollToEnd(page);
@@ -98,21 +101,25 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const count = Number((await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest p').textContent)).match(/^\d+/)[0]);
   await page.click(button.x + button.width / 4, button.y);
   const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
+  // The second tap of a double tap lands on the answer, and is not taken.
+  await page.click(button.x + button.width / 4, button.y);
+  assert.equal(await page.evaluate(() => window.__e2e.counts().unknown > 0), true, 'a double tap marks nothing');
   await shot(page, 'chapter-end-asking');
   assert.equal(question, `Mark ${count} words as Known?`);
-  const keep = await rectOf(page, '.hl-mark-rest-keep');
   const yes = await rectOf(page, '.hl-mark-rest-yes');
-  assert.ok(Math.abs(keep.top - button.top) <= 1 && Math.abs(yes.top - button.top) <= 1, `the answers are where the button was (${keep.top}, ${yes.top}, ${button.top})`);
-  // Keep them: the card as it was, the button under the finger again.
+  const keep = await rectOf(page, '.hl-mark-rest-keep');
+  assert.ok(Math.abs(yes.top - button.top) <= 1 && Math.abs(yes.width - button.width) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').textContent.trim()), `Mark ${count} Known`);
+  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unmarked under the answer, 8 px or more away');
+  // Leave them unmarked: the card as it was, Mark them Known where it was.
   await page.click(keep.x, keep.y);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known again' });
   const again = await rectOf(page, '.hl-mark-rest-btn');
   assert.ok(Math.abs(again.top - button.top) <= 1, `Mark them Known is back where it was (${again.top}, ${button.top})`);
-  assert.ok(again.left <= keep.x && keep.x <= again.right, 'Keep them was over Mark them Known');
   // Mark Known: the words are known, the card goes, and the undo comes.
   const before = await page.evaluate(() => window.__e2e.counts());
   await page.click(again.x, again.y);
-  const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
+  const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
   // Nothing left to mark: the card says where the marked words can be looked over (story SP9).
@@ -178,8 +185,8 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // The rest of chapter one known: the share known grows.
   await scrollToEnd(page);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'chapter one known' });
   for (let i = 0; i < 4; i++) {
     const more = await page.evaluate(() => {

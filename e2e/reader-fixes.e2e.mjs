@@ -460,7 +460,7 @@ async function chooseFromLevels(page, word, level) {
 export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   const page = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
   const first = await tipOnPage(page);
-  assert.match(first?.text ?? '', /Tap a word to see what it means/, 'the first tip on the first visit');
+  assert.match(first?.text ?? '', /Tap a word to see its definition/, 'the first tip on the first visit');
   // Round 6 (Q10): a slip over the page, just above the footline.
   assert.ok(first.bottom <= first.footline && first.bottom >= first.footline - 20, `just above the footline (${first.bottom}, ${first.footline})`);
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), 'a word to try it on');

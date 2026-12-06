@@ -1,7 +1,8 @@
 /**
  * The start of the reader's next page (story SF2), at the end of a round of "Before you read": about two paragraphs in
  * the book's face and the reader's colours, each word still unknown wearing its mark as on the page, so that the reader
- * can see when the page looks like their own. It follows the book's direction (SF7).
+ * can see when the page looks like their own. It follows the book's direction (SF7). A line under it says how many of
+ * its words are still unmarked, in the chapter end's words, so that the reader can tell when it is enough (study E1).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -11,6 +12,10 @@ import { reader } from '../../actions';
 import { nextPageBlocks, type PageSegment } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
 import { LevelMark } from '../LevelMark';
+import { UNKNOWN } from '../../../types';
+import { formatCount } from '../../format';
+import { isNotForMe } from '../../../vocab/not-for-me';
+import { isNameKey } from '../../corrections';
 
 export function NextPage({ lang }: { lang: string }): JSX.Element | null {
   void vocabularyVersion.value;
@@ -45,6 +50,23 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
         </p>
       ))}
       </div>
+      <p class="sort-next-left">{unmarkedLine(blocks, lang)}</p>
     </>
   );
+}
+
+/** At most this many unmarked words on the next page are few enough to meet in the story. */
+const FEW_LEFT = 5;
+
+/**
+ * "12 words in these lines are still unmarked.": the preview's lines, not the whole screen (Priya, SF8b), names and
+ * Not for me left out as on the page; or that every one has a level.
+ */
+export function unmarkedLine(blocks: readonly PageSegment[][], lang: string): string {
+  const config = levels.value;
+  const left = new Set(blocks.flat().flatMap((piece) => (piece.word !== undefined && displayLevel(config, vocabulary.level(lang, piece.word)) === UNKNOWN && !isNameKey(lang, piece.word) && !isNotForMe(lang, piece.word) ? [piece.word] : [])));
+  if (left.size === 0) return 'Every word in these lines has a level now.';
+  const line = left.size === 1 ? '1 word in these lines is still unmarked.' : `${formatCount(left.size)} words in these lines are still unmarked.`;
+  // Few enough left: said once it is so, as the readers asked (Priya, study E1); not as an order to stop.
+  return left.size <= FEW_LEFT ? `${line} Few enough to meet in the story.` : line;
 }
