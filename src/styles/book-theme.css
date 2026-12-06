@@ -40,7 +40,8 @@
   --book-measure: 34em;
   --book-align: start;
   box-sizing: content-box;
-  max-width: var(--book-measure);
+  /* Beside Vocabulary's list and word on a wide computer the text rewraps to the room left of them (page-room.ts). */
+  max-width: min(var(--book-measure), calc(var(--hl-room-width, 100vw) - 2 * var(--book-pad)));
   margin: 0 auto;
   padding: 1.5rem var(--book-pad) 2rem;
   /* Per language below; also the fallback for a font the book names but no longer carries (see section-view.ts). */
@@ -440,7 +441,8 @@
 .hl-chapter-end {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
+  /* As narrow as the text when it rewraps beside Vocabulary's list and word (page-room.ts). */
+  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
   /* The text's own 2rem below its last line is the space above the ornament. */
   margin: 0 auto;
   padding: 0 var(--book-pad);

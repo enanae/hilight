@@ -18,6 +18,14 @@ export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
  * Not the host's: the host would inherit it and move twice.
  */
 export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
+/**
+ * The width the text may take, set on the host while Vocabulary shows its list and a word side by side (VT10): that
+ * column is too wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
+ * mockup drew it. The reader keeps its first word on screen through the rewrap.
+ */
+export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
+/** Narrower than this the text is not rewrapped: it slides, and the column covers line ends, as before. */
+const MIN_ROOM = 260;
 
 export interface Room {
   /** The left edge of the reading area, in screen pixels. */
@@ -82,7 +90,7 @@ function blockBox(scroller: HTMLElement): { left: number; right: number } | null
  * window, the column (dragged wider) or the text (a new size) changes. Returns the cleanup, which slides
  * the page back.
  */
-export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () => void {
+export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, holdPlace: () => void = () => {}): () => void {
   const doc = host.ownerDocument;
   const win = doc.defaultView!;
   let shift = 0;
@@ -100,6 +108,15 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () 
     if (shift === 0) moved.element.style.removeProperty(moved.property);
     else moved.element.style.setProperty(moved.property, `${shift}px 0`);
   };
+  let roomWidth = 0;
+  /** Rewrap the text to this many pixels (0: its own measure), keeping the reader's place. */
+  const rewrap = (width: number) => {
+    if (width === roomWidth) return;
+    holdPlace();
+    roomWidth = width;
+    if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
+    else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
+  };
   const pageTarget = moved;
   const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
 
@@ -115,6 +132,9 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () 
     }
     const vertical = host.dataset.writing === 'vertical-rl';
     const target = vertical ? blockTarget : pageTarget;
+    const scrollerLeft = scroller.getBoundingClientRect().left;
+    const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
+    rewrap(!vertical && win.matchMedia(WIDE).matches && column.classList.contains('side-by-side') && space >= MIN_ROOM ? Math.floor(space) : 0);
     const text = vertical ? blockBox(scroller) : textBox(scroller, host);
     if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
     // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.
@@ -145,5 +165,6 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () 
     resize.disconnect();
     win.removeEventListener('resize', schedule);
     apply(0);
+    rewrap(0);
   };
 }

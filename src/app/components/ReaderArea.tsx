@@ -56,7 +56,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 
   // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
   const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
-  useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!) : undefined), [columnOpen]);
+  useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, () => reader.holdPlace()) : undefined), [columnOpen]);
 
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
