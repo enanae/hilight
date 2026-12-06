@@ -102,7 +102,9 @@ export async function launchChrome(executable, { timeout = 20_000 } = {}) {
     '--disable-component-update',
     '--disable-sync',
     '--disable-default-apps',
-    '--disable-features=Translate,OptimizationHints,MediaRouter,AutofillServerCommunication',
+    // Glic and AnnotatedPageContentExtraction: Chrome's own reading of the page for its AI features lays out every
+    // paragraph a long chapter leaves unlaid (content-visibility), a 0.5 s frame at 4× slowdown that no phone has.
+    '--disable-features=Translate,OptimizationHints,MediaRouter,AutofillServerCommunication,Glic,AnnotatedPageContentExtraction',
     '--metrics-recording-only',
     '--mute-audio',
     '--password-store=basic',
