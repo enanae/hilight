@@ -172,7 +172,8 @@ export async function largeSectionShowsInSlices(ctx) {
   assert.ok(seen.dimmedBeforeShown, 'the old chapter was dimmed while the new one was read');
   assert.ok(seen.markedOnScreen, 'the first word on screen was marked when the section was first shown');
   assert.ok(seen.partialSeen && seen.wordsWhenShown < 25_000, `the rest was marked after the section was shown (${seen.wordsWhenShown} words at first)`);
-  // Loose: several times the target, so that a slow machine does not fail the run.
+  // Loose: about twice what it is now, so that a slow machine does not fail the run. Until 6 Dec the reading diary
+  // finished the marking in one piece at its first note, a gap of 1.6 to 2.4 s; it is about 0.4 to 0.5 s since.
   assert.ok(seen.maxGap < 1000, `frames kept coming (longest gap ${Math.round(seen.maxGap)} ms)`);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 

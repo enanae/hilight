@@ -26,6 +26,7 @@ import { formatCount } from '../format';
 import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
+import { opening } from '../opening';
 import { Icon } from './Icon';
 
 interface Place {
@@ -112,7 +113,15 @@ export function Footline() {
   }, [open]);
 
   // Stays mounted without a book (empty and hidden with the reading screen): the toasts measure it (Toasts.tsx).
-  if (!book) return <div ref={root} id="footline" class="footline" />;
+  if (!book) {
+    // While a book opens on an empty page the footline already takes its height, so that the page does not jump up
+    // by it when the book arrives (52 px on a phone).
+    return (
+      <div ref={root} id="footline" class="footline">
+        {opening.value?.first && <div class="footline-row" aria-hidden="true" />}
+      </div>
+    );
+  }
   const toggle = (event: MouseEvent) => {
     if (beside && !open) return closePopup();
     if (closes) return closeOver();
