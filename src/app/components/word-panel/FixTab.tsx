@@ -129,7 +129,7 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
 
 function Row({ title, line, onClick, opens = false, keys }: { title: string; line: string; onClick(): void; opens?: boolean; keys?: string }) {
   return (
-    <button type="button" class="fix-row" onClick={onClick} aria-keyshortcuts={keys}>
+    <button type="button" class="fix-row" onClick={onClick} aria-keyshortcuts={keys} title={line}>
       <span class="fix-row-text">
         <span class="fix-row-title">{title}</span>
         <span class="fix-row-line">{line}</span>
@@ -306,7 +306,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
           if (form && normalizeWord(form, lang) !== popup.word) use(form);
         }}
       >
-        <label class="fix-label" for={inputId}>
+        <label class="fix-label fix-field-label" for={inputId}>
           {choices ? 'Or another word' : 'Look it up as'}
         </label>
         <div class="word-fix-form">
@@ -315,7 +315,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
             type="text"
             class="word-fix-input"
             lang={lang}
-            placeholder={choices ? 'Type a word' : 'Type the dictionary form'}
+            placeholder={choices ? 'Or type another word' : 'Type the dictionary form'}
             autocomplete="off"
             autocapitalize="off"
             spellcheck={false}

@@ -1718,6 +1718,45 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* A tool on a computer's card: closer parts, so that it shows whole above a word low on the page. */
+.hl-popup:not(.hl-popup-sheet) .fix-tool {
+  gap: var(--space-2);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-part {
+  gap: var(--space-1);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-tool-head .fix-tab-back {
+  min-height: 32px;
+}
+.hl-popup:not(.hl-popup-sheet) .fix-tool-title {
+  line-height: 1.2;
+}
+/* The field's label is read out; its placeholder says the same on the card. */
+.hl-popup:not(.hl-popup-sheet) .fix-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* On a computer's card, one line a row, as the laptop drawing has them: the line on what it does is the row's
+   tooltip and is still read out, so that the list fits the card above a word low on the page. */
+.hl-popup:not(.hl-popup-sheet) .fix-tab {
+  gap: var(--space-1);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-row {
+  min-height: 40px;
+  padding-block: var(--space-2);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-row-line {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .fix-row:active {
   background: var(--selected);
 }
