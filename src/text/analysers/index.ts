@@ -11,6 +11,7 @@ import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import koreanUrl from 'lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
+import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
 
 export interface AnalyserInfo {
   language: string;
@@ -95,46 +96,91 @@ const KOREAN_KIWI: Entry = {
 };
 
 const KOREAN: Record<KoreanWordData, Entry> = { kiwi: KOREAN_KIWI, small: KOREAN_SMALL };
-let koreanWordData: KoreanWordData = 'kiwi';
 
-/** Which Korean analyser loadAnalyser('ko') and the other functions here mean from now on (see app/analysers.ts). */
-export function setKoreanWordData(kind: KoreanWordData): void {
-  koreanWordData = kind;
+/**
+ * The two Japanese analysers the reader can pick between in Settings:
+ * lindera with IPADIC, smaller (the default), or Sudachi with SudachiDict,
+ * larger and more accurate. Checked on the Japanese starter book and ten
+ * modern children's stories (December 2026): in a sample of the places where
+ * they differ, Sudachi with this app's rules was right about twice as often
+ * as IPADIC, at four times the download and several times the memory.
+ */
+export type JapaneseWordData = 'ipadic' | 'sudachi';
+
+const JAPANESE_BENEFIT =
+  'Without this, Japanese text is split character by character. With it, conjugated verbs and adjectives are grouped into whole words and looked up by their base dictionary form.';
+
+const JAPANESE_SMALL: Entry = {
+  urls: [japaneseUrl],
+  info: {
+    language: 'ja',
+    name: 'Japanese',
+    sizeMb: 17.8,
+    memoryMb: 115,
+    credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
+    benefit: JAPANESE_BENEFIT,
+  },
+  load: async (onProgress) => (await import('./japanese')).loadJapanese(onProgress),
+};
+
+const JAPANESE_SUDACHI: Entry = {
+  urls: sudachiUrls(),
+  info: {
+    language: 'ja',
+    name: 'Japanese',
+    sizeMb: 77.7,
+    memoryMb: 700,
+    credit:
+      'Sudachi and SudachiDict (Works Applications, Apache licence 2.0; SudachiDict is built from UniDic, BSD licence, and NEologd, Apache licence 2.0), via sudachi-wasm333 (Apache licence 2.0)',
+    downloadShare: SUDACHI_DOWNLOAD_SHARE,
+    benefit: JAPANESE_BENEFIT,
+  },
+  load: async (onProgress) => (await import('./japanese-sudachi')).loadSudachi(onProgress),
+};
+
+const JAPANESE: Record<JapaneseWordData, Entry> = { ipadic: JAPANESE_SMALL, sudachi: JAPANESE_SUDACHI };
+
+/** The languages whose reader picks between two language packs in Settings, and the pick for each. */
+export interface LanguagePackChoices {
+  ko: KoreanWordData;
+  ja: JapaneseWordData;
+}
+export type ChoiceLanguage = keyof LanguagePackChoices;
+
+const CHOICES: { [L in ChoiceLanguage]: Record<LanguagePackChoices[L], Entry> } = { ko: KOREAN, ja: JAPANESE };
+const picked: LanguagePackChoices = { ko: 'kiwi', ja: 'ipadic' };
+
+const isChoiceLanguage = (language: string): language is ChoiceLanguage => language in CHOICES;
+
+/** Which language pack loadAnalyser(language) and the other functions here mean from now on (see app/analysers.ts). */
+export function setLanguagePack<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): void {
+  picked[language] = kind;
 }
 
-/** The size in MB of each Korean analyser's download, for the choice in Settings. */
-export function koreanWordDataSizeMb(kind: KoreanWordData): number {
-  return KOREAN[kind].info.sizeMb;
+/** The size in MB of a language pack's download, for the choice in Settings. */
+export function languagePackSizeMb<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): number {
+  return CHOICES[language][kind].info.sizeMb;
 }
 
-/** Every analyser the app can use, Korean's two included, for the credits. */
+/** About how much memory the pack uses while the reader reads, in MB. */
+export function languagePackMemoryMb<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): number {
+  return CHOICES[language][kind].info.memoryMb;
+}
+
+/** Every analyser the app can use, both of each choice included, for the credits. */
 export function allAnalysers(): AnalyserInfo[] {
-  return [ENTRIES.get('ja')!.info, KOREAN_KIWI.info, KOREAN_SMALL.info, ENTRIES.get('zh')!.info];
+  return [JAPANESE_SMALL.info, JAPANESE_SUDACHI.info, KOREAN_KIWI.info, KOREAN_SMALL.info, ENTRIES.get('zh')!.info];
 }
 
-/** The language's analyser entry; for Korean, the one the reader picked. */
+/** The language's analyser entry; for a language with a choice, the one the reader picked. */
 function entryOf(language: string): Entry | undefined {
-  return language === 'ko' ? KOREAN[koreanWordData] : ENTRIES.get(language);
+  if (!isChoiceLanguage(language)) return ENTRIES.get(language);
+  const packs: Record<string, Entry> = CHOICES[language];
+  return packs[picked[language]];
 }
 
 /** The analysers of the other languages, one each. */
 const ENTRIES = new Map<string, Entry>([
-  [
-    'ja',
-    {
-      urls: [japaneseUrl],
-      info: {
-        language: 'ja',
-        name: 'Japanese',
-        sizeMb: 17.8,
-        memoryMb: 115,
-        credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
-        benefit:
-          'Without this, Japanese text is split character by character. With it, conjugated verbs and adjectives are grouped into whole words and looked up by their base dictionary form.',
-      },
-      load: async (onProgress) => (await import('./japanese')).loadJapanese(onProgress),
-    },
-  ],
   [
     'zh',
     {
@@ -157,7 +203,7 @@ const loaded = new Map<string, LoadedAnalyser>();
 const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
 /** The analysers that finished loading at some point in this page's life: language, and for Korean which of the two. */
 const started = new Set<string>();
-const startedKey = (language: string) => (language === 'ko' ? `ko-${koreanWordData}` : language);
+const startedKey = (language: string) => (isChoiceLanguage(language) ? `${language}-${picked[language]}` : language);
 const timings = new Map<string, AnalyserTimings>();
 
 export interface AnalyserTimings {
@@ -283,11 +329,12 @@ export async function removeAnalyserData(language: string): Promise<void> {
   await Promise.all(entry.urls.map(removeDownload));
 }
 
-/** Delete the stored files of the Korean analyser the reader did not pick, if any. */
-export async function removeOtherKoreanData(): Promise<void> {
-  const other = KOREAN[koreanWordData === 'kiwi' ? 'small' : 'kiwi'];
-  await Promise.all(other.urls.map(removeDownload));
+/** Delete the stored files of the language's packs the reader did not pick, if any. */
+export async function removeOtherLanguagePacks(language: ChoiceLanguage): Promise<void> {
+  const packs: Record<string, Entry> = CHOICES[language];
+  const others = Object.entries(packs).filter(([kind]) => kind !== picked[language]);
+  await Promise.all(others.flatMap(([, entry]) => entry.urls.map(removeDownload)));
 }
 
-// Files stored for an older version of the app are no use to this one; both Korean analysers' files are kept.
-void pruneDownloads([...ENTRIES.values(), KOREAN_KIWI, KOREAN_SMALL].flatMap((entry) => entry.urls));
+// Files stored for an older version of the app are no use to this one; the files of every pack of a choice are kept.
+void pruneDownloads([...ENTRIES.values(), ...Object.values(KOREAN), ...Object.values(JAPANESE)].flatMap((entry) => entry.urls));

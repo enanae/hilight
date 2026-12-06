@@ -52,6 +52,8 @@ export interface ShelfBook {
   language: string;
   sectionIndex: number;
   scrollFraction: number;
+  /** The first word on screen, as characters of the section's text before it (text-place.ts); absent before it was kept. */
+  textOffset?: number;
   /** How many parts the book has; absent for books kept before it was saved. */
   sectionCount?: number;
   /** How far through the book's text the reader was, 0..1; absent until measured. */
@@ -95,6 +97,8 @@ export interface SavedBook {
   name: string;
   sectionIndex: number;
   scrollFraction: number;
+  /** The first word on screen, when it was kept (ShelfBook.textOffset). */
+  textOffset?: number;
   /** Absent for a book kept by an earlier version (LEGACY_BOOK). */
   id?: string;
 }
@@ -559,7 +563,10 @@ export async function loadBook(): Promise<SavedBook | null> {
   if (typeof id === 'string') {
     const entry = (await shelfBooks()).find((b) => b.id === id);
     const file = entry ? await shelfBookFile(id) : null;
-    return entry && file ? { file, id, name: entry.name, sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction } : null;
+    if (!entry || !file) return null;
+    const saved: SavedBook = { file, id, name: entry.name, sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction };
+    if (Number.isInteger(entry.textOffset) && entry.textOffset! >= 0) saved.textOffset = entry.textOffset;
+    return saved;
   }
   return loadLegacyBook();
 }
@@ -588,12 +595,17 @@ function isLegacyBook(value: unknown): value is LegacyBook {
  * Remember where the reader is in the open book, and how far through its text and its story (when known); does
  * nothing when no book is open.
  */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null): Promise<void> {
+export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   if (typeof id === 'string' && Array.isArray(shelf)) {
     void tx.store.put(
-      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction, ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) } : b)),
+      shelf.map((b) => {
+        if (b.id !== id) return b;
+        // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped.
+        const { textOffset: _, ...rest } = b;
+        return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
+      }),
       SHELF,
     );
   }
