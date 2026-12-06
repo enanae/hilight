@@ -88,7 +88,7 @@ const panel = (page) =>
       wordClass: popup.querySelector('.word-panel-class')?.textContent.trim() ?? null,
       tabs: [...popup.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent.trim()),
       tab: popup.querySelector('.word-panel-tabs [aria-selected="true"]')?.textContent.trim() ?? null,
-      level: pressed ? window.__e2e.text(pressed.querySelector('.level-mark')).trim() : null,
+      level: pressed ? pressed.getAttribute('aria-label') : null,
       close: popup.querySelector('.panel-nav-close') !== null,
       marked: popup.querySelector('.here-context mark')?.textContent ?? null,
       translate: popup.querySelector('.here-translate')?.innerText.trim() ?? null,
@@ -154,11 +154,9 @@ export async function phonePickingUnknownSavesThePhrase(ctx) {
   assert.equal((await panel(page)).level, 'Unknown');
   await sleep(300);
   await shot(page, 'phrase-saved-unknown');
-  // Forgetting is at the foot of Words.
+  // Forget sits where Ignore sits for a word (R19 Q9), at the end of the level row, on every tab.
   await tab(page, 'Words');
-  await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
-  await sleep(100);
-  await page.clickButton('Forget this phrase', { within: '.hl-popup' });
+  await page.clickButton('Forget this phrase', { within: '.hl-popup .level-band' });
   await page.waitFor(async () => window.__e2e.root().querySelector('.hl-chunk') === null, { message: 'forgotten' });
   assert.equal((await panel(page)).level, null, 'no level once forgotten');
   await page.close();

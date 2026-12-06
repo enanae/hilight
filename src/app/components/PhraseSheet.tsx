@@ -185,7 +185,7 @@ export function PhraseSheet({
       marks={!single && ready}
       label="Phrase level"
       onChoose={(level) => void choose(level)}
-      ignore={{ onIgnore: ignorable ? namePhrase : null }}
+      ignore={{ onIgnore: ignorable ? namePhrase : null, forget: row && ready ? () => void forget() : undefined }}
     />
   );
   if (low) {
@@ -235,7 +235,7 @@ export function PhraseSheet({
       controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], null)}
     >
       {tab === 'meanings' ? (
-        <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
+        <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} />
       ) : tab === 'forms' ? (
         <AlsoSeen phrase={phrase} row={row} lang={lang} onResize={onResize} saveFirst={() => saveUnknown(phrase, found.current, lang, id)} />
       ) : tab === 'note' ? (
@@ -550,7 +550,7 @@ type Line = { entry: DictionaryEntry | null; gloss?: string; missing?: boolean }
  * names and grammar words (Japanese particles) have no line. A saved phrase opened away from its page lists its saved
  * words with their marks, not to be opened. A saved phrase can be forgotten here.
  */
-function PhraseWordsTab({ phrase, row, onResize, onForget }: { phrase: Phrase; row: SavedPhrase | null; onResize(): void; onForget: (() => void) | null }) {
+function PhraseWordsTab({ phrase, row, onResize }: { phrase: Phrase; row: SavedPhrase | null; onResize(): void }) {
   const lang = language.value;
   const spans = phrase.words.filter(isVocabularySpan);
   const [lines, setLines] = useState<Map<HTMLElement, Line>>(() => new Map());
@@ -592,11 +592,6 @@ function PhraseWordsTab({ phrase, row, onResize, onForget }: { phrase: Phrase; r
           </button>
           <p class="panel-small-line">Then it is looked up and counted as one word.</p>
         </div>
-      )}
-      {onForget && (
-        <button type="button" class="btn btn-secondary btn-small phrase-forget" onClick={onForget}>
-          Forget this phrase
-        </button>
       )}
     </div>
   );
