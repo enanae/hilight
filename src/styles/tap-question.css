@@ -1,0 +1,33 @@
+/* "A tap on a word" (stories QM1, QM2): a label, the two joined buttons, and what the chosen way does. Loaded by the
+   app (style.css, Settings → Taps) and by the book's shadow root (book-theme.css, the box above the first page). */
+.tap-question {
+  margin-top: var(--space-5);
+  font-family: var(--font-ui);
+  text-align: start;
+}
+.tap-question p {
+  margin: 0;
+}
+.tap-question-label {
+  margin-bottom: var(--space-2) !important;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+}
+.tap-question .joined-row > button[aria-pressed='true'] {
+  font-weight: 600;
+}
+/* Both hints share one cell, the other hidden: the block keeps its height whichever is chosen. */
+.tap-question-hints {
+  display: grid;
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.tap-question-hints > p {
+  grid-area: 1 / 1;
+}
+.tap-question-held {
+  visibility: hidden;
+}

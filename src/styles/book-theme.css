@@ -1,5 +1,6 @@
 /* The shared joined row (pick one): the chapter end's 6 / 12 / 20 is the same row as everywhere in the app. */
 @import './joined-row.css';
+@import './tap-question.css';
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 
@@ -778,4 +779,12 @@
 }
 .hl-before-held {
   visibility: hidden;
+}
+/* Give them levels (QM5, study 3A): the words a tap marked in this chapter; a firmer edge than the cards around it. */
+.hl-give-levels {
+  border-color: var(--border-control);
+}
+.hl-give-levels-later {
+  margin-top: var(--space-3) !important;
+  font-size: 0.8125rem !important;
 }

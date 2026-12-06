@@ -99,21 +99,23 @@ describe('the gesture map', () => {
     clickChangesLevel.value = false;
   });
 
-  it('shows what each gesture gives, and a square swaps its own row only', () => {
+  it('asks what a tap on a word does for a finger, and keeps the squares for the mouse (QM2)', () => {
     gestureScheme.value = 'hold-menu';
     clickChangesLevel.value = false;
     render(<TapsTab lit={null} />);
-    const square = (name: RegExp) => screen.getByRole('button', { name });
-    expect(square(/^Finger, Tap: Definition/)).toBeTruthy();
-    expect(square(/^Finger, Hold: Level/)).toBeTruthy();
-    expect(square(/^Mouse, Click: Definition/)).toBeTruthy();
-    fireEvent.click(square(/^Finger, Hold/));
+    const button = (name: RegExp) => screen.getByRole('button', { name });
+    expect(screen.getByText('A tap on a word')).toBeTruthy();
+    expect(button(/^Shows its definition$/).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: /^Finger,/ })).toBeNull();
+    expect(button(/^Mouse, Click: Definition/)).toBeTruthy();
+    fireEvent.click(button(/^Marks it$/));
     expect(gestureScheme.value).toBe('ring');
-    expect(square(/^Finger, Tap: Level/)).toBeTruthy();
-    expect(square(/^Mouse, Click: Definition/)).toBeTruthy();
-    fireEvent.click(square(/^Mouse, Right-click/));
+    expect(button(/^Marks it$/).getAttribute('aria-pressed')).toBe('true');
+    expect(button(/^Mouse, Click: Definition/)).toBeTruthy();
+    fireEvent.click(button(/^Mouse, Right-click/));
     expect(clickChangesLevel.value).toBe(true);
-    expect(square(/^Mouse, Right-click: Definition/)).toBeTruthy();
+    expect(button(/^Mouse, Right-click: Definition/)).toBeTruthy();
+    expect(gestureScheme.value).toBe('ring');
   });
 
   it('lights the square of the gesture just used on the book card', () => {

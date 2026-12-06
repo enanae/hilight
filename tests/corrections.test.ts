@@ -327,10 +327,10 @@ describe('stored corrections', () => {
     addName('en', 'Albus', 'albus');
     // Kept with its capital (story NM1): it matches Albus, not albus.
     expect(corrections.value.en?.names).toEqual(['Albus']);
-    expect(toasts.value.at(-1)?.message).toBe('Albus: a name');
+    expect(toasts.value.at(-1)?.message).toBe('Albus: Ignored');
     expect(split('Albus said', 'en')[0]?.isName).toBe(true);
     expect(split('albus said', 'en')[0]?.isName).toBeUndefined();
-    expect(correctionList('en').map(describeCorrection)).toEqual(['Albus is marked as a name']);
+    expect(correctionList('en').map(describeCorrection)).toEqual(['Albus is ignored']);
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['Albus'] } });
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value.en).toBeUndefined();
@@ -359,10 +359,10 @@ describe('stored corrections', () => {
     expect(nameText('ko', '서연', '서다')).toBe('서연');
     addName('ko', '해리는', '해리');
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리: a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: Ignored');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리: not a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: Not ignored');
   });
 
   it('removes a name from the list, and the message names the word', async () => {
@@ -378,7 +378,7 @@ describe('stored corrections', () => {
     addName('en', 'Dedalus', 'dedalus');
     removeCorrection('en', { kind: 'name', text: 'Dedalus' });
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Dedalus is no longer marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('Dedalus is no longer ignored');
   });
 
   it("keeps another tab's name when this tab makes the next correction", async () => {

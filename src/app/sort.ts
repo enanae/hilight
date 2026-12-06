@@ -8,7 +8,7 @@ import { bulkMarksOf, metIn } from '../diary/sittings';
 import { SESSION_SIZES, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
-import { findOccurrences } from '../vocab/occurrences';
+import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
@@ -20,7 +20,8 @@ import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
-import { language, languagePackLoading, modal, wordSplitting } from './state';
+import { language, languagePackLoading, levels, modal, wordSplitting } from './state';
+import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
 
 const SORT_KEY = 'hilight-sort';
 const SIZE_KEY = 'hilight-sort-size';
@@ -67,6 +68,7 @@ export function openSort(only: ReadonlySet<string> | null = null, sitting: strin
 
 function showSort(only: ReadonlySet<string> | null, sitting: string | null): void {
   sortStraight.value = false;
+  levelsFromEnd.value = null;
   sortOnly.value = only;
   sortSitting.value = only ? sitting : null;
   modal.value = 'sort';
@@ -108,6 +110,7 @@ export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd
 
 function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | null): void {
   if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
+  levelsFromEnd.value = null;
   sortOnly.value = only;
   roundAtEnd.value = atEnd;
   sortSitting.value = null;
@@ -121,6 +124,7 @@ export function closeSort(): void {
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;
   roundAtEnd.value = null;
+  levelsFromEnd.value = null;
 }
 
 /** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */
@@ -167,9 +171,41 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),
+    tapped: tappedIn(lang, id).map((mark) => mark.word),
   };
   return sourcesWithWords(facts);
 }
+
+/** More levels than this and the words a tap marked wait for their own level (QM5, QM6): with three, nothing is left to give. */
+export const LEVELS_TO_GIVE_ABOVE = 3;
+
+/**
+ * The words of a book a tap marked, still at the level the tap gave, in the order they were met (QM4); none when
+ * the reader has three levels or fewer. With `section`, only that chapter's.
+ */
+export function tappedIn(lang: string, book: string, section?: number): QuickMark[] {
+  if (levels.peek().length <= LEVELS_TO_GIVE_ABOVE) return [];
+  return waitingMarks(lang, (word) => vocabulary.level(lang, word))
+    .filter((mark) => mark.book === book && (section === undefined || mark.section === section))
+    .sort((a, b) => a.section - b.section || a.at - b.at);
+}
+
+/** The words a "Give them levels" at a chapter's end gives levels to (QM5), while Sort is open for them. */
+export const levelsFromEnd = signal<readonly string[] | null>(null);
+
+/** Open Sort straight into a card per word a tap marked in this chapter (QM5): its end goes back to the chapter end. */
+export function giveLevelsFromEnd(words: readonly string[]): void {
+  if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
+  sortOnly.value = null;
+  roundAtEnd.value = null;
+  sortSitting.value = null;
+  sortStraight.value = false;
+  levelsFromEnd.value = words;
+  modal.value = 'sort';
+}
+
+/** What Sort's title says: "Give levels" while it gives levels to words a tap marked (QM5, QM6). */
+export const sortTitle = signal('Sort words');
 
 /** Under this share of the book read, the reader is at its start (SF1). */
 const START_SHARE = 0.05;
@@ -180,6 +216,15 @@ function atTheStart(book: Book, place: PilePlace): boolean {
   if (progress !== null && progress < START_SHARE) return true;
   const first = book.toc.find((item) => item.location)?.location?.sectionIndex;
   return first !== undefined && place.sectionIndex <= first;
+}
+
+/**
+ * The words a tap marked as a sort's items (QM5, QM6): each with the sentence it was tapped in, when one was noted,
+ * in place of the one the book search finds.
+ */
+export async function tappedItems(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
+  const noted = new Map(waitingMarks(lang, (word) => vocabulary.level(lang, word)).map((mark) => [mark.word, mark.sentence]));
+  return (await itemsFor(book, lang, words)).map((item) => ({ ...item, sentence: noted.get(item.word) || item.sentence }));
 }
 
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
@@ -194,10 +239,12 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
   return words.map((candidate) => {
     const mine = occurrences.filter((o) => o.word === candidate.word || standsFor(o.word, candidate.word, lang));
     const read = mine.filter((o) => o.at <= readTo);
-    const lastRead = read.at(-1) ?? mine[0];
+    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
+    // A word shown in lower case (rosa) takes a sentence where it is printed so, not one where it is a name (doña Rosa).
+    const fitting = (list: Occurrence[]) => (shown ? list : list.filter((o) => !o.capital));
+    const lastRead = fitting(read).at(-1) ?? fitting(mine)[0] ?? read.at(-1) ?? mine[0];
     // The card's counts come from the same places as its strip, so the line and the dots agree.
     const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
-    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
     return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
   });
 }

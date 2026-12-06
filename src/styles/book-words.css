@@ -42,8 +42,9 @@
 #hilight-book .hl-word:lang(ar) {
   text-underline-offset: 0.28em;
 }
-/* A name is set aside whatever its level: dots, the text's own colour. */
-#hilight-book .hl-word[data-name] {
+/* A name or another word the reader ignores is set aside whatever its level: dots, the text's own colour (one Ignore,
+   Ane 6 Dec). */
+#hilight-book .hl-word:is([data-name], [data-skip]) {
   --mark-text: var(--text);
   text-decoration-line: underline;
   text-decoration-style: dotted;
@@ -52,8 +53,8 @@
   background-image: none;
   cursor: default;
 }
-/* A grammar word (a Japanese particle) has no mark at all, nor has a word put aside with Not for me (story SP11). */
-#hilight-book .hl-word:is([data-grammar], [data-skip]) {
+/* A grammar word (a Japanese particle) has no mark at all. */
+#hilight-book .hl-word[data-grammar] {
   --mark-text: var(--text);
   text-decoration: none;
   background-image: none;
@@ -69,13 +70,13 @@
   background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em) var(--mark-edge-width), calc(100% - 0.2em) 60%;
   background-position: 50% 100%, 50% 100%, 50% 100%;
 }
-#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-name] {
+#hilight-book .hl-word:is(:lang(zh), :lang(ja)):is([data-name], [data-skip]) {
   text-decoration: none;
   background-image: repeating-linear-gradient(to right, var(--name) 0 1px, transparent 1px 3px);
   background-size: calc(100% - 0.2em) 1px;
   background-position: 50% 100%;
 }
-#hilight-book .hl-word:is(:lang(zh), :lang(ja)):is([data-grammar], [data-skip]) {
+#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-grammar] {
   background-image: none;
 }
 
@@ -87,18 +88,18 @@
   background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
   background-position: 0 50%, 0 50%, 50% 50%;
 }
-:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-name] {
+:host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]) {
   text-decoration: none;
   background-image: repeating-linear-gradient(to bottom, var(--name) 0 1px, transparent 1px 3px);
   background-size: 1px calc(100% - 0.2em);
   background-position: 0 50%;
 }
-:host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-grammar], [data-skip]) {
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-grammar] {
   background-image: none;
 }
 
 /* The reader's setting "Mark unknown words" off: unknown words have no mark, whatever its style. */
-:host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name]) {
+:host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name], [data-skip]) {
   --mark-text: var(--text);
   text-decoration: none;
   background-image: none;
@@ -197,16 +198,16 @@
     text-decoration-color: var(--mark-forced-colour, CanvasText);
     text-decoration-thickness: var(--mark-forced-width, 1px);
   }
-  #hilight-book .hl-word[data-name]:not([data-grammar]),
-  #hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-name]:not([data-grammar]),
-  :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-name]:not([data-grammar]) {
+  #hilight-book .hl-word:is([data-name], [data-skip]):not([data-grammar]),
+  #hilight-book .hl-word:is(:lang(zh), :lang(ja)):is([data-name], [data-skip]):not([data-grammar]),
+  :host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]):not([data-grammar]) {
     text-decoration-line: underline;
     text-decoration-style: dotted;
     text-decoration-color: CanvasText;
     text-decoration-thickness: 1px;
   }
   /* "Mark unknown words" off still hides the line (the vertical rule above is as specific). */
-  :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name]) {
+  :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name], [data-skip]) {
     text-decoration: none;
   }
   .hl-word:is(.hl-pressed, .hl-held) {

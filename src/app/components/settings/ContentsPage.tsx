@@ -38,7 +38,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
     try: [
       ['Page', `${THEME_WORDS[theme.value]} · ${fontSize.value} px`, { page: 'try', tab: 'page' }],
       ['Levels and how they look', `${levels.value.length} levels`, { page: 'try', tab: 'marks' }],
-      ['Taps and clicks', `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'level'} · click: ${clickChangesLevel.value ? 'level' : 'definition'}`, { page: 'try', tab: 'taps' }],
+      ['Taps and clicks', `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'marks'} · click: ${clickChangesLevel.value ? 'level' : 'definition'}`, { page: 'try', tab: 'taps' }],
       ['Sound', `${soundsOn.value ? 'On' : 'Off'}${canVibrate() ? ` · vibration ${vibrationOn.value ? 'on' : 'off'}` : ''}`, { page: 'try', tab: 'sound' }],
     ],
     study: [

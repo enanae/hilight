@@ -66,7 +66,7 @@ export function PanelBand(props: {
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} />
         </div>
-        {levelKeyShown(levels.value, vocabulary.saved(language.value).length) && <p class="level-key">{LEVEL_KEY_TEXT}</p>}
+        {marks && levelKeyShown(levels.value, vocabulary.saved(language.value).length) && <p class="level-key">{LEVEL_KEY_TEXT}</p>}
         <PanelNav />
       </div>
     </div>

@@ -21,13 +21,22 @@ async function books(ctx) {
 /** Whether a script from the book ran; any value it set says which one. */
 const pwned = (page) => page.evaluate(() => window.__pwned ?? null);
 
-/** The app still works: "casa", in every book of the pack, changes level when tapped. */
+/**
+ * The app still works: "casa", in every book of the pack, changes level when tapped; once it is Known (after a few
+ * books), a tap opens its definition instead (QM3), which then closes.
+ */
 async function stillUsable(page) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   assert.ok(rect, 'a span for "casa"');
   const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], rect.word);
   await page.click(rect.x, rect.y);
-  await page.waitFor((w, was) => window.__e2e.levelsOf(w)[0] !== was, { message: 'a tapped word changes level' }, rect.word, before);
+  if (before !== '2') {
+    await page.waitFor((w, was) => window.__e2e.levelsOf(w)[0] !== was, { message: 'a tapped word changes level' }, rect.word, before);
+    return;
+  }
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tapped Known word opens its definition' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the definition closes' });
 }
 
 /**

@@ -53,25 +53,25 @@ async function press(page, box) {
 export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
-  assert.equal(marta.button, 'Name', `Name in the line (${marta.text})`);
+  assert.equal(marta.button, 'Ignore', `Ignore in the line (${marta.text})`);
   await press(page, marta.box);
   const next = await line(page);
   assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
-  assert.match(next.state, /Marta: a name/);
+  assert.match(next.state, /Marta: Ignored/);
   assert.match(next.state, /Undo/);
   assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
-  // The next word has no definition either. With the state line shown, Name stays under the finger from word to word.
-  assert.equal(next.button, 'Name');
+  // The next word has no definition either. With the state line shown, Ignore stays under the finger from word to word.
+  assert.equal(next.button, 'Ignore');
   await press(page, next.box);
   const third = await line(page);
   assert.equal(third.label, 'Definition of en');
-  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Name stays under the finger (${JSON.stringify([next.box, third.box])})`);
+  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Ignore stays under the finger (${JSON.stringify([next.box, third.box])})`);
 }
 
 export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
   const page = await openNames(ctx);
   const rosa = await openWord(page, 'Rosa');
-  assert.equal(rosa.button, 'Name', 'a capital mid-sentence looks like a name');
+  assert.equal(rosa.button, 'Ignore', 'a capital mid-sentence looks like a name');
   await press(page, rosa.box);
   assert.equal(await isNamed(page, 'Rosa'), true, 'Rosa is a name');
   assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
@@ -80,14 +80,16 @@ export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
 export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
   const page = await openNames(ctx);
   const ruiz = await openWord(page, 'Ruiz');
-  assert.equal(ruiz.button, 'All of it is a name');
+  assert.equal(ruiz.button, 'Ignore all of it');
   assert.match(ruiz.text, /^Tomás Ruiz/);
-  assert.match(ruiz.text, /looks like a name/);
+  assert.match(ruiz.text, /a name\?/);
+  const cut = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.word-panel-low-word, .word-panel-low-gloss')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+  assert.deepEqual(cut, [], 'the whole name and "a name?" fit beside the button');
   assert.ok(ruiz.outline, 'a dashed outline around the whole name');
   await press(page, ruiz.box);
   const next = await line(page);
   assert.equal(next.label, 'Definition of hablaba', 'the first word after the name opens');
-  assert.match(next.state, /Tomás Ruiz: a name/);
+  assert.match(next.state, /Tomás Ruiz: Ignored/);
   assert.equal(next.outline, false, 'the outline goes with the guess');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
   const river = await openWord(page, 'Río');
@@ -101,12 +103,12 @@ export async function aNameOffersNotANameWhichGivesItBack(ctx) {
   const marta = await openWord(page, 'Marta');
   await press(page, marta.box);
   const named = await openWord(page, 'Marta');
-  assert.equal(named.button, 'Not a name');
-  assert.match(named.text, /a name, not counted/);
+  assert.equal(named.button, 'Stop ignoring');
+  assert.match(named.text, /ignored/);
   await press(page, named.box);
   const back = await line(page);
   assert.equal(back.label, 'Definition of Marta', 'the word stays open');
-  assert.match(back.state, /Marta: not a name/);
+  assert.match(back.state, /Marta: Not ignored/);
   assert.equal(await isNamed(page, 'Marta'), false, 'Marta is a word again');
 }
 
@@ -147,10 +149,73 @@ export async function aPickedPhraseCanBeNamed(ctx) {
 export async function onALaptopTheCardOffersTheWholeNameAndKeyITakesIt(ctx) {
   const page = await openNames(ctx, { width: 1280, height: 800 });
   const ruiz = await openWord(page, 'Ruiz');
-  assert.equal(ruiz.button, 'All of it is a name', `the card's line (${ruiz.text})`);
+  assert.equal(ruiz.button, 'Ignore all of it', `the card's line (${ruiz.text})`);
   assert.ok(ruiz.outline, 'with the dashed outline');
   await page.key('i');
   await wait(page, 500);
   assert.equal((await line(page)).label, 'Definition of hablaba', 'I takes the whole name and moves on');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
+}
+
+/** The word list holds every ignored word in one list; Stop ignoring keeps that list in view, for the next one. */
+export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx) {
+  const page = await openNames(ctx);
+  for (const name of ['Marta', 'Rosa']) {
+    const open = await openWord(page, name);
+    await press(page, open.box);
+  }
+  await page.key('Escape');
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('.vocab-aside'), { message: 'the ignored words' });
+  await page.evaluate(() => document.querySelector('.vocab-aside').scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => document.querySelector('.vocab-aside .vocab-names-btn').click());
+  await page.waitFor(() => document.querySelectorAll('.vocab-aside-list li').length === 2, { message: 'both ignored words listed' });
+  await page.evaluate(() => document.querySelector('.vocab-aside-list button').click());
+  await wait(page, 1000);
+  const shown = await page.evaluate(() => {
+    const list = document.querySelector('.vocab-aside-list');
+    if (!list) return null;
+    let scroller = list.parentElement;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    const view = scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const box = list.getBoundingClientRect();
+    return box.bottom > view.top && box.top < view.bottom;
+  });
+  assert.equal(shown, true, 'the ignored list is still in view');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.vocab-aside-list li').length), 1, 'one word left');
+}
+
+/** The sorting pile shows a name with its capital, on its card and in the line about the last answer. */
+export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
+  const page = await openNames(ctx);
+  await page.openPlace('Sort');
+  await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
+  await page.evaluate(() => document.querySelector('.sort-begin').click());
+  const shown = () => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  const seen = [];
+  for (let word = await shown(); word !== null && seen.length < 40; word = await shown()) {
+    seen.push(word);
+    await page.key('x');
+    await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: `the card after ${word}` }, word);
+    const line = await page.evaluate(() => document.querySelector('.sort-top')?.innerText ?? document.querySelector('.sort')?.innerText.split('\n')[0] ?? '');
+    if (/^[A-ZÁÉÍÓÚÑ]/.test(word)) assert.match(line, new RegExp(`${word}: Ignored`), `the line names ${word} as written`);
+    if (seen.length < 20) {
+      const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.sort-dots i')].map((d) => Math.round(d.getBoundingClientRect().top + d.getBoundingClientRect().height / 2))).size);
+      assert.equal(rows, 1, `the dots stay on one row beside "${line}"`);
+    }
+  }
+  for (const name of ['Aires', 'Buenos']) assert.ok(seen.includes(name), `${name} shown with its capital (${seen.join(', ')})`);
+}
+
+/** The reading page's "Marta: Ignored · Undo" goes when Sort opens: it would cover the bottom of the card. */
+export async function theUndoMessageGoesWhenSortOpens(ctx) {
+  const page = await openNames(ctx);
+  const marta = await openWord(page, 'Marta');
+  await press(page, marta.box);
+  await page.openPlace('Sort');
+  await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
+  await wait(page, 800);
+  const left = await page.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent).filter((t) => /Ignored/.test(t)));
+  assert.deepEqual(left, [], 'no undo message left over the sorting pile');
 }

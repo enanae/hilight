@@ -165,7 +165,7 @@ export function describeCorrection(correction: Correction): string {
     case 'form':
       return `${correction.printed} is looked up as ${correction.form}${correction.at ? ` in “${placeText(correction.printed, correction.at)}”` : ''}`;
     case 'name':
-      return `${correction.text} is marked as a name`;
+      return `${correction.text} is ignored`;
   }
 }
 
@@ -325,7 +325,7 @@ export function removeCorrection(language: string, correction: Correction): void
         ? `${correction.text} is no longer split`
         : correction.kind === 'form'
           ? `${correction.printed} is no longer looked up as ${correction.form}${correction.at ? ' here' : ''}`
-          : `${correction.text} is no longer marked as a name`;
+          : `${correction.text} is no longer ignored`;
   change(language, { removed: [correction], added: [] }, message);
 }
 
@@ -385,11 +385,11 @@ export function shownName(language: string, printed: string, name: string): stri
   return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
 }
 
-/** Keep a word as a name: "Albus: a name". */
+/** Ignore a word, kept as a name with its capital (one Ignore, Ane 6 Dec): "Albus: Ignored". */
 export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)}: a name`, quiet);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)}: Ignored`, quiet);
 }
 
 /**
@@ -403,7 +403,7 @@ export function removeName(language: string, printed: string, key: string, { qui
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
   const joined = normalizeWord(printed, language);
   if (/\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)}: not a name`, quiet);
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)}: Not ignored`, quiet);
 }
 
 /**
@@ -420,7 +420,7 @@ export function addNameRun(language: string, printed: string): void {
   if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
   if (!current.some((c) => c.kind === 'name' && c.text === name)) added.push({ kind: 'name', text: name });
   if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${shownName(language, printed, name)}: a name`);
+  change(language, { removed, added }, `${shownName(language, printed, name)}: Ignored`);
 }
 
 /**
@@ -437,7 +437,7 @@ export function joinName(language: string, text: string): void {
   if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
   if (!current.some((c) => c.kind === 'name' && c.text === joined)) added.push({ kind: 'name', text: joined });
   if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${joined} is now marked as a name`, true);
+  change(language, { removed, added }, `${joined}: Ignored`, true);
 }
 
 /**

@@ -17,3 +17,6 @@ export const shownLevels = computed(() => inShownOrder(levels.value, offPath.val
 
 /** The level a tap moves a word on to (see nextOnPath). */
 export const nextLevelOnPath = (id: number): Level => nextOnPath(levels.value, offPath.value, id as Level);
+
+/** The name of the level a first mark gives a word (a tap that marks, QM3): Learning, or the reader's first own level. */
+export const firstLevelName = (): string => levels.value.find((level) => level.id === nextLevelOnPath(0))?.name ?? 'Learning';

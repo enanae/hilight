@@ -121,8 +121,15 @@
   border: 1.5px solid var(--border-control);
   border-radius: 50%;
 }
-/* A round of 20 (SF2): smaller dots, closer, in two rows where the line is short, so that Undo stays on screen. */
+/* A round of 20 (SF2): smaller dots, closer, kept on one row; the last answer beside them gives way (cut with an
+   ellipsis) so that the dots stay whole and Undo stays on screen. */
 .sort-dots:has(> i:nth-child(13)) {
+  flex: none;
+  gap: 2px;
+}
+/* Beside the first card's label ("Swipe right: know it"), which is never cut, the dots may still take two rows. */
+.sort-top-label + .sort-dots:has(> i:nth-child(13)) {
+  flex: 1;
   flex-wrap: wrap;
   min-width: 0;
   gap: 3px 2px;
@@ -141,7 +148,8 @@
   border-color: var(--text);
 }
 .sort-top-last {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
   text-align: right;
   text-overflow: ellipsis;
@@ -292,13 +300,10 @@
   color: var(--text-muted);
 }
 
-/* The marks of what a word will be: a name's dotted line, and Not for me muted. */
-.sort-name-word {
+/* An ignored word wears the dotted underline it has on the page. */
+.sort-ignored-word {
   text-decoration: underline dotted var(--name) 1px;
   text-underline-offset: 0.22em;
-}
-.sort-outside-word {
-  color: var(--text-muted);
 }
 
 /* --- A Not sure card (SP6) --- */
@@ -315,9 +320,9 @@
 .sort-definition > .btn-secondary {
   flex: 0 0 auto;
 }
-.joined-row.sort-outside button {
-  min-height: 36px;
-  font-size: 13px;
+.sort-outside {
+  display: flex;
+  justify-content: center;
 }
 
 /* --- The end (SP7): the ornament, then every word and where it ended --- */
@@ -668,4 +673,78 @@ button.sort-list-row:focus-visible {
 }
 .modal-body .sort-round-rest .sort-note {
   margin: var(--space-4) 0 0;
+}
+
+/* --- Give levels (QM5, QM6, study 3A): one word a tap marked at a time --- */
+.give-count {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  text-align: center;
+}
+.modal-body .give-card .sort-sentence,
+.give-card .sort-sentence {
+  margin: var(--space-8) 0 var(--space-4);
+  font: 1.1875rem / 1.7 var(--font-book);
+}
+.give-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.give-word b {
+  font: 600 1.1875rem / 1.4 var(--font-book);
+  color: var(--text);
+}
+.give-gloss {
+  color: var(--text);
+}
+/* At the dialog's foot, in the thumb's reach: the same place from word to word, so a pressed cell stays under the finger. */
+.give-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-4);
+}
+/* The levels in rows of three, Not now in the last cell: one joined grid (a pick-one shape). */
+.joined-row.give-levels {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.joined-row.give-levels > button {
+  min-height: 48px;
+  font-size: var(--text-lg);
+  border-inline-start: 1px solid var(--border-control);
+  border-block-start: 1px solid var(--border-control);
+  margin: -1px 0 0 -1px;
+}
+.give-close {
+  min-height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.give-done {
+  text-align: center;
+}
+.give-done-line {
+  margin: 0 0 var(--space-4);
+  font: var(--text-xl) / 1.4 var(--font-book);
+  color: var(--text);
+}
+.give-close-room {
+  visibility: hidden;
+}
+.give-done-back {
+  min-height: 48px;
 }
