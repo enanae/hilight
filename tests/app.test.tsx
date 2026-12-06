@@ -247,11 +247,11 @@ describe('App', () => {
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     const pins = [...dialog.querySelectorAll<HTMLElement>('button')].filter((b) => b.classList.contains('help-pin'));
-    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Your books', '2. A marked word', '3. The footline', '4. The desk']);
+    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Your books', '2. A marked word', '3. The bottom bar', '4. The menu']);
     expect(pins[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^2\. A marked word\./);
     fireEvent.click(pins[2]!);
-    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The footline\..*open the desk/);
+    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
     expect(dialog.querySelector('.help-colophon h3')!.textContent).toBe('About this copy of HiLight');
     expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
     for (const name of ['What HiLight sends', 'See the tips again', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });

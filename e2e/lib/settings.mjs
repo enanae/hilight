@@ -5,7 +5,7 @@
  */
 
 const PAGE_TABS = { contents: 'Contents', try: 'Try on', study: 'Study', fix: 'Fix', data: 'Data' };
-const TRY_TABS = { page: 'Page', marks: 'Marks', taps: 'Taps', sound: 'Sound' };
+const TRY_TABS = { page: 'Page', marks: 'Levels', taps: 'Taps', sound: 'Sound' };
 
 /** Open Settings from the reader's More menu, at `page` (and `tab` inside Try on). */
 export async function openSettingsAt(page, at = 'contents', tab = null) {

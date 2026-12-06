@@ -1074,8 +1074,10 @@
 
 /* The bottom band (R5): the tabs, then the levels and ‹ Close ›. */
 .word-panel-tabs {
+  /* Each tab as wide as its name on one line where the row has room (so "Test yourself" does not wrap), the room left shared equally; with very large text, names wrap. */
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1092,12 +1094,19 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.word-panel-tabs-five {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
 /* Five tabs on a phone (story FX1): a little smaller, so that Definitions fits its fifth. */
 .word-panel-tabs-five > button {
   font-size: var(--text-sm);
+}
+/* The tab's name in bold, unseen and with no height: each tab keeps the width it has when picked, so that no tab moves when another is picked. */
+.word-panel-tabs > button::after {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
 .word-panel-tabs > button[aria-selected='true'] {
   border-top-color: var(--text);
@@ -1281,6 +1290,7 @@
   display: inline;
 }
 .hl-popup-side .word-panel-tabs {
+  grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .hl-popup-side .level-band-row {
@@ -1663,6 +1673,11 @@
 .word-panel-low-state > .word-panel-state {
   margin-left: 0;
   text-align: start;
+}
+/* A tip over the low sheet's levels (a phrase's "Drag a dot…") keeps the sheet's gutter, as the state line does (walk of
+   6 Dec: its drawing stood at the screen's edge). */
+.word-panel-controls-low > .tip-in-sheet {
+  padding: 0 var(--panel-gutter);
 }
 .word-panel-controls-low > .word-panel-band {
   border-top: none;

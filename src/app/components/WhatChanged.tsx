@@ -7,7 +7,7 @@ import { phrase } from '../../phrases/selection';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
-  { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind ⋯ in the line at the bottom.' },
+  { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind ⋯ in the bar at the bottom.' },
   { picture: 'Name ▾', text: 'Tap the book’s name at the top to switch book.' },
   { picture: '‹ Close ›', text: 'Word by word is gone as a mode: any word you open has the arrows.' },
 ] as const;

@@ -46,7 +46,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await openSettings(page);
   const rect = await page.waitFor(
     () => {
-      const input = [...document.querySelectorAll('.modal input[role="switch"]')].find((i) => i.closest('.book-switch')?.textContent.includes('Keep a use record'));
+      const input = [...document.querySelectorAll('.modal input[role="switch"]')].find((i) => i.closest('.book-switch')?.textContent.includes('Keep usage statistics'));
       if (!input) return null;
       input.scrollIntoView({ block: 'center' });
       return window.__e2e.rect(input);
@@ -80,8 +80,8 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await openSettings(page);
 
   // Delete, with one confirmation.
-  await scrollToButton(page, 'Delete the record');
-  await page.clickButton('Delete the record');
+  await scrollToButton(page, 'Delete the statistics');
+  await page.clickButton('Delete the statistics');
   await page.waitFor(() => /Delete every count/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question' });
   assert.ok(Object.keys((await storedRecord(page)).days).length > 0, 'nothing is deleted before the answer');
   await scrollToButton(page, 'Delete');

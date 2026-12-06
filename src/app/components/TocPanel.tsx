@@ -237,7 +237,7 @@ interface EntriesProps {
   currentKey: string | null;
   /** The entry the reader's place is in: the current one, or wider than a phone the one left by a jump (W4). */
   placeKey: string | null;
-  /** Wider than a phone after a jump, the entry looked at, when it is not the place (W4): a blue edge, "Looking here". */
+  /** Wider than a phone after a jump, the entry looked at, when it is not the place (W4): a blue edge, "Viewing". */
   lookingKey: string | null;
   /** Read, here or ahead, length and how much is behind the reader, by entry key (contents.ts). */
   facts: ReadonlyMap<string, EntryFacts>;
@@ -249,11 +249,11 @@ interface EntriesProps {
 
 /**
  * "Read", "You are here · 62%" or "11 pages" under an entry's name; after a jump wider than a phone (W4), "Your
- * place · 62%" for the entry left and "Looking here · 9 pages" for the one looked at.
+ * place · 62%" for the entry left and "Viewing · 9 pages" for the one looked at.
  */
 function entryNote(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
-  if (role === 'looking') return facts.pages ? `Looking here · ${pagesText(facts.pages)}` : 'Looking here';
+  if (role === 'looking') return facts.pages ? `Viewing · ${pagesText(facts.pages)}` : 'Viewing';
   if (facts.state === 'read') return 'Read';
   const where = role === 'place' ? 'Your place' : 'You are here';
   if (facts.state === 'here') return facts.pages === null ? where : `${where} · ${Math.round(facts.done * 100)}%`;

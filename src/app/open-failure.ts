@@ -44,7 +44,7 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
   full: {
     heading: 'No room for another book',
     what: () => 'The browser has run out of space for books on this device. Your words are safe; they take little room.',
-    next: 'Remove a book you have finished from the shelf. Its words stay.',
+    next: 'Remove a book you have finished from Your books. Its words stay.',
   },
   other: {
     heading: 'This is not an epub book',

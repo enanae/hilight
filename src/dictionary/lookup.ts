@@ -4,10 +4,11 @@ import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf
 import { tableForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
-import { fallbackForms } from './fallback-forms';
+import { fallbackForms, printedCapitalForm } from './fallback-forms';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaOf } from './wiktionary';
+import { commonWords } from '../phrases/grammar-words';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
@@ -18,7 +19,7 @@ const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2'];
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -54,7 +55,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   if (!lemma || lemma === entry.word) return;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
-  const lemmaEntry = entryFrom(answer.sections, lemma);
+  const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language));
   if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
 }
 
@@ -71,7 +72,7 @@ function formLookup(language: string, word: string, template: string | null, lim
     }
     const answer = await fetchWiktionary(language, word, { signal, limit });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
-    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
 }
@@ -198,7 +199,7 @@ const compounds = new Map<string, DictionaryEntry[] | null>();
 async function searchLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
   const answer = await fetchBySearch(language, word, { signal, limit });
   if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
-  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
   return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
 }
 
@@ -234,12 +235,14 @@ function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
  * request; a cancelled lookup returns offline and caches and remembers
  * nothing it had not finished. `background`: a lookup ahead of need
  * (fetch-ahead.ts), not counted in foregroundLookups. `onRequest` is called
- * for each request the lookup sends.
+ * for each request the lookup sends. `printed`: the word as the page prints
+ * it; a German word printed with a capital is asked for capitalised first
+ * (see printedCapitalForm).
  */
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void } = {},
+  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string } = {},
 ): Promise<LookupResult> {
   const counts = options.background !== true;
   if (counts) changeForeground(1);
@@ -254,7 +257,12 @@ export async function lookupWord(
 async function find(
   language: string,
   word: string,
-  { fresh = false, signal, onRequest }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined },
+  {
+    fresh = false,
+    signal,
+    onRequest,
+    printed,
+  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined },
 ): Promise<LookupResult> {
   const { source, template } = sourceOf(language);
   const key = memoryKey(source, language, word);
@@ -269,9 +277,18 @@ async function find(
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
-  let result = await firstSettled([formLookup(language, word, template, limit)], signal);
+  // A German word printed with a capital is asked for that way first (Mutter, not mutter).
+  const asPrinted = printedCapitalForm(language, word, printed);
+  const firstForms = asPrinted ? [asPrinted, word] : [word];
+  let result: LookupResult = { ok: false, reason: 'not-found' };
+  for (const form of firstForms) {
+    result = await firstSettled([formLookup(language, form, template, limit)], signal);
+    if (!notFound(result)) break;
+  }
   if (notFound(result)) {
-    const forms = fallbackForms(language, word).slice(0, MAX_FALLBACKS);
+    const forms = fallbackForms(language, word)
+      .filter((form) => !firstForms.includes(form))
+      .slice(0, MAX_FALLBACKS);
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && !template) {

@@ -15,7 +15,7 @@ const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
   unsure: 'Not sure',
   name: 'A name',
-  skip: 'Not for me',
+  skip: 'Ignored',
 };
 
 interface Props {
@@ -94,5 +94,5 @@ function ListWord({ outcome, lang, children }: { outcome: Outcome; lang: string;
 
 /** How often a word was met, as its card says it: "Not met yet", "Met once", "Met 6 times". */
 function metShort(met: number): string {
-  return met === 0 ? 'Not met yet' : met === 1 ? 'Met once' : `Met ${met} times`;
+  return met === 0 ? 'Not seen yet' : met === 1 ? 'Seen once' : `Seen ${met} times`;
 }

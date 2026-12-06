@@ -169,7 +169,7 @@ describe('asking whether to download the word list (story O3)', () => {
 
     void openTestBook('ja', JAPANESE);
     const page = await question();
-    expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a word list (about 18 MB, once)');
+    expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a language pack (about 18 MB, once)');
     expect(page.textContent).toContain('On an older phone');
     expect(loadAnalyser).not.toHaveBeenCalled();
     expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
@@ -243,7 +243,7 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not download Japanese word data. Check your internet connection, then try again in Settings.',
+        'Could not download the Japanese language pack. Check your internet connection, then try again in Settings.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
@@ -261,7 +261,7 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load Japanese word data. Words are split more simply for now. Try again in Settings.',
+        'Could not load the Japanese language pack. Words are split more simply for now. Try again in Settings.',
       ),
     ).toBeTruthy();
   });
@@ -269,7 +269,7 @@ describe('asking whether to download the word list (story O3)', () => {
 
 describe('word data on the Data page', () => {
   /** The row of the language's word data. */
-  const row = () => screen.getByText('Japanese word data').closest('li')!;
+  const row = () => screen.getByText('Japanese language pack').closest('li')!;
 
   it('lists the data on this device with its size, and Remove asks first, then turns the analyser off and deletes it', async () => {
     language.value = 'ja';
@@ -280,9 +280,9 @@ describe('word data on the Data page', () => {
 
     render(<DataPage />);
     await waitFor(() => expect(row().textContent).toContain('18 MB'));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese word data' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack' }));
     expect(removeAnalyserData).not.toHaveBeenCalled();
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese word data for now' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese language pack for now' }));
     await waitFor(() => expect(removeAnalyserData).toHaveBeenCalledWith('ja'));
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
@@ -294,7 +294,7 @@ describe('word data on the Data page', () => {
     language.value = 'ja';
     render(<DataPage />);
     await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese word data' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese language pack' }));
     expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
@@ -302,8 +302,8 @@ describe('word data on the Data page', () => {
   it('leaves out the data of other languages that is not on this device', async () => {
     language.value = 'es';
     render(<DataPage />);
-    await waitFor(() => expect(screen.queryByText('Korean word data')).toBeNull());
-    expect(screen.queryByText('Japanese word data')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Korean language pack')).toBeNull());
+    expect(screen.queryByText('Japanese language pack')).toBeNull();
   });
 
   it('shows the download progress and a failure, which Get tries again', async () => {
@@ -314,7 +314,7 @@ describe('word data on the Data page', () => {
 
     act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
     expect(row().textContent).toContain('Could not be loaded');
-    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese word data' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese language pack' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
 });
@@ -337,7 +337,7 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('[data-cont]')!));
     expect(definition.value).toMatchObject({ word: '言い聞かせる', printed: '言い聞かせた', reading: 'いいきかせた' });
-    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal) });
+    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal), printed: '言い聞かせた' });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('言い聞かせた · いいきかせた → 言い聞かせる');
     host.remove();

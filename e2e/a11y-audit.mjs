@@ -937,7 +937,7 @@ async function main() {
 
       await step('more-menu', async () => {
         await page.openDesk();
-        await survey('desk', { scope: '#desk', opener: 'Desk' });
+        await survey('desk', { scope: '#desk', opener: 'Menu' });
         await closeAll(result.surfaces['more-menu']);
       });
       await step('text-sheet', async () => {

@@ -113,7 +113,7 @@ export async function desktopCloseStaysUnderThePointerWithAWidePanel(ctx) {
   await page.click(before.x, before.y);
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Close closes the panel' });
   await settle(500);
-  const after = await page.buttonCenter('Desk', { within: '#footline' });
+  const after = await page.buttonCenter('Menu', { within: '#footline' });
   assert.ok(Math.abs(after.y - before.y) < 1, `⋯ is on the line where Close was (${after.y} and ${before.y})`);
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'and the desk opens it again' });

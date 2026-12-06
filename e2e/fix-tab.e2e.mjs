@@ -49,7 +49,7 @@ export async function aWordsWholePanelHasFiveTabsWithFixLast(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['Here', 'Definitions', 'Forms', 'Note', 'Fix']);
+  assert.deepEqual(await tabs(page), ['In context', 'Definitions', 'Forms', 'Note', 'Fix']);
   await shot(page, 'phone-1-tabs');
 }
 
@@ -58,7 +58,7 @@ export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
   await openWord(page, 'casa');
   await openFix(page);
   const rows = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.fix-row-title')].map((r) => r.textContent.trim()));
-  assert.deepEqual(rows, ['The outline takes too much or too little', 'It is looked up as the wrong word', 'The definition does not fit this sentence', 'It is a name', 'It is not Spanish']);
+  assert.deepEqual(rows, ['The word is split in the wrong place', 'It is looked up as the wrong word', 'The definition does not fit this sentence', 'It is a name', 'It is not Spanish']);
   await shot(page, 'phone-2-fix-list');
 }
 
@@ -76,7 +76,7 @@ export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await openFix(page);
-  await page.clickButton('The outline takes too much or too little', { within: '.hl-popup', partial: true });
+  await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-gap') !== null, { message: 'the gaps between the letters' });
   assert.match(await panelText(page), /As it is now/);
   const split = () => page.evaluate(() => window.__e2e.popup().querySelector('.fix-split').disabled);
@@ -170,7 +170,7 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   await shot(page, 'desktop-3-tool-low-word');
   assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
   assert.equal(tool.scrolls, false, `the tool shows whole (${tool.over} px over)`);
-  await page.clickButton('Here', { within: '.hl-popup' });
+  await page.clickButton('In context', { within: '.hl-popup' });
   await wait(page, 300);
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
 }

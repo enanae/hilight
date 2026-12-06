@@ -1,5 +1,5 @@
 /**
- * "Undo the marks from this sitting" (story RD3): pressed, the same place asks
+ * "Undo the marks from this session" (story RD3): pressed, the same place asks
  * first, naming the words it will set back, with "Undo them" and "Keep them"
  * where the button was. Used on a sitting's page in the diary and in the
  * chapter end's "This sitting".
@@ -32,7 +32,7 @@ export function UndoMarks({ sitting, look = 'app' }: { sitting: Sitting; look?: 
   if (!asking) {
     return (
       <button type="button" class={`${c.button} diary-undo`} onClick={() => setAsking(true)}>
-        Undo the marks from this sitting
+        Undo the marks from this session
       </button>
     );
   }
@@ -50,7 +50,7 @@ export function UndoMarks({ sitting, look = 'app' }: { sitting: Sitting; look?: 
     }
   };
   return (
-    <div class={c.ask} role="group" aria-label="Undo the marks from this sitting">
+    <div class={c.ask} role="group" aria-label="Undo the marks from this session">
       <p lang={sitting.language}>
         Set {listOf(named)} back to {words.length === 1 ? 'the level it had' : 'the levels they had'} before?
       </p>

@@ -254,7 +254,7 @@ export async function tabWithTheTextSheetOpenClosesItFirst(ctx) {
 export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
   const page = await openApp(ctx);
   const before = await page.evaluate(() => window.__e2e.levelsOf('cenaron'));
-  for (const button of ['Text', 'Desk']) {
+  for (const button of ['Text', 'Menu']) {
     if (button === 'Text') await page.openPlace('Text');
     else await page.openDesk();
     await settle();

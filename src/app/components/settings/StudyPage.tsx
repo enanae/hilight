@@ -43,17 +43,17 @@ const HEADING = /^H[1-6]$/;
 export function StudyPage(): JSX.Element {
   return (
     <div class="book-page-body">
-      <BookSection title="Stepping with the arrows">
+      <BookSection title="Next and previous word">
         <BookSwitch label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
         <BookSwitch label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
         <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
         <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
       </BookSection>
-      <BookSection title="Recall">
+      <BookSection title="Test yourself">
         <BookSwitch
           label="Cover the definition of Learning words"
-          hint="A Learning word opens on Recall: where you met it before, and Show definition"
+          hint="A Learning word opens on Test yourself: where you saw it before, and Show definition"
           checked={coverLearning.value}
           onChange={(on) => (coverLearning.value = on)}
         />

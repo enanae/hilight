@@ -7,7 +7,7 @@
 import { DEFAULT_LEVELS, type LevelConfig } from '../levels/config';
 
 export const KEY_UNTIL = 10;
-export const LEVEL_KEY_TEXT = 'Unknown: new · Learning: practising · Known: no line';
+export const LEVEL_KEY_TEXT = 'Unknown: new · Learning: practising · Known: plain text';
 
 let decided: boolean | null = null;
 
@@ -30,4 +30,4 @@ export function forgetLevelKey(): void {
 }
 
 /** What each of the app's own levels is for, in a level button's title (the key's words, one level at a time). */
-export const LEVEL_PURPOSE: Readonly<Record<number, string>> = { 0: 'New to you', 1: 'You are practising it', 2: 'You know it: no line' };
+export const LEVEL_PURPOSE: Readonly<Record<number, string>> = { 0: 'New to you', 1: 'You are practising it', 2: 'You know it: plain text' };

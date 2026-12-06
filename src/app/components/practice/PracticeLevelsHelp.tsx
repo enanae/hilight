@@ -33,7 +33,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         <div role="row" class="help-levels-row">
           {config.map((level) => (
             <span key={level.id} role="cell" class={'help-levels-cell' + (level.id === UNKNOWN || level.id === KNOWN || starts.get(level.id) === 'off' ? ' quiet' : ' step')}>
-              {level.id === UNKNOWN ? 'not saved, not practised' : level.id === KNOWN ? 'out of practice' : stepName(starts.get(level.id))}
+              {level.id === UNKNOWN ? 'not saved, not practised' : level.id === KNOWN ? 'not practised' : stepName(starts.get(level.id))}
             </span>
           ))}
         </div>
@@ -44,7 +44,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         <dt>Practice only suggests</dt>
         <dd>When a word climbs into the step of the next level up, the end of the session offers that level. After Produce, it asks whether you know the word now. Nothing changes until you choose.</dd>
         <dt>Levels you don’t practise stay out</dt>
-        <dd>In Settings, on the Study page, each of your levels has where its words start in practice. Choose Not practised for a level you keep for something else, such as names: it moves off the path, under Known, and its words are left out of how much of a book you know.</dd>
+        <dd>In Settings, on the Study page, each of your levels has where its words start in practice. Choose Not practised for a level you keep for something else, such as names: it moves to Other levels, under Known, and its words are left out of how much of a book you know.</dd>
       </dl>
     </div>
   );

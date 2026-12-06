@@ -38,6 +38,21 @@ function capitalised(word: string): string[] {
   return [first.toLocaleUpperCase('de') + rest.join('')];
 }
 
+/**
+ * The form to look up before the word itself, when the page printed it with
+ * a capital the word has lost (German Mutter, kept as mutter): Wiktionary's
+ * page names are case-sensitive, and a German word printed with a capital is
+ * most often a noun. Null in other languages, and when the print has no
+ * capital the word lacks.
+ */
+export function printedCapitalForm(language: string, word: string, printed: string | undefined): string | null {
+  if (language !== 'de' || !printed) return null;
+  const [first = ''] = [...printed];
+  if (first === first.toLocaleLowerCase('de')) return null;
+  const [form] = capitalised(word);
+  return form && form !== word ? form : null;
+}
+
 const MIN_NORDIC_LETTERS = 3;
 
 /**

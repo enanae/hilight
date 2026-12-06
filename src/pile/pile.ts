@@ -14,11 +14,11 @@ export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
   // Its detail names the reader's first level: see tappedDetail.
   { id: 'tapped', name: 'Marked while reading', detail: 'Words you tapped New, still to get a level' },
-  { id: 'before', name: 'Before you read', detail: "The book's most used words, then your next page" },
-  { id: 'came-back', name: 'Came back most', detail: 'Met three times or more in pages you read' },
+  { id: 'before', name: 'Most common in this book', detail: "The book's most used words, then your next page" },
+  { id: 'came-back', name: 'Seen most often', detail: 'Seen three times or more in pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
-  { id: 'coming-up', name: 'Coming up', detail: 'Most met in the next pages' },
-  { id: 'marked', name: 'Marked all at once', detail: 'Set to Known by Mark the rest known' },
+  { id: 'coming-up', name: 'In the next pages', detail: 'Seen most in the next pages' },
+  { id: 'marked', name: 'Marked known in one go', detail: 'Set to Known by Mark the rest known' },
 ];
 
 /** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */
@@ -247,8 +247,8 @@ function withoutCut(sort: Sort, word: string): Sort {
 }
 
 /** What a word put outside the levels is called: Not a word when it was cut out, else Not for me. */
-export function skipName(sort: Sort, word: string): 'Not a word' | 'Not for me' {
-  return sort.cut?.includes(word) ? 'Not a word' : 'Not for me';
+export function skipName(sort: Sort, word: string): 'Not a word' | 'Ignored' {
+  return sort.cut?.includes(word) ? 'Not a word' : 'Ignored';
 }
 
 /** A pass answer changed on the check screen. */
@@ -397,7 +397,7 @@ export function cleanSort(value: unknown): Sort | null {
 /** "Met 6 times, 2 more ahead · looked up 2 times". */
 export function metLine(item: Pick<Candidate, 'met' | 'ahead' | 'looked'>): string {
   const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
-  const met = item.met === 0 ? 'Not met yet' : `Met ${times(item.met)}`;
+  const met = item.met === 0 ? 'Not seen yet' : `Seen ${times(item.met)}`;
   const ahead = item.ahead === 0 ? 'none ahead' : `${item.ahead} more ahead`;
   return `${met}, ${ahead}${item.looked > 1 ? ` · looked up ${times(item.looked)}` : ''}`;
 }

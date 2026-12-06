@@ -43,7 +43,7 @@ const ROOT = resolve(E2E, '..');
 const BUILD = process.env.HILIGHT_BUILD_DIR || join(E2E, '.artifacts', 'build');
 const BASE = '/hilight/';
 const SCENE_TIMEOUT_MS = 180_000;
-/** The Chinese and Japanese word data are large files: their download and start may take a while. */
+/** The Chinese and Japanese language pack are large files: their download and start may take a while. */
 const ANALYSER_TIMEOUT_MS = 150_000;
 
 // ─── Arguments ─────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ const CATALOG = [
   ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: search and filters stay at the top.'],
   ['settings', 'settings', BOTH, 'Settings, each page of the book (and each tab of Try on your book) from its top to its end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
-  ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese word data, on opening the Japanese book.'],
+  ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese language pack, on opening the Japanese book.'],
   ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
   ['review-marked', 'review-marked', BOTH, 'The word-by-word mode after 2 (desktop) or the Learning button (phone): the word marked, the definition still on it.'],
   ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known" (the K key).'],
@@ -581,7 +581,7 @@ const SCENES = [
         await settle(page);
         await ctx.capture(key, { note: `"${word}"` });
       }
-      await page.clickButton('Here', { within: '.hl-popup' });
+      await page.clickButton('In context', { within: '.hl-popup' });
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
       await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state'), { message: 'the level message in the header' });
       await settle(page);
@@ -962,7 +962,7 @@ const SCENES = [
       const shown = loading && (await ctx.capture('zh-downloading', { note: loading, quick: true, still: () => document.querySelector('#footline .footline-analyser') !== null }));
       if (!shown) ctx.skip('zh-downloading', 'the word data was ready before the bar could be captured');
       const ready = await waitForAnalyser(page);
-      if (!ready) throw new Error('the Chinese word data did not finish loading');
+      if (!ready) throw new Error('the Chinese language pack did not finish loading');
       await waitForOpenBook(page);
       ctx.chapter = await goToProse(page, 400);
       await ctx.capture('zh-reading', { note: ctx.chapterNote() });

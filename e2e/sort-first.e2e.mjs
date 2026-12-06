@@ -77,7 +77,7 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   await answerRound(page);
 
   // The short check: the Know it words in one row, which opens to them.
-  await onScreen(page, ['Check before they count', '16 Know it'], 'the short check');
+  await onScreen(page, ['Review before saving', '16 Know it'], 'the short check');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-check-row').length), 4, 'only the other answers are listed');
   await shot(page, 'sf3-short-check');
   await page.clickButton('16 Know it');
@@ -149,10 +149,10 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
   await startReading(page);
   await page.openPlace('Sort');
-  await onScreen(page, ['Before you read', "The book's most used words, then your next page"], 'the source');
+  await onScreen(page, ['Most common in this book', "The book's most used words, then your next page"], 'the source');
   const first = await page.evaluate(() => document.querySelector('.sort-sources button')?.innerText ?? '');
-  assert.match(first, /Before you read/, 'listed first');
-  await page.clickButton('Before you read', { partial: true });
+  assert.match(first, /Most common in this book/, 'listed first');
+  await page.clickButton('Most common in this book', { partial: true });
   assert.ok(!(await sortText(page)).includes('How many'), 'a round is always 20');
   await onScreen(page, ['Sort 20 words'], 'Sort 20 words');
   await page.close();
@@ -188,7 +188,7 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
 
 /**
  * A round from a chapter end ends with that chapter's Mark the rest card (study R3), which asks in place (C1), and the
- * ink button goes on to the next chapter. A line under the next page says how many of its words are still unmarked (E1).
+ * ink button goes on to the next chapter. A line under the next page says how many of its words are still unknown (E1).
  */
 export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // A book of several chapters: the round's end has a next chapter to go on to.
@@ -210,8 +210,8 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   }
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Save'), { message: 'the check' });
   await page.clickButton('Save', { partial: true });
-  await page.waitFor(() => /still unmarked\./.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: "the chapter's card" });
-  assert.match(await page.waitFor(() => document.querySelector('.sort-next-left')?.textContent, { message: 'the line under the next page' }), /(words? in these lines (is|are) still unmarked|Every word in these lines has a level now)/);
+  await page.waitFor(() => /still unknown\./.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: "the chapter's card" });
+  assert.match(await page.waitFor(() => document.querySelector('.sort-next-left')?.textContent, { message: 'the line under the next page' }), /(words? in these lines (is|are) still unknown|Every word in these lines has a level now)/);
   const ink = await page.evaluate(() => document.querySelector('.sort-start-reading')?.textContent ?? '');
   assert.match(ink, /^Go on to /, 'the ink button goes on to the next chapter');
   await shot(page, 'r3-round-end');
@@ -241,7 +241,7 @@ export async function desktopRoundEndWithKeys(ctx) {
   await pressInLead(page, 'I know some');
   await onScreen(page, ['Know it'], 'the first word');
   await answerRound(page, { keys: true });
-  await onScreen(page, ['Check before they count'], 'the check');
+  await onScreen(page, ['Review before saving'], 'the check');
   await page.key('Enter');
   for (let i = 0; i < 4; i++) {
     await onScreen(page, ['Show the definition'], `Not sure card ${i + 1}`);

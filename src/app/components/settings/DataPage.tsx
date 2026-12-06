@@ -41,7 +41,7 @@ export function DataPage(): JSX.Element {
           </div>
           <div class="data-row">
             <span class="data-row-text">
-              Fetch words before reading
+              Look up words ahead of time
               <span class="try-hint">{`Sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</span>
             </span>
             <FetchAheadPill />
@@ -341,7 +341,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
     rows.push({
       key: `analyser-${code}`,
       language: code,
-      name: `${languageName(code)} word data`,
+      name: `${languageName(code)} language pack`,
       bytes: onDevice ? info.sizeMb * MB : 0,
       colour: 'teal',
       note: state.kind === 'loading' ? `Downloading ${Math.round(state.progress * 100)}%` : state.kind === 'failed' ? 'Could not be loaded' : undefined,
@@ -432,7 +432,7 @@ function GoesOutDetails(): JSX.Element {
         your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing is sent when
         your browser asks sites not to track it.
       </p>
-      <p class="try-hint">HiLight itself, its font and its word data come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
+      <p class="try-hint">HiLight itself, its font and its language packs come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
     </details>
   );
 }
@@ -463,7 +463,7 @@ function BackupRow(): JSX.Element {
           <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup())}>Back up</SmallAction>
           <SmallAction onClick={() => input.current?.click()}>Open a backup</SmallAction>
         </span>
-        <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or word list file to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
+        <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or saved word list to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       </div>
     </div>
   );
@@ -477,7 +477,7 @@ function UseRecord(): JSX.Element {
   return (
     <>
       <BookSwitch
-        label="Keep a use record"
+        label="Keep usage statistics"
         hint="When you read, for your own look back"
         checked={useRecordOn.value}
         onChange={(on) => {
@@ -505,7 +505,7 @@ function UseRecord(): JSX.Element {
           kept && (
             <>
               {saved !== null && `Saved ${saved}. `}
-              <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the record</SmallAction>
+              <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the statistics</SmallAction>
             </>
           )
         )}

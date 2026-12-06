@@ -623,7 +623,7 @@ const SCENES = [
   },
   // ── Word-by-word mode
   {
-    id: 'mode-first', group: 'Stepping with the arrows',
+    id: 'mode-first', group: 'Next and previous word',
     async run(page, t) {
       await define(page, 'Capítulo');
       await waitForLookup(page);
@@ -634,7 +634,7 @@ const SCENES = [
     },
   },
   {
-    id: 'mode-last', group: 'Stepping with the arrows', dark: true,
+    id: 'mode-last', group: 'Next and previous word', dark: true,
     async run(page, t) {
       await defineLastWord(page);
       await page.key('n');
@@ -644,7 +644,7 @@ const SCENES = [
     },
   },
   {
-    id: 'mode-book-end', group: 'Stepping with the arrows',
+    id: 'mode-book-end', group: 'Next and previous word',
     async run(page, t) {
       await chooseEntry(page, 2);
       await defineLastWord(page);
@@ -657,7 +657,7 @@ const SCENES = [
     },
   },
   {
-    id: 'all-words', group: 'Stepping with the arrows', settings: { 'hilight-word-mode-all-words': 'on' },
+    id: 'all-words', group: 'Next and previous word', settings: { 'hilight-word-mode-all-words': 'on' },
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);

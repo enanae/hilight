@@ -221,8 +221,10 @@
   min-width: 1rem;
   border-bottom: 1px dotted var(--border-control);
 }
+/* The value stays whole (Safari walk, 6 Dec: "Skips known · g…"); the name wraps instead, as a book's contents do. */
 .contents-value {
-  flex-shrink: 4;
+  flex-shrink: 0;
+  max-width: 60%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

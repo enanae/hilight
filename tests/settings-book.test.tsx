@@ -184,11 +184,11 @@ describe('what the pages show, as the mockups draw them', () => {
   it('offers to save or delete the use record only once it holds counts', () => {
     requestSettingsPlace({ page: 'data' });
     render(<SettingsBook />);
-    expect(within(dialog()).queryByRole('button', { name: 'Delete the record' })).toBeNull();
+    expect(within(dialog()).queryByRole('button', { name: 'Delete the statistics' })).toBeNull();
     act(() => {
       localStorage.setItem(USE_RECORD_KEY, JSON.stringify({ on: true, days: { '2026-12-01': { book: 1 } } }));
       useRecordVersion.value++;
     });
-    expect(within(dialog()).getByRole('button', { name: 'Delete the record' })).toBeTruthy();
+    expect(within(dialog()).getByRole('button', { name: 'Delete the statistics' })).toBeTruthy();
   });
 });

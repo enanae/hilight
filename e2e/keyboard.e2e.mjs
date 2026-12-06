@@ -207,7 +207,7 @@ export async function keyboardReachesTheDeskAndTheNoteBox(ctx) {
 
   // The desk opened with the mouse: an arrow takes its first place, the arrows move on, Tab goes round to the footline.
   await page.evaluate(() => document.activeElement.blur());
-  await page.clickButton('Desk');
+  await page.clickButton('Menu');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
   await page.key('ArrowRight');
   assert.equal((await focused()).text, 'Vocabulary', 'an arrow takes the first place');

@@ -2,7 +2,7 @@
  * Stories Q13 and Q14 (round 6, 2A and 2D): the end of a chapter and the end of the book, in the page under the
  * last line.
  *
- * - A chapter ends with an ornament and "End of <chapter>", then "N words in this chapter are still unmarked."
+ * - A chapter ends with an ornament and "End of <chapter>", then "N words in this chapter are still unknown."
  *   with Mark them Known, the warm-up for the next chapter when it has words to practise, and a full-width
  *   "Go on to <next chapter>". Mark them Known asks in the same card, its answers where the button was.
  * - The book ends with "The end of <title>", how much of it the reader knew at its first opening and now, the
@@ -71,7 +71,7 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.ornament, '❦');
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
-  assert.match(parts.cards[0], /^\d+ words in this chapter are still unmarked\.$/);
+  assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
   assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known']);
   assert.equal(parts.go, 'Go on to El puente');
@@ -110,8 +110,8 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const keep = await rectOf(page, '.hl-mark-rest-keep');
   assert.ok(Math.abs(yes.top - button.top) <= 1 && Math.abs(yes.width - button.width) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').textContent.trim()), `Mark ${count} Known`);
-  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unmarked under the answer, 8 px or more away');
-  // Leave them unmarked: the card as it was, Mark them Known where it was.
+  assert.ok(keep.top >= yes.bottom + 8, 'Leave them unknown under the answer, 8 px or more away');
+  // Leave them unknown: the card as it was, Mark them Known where it was.
   await page.click(keep.x, keep.y);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known again' });
   const again = await rectOf(page, '.hl-mark-rest-btn');
@@ -124,7 +124,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
   // Nothing left to mark: the card says where the marked words can be looked over (story SP9).
   await page.waitFor(
-    () => !window.__e2e.root().querySelector('.hl-mark-rest-btn') && window.__e2e.root().querySelector('.hl-mark-rest')?.textContent.includes('Marked all at once'),
+    () => !window.__e2e.root().querySelector('.hl-mark-rest-btn') && window.__e2e.root().querySelector('.hl-mark-rest')?.textContent.includes('Marked known in one go'),
     { message: 'the card gives way to the note of where to look the words over' },
   );
   await page.clickButton('Undo');
@@ -164,7 +164,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 3);
   await shot(page, 'chapter-end-warm-up');
-  // The diary's "This sitting" card may come first; Mark the rest comes before the warm-up.
+  // The diary's "This session" card may come first; Mark the rest comes before the warm-up.
   const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));
   const warmUp = card.order.findIndex((c) => c.includes('hl-warmup'));
   assert.ok(markRest >= 0 && markRest < warmUp, `mark the rest, then the warm-up (${card.order})`);

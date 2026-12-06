@@ -166,7 +166,7 @@ export async function marksTakeNoRoomWithFourLevels(ctx) {
 
 /**
  * A level practice leaves out ("Not practised") is off the path: on the Marks
- * page it sits under Known, below "Off the path"; a tap moves a word along the
+ * page it sits under Known, below "Other levels"; a tap moves a word along the
  * path past it; the popup lists it after Known, and its digit follows that order.
  */
 export async function levelOffThePath(ctx) {
@@ -182,7 +182,7 @@ export async function levelOffThePath(ctx) {
   await openSettingsAt(page, 'try', 'marks');
   const lists = await page.evaluate(() => [...document.querySelectorAll('.level-cards')].map((list) => [...list.querySelectorAll('.level-card')].map((card) => card.getAttribute('aria-label'))));
   assert.deepEqual(lists, [['Unknown', 'Learning', 'Known'], ['Useful nouns']], 'the path, then the level off it');
-  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Off the path')), 'the group is named');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Other levels')), 'the group is named');
   await closeSettings(page);
 
   const word = await page.evaluate(() => {
