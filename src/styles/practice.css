@@ -597,6 +597,18 @@
 .practice-content .practice-actions > .practice-back {
   font-size: var(--text-base);
 }
+/* On a phone the two answers beside Undo each keep their words on one line (Did not know wrapped on an iPhone while
+   Knew it did not): 14 px words and 8 px sides. */
+@media (max-width: 600px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+    padding-inline: var(--space-4);
+    font-size: var(--text-base);
+    white-space: nowrap;
+  }
+  .practice-content .practice-actions > .practice-back {
+    padding-inline: var(--space-4);
+  }
+}
 /* Undo is 4 px shorter at each end than the answers beside it: its reach makes up for it, so it too takes the finger
    up to the bar's line and down to its foot. */
 .practice-content .practice-actions > .practice-back::after {

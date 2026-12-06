@@ -78,6 +78,8 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
       const answers = await page.evaluate(() => ['.practice-missed', '.practice-knew'].map((s) => document.querySelector(s)).map((b) => ({ main: b.classList.contains('btn-primary'), width: Math.round(b.getBoundingClientRect().width) })));
       assert.deepEqual(answers.map((a) => a.main), [false, false], 'Did not know and Knew it are ordinary buttons');
       assert.ok(Math.abs(answers[0].width - answers[1].width) <= 1, 'Did not know and Knew it are as wide as each other');
+      const lines = await page.evaluate(() => ['.practice-missed', '.practice-knew'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)));
+      assert.equal(lines[0], lines[1], 'Did not know and Knew it are on one line each');
       await tap(page, '.practice-knew');
     }
     await new Promise((r) => setTimeout(r, 150));
