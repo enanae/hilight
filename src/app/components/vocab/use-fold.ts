@@ -1,7 +1,7 @@
 /**
  * On a phone held upright, Vocabulary's title row (the title and Words / Phrases) sticks at the top of the list, and the
  * search field, the share line and the order row scroll away under it with the list (story VT17). Once the search
- * field has gone under the title row, a Search button fades in where room was kept for it. Nothing changes height and
+ * field has gone under the title row, the title fades out and Search and Choose fade in where it was. Nothing changes height and
  * nothing moves sideways, so the list never jumps under the finger: the button's opacity follows the scroll position,
  * set straight on the element on each scroll, with no redraw of the panel.
  */
@@ -31,6 +31,8 @@ export function useCompactBar(scroller: RefObject<HTMLElement | null>, button: R
       shown = opacity;
       shortcut.style.opacity = String(opacity);
       shortcut.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      // The title gives way to the buttons over the same stretch of scrolling (they take its place in the row).
+      row?.style.setProperty('--vt-compact', String(opacity));
     };
     update();
     list.addEventListener('scroll', update, { passive: true });
