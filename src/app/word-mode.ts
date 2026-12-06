@@ -290,7 +290,7 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
-  sayLevelInHeader(word, level, stored, move);
+  sayLevelInHeader(word, level, stored);
   if (move) stepAfterMark(word, level);
 }
 
@@ -309,20 +309,19 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
 }
 
 /**
- * The panel's header says the level just set, with Undo, for a few seconds (story Q11): the word the level was set
- * on goes back to the level it had, wherever the panel is by then. When the panel has moved on to the next word
- * (`moved`), the message names the word it was for, "hermano: Learning" (story RT4), so the new word does not
- * look marked.
+ * The panel's top row says the level just set, with Undo (stories Q11 and MA1), until the reader's next step: the word
+ * the level was set on goes back to the level it had, wherever the panel is by then. The message always names the
+ * word ("hermano: Learning", story RT4), so a word moved on to does not look marked, and pressing the level a word
+ * has already (Unknown on a word with no level) still says it took ("camina: Unknown").
  */
-function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>, moved: boolean): void {
+function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>): void {
   const word = span.dataset.word;
   if (!word) return;
   const lang = language.value;
   const before = vocabulary.level(lang, word);
-  if (before === level) return;
   void stored.then(() =>
     showHeaderNote({
-      text: moved ? `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}` : levelOf(levels.value, level).name,
+      text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}`,
       undo: () => {
         clearHeaderNote();
         void vocabulary.set(lang, [{ word, level: before }]);

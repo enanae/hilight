@@ -75,9 +75,9 @@ describe('The Fix tab', () => {
     // The word-by-word mode stays on (no reader re-splits this page, so the same span is defined again).
     expect(definition.value?.word).toBe('骆');
     // One undo offer: in the popup's state line, not in a toast as well.
-    expect(popupUndo.value?.message).toBe('骆闻 is now treated as one word');
+    expect(popupUndo.value?.message).toBe('骆闻: one word');
     expect(toasts.value).toEqual([]);
-    expect(stateLine()?.textContent).toBe('骆闻 is now treated as one wordUndo');
+    expect(stateLine()?.textContent).toBe('骆闻: one wordUndo');
     // The tool closed: the word is shown again with its levels and moves.
     expect(popup.queryByRole('button', { name: 'Split' })).toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Undo' }));
@@ -86,7 +86,7 @@ describe('The Fix tab', () => {
     expect(toasts.value).toEqual([]);
   });
 
-  it('hands the undo over to a toast when the popup closes before it is used', async () => {
+  it('ends the undo with the panel, without a toast, when the popup closes before it is used (MA9)', async () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
@@ -96,7 +96,7 @@ describe('The Fix tab', () => {
       definition.value = null;
     });
     expect(popupUndo.value).toBeNull();
-    expect(toasts.value.map((t) => t.message)).toEqual(['骆闻 is now treated as one word']);
+    expect(toasts.value).toEqual([]);
   });
 
   it('offers a join across a single space but not across other text or into the next block', async () => {

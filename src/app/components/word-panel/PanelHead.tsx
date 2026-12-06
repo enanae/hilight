@@ -1,9 +1,9 @@
 /**
  * The top of the word panel (stories R5, Q6 and Q11): the headword with its
  * reading, ▶ to hear it, and at the right end the word class ("verb · rozar").
- * For a few seconds after a level change the right end says the new level with
- * Undo; at a chapter's edge it says so ("End of chapter II"). The header keeps
- * its height whatever it says.
+ * Above it, the panel's top row (round A, story MA1): what was just done with
+ * Undo, or the chapter's edge ("End of chapter II"), beside the grab handle.
+ * The row is 40 px tall whatever it says, so the panel never changes height.
  */
 import type { ComponentChildren } from 'preact';
 import { headerNote, type HeaderNote } from '../../panel-state';
@@ -36,44 +36,30 @@ function panelNote(): HeaderNote | null {
 }
 
 /**
- * The low sheet's state line (story LP5), between its one line and the levels: what the header's right end says in the
- * full panel (the level just set with Undo, the chapter's edge), there only while it says something.
+ * A message split where the word it is about ends: "comer césped: one word" is "comer césped" and ": one word". Only
+ * the word is cut short when the row is narrow, never what happened to it (story MA2).
  */
-export function LowState({ edge }: { edge: string | null }) {
-  const note = panelNote();
-  if (!edge && !note) return null;
-  return (
-    <div class="word-panel-low-state">
-      <HeadEnd note={note} edge={edge} wordClass="" />
-    </div>
-  );
+export function messageParts(text: string): { word: string; rest: string } {
+  const at = text.indexOf(': ');
+  return at > 0 ? { word: text.slice(0, at), rest: text.slice(at) } : { word: '', rest: text };
 }
 
-export function PanelHead({ heading, say, lang, wordClass, edge }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; edge: string | null }) {
-  const note = panelNote();
+/**
+ * The panel's top row (story MA1): the message (else the chapter's edge) at its left, the grab handle (drawn by the panel, under the row) in
+ * the middle, Undo at its right. The row lets drags through to the handle everywhere but on Undo.
+ */
+export function PanelTopRow({ edge }: { edge: string | null }) {
+  // The last mark's Undo first: at a chapter's end the word just marked can still be put right.
+  const note = panelNote() ?? (edge ? { text: edge } : null);
+  const parts = note ? messageParts(note.text) : null;
   return (
-    <div class="hl-popup-head word-panel-head">
-      <div class="hl-popup-head-main word-panel-word">{heading}</div>
-      {canSpeak() && (
-        <button type="button" class="word-panel-say" aria-label="Hear it" title="Hear it" onClick={() => speak(say, lang)}>
-          <span aria-hidden="true">▶</span>
-        </button>
-      )}
-      <HeadEnd note={note} edge={edge} wordClass={wordClass} />
-    </div>
-  );
-}
-
-/** The right end: the chapter's edge, else a level just set with its Undo, else the word class. */
-function HeadEnd({ note, edge, wordClass }: { note: HeaderNote | null; edge: string | null; wordClass: string }) {
-  if (edge) return <span class="word-panel-state">{edge}</span>;
-  if (note) {
-    return (
-      <span class="word-panel-state">
-        <span class="word-panel-state-text" title={note.text}>
-          {note.text}
-        </span>
-        {note.undo && (
+    <div class="word-panel-state">
+      <span class="word-panel-top-message" title={note?.text}>
+        {parts?.word && <b class="word-panel-top-word">{parts.word}</b>}
+        {parts && <span class="word-panel-top-rest">{parts.rest}</span>}
+      </span>
+      <span class="word-panel-top-end">
+        {note?.undo && (
           <button
             type="button"
             class="word-panel-undo"
@@ -88,7 +74,20 @@ function HeadEnd({ note, edge, wordClass }: { note: HeaderNote | null; edge: str
           </button>
         )}
       </span>
-    );
-  }
-  return wordClass ? <span class="word-panel-class">{wordClass}</span> : null;
+    </div>
+  );
+}
+
+export function PanelHead({ heading, say, lang, wordClass }: { heading: ComponentChildren; say: string; lang: string; wordClass: string }) {
+  return (
+    <div class="hl-popup-head word-panel-head">
+      <div class="hl-popup-head-main word-panel-word">{heading}</div>
+      {canSpeak() && (
+        <button type="button" class="word-panel-say" aria-label="Hear it" title="Hear it" onClick={() => speak(say, lang)}>
+          <span aria-hidden="true">▶</span>
+        </button>
+      )}
+      {wordClass && <span class="word-panel-class">{wordClass}</span>}
+    </div>
+  );
 }

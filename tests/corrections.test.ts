@@ -217,7 +217,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
     expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh' });
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now treated as one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟: one word');
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] } });
     expect((await load()).corrections.value.zh?.joins).toEqual(['骆闻舟']);
   });
@@ -234,7 +234,7 @@ describe('stored corrections', () => {
     const { joinWords, splitWord, corrections, toasts } = await load();
     splitWord('ko', '대학생이', ['대학생', '이']);
     joinWords('ko', '김철수', { quiet: true });
-    expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
+    expect(toasts.value.at(-1)?.message).toBe('대학생이: split into 대학생 + 이');
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value.ko).toEqual({ joins: ['김철수'], splits: [], forms: [], names: [] });
   });
@@ -242,7 +242,7 @@ describe('stored corrections', () => {
   it('keeps a form for one place apart from the form for every place, and says where (story FX4)', async () => {
     const { setDictionaryForm, describeCorrection, correctionList, corrections, toasts } = await load();
     setDictionaryForm('es', 'era', 'ser', { at: ['Letra', 'elegante'] });
-    expect(toasts.value.at(-1)?.message).toBe('era is now looked up as ser here');
+    expect(toasts.value.at(-1)?.message).toBe('era: looked up as ser here');
     setDictionaryForm('es', 'era', 'época');
     expect(corrections.value.es?.forms).toEqual([
       { printed: 'era', form: 'ser', at: ['letra', 'elegante'] },
@@ -304,7 +304,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     splitWord('zh', '骆闻舟', ['骆闻', '舟']);
     expect(corrections.value.zh).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is no longer treated as one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟: not one word');
   });
 
   it('keeps a split only when its parts make the word', async () => {
@@ -313,7 +313,7 @@ describe('stored corrections', () => {
     expect(corrections.value.ko).toBeUndefined();
     splitWord('ko', '대학생이', ['대학생', '이']);
     expect(corrections.value.ko?.splits).toEqual([{ text: '대학생이', parts: ['대학생', '이'] }]);
-    expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
+    expect(toasts.value.at(-1)?.message).toBe('대학생이: split into 대학생 + 이');
   });
 
   it('loads corrections stored before names existed', async () => {
@@ -378,7 +378,7 @@ describe('stored corrections', () => {
     addName('en', 'Dedalus', 'dedalus');
     removeCorrection('en', { kind: 'name', text: 'Dedalus' });
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Dedalus is no longer ignored');
+    expect(toasts.value.at(-1)?.message).toBe('Dedalus: Not ignored');
   });
 
   it("keeps another tab's name when this tab makes the next correction", async () => {
@@ -397,16 +397,16 @@ describe('stored corrections', () => {
     joinName('zh', '骆闻舟');
     expect(corrections.value.zh).toEqual({ joins: ['骆闻舟'], splits: [], forms: [], names: ['骆闻舟'] });
     // Quiet: the toast is still the join's.
-    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now treated as one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻: one word');
   });
 
   it('removes a dictionary form set back to the printed word', async () => {
     const { setDictionaryForm, corrections, toasts } = await load();
     setDictionaryForm('ko', '팔을', '팔');
     expect(corrections.value.ko?.forms).toEqual([{ printed: '팔을', form: '팔' }]);
-    expect(toasts.value.at(-1)?.message).toBe('팔을 is now looked up as 팔');
+    expect(toasts.value.at(-1)?.message).toBe('팔을: looked up as 팔');
     setDictionaryForm('ko', '팔을', ' 팔을 ');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('팔을 is no longer looked up as 팔');
+    expect(toasts.value.at(-1)?.message).toBe('팔을: not looked up as 팔');
   });
 });

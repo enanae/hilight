@@ -46,7 +46,7 @@ import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
 import { PhraseTranslation } from './PhraseTranslation';
 import { POPUP_NAME_ID } from './popup-ids';
-import { LowState, PanelHead } from './word-panel/PanelHead';
+import { PanelHead } from './word-panel/PanelHead';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { joinPhrase, namePhrase, phraseJoinable } from '../word-mode';
 import { definitionShown } from '../word-sheet';
@@ -69,7 +69,6 @@ export function PhraseSheet({
   phrase,
   onResize,
   bodyRef,
-  edge,
   low = null,
 }: {
   /** The sheet's handle (DefinitionPopup.tsx): placed after the header in the accessibility tree. */
@@ -77,8 +76,6 @@ export function PhraseSheet({
   phrase: Phrase;
   onResize(): void;
   bodyRef: Ref<HTMLDivElement>;
-  /** What the header says at a chapter's edge, or null. */
-  edge: string | null;
   /** On a phone, the low sheet (as a word's, stories LP1 to LP7): the one line, the levels and ‹ Close ›; a tap on the line opens the whole panel. */
   low?: { onOpen(): void } | null;
 }) {
@@ -132,9 +129,9 @@ export function PhraseSheet({
     const name = levelName(level);
     // Said by the page's live region, as a word's level is ("el gato: Learning").
     say(`${next.text}: ${name}`);
-    // The header says the level with Undo, as for a word (story Q11); undoing a first save forgets the phrase.
+    // The top row says the level with Undo, as for a word (story MA1); undoing a first save forgets the phrase.
     showHeaderNote({
-      text: name,
+      text: `${next.text}: ${name}`,
       undo: () => {
         clearHeaderNote();
         void (before ? phraseStore.put(before) : phraseStore.remove(lang, id));
@@ -146,7 +143,7 @@ export function PhraseSheet({
     const removed = await phraseStore.remove(lang, id);
     if (!removed) return;
     say(`${removed.text}: forgotten`);
-    offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
+    offerUndo('Phrase forgotten', () => phraseStore.put(removed), { quiet: true });
   }
 
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
@@ -162,10 +159,7 @@ export function PhraseSheet({
         bodyRef={bodyRef}
         controls={band(
           null,
-          <>
-            {endsTip && <PhraseTip tip={endsTip} />}
-            <LowState edge={edge} />
-          </>,
+          endsTip && <PhraseTip tip={endsTip} />,
         )}
       >
         <PhraseLowLine
@@ -198,7 +192,6 @@ export function PhraseSheet({
           say={text}
           lang={lang}
           wordClass={single ? 'sentence' : phrase.sentence ? 'sentence' : 'phrase'}
-          edge={edge}
         />
       }
       corner={corner}
@@ -385,7 +378,7 @@ export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promis
   await phraseStore.remove(lang, from.id);
   say(`${next.text}: ${levelName(from.level)}`);
   showHeaderNote({
-    text: levelName(from.level),
+    text: `${next.text}: ${levelName(from.level)}`,
     undo: () => {
       clearHeaderNote();
       void phraseStore.remove(lang, next.id).then(() => phraseStore.put(from));

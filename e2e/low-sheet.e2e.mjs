@@ -34,7 +34,7 @@ const sheet = (page) =>
       back: rect(popup.querySelector('[aria-label="Previous word"]')),
       next: rect(popup.querySelector('[aria-label="Next word"]')),
       close: rect(popup.querySelector('.panel-nav-close')),
-      state: popup.querySelector('.word-panel-low-state')?.textContent ?? null,
+      state: popup.querySelector('.word-panel-state')?.textContent ?? null,
     };
   });
 
@@ -177,7 +177,7 @@ export async function theStateLineGrowsTheSheetUpwardsOnly(ctx) {
   const page = await openCasa(ctx);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'the state line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state'), { message: 'the state line' });
   await wait(page, 300);
   const after = await sheet(page);
   assert.match(after.state, /Undo/);
@@ -312,7 +312,7 @@ export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
   await selectPhrase(page, 'Marta', 3);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'the state line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state'), { message: 'the state line' });
   await wait(page, 300);
   const after = await sheet(page);
   assert.ok(after.low, 'still low');

@@ -53,6 +53,7 @@ import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
+import { clearPanelMessage } from './panel-state';
 import {
   actionToast,
   markToastTimedOut,
@@ -130,6 +131,8 @@ export const reader = createReader({
   onTapNear: (span) => {
     if (!tapGivesMeaning(gestureScheme.value)) return false;
     if (closeLightSurfaces()) return true;
+    // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
+    clearPanelMessage();
     closePhrase();
     showMeaning(span);
     return true;
@@ -137,6 +140,8 @@ export const reader = createReader({
   onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
+    // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
+    clearPanelMessage();
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
     // level, unless the reader swapped the mouse's gestures (Settings → Taps).
     const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
