@@ -16,7 +16,7 @@ import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMea
 import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
 import { Icon } from './components/Icon';
-import { beginnerSlipDone } from './beginner-slip';
+import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch, pressWord } from './input-modality';
 import { firstGestureLine, tipWay } from './tips';
 
@@ -101,7 +101,6 @@ export async function offerSortFirst(lang: string): Promise<void> {
  */
 function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): void; asksTap: boolean }): JSX.Element {
   const [isNew, setNew] = useState(false);
-  const [tapPicked, setTapPicked] = useState(false);
   const name = languageName(lang);
   return (
     <section class="hl-before" aria-label="Before page one" lang="en" dir="ltr">
@@ -127,6 +126,7 @@ function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): voi
             onClick={() => {
               // Told here that so many underlined words is normal: the slip saying it later never comes (study D2-B).
               beginnerSlipDone(lang);
+              noteNewTo(lang);
               setNew(true);
             }}
           >
@@ -138,8 +138,7 @@ function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): voi
             type="button"
             class="hl-end-button"
             onClick={() => {
-              // A reader who knows some is most likely to mark and read on, unless they already said how they read.
-              if (asksTap && !tapPicked) setTapMarks(true);
+              // What a tap does stays as the row above shows it: switching it here surprised readers (R18, Q1).
               // The beginner's slip ("new to X") is not for a reader who just said they know some (R18).
               beginnerSlipDone(lang);
               markShown(lang);
@@ -158,7 +157,7 @@ function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): voi
         <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer underlined words.</p>
       </div>
       {/* What a tap does, said once here instead of a tip as the book opens (round A, MA8); the tap question says it itself. */}
-      {asksTap ? <TapQuestion onPick={() => setTapPicked(true)} /> : <p class="hl-before-gesture">{firstGestureLine(tipWay.value)}</p>}
+      {asksTap ? <TapQuestion /> : <p class="hl-before-gesture">{firstGestureLine(tipWay.value)}</p>}
     </section>
   );
 }

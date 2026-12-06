@@ -23,7 +23,7 @@ import { closePhrase, firstPiece, openSentence, shownPhrase } from '../phrases/s
 import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
-import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { defineWord, forgetMoveOn, nextOpenMovesOn, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, addNameRun, joinWords, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
@@ -129,7 +129,8 @@ function open(span: HTMLElement, onScreen: boolean): void {
 }
 
 function openStop(span: HTMLElement): void {
-  if (!openChunk(span, true)) defineWord(span);
+  if (openChunk(span, true)) forgetMoveOn();
+  else defineWord(span);
 }
 
 /** Where a step starts from: the word in focus, or the end of the phrase shown (a chunk the mode stopped on, or any phrase on the page) that the step leaves by. */
@@ -301,6 +302,7 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
 function stepAfterMark(marked: HTMLElement, level: Level): void {
   const includeKnown = stopAtKnown.value;
   const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
+  nextOpenMovesOn();
   step(1, (from) => {
     let found = reader.wordBeside(from, 1, includeKnown);
     while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, includeKnown);
@@ -363,6 +365,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const found = reader.wordBeside(span, 1, stopAtKnown.value);
   if (found) {
     rememberStep(span, found.span);
+    nextOpenMovesOn();
     open(found.span, found.onScreen);
   }
   else {
@@ -434,7 +437,10 @@ export function namePhrase(): void {
       const span = place ? spanAt(place) : null;
       if (!span) return;
       const found = reader.wordBeside(span, 1, stopAtKnown.value);
-      if (found) open(found.span, found.onScreen);
+      if (found) {
+        nextOpenMovesOn();
+        open(found.span, found.onScreen);
+      }
       else defineWord(span);
     },
     (undo) => async () => keepWordAfter(() => void undo()),

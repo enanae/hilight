@@ -108,9 +108,13 @@ export async function phoneSortClosedHalfDoneCarriesOn(ctx) {
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');
   await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const known = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
   await page.clickButton('Know it');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+  // The word answered before closing is saved, not lost (R18, Q2).
+  await page.waitFor((w) => window.__e2e.words().some((s) => s.textContent.toLowerCase() === w.toLowerCase() && s.dataset.level === '2'), { message: `${known} saved as Known` }, known);
   await openSort(page);
   await onScreen(page, ['You stopped with 5 words left.', 'Carry on'], 'the sort left half done');
   await page.clickButton('Carry on');

@@ -101,25 +101,15 @@ export async function phoneFirstBookAsksWhatATapDoes(ctx) {
   await page.close();
 }
 
-export async function phoneIKnowSomeSwitchesTheQuestionToMarksIt(ctx) {
+export async function phoneIKnowSomeLeavesWhatATapDoes(ctx) {
+  // The tap setting stays as the row shows it: I know some no longer switches it to Marks it (R18, Q1).
   const page = await openSpanish(ctx, { sortFirst: true, gestures: null });
   await page.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
   const some = await leadButton(page, 'I know some');
   await page.click(some.x, some.y);
   await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
-  assert.equal(await scheme(page), 'ring', 'I know some picks Marks it');
+  assert.equal(await scheme(page), 'hold-menu', 'still Shows its definition');
   await page.close();
-
-  // Unless the reader already picked: then their pick stays.
-  const again = await openSpanish(ctx, { sortFirst: true, gestures: null });
-  await again.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-  const definition = await leadButton(again, 'Shows its definition');
-  await again.click(definition.x, definition.y);
-  const knowSome = await leadButton(again, 'I know some');
-  await again.click(knowSome.x, knowSome.y);
-  await again.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
-  assert.equal(await scheme(again), 'hold-menu');
-  await again.close();
 }
 
 export async function desktopWithNoTouchIsNotAskedWhatATapDoes(ctx) {

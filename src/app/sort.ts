@@ -12,7 +12,7 @@ import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
-import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { cleanSort, keepAnswered, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, wordsAfter, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
 import { blockOf, NOT_TEXT } from '../text/blocks';
@@ -125,11 +125,24 @@ export const sortedEarlier = signal(0);
 /** Close Sort. A sort left half done is kept for Carry on; one at its end is over. The total starts again. */
 export function closeSort(): void {
   sortedEarlier.value = 0;
+  keepWhatWasAnswered();
   if (sort.peek()?.step === 'end') sort.value = null;
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;
   roundAtEnd.value = null;
   levelsFromEnd.value = null;
+}
+
+/** Closed half way through the pass or the check: the answers given so far are saved, not lost (R18). */
+function keepWhatWasAnswered(): void {
+  const open = sort.peek();
+  if (!open) return;
+  const words = open.items.map(({ word }) => word);
+  const before: Record<string, Before> = Object.fromEntries(words.map((word) => [word, beforeOf(open.language, word)]));
+  const kept = keepAnswered(open, before);
+  if (!kept) return;
+  sort.value = kept.sort;
+  if (Object.keys(kept.save).length > 0) void saveOutcomes(open.language, kept.save);
 }
 
 /** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */
