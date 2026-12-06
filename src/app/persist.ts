@@ -28,6 +28,8 @@ export const KEEP_DATA_NOTE_KEY = 'hilight-keep-data-note';
 export const NOT_KEPT_IN_SAFARI = 'Safari may delete your words if you don’t open HiLight for seven days. Back up now and then, or add HiLight to your Home Screen.';
 /** Placeholder text, for the writer: any other browser that did not promise to keep the data. */
 export const NOT_KEPT = 'This browser may delete your words when the device runs short of space. Back up now and then to keep them safe.';
+/** Placeholder text, for the writer: HiLight opened from the Home Screen, where "this browser" is not what the reader sees (R17, Jonas). */
+export const NOT_KEPT_ON_HOME_SCREEN = 'Your device may delete your words when it runs short of space. Back up now and then to keep them safe.';
 
 /**
  * When the browser did not promise to keep the data (`kept` false) and there
@@ -40,8 +42,16 @@ export function tellIfDataNotKept(kept: boolean, backUp: () => void): void {
   if (actionToast.value !== null || storageProblemReported()) return;
   writeStored(KEEP_DATA_NOTE_KEY, 'shown');
   actionToast.value = {
-    message: currentPlace() === 'ios-browser' ? NOT_KEPT_IN_SAFARI : NOT_KEPT,
+    message: notKeptMessage(),
     label: 'Back up',
     run: backUp,
   };
+}
+
+/** What the note says, by where HiLight is open. */
+function notKeptMessage(): string {
+  const place = currentPlace();
+  if (place === 'ios-browser') return NOT_KEPT_IN_SAFARI;
+  if (place === 'ios-home-screen' || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches)) return NOT_KEPT_ON_HOME_SCREEN;
+  return NOT_KEPT;
 }

@@ -122,7 +122,9 @@
 .vocab-filters {
   position: sticky;
   top: 0;
-  z-index: 1;
+  /* Above a row's own raised parts (the "you are here" dot of a peek's track, z-index 1), so that the open "Which
+     words?" menu is not drawn under them (R17). */
+  z-index: 2;
   padding: var(--space-4) var(--space-6) 0;
   background: var(--surface);
   border-bottom: 1px solid transparent;
@@ -872,6 +874,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  /* A long hint beside the heading (Family's) wraps without running into it ("Familyclick a circle", R17). */
+  gap: var(--space-4);
   margin: 0 0 var(--space-4);
   /* A page you read: its headings in the book face (story CS8); the count beside it stays in the device font. */
   font-family: var(--font-book);

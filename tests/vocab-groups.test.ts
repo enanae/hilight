@@ -20,6 +20,11 @@ describe('groupWords', () => {
     expect(groups.map((g) => g.key)).toEqual(['hablar', 'luna', 'sol']);
   });
 
+  it("sorts in the language's own alphabet order: Norwegian Å after Z (R17)", () => {
+    const groups = groupWords([w('år'), w('bok'), w('zoo'), w('arm')], new Map(), { counts: new Map(), order: 'alphabetical' }, 'nb');
+    expect(groups.map((g) => g.key)).toEqual(['arm', 'bok', 'zoo', 'år']);
+  });
+
   it('joins a word whose form is unknown to the group named after it', () => {
     const groups = groupWords([w('gatos'), w('gato')], new Map([['gatos', 'gato']]));
     expect(groups).toEqual([{ key: 'gato', words: [w('gato'), w('gatos')] }]);

@@ -386,6 +386,8 @@ export function VocabPanel(): JSX.Element {
   const showingPhrases = kind === 'phrases';
 
   const query = normalizeWord(search, lang);
+  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia).
+  const foldedQuery = foldAccents(query);
   const counts = bookMode ? bookWords : null;
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
@@ -395,15 +397,15 @@ export function VocabPanel(): JSX.Element {
       const key = vocabulary.levelWord(lang, w.word);
       if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
     }
-    return groupWords(words, known, counts ? { counts, order } : undefined);
+    return groupWords(words, known, counts ? { counts, order } : undefined, lang);
   }, [words, lemmas, counts, order, lang]);
   // Every row the search finds, by its word or any of its forms, at every level: the filter picks among them, and the band counts them.
   const found = useMemo(
     () =>
       query || noteQuery
-        ? allGroups.filter((group) => [group.key, ...group.words.map((w) => w.word)].some((w) => (query && w.includes(query)) || noteMatches(w)))
+        ? allGroups.filter((group) => [group.key, ...group.words.map((w) => w.word)].some((w) => (query && foldAccents(w).includes(foldedQuery)) || noteMatches(w)))
         : allGroups,
-    [allGroups, query, noteQuery, noteVer],
+    [allGroups, query, foldedQuery, noteQuery, noteVer],
   );
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   // The number on each key of the band: the rows listed with that level (design rule 3).
@@ -1115,4 +1117,12 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
   }
   if (query) return `No words matching “${query}” in this filter.`;
   return 'No words match the current filters.';
+}
+
+/**
+ * A word without the accents on its Latin letters (é → e, ç → c, å → a), for a search that need not type them. Other
+ * scripts are left whole: a Hangul syllable or a kana's voicing mark is part of the letter.
+ */
+function foldAccents(word: string): string {
+  return word.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
 }

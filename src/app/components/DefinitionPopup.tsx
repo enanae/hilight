@@ -361,10 +361,18 @@ export function visibleAreaOf(view: Pick<VisualViewport, 'offsetLeft' | 'offsetT
 }
 
 /**
+ * At most this tall (a phone on its side), a word's card may cover the running head and the footline: between them it
+ * kept too little room for the definition, which shrank to nothing beside the tabs and levels (R17, Leo).
+ */
+const SHORT_SCREEN_PX = 500;
+
+/**
  * The visible area less the book's name above the page and the footline below it. A phone's sheet lies over the
- * footline (the locked mockups), so only the name counts for it; a card keeps clear of both.
+ * footline (the locked mockups), so only the name counts for it; a card keeps clear of both,
+ * except on a short screen.
  */
 function roomBetweenBars(area: Box, footline = !asSheet()): Box {
+  if (footline && !asSheet() && area.bottom - area.top <= SHORT_SCREEN_PX) return { ...area };
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
   for (const bar of document.querySelectorAll(footline ? '.running-head-title, #footline .footline-row' : '.running-head-title')) {

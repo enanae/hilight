@@ -11,6 +11,7 @@ import { Icon } from '../Icon';
 import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { useSwipe } from './use-swipe';
+import { useSteadyHeight } from './use-steady-height';
 
 const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
@@ -39,6 +40,8 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   const said = sort.answers[sort.at - 1];
   const last = previous && said ? `${previous.word}: ${said === 'skip' ? skipName(sort, previous.word) : ANSWER_NAMES[said]}` : null;
   const card = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useSteadyHeight(body, 'pass', sort.at);
   useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at);
   const notAWord = offersNotAWord(sort.language);
   // Not a word's sheet, for the word shown: null when shut, undefined while the longer word is looked for.
@@ -52,7 +55,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   };
   return (
     <>
-      <div class="sort-body sort-pass">
+      <div ref={body} class="sort-body sort-pass">
         <TopLine
           label={sort.at === 0 && touchFirst() ? 'Swipe right: know it' : ''}
           count={sort.items.length}
