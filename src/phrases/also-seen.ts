@@ -4,7 +4,8 @@
  * with only grammar words between them. A shape the reader kept as the same expression (a variant, variants.ts) is
  * listed too, so that it can be let go again. The phrase's own words, in its own order, are not another shape.
  */
-import { tokenize, wordKey, type Token } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { wordKey, type Token } from '../text/tokenizer';
 import type { Book } from '../types';
 import { chunkPatterns, findMarks, formsKey } from './chunks';
 import type { SavedPhrase } from './db';
@@ -57,7 +58,7 @@ export async function shapesInBook(
 
 /** The partial matches of the patterns' one phrase in one block of text. */
 function shapesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number): SeenShape[] {
-  const tokens = tokenize(block, language);
+  const tokens = tokenizeBlock(block, language);
   // Where each token starts in the block: the tokens cover the text exactly.
   const starts: number[] = [];
   let at = 0;

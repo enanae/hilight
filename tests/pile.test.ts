@@ -4,6 +4,8 @@ import {
   changeAnswer,
   changeAtEnd,
   chooseCard,
+  chooseLevelAtCheck,
+  outcomeAt,
   cleanSort,
   cutOut,
   metLine,
@@ -134,6 +136,22 @@ describe('one sort (SP4 to SP7)', () => {
     expect(s.saved).toEqual({ ratón: { level: 2 }, diente: { level: 1 } });
     s = changeAtEnd(s, 'ratón', 'skip');
     expect(s.saved.ratón).toBe('skip');
+  });
+
+  it('takes a level chosen on a word\'s strip at the check as its answer, saved only with the check (rule 1)', () => {
+    let s = answer(answer(answer(sortOf('ratón', 'diente', 'casa'), 'unsure'), 'know'), 'know');
+    s = chooseLevelAtCheck(s, 0, 1 as Level);
+    expect(s.answers[0]).toBe('know');
+    expect(outcomeAt(s, 0)).toEqual({ level: 1 });
+    expect(s.saved).toEqual({});
+    s = chooseLevelAtCheck(s, 1, UNKNOWN);
+    expect(s.answers[1]).toBe('unsure');
+    s = chooseLevelAtCheck(s, 2, 2 as Level);
+    expect(outcomeAt(s, 2)).toEqual({ level: 2 });
+    const none: Before = { level: UNKNOWN, name: false, skip: false };
+    expect(saveCheck(s, { ratón: none, diente: none, casa: none }).save).toEqual({ ratón: { level: 1 }, casa: { level: 2 } });
+    // An answer button pressed afterwards wins over the strip's level.
+    expect(outcomeAt(changeAnswer(s, 0, 'know'), 0)).toEqual({ level: 2 });
   });
 
   it('goes to the end at once when nothing was Not sure', () => {

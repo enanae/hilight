@@ -66,3 +66,16 @@ window.addEventListener(
   },
   true,
 );
+
+/**
+ * Whether the reader points with a mouse or trackpad (a pointer that hovers) rather than a finger: the words the app
+ * uses for a press follow it ("Click a word" on a laptop, "Tap a word" on a phone; R16 T2).
+ */
+export function pointsWithMouse(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+
+/** "Tap" or "Click", for the device in hand. */
+export function pressWord(): 'Tap' | 'Click' {
+  return pointsWithMouse() ? 'Click' : 'Tap';
+}
