@@ -31,14 +31,25 @@ describe('the list of the Vocabulary tab', () => {
     expect(view.days).toBeNull();
   });
 
-  it('groups Recent by day, newest first, the undated words last in A to Z order', () => {
+  it('groups Recent by day, newest first, the undated saved words next and the ones never marked last, A to Z', () => {
     const view = listView(input({ order: 'recent' }));
-    expect(view.days!.map((d) => [d.day, d.items.map((r) => r.key)])).toEqual([
-      ['2026-12-06', ['gritar', 'sol']],
-      ['2026-12-05', ['pelo']],
-      [null, ['casa', 'miedo', 'tener']],
+    expect(view.days!.map((d) => [d.day, d.items.map((r) => r.key), d.unmarked ?? false])).toEqual([
+      ['2026-12-06', ['gritar', 'sol'], false],
+      ['2026-12-05', ['pelo'], false],
+      [null, ['casa', 'tener'], false],
+      [null, ['miedo'], true],
     ]);
-    expect(view.rows.map((r) => r.key)).toEqual(['gritar', 'sol', 'pelo', 'casa', 'miedo', 'tener']);
+    expect(view.rows.map((r) => r.key)).toEqual(['gritar', 'sol', 'pelo', 'casa', 'tener', 'miedo']);
+  });
+
+  it('leaves the words never marked out with no level picked, but not from Unknown or Most frequent (R19 Q2)', () => {
+    const all = listView(input({ order: 'recent', hideUnmarked: true }));
+    expect(all.rows.map((r) => r.key)).not.toContain('miedo');
+    expect(all.unmarked).toBe(1);
+    expect(all.counts.get(0)).toBe(1);
+    expect(listView(input({ order: 'recent', hideUnmarked: true, filter: 0 })).rows.map((r) => r.key)).toEqual(['miedo']);
+    expect(listView(input({ order: 'frequent', hideUnmarked: true })).rows.map((r) => r.key)).toContain('miedo');
+    expect(listView(input({ order: 'az', hideUnmarked: true, pinned: (row) => row.key === 'miedo' })).rows.map((r) => r.key)).toContain('miedo');
   });
 
   it('leaves Known words out of Most frequent and its counts, most often met first', () => {

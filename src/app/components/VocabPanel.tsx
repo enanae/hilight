@@ -165,8 +165,9 @@ export function VocabPanel(): JSX.Element {
     setOpenPhraseId(null);
     setChosen(null);
     setReviewing(false);
+    // Only a saved word: one never marked sits behind the Unknown filter, so the list opens at its top (R19 Q2).
     const last = lastLooked.peek();
-    setGoingTo(last?.language === lang ? last.word : null);
+    setGoingTo(last?.language === lang && !neverMarked(lang, last.word) ? last.word : null);
   }, [open, book, lang]);
   // A word pointed at in the book (story W5): the word list, cleared of a search that would hide it, finds its row.
   const seek = vocabularySeek.value;
@@ -412,10 +413,23 @@ export function VocabPanel(): JSX.Element {
   // Each row's date is read once while the list is shown, so that a word given a level does not jump to Today under
   // the finger (design rule 2); the list takes the new order when it is rebuilt (opened again, another filter or order).
   const datesShown = useRef(new Map<string, number | undefined>());
+  // Likewise whether each row was never marked, so that a row marked under "Not marked yet" stays there (R19 Q2).
+  const unmarkedShown = useRef(new Map<string, boolean>());
+  const neverMarkedRow = (group: WordGroup) => {
+    const seen = unmarkedShown.current.get(group.key);
+    // A word pointed at in the book is read afresh: the click that points at it may have marked it.
+    const sought = seeking.current !== null && (group.key === seeking.current || group.words.some((w) => w.word === seeking.current));
+    if (seen !== undefined && !sought) return seen;
+    if (sought) datesShown.current.delete(group.key);
+    const now = groupLevel(lang, group) === 0 && dateOf(group) === undefined;
+    unmarkedShown.current.set(group.key, now);
+    return now;
+  };
   const datesFor = useRef<unknown[]>([]);
   if (datesFor.current[0] !== open || datesFor.current[1] !== book || datesFor.current[2] !== lang) {
     datesFor.current = [open, book, lang];
     datesShown.current = new Map();
+    unmarkedShown.current = new Map();
   }
   const dateOf = (group: WordGroup) => {
     if (datesShown.current.has(group.key)) return datesShown.current.get(group.key);
@@ -449,9 +463,12 @@ export function VocabPanel(): JSX.Element {
         dateOf,
         countFrom,
         pinned: isPinned,
+        hideUnmarked: bookMode && !query && !noteQuery,
+        neverMarked: neverMarkedRow,
         collator: new Intl.Collator(lang),
       }),
-    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang],
+    // goingTo: a word pointed at in the book is read afresh (neverMarkedRow).
+    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo],
   );
   const groups = view.rows;
   const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, version]);
@@ -504,6 +521,9 @@ export function VocabPanel(): JSX.Element {
 
   /** Apply level changes; returns the previous levels, or [] when saving failed. */
   async function save(changes: WordLevel[]): Promise<WordLevel[]> {
+    // Kept listed from the press on, before the change is saved and told (design rule 2): under a level filter the row
+    // would otherwise leave for a moment.
+    setPinned((current) => new Set([...current, ...changes.map((change) => change.word)]));
     try {
       return await vocabulary.set(lang, changes);
     } catch (error) {
@@ -520,6 +540,7 @@ export function VocabPanel(): JSX.Element {
     setLimit(PAGE);
     setPinned(new Set());
     datesShown.current = new Map();
+    unmarkedShown.current = new Map();
   }
 
   // Opening on the word looked at last (story VT7): its row in view, a few rows below the top. The rows change while
@@ -532,9 +553,17 @@ export function VocabPanel(): JSX.Element {
     if (at < 0) {
       // A word pointed at in the book that the level filter hides is found among all of them (not so on opening:
       // a filter chosen to open the list keeps).
-      if (seeking.current === goingTo && filter !== 'all') {
-        setFilter('all');
-        return;
+      if (seeking.current === goingTo) {
+        // A word never marked is listed behind the Unknown filter (R19 Q2).
+        const unmarked = neverMarked(lang, goingTo);
+        // The rows are read afresh, so that a word marked by the same click is listed where it now belongs.
+        const seekIn = (value: Filter) => {
+          datesShown.current = new Map();
+          unmarkedShown.current = new Map();
+          setFilter(value);
+        };
+        if (filter === 'all' && unmarked && view.unmarked > 0) return seekIn(0);
+        if (filter !== 'all' && !(filter === 0 && unmarked)) return seekIn('all');
       }
       if (settled) setGoingTo(null);
       return;
@@ -544,7 +573,10 @@ export function VocabPanel(): JSX.Element {
     const scroller = listScroll.current;
     const rows = [...(scroller?.querySelectorAll<HTMLElement>('.vb-row') ?? [])];
     const row = rows.find((r) => r.dataset.key === key);
-    if (scroller && row) {
+    if (scroller && row && seeking.current !== goingTo && row.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + scroller.scrollTop <= scroller.clientHeight) {
+      // On opening, a row already on the first screen leaves the list at its top, title in view (R19 Q2).
+      scroller.scrollTop = 0;
+    } else if (scroller && row) {
       const first = rows[Math.max(0, rows.indexOf(row) - ROWS_ABOVE)] ?? row;
       const heading = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head')?.offsetHeight ?? 0;
       const firstTop = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
@@ -552,7 +584,7 @@ export function VocabPanel(): JSX.Element {
     }
     if (seeking.current === goingTo) setFocused(key);
     if (settled) setGoingTo(null);
-  }, [open, goingTo, groups, filter, limit, settled, showingPhrases]);
+  }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
 
   /**
    * Start choosing words (VT8). On a phone held upright the title row and the choose bar then stay above the list, so
@@ -752,6 +784,17 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
+  // The book's words never marked, left out of the list with no level picked (R19 Q2): one press lists them.
+  const unmarkedNote = (
+    <div class="vt-unmarked">
+      <p>
+        {formatCount(view.unmarked)} {view.unmarked === 1 ? 'word' : 'words'} in this book not marked yet
+      </p>
+      <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter(0))}>
+        Show them
+      </button>
+    </div>
+  );
   const kindRow = (
           <div class="joined-row vt-kind" role="group" aria-label="Show" inert={covered}>
             {(['words', 'phrases'] as const).map((value) => (
@@ -922,6 +965,8 @@ export function VocabPanel(): JSX.Element {
             ) : (
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
+          ) : groups.length === 0 && view.unmarked > 0 ? (
+            unmarkedNote
           ) : groups.length === 0 ? (
             <div class="vb-empty">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}
@@ -944,6 +989,7 @@ export function VocabPanel(): JSX.Element {
                   Show more ({formatCount(groups.length - limit)} remaining)
                 </button>
               )}
+              {groups.length <= limit && view.unmarked > 0 && unmarkedNote}
             </>
           )}
         </div>
@@ -1090,8 +1136,14 @@ function DayList({ days, limit, rowProps, dayLine }: { days: DayPart<WordGroup>[
   );
 }
 
-/** "Today", "Yesterday", "Thursday 3 December", or "Earlier" for the words with no date. */
+/** A word never given a level: Unknown, with no date its level was set. */
+function neverMarked(language: string, word: string): boolean {
+  return vocabulary.level(language, word) === 0 && vocabulary.changedAt(language, vocabulary.levelWord(language, word)) === undefined;
+}
+
+/** "Today", "Yesterday", "Thursday 3 December", "Earlier" for saved words with no date, "Not marked yet" for the rest. */
 function dayTitle(part: DayPart<unknown>, now: number): string {
+  if (part.unmarked) return 'Not marked yet';
   if (part.day === null || part.at === null) return 'Earlier';
   if (part.day === dayOf(now)) return 'Today';
   if (part.day === dayOf(now - 24 * 60 * 60 * 1000)) return 'Yesterday';

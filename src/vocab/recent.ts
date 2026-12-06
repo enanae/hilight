@@ -10,6 +10,8 @@ export interface DayPart<T> {
   /** The newest time in the day; null for Earlier. */
   at: number | null;
   items: T[];
+  /** The words with no date that were never marked (R19 Q2), listed under "Not marked yet" rather than Earlier. */
+  unmarked?: boolean;
 }
 
 export function byDay<T>(items: readonly T[], dateOf: (item: T) => number | undefined): DayPart<T>[] {

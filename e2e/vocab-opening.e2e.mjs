@@ -1,6 +1,8 @@
 /**
- * Vocabulary opens where the reader's attention just was (story VT7, after W3): the list, in Recent, scrolled to the
- * row of the word looked at last, with no word open; at the top when none was. Phone and computer.
+ * Vocabulary opens where the reader's attention just was (story VT7, after W3), when that is one of the reader's own
+ * words: the list, in Recent, with that row in view and no word open. A word looked at but never marked is listed
+ * behind the Unknown filter (R19 Q2), so the list then opens at its top, title in view, saying how many of the book's
+ * words are not marked yet. Phone and computer.
  */
 import assert from 'node:assert/strict';
 
@@ -33,43 +35,78 @@ const listState = (page, key = '') =>
       inView: box ? box.top >= view.top && box.top < view.bottom : false,
       scrollTop: Math.round(scroller.scrollTop),
       order: document.querySelector('#vocab-panel .vt-orders [aria-pressed="true"]')?.textContent.trim(),
+      listed: row !== null,
+      unmarked: document.querySelector('#vocab-panel .vt-unmarked p')?.textContent ?? null,
+      titleInView: (() => {
+        const title = document.querySelector('#vocab-panel-title')?.getBoundingClientRect();
+        return title ? title.top >= 0 && title.bottom <= innerHeight : false;
+      })(),
     };
   }, key);
 
 async function openVocabulary(page) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary opens' });
-  // The book's words counted, their row placed.
-  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list' });
+  // The book's words counted, their row placed (or, with none of them marked, the line that says so).
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row, #vocab-panel .vt-unmarked'), { message: 'the list' });
   await settle(800);
 }
 
-async function opensOnTheWordLookedAt(ctx, size, look) {
+/** Give the word open in the word panel a level, as the reader would. */
+async function markLearning(page) {
+  await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-label="Learning"]').click());
+  await settle();
+}
+
+async function opensOnTheWordLookedAt(ctx, size, open, leave) {
   const page = await openBook(ctx, size);
-  // A word far enough into the alphabet that the list has to scroll to it.
   const { x, y } = await page.wordRect('ventana');
-  await look(page, x, y);
+  // Looked at only: never marked, so the list opens at its top.
+  await open(page, x, y);
+  await leave(page);
   await openVocabulary(page);
-  const state = await listState(page, 'ventana');
+  let state = await listState(page, 'ventana');
   assert.equal(state.order, 'Recent', 'the list is in Recent order');
   assert.equal(state.wordOpen, false, 'no word is open');
+  assert.equal(state.listed, false, 'a word never marked is not in the list with no level picked');
+  assert.match(state.unmarked ?? '', /^[\d,]+ words in this book not marked yet$/, 'the list says how many are not marked yet');
+  assert.equal(state.scrollTop, 0, 'the list at its top');
+  assert.ok(state.titleInView, 'the title in view');
+  await page.close();
+  // Marked: one of the reader's words, its row in view.
+  const again = await openBook(ctx, size);
+  await open(again, x, y);
+  await markLearning(again);
+  await leave(again);
+  await openVocabulary(again);
+  state = await listState(again, 'ventana');
+  assert.equal(state.wordOpen, false, 'no word is open');
   assert.ok(state.inView, 'the row of the word looked at last is on screen');
+  assert.ok(state.titleInView, 'the title in view');
 }
 
 export async function vocabularyOpensOnTheWordLookedAtOnAPhone(ctx) {
-  await opensOnTheWordLookedAt(ctx, PHONE, async (page, x, y) => {
-    await page.longPress(x, y);
-    await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
-    await page.tapOutsidePopup();
-  });
+  await opensOnTheWordLookedAt(
+    ctx,
+    PHONE,
+    async (page, x, y) => {
+      await page.longPress(x, y);
+      await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+    },
+    (page) => page.tapOutsidePopup(),
+  );
 }
 
 export async function vocabularyOpensOnTheWordLookedAtOnAComputer(ctx) {
-  await opensOnTheWordLookedAt(ctx, LAPTOP, async (page, x, y) => {
-    await page.rightClick(x, y);
-    await page.waitFor(() => window.__e2e.popup(), { message: 'the word card' });
-    await page.key('Escape');
-  });
+  await opensOnTheWordLookedAt(
+    ctx,
+    LAPTOP,
+    async (page, x, y) => {
+      await page.rightClick(x, y);
+      await page.waitFor(() => window.__e2e.popup(), { message: 'the word card' });
+    },
+    (page) => page.key('Escape'),
+  );
 }
 
 export async function vocabularyOpensAtTheTopWhenNoWordWasLookedAt(ctx) {

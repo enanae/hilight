@@ -1940,3 +1940,17 @@
     padding: 0 6px;
   }
 }
+
+/* The book's words never marked, left out of the list with no level picked (R19 Q2): a line and one button. */
+.vt-unmarked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) var(--space-4) var(--space-6);
+  color: var(--text-muted);
+}
+.vt-unmarked > p {
+  margin: 0;
+}

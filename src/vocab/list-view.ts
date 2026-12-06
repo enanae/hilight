@@ -26,6 +26,17 @@ export interface ListInput {
   countFrom(row: WordGroup): number;
   /** Rows kept listed whatever their level now (changed while the list is open). */
   pinned?(row: WordGroup): boolean;
+  /**
+   * Leave the rows never marked (Unknown, with no date) out of the list when no level is picked (R19 Q2): a book's
+   * unmarked words are listed behind the Unknown filter, under "Not marked yet". Most frequent keeps them, since it
+   * lists the words still to learn.
+   */
+  hideUnmarked?: boolean;
+  /**
+   * Whether a row was never marked, as the list first showed it: a row marked while listed keeps its place under
+   * "Not marked yet" until the list is rebuilt (design rule 2). By default: Unknown, with no date.
+   */
+  neverMarked?(row: WordGroup): boolean;
   collator?: Intl.Collator;
 }
 
@@ -38,6 +49,8 @@ export interface ListView {
   counts: Map<Level, number>;
   /** How many rows are listed only because a sentence they are met in holds the text typed. */
   bySentence: number;
+  /** How many rows hideUnmarked left out. */
+  unmarked: number;
 }
 
 export function listView(input: ListInput): ListView {
@@ -54,13 +67,36 @@ export function listView(input: ListInput): ListView {
   if (input.order === 'frequent') found = found.filter((row) => levelOf(row) !== KNOWN);
   const counts = new Map<Level, number>();
   for (const row of found) counts.set(levelOf(row), (counts.get(levelOf(row)) ?? 0) + 1);
-  const shown = input.filter === 'all' ? found : found.filter((row) => levelOf(row) === input.filter || (input.pinned?.(row) ?? false));
+  const isPinned = (row: WordGroup) => input.pinned?.(row) ?? false;
+  let shown = input.filter === 'all' ? found : found.filter((row) => levelOf(row) === input.filter || isPinned(row));
   if (shown.length !== found.length && input.filter !== 'all') counts.set(input.filter, shown.length);
+  let unmarked = 0;
+  if (input.hideUnmarked && input.filter === 'all' && input.order !== 'frequent') {
+    const before = shown.length;
+    shown = shown.filter((row) => !isUnmarked(row, input) || isPinned(row));
+    unmarked = before - shown.length;
+  }
   const collator = input.collator ?? new Intl.Collator();
   if (input.order === 'recent') {
-    const days = byDay(shown, input.dateOf).map((part) => (part.day === null ? { ...part, items: [...part.items].sort((a, b) => collator.compare(a.key, b.key)) } : part));
-    return { rows: days.flatMap((part) => part.items), days, counts, bySentence };
+    const byName = (a: WordGroup, b: WordGroup) => collator.compare(a.key, b.key);
+    const days = byDay(shown, input.dateOf).flatMap((part) => (part.day === null ? undatedParts(part, input, byName) : [part]));
+    return { rows: days.flatMap((part) => part.items), days, counts, bySentence, unmarked };
   }
   const rows = [...shown].sort(input.order === 'frequent' ? (a, b) => input.countFrom(b) - input.countFrom(a) || collator.compare(a.key, b.key) : (a, b) => collator.compare(a.key, b.key));
-  return { rows, days: null, counts, bySentence };
+  return { rows, days: null, counts, bySentence, unmarked };
+}
+
+/** A row never marked: Unknown, with no date its level was set. */
+function isUnmarked(row: WordGroup, input: ListInput): boolean {
+  return input.neverMarked ? input.neverMarked(row) : input.levelOf(row) === 0 && input.dateOf(row) === undefined;
+}
+
+/** The rows with no date, A to Z: the saved ones under Earlier, then the ones never marked under "Not marked yet". */
+function undatedParts(part: DayPart<WordGroup>, input: ListInput, byName: (a: WordGroup, b: WordGroup) => number): DayPart<WordGroup>[] {
+  const earlier = part.items.filter((row) => !isUnmarked(row, input)).sort(byName);
+  const never = part.items.filter((row) => isUnmarked(row, input)).sort(byName);
+  return [
+    ...(earlier.length > 0 ? [{ ...part, items: earlier }] : []),
+    ...(never.length > 0 ? [{ ...part, items: never, unmarked: true }] : []),
+  ];
 }
