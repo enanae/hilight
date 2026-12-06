@@ -389,7 +389,7 @@ async function main() {
         await pause(page, 150);
         const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
+        await page.waitFor(() => document.querySelector('#vocab-panel .vt-word'), { timeout: 30_000, message: 'entry' });
         await pause(page, 300);
         await snap('vocab-entry');
         await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });

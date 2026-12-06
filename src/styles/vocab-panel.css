@@ -743,6 +743,11 @@
 .vb-node-word.long {
   font-size: calc(var(--text-sm) * var(--book-lang-scale, 1));
 }
+/* A word of twelve letters or more ("entristecedor") still fits its circle whole. */
+.vb-node-word.longer {
+  font-size: calc(11px * var(--book-lang-scale, 1));
+  letter-spacing: -0.01em;
+}
 .vb-node-centre .vb-node-word {
   font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
 }
@@ -1266,4 +1271,393 @@
 .vt-level-count > .vb-band-dot {
   width: 7px;
   height: 7px;
+}
+
+/* === A word or phrase opened from the list (VT6, VT9, VT15, VT16, VT17): its own page ===
+   It takes the whole panel; the list stays underneath, scrolled where it was. The top bar (the word and its
+   definition on one line, the note, the file tabs) and the bottom bar (the level row, ‹ prev, Back to list, next ›)
+   sit on the desk tone; the paper page between them alone scrolls. */
+.vt-word {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  background: var(--desk);
+  overflow: hidden;
+}
+.vt-word-top {
+  border-bottom: 1px solid var(--border-control);
+}
+.vt-word-head {
+  padding: 10px 18px 0;
+}
+/* The word and its definition on one line ("chico small · adjective"); a long definition wraps under the word. */
+.vt-word-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+.vt-word-word {
+  margin: 0;
+  font: 600 30px / 1.2 var(--font-book);
+}
+.vt-word-def {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--text);
+}
+.vt-word-pos {
+  color: var(--text-muted);
+}
+.vt-word-note {
+  margin: 2px 0 8px;
+  padding: 2px 10px;
+  border-left: 3px solid var(--border-control);
+  font: italic 16px / 1.4 var(--font-book);
+}
+.vt-word-note-label {
+  font: normal 12px var(--font-ui);
+  color: var(--text-muted);
+}
+.vt-word-level-caption {
+  margin: 2px 2px 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.vt-word-levels {
+  display: flex;
+  margin-bottom: 8px;
+}
+.vt-word-levels > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font: 12.5px var(--font-book);
+}
+/* On a narrow phone (375 px) the names keep room around them. */
+@media (max-width: 389.98px) {
+  .vt-word-levels > button {
+    font-size: 12px;
+  }
+}
+/* Scrolled: the word smaller, its definition cut to one line, the note to one short line. */
+.vt-word-head.small .vt-word-title {
+  flex-wrap: nowrap;
+}
+.vt-word-head.small .vt-word-word {
+  font-size: 22px;
+}
+.vt-word-head.small .vt-word-def {
+  margin: 0;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-word-head.small .vt-word-note {
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+/* File tabs: the picked one is joined to the paper below; the others sit on the desk. */
+.vt-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 0 8px;
+}
+.vt-tabs > button {
+  position: relative;
+  flex: 1;
+  min-height: 42px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: var(--text-muted);
+  font: 15px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.vt-tabs > button[aria-selected='true'] {
+  z-index: 2;
+  border-color: var(--border-control);
+  background: var(--paper);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 0 var(--paper);
+}
+.vt-word-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+.vt-word-empty {
+  margin: 6px 0;
+  color: var(--text-muted);
+}
+.vt-sentence {
+  margin: 6px 0 8px;
+  font: 18px / 1.5 var(--font-book);
+}
+.vt-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.vt-stepper-btn {
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+.vt-stepper-where {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+.vt-stepper-where b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+.vt-context .vt-showing {
+  margin: 0 0 8px;
+}
+/* Other forms: the moods stick under the tabs while the tables scroll; each tense a ruled heading over its rows. */
+.vt-forms-intro {
+  margin: 0 0 8px;
+}
+.vt-moods {
+  position: sticky;
+  top: -12px;
+  z-index: 3;
+  display: flex;
+  margin: 0 0 4px;
+  box-shadow: 0 -12px 0 var(--paper), 0 6px 0 var(--paper);
+}
+.vt-moods > button {
+  flex: 1 1 0;
+  min-height: 44px;
+  font-size: 14.5px;
+}
+.vt-tense {
+  margin: 14px 0;
+}
+.vt-tense-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 4px 0;
+  border-bottom: 1.5px solid var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.vt-tense-seen {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.vt-tense-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.vt-tense-table th,
+.vt-tense-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: baseline;
+}
+.vt-tense-table th {
+  width: 44%;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.vt-tense-table td {
+  font: 16.5px var(--font-book);
+}
+.vt-form-unmet {
+  color: var(--text-muted);
+}
+.vt-form-met {
+  min-height: 32px;
+  /* Room for the highlight, which reaches 1 px past the word on each side. */
+  padding: 0 2px;
+  margin-inline: -2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.vt-plain-forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 17px var(--font-book);
+}
+/* The bottom bar: "Your level for this word", the level row, then ‹ prev, Back to list, next ›. */
+.vt-word-last {
+  flex: none;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-control);
+}
+.vt-word-nav {
+  display: flex;
+  gap: 8px;
+}
+.vt-word-back {
+  flex: 1 0 auto;
+  min-height: 44px;
+}
+/* A neighbour takes the room its name needs; Back to list keeps its whole label. Where a name would be cut, both
+   neighbours show their arrows only (SheetFrame.tsx). */
+.vt-word-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-family: var(--font-book);
+  white-space: nowrap;
+}
+.vt-word-step-name {
+  min-width: 0;
+  overflow: hidden;
+}
+.vt-word-nav.arrows-only .vt-word-step {
+  flex: none;
+  width: 52px;
+}
+.vt-word-nav.arrows-only .vt-word-step-name {
+  display: none;
+}
+.vt-word-head .vb-refetch {
+  margin: 0 0 6px;
+}
+.vt-word-page .vb-family {
+  margin-top: 0;
+}
+/* Phrases (VT9): one line each, as the word rows; a phrase with no translation says so, muted and in italics. */
+.vb-row-gloss-missing {
+  font-style: italic;
+}
+.vt-phrase-missing {
+  padding: 0 18px 10px;
+}
+.vt-phrases-too {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* A phrase row reads like a word row (VT9): regular weight, and a long phrase wraps instead of being cut. */
+.vocab-panel .vb-row-word.vb-phrase-text {
+  font-weight: 400;
+  white-space: normal;
+}
+/* A noun's or adjective's grid (VT15): number down the side, gender across the top, ruled like the tense tables. */
+.vt-form-grid {
+  table-layout: fixed;
+}
+.vt-form-grid tbody th {
+  width: 26%;
+}
+.vt-form-grid thead th,
+.vt-form-grid thead td {
+  padding-top: 6px;
+  border-bottom: 1px solid var(--text);
+}
+.vt-form-grid thead th {
+  width: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.vt-noun-line {
+  margin-top: 14px;
+}
+.vt-form-none {
+  color: var(--text-muted);
+}
+/* A phrase's sheet (VT9): the book it came from under its sentence, other wordings, its words as list rows. */
+.vt-phrase-word {
+  font-size: 26px;
+}
+.vt-word-head.small .vt-phrase-word {
+  font-size: 19px;
+}
+.vt-phrase-book {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.vt-phrase-variants {
+  margin-top: 16px;
+}
+.vt-phrase-words .vb-list {
+  margin: 0 -18px;
+}
+.vt-phrase-forget {
+  margin-top: 16px;
+}
+.vt-word-def .phrase-definition-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.vt-phrase-also {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* === On a phone, Vocabulary is a full page (VT17) ===
+   It covers the whole screen, the book's name too; the desk tone runs up behind the status bar (the Home Screen
+   app's --top-blur band) with nothing in it; no handle, since a full page is not a sheet to drag down. */
+@media (max-width: 600px), (max-height: 500px) {
+  .reader-area.open ~ .vocab-panel.frame,
+  .vocab-panel.frame {
+    top: 0;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--desk);
+  }
+  .vocab-panel.open::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--top-blur);
+    background: var(--desk);
+  }
+  .vocab-panel.frame > .frame-handle {
+    display: none;
+  }
+  .vocab-panel > .vocab-header.frame-head {
+    padding-top: 12px;
+  }
 }

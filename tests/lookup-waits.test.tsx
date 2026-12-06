@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
-import { WordEntry } from '../src/app/components/vocab/WordEntry';
+import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { definition, language, toasts } from '../src/app/state';
 import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
 import { noteRequest, resetNetworkState } from '../src/dictionary/network';
@@ -60,13 +60,13 @@ describe('placeholders while a definition loads', () => {
   });
 
   it('are a quiet line in a word\'s entry, which is skipped for a remembered entry', async () => {
-    const props = { language: 'es', book: null, splitting: 0, position: null, note: null, onReadThere: () => {} };
-    const { container, unmount } = render(<WordEntry {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
+    const props = { language: 'es', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, steps: { previous: null, next: null, orderName: 'Recent', onStep: () => {} }, backLabel: 'Back to list', onBack: () => {} };
+    const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();
     await putDefinition('es', 'casa', 'wiktionary:4', ENTRY);
     await isDefinitionCached('es', 'casa');
-    const shown = render(<WordEntry {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
+    const shown = render(<WordSheet {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
     expect(shown.container.textContent).not.toContain('Looking up the definition…');
     expect(shown.container.querySelector('.vb-entry-meaning')?.textContent).toContain('house');
   });

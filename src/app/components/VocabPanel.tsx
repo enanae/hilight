@@ -32,7 +32,7 @@ import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
-import { FrameBackButton, FrameHandle, FrameLastRow, shownBack, type FrameBack } from './frame/FrameParts';
+import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
@@ -41,16 +41,18 @@ import { useFocusReturn } from '../focus';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { definition, language, lastLooked, levels, modal, panel, vocabularySeek, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { definition, language, lastLooked, levels, modal, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
-import { WordEntry } from './vocab/WordEntry';
+import { WordSheet, type WordSteps } from './vocab/WordSheet';
+import { PhraseView } from './vocab/PhraseView';
+import { say } from '../announce';
+import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { forms } from '../../phrases/forms';
-import { openSavedPhrase } from '../../phrases/selection';
 import { lacksDefinition } from '../../phrases/definition';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
@@ -117,9 +119,12 @@ export function VocabPanel(): JSX.Element {
   useSwipeDownToClose(panelElement, () => (panel.value = null));
   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
   // goes on to the search. Closing returns focus to the button that opened the panel.
-  useFocusReturn(open, panelElement, (el) => shownBack(el) ?? el.querySelector<HTMLElement>('#vocab-panel-title'));
+  useFocusReturn(open, panelElement, (el) => el.querySelector<HTMLElement>('#vocab-panel-title'));
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
+  // A phrase opened from the list (VT9): its id, shown in the same sheet as a word.
+  const [openPhraseId, setOpenPhraseId] = useState<string | null>(null);
+  useBackCloses(open && openPhraseId !== null, () => setOpenPhraseId(null));
   useBackCloses(open && entries.length > 0, () => setEntries((now) => now.slice(0, -1)));
 
   // A read of another book or language, or made before an analyser was loaded or unloaded, is stale.
@@ -148,6 +153,7 @@ export function VocabPanel(): JSX.Element {
     setFocused(null);
     setEntries([]);
     setShownPhrase(null);
+    setOpenPhraseId(null);
     const last = lastLooked.peek();
     setGoingTo(last?.language === lang ? last.word : null);
   }, [open, book, lang]);
@@ -363,6 +369,8 @@ export function VocabPanel(): JSX.Element {
     return tally;
   }, [savedPhrases, phraseQuery, config, missingOnly]);
   const showingPhrases = kind === 'phrases';
+  // A search under Words also says how many saved phrases it finds, one press from them (R18 walkthrough).
+  const phrasesFound = phraseQuery ? savedPhrases.filter(phraseMatches).length : 0;
 
   const query = normalizeWord(search, lang);
   // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia).
@@ -439,6 +447,15 @@ export function VocabPanel(): JSX.Element {
     if (order === 'frequent' && filter === KNOWN && !showingPhrases) setFilter('all');
   }, [order, filter, showingPhrases]);
   const entryGroup = entry === null ? null : (allGroups.find((group) => group.key === entry) ?? { key: entry, words: [{ word: entry, level: vocabulary.level(lang, entry) }] });
+  // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
+  const openPhrase = openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? null);
+  /** Something is open over the list: the list and its bars are left alone until it closes. */
+  const covered = entryGroup !== null || openPhrase !== null;
+  /** Open a phrase in its sheet (VT9); the list keeps it as the row pointed at. */
+  const showPhrase = (id: string) => {
+    setShownPhrase(id);
+    setOpenPhraseId(id);
+  };
   const families = useFamilies(lang);
   // The words the reader has met: those of the open book (by the forms they show too), and every saved word.
   const met = useMemo(() => {
@@ -579,10 +596,10 @@ export function VocabPanel(): JSX.Element {
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [open]);
   // The row in focus takes the keyboard's focus and comes on screen; an entry opened from it gives focus to its Back.
-  const showingEntry = entryGroup !== null;
+  const showingEntry = entryGroup !== null || openPhrase !== null;
   useEffect(() => {
     if (!open || focused === null) return;
-    if (showingEntry) return void (panelElement.current && shownBack(panelElement.current))?.focus();
+    if (showingEntry) return void panelElement.current?.querySelector<HTMLElement>('.vt-word-back')?.focus({ preventScroll: true });
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === focused);
     const button = row?.querySelector<HTMLElement>('.vb-row-btn');
     button?.focus({ preventScroll: true });
@@ -595,12 +612,42 @@ export function VocabPanel(): JSX.Element {
     void reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth });
   }
 
-  /** The entry's one step back: to the list, or to the word it was opened from (CF3). */
-  const back: FrameBack | null = entryGroup
-    ? entries.length > 1
-      ? { label: entries.at(-2), lang, onBack: () => setEntries(entries.slice(0, -1)) }
-      : { label: 'Vocabulary', onBack: () => setEntries(entries.slice(0, -1)) }
-    : null;
+  /** The phrases before and after the open one, as for a word. */
+  const phraseAt = openPhrase ? visiblePhrases.findIndex((p) => p.id === openPhrase.id) : -1;
+  const phraseSteps: WordSteps = {
+    previous: phraseAt > 0 ? visiblePhrases[phraseAt - 1]!.text : null,
+    next: phraseAt >= 0 && phraseAt < visiblePhrases.length - 1 ? visiblePhrases[phraseAt + 1]!.text : null,
+    orderName: ORDER_NAMES[order],
+    onStep: (text) => {
+      const row = visiblePhrases.find((p) => p.text === text);
+      if (row) showPhrase(row.id);
+    },
+  };
+  /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
+  async function choosePhraseLevel(row: SavedPhrase, level: Level): Promise<void> {
+    await phraseStore.put({ ...row, level });
+    levelSet(level);
+    say(`${row.text}: ${levelNameOf(level)}`);
+  }
+  /** Forget this phrase: the sheet closes, and the top of the list says so with Undo. */
+  async function forgetPhrase(row: SavedPhrase): Promise<void> {
+    setOpenPhraseId(null);
+    const removed = await phraseStore.remove(row.language, row.id);
+    if (removed) sayInPlace('vocab-row', ALL_ROWS, `Forgot “${removed.text}”`, () => phraseStore.put(removed));
+  }
+
+  /** The words before and after the open one in the list's order (VT6): "‹ prohibido" and "asentir ›". */
+  const at = entryGroup ? groups.findIndex((group) => group.key === entryGroup.key) : -1;
+  const steps: WordSteps = {
+    previous: at > 0 ? groups[at - 1]!.key : null,
+    next: at >= 0 && at < groups.length - 1 ? groups[at + 1]!.key : null,
+    orderName: ORDER_NAMES[order],
+    onStep: (word) => {
+      setFocused(word);
+      lastLooked.value = { language: lang, word };
+      setEntries([word]);
+    },
+  };
   const close = () => (panel.value = null);
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
@@ -625,13 +672,11 @@ export function VocabPanel(): JSX.Element {
     >
       <FrameHandle />
       <div class="vocab-header frame-head vt-bar">
-        {/* In the column on a computer the step back opens the title row (Frame A); on a phone it is in the last row. */}
-        {back && <FrameBackButton back={back} class="frame-head-back" />}
-        <h2 id="vocab-panel-title" class={entryGroup ? 'visually-hidden' : 'panel-title frame-title'} tabIndex={-1}>
+        <h2 id="vocab-panel-title" class="panel-title frame-title" tabIndex={-1}>
           Vocabulary
         </h2>
-        {!entryGroup && (
-          <div class="joined-row vt-kind" role="group" aria-label="Show">
+        {(
+          <div class="joined-row vt-kind" role="group" aria-label="Show" inert={covered}>
             {(['words', 'phrases'] as const).map((value) => (
               <button key={value} type="button" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
                 {/* The bold width is kept for both, so that the other button does not move when one is picked (design rule 2). */}
@@ -643,37 +688,7 @@ export function VocabPanel(): JSX.Element {
           </div>
         )}
       </div>
-      {entryGroup && (
-        <div key={entryGroup.key} class="vocab-entry-scroll">
-          <WordEntry
-            group={entryGroup}
-            language={lang}
-            book={book}
-            splitting={splitting}
-            position={position}
-            note={notes.get(lang, entryGroup.key)}
-            onReadThere={readThere}
-            family={
-              // A language without family data has no family section at all, not an empty one (story Q7).
-              hasFamilies(lang) &&
-              families && (
-                <FamilyTree
-                  data={families}
-                  word={entryGroup.key}
-                  language={lang}
-                  book={book}
-                  splitting={splitting}
-                  position={position}
-                  isMet={isMet}
-                  groupOf={groupOf}
-                  onOpenEntry={(word) => setEntries([...entries, word])}
-                />
-              )
-            }
-          />
-        </div>
-      )}
-      <div class="vt-top vt-bar" hidden={entryGroup !== null}>
+      <div class="vt-top vt-bar" inert={covered}>
         <div class="vt-search-row">
           <div class="vocab-search-field">
             <Icon name="search" size={18} />
@@ -722,6 +737,16 @@ export function VocabPanel(): JSX.Element {
             </button>
           </p>
         )}
+        {!showingPhrases && phrasesFound > 0 && (
+          <p class="vt-info vt-phrases-too">
+            <span>
+              {formatCount(phrasesFound)} of your {phrasesFound === 1 ? 'phrases matches' : 'phrases match'} too
+            </span>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setKind('phrases'))}>
+              Show phrases
+            </button>
+          </p>
+        )}
         {!showingPhrases && search && view.bySentence > 0 && (
           <p class="vt-info">
             {formatCount(view.bySentence)} of your {view.bySentence === 1 ? 'words is' : 'words are'} in sentences with “{search.trim()}”
@@ -733,7 +758,7 @@ export function VocabPanel(): JSX.Element {
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" hidden={entryGroup !== null}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered}>
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
           <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
@@ -748,7 +773,7 @@ export function VocabPanel(): JSX.Element {
             visiblePhrases.length === 0 ? (
               <div class="vb-empty">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
-              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} shown={shownPhrase} missingView={missingOnly !== null} />
+              <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 ? (
             <div class="vb-empty">
@@ -782,8 +807,8 @@ export function VocabPanel(): JSX.Element {
         )}
         {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
       </div>
-      {!entryGroup && (
-        <div class="vt-bottom vt-bar">
+      {(
+        <div class="vt-bottom vt-bar" inert={covered}>
           <LevelFilter
             config={config}
             what={showingPhrases ? 'phrases' : 'words'}
@@ -796,7 +821,52 @@ export function VocabPanel(): JSX.Element {
       )}
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
           computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
-      <FrameLastRow onClose={close} back={back} closeName="Close vocabulary" />
+      <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />
+      {!entryGroup && openPhrase && (
+        <>
+          <PhraseView
+            row={openPhrase}
+            steps={phraseSteps}
+            onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
+            onOpenWord={(word) => setEntries([word])}
+            onForget={() => void forgetPhrase(openPhrase)}
+            onBack={() => setOpenPhraseId(null)}
+          />
+        </>
+      )}
+      {entryGroup && (
+        <>
+          <WordSheet
+            key={entries.length > 1 ? entryGroup.key : 'word'}
+            group={entryGroup}
+            language={lang}
+            book={book}
+            splitting={splitting}
+            note={notes.get(lang, entryGroup.key)}
+            chapterOf={chapterOf}
+            onReadThere={readThere}
+            family={
+              // A language without family data has no Family tab at all (story Q7).
+              hasFamilies(lang) && families ? (
+                <FamilyTree
+                  data={families}
+                  word={entryGroup.key}
+                  language={lang}
+                  book={book}
+                  splitting={splitting}
+                  position={position}
+                  isMet={isMet}
+                  groupOf={groupOf}
+                  onOpenEntry={(word) => setEntries([...entries, word])}
+                />
+              ) : null
+            }
+            steps={steps}
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
+            onBack={() => setEntries(entries.slice(0, -1))}
+          />
+        </>
+      )}
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. */}
       <PanelResizer panel={panelElement} />
     </div>

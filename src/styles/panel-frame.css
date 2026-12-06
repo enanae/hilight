@@ -247,10 +247,6 @@
     visibility: visible;
     transition: transform var(--dur-panel) ease;
   }
-  /* In a word's entry the step back is in the last row: the title row would hold nothing (the headword is the title). */
-  .vocab-panel.showing-entry > .vocab-header {
-    display: none;
-  }
 }
 @media (max-height: 500px) {
   .reader-area.open ~ .toc-panel,

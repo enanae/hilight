@@ -199,7 +199,9 @@ async function seed(page) {
 }
 
 const listRows = (page) =>
-  page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-item')].map((li) => ({ id: li.dataset.id, line: li.querySelector('.phrase-definition-line')?.textContent ?? '' })));
+  page.evaluate(() =>
+    [...document.querySelectorAll('#vocab-panel .vb-item')].map((li) => ({ id: li.dataset.id, line: li.querySelector('.phrase-definition-line')?.textContent ?? li.querySelector('.vb-row-gloss')?.textContent ?? '' })),
+  );
 
 export async function wordListShowsWhatIsMissing(ctx) {
   const page = await openSpanish(ctx);
@@ -212,8 +214,9 @@ export async function wordListShowsWhatIsMissing(ctx) {
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 4, { message: 'four phrases' });
   const rows = await listRows(page);
-  assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite ofTranslation', 'a filled row: the definition and its source');
-  assert.match(rows.find((r) => r.id === 'la sal del mar').line, /^No translation yet: download needed \(\d+ MB\)Get it$/);
+  // One line per phrase (VT9): its definition, or "No translation yet"; why, and Get it, are in No translation.
+  assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite of', 'a filled row: the definition');
+  assert.equal(rows.find((r) => r.id === 'la sal del mar').line, 'No translation yet');
   // "All | No translation (2)": only the two with none, each with Get it and Add a definition.
   const filter = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-missing-filter button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`));
   assert.deepEqual(filter, ['All:true', 'No translation (2):false']);

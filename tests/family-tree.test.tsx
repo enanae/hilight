@@ -76,7 +76,7 @@ describe('a word\'s family tree', () => {
 
   it('says so for a word without a family', () => {
     renderTree({ word: 'perro' });
-    expect(document.querySelector('.vb-family')?.textContent).toBe('FamilyNo family is known for this word.');
+    expect(document.querySelector('.vb-family')?.textContent).toBe('No family is known for this word.');
   });
 });
 
