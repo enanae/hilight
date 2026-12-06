@@ -642,10 +642,14 @@
   margin-bottom: var(--space-5) !important;
 }
 /* In vertical text the block stays horizontal, a strip before the first column. */
+:host([data-writing='vertical-rl']) .hl-before-buttons {
+  grid-template-columns: 1fr;
+}
 :host([data-writing='vertical-rl']) .hl-before {
   writing-mode: horizontal-tb;
-  /* Narrow enough that the book's first columns show beside it on a phone. */
-  width: min(34 * var(--book-size), 70vw);
+  /* Narrow enough that the book's first columns show beside it, on a phone and in a laptop's text column alike
+     (70vw was wider than a laptop's column, and left a phone too little room for the heading's column). */
+  width: min(24 * var(--book-size), 60vw);
   padding: var(--space-4) var(--space-4) var(--space-4) 0;
   border-bottom: 0;
   border-left: 1px solid var(--border);

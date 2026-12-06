@@ -1446,7 +1446,8 @@
 }
 /* Other forms: the moods stick under the tabs while the tables scroll; each tense a ruled heading over its rows. */
 .vt-forms-intro {
-  margin: 0 0 8px;
+  /* Clear of the paper the stuck mood row draws 12 px above itself. */
+  margin: 0 0 14px;
 }
 .vt-moods {
   position: sticky;

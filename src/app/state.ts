@@ -644,6 +644,8 @@ export interface WordContext {
 export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
+  /** A notice's second, smaller line. */
+  detail?: string;
   undo?: () => Promise<unknown>;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
@@ -732,8 +734,8 @@ export function showError(message: string): void {
 }
 
 /** A neutral message, for something the app decided on the reader's behalf. */
-export function showNotice(message: string): void {
-  showToast({ kind: 'notice', message });
+export function showNotice(message: string, detail?: string): void {
+  showToast({ kind: 'notice', message, ...(detail && { detail }) });
 }
 
 /**

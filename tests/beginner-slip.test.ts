@@ -19,12 +19,10 @@ describe('the slip for a reader new to a language (study D2-B)', () => {
     expect(beginnerSlipDoneIn()).toEqual(['es']);
   });
 
-  it('says it is normal, in plain words, and Got it puts it away', () => {
+  it('says it is normal, in plain words, with no button of its own (a notice with × only)', () => {
     const slip = beginnerSlip('es');
     expect(slip.message).toBe('Lots of underlined words? That is normal when you are new to Spanish.');
     expect(slip.detail).toMatch(/Tap only the words you want to learn/);
-    actionToast.value = slip;
-    slip.run();
-    expect(actionToast.value).toBeNull();
+    expect(slip).not.toHaveProperty('label');
   });
 });

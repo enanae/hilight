@@ -12,15 +12,13 @@ import { closeSort, openSort } from '../sort';
 import { sidePanelOpen } from '../side-panel';
 import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
-import { bookCoverage, knownShare } from '../../vocab/coverage';
-import { vocabulary } from '../../vocab/vocabulary';
-import { openBookWords } from '../book-words';
+import { knownShare } from '../../vocab/coverage';
+import { useBookCoverage } from '../book-coverage';
 import { reader } from '../actions';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
-import { offPath } from '../level-order';
-import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
+import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
 import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
@@ -293,11 +291,7 @@ function AnalyserAnnouncer() {
  */
 function KnownShare(): JSX.Element | null {
   const config = levels.value;
-  const lang = language.value;
-  const version = vocabularyVersion.value;
-  const words = openBookWords();
-  const off = offPath.value;
-  const coverage = useMemo(() => (words ? bookCoverage(words, (word) => vocabulary.level(lang, word), config, off) : null), [words, config, lang, version, off]);
+  const coverage = useBookCoverage();
   if (!coverage || coverage.total === 0) return null;
   const order = [...config].reverse().map((level) => displayLevel(config, level.id));
   return (
