@@ -60,7 +60,9 @@ const menuSpot = (page) =>
 const buttonAt = (page, spot) =>
   page.evaluate((x, y) => {
     const b = document.elementFromPoint(x, y)?.closest('button');
-    return b ? (b.getAttribute('aria-label') ?? b.textContent.trim()) : null;
+    if (!b) return null;
+    // A Close that names what it closes ("Close vocabulary") reads "Close" on screen.
+    return b.textContent.trim() === 'Close' ? 'Close' : (b.getAttribute('aria-label') ?? b.textContent.trim());
   }, spot.x, spot.y);
 
 async function eachPlaceClosesWhereTheMenuWas(ctx, size, label) {
