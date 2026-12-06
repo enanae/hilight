@@ -35,6 +35,8 @@ const BASE = '/hilight/';
 /** A test's time, unless its file's `timeouts` export gives it longer (a long-session test). */
 const TEST_TIMEOUT_MS = 90_000;
 const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };
+/** The app's languages (src/app/state.ts LANGUAGES): the block before page one is taken as shown in all of them unless a test asks for it. */
+const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar', 'ru', 'hi', 'th', 'vi', 'tr', 'pl', 'nl', 'sv', 'nb', 'da', 'fi'];
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
@@ -249,7 +251,9 @@ async function main() {
       // otherwise both start off, as the tests were written for.
       // gestures: the touch gestures a page starts with, unless a test stores its own: 'ring' (a tap changes the level), which
       // the tests written before the hold menu became the default (2026-12-01) assume; null, or newReaderDefaults, leaves the app's default.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = false, gestures = newReaderDefaults ? null : 'ring' } = {}) {
+      // sortFirst: the block before page one (src/app/sort-first.tsx, story SF4) may show; otherwise it is taken as shown in
+      // every language, as the tests written before it (2026-12-05) assume.
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = false, gestures = newReaderDefaults ? null : 'ring', sortFirst = false } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
@@ -265,6 +269,11 @@ async function main() {
         if (!firstVisit) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-first-hint') === null) localStorage.setItem('hilight-first-hint', 'seen'); } catch {}`,
+          });
+        }
+        if (!sortFirst) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { if (localStorage.getItem('hilight-sort-first-shown') === null) localStorage.setItem('hilight-sort-first-shown', JSON.stringify(${JSON.stringify(ALL_LANGUAGES)})); } catch {}`,
           });
         }
         if (!newReaderDefaults) {

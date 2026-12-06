@@ -138,6 +138,15 @@ describe('japanese analyser', () => {
     expect(told?.reading).toBe('いいきかせた');
   });
 
+  it('makes a number and its counter one word, saved as printed', () => {
+    expect(summary('一人の下人が')).toEqual([['一人', '一人'], ['の', 'の'], ['下人', '下人'], ['が', 'が']]);
+    expect(summary('二三人は')).toEqual([['二三人', '二三人'], ['は', 'は']]);
+  });
+
+  it('does not take a dash drawn with long-vowel marks (ーー) for a word', () => {
+    expect(words('る。ーー尤も今日は').map((t) => t.text)).not.toContain('ーー');
+  });
+
   it('makes symbols, punctuation, spaces and digits non-words', () => {
     const tokens = analyser.tokenize('「大丈夫？」と１２３個、　々');
     expect(tokens.filter((t) => t.isWord).map((t) => t.text)).toEqual(['大丈夫', 'と', '個']);

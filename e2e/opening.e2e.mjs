@@ -14,7 +14,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   // Slowed, so that the steps can be seen between frames.
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 20 });
-  await page.setInputFiles('input[type="file"][accept*=".epub"]', [`${process.cwd()}/public/starters/es.epub`]);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [`${process.cwd()}/tests/fixtures/raton-perez.epub`]);
   const seen = new Map();
   for (let i = 0; i < 1000 && seen.size < 3; i++) {
     const shown = await page.evaluate(() => {

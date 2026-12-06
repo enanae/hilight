@@ -6,6 +6,7 @@ import { definition, modal, toasts } from '../state';
 import { assumedSlipShown, slipAside, tipInSlip } from '../slip';
 import { currentTip, turnTipsOff, type Tip, type TipDemo } from '../tips';
 import { Icon } from './Icon';
+import { sortFirstOffered } from '../sort-first';
 
 const TIP_WORD_CLASS = 'hl-tip-word';
 /** How long the page must be still after a scroll before another word is suggested. */
@@ -19,7 +20,8 @@ const SCROLL_SETTLE_MS = 300;
  */
 export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null>; scroller: RefObject<HTMLElement | null> }) {
   const tip = currentTip.value;
-  const shown = tip?.place === 'page' && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !assumedSlipShown.value && !toasts.value.some((toast) => toast.kind === 'error');
+  // The block before page one asks first (SF4): the tip waits until it has gone.
+  const shown = tip?.place === 'page' && !sortFirstOffered.value && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !assumedSlipShown.value && !toasts.value.some((toast) => toast.kind === 'error');
   const suggestsWord = shown && tip.demo !== 'key';
   // A gesture tip waits while no word is in view (a cover picture, say), since there is nothing to try it on.
   const [wordInView, setWordInView] = useState(true);

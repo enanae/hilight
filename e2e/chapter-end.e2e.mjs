@@ -72,7 +72,8 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unmarked\.$/);
-  assert.deepEqual(parts.buttons, ['Mark them Known']);
+  // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -221,14 +222,14 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
 }
 
 /**
- * The end of the Spanish starter book, opened from Contents at its notes (the live walk, 3 Dec): the empty listing
+ * The end of Gutenberg's Ratón Pérez (the Spanish starter book until December 2026), opened from Contents at its notes (the live walk, 3 Dec): the empty listing
  * left in the notes is not drawn as an empty box, and "Words you knew" draws its point on a whole track.
  */
 export async function desktopBookEndHasATrackAndNoEmptyBox(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(`${process.cwd()}/public/starters/es.epub`);
+  await page.openBook(`${process.cwd()}/tests/fixtures/raton-perez.epub`);
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());

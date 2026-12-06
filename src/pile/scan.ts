@@ -4,7 +4,8 @@
  * works for a book read before the reading record existed. Little words (de, la, och) are counted too, in every
  * language: met so often, they come first, and a reader can give them a level early on (Ane, 4 Dec).
  */
-import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
+import { isForeignBlock } from '../text/foreign-blocks';
+import { isVocabulary, tokenize, wordKey, type Token } from '../text/tokenizer';
 import type { Book } from '../types';
 
 /** One section's vocabulary in reading order: each word's key and where it ends in the section's text. */
@@ -37,17 +38,42 @@ export function sectionWords(blocks: readonly string[], language: string): Secti
   let offset = 0;
   for (const block of blocks) {
     let position = offset;
-    for (const token of tokenize(block, language)) {
+    // A block in another language (an English preface, Gutenberg's credits) is not the book's words to sort.
+    const foreign = isForeignBlock(block, language);
+    const tokens = tokenize(block, language);
+    let inBrackets = 0;
+    tokens.forEach((token, i) => {
       position += token.text.length;
-      if (!isVocabulary(token)) continue;
+      if (!token.isWord) inBrackets = Math.max(0, inBrackets + count(token.text, OPEN) - count(token.text, CLOSE));
+      if (foreign || !isVocabulary(token) || notAWordToSort(token, tokens[i + 1], inBrackets > 0, language)) return;
       const key = wordKey(token, language);
       keys.push(key);
       ends.push(position);
-    }
+    });
     offset += block.length;
   }
   return { keys, ends, length: offset };
 }
+
+const OPEN = /[（(]/gu;
+const CLOSE = /[）)]/gu;
+const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
+const LETTER = /^\p{L}$/u;
+const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+const DASHES = /^[ー〜～―‐-]+$/u;
+
+/**
+ * Pieces of text a reader should not be asked about (live round, 5 Dec): an initial or an abbreviation's letter ("S. M.",
+ * "D.", a glossary's "m."), a Japanese reading printed in brackets after its word (倒（さかさま）), a run of dashes (ーー).
+ */
+function notAWordToSort(token: Token, next: Token | undefined, inBrackets: boolean, language: string): boolean {
+  if (DASHES.test(token.text)) return true;
+  if (LETTER.test(token.text) && next?.text.startsWith('.') && !NO_SPACES.has(language.split('-')[0] ?? '')) return true;
+  return inBrackets && language.startsWith('ja') && KANA.test(token.text);
+}
+
+/** Languages written without spaces, where one character is a word and a full stop is not "." */
+const NO_SPACES = new Set(['ja', 'zh', 'th']);
 
 /** Every word's counts around the place, given the book's sections in order. */
 export function countsAround(sections: readonly SectionWords[], place: PilePlace): Map<string, Around> {
@@ -86,4 +112,18 @@ export function bookSections(book: Book, language: string, splitting: number): P
   forBook.set(key, reading);
   reading.catch(() => forBook.delete(key));
   return reading;
+}
+
+/** The words after the place, in reading order: the rest of its section, then the whole of the next (SF1). */
+export function wordsAfter(sections: readonly SectionWords[], place: PilePlace): string[] {
+  const words: string[] = [];
+  for (const index of [place.sectionIndex, place.sectionIndex + 1]) {
+    const section = sections[index];
+    if (!section) continue;
+    const cut = index === place.sectionIndex ? place.fraction * section.length : -Infinity;
+    section.keys.forEach((key, i) => {
+      if (section.ends[i]! > cut) words.push(key);
+    });
+  }
+  return words;
 }

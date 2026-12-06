@@ -10,6 +10,7 @@ import {
   replaceItem,
   saveCheck,
   skipName,
+  gettingHarder,
   sourcesWithWords,
   startSort,
   tally,
@@ -74,7 +75,32 @@ describe('the pile (SP3)', () => {
 
   it('lists only the sources that have words', () => {
     const f = facts({ counts: { ratón: { met: 5 } } });
-    expect(sourcesWithWords(f).map((s) => s.id)).toEqual(['came-back']);
+    expect(sourcesWithWords(f).map((s) => s.id)).toEqual(['came-back', 'before']);
+    // At the book's start "Before you read" leads (SF1).
+    expect(sourcesWithWords({ ...f, early: true }).map((s) => s.id)).toEqual(['before', 'came-back']);
+  });
+
+  it('offers the most used words first, then the next page in reading order, before reading (SF1)', () => {
+    const counts: Record<string, Partial<Around>> = {};
+    for (let i = 0; i < 25; i++) counts[`w${i}`] = { met: 0, ahead: 100 - i };
+    counts['página'] = { ahead: 1 };
+    counts['luego'] = { ahead: 1 };
+    const f = facts({ counts, next: ['luego', 'w3', 'página', 'luego', 'w22'], outside: (w) => w === 'w1', level: (w) => (w === 'w2' ? (2 as Level) : UNKNOWN) });
+    const words = wordsOf('before', f).map((c) => c.word);
+    // w1 is a name; w2 has a level, so 19 of the book's 20 most used are left; then the page's words not among them, in order.
+    expect(words.slice(0, 19)).toEqual(['w0', ...Array.from({ length: 18 }, (_, i) => `w${i + 3}`)]);
+    expect(words.slice(19)).toEqual(['luego', 'página', 'w22']);
+    // Once those are sorted, the next round starts with the next page, not with the next most used words.
+    const sorted = (w: string) => w === 'w0' || /^w([2-9]|1\d|20)$/.test(w);
+    expect(wordsOf('before', { ...f, level: (w) => (sorted(w) ? (2 as Level) : UNKNOWN) }).map((c) => c.word)).toEqual(['luego', 'página', 'w22']);
+    // A chapter's words only (SF5): those, most used first.
+    expect(wordsOf('before', { ...f, only: new Set(['página', 'w5', 'w9']) }).map((c) => c.word)).toEqual(['w5', 'w9', 'página']);
+  });
+
+  it('says the words are getting harder when 4 of the last 6 answers were Not sure (SF3)', () => {
+    expect(gettingHarder({ answers: ['know', 'unsure', 'unsure', 'know', 'unsure', 'unsure'] })).toBe(true);
+    expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure', 'know', 'know', 'know'] })).toBe(false);
+    expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure'] })).toBe(false);
   });
 
   it('says how often a word was met', () => {
@@ -157,6 +183,17 @@ describe('counting around the reader’s place', () => {
 
   it('counts little words too, in every language', () => {
     expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['el', 'ratón', 'de', 'la', 'casa', 'y', 'el', 'diente']);
+  });
+
+  it('leaves out what is not a word to sort: initials, other languages, readings in brackets, dashes', () => {
+    // "S. M." and "D." are initials; "y" before a word stays.
+    expect(sectionWords(['para S. M. el Rey D. Alfonso y su padre'], 'es').keys).toEqual(['para', 'el', 'rey', 'alfonso', 'y', 'su', 'padre']);
+    // An English preface in a French book.
+    expect(sectionWords(['This is the preface of the book, with notes from the editor.', 'Il était une fois'], 'fr').keys).toEqual(['il', 'était', 'une', 'fois']);
+    // A reading printed after its word, and a run of dashes.
+    const ja = sectionWords(['倒（さかさま）にした。ーー老婆'], 'ja').keys;
+    expect(ja).not.toContain('さかさま');
+    expect(ja.some((k) => /^ー+$/.test(k))).toBe(false);
   });
 });
 

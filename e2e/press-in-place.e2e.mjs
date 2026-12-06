@@ -91,7 +91,8 @@ export async function chapterButtonsStayUnderThePointerOnADesktop(ctx) {
  * the screen, where the row stands at the screen's bottom edge, where it was.
  */
 export async function nextBelowTheTextOpensAtTheStartAndKeepsTheRowUnderAShortChapter(ctx) {
-  const page = await openBook(ctx, ctx.books.chapters, PHONE);
+  // A tall phone: chapter 2's end has Sort the most used first too (SF5), and the chapter must still be shorter than the screen.
+  const page = await openBook(ctx, ctx.books.chapters, { height: 900 });
   await scrollToEnd(page);
   const before = await bannerAt(page, '.hl-end-banner');
   await page.click(before.x + before.width / 2, before.y + before.height / 2);

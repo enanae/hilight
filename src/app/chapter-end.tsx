@@ -37,6 +37,9 @@ import { KNOWN, UNKNOWN, type Book } from '../types';
 import { shelfProgress, type ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
+import { Icon } from './components/Icon';
+import { sortBeforeReading, sortedIn } from './sort';
+import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
@@ -45,7 +48,7 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
-import { bulkMarksOf, placeOf, whenSaid, type Sitting } from '../diary/sittings';
+import { placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
 import { UndoMarks } from './components/diary/UndoMarks';
@@ -63,7 +66,37 @@ export function createChapterEnd(doc: Document): ChapterEnd {
     show(sectionIndex) {
       render(sectionIndex === null ? null : <ChapterEndBlock key={sectionIndex} sectionIndex={sectionIndex} />, row);
     },
+    part(box, at) {
+      render(at === null ? null : <PartEnd key={`${at.sectionIndex}:${at.part}`} {...at} />, box);
+    },
   };
+}
+
+/**
+ * The end of one tale when several share a file (live round, 4 Dec: a book of tales showed one end, after the last):
+ * the ornament, "End of" its title, and Mark the rest for its words. The warm-up and This sitting stay at the file's end.
+ * Its card keeps its room while the words are counted, so that the text after it does not move.
+ */
+function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
+  const book = reader.book.peek();
+  // A tale's heading may end in a full stop ("Una donnina."), which reads wrong inside a sentence.
+  const label = heading?.replace(/[.:;,]+$/u, '').trim() || null;
+  const unmarked = useUnmarked(part);
+  if (!book) return null;
+  const title = label ? `End of ${label}` : 'End of this part';
+  return (
+    <section class="hl-chapter-end hl-part-end" aria-label={title}>
+      <p class="hl-end-ornament" aria-hidden="true">
+        ❦
+      </p>
+      <p class="hl-end-title">{title}</p>
+      {unmarked === null ? (
+        <MarkRestCard count={null} section={sectionIndex} part={part} where="" />
+      ) : (
+        <MarkRest unmarked={unmarked} section={sectionIndex} part={part} where={label ? `in ${label}` : 'in this part'} />
+      )}
+    </section>
+  );
 }
 
 function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Element | null {
@@ -79,7 +112,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
       live = false;
     };
   }, [sectionIndex, lang]);
-  const unmarked = useUnmarked();
+  const unmarked = useUnmarked() ?? 0;
   if (!book || ahead === undefined) return null;
   const noun = sectionNoun(book);
   if (ahead === null) return <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />;
@@ -141,17 +174,20 @@ function clipStart(line: string, max = 40): string {
   return line.length <= max ? line : `${line.slice(0, max).replace(/\s+\S*$/, '')}…`;
 }
 
-/** The words of the chapter's last part still unmarked, counted again a moment after levels change. */
-function useUnmarked(): number {
+/**
+ * The words of the chapter's last part (or of the given part) still unmarked, counted again a moment after levels
+ * change; null until first counted.
+ */
+function useUnmarked(part?: number): number | null {
   const version = vocabularyVersion.value;
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState<number | null>(null);
   // At once when the chapter is shown, then a moment after each change.
   const first = useRef(true);
   useEffect(() => {
     let live = true;
     const wait = first.current ? 0 : RECOUNT_MS;
     first.current = false;
-    const timer = setTimeout(() => void reader.countSectionUnknown(true).then((n) => live && setCount(n)), wait);
+    const timer = setTimeout(() => void reader.countSectionUnknown(part ?? true).then((n) => live && setCount(n)), wait);
     return () => {
       live = false;
       clearTimeout(timer);
@@ -161,13 +197,13 @@ function useUnmarked(): number {
 }
 
 /** The last Mark the rest of this book: its section and how many words it marked, for the note in its place. */
-const markedHere = signal<{ book: Book | null; section: number; count: number } | null>(null);
+const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
 
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
-function MarkRest({ unmarked, section, where }: { unmarked: number; section: number; where: string }): JSX.Element | null {
-  if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} where={where} />;
+function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
+  if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
   const marked = markedHere.value;
-  if (!marked || marked.section !== section || marked.book !== reader.book.peek()) return null;
+  if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
   return (
     <div class="hl-end-card hl-mark-rest">
       <p class="hl-mark-rest-note">
@@ -178,8 +214,11 @@ function MarkRest({ unmarked, section, where }: { unmarked: number; section: num
   );
 }
 
-/** "14 words in this chapter are still unmarked." and Mark them Known, which asks once in the same card. */
-function MarkRestCard({ count, section, where }: { count: number; section: number; where: string }): JSX.Element {
+/**
+ * "14 words in this chapter are still unmarked." and Mark them Known, which asks once in the same card. With no count
+ * yet, the same card says it is counting, its button not yet pressable.
+ */
+function MarkRestCard({ count, section, part, where }: { count: number | null; section: number; part?: number; where: string }): JSX.Element {
   const known = levels.value.at(-1)!.name;
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -188,7 +227,8 @@ function MarkRestCard({ count, section, where }: { count: number; section: numbe
   const [lineHeight, setLineHeight] = useState<number | null>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const mark = useRef<HTMLButtonElement>(null);
-  const words = count === 1 ? '1 word' : `${formatCount(count)} words`;
+  const sortFirst = useSortFirst();
+  const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
   // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
   // take focus from the text or from Contents open beside the page.
   const shown = useRef(false);
@@ -207,9 +247,20 @@ function MarkRestCard({ count, section, where }: { count: number; section: numbe
           Mark {words} as {known}?
         </p>
       ) : (
-        <p ref={line}>
-          {words} {where} {count === 1 ? 'is' : 'are'} still unmarked.
-        </p>
+        <p ref={line}>{count === null ? 'Counting the words still unmarked…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unmarked.`}</p>
+      )}
+      {sortFirst && <p class="hl-end-legend hl-sort-first-hint">Know most of them? Check the ones the book uses most, then mark the rest.</p>}
+      {sortFirst && (
+        <button
+          type="button"
+          // While Mark them Known asks, its answer is the one ink button on the card.
+          class={`hl-end-button hl-sort-first-btn${asking ? '' : ' hl-end-primary'}`}
+          tabIndex={-1}
+          disabled={count === null || busy}
+          onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only))}
+        >
+          Sort the most used first <Icon name="chevron-right" size={18} />
+        </button>
       )}
       {asking ? (
         <div class="hl-end-pair">
@@ -221,8 +272,8 @@ function MarkRestCard({ count, section, where }: { count: number; section: numbe
             onClick={async () => {
               setBusy(true);
               try {
-                const marked = await markChapterKnown(true);
-                if (marked > 0) markedHere.value = { book: reader.book.peek(), section, count: marked };
+                const marked = await markChapterKnown(part ?? true);
+                if (marked > 0) markedHere.value = { book: reader.book.peek(), section, part, count: marked };
               } finally {
                 setBusy(false);
                 setAsking(false);
@@ -237,13 +288,23 @@ function MarkRestCard({ count, section, where }: { count: number; section: numbe
         </div>
       ) : (
         // Like Go on, out of the Tab order: K and the vocabulary's menu do the same from the keyboard.
-        <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} onClick={ask}>
+        <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
           Mark them {known}
         </button>
       )}
       <p class="hl-mark-rest-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
     </div>
   );
+}
+
+/**
+ * The first book in a language, while the reader has few words with a level there: Sort the chapter's most used
+ * words before marking the rest (SF5).
+ */
+function useSortFirst(): boolean {
+  const lang = language.value;
+  vocabularyVersion.value;
+  return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
 }
 
 /** "Chapter III: you know 86% of its words.", its bar, the 6/12/20 choice and Warm up. */
@@ -331,7 +392,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           <p>Words you knew in this book</p>
           <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
           {entry?.start && (
-            <WhileReading marked={Math.max(0, now.marked - entry.start.marked)} bulk={bulkKnown(book, lang)} phrases={phrasesFrom(book, lang)} />
+            <WhileReading {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />
           )}
         </div>
       )}
@@ -383,10 +444,26 @@ function WhileReading({ marked, bulk, phrases }: { marked: number; bulk: number;
   return <p class="hl-end-legend">{line.charAt(0).toUpperCase() + line.slice(1)}.</p>;
 }
 
-/** This book's words marked all at once that are still known. */
-function bulkKnown(book: Book, lang: string): number {
-  const words = new Set(bulkMarksOf(sittings.value, lang, bookIdOf(book)).flatMap(({ mark }) => mark.words));
-  return [...words].filter((word) => vocabulary.level(lang, word) === KNOWN).length;
+/**
+ * The book's words given a level since its first opening, split into those the reader marked one by one (on the page,
+ * in a panel or in Sort) and the rest, marked all at once. Counted over the same words, the book's own, so that the two
+ * add up (Lars, 5 Dec: "1,114 marked while you read it, and 400 with Mark the rest known" after 80 by hand and 1,219
+ * at once; a bulk note keeps only its first 400 words, and counted them by their dictionary form).
+ */
+function markedSince(book: Book, lang: string, words: ReadonlyMap<string, number>, marked: number): { marked: number; bulk: number } {
+  const config = levels.value;
+  const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
+  // A sitting notes every change of level, a bulk mark's too: the words in its bulk notes were not marked one by one.
+  const atOnce = new Set(bookSittings.flatMap((sitting) => (sitting.bulk ?? []).flatMap((mark) => mark.words)));
+  const byHand = new Set<string>(sortedIn(lang));
+  for (const sitting of bookSittings) for (const w of sitting.words) if (w.to !== undefined && !atOnce.has(w.word)) byHand.add(w.word);
+  let hand = 0;
+  for (const key of words.keys()) {
+    if (displayLevel(config, vocabulary.level(lang, key)) === UNKNOWN) continue;
+    if (byHand.has(key) || byHand.has(vocabulary.levelWord(lang, key))) hand++;
+  }
+  hand = Math.min(hand, marked);
+  return { marked, bulk: marked - hand };
 }
 
 /** The phrases saved from this book. */

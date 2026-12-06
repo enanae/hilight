@@ -2,8 +2,11 @@
  * Check before they count (story SP5): every word of the pass with a short piece of its sentence and its answer in a
  * pick-one row, which can still be changed. Nothing is saved before this screen. The line above the button says how
  * many go where; "Save, then sort 2" saves and goes on to the Not sure cards, "Save" to the end when there are none.
+ * The short check (story SF3, for rounds of "Before you read"): the Know it words are one row, "16 Know it", which opens
+ * to them when tapped; the other answers are listed as ever.
  */
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { ANSWERS, outcomeOf, shownWord, skipName, tally, type Answer, type Sort } from '../../../pile/pile';
 import { levels } from '../../state';
 import { LevelMark, levelWord } from '../LevelMark';
@@ -21,13 +24,18 @@ interface Props {
   sort: Sort;
   /** On a computer, where the list beside it is the check (SP12): only the heading, the line and Save. */
   compact?: boolean;
+  /** The short check (SF3): the Know it words folded into one row. */
+  short?: boolean;
   onChange(index: number, answer: Answer): void;
   onSave(): void;
   onUndo(): void;
 }
 
-export function SortCheck({ sort, compact = false, onChange, onSave, onUndo }: Props): JSX.Element {
+export function SortCheck({ sort, compact = false, short = false, onChange, onSave, onUndo }: Props): JSX.Element {
   const count = tally(sort);
+  // The rows folded are those answered Know it when the check opened: a row changed here stays where it is.
+  const [folded] = useState(() => new Set(short ? sort.items.flatMap((_, i) => (sort.answers[i] === 'know' ? [i] : [])) : []));
+  const [unfolded, setUnfolded] = useState(false);
   if (compact) {
     return (
       <div class="sort-body sort-check sort-check-compact">
@@ -48,7 +56,16 @@ export function SortCheck({ sort, compact = false, onChange, onSave, onUndo }: P
     <>
       <div class="sort-body sort-check">
         <TopLine label="Check before they count" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
+        {folded.size > 0 && (
+          <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
+            <span>
+              {folded.size} {ANSWER_NAMES.know}
+            </span>
+            <Icon name="chevron-down" class="sort-fold-arrow" />
+          </button>
+        )}
         {sort.items.map((item, i) => {
+          if (folded.has(i) && !unfolded) return null;
           const given = sort.answers[i] ?? 'unsure';
           return (
             <div key={item.word} class="sort-check-row">
