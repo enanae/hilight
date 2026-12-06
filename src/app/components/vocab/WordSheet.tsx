@@ -171,7 +171,7 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
   return <LevelRow label={`Level of ${word}`} level={level} caption="your level for this word" onChoose={(chosen) => void choose(chosen)} />;
 }
 
-/** In context (VT6): one sentence of the book at a time with the word marked, "9 of 46" and its chapter, and Read there. */
+/** In context (VT6): one sentence of the book at a time with the word marked, "9 of 46" and its chapter, and Open in book. */
 function ContextTab(props: {
   group: WordGroup;
   language: string;
@@ -231,7 +231,7 @@ function ContextTab(props: {
           <b>
             {formatCount(at + 1)} of {formatCount(shown.length)}
           </b>
-          {chapter && <span class="vt-stepper-chapter">{chapterText(chapter).replace(/^Chapter /, '')}</span>}
+          {chapter && <span class="vt-stepper-chapter">{chapterText(chapter)}</span>}
         </p>
         <button
           type="button"
@@ -244,7 +244,7 @@ function ContextTab(props: {
         </button>
       </div>
       <button type="button" class="btn btn-secondary btn-small vt-read-there" onClick={() => props.onReadThere(occurrence)}>
-        Read there
+        Open in book
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <OtherSentences
@@ -302,8 +302,8 @@ function ChapterBars(props: {
   return (
     <div class="vt-chapters">
       <p class="vt-chapters-line">
-        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} {met === 1 ? 'chapter' : 'chapters'}. Click
-        a chapter to go to its sentences.
+        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} of the book’s {formatCount(chapters.length)}{' '}
+        chapters. Click a chapter to go to its sentences.
       </p>
       <div class="vt-chapter-bars" data-level={props.level}>
         {chapters.map((chapter) => {
@@ -479,19 +479,25 @@ function NounLine({ table, language, onPickForm }: { table: LaidTable; language:
 /** One table: its groups (Indicative, Subjunctive, Other) as a pick-one row that sticks while the tables scroll. */
 function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; titled: boolean; language: string; onPickForm(form: string): void }): JSX.Element {
   const [shown, setShown] = useState(0);
-  const group = table.groups[Math.min(shown, table.groups.length - 1)]!;
+  // A group with no name (a verb's infinitive, gerund and participle) is always shown, above the moods.
+  const always = table.groups.filter((g) => g.name === '');
+  const moods = table.groups.filter((g) => g.name !== '');
+  const group = moods[Math.min(shown, moods.length - 1)];
+  const cards = [...always.flatMap((g) => g.cards), ...(group?.cards ?? [])];
+  const moodRow =
+    moods.length > 1 ? (
+      <div key="moods" class="joined-row icon-cells vt-moods" role="group" aria-label="Forms">
+        {moods.map((g, i) => (
+          <button key={g.name} type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
+            {g.name}
+          </button>
+        ))}
+      </div>
+    ) : null;
   return (
     <>
-      {table.groups.length > 1 && (
-        <div class="joined-row icon-cells vt-moods" role="group" aria-label="Forms">
-          {table.groups.map((g, i) => (
-            <button key={g.name} type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
-              {g.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {group.cards.map((card) => (
+      {always.length === 0 && moodRow}
+      {cards.map((card) => (
         <section key={card.title} class="vt-tense">
           {/* A tense is named ("Present · 4 seen"); a lone noun or adjective grid needs no name (VT17). */}
           {(!card.grid || titled) && (
@@ -517,7 +523,7 @@ function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; 
             </table>
           )}
         </section>
-      ))}
+      )).flatMap((section, i) => (always.length > 0 && i === always.reduce((n, g) => n + g.cards.length, 0) - 1 ? [section, moodRow] : [section]))}
     </>
   );
 }

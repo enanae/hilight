@@ -17,9 +17,9 @@ const TENER: Paradigm = {
 const MET: Record<string, number> = { tenía: 20, tengo: 3, tengan: 1 };
 
 describe('layParadigm (story VT15)', () => {
-  it('lays a Spanish verb out in Indicative, Subjunctive and Other, one row per person, with the forms met', () => {
+  it('lays a Spanish verb out by mood (Indicative, Subjunctive, Imperative; the infinitive in a group with no tab), one row per person, with the forms met', () => {
     const table = layParadigm('es', TENER, (form) => MET[form] ?? 0)!;
-    expect(table.groups.map((g) => g.name)).toEqual(['Indicative', 'Subjunctive', 'Other']);
+    expect(table.groups.map((g) => g.name)).toEqual(['Indicative', 'Subjunctive', '']);
     const present = table.groups[0]!.cards[0]!;
     expect(present.title).toBe('Present');
     expect(present.cells.map((c) => [c.label, c.form, c.met])).toEqual([

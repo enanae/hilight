@@ -78,9 +78,12 @@ describe('Other forms', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Other forms' }));
     await screen.findByText('Present');
     expect(screen.getByText('2 of 8 forms seen in this book. Grey ones you haven’t met yet.')).toBeTruthy();
-    expect([...document.querySelectorAll('.vt-moods button')].map((b) => b.textContent)).toEqual(['Indicative', 'Subjunctive', 'Other']);
+    expect([...document.querySelectorAll('.vt-moods button')].map((b) => b.textContent)).toEqual(['Indicative', 'Subjunctive']);
     const rows = [...document.querySelectorAll('.vt-tense-table tr')].map((r) => [r.querySelector('th')?.textContent, r.querySelector('td')?.textContent]);
-    expect(rows[0]).toEqual(['yo', 'canto']);
+    // The infinitive, gerund and participle come first, above the moods, as conjugation tables print them.
+    expect(rows[0]).toEqual(['infinitive', 'cantar']);
+    expect(rows).toContainEqual(['yo', 'canto']);
+    expect(document.querySelector('.vt-tense + .vt-moods')).toBeTruthy();
     expect(document.querySelector('.vt-tense-seen')?.textContent).toBe('1 seen');
     expect(document.querySelectorAll('.vt-form-unmet').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'canto: its sentences' }));

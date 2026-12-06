@@ -2,7 +2,7 @@
  * Where a word occurs in a book, for the vocabulary panel's peek and entry:
  * every sentence that holds it, in reading order, with the place in the book
  * as a fraction (for the track of dots) and the place in its section (for
- * "Read there"); and where the reader is in the book, as the same fraction.
+ * "Open in book"); and where the reader is in the book, as the same fraction.
  */
 import { tokenizeBlock } from '../text/book-text';
 import { normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
