@@ -108,3 +108,5 @@ e2e/.artifacts/
 
 # Kiwi's Korean model files, fetched by tools/kiwi-model.mjs (too big for git)
 public/kiwi/
+# Sudachi's Japanese dictionary and WebAssembly, put there by tools/sudachi-files.mjs (too big for git)
+public/sudachi/

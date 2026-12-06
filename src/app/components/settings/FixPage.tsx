@@ -11,8 +11,8 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, koreanWordData, language, learningLanguage } from '../../state';
-import { koreanWordDataSizeMb } from '../../../text/analysers/index';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
+import { languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
@@ -23,10 +23,14 @@ const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
 ] as const;
-/** The two Korean language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
+/** The two Korean and the two Japanese language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [
-  { value: 'kiwi', label: `more accurate (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
-  { value: 'small', label: `smaller (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
+  { value: 'kiwi', label: `more accurate (${Math.round(languagePackSizeMb('ko', 'kiwi'))} MB)` },
+  { value: 'small', label: `smaller (${Math.round(languagePackSizeMb('ko', 'small'))} MB)` },
+] as const;
+const JAPANESE_OPTIONS = [
+  { value: 'sudachi', label: `more accurate (${Math.round(languagePackSizeMb('ja', 'sudachi'))} MB)` },
+  { value: 'ipadic', label: `smaller (${Math.round(languagePackSizeMb('ja', 'ipadic'))} MB)` },
 ] as const;
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
@@ -113,6 +117,19 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               options={KOREAN_OPTIONS}
               value={koreanWordData.value}
               onChange={(v) => (koreanWordData.value = v)}
+            />{' '}
+            language pack.
+          </>
+        )}
+        {language.value === 'ja' && (
+          <>
+            {' '}Split Japanese words with the{' '}
+            <InkPill
+              name="Japanese language pack"
+              question="Which Japanese language pack should split words?"
+              options={JAPANESE_OPTIONS}
+              value={japaneseWordData.value}
+              onChange={(v) => (japaneseWordData.value = v)}
             />{' '}
             language pack.
           </>

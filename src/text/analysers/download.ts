@@ -121,3 +121,38 @@ function checkComplete(bytes: Uint8Array, total: number): Uint8Array {
   }
   return bytes;
 }
+
+/** A file to download, with its size in bytes for weighing its share of the progress. */
+export interface SizedFile {
+  url: string;
+  bytes: number;
+}
+
+/**
+ * Download every file at once (see download), reporting the fraction of all
+ * their bytes, each percent once; 1 is reported once, when the last file is
+ * in memory.
+ */
+export async function downloadAll(files: readonly SizedFile[], onProgress: (fraction: number) => void): Promise<Uint8Array[]> {
+  const total = files.reduce((sum, file) => sum + file.bytes, 0);
+  const got = new Map<string, number>();
+  let reported = 0;
+  const report = () => {
+    const done = [...got.values()].reduce((sum, bytes) => sum + bytes, 0);
+    const fraction = Math.min(done / total, 0.999);
+    // Each percent once: a report per chunk of each of nine files kept the page busy re-drawing.
+    if (fraction - reported < 0.01) return;
+    reported = fraction;
+    onProgress(fraction);
+  };
+  const bytes = await Promise.all(
+    files.map((file) =>
+      download(file.url, (fraction) => {
+        got.set(file.url, fraction * file.bytes);
+        report();
+      }),
+    ),
+  );
+  onProgress(1);
+  return bytes;
+}
