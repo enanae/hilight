@@ -25,6 +25,12 @@ const CLOSE = /[）)]/gu;
 /** A web or e-mail address: with a scheme, starting with www., or a name@host. */
 const ADDRESS = /(?:\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.)[^\s<>"«»]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/giu;
 
+/**
+ * A Roman numeral of two letters or more in capitals, up to 39 (Capítulo II, Part XIV): a chapter's number, not a word
+ * to learn (R18). One letter alone stays a word: English "I" is one.
+ */
+const ROMAN = /^(?=[IVX]{2})X{0,3}(?:IX|IV|V?I{0,3})$/u;
+
 const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 const gap = (token: Token): Token => ({ text: token.text, isWord: false });
 
@@ -46,6 +52,7 @@ export function tokenizeBlock(text: string, language: string): Token[] {
     const before = tokens[i - 1]?.text ?? '';
     const after = tokens[i + 1]?.text ?? '';
     if (DASHES.test(token.text)) return gap(token);
+    if (ROMAN.test(token.text)) return gap(token);
     if (addresses.some(([from, to]) => start < to && position > from)) return gap(token);
     if (!NO_SPACES.has(code) && CAPITAL.test(token.text) && after.startsWith('.')) return gap(token);
     if (/\[\s*$/u.test(before) && /^\s*\]/u.test(after) && token.text.length <= 2) return gap(token);

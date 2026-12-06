@@ -25,6 +25,12 @@ describe('tokenizeBlock: only the book’s own words', () => {
     expect(words('No sé qué hacer y a quién ir a.', 'es')).toContain('a');
   });
 
+  it('leaves out a chapter number in Roman numerals, and keeps the word "I" (R18)', () => {
+    expect(words('Capítulo II: El río', 'es')).toEqual(['Capítulo', 'El', 'río']);
+    expect(words('PART XIV', 'en')).toEqual(['PART']);
+    expect(words('Then I went', 'en')).toEqual(['Then', 'I', 'went']);
+  });
+
   it('leaves out footnote marks in brackets and runs of dashes', () => {
     expect(words('El rey[A] llegó [B] tarde', 'es')).toEqual(['El', 'rey', 'llegó', 'tarde']);
     expect(words('そしてーー彼は', 'ja')).not.toContain('ーー');
