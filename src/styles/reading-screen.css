@@ -766,6 +766,12 @@
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
   padding: var(--top-row) 0 env(safe-area-inset-bottom, 0px);
 }
+/* ‹ Close › at the height of every other Close row (round E): 4 px under it, as in the frame's last row (panel-frame.css).
+   The 8 px go above the band instead, so that the panel keeps its height. */
+.hl-popup-sheet.word-panel .word-panel-band:has(> .panel-nav) {
+  padding-top: 16px;
+  padding-bottom: 4px;
+}
 /* The handle: the whole 40 px top row, with the 36 × 4 bar in its middle. Only it drags (design rule 5); the message
    and Undo lie over it (round A, story MA1). */
 .word-panel .hl-popup-handle {
