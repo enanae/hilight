@@ -174,7 +174,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-levels-none') !== null), 'no level to pick');
 }
 
-/** Six levels: two rows of three at 375 px and on the desktop card (Q15, study 3B), every level whole. */
+/** Six levels: one row of colour samples at 375 px and on the desktop card (Ane, 6 Dec, Row 3), every level whole. */
 export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
   for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
     const page = await openBook(ctx, size, { 'hilight-levels': JSON.stringify(SIX_LEVELS) });
@@ -183,10 +183,10 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
     const levels = b.controls.filter((c) => SIX_LEVELS.some((l) => l.name === c.name.replace(/^\d/, '')));
     assert.equal(levels.length, 6, `${label}: six level buttons shown`);
     const rows = [...new Set(levels.map((c) => Math.round(c.top)))];
-    assert.equal(rows.length, 2, `${label}: in two rows`);
+    assert.equal(rows.length, 1, `${label}: in one row`);
     assertWhole(b, `${label}, six levels`);
     const perRow = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band-row')].map((row) => row.querySelectorAll('button:not(.level-band-ignore)').length).filter((n) => n > 0));
-    assert.deepEqual(perRow, [3, 3], `${label}: two rows of three (study 3B)`);
+    assert.deepEqual(perRow, [6], `${label}: one row of six`);
   }
 }
 

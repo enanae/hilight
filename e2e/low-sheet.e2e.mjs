@@ -22,8 +22,8 @@ const sheet = (page) =>
       top: r.top,
       height: r.height,
       bottom: r.bottom,
-      // The key under the levels for a reader's first marks (study D3-A), with the band's gap above it.
-      key: popup.querySelector('.level-key') ? popup.querySelector('.level-key').getBoundingClientRect().height + 8 : 0,
+      // The line under the level row that names the chosen level (Ane, 6 Dec, Row 3: it took the key's place).
+      key: popup.querySelector('.level-band-chosen') ? popup.querySelector('.level-band-chosen').getBoundingClientRect().height : 0,
       low: popup.querySelector('.word-panel-low') !== null,
       line: popup.querySelector('.word-panel-low')?.textContent ?? null,
       lineBox: rect(popup.querySelector('.word-panel-low')),
@@ -80,9 +80,11 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   assert.equal(low.tabs, false, 'no tabs in the low sheet');
   assert.match(low.line, /casa/);
   assert.match(low.line, /house/);
-  assert.ok(low.key > 0, 'a new reader sees the key under the levels');
+  assert.ok(low.key > 0, 'the line under the levels names the chosen level');
   // 12 px more than before round A: the 40 px top row holds the message and Undo beside the handle (MA1).
-  assert.ok(Math.abs(low.height - low.key - 209) <= 6, `about 209 px high with three levels, and the key (${low.height})`);
+  // 10 px more since the iPhone-native round: the level row sits in a filled track (2 px inset each side)
+  // and phone text is one step larger (17 px body), plus the gap above the line naming the chosen level.
+  assert.ok(Math.abs(low.height - low.key - 219) <= 6, `about 219 px high with three levels, and the key (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }

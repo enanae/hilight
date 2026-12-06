@@ -224,14 +224,14 @@ textarea {
   transform: translateX(-50%);
   pointer-events: none;
   content: attr(data-name);
-  opacity: 0;
+  display: none;
 }
 .level-band-samples .level-band-row > button:active:not(:disabled)::after {
-  opacity: 1;
+  display: block;
 }
 @media (hover: hover) {
   .level-band-samples .level-band-row > button:hover:not(:disabled)::after {
-    opacity: 1;
+    display: block;
   }
 }
 .level-band-chosen {
@@ -285,4 +285,150 @@ textarea {
 :is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .settings-select, .hl-note-input,
     .word-fix-input, .vocab-search):focus-within {
   box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+/* More buttons that were drawn with an outline. */
+.frame-last > .btn,
+/* The book's own buttons (shadow root): doubled classes, since book-theme.css draws them after this file. */
+.hl-end-button.hl-end-button:not(.hl-end-primary),
+.hl-end-small-button.hl-end-small-button,
+.hl-assumed-change.hl-assumed-change,
+.hl-banner.hl-end-banner.hl-end-banner,
+:has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner,
+.here-translate,
+.forms-chip,
+.size-step,
+.level-add,
+.sound-play,
+.data-sources > summary,
+.open-failure-file,
+.open-failure-store,
+.vb-step-btn,
+.vb-chip,
+.fix-row {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+/* Cards on the page (Settings' level cards, the start screen's tiles): a sheet of paper, no outline. */
+.level-card,
+.start-tile {
+  border-color: transparent;
+  background-color: var(--control);
+}
+
+/* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
+   shadow does not show on a dark page. --- */
+:root:is([data-theme='light'], [data-theme='sepia']) :is(.hl-popup, .error-toast, .undo-toast, .notice-toast,
+    .overflow-menu, .ink-menu, .modal, .text-sheet, .level-ring) {
+  border-color: transparent;
+}
+
+/* --- Lists: rounded inset groups (Ane, 6 Dec: "I really liked the design of these edges") ---
+   A list is a card of the page's paper with 12 px corners, inset 16 px from the edges, on the desk tone. Its heading
+   (a day, a part) stands above the card, outside it, in small grey type. Between rows a thin line that starts where
+   the row's text starts. */
+
+/* Vocabulary: the list scrolls on the desk tone; each day is a card. */
+.vocab-panel > .vocab-scroll.vt-paper {
+  background: var(--desk);
+}
+.vocab-panel .vt-day-head {
+  padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
+  border-bottom: none;
+  background: var(--desk);
+}
+.vocab-panel .vb-list {
+  margin: 0 var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.vocab-panel .vb-list > .vb-row {
+  position: relative;
+  border-bottom: none;
+}
+.vocab-panel .vb-list > .vb-row + .vb-row::before,
+.toc-list > .toc-entry + .toc-entry > .toc-row::before,
+.contents-group > .contents-line + .contents-line::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-6);
+  height: 1px;
+  background: var(--separator);
+  content: '';
+  pointer-events: none;
+}
+@media (min-resolution: 2dppx) {
+  .vocab-panel .vb-list > .vb-row + .vb-row::before,
+  .toc-list > .toc-entry + .toc-entry > .toc-row::before,
+  .contents-group > .contents-line + .contents-line::before {
+    transform: scaleY(0.5);
+    transform-origin: top;
+  }
+}
+
+/* Contents: the chapters are one card. */
+.toc-list {
+  background: var(--desk);
+}
+.toc-list > .toc-entry {
+  background: var(--paper);
+}
+.toc-list > .toc-entry:first-child {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:last-child {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry > .toc-row,
+.toc-list > .toc-entry.here > .toc-row {
+  margin-inline: 0;
+  position: relative;
+  padding-inline: var(--space-4);
+  border-top: none;
+}
+
+/* Settings' contents page: each part is a card under its heading. */
+.contents-group > .contents-line {
+  position: relative;
+  padding-inline: var(--space-6);
+  border-bottom: none;
+  background: var(--paper);
+}
+.contents-group > .contents-heading + .contents-line {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.contents-group > .contents-line:last-child {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.contents-group > .contents-heading {
+  padding-inline: var(--space-6);
+}
+.book-page-body.contents {
+  background: var(--desk);
+}
+.toc-list > .toc-entry:is(:first-child, :last-child) { overflow: hidden; }
+
+/* --- Undo: one look everywhere (R18 Q6): a small filled capsule, 32 px drawn (44 px to the finger where the button
+   has its ::after hit area), 15 px semibold. The word panel's top line, the Vocabulary/Settings message line, Sort and
+   Practice. --- */
+.placed-message-undo,
+.word-panel-undo,
+.sort-undo,
+.sort-undo-lap,
+.practice-back {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
