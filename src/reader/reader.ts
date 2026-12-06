@@ -16,7 +16,7 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
-import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
+import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { textBoxAt, textOffsetOf } from './text-place';
@@ -229,6 +229,11 @@ export interface Reader {
    * is not laid out (the reading record notes the words passed, story SP1).
    */
   wordsOnScreen(): { span: HTMLElement; at: number }[];
+  /**
+   * The marked word spans from `from` on, in reading order, at most `count`. Unlike wordBeside it does not finish
+   * the marking first: in a long chapter still being marked, the words after the screen may not be there yet.
+   */
+  markedWordsFrom(from: HTMLElement, count: number): HTMLElement[];
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
   /**
@@ -517,10 +522,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       shown = { section, arrival };
       sectionIndex.value = index;
       render();
+      readAhead(b, index, token);
       return true;
     } finally {
       if (token === navigation) busy.value = false;
     }
+  }
+
+  /**
+   * Read the next section once this one is marked and the browser is idle, so that Next shows it without reading it
+   * first (a long one takes a phone a quarter of a second to read). The book keeps it (see epub.ts recentSections).
+   */
+  function readAhead(b: Book, index: number, token: number): void {
+    if (index + 1 >= b.sectionCount || !laidOut()) return;
+    void whenMarked()
+      .then(() => whenIdle())
+      .then(() => {
+        if (token === navigation && book.value === b) void b.section(index + 1).catch(() => {});
+      });
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
@@ -556,9 +575,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (mounted && shown) {
       const { view } = mounted;
       applyLayout();
-      view.show(shown.section);
-      // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation.
+      // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
+      // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
+      view.show(shown.section);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
       const atOnce = marksAtOnce();
@@ -860,6 +880,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     words = { spans, parts: mounted ? sectionParts(mounted.view.content, spans, entries) : [] };
     partIndex = -1;
     updatePart();
+  }
+
+  /**
+   * The word spans of the shown section, in reading order. Once it is marked they are the list found then (finding
+   * them again reads every word of a long chapter: a tenth of a second on a phone, each time the reading is noted).
+   */
+  function shownSpans(): HTMLElement[] {
+    if (!mounted) return [];
+    const { spans } = words;
+    const found = !markJob && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
+    return found ? spans : wordSpans(mounted.view.content);
   }
 
   /** The words of a part; all of the section's when it has no such part. */
@@ -1616,19 +1647,25 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     firstWordOnScreen() {
-      return firstVisibleWord();
+      return firstVisibleWord(shownSpans());
     },
 
     wordsOnScreen() {
       if (!mounted) return [];
       const box = mounted.scroller.getBoundingClientRect();
       if (box.width === 0 && box.height === 0) return [];
-      const spans = wordSpans(mounted.view.content);
+      const spans = shownSpans();
       const first = firstVisibleWord(spans);
       const shown: { span: HTMLElement; at: number }[] = [];
       for (let i = first ? spans.indexOf(first) : spans.length; i < spans.length && onScreen(spans[i]!); i++) shown.push({ span: spans[i]!, at: i });
       return shown;
     },
+    markedWordsFrom(from, count) {
+      const spans = shownSpans();
+      const at = spans.indexOf(from);
+      return at < 0 ? [] : spans.slice(at, at + count);
+    },
+
     cycle(span) {
       const now = Number(span.dataset.level) || 0;
       return setLevel(span, nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now));

@@ -78,13 +78,15 @@ function replace(next: Sitting): void {
 /** How many words past a heading or a broken sentence the first line on screen is looked for. */
 const LINE_SEARCH_WORDS = 40;
 
-/** The first whole sentence of running text on screen: past a chapter's heading, say. */
+/**
+ * The first whole sentence of running text on screen: past a chapter's heading, say. Only words already marked are
+ * looked at: waiting for the rest of a long chapter to be marked held the page still for over a second on a phone.
+ */
 function firstSentenceOnScreen(reader: Reader): string | null {
-  let span = reader.firstWordOnScreen();
-  for (let i = 0; span && i < LINE_SEARCH_WORDS; i++) {
+  const first = reader.firstWordOnScreen();
+  for (const span of first ? reader.markedWordsFrom(first, LINE_SEARCH_WORDS) : []) {
     const sentence = exampleAround(span, language.peek());
     if (sentence) return sentence;
-    span = reader.wordBeside(span, 1, true)?.span ?? null;
   }
   return null;
 }
@@ -99,8 +101,24 @@ function here(reader: Reader): { section: number; chapter?: string; line?: strin
 /** The places in the text (section and word) already noted as passed in the sitting under way. */
 let passedPlaces = { sitting: '', seen: new Set<string>() };
 
-/** The sitting with the words on screen that have no level noted as passed, each place in the text once. */
+/** Whether the words passed are to be noted once the chapter on screen is marked (see withWordsOnScreen). */
+let passedOnceMarked = false;
+
+/**
+ * The sitting with the words on screen that have no level noted as passed, each place in the text once. While a long
+ * chapter is still being marked a word's place among its words is not yet final, so they are noted once it is.
+ */
 function withWordsOnScreen(reader: Reader, sitting: Sitting): Sitting {
+  if (reader.marking.peek()) {
+    if (!passedOnceMarked) {
+      passedOnceMarked = true;
+      void reader.whenMarked().then(() => {
+        passedOnceMarked = false;
+        noteReading();
+      });
+    }
+    return sitting;
+  }
   if (passedPlaces.sitting !== sitting.id) passedPlaces = { sitting: sitting.id, seen: new Set() };
   const section = reader.sectionIndex.peek();
   const words: string[] = [];

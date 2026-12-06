@@ -314,3 +314,29 @@ export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {
   await page.clickButton('Go to the start page');
   await page.waitFor(() => !document.querySelector('.home-screen-welcome') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
 }
+
+/**
+ * A book kept from the last visit opens without the page jumping (thread "Speed up opening long chapters", 6 Dec):
+ * the footline took its height only once the book arrived, and pushed the title and steps up by 26 px (the footline's
+ * 52 px). Every layout shift while the page loads is watched; none may move anything up or down.
+ */
+export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await sleep(2500);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          for (const s of entry.sources) window.__shifts.push({ node: String(s.node?.id || s.node?.className || s.node?.nodeName), moved: Math.round(s.currentRect.y - s.previousRect.y), grew: Math.round(s.currentRect.height - s.previousRect.height) });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });`,
+  });
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 15_000, message: 'the stored book shown' });
+  await sleep(1000);
+  const shifts = await page.evaluate(() => window.__shifts);
+  const jumps = shifts.filter((s) => Math.abs(s.moved) > 2 || Math.abs(s.grew) > 2);
+  assert.deepEqual(jumps, [], `nothing moved up or down while the book opened: ${JSON.stringify(shifts)}`);
+}

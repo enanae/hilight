@@ -146,6 +146,23 @@ describe('the fixture', () => {
   });
 });
 
+describe('sections read before', () => {
+  it('reads a section once while it is among the last few read, and again once it is not', async () => {
+    const book = await openEpub(fixture());
+    const first = book.section(0);
+    expect(book.section(0)).toBe(first);
+    await first;
+    await Promise.all([book.section(1), book.section(2)]);
+    expect(book.section(0)).toBe(first);
+    await book.section(3);
+    await book.section(4);
+    await book.section(5);
+    const again = book.section(0);
+    expect(again).not.toBe(first);
+    expect((await again).html).toBe((await first).html);
+  });
+});
+
 describe('metadata and spine', () => {
   it('reduces the language to its primary subtag and falls back to defaults', async () => {
     const withLanguage = zip({
