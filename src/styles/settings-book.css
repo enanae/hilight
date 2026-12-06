@@ -60,7 +60,7 @@
   padding: 0;
   /* A tab too short to scroll keeps the scrollbar's room: the tabs and buttons stay put from tab to tab. */
   scrollbar-gutter: stable;
-  background: var(--bg);
+  background: var(--paper);
   /* A sideways swipe turns the page (SettingsBook.tsx): the browser keeps only the scrolling up and down. */
   touch-action: pan-y;
 }
@@ -151,7 +151,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .book-tab[aria-current='page'] {
-  background: var(--bg);
+  background: var(--paper);
   border-color: var(--border);
   color: var(--text);
   font-weight: 600;
@@ -241,7 +241,7 @@
   top: 0;
   z-index: 2;
   padding: var(--book-gutter) var(--book-gutter) 0;
-  background: var(--bg);
+  background: var(--paper);
 }
 /* A short screen (a phone held sideways) has no room for the settings under a pinned card: it scrolls away with
    them (story M3). */
