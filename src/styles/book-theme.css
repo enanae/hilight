@@ -319,6 +319,20 @@
   font: 400 var(--text-lg) / 1.2 var(--font-ui);
   -webkit-tap-highlight-color: transparent;
 }
+/* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
+   the one main button. */
+.hl-banner.hl-end-banner {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+:has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+  border-color: var(--border-control);
+  background: var(--control);
+  color: var(--text);
+  font-weight: 400;
+}
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
   display: block;
@@ -332,12 +346,17 @@
     color: var(--text);
   }
   .hl-banner.hl-end-banner:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    border-color: var(--primary-fill-hover);
+    background: var(--primary-fill-hover);
+  }
+  :has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+    border-color: var(--border-control);
+    background: var(--control) linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 }
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
-.hl-banner:active,
-.hl-banner[aria-busy='true'] {
+.hl-banner:not(.hl-end-banner):active,
+.hl-banner:not(.hl-end-banner)[aria-busy='true'] {
   color: var(--accent);
 }
 /* Each row has one place on screen in every section, so that a chapter button
