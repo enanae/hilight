@@ -84,7 +84,7 @@
   border-radius: var(--radius-sm);
 }
 /* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint']) {
+:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
   color: var(--on-chosen);
   opacity: 0.8;
 }
@@ -298,7 +298,6 @@ textarea {
 .hl-end-button.hl-end-button:not(.hl-end-primary),
 .hl-end-small-button.hl-end-small-button,
 .hl-assumed-change.hl-assumed-change,
-.hl-banner.hl-end-banner.hl-end-banner,
 :has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner,
 .here-translate,
 .forms-chip,
@@ -436,4 +435,25 @@ textarea {
   color: var(--text);
   font-size: var(--text-base);
   font-weight: 600;
+}
+
+/* R19: a field's own input sits on the field's fill, not a second fill inside it (a square strip in the Diary search). */
+.diary-search input {
+  background-color: transparent;
+}
+/* R19: the desk's main place is a sheet like the others; its old outline read as a stuck focus ring. */
+.desk-place.main {
+  border-color: transparent;
+  box-shadow: none;
+}
+/* R19: the Settings contents page is on the desk tone all the way down and under the scrollbar's room, not a paper
+   band under its last card and a paper strip down its right edge. */
+.settings-book .modal-body:has(> .book-page[data-page='contents']) {
+  background: var(--desk);
+}
+/* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
+.toc-panel:not(.open),
+.reader-area.open ~ .toc-panel:not(.open),
+.vocab-panel:not(.open) {
+  box-shadow: none;
 }

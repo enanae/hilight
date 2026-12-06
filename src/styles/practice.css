@@ -586,6 +586,11 @@
 .practice-content .modal-body {
   --practice-pad: var(--space-8);
 }
+/* The body's padding is the pad the bottom band reaches past, so the band meets the panel's edges also where the
+   frame sets a smaller pad (the laptop column, 16 px): no strips of paper beside or under it (R19). */
+.practice-content > .modal-body {
+  padding: var(--practice-pad);
+}
 @media (max-width: 600px) {
   .practice-content .modal-body {
     --practice-pad: var(--space-6);
