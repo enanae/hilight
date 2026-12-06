@@ -1195,6 +1195,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const rect = span.getBoundingClientRect();
       return vertical.value ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
     };
+    let low = wordNearTheTop(spans, box, before) ?? searchFirstNotBefore(spans, before);
+    for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
+      if (onScreen(spans[i]!)) return spans[i]!;
+    }
+    return spans[low] ?? null;
+  }
+
+  /** The index of the first span not `before` the screen, by halving: reads the boxes of words far off screen. */
+  function searchFirstNotBefore(spans: HTMLElement[], before: (span: HTMLElement) => boolean): number {
     let low = 0;
     let high = spans.length;
     while (low < high) {
@@ -1202,10 +1211,40 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (before(spans[middle]!)) low = middle + 1;
       else high = middle;
     }
-    for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
-      if (onScreen(spans[i]!)) return spans[i]!;
+    return low;
+  }
+
+  /**
+   * The same index, found from what is drawn at the top of the screen: one hit test, then a few words back. Only words
+   * near the screen are measured, so paragraphs far away are never laid out to find the place (they may be left
+   * unlaid by the browser, as with content-visibility). Null when nothing of the text is drawn there (a panel over
+   * the page, an image, vertical text): the halving search does it then.
+   */
+  function wordNearTheTop(spans: HTMLElement[], box: DOMRect, before: (span: HTMLElement) => boolean): number | null {
+    // While a section opens the page is not yet where it will be: a hit test then lays out the page early, between
+    // the opening's steps, and the reader sees it move (e2e opening:phoneStoredBookOpensWithoutThePageJumping).
+    if (!mounted || vertical.value || busy.value) return null;
+    const root = mounted.view.content.getRootNode() as Document | ShadowRoot;
+    if (typeof root.elementFromPoint !== 'function') return null;
+    let hit: HTMLElement | null = null;
+    for (let y = box.top + 4; y < box.top + Math.min(box.height / 3, 160) && hit === null; y += 10) {
+      for (const share of [0.3, 0.5, 0.7]) {
+        const word = root.elementFromPoint(box.left + box.width * share, y)?.closest<HTMLElement>('.hl-word:not([data-cont])');
+        if (word && mounted.view.content.contains(word)) {
+          hit = word;
+          break;
+        }
+      }
     }
-    return spans[low] ?? null;
+    if (hit === null) return null;
+    let index = spans.indexOf(hit);
+    if (index < 0) return null;
+    // Back to the first word of the screen's top line, and past any above it that the hit test went beyond.
+    for (let steps = 0; index > 0 && !before(spans[index - 1]!); steps++) {
+      if (steps >= FIRST_WORD_STEPS) return null;
+      index--;
+    }
+    return before(spans[index]!) ? null : index;
   }
 
   /**

@@ -268,6 +268,16 @@ describe('the shelf of books', () => {
     expect(await shelfBooks()).toMatchObject([{ id: 'a', sectionIndex: 3, scrollFraction: 0.5 }]);
   });
 
+  it('keeps the place by its first word on screen, and drops an old word when the place is a section edge', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['epub']) });
+    await saveBookPosition(3, 0.5, null, null, 1234);
+    expect(await loadBook()).toMatchObject({ sectionIndex: 3, scrollFraction: 0.5, textOffset: 1234 });
+    await saveBookPosition(4, 0, null);
+    const again = await loadBook();
+    expect(again).toMatchObject({ sectionIndex: 4, scrollFraction: 0 });
+    expect(again).not.toHaveProperty('textOffset');
+  });
+
   it('keeps two different files with the same title as two books, and finds each again when it is reopened (story M5)', async () => {
     expect(await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).toBe('Untitled');
     expect(await saveBook({ ...entry('Untitled'), file: new Blob(['second']) })).toBe('Untitled\n2');
