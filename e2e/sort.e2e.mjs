@@ -58,6 +58,18 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check');
   assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await shot(page, 'sort-check');
+  // A word wearing its level here answers as on the page (rule 1): held, its strip opens, and the level chosen is
+  // its answer; nothing is saved before Save.
+  const known = await page.evaluate(() => {
+    const word = document.querySelector('.sort-check-head.panel-word[data-level="2"]');
+    const box = word.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });
+  await page.longPress(known.x, known.y);
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip over the check' });
+  await page.clickButton('Learning', { within: '.level-ring' });
+  await page.waitFor(() => /1 known, 1 learning, 2 ignored\. 2 to sort next\./i.test(document.querySelector('.sort-summary')?.textContent ?? ''), { message: 'the summary counts the word as learning' });
+  assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-check-head.panel-word[data-level="1"]').length === 1), 'the word wears Learning');
 
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card');

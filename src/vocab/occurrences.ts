@@ -4,7 +4,8 @@
  * as a fraction (for the track of dots) and the place in its section (for
  * "Read there"); and where the reader is in the book, as the same fraction.
  */
-import { normalizeWord, sentenceBounds, tokenize, wordKey } from '../text/tokenizer';
+import { tokenizeBlock } from '../text/book-text';
+import { normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
 
 export interface Occurrence {
@@ -108,7 +109,7 @@ function occurrencesInBlock(
   // One hit per sentence for each word looked for.
   const lastSentence = new Map<string, number>();
   let position = 0;
-  for (const token of tokenize(block, language)) {
+  for (const token of tokenizeBlock(block, language)) {
     const start = position;
     position += token.text.length;
     if (!token.isWord) continue;

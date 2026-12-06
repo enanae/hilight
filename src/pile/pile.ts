@@ -213,6 +213,8 @@ export interface Sort {
   saved: Record<string, Outcome>;
   /** Words taken out with Not a word (Chinese, Japanese): kept as Not for me, and called Not a word. */
   cut?: string[];
+  /** At the check, words given a level on their level strip other than Known: saved at that level instead (rule 1). */
+  levels?: Record<string, Level>;
 }
 
 export function startSort(language: string, book: string, source: SourceId, items: SortItem[]): Sort {
@@ -256,7 +258,27 @@ export function changeAnswer(sort: Sort, index: number, given: Answer): Sort {
   if (sort.step !== 'check' || index < 0 || index >= sort.items.length) return sort;
   const answers = [...sort.answers];
   answers[index] = given;
-  return { ...(given === 'skip' ? sort : withoutCut(sort, sort.items[index]!.word)), answers };
+  const word = sort.items[index]!.word;
+  const { [word]: _, ...levels } = sort.levels ?? {};
+  return { ...(given === 'skip' ? sort : withoutCut(sort, word)), answers, levels };
+}
+
+/**
+ * A word's level chosen on its level strip at the check, as on the page (design rule 1): Unknown is Not sure (its card
+ * comes next), Known is Know it, and any other level is saved as it is.
+ */
+export function chooseLevelAtCheck(sort: Sort, index: number, level: Level): Sort {
+  const known = outcomeOf('know') as { level: Level };
+  const answered = changeAnswer(sort, index, level === UNKNOWN ? 'unsure' : 'know');
+  if (answered === sort || level === UNKNOWN || level === known.level) return answered;
+  return { ...answered, levels: { ...answered.levels, [sort.items[index]!.word]: level } };
+}
+
+/** Where the word at `index` goes at the check: its answer's outcome, or the level chosen on its strip. */
+export function outcomeAt(sort: Pick<Sort, 'items' | 'answers' | 'levels'>, index: number): Outcome {
+  const given = sort.answers[index] ?? 'unsure';
+  const level = sort.levels?.[sort.items[index]?.word ?? ''];
+  return given === 'know' && level !== undefined ? { level } : outcomeOf(given);
 }
 
 /** The pass's outcome of an answer: Know it is Known, Not sure stays unknown until its card. */
@@ -286,7 +308,7 @@ export function saveCheck(sort: Sort, before: Record<string, Before>): { sort: S
   const save: Record<string, Outcome> = {};
   sort.items.forEach((item, i) => {
     const a = sort.answers[i];
-    if (a !== undefined && a !== 'unsure') save[item.word] = outcomeOf(a);
+    if (a !== undefined && a !== 'unsure') save[item.word] = outcomeAt(sort, i);
   });
   const step: Step = sort.answers.includes('unsure') ? 'cards' : 'end';
   return { sort: { ...sort, step, card: 0, cards: [], before: { ...sort.before, ...before }, saved: { ...sort.saved, ...save } }, save };

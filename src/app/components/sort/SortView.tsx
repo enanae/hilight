@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   answer,
   changeAnswer,
+  chooseLevelAtCheck,
   changeAtEnd,
   chooseCard,
   cutOut,
@@ -157,7 +158,12 @@ function SortScreens(): JSX.Element | null {
   if (!wide || current.step === 'end' || current.source === 'tapped') return screen;
   return (
     <div class="sort-lap">
-      <SortList sort={current} short={current.source === 'before'} onFlip={(i) => set(changeAnswer(current, i, current.answers[i] === 'know' ? 'unsure' : 'know'))} />
+      <SortList
+        sort={current}
+        short={current.source === 'before'}
+        onFlip={(i) => set(changeAnswer(current, i, current.answers[i] === 'know' ? 'unsure' : 'know'))}
+        onLevel={(i, level) => set(chooseLevelAtCheck(current, i, level))}
+      />
       <div class="sort-lap-card">{screen}</div>
     </div>
   );
@@ -173,6 +179,7 @@ function SortScreens(): JSX.Element | null {
             compact={wide}
             short={current.source === 'before'}
             onChange={(i, a) => set(changeAnswer(current, i, a))}
+            onLevel={(i, level) => set(chooseLevelAtCheck(current, i, level))}
             onUndo={onUndo}
             onSave={() => {
               const before: Record<string, Before> = Object.fromEntries(current.items.map(({ word }) => [word, beforeOf(lang, word)]));
