@@ -9,7 +9,7 @@ const POTTER = new URL('../public/starters/en.epub', import.meta.url).pathname;
 export async function nextChapterGoesToTheNextContentsEntryInTheSameFile(ctx) {
   const page = await ctx.newPage({ width: 390, height: 844 });
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.evaluate(() => { localStorage.setItem('hilight-fetch-ahead', 'off'); localStorage.setItem('hilight-bottom-bar', 'book'); });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(POTTER);

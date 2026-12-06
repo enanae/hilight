@@ -464,7 +464,10 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.practice-end .practice-known-line')?.textContent).toBe('0 words known in Spanish');
+    // Plain counts by level in place of a bar against the saved words (RK4, RK8).
+    expect(document.querySelector('.practice-end .practice-known-heading')?.textContent).toBe('Your words in Spanish');
+    expect(document.querySelector('.practice-end .practice-known-line')?.textContent).toBe('0 Known · 1 Learning');
+    expect(document.querySelector('.practice-end .practice-known .practice-ready-bar')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Practise again' })).toBeNull();
     await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.practice-end-actions')!).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBeNull();
@@ -719,8 +722,9 @@ describe('the warm-up (P4)', () => {
     expect(currentWord()).toBe('rabo');
     for (let i = 0; i < 3; i++) await answer(true);
     expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
-    const line = document.querySelector('.practice-ready-line')!.textContent;
-    expect(line).toMatch(/Words you know in Chapter III \d+% → \d+%/);
+    const [known, withLearning] = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
+    expect(known).toMatch(/^Known in Chapter III \d+%$/);
+    expect(withLearning).toMatch(/^With your Learning words \d+% → \d+%/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });

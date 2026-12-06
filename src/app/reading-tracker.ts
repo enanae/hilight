@@ -1,0 +1,158 @@
+/**
+ * Which chapters the reader read (story RK1): a chapter is read when its end came on screen while reading on through
+ * it, by scrolling or paging from earlier on, with no jump in between. A jump (Contents, search, a link, Previous or
+ * Next chapter, Back to my place, a word shown from Vocabulary) never adds or removes a tick: reading starts again
+ * where it landed. A short chapter that fits on one screen is read once it has been on screen while reading on, not
+ * when jumped over. The story is finished (story RK3) the same way, when its last page comes on screen.
+ */
+import { effect } from '@preact/signals';
+import type { ScreenSpan } from '../reader/reader';
+import type { TocItem } from '../types';
+import { reader } from './actions';
+import { readingOf, updateReading, type BookReading } from './book-reading';
+import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
+import { openStory, storyChars, storyEdges } from './story-range';
+
+/** A run of reading on: where it started, and where the last screen ended, in characters from the book's start. */
+export interface Run {
+  start: number;
+  lastTo: number;
+}
+
+/** The screens of one run touch: a screen that starts more than this past the last one's end came by a jump. */
+const RUN_GAP = CHARS_PER_PAGE;
+
+/** The screen as characters from the book's start. */
+export function screenChars(lengths: readonly number[], span: ScreenSpan): { from: number; to: number } {
+  const { before } = offsets(lengths);
+  const sectionStart = before[span.sectionIndex] ?? 0;
+  const size = lengths[span.sectionIndex] ?? 0;
+  return { from: sectionStart + span.from * size, to: sectionStart + span.to * size };
+}
+
+/**
+ * One look at the screen: the run it belongs to, and the entries and the story end read by it. `jumped`: the reader
+ * jumped since the last look, or the page is still settling after a jump. A screen after a jump, or one that does not
+ * follow the last, starts a new run and reads nothing.
+ */
+export function readOn(
+  run: Run | null,
+  screen: { from: number; to: number },
+  jumped: boolean,
+  ends: readonly { key: string; end: number }[],
+  storyEnd: number,
+): { run: Run; read: string[]; finished: boolean } {
+  const follows = run !== null && !jumped && screen.from <= run.lastTo + RUN_GAP;
+  if (!follows) return { run: { start: screen.from, lastTo: screen.to }, read: [], finished: false };
+  const start = Math.min(run.start, screen.from);
+  const passed = (end: number) => end > start && end <= screen.to;
+  return {
+    run: { start, lastTo: screen.to },
+    read: ends.filter((entry) => passed(entry.end)).map((entry) => entry.key),
+    finished: passed(storyEnd),
+  };
+}
+
+/**
+ * The entries of the story with text, by where they end; an entry shared with others in its file only while measured
+ * on screen. An entry with children is read through them (withParents), not by its own end.
+ */
+export function storyEnds(toc: readonly TocItem[], lengths: readonly number[], span: ScreenSpan, story: StoryChars): { key: string; end: number }[] {
+  const all = entryBounds(toc, lengths, { sectionIndex: span.sectionIndex, parts: span.parts });
+  const parents = new Set(all.flatMap((entry) => entry.key.split('/').slice(0, -1).map((_, i, path) => path.slice(0, i + 1).join('/'))));
+  return all
+    .filter((entry) => !parents.has(entry.key) && !entry.shared && entry.end > entry.start && entry.start < story.end && entry.end > story.start)
+    .map((entry) => ({ key: entry.key, end: Math.min(entry.end, story.end) }));
+}
+
+/** An entry with children is read once every child with a place in the book is read. */
+export function withParents(toc: readonly TocItem[], read: ReadonlySet<string>): Set<string> {
+  const all = new Set(read);
+  // Each entry: read, not read, or null for one with no place in the book and nothing read under it.
+  const visit = (items: readonly TocItem[], path: string): (boolean | null)[] =>
+    items.map((item, i) => {
+      const key = path + i;
+      const children = visit(item.children, `${key}/`);
+      if (children.includes(true) && !children.includes(false)) all.add(key);
+      if (all.has(key)) return true;
+      return item.location || children.includes(false) ? false : null;
+    });
+  visit(toc, '');
+  return all;
+}
+
+/** A record with the entries read and Finished added; the same record when nothing is new. */
+function adding(entry: BookReading, toc: readonly TocItem[], read: readonly string[], finished: boolean): BookReading {
+  const keys = withParents(toc, new Set([...entry.read, ...read]));
+  const more = keys.size > entry.read.length;
+  if (!more && (!finished || entry.finished)) return entry;
+  return { ...entry, read: [...keys], ...(finished || entry.finished ? { finished: true as const } : {}) };
+}
+
+/** How long after a jump the page is still settling (a place restored, a late font): what it shows is not read yet. */
+const SETTLE_MS = 700;
+/** Looks at the screen at most this often while scrolling. */
+const LOOK_EVERY_MS = 200;
+
+/**
+ * Follow the reader's screen and note the chapters read and the story finished. A book read before story RK1 gets
+ * its old ticks here, once its text is measured (book-reading.ts, keepOldTicksOnce).
+ */
+export function watchReading(): () => void {
+  let run: Run | null = null;
+  let jumps = -1;
+  let jumpedAt = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let book = reader.book.peek();
+
+  const look = () => {
+    timer = undefined;
+    const open = reader.book.peek();
+    const lengths = reader.sectionLengths.peek();
+    const span = reader.screenSpan();
+    const story = openStory.peek();
+    if (!open || !lengths || !span || !story) return;
+    const nowJumps = reader.jumps.peek();
+    if (nowJumps !== jumps) {
+      jumps = nowJumps;
+      jumpedAt = Date.now();
+    }
+    const settling = Date.now() - jumpedAt < SETTLE_MS;
+    const step = readOn(run, screenChars(lengths, span), settling, storyEnds(open.toc, lengths, span, story), story.end);
+    run = step.run;
+    if (step.read.length > 0 || step.finished) updateReading(open, (entry) => adding(entry, open.toc, step.read, step.finished));
+    // A look while settling may be the last one: the screen is looked at again once the page has settled.
+    if (settling) timer = setTimeout(look, SETTLE_MS);
+  };
+
+  const stopLooking = effect(() => {
+    void reader.progress.value;
+    void reader.jumps.value;
+    const open = reader.book.value;
+    if (open !== book) {
+      book = open;
+      run = null;
+    }
+    timer ??= setTimeout(look, LOOK_EVERY_MS);
+  });
+
+  const stopKeeping = effect(() => {
+    const open = reader.book.value;
+    const lengths = reader.sectionLengths.value;
+    const edges = storyEdges.value;
+    const legacy = readingOf(open).legacy;
+    if (!open || !lengths || !legacy || !edges) return;
+    const story = storyChars(lengths, edges);
+    const { before, total } = offsets(lengths);
+    const place = total === 0 ? 0 : ((before[legacy.sectionIndex] ?? 0) + legacy.scrollFraction * (lengths[legacy.sectionIndex] ?? 0)) / total;
+    // Contents and the shelf said Finished at 100%, rounded.
+    const finished = Math.round(place * 100) >= 100;
+    updateReading(open, ({ legacy: _done, ...entry }) => adding(entry, open.toc, entriesBefore(open.toc, lengths, place, story), finished));
+  });
+
+  return () => {
+    clearTimeout(timer);
+    stopLooking();
+    stopKeeping();
+  };
+}

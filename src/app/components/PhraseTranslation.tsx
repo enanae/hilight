@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { percentText } from '../percent';
 import { noTranslationLine } from '../../phrases/why-none';
 import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
@@ -233,7 +234,7 @@ export function PhraseTranslation({
         <p class="hint">
           {/* Placeholder text, for the writer. */}
           Downloading {languageName(from)} to {languageName(to)} translation:{' '}
-          {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : `${Math.round(state.progress * 100)}%`}
+          {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : percentText(state.progress)}
         </p>
       )}
       {state.kind === 'ask' && (
