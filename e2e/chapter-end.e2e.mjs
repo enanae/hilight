@@ -132,7 +132,11 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
     { message: 'the card says what it marked, with Undo' },
   );
   assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
-  await page.click(undo.x, undo.y);
+  await sleep(1600);
+  const settled = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-undo')));
+  const room = await page.evaluate(() => { const s = window.__e2e.scroller(); return [s.scrollTop, s.clientHeight, s.scrollHeight]; });
+  assert.ok(Math.abs(settled.top - mark.top) <= 1, `Undo where Mark Known was pressed (${settled.top}, ${mark.top}; ${room})`);
+  await page.click(settled.x, settled.y);
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn') !== null, { message: 'the card back' });
   await page.close();

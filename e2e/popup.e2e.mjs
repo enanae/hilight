@@ -272,7 +272,9 @@ export async function oneUndoOffer(ctx) {
 
 /** The card keeps clear of the word's whole sentence where the screen has room (Ane, 3 Dec: it covered the words after the word). */
 export async function cardKeepsClearOfTheSentence(ctx) {
-  const page = await openBook(ctx, DESKTOP);
+  // 100 px taller than DESKTOP: since round A the card has its 36 px top row for messages and Undo (MA1), and at 700 px
+  // jardín's and hermano's sentences leave no room above or below them for the taller card.
+  const page = await openBook(ctx, { ...DESKTOP, height: 800 });
   for (const [word, nth] of [['casa', 0], ['jardín', 0], ['hermano', 0]]) {
     const rect = await page.wordRect(word, nth, { scroll: true });
     assert.ok(rect, word);

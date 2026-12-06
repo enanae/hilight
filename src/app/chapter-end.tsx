@@ -308,7 +308,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   const done = messageAt('mark-rest', markRestKey(section, part));
   if (done) {
     return (
-      <div class="hl-end-card hl-mark-rest placed-message" role="status">
+      <div class="hl-end-card hl-mark-rest placed-message" role="status" style={heldCardHeight ? { minHeight: `${heldCardHeight}px`, boxSizing: 'border-box' } : undefined}>
         <p class="hl-mark-rest-done">{done.message}</p>
         {done.undo && (
           <button type="button" class="hl-end-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
@@ -326,6 +326,52 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
       </p>
     </div>
   );
+}
+
+/** The height of the Mark the rest card as Mark Known was pressed, kept by the card that says what it marked. */
+let heldCardHeight: number | null = null;
+
+/** How long after Mark Known its Undo is kept where the button was: the marks saved, the cards above counted again. */
+const KEEP_UNDO_MS = 1500;
+
+/**
+ * Keep the card's Undo where the pressed Mark Known button was (Ane's press-in-place rule): the reading session's card
+ * above it grows by the words just marked, so the book is scrolled by as much as the Undo moved, until the reader
+ * scrolls or presses again.
+ */
+function keepUndoUnder(button: HTMLElement): void {
+  // The card keeps the height it had while it asked: nothing under it moves up, and the page has room to keep Undo here.
+  heldCardHeight = button.closest('.hl-mark-rest')?.getBoundingClientRect().height ?? null;
+  const root = button.getRootNode();
+  const scroller = root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : button.closest<HTMLElement>('.epub-scroller');
+  if (!scroller) return;
+  const top = button.getBoundingClientRect().top;
+  const until = performance.now() + KEEP_UNDO_MS;
+  let leftAt = scroller.scrollTop;
+  let ended = false;
+  const end = () => {
+    ended = true;
+    window.removeEventListener('pointerdown', end, true);
+    window.removeEventListener('keydown', end, true);
+    scroller.removeEventListener('wheel', end);
+    scroller.removeEventListener('touchmove', end);
+  };
+  window.addEventListener('pointerdown', end, true);
+  window.addEventListener('keydown', end, true);
+  scroller.addEventListener('wheel', end, { passive: true });
+  scroller.addEventListener('touchmove', end, { passive: true });
+  const check = () => {
+    if (ended) return;
+    if (Math.abs(scroller.scrollTop - leftAt) > 1 || performance.now() >= until) return end();
+    const undo = (root as ParentNode).querySelector?.('.hl-mark-rest-undo');
+    const moved = undo ? undo.getBoundingClientRect().top - top : 0;
+    if (Math.abs(moved) > 1) {
+      scroller.scrollTop += moved;
+      leftAt = scroller.scrollTop;
+    }
+    requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
 }
 
 /** Which chapter end's card a Mark them Known message belongs in. */
@@ -401,9 +447,11 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
             data-ready={ready || undefined}
             tabIndex={-1}
             disabled={busy}
-            onClick={async () => {
+            onClick={async (event) => {
               if (!ready) return;
               setBusy(true);
+              // Undo comes where this button is: kept there while the reading session's card above grows (press in place).
+              keepUndoUnder(event.currentTarget);
               try {
                 const marked = await markChapterKnown(part ?? true, { place: 'mark-rest', key: markRestKey(section, part) });
                 if (marked > 0) markedHere.value = { book: reader.book.peek(), section, part, count: marked };
