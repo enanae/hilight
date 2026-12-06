@@ -3289,10 +3289,17 @@ kbd,
   flex-wrap: wrap;
   gap: var(--gap-buttons);
 }
-/* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
+/* "‹ <the phrase>", above the word in the header of a word opened from the phrase's sheet; a long phrase is cut short. */
 .phrase-back {
   align-self: flex-start;
+  max-width: 100%;
   margin-bottom: var(--space-3);
+}
+.phrase-back-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */

@@ -10,6 +10,12 @@ import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
 import { BookSwitch } from './parts';
 import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarShows } from '../../bottom-bar';
+import { useBookCoverage } from '../../book-coverage';
+import { percentOf } from '../../percent';
+import { knownShare } from '../../../vocab/coverage';
+
+/** The share known that the hint names when no book is open. */
+const SAMPLE_KNOWN = '64';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
@@ -152,6 +158,9 @@ function EvenEdge(): JSX.Element {
  */
 function BottomBarChoice(): JSX.Element {
   const id = useId();
+  // The reader's own number while a book is open and counted; a sample otherwise.
+  const coverage = useBookCoverage();
+  const knownNow = coverage && coverage.total > 0 ? String(percentOf(knownShare(coverage))) : SAMPLE_KNOWN;
   return (
     <div class="try-field" role="radiogroup" aria-labelledby={id} aria-describedby={`${id}-hint`}>
       <p id={id} class="try-label">
@@ -166,7 +175,7 @@ function BottomBarChoice(): JSX.Element {
         ))}
       </div>
       <p id={`${id}-hint`} class="try-hint">
-        “64% known” stays in every choice.
+        “{knownNow}% known” stays in every choice.
       </p>
     </div>
   );
