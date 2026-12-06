@@ -34,6 +34,7 @@ import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
 import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
+import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 
@@ -44,6 +45,7 @@ startMarkStrength();
 startLevelMarks();
 startEndHandles();
 startSoundFeedback();
+watchForBeginners();
 startTipEvents();
 startUseRecord({ book: reader.book });
 startDiary(reader);

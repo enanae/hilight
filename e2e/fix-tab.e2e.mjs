@@ -174,3 +174,18 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   await wait(page, 300);
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
 }
+
+/** On a phone, a phrase made one word from its whole panel comes back as the whole panel, not low (iPhone check, 6 Dec). */
+export async function aPhraseMadeOneWordKeepsTheWholePanel(ctx) {
+  const page = await openBook(ctx);
+  await openWord(page, 'casa', 1);
+  await page.key('ArrowRight', { shift: true });
+  await page.waitFor(() => /casa pequeña/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase casa pequeña' });
+  await page.wholeSheet();
+  await page.clickButton('Words', { within: '.hl-popup' });
+  await page.clickButton('Make it one word', { within: '.hl-popup', reveal: true });
+  await page.waitFor(() => window.__e2e.words('casa pequeña').length > 0, { message: 'casa pequeña as one word' });
+  await wait(page, 400);
+  const state = await page.evaluate(() => ({ low: window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), tabs: window.__e2e.popup()?.querySelector('.word-panel-tabs') !== null }));
+  assert.deepEqual(state, { low: false, tabs: true }, 'the whole panel, with its tabs');
+}
