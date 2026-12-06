@@ -23,6 +23,10 @@ import { RECOGNISE, SAY_IT, type Step } from '../../../practice/steps';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
+import type { SavedPhrase } from '../../../phrases/store';
+import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
+import { SourceLabel } from '../word-panel/PhraseDefinition';
+import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
 import { ReasonLine } from './ReasonLine';
 import { BackButton } from './BackButton';
@@ -337,10 +341,15 @@ export interface PhraseCardProps extends Answers {
   text: string;
   level: Level;
   step: Step;
+  /** Its definition, whatever its source (PD1), or null. */
   translation: string | null;
   sentence: string | null;
-  /** What else was saved with it (its note), shown when it has no translation. */
+  /** What else was saved with it (its note), shown when it has no definition. */
   note: string | null;
+  /** Where the definition came from, labelled beside it (PD1). */
+  source?: DefinitionSource | null;
+  /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
+  row?: SavedPhrase | null;
   choices: readonly string[] | null;
   languageName: string;
 }
@@ -348,6 +357,9 @@ export interface PhraseCardProps extends Answers {
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Say it blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
+  // A phrase with no definition is practised from its sentence with a gap (PD7), decided as the card opens: a
+  // definition got on its back is for the next time.
+  const [gap] = useState(() => !translation && sentence !== null && sentence !== text && sentence.includes(text));
   const reading = readingOf(text, lang);
   // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
   const phrase = (withReading: boolean) => (
@@ -385,6 +397,36 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       />
     );
   }
+  // The back of a card with no definition (PD7): the note if any, then "No translation yet" with Get it and Add a
+  // definition, for this phrase only.
+  const missingBack = (
+    <>
+      {props.note && <p class="practice-translation">{props.note}</p>}
+      {props.row && <PhraseDefinitionLine row={props.row} addAlways brief class="practice-definition-line" />}
+    </>
+  );
+  if (gap) {
+    return (
+      <Recall
+        hint="Think of the phrase, then tap to show it"
+        onAnswer={props.onAnswer}
+        onShown={props.onShown}
+        front={(shown) => (
+          <>
+            {/* Placeholder text, for the writer. */}
+            <p class="practice-kind">Phrase · fill in the gap</p>
+            {inSentence(!shown)}
+          </>
+        )}
+        answer={
+          <>
+            {phrase(true)}
+            {missingBack}
+          </>
+        }
+      />
+    );
+  }
   return (
     <Recall
       hint="Show the definition"
@@ -399,12 +441,12 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       )}
       answer={
         translation ? (
-          <p class="practice-translation">{translation}</p>
+          <p class="practice-translation">
+            {translation}
+            {props.source && <SourceLabel source={props.source} />}
+          </p>
         ) : (
-          <>
-            <p class="practice-note">No definition was saved with this phrase.</p>
-            {props.note && <p class="practice-translation">{props.note}</p>}
-          </>
+          missingBack
         )
       }
     />

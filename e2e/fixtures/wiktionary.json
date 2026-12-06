@@ -1,6 +1,12 @@
 {
   "comment": "Canned answers for en.wiktionary.org (see e2e/lib/network.mjs). A word under definitions gets that answer from /api/rest_v1/page/definition/<word>; any other word gets notFound with status 404; /w/api.php gets missingPage.",
   "definitions": {
+    "en silencio": {
+      "es": [{ "partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{ "definition": "in silence, silently", "examples": [] }] }]
+    },
+    "a menudo": {
+      "es": [{ "partOfSpeech": "Adverb", "language": "Spanish", "definitions": [{ "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/often\" title=\"often\">often</a>, frequently", "examples": [] }] }]
+    },
     "casa": {
       "es": [
         {

@@ -1189,3 +1189,59 @@
   content: '✓';
   content: '✓' / '';
 }
+
+/* === Phrases with no translation in the list (stories PD1 and PD6) === */
+/* The row's head is its button: the phrase and its level, as the row looked before. */
+.vb-phrase-head {
+  align-items: baseline;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* "All | No translation (N)" above the list: two joined buttons the width of the list. */
+.vb-missing-filter {
+  grid-auto-columns: 1fr;
+  margin: 0 calc(var(--space-4) + 0.5rem) var(--space-2);
+}
+/* The definition with its source label; or why there is none, with Get it and Add a definition. */
+.phrase-definition-line {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.phrase-definition-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  width: 100%;
+}
+.phrase-definition-line-missing {
+  color: var(--text-muted);
+}
+.phrase-definition-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phrase-definition-missing > .phrase-definition-asking {
+  flex: 1 1 100%;
+}
+.phrase-definition-asking > .phrase-translation {
+  margin: 0;
+}
+.phrase-definition-missing .phrase-translation-actions {
+  gap: 8px;
+  margin-left: 0;
+  margin-top: 6px;
+}
+.phrase-definition-missing > .definition-box {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.phrase-definition-missing .question-main {
+  font-size: var(--text-base);
+}

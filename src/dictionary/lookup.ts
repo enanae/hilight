@@ -346,3 +346,37 @@ export async function fetchLemmas(
   );
   return lemmas;
 }
+
+/** When the dictionary last answered a lookupExact (found or not), in ms; 0 when never. */
+let dictionaryAnswered = 0;
+
+/**
+ * Whether the dictionary answered in the last few minutes: the device is online even where the browser says it is not
+ * (Safari in the iPhone simulator reports navigator.onLine false with a working network).
+ */
+export const dictionaryAnsweredLately = (now = Date.now()): boolean => dictionaryAnswered > 0 && now - dictionaryAnswered < 5 * 60_000;
+
+/**
+ * The first of `forms` that has an entry of its own, looked up as given, one after another: no other forms, no
+ * search and no compound parts, so that a phrase finds only its own entry (story PD2). Cached like a lookup.
+ * Not found when none has one; offline or timeout when none was found and a request failed.
+ */
+export async function lookupExact(language: string, forms: readonly string[], options: { signal?: AbortSignal } = {}): Promise<LookupResult> {
+  const { source, template } = sourceOf(language);
+  const lookup: Lookup = { language, template, source, limit: limiter(2), fresh: false };
+  const { controller, release } = follow(options.signal);
+  let failed = false;
+  try {
+    for (const form of [...new Set(forms)]) {
+      const known = remembers(memoryKey(source, language, form));
+      const entry = known ?? (await entryOf(form, lookup, controller.signal));
+      if (controller.signal.aborted) return CANCELLED;
+      if (entry !== undefined) dictionaryAnswered = Date.now();
+      if (entry) return { ok: true, entry };
+      if (entry === undefined) failed = true;
+    }
+  } finally {
+    release();
+  }
+  return { ok: false, reason: failed ? (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'timeout') : 'not-found' };
+}
