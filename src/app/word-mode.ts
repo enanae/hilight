@@ -29,7 +29,7 @@ import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice, showUndo } from './state';
-import { clearHeaderNote, showHeaderNote } from './panel-state';
+import { clearHeaderNote, keepSheetSizeOnce, showHeaderNote } from './panel-state';
 import { levelOf } from '../levels/config';
 import { vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
@@ -466,6 +466,7 @@ export function joinPhrase(): void {
       joinWords(language.value, shown.text);
       reader.finishMarking();
       const span = place ? spanAt(place) : null;
+      keepSheetSizeOnce.next = span !== null;
       if (span) open(span, isOnScreen(span));
     },
     (undo) => async () => keepWordAfter(() => void undo()),

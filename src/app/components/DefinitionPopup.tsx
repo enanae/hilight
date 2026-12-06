@@ -43,7 +43,7 @@ import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceWithout, wordFromTranslations } from '../word-by-translation';
 import { sentenceAround } from '../sentence';
-import { recall, showRecalled, wordTab } from '../panel-state';
+import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { senseFittingTranslation } from '../sense-fit';
 import { knownTranslation, targetLanguage, translate, translationSupport } from '../../translate/translator';
@@ -563,6 +563,10 @@ export function DefinitionPopup() {
   if (phraseSignal.value === null) phraseLeft.current = null;
   const last = lastSurface.current;
   const spot = popup ? spotOf(popup) : phrase ? phraseSpot(phrase) : null;
+  if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor && keepSheetSizeOnce.next && popup) {
+    keepSheetSizeOnce.next = false;
+    keptFor.current = last.height ? { anchor: surface.anchor, height: last.height } : null;
+  }
   if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
     const back = phrase && phraseLeft.current && sameSpot(phraseLeft.current.spot, spot) ? phraseLeft.current.height : null;
     keptFor.current =
@@ -663,9 +667,10 @@ export function DefinitionPopup() {
       const { box, cramped } = keep;
       return setPlacement({ left: box.left, width: box.width, top: box.top, maxHeight: box.height, minHeight: box.height, sheet, cramped });
     }
-    // Writing in the Note tab with a phone's keyboard up (the visible area is shorter than the page): the sheet stands
-    // on the keyboard, as the note view does, and leaves the levels and the moves out (CSS) so that the field shows.
-    if (sheet && asPanel && wordTab.value === 'note' && area.bottom < layoutHeight() - 1) {
+    // Writing in the Note tab, or in the Fix tab's field, with a phone's keyboard up (the visible area is shorter than the
+    // page): the sheet stands on the keyboard, as the note view does, and leaves the levels and the moves out (CSS) so
+    // that the field shows.
+    if (sheet && asPanel && (wordTab.value === 'note' || wordTab.value === 'fix') && area.bottom < layoutHeight() - 1) {
       return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, room.bottom - room.top - GAP), sheet, cramped: false, overKeyboard: true });
     }
     if (sheet && noting) {

@@ -21,6 +21,12 @@ export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix';
 
 export const wordTab = signal<WordTab>('here');
 
+/**
+ * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
+ * phrase made one word (story FX6), which comes back where the phrase was (iPhone check, 6 Dec: it dropped to low).
+ */
+export const keepSheetSizeOnce = { next: false };
+
 /** A message in the header: what it says, and the way back when there is one. */
 export interface HeaderNote {
   text: string;
