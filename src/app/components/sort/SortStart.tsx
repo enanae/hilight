@@ -61,7 +61,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
               return (
                 <button type="button" key={id} aria-pressed={id === source.id} onClick={() => onChoose(id)}>
-                  <span class="sort-source-name">{about.name}</span>
+                  <span class="sort-source-name cell-label">{about.name}</span>
                   <span class="sort-source-detail">{detail}</span>
                 </button>
               );
@@ -75,7 +75,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
                 {SESSION_SIZES.map((n) => (
                   <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
-                    {n}
+                    <span class="cell-label">{n}</span>
                   </button>
                 ))}
               </div>

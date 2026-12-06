@@ -452,10 +452,6 @@
 .size-larger {
   font-size: var(--text-2xl);
 }
-.size-step:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 .size-stops {
   display: flex;
   justify-content: space-between;
@@ -825,11 +821,6 @@
 }
 .trace-dot-known {
   background: var(--text-muted);
-}
-/* The mark bar is the word panel's level row (LevelBand, reading-screen.css), the same as in the book (CS2). */
-.mark-bar .level-band-row > button:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 /* --- Choices inside sentences: ink pills and their menus --- */

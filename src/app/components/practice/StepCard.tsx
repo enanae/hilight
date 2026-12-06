@@ -24,6 +24,7 @@ import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
 import { Icon } from '../Icon';
+import { ReasonLine } from './ReasonLine';
 import { BackButton } from './BackButton';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
@@ -52,16 +53,16 @@ export function useCardKeys(handle: (key: string) => boolean): void {
   });
 }
 
-/** The answer row: Did not know and Knew it, each half the width. */
+/** The answer row: Did not know and Knew it, two equal ordinary buttons (round B, S1): neither is the main one. */
 function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
   return (
     <div class="practice-actions">
       <BackButton />
-      <button type="button" class="btn-primary practice-missed" onClick={() => onAnswer(false)}>
+      <button type="button" class="btn-secondary practice-missed" onClick={() => onAnswer(false)}>
         Did not know <kbd>1</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
-      <button type="button" class="btn-primary practice-knew" onClick={() => onAnswer(true)}>
+      <button type="button" class="btn-secondary practice-knew" onClick={() => onAnswer(true)}>
         Knew it <kbd>2</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
@@ -131,6 +132,7 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
           ))}
         </div>
       </div>
+      <ReasonLine reason={picked === null ? 'Pick a definition first' : null} />
       <div class="practice-actions">
         <BackButton />
         <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>

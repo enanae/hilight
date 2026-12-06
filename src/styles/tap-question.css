@@ -14,9 +14,6 @@
   font-weight: 600;
   color: var(--text);
 }
-.tap-question .joined-row > button[aria-pressed='true'] {
-  font-weight: 600;
-}
 /* Both hints share one cell, the other hidden: the block keeps its height whichever is chosen. */
 .tap-question-hints {
   display: grid;

@@ -160,9 +160,6 @@
 .sort-dots + .sort-undo {
   margin-left: auto;
 }
-.sort-undo[disabled] {
-  opacity: 0.4;
-}
 
 /* --- A word on a card --- */
 .sort-word {

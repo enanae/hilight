@@ -376,7 +376,7 @@ function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {SESSION_SIZES.map((n) => (
           <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-            {n}
+            <span class="cell-label">{n}</span>
           </button>
         ))}
       </div>

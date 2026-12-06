@@ -10,6 +10,8 @@ import './styles/sort.css';
 import './styles/settings-book.css';
 import './styles/sizes.css';
 import './styles/diary.css';
+// Last: the one greyed-out look wins over each button's own fill.
+import './styles/greyed-out.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';
