@@ -448,6 +448,18 @@
    shared look in joined-row.css): equal cells, the dot and count on top and the name under them, on every screen.
    The pressed key is the filter in use. Cells are at least 44 px tall and 3.5rem wide; with more levels than fit,
    the row slides sideways. */
+.vb-band-second {
+  margin-top: var(--space-1);
+}
+/* "Words in this book, each counted once" over the keys (RK5). */
+.vb-band-keys-heading {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vb-band-keys-heading + .vb-band-keys {
+  margin-top: var(--space-2);
+}
 .vb-band-keys {
   /* Sized by their text, so that a long name gets the room a short one leaves. */
   grid-auto-columns: auto;
@@ -1224,9 +1236,9 @@
   font: var(--text-lg) / 1.3 var(--font-book);
   color: var(--text-muted);
 }
-/* How the top line's share is counted (study D1-A). */
+/* How the top line's share is counted (study D1-A), under the band (study 4A). */
 .vb-band-how {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }

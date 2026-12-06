@@ -487,7 +487,7 @@
   border-radius: 50%;
 }
 
-/* The end page's bar has no box (B2), and the count is words, number first (B3): "312 words known in Spanish". */
+/* The end page's bars have no box (B2). */
 .practice-end .practice-ready {
   padding: 0;
   border: 0;
@@ -500,11 +500,19 @@
   padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--border);
 }
+.modal-body .practice-known-heading,
 .modal-body .practice-known-line {
   margin: 0;
   font-size: var(--text-base);
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+/* "Your words in Spanish", then "111 Known · 40 Learning", each level name wearing its mark (RK4). */
+.modal-body .practice-known-heading {
+  color: var(--text-muted);
+}
+.practice-known-line b {
+  font-weight: 600;
 }
 
 /* The end: the title, what the session did to each word, and the choices it offers. */

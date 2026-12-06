@@ -7,6 +7,8 @@
 import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
+import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
+import { BOTTOM_BAR_KEY, bottomBarShows, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
@@ -259,6 +261,7 @@ function readJson(key: string): unknown {
  *   hilight-home-screen-note            whether this device's reader put away the note about the Home Screen (home-screen.ts)
  *   hilight-use-record                  the record of this device's use, which is about the device (use-record.ts)
  *   hilight-words-before-forms:<lang>   the safety copy of words kept before levels moved to dictionary forms
+ *   hilight-book-reading-kept           whether this device gave its books read before story RK1 their old ticks
  * (The saved book, the definition cache and the downloaded data are in IndexedDB and the Cache API, not here.)
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
@@ -278,6 +281,8 @@ const SETTINGS: Setting[] = [
   // Which way each vertical book is read (story V4): merged as the books' languages are.
   { name: 'bookDirections', key: BOOK_DIRECTIONS_KEY, format: 'json', clean: cleanDirections, merge: mergeDirections },
   { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
+  // The chapters read to their end, Finished, and where each story starts and ends (stories RK1, RK3): merged so that nothing read is lost.
+  { name: 'bookReading', key: BOOK_READING_KEY, format: 'json', clean: cleanBookReading, merge: mergeBookReading },
   // The reading diary (story RD1): merged sitting by sitting, the one that ended later winning.
   {
     name: 'diary',
@@ -458,6 +463,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       showLastSeen.value = v === 'on';
+    },
+  },
+  {
+    name: 'bottomBar',
+    key: BOTTOM_BAR_KEY,
+    format: 'text',
+    clean: (v) => (isBottomBarShows(v) ? v : undefined),
+    apply: (v) => {
+      bottomBarShows.value = v as BottomBarShows;
     },
   },
   {

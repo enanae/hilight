@@ -1,7 +1,8 @@
 /**
  * The end of a sort (story SP7): the ❦ ornament, then every word sorted with where it ended. A tap on a word opens
- * the same level row under it, to change it. Back to the book, and Sort N more from the same source. "Undo this sort"
- * sits apart and asks for a second press (D8). No praise and no streak (D9).
+ * the same level row under it, to change it. Back to the book, and Sort N more from the same source. The title is the
+ * total since Sort was opened, with the round's own under it after the first (RK6). "Undo this round" sits apart, undoes
+ * this round only, and asks for a second press (D8). No praise and no streak (D9).
  *
  * A round of "Before you read" (stories SF2, SF3) ends with the reader's next page as it looks now, with "Sort 20 more"
  * above "Start reading" in the thumb's reach; when the last answers were mostly Not sure, a box first says the words are
@@ -12,6 +13,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { HARDER, shownWord, skipName, type Outcome, type Sort } from '../../../pile/pile';
 import { vocabularyVersion } from '../../state';
+import { formatCount } from '../../format';
 import { Icon } from '../Icon';
 import { NextPage } from './NextPage';
 import { RoundMarkRest } from './RoundMarkRest';
@@ -26,6 +28,8 @@ interface Props {
   /** Where each word is now: what the sort saved, or what the reader changed since. */
   now(word: string): Outcome;
   onChange(word: string, outcome: Outcome): void;
+  /** Words sorted in earlier rounds since Sort was opened (RK6). */
+  earlier: number;
   /** How many the next sort from the same source would take; 0 when it has none. */
   more: number;
   onMore(): void;
@@ -41,7 +45,7 @@ interface Props {
   };
 }
 
-export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, round }: Props): JSX.Element {
+export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, onUndoAll, round }: Props): JSX.Element {
   void vocabularyVersion.value;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -94,11 +98,18 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
           setAsking(!asking);
         }}
       >
-        {asking ? `Press again to undo all ${count}` : 'Undo this sort'}
+        {asking ? `Press again to undo these ${count}` : 'Undo this round'}
       </button>
     </div>
   );
-  const title = <h3 class="sort-end-title">{count === 1 ? '1 word sorted' : `${count} words sorted`}</h3>;
+  // The total since Sort was opened, then this round's own when there was an earlier one (RK6).
+  const total = earlier + count;
+  const title = (
+    <>
+      <h3 class="sort-end-title">{total === 1 ? '1 word sorted' : `${formatCount(total)} words sorted`}</h3>
+      {earlier > 0 && <p class="sort-end-round">{formatCount(count)} in this round</p>}
+    </>
+  );
   const ornament = (
     <p class="sort-ornament" aria-hidden="true">
       ❦

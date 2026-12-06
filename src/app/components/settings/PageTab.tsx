@@ -1,5 +1,6 @@
 /**
- * Try on your book → Page (story S2): colours, text size, line spacing and an even right edge, each seen on the book card at once.
+ * Try on your book → Page (story S2): colours, text size, line spacing and an even right edge, each seen on the book card at once,
+ * and what the bottom bar says about how far you are (story RK2).
  * The first three are also the desk's Text sheet (story DD3), so the two never show the same setting differently.
  */
 import type { JSX } from 'preact';
@@ -8,6 +9,7 @@ import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type Line
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
 import { BookSwitch } from './parts';
+import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
@@ -21,6 +23,7 @@ export function PageTab(): JSX.Element {
       <TextSizeChoice />
       <SpacingChoice />
       <EvenEdge />
+      <BottomBarChoice />
     </div>
   );
 }
@@ -130,4 +133,30 @@ function EvenEdge(): JSX.Element {
   const auto = justify.value === 'auto';
   const on = auto ? window.innerWidth >= WIDE_SCREEN_PX : justify.value === 'on';
   return <BookSwitch label="Even right edge" hint="Lines end at the same place" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />;
+}
+
+/**
+ * "Bottom bar shows" (story RK2): a pick-one column; a choice changes the bar at once and Settings stays as it is,
+ * the pressed cell under the finger.
+ */
+function BottomBarChoice(): JSX.Element {
+  const id = useId();
+  return (
+    <div class="try-field" role="radiogroup" aria-labelledby={id} aria-describedby={`${id}-hint`}>
+      <p id={id} class="try-label">
+        Bottom bar shows
+      </p>
+      <div class="joined-row joined-column bottom-bar-choice">
+        {BOTTOM_BAR_CHOICES.map((choice) => (
+          <label key={choice}>
+            <input type="radio" name={id} value={choice} checked={bottomBarShows.value === choice} onChange={() => (bottomBarShows.value = choice)} />
+            <span>{BOTTOM_BAR_NAMES[choice]}</span>
+          </label>
+        ))}
+      </div>
+      <p id={`${id}-hint`} class="try-hint">
+        “64% known” stays in every choice.
+      </p>
+    </div>
+  );
 }

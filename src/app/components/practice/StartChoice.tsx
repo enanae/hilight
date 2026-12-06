@@ -16,9 +16,13 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
-import { languageName } from '../../state';
+import { languageName, levels } from '../../state';
 import { PracticeSentence } from '../settings/StudyPage';
-import { percentText } from '../../warm-up';
+import { knownLevelThere } from '../../warm-up';
+import { knownThere } from '../../../practice/ahead';
+import { withMiddleLabel } from '../../known-words';
+import { offPath } from '../../level-order';
+import { percentOf, percentText } from '../../percent';
 
 export type Source = 'ahead' | 'any' | 'phrases';
 
@@ -42,6 +46,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
   useEnterStarts(available > 0, onStart);
+  const withMiddle = withMiddleLabel(levels.value, offPath.value);
   return (
     <>
       <div class="joined-row joined-column practice-sources" role="group" aria-label="What to practise">
@@ -49,7 +54,8 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}. You know {percentText(ahead.readiness)} of the words {ahead.scope}.
+              {ahead.title}. Known {ahead.scope}: {percentText(knownLevelThere(ahead.readiness))}.
+              {withMiddle && percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) && ` ${withMiddle}: ${percentText(knownThere(ahead.readiness))}.`}
             </span>
           </button>
         )}

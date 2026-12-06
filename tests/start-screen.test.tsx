@@ -136,7 +136,8 @@ describe('a returning reader', () => {
   it('shows how far into the book read last they are, by its parts when its text was never measured', () => {
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByText('23% read')).toBeTruthy();
+    // Rounded down, as every percentage (RK7): 2.5 of 11 parts is 22.7%.
+    expect(screen.getByText('22% read')).toBeTruthy();
   });
 
   it('gives the same share of the text as the footline did, not the share of the parts', () => {

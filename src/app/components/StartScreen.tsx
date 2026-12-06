@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
+import { displayLevel, type LevelConfig } from '../../levels/config';
+import type { Level, WordLevel } from '../../types';
+import { percentOf } from '../percent';
+import { shelfReadText } from '../shelf';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -244,7 +248,7 @@ function Progress({ book }: { book: ShelfBook }) {
   return (
     <div class="start-progress">
       <span class="start-progress-bar" aria-hidden="true">
-        <span style={{ width: `${Math.round(shelfProgress(book) * 100)}%` }} />
+        <span style={{ width: `${percentOf(shelfProgress(book))}%` }} />
       </span>
       <span class="start-progress-text">{howFar(book)}</span>
     </div>
@@ -258,8 +262,7 @@ function placeKnown(book: ShelfBook): boolean {
 /** "15% read", "Finished", or the book's language when how far is not known. */
 function howFar(book: ShelfBook): string {
   if (!placeKnown(book)) return languageName(book.language);
-  const percent = Math.round(shelfProgress(book) * 100);
-  return percent >= 100 ? 'Finished' : `${formatCount(percent)}% read`;
+  return shelfReadText(book);
 }
 
 /** One of the other recent books, as a row: the whole row opens it where it was left. */
@@ -316,6 +319,21 @@ function PracticeTile() {
   );
 }
 
+/**
+ * How many words the reader has saved at each level, counted as Vocabulary counts its rows (RK5): each word once,
+ * its forms under its dictionary form, at the level it shows.
+ */
+function savedWordsByLevel(lang: string, config: LevelConfig, saved: readonly WordLevel[]): Map<Level, number> {
+  const levelOf = new Map<string, Level>();
+  for (const w of saved) {
+    const key = vocabulary.levelWord(lang, w.word);
+    if (!levelOf.has(key)) levelOf.set(key, displayLevel(config, vocabulary.level(lang, key)));
+  }
+  const tally = new Map<Level, number>();
+  for (const level of levelOf.values()) tally.set(level, (tally.get(level) ?? 0) + 1);
+  return tally;
+}
+
 /** How many words the reader has saved at each level in their language; the tile opens Vocabulary. */
 function WordsTile() {
   const lang = language.value;
@@ -323,6 +341,7 @@ function WordsTile() {
   vocabularyVersion.value;
   const saved = vocabulary.saved(lang);
   const shown = config.filter((level) => level.id !== UNKNOWN);
+  const byLevel = savedWordsByLevel(lang, config, saved);
   return (
     <button type="button" class="start-tile start-stat start-words" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
       <span class="start-label">Words in {languageName(lang)}</span>
@@ -332,7 +351,7 @@ function WordsTile() {
         <span class="start-words-rows">
           {shown.map((level) => (
             <span key={level.id} class="start-words-row">
-              <span class="start-words-count">{formatCount(saved.filter((w) => w.level === level.id).length)}</span>
+              <span class="start-words-count">{formatCount(byLevel.get(level.id) ?? 0)}</span>
               <LevelMark level={level.id}>{levelWord(config, level.id)}</LevelMark>
             </span>
           ))}

@@ -1,4 +1,5 @@
 import { analyserFor } from '../../text/analysers/index';
+import { percentOf } from '../percent';
 import { reader } from '../actions';
 import { analyserDownloaded, analyserStates, language, languageName, languagePackLoading } from '../state';
 import { BookCover } from './BookCover';
@@ -20,7 +21,7 @@ export function LanguagePackProgress() {
   const downloading = progress < share;
   const kept = analyserDownloaded.value[code] === true;
   const name = languageName(code);
-  const percent = Math.round(progress * 100);
+  const percent = percentOf(progress);
   const steps = [kept ? 'Opening the language pack' : `Downloading the language pack (${Math.round(info?.sizeMb ?? 0)} MB)`, 'Finding the words and their dictionary forms'];
   return (
     <section class="word-list-question language-pack-progress" aria-label={`Getting the ${name} language pack ready`}>

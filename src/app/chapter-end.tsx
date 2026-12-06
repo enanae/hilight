@@ -23,6 +23,8 @@
  * It lives inside the book's shadow root (reader.ts places its row), so its
  * look is in book-theme.css.
  */
+import { storyEdges, storyLastSection } from './story-range';
+import { shelfFinished, shelfReadText } from './shelf';
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { render } from 'preact';
@@ -34,7 +36,7 @@ import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book } from '../types';
-import { shelfProgress, type ShelfBook } from '../vocab/db';
+import type { ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
 import { Icon } from './components/Icon';
@@ -47,7 +49,9 @@ import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
-import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { withMiddleLabel } from './known-words';
+import { percentOf, percentText } from './percent';
 import { titleOf } from './book-titles';
 import { placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
@@ -117,7 +121,10 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   const unmarked = useUnmarked() ?? 0;
   if (!book || ahead === undefined) return null;
   const noun = sectionNoun(book);
-  if (ahead === null) return <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />;
+  // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
+  if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
+    return <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />;
+  }
   // A section holding several chapters ends with its last one.
   const here = entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null;
   return (
@@ -353,7 +360,7 @@ function useSortFirst(): boolean {
   return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
 }
 
-/** "Chapter III: you know 86% of its words.", its bar, the 6/12/20 choice and Warm up. */
+/** "Known in Chapter III: 64%", "With your Learning words: 82%", its bar, the 6/12/20 choice and Warm up. */
 function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
   const config = levels.value;
   // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
@@ -365,12 +372,19 @@ function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
   if (items.length < MIN_ITEMS) return null;
   const size = sessionSize.value;
   const readiness = readinessOf(ahead, config, now);
-  const name = ahead.label ?? 'The next chapter';
+  const name = ahead.label ?? 'the next chapter';
+  const withMiddle = withMiddleLabel(config, offPath.value);
   return (
     <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
+      {/* "Known" is the Known level (RK4); the second line adds the Learning words got right last time. */}
       <p>
-        {name}: you know {percentText(readiness)} of its words.
+        Known in {name}: {percentText(knownLevelThere(readiness))}
       </p>
+      {withMiddle && percentOf(knownThere(readiness)) !== percentOf(knownLevelThere(readiness)) && (
+        <p class="hl-end-second">
+          {withMiddle}: {percentText(knownThere(readiness))}
+        </p>
+      )}
       <ShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
@@ -394,14 +408,14 @@ function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
   );
 }
 
-/** The chapter's words as the footline's bar shows them: known, learning, unknown. */
+/** The next chapter's text: at Known, then the Learning words got right last time, then the rest (RK4). */
 function ShareBar({ readiness }: { readiness: Readiness }): JSX.Element {
   const config = levels.value;
   // Learning words wear the colour of the first of the reader's own levels.
   const learningLevel = config.length > 2 ? config[1]!.id : UNKNOWN;
-  const known = knownThere(readiness);
-  const unknown = readiness.total === 0 ? 1 : readiness.unknown / readiness.total;
-  const learning = Math.max(0, 1 - known - unknown);
+  const known = knownLevelThere(readiness);
+  const learning = Math.max(0, knownThere(readiness) - known);
+  const unknown = Math.max(0, 1 - known - learning);
   return (
     <div class="hl-end-bar" aria-hidden="true">
       <i data-level={KNOWN} style={{ flexGrow: known }} />
@@ -426,7 +440,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const config = levels.value;
   const items = ahead ? warmUpItems(ahead, config, practicePhrases.value !== 'off', Date.now()) : [];
   const learning = words ? learningWords(words, lang) : 0;
-  const others = shelf.value.filter((b) => b.id !== id && Math.round(shelfProgress(b) * 100) < 100).slice(0, 2);
+  const others = shelf.value.filter((b) => b.id !== id && !shelfFinished(b)).slice(0, 2);
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-ornament" aria-hidden="true">
@@ -435,7 +449,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
       <p class="hl-end-title">The end of {titleOf(book)}</p>
       {now && (
         <div class="hl-end-card hl-book-known">
-          <p>Words you knew in this book</p>
+          <p>How much of this book’s text you knew</p>
           <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
           {entry?.start && (
             <WhileReading {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />
@@ -568,7 +582,7 @@ function NextBook({ book }: { book: ShelfBook }): JSX.Element {
       <span class="hl-end-cover-face" lang={book.language} style={{ '--cover-hue': coverHue(book.title) }}>
         {book.title}
       </span>
-      <small>{formatCount(Math.round(shelfProgress(book) * 100))}% read</small>
+      <small>{shelfReadText(book)}</small>
     </button>
   );
 }

@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { bottomBarShows } from '../src/app/bottom-bar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { Footline } from '../src/app/components/Footline';
@@ -13,6 +14,7 @@ vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
+      screenSpan: () => null,
       book: signal(null),
       sectionIndex: signal(0),
       progress: signal(0),
@@ -65,18 +67,38 @@ afterEach(cleanup);
 describe('position in the book', () => {
   const place = (container: Element) => container.querySelector<HTMLElement>('.footline-place')!.textContent?.replace(/\u00a0/g, ' ');
 
-  it('the footline shows the contents entry on screen and the percentage', () => {
+  it('the footline shows the contents entry on screen and how far through the book, when that is the choice (RK2)', () => {
+    bottomBarShows.value = 'book';
     reader.book.value = book(25, []);
+    (reader.sectionLengths as { value: number[] | null }).value = Array.from({ length: 25 }, () => 1000);
     reader.sectionIndex.value = 21;
     reader.progress.value = 0.508;
     reader.partLabel.value = '第二章 消えたガラス';
     const { container } = render(<Footline />);
-    expect(place(container)).toBe('第二章 消えたガラス · 51%');
+    // Rounded down (RK7).
+    expect(place(container)).toBe('第二章 消えたガラス · 50% of the book');
     act(() => {
       reader.progress.value = 0.52;
       reader.partLabel.value = null;
     });
-    expect(place(container)).toBe('52%');
+    expect(place(container)).toBe('52% of the book');
+    (reader.sectionLengths as { value: number[] | null }).value = null;
+    bottomBarShows.value = 'pages-left';
+  });
+
+  it('the footline shows the pages left in the chapter by default (RK2)', () => {
+    const toc = [1, 2, 3].map((n) => ({ label: `Capítulo ${n}`, href: `c${n}.xhtml`, location: { sectionIndex: n - 1, fragment: null }, children: [] }));
+    reader.book.value = book(3, toc);
+    (reader.sectionLengths as { value: number[] | null }).value = [4500, 4500, 4500];
+    reader.sectionIndex.value = 1;
+    // A third of the way into the second chapter: two of its three pages are left.
+    reader.progress.value = 5999 / 13500;
+    reader.partLabel.value = 'Capítulo 2';
+    const { container } = render(<Footline />);
+    expect(place(container)).toBe('Capítulo 2 · 2 pages left in this chapter');
+    act(() => void (reader.progress.value = 8900 / 13500));
+    expect(place(container)).toBe('Capítulo 2 · Less than a page left in this chapter');
+    (reader.sectionLengths as { value: number[] | null }).value = null;
   });
 
   it('the footline shows no percentage while the book is being measured', () => {

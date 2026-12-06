@@ -36,6 +36,8 @@ import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
 import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
+import { watchReading } from './app/reading-tracker';
+import { watchStoryEdges } from './app/story-range';
 
 startTheme();
 startPressFeedback();
@@ -47,6 +49,8 @@ watchForBeginners();
 startTipEvents();
 startUseRecord({ book: reader.book });
 startDiary(reader);
+watchStoryEdges();
+watchReading();
 registerServiceWorker();
 void countVisit();
 

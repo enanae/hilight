@@ -569,6 +569,11 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+/* "With your Learning words: 82%" under "Known in Capítulo III: 64%" (RK4). */
+.hl-end-card > .hl-end-second {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--text-muted);
+}
 /* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */
 .hl-sort-first-hint {
   font-size: 0.8125rem !important;

@@ -1,6 +1,7 @@
 import { useSignal } from '@preact/signals';
+import { shelfFinished } from '../shelf';
 import { useEffect, useId } from 'preact/hooks';
-import { removeShelfBook, shelfBookFile, shelfBooks, shelfProgress } from '../../vocab/db';
+import { removeShelfBook, shelfBookFile, shelfBooks } from '../../vocab/db';
 import { reader } from '../actions';
 import { titleOf } from '../book-titles';
 import { formatCount } from '../format';
@@ -43,7 +44,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
   async function listStored(): Promise<void> {
     const books = await shelfBooks().catch(() => []);
     const sized = await Promise.all(
-      books.map(async (b) => ({ id: b.id, title: b.title, finished: shelfProgress(b) >= 1, size: (await shelfBookFile(b.id).catch(() => null))?.size ?? 0 })),
+      books.map(async (b) => ({ id: b.id, title: b.title, finished: shelfFinished(b), size: (await shelfBookFile(b.id).catch(() => null))?.size ?? 0 })),
     );
     stored.value = sized.sort((a, b) => Number(b.finished) - Number(a.finished));
   }

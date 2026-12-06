@@ -885,23 +885,27 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
+/* "Pick the first chapter after the story." while choosing in "This book, as HiLight read it" (RK3). */
+.toc-choosing {
+  margin: 0 var(--space-4) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 /* A read entry: dimmed. */
 .toc-entry.read > .toc-row .toc-name {
   color: var(--text-muted);
 }
 
-/* The entry's length against the longest, filled as far as it is behind the reader. */
+/* The entry's length against the longest: one thin solid line, never a track to fill, so that it cannot look like
+   an empty progress bar (RK1: "did I lose my reading?"). */
 .toc-length {
   flex: none;
-  height: 6px;
+  height: 2px;
   border-radius: var(--radius-pill);
-  background: var(--border);
-  overflow: hidden;
-}
-.toc-length > b {
-  display: block;
-  height: 100%;
   background: var(--text-muted);
+  opacity: 0.55;
 }
 
 @media (hover: hover) {
