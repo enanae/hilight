@@ -37,7 +37,7 @@ async function open(span: HTMLElement) {
 /** Define the word, turn to Fix and open one of its tools: the outline (cut or join) or the word it is looked up as. */
 async function fix(span: HTMLElement, tool: 'outline' | 'form' = 'outline') {
   const popup = await open(span);
-  const row = tool === 'outline' ? /^The outline takes too much or too little/ : /^It is looked up as the wrong word/;
+  const row = tool === 'outline' ? /^The word is split in the wrong place/ : /^It is looked up as the wrong word/;
   fireEvent.click(menu(popup).getByRole('button', { name: row }));
   return within(popup);
 }
@@ -124,7 +124,7 @@ describe('The Fix tab', () => {
     const popup = await fix(word!);
     const splitHere = popup.getByRole<HTMLButtonElement>('button', { name: 'Split' });
     expect(splitHere.disabled).toBe(true);
-    const gap = popup.getByRole('button', { name: 'Cut between 생 and 이' });
+    const gap = popup.getByRole('button', { name: 'Split between 생 and 이' });
     fireEvent.click(gap);
     expect(gap.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(splitHere);
@@ -171,7 +171,7 @@ describe('The Fix tab', () => {
     const popup = await fixList(i!);
     expect(popup.getByRole('button', { name: 'Undo: 대학생이 is split into 대학생 + 이' })).toBeTruthy();
     // Joining with the part before would only undo the split: the undo above is the one offer.
-    fireEvent.click(popup.getByRole('button', { name: /^The outline takes too much or too little/ }));
+    fireEvent.click(popup.getByRole('button', { name: /^The word is split in the wrong place/ }));
     expect(popup.queryByRole('button', { name: /^‹ / })).toBeNull();
   });
 

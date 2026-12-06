@@ -96,7 +96,7 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
           <span class="fix-row-title">Undo: {describeCorrection(behind)}</span>
         </button>
       )}
-      <Row title="The outline takes too much or too little" line="Cut the word, or take in the word next to it" onClick={() => onOpen('edge')} opens />
+      <Row title="The word is split in the wrong place" line="Split it, or join it with the word next to it" onClick={() => onOpen('edge')} opens />
       <Row
         title="It is looked up as the wrong word"
         line={normalizeWord(printed, lang) !== looked ? `Now looked up as ${looked}` : 'Give the dictionary form'}
@@ -172,8 +172,8 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
   return (
     <div class="fix-tool">
       {chars.length > 1 && (
-        <div class="fix-part" role="group" aria-label="Cut it">
-          <p class="fix-label">Cut it: tap between the letters</p>
+        <div class="fix-part" role="group" aria-label="Split it">
+          <p class="fix-label">Split it: tap between the letters</p>
           <div class="fix-chars book-lang" lang={lang}>
             {chars.map((char, i) => (
               <Fragment key={i}>
@@ -183,7 +183,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
                     type="button"
                     class="fix-gap"
                     aria-pressed={cuts[i] === true}
-                    aria-label={`Cut between ${char} and ${chars[i + 1]}`}
+                    aria-label={`Split between ${char} and ${chars[i + 1]}`}
                     onClick={() => setCuts(cuts.map((c, j) => (j === i ? !c : c)))}
                   />
                 )}
@@ -218,8 +218,8 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
         </div>
       )}
       {offered.length > 0 && (
-        <div class="fix-part" role="group" aria-label="Take in a word next to it">
-          <p class="fix-label">{chars.length > 1 ? 'Or take in a word next to it' : 'Take in a word next to it'}</p>
+        <div class="fix-part" role="group" aria-label="Join with the word next to it">
+          <p class="fix-label">{chars.length > 1 ? 'Or join it with the word next to it' : 'Join it with the word next to it'}</p>
           <div class="fix-joins">
             {offered.map((join) => (
               <button key={join.label} type="button" class="panel-button fix-join" lang={lang} onClick={() => act(() => joinWords(lang, join.joined))}>
@@ -229,7 +229,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
           </div>
         </div>
       )}
-      {chars.length <= 1 && offered.length === 0 && <p class="fix-hint">One letter, and nothing next to it to take in.</p>}
+      {chars.length <= 1 && offered.length === 0 && <p class="fix-hint">One letter, and nothing next to it to join.</p>}
     </div>
   );
 }

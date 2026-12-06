@@ -108,7 +108,7 @@ export function OutsideRow({ current, onChoose, keys = false }: { current: Outco
         <span>A name{keys && <Key>N</Key>}</span>
       </button>
       <button type="button" data-key={keys ? 'x' : undefined} aria-pressed={current === 'skip'} onClick={() => onChoose('skip')}>
-        <span>Not for me{keys && <Key>X</Key>}</span>
+        <span>Ignore{keys && <Key>X</Key>}</span>
       </button>
     </div>
   );
@@ -124,7 +124,7 @@ export function Key({ children }: { children: string }): JSX.Element {
 }
 
 /** An outcome's name: the level's own name, "A name", or "Not for me" (or "Not a word", for a word cut out). */
-export function outcomeName(outcome: Outcome, skip: string = 'Not for me'): string {
+export function outcomeName(outcome: Outcome, skip: string = 'Ignored'): string {
   if (outcome === 'name') return 'A name';
   if (outcome === 'skip') return skip;
   return levelName(levels.value, outcome.level);

@@ -67,9 +67,9 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
   const end = await page.evaluate(firstPartEnd);
   assert.ok(end?.rows >= 1, `a tale end in the file (${JSON.stringify(end)})`);
   assert.match(end.title, /^End of /, JSON.stringify(end));
-  assert.match(end.line, /^\d+ words? in .+ (is|are) still unmarked\.$/, JSON.stringify(end));
+  assert.match(end.line, /^\d+ words? in .+ (is|are) still unknown\.$/, JSON.stringify(end));
   // Its text is not the book's: no word spans in it, and the book's text has no "End of" from it.
-  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#hilight-book').textContent.includes('still unmarked')), false, 'the card is not in the text');
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#hilight-book').textContent.includes('still unknown')), false, 'the card is not in the text');
 
   // Mark them Known marks that tale's words, and only from its own card; a tap on the card opens no word.
   const unmarked = Number(/^(\d+)/.exec(end.line)[1]);

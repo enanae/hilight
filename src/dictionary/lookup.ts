@@ -4,7 +4,7 @@ import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf
 import { tableForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
-import { fallbackForms } from './fallback-forms';
+import { fallbackForms, printedCapitalForm } from './fallback-forms';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaOf } from './wiktionary';
@@ -235,12 +235,14 @@ function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
  * request; a cancelled lookup returns offline and caches and remembers
  * nothing it had not finished. `background`: a lookup ahead of need
  * (fetch-ahead.ts), not counted in foregroundLookups. `onRequest` is called
- * for each request the lookup sends.
+ * for each request the lookup sends. `printed`: the word as the page prints
+ * it; a German word printed with a capital is asked for capitalised first
+ * (see printedCapitalForm).
  */
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void } = {},
+  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string } = {},
 ): Promise<LookupResult> {
   const counts = options.background !== true;
   if (counts) changeForeground(1);
@@ -255,7 +257,12 @@ export async function lookupWord(
 async function find(
   language: string,
   word: string,
-  { fresh = false, signal, onRequest }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined },
+  {
+    fresh = false,
+    signal,
+    onRequest,
+    printed,
+  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined },
 ): Promise<LookupResult> {
   const { source, template } = sourceOf(language);
   const key = memoryKey(source, language, word);
@@ -270,9 +277,18 @@ async function find(
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
-  let result = await firstSettled([formLookup(language, word, template, limit)], signal);
+  // A German word printed with a capital is asked for that way first (Mutter, not mutter).
+  const asPrinted = printedCapitalForm(language, word, printed);
+  const firstForms = asPrinted ? [asPrinted, word] : [word];
+  let result: LookupResult = { ok: false, reason: 'not-found' };
+  for (const form of firstForms) {
+    result = await firstSettled([formLookup(language, form, template, limit)], signal);
+    if (!notFound(result)) break;
+  }
   if (notFound(result)) {
-    const forms = fallbackForms(language, word).slice(0, MAX_FALLBACKS);
+    const forms = fallbackForms(language, word)
+      .filter((form) => !firstForms.includes(form))
+      .slice(0, MAX_FALLBACKS);
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && !template) {

@@ -17,7 +17,7 @@ const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
   unsure: 'Not sure',
   name: 'A name',
-  skip: 'Not for me',
+  skip: 'Ignored',
 };
 
 interface Props {
@@ -40,7 +40,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onSa
     return (
       <div class="sort-body sort-check sort-check-compact">
         <TopLine label="" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
-        <h3 class="sort-heading">Check before they count</h3>
+        <h3 class="sort-heading">Review before saving</h3>
         <p class="sort-hint">Click a word in the list to switch Know it and Not sure.</p>
         <p class="sort-summary" role="status">
           {summaryLine(count, cutCount(sort))}
@@ -55,7 +55,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onSa
   return (
     <>
       <div class="sort-body sort-check">
-        <TopLine label="Check before they count" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
+        <TopLine label="Review before saving" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
         {folded.size > 0 && (
           <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
             <span>
@@ -123,7 +123,7 @@ export function summaryLine(count: Record<Answer, number>, cut = 0): string {
   const parts = [
     count.know > 0 && `${count.know} ${levelWord(levels.value, 2)}`,
     count.name > 0 && `${count.name} ${count.name === 1 ? 'name' : 'names'}`,
-    skipped > 0 && `${skipped} not for me`,
+    skipped > 0 && `${skipped} ignored`,
     cut > 0 && `${cut} not a word`,
   ].filter(Boolean);
   const saved = parts.length > 0 ? parts.join(', ') : 'Nothing saved yet';

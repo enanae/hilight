@@ -133,7 +133,7 @@ describe('the desk (R3)', () => {
   it('⋯ opens the eight places in the locked order, Vocabulary first and marked as main; Close ▾ is the same button', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
-    const row = screen.getByRole('button', { name: 'Desk' });
+    const row = screen.getByRole('button', { name: 'Menu' });
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
@@ -148,7 +148,7 @@ describe('the desk (R3)', () => {
   it('a place opens what it names and closes the desk; the footline then closes that panel', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
-    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Contents' }));
     expect(panel.value).toBe('toc');
     expect(document.querySelector('#desk')).toBeNull();
@@ -159,7 +159,7 @@ describe('the desk (R3)', () => {
   it('Practice opens the practice start choice (Q4); other books are on the shelf, not the desk (DD7)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
-    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.queryByRole('button', { name: 'Other books' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
     expect(modal.value).toBe('practice');

@@ -515,7 +515,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await answer(true);
     for (let i = 0; i < 2 && !screen.queryByText('Done for now'); i++) await answer(true);
     expect(document.querySelector('.practice-calm')?.textContent).toBe('2 words are ready for a new level.');
-    expect([...document.querySelectorAll('.practice-end-ask')].map((p) => p.textContent)).toEqual(['Its step now belongs to Seen.', 'Its step now belongs to Seen.']);
+    expect([...document.querySelectorAll('.practice-end-ask')].map((p) => p.textContent)).toEqual(['Ready for Seen?', 'Ready for Seen?']);
     expect(screen.getAllByRole('button', { name: 'Keep New' })).toHaveLength(2);
     await act(async () => void fireEvent.click(screen.getAllByRole('button', { name: 'Move to Seen' })[0]!));
     expect(vocabulary.level('es', 'casa')).toBe(3);
@@ -528,7 +528,7 @@ describe('practice: levels set the starting step (P8)', () => {
     const { PracticeLevelsHelp } = await import('../src/app/components/practice/PracticeLevelsHelp');
     render(<PracticeLevelsHelp />);
     const cells = [...document.querySelectorAll('.help-levels-row:last-child .help-levels-cell')].map((c) => c.textContent);
-    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Remember', 'not practised', 'out of practice']);
+    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Remember', 'not practised', 'not practised']);
   });
 
   it('leaves where a level starts in practice off its card in Marks: it is chosen on the Study page (DD10)', async () => {

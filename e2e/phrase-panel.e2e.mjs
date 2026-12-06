@@ -3,7 +3,7 @@
  * "phrase" in the header, the tabs Here, Words, Also seen and Note, the level buttons with none pressed, and ‹ Close ›.
  * Picking any level saves the phrase, Unknown included; a Learning phrase opens on Recall; Words lists its words with
  * their own marks and opens them, and forgets the phrase; Also seen lists the other shapes of the phrase met in the
- * book with "Same expression?"; Note saves a note with the phrase. The Spanish test book's third chapter has
+ * book with "Same phrase?"; Note saves a note with the phrase. The Spanish test book's third chapter has
  * "Sin darse cuenta", then "no se dio cuenta" and "se dieron cuenta" (forms of dar in the small table of forms).
  */
 import assert from 'node:assert/strict';
@@ -123,8 +123,8 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     const here = await panel(page);
     assert.equal(here.heading, 'Sin darse cuenta');
     assert.equal(here.wordClass, 'phrase');
-    assert.deepEqual(here.tabs, ['Here', 'Words', 'Also seen', 'Note']);
-    assert.equal(here.tab, 'Here');
+    assert.deepEqual(here.tabs, ['In context', 'Words', 'Other forms', 'Note']);
+    assert.equal(here.tab, 'In context');
     assert.equal(here.level, null, 'a new phrase opens with no level picked');
     assert.ok(here.close, '‹ Close › under the levels');
     assert.equal(here.marked, 'Sin darse cuenta', 'the sentence with the phrase marked');
@@ -135,7 +135,7 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     assert.deepEqual(words.words, ['Sin', 'darse', 'cuenta'].filter((w) => words.words.includes(w)), 'its words, in order');
     assert.ok(words.words.length >= 2, 'a line per word');
     await shot(page, `phrase-new-words-${theme}`);
-    await tab(page, 'Also seen');
+    await tab(page, 'Other forms');
     await page.waitFor(() => !/Looking through/.test(window.__e2e.popup()?.querySelector('.panel-empty-line')?.textContent ?? ''), { message: 'the book looked through', timeout: 15_000 });
     const seen = await panel(page);
     assert.ok(seen.seen.some((s) => /dio cuenta/.test(s)), `"dio cuenta" is another shape (${seen.seen.join(', ')})`);
@@ -180,13 +180,13 @@ export async function phoneLearningPhraseOpensOnRecall(ctx) {
   await page.wholeSheet();
   await sleep(300);
   const again = await panel(page);
-  assert.equal(again.tabs[0], 'Recall');
+  assert.equal(again.tabs[0], 'Test yourself');
   assert.ok(again.recall, 'its translation covered');
   await shot(page, 'phrase-recall');
   await page.clickButton('Show translation', { within: '.hl-popup' });
   await sleep(200);
   const shown = await panel(page);
-  assert.equal(shown.tabs[0], 'Here');
+  assert.equal(shown.tabs[0], 'In context');
   assert.equal(shown.recall, false);
   assert.equal(await chunkLevel(page), '1');
   await page.close();
@@ -197,7 +197,7 @@ export async function phoneSameExpressionInAlsoSeenCountsTheShape(ctx) {
   await select(page, await wordsFrom(page, 'Sin', 3));
   await level(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'saved as Learning' });
-  await tab(page, 'Also seen');
+  await tab(page, 'Other forms');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.also-seen-same'), { message: 'the shapes', timeout: 15_000 });
   await sleep(300);
   const before = await page.evaluate(() => {
@@ -233,7 +233,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
     const page = await openChapterThree(ctx, size);
     await select(page, await wordsFrom(page, 'Sin', 3), size.mobile);
     const here = await panel(page);
-    assert.deepEqual(here.tabs, ['Here', 'Words', 'Also seen', 'Note']);
+    assert.deepEqual(here.tabs, ['In context', 'Words', 'Other forms', 'Note']);
     assert.equal(here.level, null);
     if (!size.mobile) await shot(page, 'phrase-desktop-here');
     // Press in place: the tabs, the levels and ‹ Close › stay under the finger or pointer from tab to tab.
@@ -243,7 +243,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
         return ['.word-panel-tabs', '.level-band', '.panel-nav-close'].map((sel) => p.querySelector(sel).getBoundingClientRect().top);
       });
     const first = await at();
-    for (const name of ['Words', 'Also seen', 'Note', 'Here']) {
+    for (const name of ['Words', 'Other forms', 'Note', 'In context']) {
       await tab(page, name);
       await sleep(300);
       const now = await at();

@@ -32,7 +32,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
 
   // ⋯ opens the desk over the page, above the footline; the text does not move (design rule 1).
-  const dots = await page.buttonCenter('Desk', { within: '#footline' });
+  const dots = await page.buttonCenter('Menu', { within: '#footline' });
   await page.openDesk();
   const desk = await page.evaluate(() => {
     const r = document.querySelector('#desk').getBoundingClientRect();

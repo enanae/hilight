@@ -69,7 +69,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: to the book’s name and the footline)', needsClosedPanels: true, needsBook: true,
+    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: to the book’s name and the bottom bar)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;

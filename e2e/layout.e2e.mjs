@@ -164,7 +164,7 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   assert.deepEqual(arrows, ['Next word', 'Previous word']);
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('.hl-popup[role="dialog"]'), { message: 'the panel closed' });
-  await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Desk' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
+  await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Menu' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
 }
 
 /** Story V5 (Ane's 5B): on a computer one block of about 16 columns in the middle of the window; Contents steps it left. */

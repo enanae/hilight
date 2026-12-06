@@ -103,10 +103,10 @@ function assertWhole(b, label) {
   }
 }
 
-/** Open the Fix tab's outline tool (story FX3): cut the word, or take in a word next to it. */
+/** Open the Fix tab's outline tool (story FX3): cut the word, or join it with the word next to it. */
 async function openOutlineTool(page) {
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('The outline takes too much or too little', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true, reveal: true });
 }
 
 /** The tabs: by mouse and keyboard on the desktop, and on a phone Fix opens its tools in the tab and goes back. */
@@ -114,10 +114,10 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['Here', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
+  assert.deepEqual(tabs, ['In context', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
   await desk.clickButton('Fix', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
-  for (const name of ['The outline takes too much or too little', 'It is looked up as the wrong word', 'Ignore'])
+  for (const name of ['The word is split in the wrong place', 'It is looked up as the wrong word', 'Ignore'])
     assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
   await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Definitions').focus());
@@ -214,12 +214,12 @@ export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
         await define(page, word);
         const start = await where(page);
         assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
-        for (const tab of ['Definitions', 'Forms', 'Note', 'Here', 'Forms', 'Definitions']) {
+        for (const tab of ['Definitions', 'Forms', 'Note', 'In context', 'Forms', 'Definitions']) {
           await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
           await new Promise((resolve) => setTimeout(resolve, 350));
           assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
         }
-        await page.clickButton('Here', { within: '.hl-popup .word-panel-tabs' });
+        await page.clickButton('In context', { within: '.hl-popup .word-panel-tabs' });
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
       }

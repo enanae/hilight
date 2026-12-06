@@ -37,7 +37,7 @@ export function LastTime(): JSX.Element | null {
       )}
       {words.length > 0 && (
         <>
-          <h3 class="diary-label">Words from that sitting</h3>
+          <h3 class="diary-label">Words from that session</h3>
           <p class="diary-words book-lang" lang={sitting.language}>
             {words.map((w) => (
               <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>

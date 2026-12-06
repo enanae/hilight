@@ -59,14 +59,14 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
 const FEW_LEFT = 5;
 
 /**
- * "12 words in these lines are still unmarked.": the preview's lines, not the whole screen (Priya, SF8b), names and
+ * "12 words in these lines are still unknown.": the preview's lines, not the whole screen (Priya, SF8b), names and
  * Not for me left out as on the page; or that every one has a level.
  */
 export function unmarkedLine(blocks: readonly PageSegment[][], lang: string): string {
   const config = levels.value;
   const left = new Set(blocks.flat().flatMap((piece) => (piece.word !== undefined && displayLevel(config, vocabulary.level(lang, piece.word)) === UNKNOWN && !isNameKey(lang, piece.word) && !isNotForMe(lang, piece.word) ? [piece.word] : [])));
   if (left.size === 0) return 'Every word in these lines has a level now.';
-  const line = left.size === 1 ? '1 word in these lines is still unmarked.' : `${formatCount(left.size)} words in these lines are still unmarked.`;
+  const line = left.size === 1 ? '1 word in these lines is still unknown.' : `${formatCount(left.size)} words in these lines are still unknown.`;
   // Few enough left: said once it is so, as the readers asked (Priya, study E1); not as an order to stop.
   return left.size <= FEW_LEFT ? `${line} Few enough to meet in the story.` : line;
 }

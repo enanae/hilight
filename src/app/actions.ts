@@ -1039,7 +1039,9 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
     return;
   }
   definition.value = popup;
-  lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal }).then(async (result) => {
+  // The printed form matters only for the word itself, not for a form given to look up instead.
+  const printed = popup.lookup ? undefined : popup.printed;
+  lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, printed }).then(async (result) => {
     if (definition.value !== popup) return;
     // A compound without an entry of its own: its parts usually have one.
     if (!result.ok && result.reason === 'not-found' && popup.parts) {

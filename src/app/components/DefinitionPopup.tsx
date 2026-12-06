@@ -1554,7 +1554,7 @@ export function DefinitionPopup() {
           head={null}
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="Here" low state={<LowState edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="In context" low state={<LowState edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />} />}
         >
           <WordPanelBody
             popup={popup}
@@ -1591,7 +1591,7 @@ export function DefinitionPopup() {
           }
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Recall' : 'Here'} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test yourself' : 'In context'} />}
         >
           <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} />
         </PopupLayout>

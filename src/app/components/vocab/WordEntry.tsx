@@ -196,7 +196,7 @@ function FormsSection({ group, language, seen }: { group: WordGroup; language: s
           Show all {formatCount(met.length + others.length)} forms
         </button>
       )}
-      {others.length > 0 && <p class="vb-hint">Muted forms are ones you haven't met yet.</p>}
+      {others.length > 0 && <p class="vb-hint">Muted forms are ones you haven't seen yet.</p>}
     </section>
   );
 }
@@ -210,11 +210,11 @@ function FirstMet({ language, word }: { language: string; word: string }): JSX.E
   return (
     <section class="vb-entry-section vb-first-met">
       <p>
-        <b>First met</b> {whenSaid(sitting.start)}
+        <b>First seen</b> {whenSaid(sitting.start)}
         {place ? `, in ${place}` : ''}
         {sitting.title ? <>, in <i>{sitting.title}</i></> : null}.
       </p>
-      {otherDays > 0 && <p class="vb-quiet">Met again on {otherDays === 1 ? '1 more day' : `${formatCount(otherDays)} more days`}.</p>}
+      {otherDays > 0 && <p class="vb-quiet">Seen again on {otherDays === 1 ? '1 more day' : `${formatCount(otherDays)} more days`}.</p>}
       <button type="button" class="btn btn-secondary vb-first-met-open" onClick={() => openDiary(sitting.id)}>
         Open that page of the diary
       </button>
