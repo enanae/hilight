@@ -9,10 +9,10 @@ import { formatCount } from './format';
 import { openStory } from './story-range';
 import type { TocItem } from '../types';
 
-/** "3 pages left", "1 page left", "Less than a page left": pages as Contents counts them, from the reader's place. */
+/** "3 pages left", "1 page left", "Last page": pages as Contents counts them, from the reader's place (the bottom bar says "Last page" too). */
 export function pagesLeftText(pages: number): string {
   const whole = Math.round(pages);
-  if (whole < 1) return 'Less than a page left';
+  if (whole < 1) return 'Last page';
   return whole === 1 ? '1 page left' : `${formatCount(whole)} pages left`;
 }
 
