@@ -77,7 +77,6 @@ const vocabState = (page) =>
     return {
       open: panel.classList.contains('open'),
       focused: panel.querySelector('.vb-row.kb')?.dataset.key ?? null,
-      peeked: panel.querySelector('.vb-row.open')?.dataset.key ?? null,
       entry: panel.classList.contains('showing-entry'),
       keys,
       active: document.activeElement?.className ?? '',
@@ -103,13 +102,9 @@ export async function vocabularyListWorksFromTheKeyboard(ctx) {
   const word = state.keys[1];
   assert.equal(state.focused, word, '↑ and ↓ move one row');
   state = await step('Enter');
-  assert.equal(state.peeked, word, 'Enter opens its sentence');
-  state = await step('Enter');
-  assert.ok(state.entry, 'Enter again opens its entry');
+  assert.ok(state.entry, 'Enter opens the word (VT4)');
   state = await step('Escape');
-  assert.ok(!state.entry && state.peeked === word, 'Escape goes back to the list, the sentence still open');
-  state = await step('Escape');
-  assert.equal(state.peeked, null, 'Escape closes the sentence');
+  assert.ok(!state.entry && state.focused === word, 'Escape goes back to the list, on the same row');
   const before = await page.evaluate((w) => document.querySelector(`#vocab-panel .vb-row[data-key="${w}"] .vb-row-word`)?.dataset.level, word);
   await step('3');
   const after = await page.evaluate((w) => document.querySelector(`#vocab-panel .vb-row[data-key="${w}"] .vb-row-word`)?.dataset.level, word);
@@ -130,7 +125,7 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
   await settle(800);
   const found = await page.evaluate(() => {
     const scroller = document.querySelector('#vocab-panel .vocab-scroll');
-    const row = scroller.querySelector('.vb-row.open');
+    const row = scroller.querySelector('.vb-row.kb');
     const view = scroller.getBoundingClientRect();
     const box = row?.getBoundingClientRect();
     return {
@@ -141,7 +136,7 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
     };
   });
   assert.equal(found.popup, false, 'no card opens');
-  assert.equal(found.open, 'ventana', "the word's row has its sentence open");
+  assert.equal(found.open, 'ventana', "the word's row is picked out");
   assert.ok(found.inView, 'the row is on screen');
   assert.ok(found.outlined, 'the word keeps its outline in the book');
 
@@ -175,7 +170,7 @@ export async function clickingAWordWithVocabularyOpenFindsItInTheList(ctx) {
   await settle(800);
   const found = await page.evaluate(() => {
     const scroller = document.querySelector('#vocab-panel .vocab-scroll');
-    const row = scroller.querySelector('.vb-row.open');
+    const row = scroller.querySelector('.vb-row.kb');
     const view = scroller.getBoundingClientRect();
     const box = row?.getBoundingClientRect();
     return {
@@ -188,7 +183,7 @@ export async function clickingAWordWithVocabularyOpenFindsItInTheList(ctx) {
     };
   });
   assert.equal(found.popup, false, 'no card opens');
-  assert.equal(found.open, 'ventana', "the word's row has its sentence open");
+  assert.equal(found.open, 'ventana', "the word's row is picked out");
   assert.ok(found.inView, 'the row is on screen');
   assert.ok(found.outlined, 'the word keeps its outline in the book');
   assert.notEqual(found.level, before, 'the click changed the level');
@@ -319,35 +314,3 @@ export async function contentsClosesAfterAJumpOnAPhone(ctx) {
   await page.waitFor(() => window.__e2e.button('Back to my place', document, true), { message: 'the slip offers the way back' });
 }
 
-/**
- * W6 (frame 2A): the open row's sentence box is as high as the word's longest sentence, not five lines whatever the
- * sentence, and › stays where it was while stepping through the sentences (design rule 2).
- */
-export async function wordSentenceBoxFitsItsSentencesAndTheArrowsStayPut(ctx) {
-  const page = await openBook(ctx, WIDE);
-  const { x, y } = await page.wordRect('casa');
-  await page.rightClick(x, y);
-  await page.waitFor(() => window.__e2e.popup(), { message: 'the card' });
-  await page.key('Escape');
-  await openColumn(page, 'Vocabulary', '#vocab-panel');
-  const peek = () =>
-    page.evaluate(() => {
-      const box = document.querySelector('#vocab-panel .vb-peek-sentences');
-      const shown = box.querySelector('.vb-peek-sentence:not(.vb-peek-sizer)');
-      const lines = Math.round(box.getBoundingClientRect().height / parseFloat(getComputedStyle(shown).lineHeight));
-      const next = document.querySelector('#vocab-panel [aria-label="Next sentence"]');
-      return { lines, next: window.__e2e.rect(next), disabled: next.disabled, where: document.querySelector('#vocab-panel .vb-peek-where span').textContent };
-    });
-  const first = await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek-sentences'), { message: 'the open row' }).then(peek);
-  assert.ok(first.lines < 5, `the box takes ${first.lines} lines, fewer than five, for short sentences`);
-  let at = first;
-  for (let i = 0; i < 6 && !at.disabled; i++) {
-    await page.click(at.next.x, at.next.y);
-    await settle(150);
-    const now = await peek();
-    assert.deepEqual([now.next.x, now.next.y], [first.next.x, first.next.y], `› stays put (${now.where})`);
-    assert.equal(now.lines, first.lines, 'the box keeps its height');
-    at = now;
-  }
-  assert.notEqual(at.where, first.where, 'it stepped through the sentences');
-}

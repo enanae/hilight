@@ -22,6 +22,11 @@ import { LANGUAGES, analyserDownloaded, language, languageName } from '../../sta
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { LiveRegion } from '../LiveRegion';
+import { openBookWords } from '../../book-words';
+import { showUndo, vocabularyVersion } from '../../state';
+import { formatCount } from '../../format';
+import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { UNKNOWN, type Level } from '../../../types';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, SmallAction } from './parts';
 import { wifiHint } from './DictionaryChoices';
@@ -59,6 +64,7 @@ export function DataPage(): JSX.Element {
       <BookSection title="Stays here">
         <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}.`}</p>
         <BackupRow />
+        <ForgetRow />
         <UseRecord />
       </BookSection>
     </div>
@@ -471,6 +477,64 @@ function BackupRow(): JSX.Element {
         <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or saved word list to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       </div>
       <PlacedMessage place="data" itemKey={BACKUP_ROW.key} class="data-row-message" />
+    </div>
+  );
+}
+
+const FORGET_ROW = { place: 'data', key: 'forget' } as const;
+
+/**
+ * Setting words back to Unknown (story VT11), moved here from Vocabulary's More menu: the open book's words, or every
+ * saved word in the language after a question. Either can be undone in the message under the row.
+ */
+function ForgetRow(): JSX.Element {
+  const [confirming, setConfirming] = useState(false);
+  const lang = language.value;
+  // Read so that the counts and buttons follow every change of level.
+  void vocabularyVersion.value;
+  const bookWords = openBookWords();
+  const saved = vocabulary.saved(lang).length;
+  const forget = async (inBook: ReadonlySet<string> | null) => {
+    setConfirming(false);
+    const entries = vocabulary
+      .saved(lang)
+      .filter((w) => !inBook || inBook.has(w.word))
+      .map((w) => ({ word: w.word, level: UNKNOWN as Level }));
+    const previous = await vocabulary.set(lang, entries);
+    const n = previous.length;
+    if (n > 0) showUndo(`Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} back to Unknown`, undoSet(vocabulary, lang, previous), FORGET_ROW);
+  };
+  return (
+    <div class="ink-sentence data-rows">
+      <div class="data-row">
+        <span class="data-row-text">
+          {`Forget saved words in ${languageName(lang)}`}
+          <span class="try-hint">Sets them back to Unknown. You can undo it right after.</span>
+        </span>
+        <span class="data-row-actions">
+          {confirming ? (
+            <>
+              <span class="data-forget-question">{`Set all ${formatCount(saved)} words back to Unknown?`}</span>
+              <SmallAction danger onClick={() => void forget(null)}>
+                Yes, forget
+              </SmallAction>
+              <SmallAction onClick={() => setConfirming(false)}>Cancel</SmallAction>
+            </>
+          ) : (
+            <>
+              {reader.book.value && (
+                <SmallAction disabled={!bookWords || saved === 0} onClick={() => bookWords && void forget(new Set(bookWords.keys()))}>
+                  Forget this book’s words
+                </SmallAction>
+              )}
+              <SmallAction danger disabled={saved === 0} onClick={() => setConfirming(true)}>
+                Forget all my words
+              </SmallAction>
+            </>
+          )}
+        </span>
+      </div>
+      <PlacedMessage place="data" itemKey={FORGET_ROW.key} class="data-row-message" />
     </div>
   );
 }

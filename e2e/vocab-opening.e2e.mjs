@@ -1,6 +1,6 @@
 /**
- * Vocabulary opens where the reader's attention just was (story W3, Ane 3 Dec 2026): all the book's words,
- * A to Z, scrolled to the word looked at last with its sentence open; at the top when none was. Phone and computer.
+ * Vocabulary opens where the reader's attention just was (story VT7, after W3): the list, in Recent, scrolled to the
+ * row of the word looked at last, with no word open; at the top when none was. Phone and computer.
  */
 import assert from 'node:assert/strict';
 
@@ -21,20 +21,20 @@ async function openBook(ctx, size) {
   return page;
 }
 
-/** The open row's key, whether it is inside the list's view, and the order shown. */
-const listState = (page) =>
-  page.evaluate(() => {
+/** Whether a word's row is inside the list's view, whether a word is open, and the order picked. */
+const listState = (page, key = '') =>
+  page.evaluate((key) => {
     const scroller = document.querySelector('#vocab-panel .vocab-scroll');
-    const row = scroller.querySelector('.vb-row.open');
+    const row = scroller.querySelector(`.vb-row[data-key="${key}"]`);
     const view = scroller.getBoundingClientRect();
     const box = row?.getBoundingClientRect();
     return {
-      open: row?.dataset.key ?? null,
+      wordOpen: document.querySelector('#vocab-panel.showing-entry') !== null,
       inView: box ? box.top >= view.top && box.top < view.bottom : false,
       scrollTop: Math.round(scroller.scrollTop),
-      order: document.querySelector('#vocab-panel .vocab-order')?.textContent.trim(),
+      order: document.querySelector('#vocab-panel .vt-orders [aria-pressed="true"]')?.textContent.trim(),
     };
-  });
+  }, key);
 
 async function openVocabulary(page) {
   await page.openPlace('Vocabulary');
@@ -50,10 +50,10 @@ async function opensOnTheWordLookedAt(ctx, size, look) {
   const { x, y } = await page.wordRect('ventana');
   await look(page, x, y);
   await openVocabulary(page);
-  const state = await listState(page);
-  assert.match(state.order, /A to Z/, 'the list is in A to Z order');
-  assert.equal(state.open, 'ventana', 'the word looked at last has its sentence open');
-  assert.ok(state.inView, 'and its row is on screen');
+  const state = await listState(page, 'ventana');
+  assert.equal(state.order, 'Recent', 'the list is in Recent order');
+  assert.equal(state.wordOpen, false, 'no word is open');
+  assert.ok(state.inView, 'the row of the word looked at last is on screen');
 }
 
 export async function vocabularyOpensOnTheWordLookedAtOnAPhone(ctx) {
@@ -76,6 +76,6 @@ export async function vocabularyOpensAtTheTopWhenNoWordWasLookedAt(ctx) {
   const page = await openBook(ctx, LAPTOP);
   await openVocabulary(page);
   const state = await listState(page);
-  assert.equal(state.open, null, 'no sentence open');
+  assert.equal(state.wordOpen, false, 'no word open');
   assert.equal(state.scrollTop, 0, 'the list at the top');
 }

@@ -31,6 +31,7 @@ const vocabulary = {
   level: () => 0,
   levelWord: (_language: string, word: string) => word,
   saved: () => [],
+  changedAt: () => undefined,
   set: async () => [],
   importRows: async () => 0,
   exportRows: () => [],

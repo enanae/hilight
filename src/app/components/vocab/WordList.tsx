@@ -1,9 +1,8 @@
 /**
- * The vocabulary panel's list (story V1): one row per word, by its dictionary
- * form where known. A row shows the word in the book's typeface wearing its
- * level's mark, a short meaning (looked up once the row is on screen), and the forms met.
- * A tap on the row opens its peek in place (story V2), and another row's
- * closes it. Every marked word in it answers as in the book (PanelWord).
+ * The rows of Vocabulary's list (story VT4): one line each, all the same height. A row shows the word in the book's
+ * typeface wearing its level's mark, and its short definition at the end, looked up once the row is on screen and cut
+ * with an ellipsis when long; in Most frequent, how often it comes up from the reader's place on ("46 times"). A tap on
+ * the row opens the word. Every marked word in it answers as in the book (PanelWord).
  */
 import { PlacedMessage } from '../PlacedMessage';
 import type { JSX } from 'preact';
@@ -15,26 +14,20 @@ import { Icon } from '../Icon';
 import { useRowGloss } from './meaning';
 import { PanelWord } from './PanelWord';
 
-/** How many forms a row shows before "and N more". */
-const ROW_FORMS = 4;
-
-interface Props {
-  groups: WordGroup[];
+export interface RowProps {
   language: string;
   /** Each row's level: its dictionary form's. */
   levelOf: (group: WordGroup) => Level;
-  /** The row whose peek is open, by its key. */
-  open: string | null;
-  /** The row the list's keys are on (story W2), shown with a blue edge. */
+  /** The row the list's keys are on (story W2), shown with a blue edge; the open word's row on a laptop. */
   focused?: string | null;
-  onToggle: (key: string) => void;
-  /** The peek shown under the open row. */
-  peek: (group: WordGroup) => JSX.Element;
+  onOpen: (key: string) => void;
   hasNote: (word: string) => boolean;
+  /** How often the row's words come up from the reader's place on, in Most frequent; absent otherwise. */
+  timesOf?: (group: WordGroup) => number;
 }
 
 /** A list (ul) so that a screen reader says how many words it holds. */
-export function WordList({ groups, ...rowProps }: Props): JSX.Element {
+export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly WordGroup[] }): JSX.Element {
   return (
     <ul class="vb-list">
       {groups.map((group) => (
@@ -44,19 +37,17 @@ export function WordList({ groups, ...rowProps }: Props): JSX.Element {
   );
 }
 
-function WordRow({ group, language, levelOf, open, focused, onToggle, peek, hasNote }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
-  const isOpen = open === group.key;
+function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
-  const forms = group.words.filter((w) => w.word !== group.key || group.words.length > 1);
-  const shown = forms.slice(0, ROW_FORMS);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
+  const times = timesOf?.(group);
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
-    <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '') + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
-      <button type="button" class="vb-row-btn" aria-expanded={isOpen} onClick={() => onToggle(group.key)}>
+    <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
+      <button type="button" class="vb-row-btn" onClick={() => onOpen(group.key)}>
         <span class="vb-row-line">
-          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)} inRow>
+          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
             {group.key}
           </PanelWord>
           {hasNote(group.key) && (
@@ -66,23 +57,10 @@ function WordRow({ group, language, levelOf, open, focused, onToggle, peek, hasN
             </span>
           )}
           <span class="vb-row-gloss">{gloss}</span>
+          {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
         </span>
-        {!isOpen && shown.length > 0 && (
-          <span class="vb-row-forms" lang={language}>
-            {shown.map((form, i) => (
-              <span key={form.word}>
-                {i > 0 && ', '}
-                <PanelWord word={form.word} level={form.level}>
-                  {form.word}
-                </PanelWord>
-              </span>
-            ))}
-            {forms.length > shown.length && <span class="vb-quiet">, and {formatCount(forms.length - shown.length)} more</span>}
-          </span>
-        )}
       </button>
       <PlacedMessage place="vocab-row" itemKey={group.key} class="vb-row-message" />
-      {isOpen && peek(group)}
     </li>
   );
 }

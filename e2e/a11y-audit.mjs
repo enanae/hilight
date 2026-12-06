@@ -354,7 +354,7 @@ const LIB = String.raw`(() => {
   // Which of the page's panels and menus are closed yet reachable (focusable and not hidden from the accessibility tree).
   A.closedPanels = () => {
     const out = [];
-    for (const sel of ['#toc-panel', '#vocab-panel', '#desk', '#shelf', '#text-sheet', '#vocab-menu', '#ref-pane']) {
+    for (const sel of ['#toc-panel', '#vocab-panel', '#desk', '#shelf', '#text-sheet', '#ref-pane']) {
       const el = document.querySelector(sel); if (!el) continue;
       const open = el.classList.contains('open') || el.matches('[open]');
       const focusables = [...el.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')].filter((f) => !f.disabled && f.getAttribute('tabindex') !== '-1');
@@ -629,7 +629,7 @@ async function activeInfo(page, scopeSel) {
     const r = el.getBoundingClientRect();
     const scopes = A.scopes(sel, null);
     const inScope = scopes.some((s) => s === document.body || s.contains(el) || (el.getRootNode() instanceof ShadowRoot && s.contains(el.getRootNode().host)));
-    const closedPanel = el.closest('#toc-panel:not(.open), #vocab-panel:not(.open), #shelf[hidden], #text-sheet:not(.open), #vocab-menu:not(.open)');
+    const closedPanel = el.closest('#toc-panel:not(.open), #vocab-panel:not(.open), #shelf[hidden], #text-sheet:not(.open)');
     const snap = A.focusSnap(el);
     window.__a11y.prevFocus = el;
     return { ...A.describe(el), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, inScope, closedPanel: closedPanel ? A.selector(closedPanel) : null, ring: A.ring(el), snap, name: el.getAttribute('aria-label') || A.text(el), shadow: el.getRootNode() instanceof ShadowRoot };
@@ -958,27 +958,20 @@ async function main() {
         await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'Vocabulary open' });
         await pause(page, 300);
         await survey('vocab-words', { scope: '#vocab-panel', opener: 'Desk > Vocabulary' });
-        await page.choose('Show', 'phrases', { within: '#vocab-panel' });
+        await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
         await pause(page, 300);
         await survey('vocab-phrases', { scope: '#vocab-panel', keys: false });
-        await page.choose('Show', 'book', { within: '#vocab-panel' });
+        await page.clickButton('Words', { within: '#vocab-panel .vt-kind' });
         await pause(page, 200);
         const fresh = await page.evaluate(() => { const b = document.querySelector('#vocab-panel .vb-row-btn'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return window.__e2e.rect(b); });
         if (fresh) {
           await pause(page, 150);
           const f2 = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
           await page.click(f2.x, f2.y);
-          await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'peek' });
-          await survey('vocab-peek', { scope: '#vocab-panel', keys: false });
-          await page.clickButton('Open entry', { within: '#vocab-panel' });
           await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
           await survey('vocab-entry', { scope: '#vocab-panel', keys: false });
           await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
         }
-        await page.clickButton('More', { within: '#vocab-panel' });
-        await page.waitFor(() => document.querySelector('#vocab-menu.open'), { message: 'vocab menu' });
-        await survey('vocab-menu', { scope: '#vocab-menu', opener: 'More (vocabulary)' });
-        await page.key('Escape');
         await pause(page, 200);
       });
 
@@ -1090,7 +1083,7 @@ async function main() {
 async function probeMode(page, books, result, shots) {
   const probe = (result.probe = {});
   const active = () => page.evaluate(() => window.__a11y.describe(window.__a11y.deepActive()));
-  const open = () => page.evaluate(() => ({ popup: window.__e2e.popup() !== null, menu: document.querySelector('#desk, #vocab-menu.open') !== null, text: document.querySelector('#text-sheet.open') !== null, toc: document.querySelector('#toc-panel.open') !== null, vocab: document.querySelector('#vocab-panel.open') !== null, dialog: document.querySelector('dialog[open]') !== null }));
+  const open = () => page.evaluate(() => ({ popup: window.__e2e.popup() !== null, menu: document.querySelector('#desk') !== null, text: document.querySelector('#text-sheet.open') !== null, toc: document.querySelector('#toc-panel.open') !== null, vocab: document.querySelector('#vocab-panel.open') !== null, dialog: document.querySelector('dialog[open]') !== null }));
   const seq = async (keys) => {
     const out = [];
     for (const k of keys) {
@@ -1137,9 +1130,9 @@ async function probeMode(page, books, result, shots) {
   await page.key('Enter');
   await pause(page, 500);
   probe.vocabPanelStart = await active();
-  probe.vocabMoreReach = [];
-  for (let n = 1; n <= 8; n++) { await page.key('Tab'); await pause(page, 60); const a = await active(); probe.vocabMoreReach.push(a?.text); if (a?.sel?.includes('vocab-more-btn')) break; }
-  probe.vocabMenu = await seq(['Enter','ArrowDown', 'ArrowDown', 'ArrowUp', 'End', 'Tab', 'Escape']);
+  // The Tab order through Vocabulary's controls, up to its first row (VT1).
+  probe.vocabTabOrder = [];
+  for (let n = 1; n <= 12; n++) { await page.key('Tab'); await pause(page, 60); const a = await active(); probe.vocabTabOrder.push(a?.text); if (a?.sel?.includes('vb-row-btn')) break; }
   await esc();
   // 4. Practice from the keyboard with a book open.
   probe.practiceKey = await seq(['p', 'r']);

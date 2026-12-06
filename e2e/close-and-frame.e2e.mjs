@@ -141,9 +141,8 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
   await settle(500);
+  // A tap on a row opens its word (story VT4).
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
-  await page.waitFor(() => window.__e2e.button('Open entry', document.querySelector('#vocab-panel')), { message: 'a peek' });
-  await page.clickButton('Open entry', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(400);
   // One step in: "‹ Vocabulary" and Close, side by side, in the last row (CF3).

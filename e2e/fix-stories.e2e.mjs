@@ -250,16 +250,6 @@ export async function closeWithOneThumb(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel again' });
   await sleep(400);
-  // The panel's "..." menu opens whole on the screen of an iPhone 15 (393 × 852; this page is 390 × 844).
-  await page.clickButton('More', { within: '#vocab-panel .vocab-header' });
-  const menu = await page.waitFor(() => {
-    const m = document.querySelector('#vocab-menu.open');
-    const r = m?.getBoundingClientRect();
-    return r && r.height > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
-  }, { message: 'the vocabulary menu' });
-  assert.ok(menu.left >= 0 && menu.top >= 0 && menu.right <= 390 && menu.bottom <= 844, `the menu is on screen ${JSON.stringify(menu)}`);
-  await page.clickButton('More', { within: '#vocab-panel .vocab-header' });
-  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'the menu closed' });
   const header = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-header')));
   await swipe(page, { x: header.x, y: header.y }, { x: header.x + 5, y: header.y + 200 });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
