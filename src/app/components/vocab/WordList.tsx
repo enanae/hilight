@@ -51,6 +51,9 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
       <button
         type="button"
         class={'vb-row-btn' + (chosen ? ' vt-choosing' : '')}
+        // One Tab stop for the whole list (R19: Tab walked 2,000 rows before reaching the level filter): the row the
+        // keys are on; ↑ and ↓ move through the rest (story W2). While choosing, each row is a box to tick with Tab and Space.
+        tabIndex={chosen || focused === group.key ? 0 : -1}
         onClick={() => onOpen(group.key)}
         {...(chosen && { role: 'checkbox', 'aria-checked': chosen.has(group.key) })}
       >

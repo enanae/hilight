@@ -8,7 +8,7 @@ import { effect, signal } from '@preact/signals';
 import type { ReadingPlace } from '../reader/reader';
 import type { BookLocation, TocItem } from '../types';
 import { reader } from './actions';
-import { onePage } from './contents';
+import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
 
 export interface KeptPlace {
@@ -62,6 +62,35 @@ export async function jumpTo(location: BookLocation, to: string | null, from: Om
   // Landed within a page of the kept place (the start of the chapter the reader is at the start of): nothing to go back to.
   if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
   if (!contentsStaysOpen()) offer(to, keptPlace.value);
+}
+
+/**
+ * Go somewhere else in the book from outside Contents (Open in book on a word's page in Vocabulary, R19), keeping the
+ * place left as a jump from Contents does, and offer the way back with the slip.
+ */
+export async function goKeepingPlace(go: () => Promise<void>, to: string | null): Promise<void> {
+  if (!keptPlace.value) {
+    const toc = reader.book.peek()?.toc ?? [];
+    const path = pathTo(toc, reader.sectionIndex.peek(), chosenEntry.peek()?.path ?? null);
+    keptAt = reader.progress.value;
+    keptPlace.value = { place: reader.position(), progress: keptAt, path, label: path ? (entryLabel(toc, path) ?? null) : null, done: null };
+  }
+  landedAt = null;
+  await go();
+  landedAt = reader.progress.value;
+  if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
+  offer(to, keptPlace.value!);
+}
+
+function entryLabel(items: readonly TocItem[], path: readonly number[]): string | undefined {
+  let item: TocItem | undefined;
+  let level: readonly TocItem[] = items;
+  for (const i of path) {
+    item = level[i];
+    if (!item) return undefined;
+    level = item.children;
+  }
+  return item?.label.trim();
 }
 
 /** "II, 62%": the kept place as the column's Back to my place names it (W4). */

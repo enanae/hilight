@@ -927,3 +927,17 @@
   display: block;
   margin-inline: auto;
 }
+
+/* The chapter end's note and its done card put their × in the top corner, not stranded under the text (R19). */
+.hl-end-card.hl-mark-rest.placed-message {
+  position: relative;
+}
+/* Room for the × beside the words; the Undo under them stays centred where Mark Known was pressed. */
+.hl-end-card.hl-mark-rest.placed-message > p {
+  padding-inline-end: 32px;
+}
+.hl-end-card.hl-mark-rest.placed-message > .hl-message-close {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+}
