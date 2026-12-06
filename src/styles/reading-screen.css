@@ -1477,9 +1477,6 @@ span.panel-nav-close {
 .phrase-words-part > .panel-small-line {
   margin-top: var(--space-4);
 }
-.phrase-forget {
-  margin-top: var(--space-6);
-}
 /* Also seen: each shape with where it was met under it, and "Same expression?" at the row's end. */
 .also-seen-list {
   list-style: none;
