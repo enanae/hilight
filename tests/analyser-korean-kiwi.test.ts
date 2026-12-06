@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KiwiBuilder } from 'kiwi-nlp';
 import list from '../src/text/analysers/kiwi-files.json';
-import { kiwiAnalyser, kiwiTokens, type KiwiMorpheme, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
+import { PreparedKiwi, kiwiAnalyser, kiwiTokens, type KiwiMorpheme, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
 
 /** Morphemes laid out one after another from `start`, as Kiwi gives them for one word. */
 function word(start: number, ...pieces: [string, string][]): KiwiMorpheme[] {
@@ -94,4 +94,64 @@ describe.skipIf(!haveModel)('the Kiwi analyser itself', () => {
     const lemmas = Object.fromEntries(tokens.filter((t) => t.isWord).map((t) => [t.text, t.lemma]));
     expect(lemmas).toMatchObject({ 금도끼를: '금도끼', 물었습니다: '묻다', 나와서: '나오다', 도끼냐: '도끼' });
   }, 60_000);
+});
+
+describe('PreparedKiwi', () => {
+  /** A backend that answers each text with one morpheme per run of letters, all nouns, and counts its calls. */
+  function fakeBackend() {
+    const asked: string[][] = [];
+    const backend = {
+      analyse: async (texts: string[]) => {
+        asked.push(texts);
+        return texts.map((text) => [...text.matchAll(/\p{L}+/gu)].map((m) => ({ str: m[0], tag: 'NNG', position: m.index, length: m[0].length })));
+      },
+    };
+    return { backend, asked };
+  }
+
+  it('answers from the texts it prepared, without asking again', async () => {
+    const { backend, asked } = fakeBackend();
+    const kiwi = new PreparedKiwi(backend, () => {});
+    const progress: number[] = [];
+    await kiwi.prepare(['나무 도끼', '나무 도끼', '연못'], (f) => progress.push(f));
+    expect(asked).toEqual([['나무 도끼', '연못']]);
+    expect(progress.at(-1)).toBe(1);
+    expect(kiwi.tokenize('나무 도끼').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['나무', '도끼']);
+    expect(asked).toHaveLength(1);
+  });
+
+  it('splits a new text at once from words seen before, then asks Kiwi and says when it has refined it', async () => {
+    vi.useFakeTimers();
+    try {
+      const { backend, asked } = fakeBackend();
+      const refined = vi.fn();
+      const kiwi = new PreparedKiwi(backend, refined);
+      await kiwi.prepare(['나무']);
+      const first = kiwi.tokenize('나무, 산');
+      expect(first.map((t) => [t.text, t.isWord, t.lemma])).toEqual([
+        ['나무', true, '나무'],
+        [', ', false, undefined],
+        ['산', true, undefined],
+      ]);
+      await vi.runAllTimersAsync();
+      expect(asked.at(-1)).toEqual(['나무, 산']);
+      expect(refined).toHaveBeenCalledTimes(1);
+      expect(kiwi.tokenize('나무, 산').find((t) => t.text === '산')?.lemma).toBe('산');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not ask Kiwi about text with no letters', async () => {
+    vi.useFakeTimers();
+    try {
+      const { backend, asked } = fakeBackend();
+      const kiwi = new PreparedKiwi(backend, () => {});
+      expect(kiwi.tokenize('\n  ')).toEqual([{ text: '\n  ', isWord: false }]);
+      await vi.runAllTimersAsync();
+      expect(asked).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

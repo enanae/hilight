@@ -30,6 +30,22 @@ export interface AnalyserInfo {
 export interface LoadedAnalyser {
   analyser: Analyser;
   release(): void;
+  /** For an analyser that splits ahead of time (Kiwi): split these texts, such as a newly opened book's, before they are asked for. */
+  prepare?(texts: string[]): Promise<void>;
+}
+
+/**
+ * The text of the book shown, block by block, for an analyser that splits a
+ * book ahead of time (Kiwi) to split it while it starts (set by app/actions.ts).
+ */
+export const analyserBookText = { blocks: (): Promise<string[]> => Promise.resolve([]) };
+
+/** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
+export const analyserRefined = { notify: (_language: string): void => {} };
+
+/** Have the language's analyser, if in use and able to, split these texts ahead of time. */
+export async function prepareAnalyser(language: string, texts: string[]): Promise<void> {
+  await loaded.get(language)?.prepare?.(texts);
 }
 
 interface Entry {

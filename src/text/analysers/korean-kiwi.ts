@@ -32,11 +32,11 @@
  *   (못하다, 잘나다, 두근두근하다; not 안, which negates the verb after it),
  *   아니 before 하다 (아니하다), and a noun before 없이 (두말없이).
  */
-import type { KiwiBuilder } from 'kiwi-nlp';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { download } from './download';
-import type { LoadedAnalyser } from './index';
+import { analyserBookText, analyserRefined, type LoadedAnalyser } from './index';
+import type { KiwiWorkerReply, KiwiWorkerRequest } from './kiwi.worker';
 import { koreanLemma, type Morpheme } from './korean';
 import { KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 
@@ -208,6 +208,117 @@ export function kiwiAnalyser(kiwi: KiwiTokenizer): Analyser {
   };
 }
 
+/** What the worker-backed analyser needs of Kiwi: the morphemes of several texts at once, worked out elsewhere. */
+export interface KiwiBackend {
+  analyse(texts: string[]): Promise<KiwiMorpheme[][]>;
+}
+
+/** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
+const BATCH = 40;
+/** At most this many texts' tokens are kept; the oldest go first. */
+const MAX_TEXTS = 60_000;
+/** A run of letters, digits and marks: what the page splits a text it has not had back from Kiwi yet into. */
+const RUN = /[\p{L}\p{N}\p{M}]+/gu;
+/** How long after the last answer from Kiwi the page is told its words were refined. */
+const REFINE_DELAY_MS = 300;
+
+/**
+ * Korean words from Kiwi running in a worker (kiwi.worker.ts). The page asks
+ * for words synchronously, so this keeps the words of every text Kiwi has
+ * split: the shown book is split whole before the analyser is put in use
+ * (prepare). A text not split yet, such as a sentence saved from another
+ * book, gets each run of letters with the dictionary form Kiwi gave the same
+ * printed word elsewhere, or none; it goes to Kiwi, and once Kiwi answers,
+ * `refined` is called so the page splits again.
+ */
+export class PreparedKiwi implements Analyser {
+  private readonly texts = new Map<string, Token[]>();
+  private readonly words = new Map<string, Token>();
+  private readonly waiting = new Set<string>();
+  private flushing = false;
+  private refineTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly backend: KiwiBackend,
+    private readonly refined: () => void,
+  ) {}
+
+  tokenize(text: string): Token[] {
+    const known = this.texts.get(text);
+    if (known) return known;
+    // Nothing for Kiwi in a text with no letter: spaces between paragraphs, numbers.
+    if (/\p{L}/u.test(text)) this.ask(text);
+    return this.fromWords(text);
+  }
+
+  /** Have Kiwi split these texts, reporting the fraction done; texts already split are skipped. */
+  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void): Promise<void> {
+    const todo = [...new Set(texts)].filter((text) => !this.texts.has(text) && /\p{L}/u.test(text));
+    for (let i = 0; i < todo.length; i += BATCH) {
+      const batch = todo.slice(i, i + BATCH);
+      const results = await this.backend.analyse(batch);
+      batch.forEach((text, j) => this.store(text, results[j] ?? []));
+      onProgress?.(Math.min(1, (i + batch.length) / todo.length));
+    }
+    onProgress?.(1);
+  }
+
+  private store(text: string, morphemes: readonly KiwiMorpheme[]): void {
+    const tokens = kiwiTokens(text, morphemes);
+    if (this.texts.size >= MAX_TEXTS) this.texts.delete(this.texts.keys().next().value!);
+    this.texts.set(text, tokens);
+    for (const token of tokens) if (token.isWord && !this.words.has(token.text)) this.words.set(token.text, token);
+  }
+
+  /** The text split at runs of letters, each with what Kiwi gave the same printed word before (see the class comment). */
+  private fromWords(text: string): Token[] {
+    const tokens: Token[] = [];
+    let position = 0;
+    for (const match of text.matchAll(RUN)) {
+      if (match.index > position) tokens.push({ text: text.slice(position, match.index), isWord: false });
+      const run = match[0];
+      tokens.push(this.words.get(run) ?? { text: run, isWord: /\p{L}/u.test(run) });
+      position = match.index + run.length;
+    }
+    if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
+    return tokens;
+  }
+
+  private ask(text: string): void {
+    this.waiting.add(text);
+    if (this.flushing) return;
+    this.flushing = true;
+    setTimeout(() => void this.flush(), 0);
+  }
+
+  private async flush(): Promise<void> {
+    const batch = [...this.waiting];
+    this.waiting.clear();
+    try {
+      await this.prepare(batch);
+    } catch (error) {
+      console.error('[hilight] Kiwi could not split a text:', error);
+    }
+    this.flushing = false;
+    if (this.waiting.size > 0) {
+      this.flushing = true;
+      setTimeout(() => void this.flush(), 0);
+      return;
+    }
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = setTimeout(() => {
+      this.refineTimer = null;
+      this.refined();
+    }, REFINE_DELAY_MS);
+  }
+
+  /** Stop telling the page about refined words (the analyser is no longer in use). */
+  stop(): void {
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = null;
+  }
+}
+
 /**
  * Download every file, reporting the fraction of all their bytes; 1 is
  * reported once, when the last file is in memory.
@@ -215,9 +326,14 @@ export function kiwiAnalyser(kiwi: KiwiTokenizer): Analyser {
 async function downloadAll(files: KiwiFile[], onProgress: (fraction: number) => void): Promise<Uint8Array[]> {
   const total = files.reduce((sum, file) => sum + file.bytes, 0);
   const got = new Map<string, number>();
+  let reported = 0;
   const report = () => {
     const done = [...got.values()].reduce((sum, bytes) => sum + bytes, 0);
-    onProgress(Math.min(done / total, 0.999));
+    const fraction = Math.min(done / total, 0.999);
+    // Each percent once: a report per chunk of each of nine files kept the page busy re-drawing.
+    if (fraction - reported < 0.01) return;
+    reported = fraction;
+    onProgress(fraction);
   };
   const bytes = await Promise.all(
     files.map((file) =>
@@ -231,21 +347,73 @@ async function downloadAll(files: KiwiFile[], onProgress: (fraction: number) => 
   return bytes;
 }
 
-/** Download Kiwi and its model (reporting progress), build it, and return the analyser. */
+/** The bytes as an ArrayBuffer of their own, which can be handed to the worker without a copy. */
+function ownBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer);
+}
+
+/** Share of the progress bar each step takes: downloading, starting Kiwi, then splitting the shown book. */
+const DOWNLOAD_SHARE = 0.8;
+const START_SHARE = 0.1;
+
+/** Start the worker, hand it the files, and resolve once Kiwi is built there. */
+function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint8Array[]): Promise<{ worker: Worker; backend: KiwiBackend }> {
+  const worker = new Worker(new URL('./kiwi.worker.ts', import.meta.url), { type: 'module' });
+  const waiting = new Map<number, { resolve(results: KiwiMorpheme[][]): void; reject(error: Error): void }>();
+  let nextId = 0;
+  const backend: KiwiBackend = {
+    analyse: (texts) =>
+      new Promise((resolve, reject) => {
+        const id = nextId++;
+        waiting.set(id, { resolve, reject });
+        worker.postMessage({ type: 'analyse', id, texts } satisfies KiwiWorkerRequest);
+      }),
+  };
+  return new Promise((resolve, reject) => {
+    const fail = (error: Error) => {
+      reject(error);
+      for (const { reject: rejectOne } of waiting.values()) rejectOne(error);
+      waiting.clear();
+    };
+    worker.onerror = (event) => fail(new Error(event.message || 'Kiwi stopped'));
+    worker.onmessage = ({ data }: MessageEvent<KiwiWorkerReply>) => {
+      if (data.type === 'built') resolve({ worker, backend });
+      else if (data.type === 'failed') fail(new Error(data.message));
+      else {
+        waiting.get(data.id)?.resolve(data.results);
+        waiting.delete(data.id);
+      }
+    };
+    const files = Object.fromEntries(model.map((file, i) => [file.name, ownBuffer(modelBytes[i]!)]));
+    const wasmBuffer = ownBuffer(wasm);
+    worker.postMessage({ type: 'build', wasm: wasmBuffer, files } satisfies KiwiWorkerRequest, [wasmBuffer, ...Object.values(files)]);
+  });
+}
+
+/**
+ * Download Kiwi and its model, build it in a worker, split the shown book
+ * there, and return the analyser; progress covers all three steps.
+ */
 export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const model = kiwiModelFiles();
-  const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], onProgress);
-  const { KiwiBuilder } = await import('kiwi-nlp');
-  // Kiwi fetches its WebAssembly by address: given the stored bytes, so it is not downloaded twice.
-  const wasmAddress = URL.createObjectURL(new Blob([wasm as BlobPart], { type: 'application/wasm' }));
-  let builder: KiwiBuilder;
+  const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], (fraction) => onProgress(fraction * DOWNLOAD_SHARE));
+  const { worker, backend } = await startWorker(wasm!, model, modelBytes);
+  onProgress(DOWNLOAD_SHARE + START_SHARE);
+  const analyser = new PreparedKiwi(backend, () => analyserRefined.notify('ko'));
   try {
-    builder = await KiwiBuilder.create(wasmAddress);
-  } finally {
-    URL.revokeObjectURL(wasmAddress);
+    const texts = await analyserBookText.blocks().catch(() => []);
+    await analyser.prepare(texts, (fraction) => onProgress(DOWNLOAD_SHARE + START_SHARE + fraction * (1 - DOWNLOAD_SHARE - START_SHARE)));
+  } catch (error) {
+    worker.terminate();
+    throw error;
   }
-  const modelFiles = Object.fromEntries(model.map((file, i) => [file.name, modelBytes[i]!]));
-  const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
-  // Kiwi frees nothing on request: its memory stays until the page reloads, like lindera's (see analyserWasStarted).
-  return { analyser: kiwiAnalyser(kiwi as unknown as KiwiTokenizer), release: () => {} };
+  return {
+    analyser,
+    prepare: (texts) => analyser.prepare(texts),
+    // Ending the worker gives its memory back, unlike WebAssembly in the page.
+    release: () => {
+      analyser.stop();
+      worker.terminate();
+    },
+  };
 }

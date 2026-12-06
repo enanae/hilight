@@ -35,6 +35,7 @@ import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
+import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { countChanges, remindIfDue } from './backup-reminder';
@@ -280,6 +281,15 @@ effect(() => {
   void defining.value;
   untracked(() => remindIfDue(reminderBusy, backUpNow));
 });
+
+/** Every block of the book shown, for an analyser that splits a whole book while it starts (Kiwi). */
+analyserBookText.blocks = async () => {
+  const book = reader.book.peek();
+  if (!book) return [];
+  const blocks: string[] = [];
+  for (let i = 0; i < book.sectionCount; i++) blocks.push(...(await book.textBlocks(i).catch(() => [])));
+  return blocks;
+};
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
 effect(() => {
