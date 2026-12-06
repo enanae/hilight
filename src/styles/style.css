@@ -1751,6 +1751,11 @@ kbd,
   padding: var(--space-3) var(--space-4);
   background: var(--bg);
   font: var(--text-sm)/1.6 var(--font-book);
+  overflow: hidden;
+}
+.help-map-para {
+  display: block;
+  margin-top: 0.6em;
 }
 .help-map-unknown {
   color: var(--text);
