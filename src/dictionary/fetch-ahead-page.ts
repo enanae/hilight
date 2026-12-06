@@ -56,7 +56,12 @@ function connection(): (ConnectionInfo & EventTarget) | undefined {
  * known whose dictionary form is not known yet). The first word on screen is
  * found by halving, so a long chapter costs a few measurements, not one per word.
  */
-export function wordsOnScreen(scroller: HTMLElement, vertical: boolean, alsoAsk?: (span: HTMLElement, word: string) => boolean): string[] {
+export function wordsOnScreen(
+  scroller: HTMLElement,
+  vertical: boolean,
+  alsoAsk?: (span: HTMLElement, word: string) => boolean,
+  printed?: Map<string, string>,
+): string[] {
   const root = scroller.querySelector(':scope > div')?.shadowRoot;
   if (!root) return [];
   const spans = [...root.querySelectorAll<HTMLElement>('.hl-word:not([data-cont])')];
@@ -83,6 +88,7 @@ export function wordsOnScreen(scroller: HTMLElement, vertical: boolean, alsoAsk?
     if (r.width === 0 && r.height === 0) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
+    if (printed && !span.dataset.lookup) printed.set(word, span.textContent ?? '');
     if (stopsAt(span, false)) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
@@ -102,13 +108,16 @@ const split = (key: string) => {
 export function startFetchAhead(page: FetchAheadPage): () => void {
   /** The words last read from the page, until it moves or changes. */
   let words: string[] | null = null;
+  /** How the words read from the page are printed there (Mutter for mutter), for the lookup. */
+  const printed = new Map<string, string>();
   const read = (): string[] => {
     if (words) return words;
+    printed.clear();
     const scroller = page.scroller();
     const language = page.language();
     // Without a table of forms, words shown as known whose dictionary form is not known are asked for too, after the others, so that they take their word's level.
     const formUnknown = formTable(language) ? undefined : (_span: HTMLElement, word: string) => !forms.known(language, word);
-    words = scroller ? wordsOnScreen(scroller, page.vertical(), formUnknown).map((word) => keyOf(language, word)) : [];
+    words = scroller ? wordsOnScreen(scroller, page.vertical(), formUnknown, printed).map((word) => keyOf(language, word)) : [];
     return words;
   };
 
@@ -126,7 +135,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     },
     lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
       const { language, word } = split(key);
-      const result = await lookupWord(language, word, { signal, background: true, onRequest });
+      const result = await lookupWord(language, word, { signal, background: true, onRequest, printed: printed.get(word) });
       if (result.ok) return 'found';
       if (result.reason !== 'not-found') return 'failed';
       rememberMissed(key);
