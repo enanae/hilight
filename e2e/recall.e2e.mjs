@@ -71,7 +71,7 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
   // A new word: Here, its definition showing. Marking it Learning while the panel is open does not cover it.
   await define(page, 'casa');
   const fresh = await panel(page);
-  assert.equal(fresh.tab, 'Here');
+  assert.equal(fresh.tab, 'In context');
   assert.ok(fresh.definition, 'the definition shows');
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
@@ -84,18 +84,18 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
   // The same word in another sentence: Recall, with a few words of the sentence met before.
   await define(page, 'casa', 1);
   const covered = await panel(page);
-  assert.equal(covered.tab, 'Recall', 'the first tab is Recall');
+  assert.equal(covered.tab, 'Test yourself', 'the first tab is Recall');
   assert.ok(covered.recall, 'the Recall view');
   assert.equal(covered.definition, null, 'the definition is covered');
   assert.equal(covered.marked, 'casa', 'the word marked in the hint');
   assert.ok(covered.hint.split(/\s+/).length <= 9 + 2, `a few words, not the whole sentence (${covered.hint})`);
-  assert.match(covered.where, /^Met before, /);
+  assert.match(covered.where, /^Seen before, /);
 
   // Show: the tab shows Here; Translate the sentence takes Show definition's place.
   await page.clickButton('Show definition', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup().querySelector('.here-sense') !== null, { message: 'the definition shown' });
   const shown = await panel(page);
-  assert.equal(shown.tab, 'Recall', 'still the Recall tab');
+  assert.equal(shown.tab, 'Test yourself', 'still the Recall tab');
   // Where the finger pressed Show, Translate the sentence is now: in the same place, above the tabs.
   assert.ok(shown.translate.top <= covered.show && covered.show <= shown.translate.bottom, `Translate under the finger that pressed Show (${JSON.stringify(shown.translate)}, ${covered.show})`);
   await page.close();
@@ -109,7 +109,7 @@ export async function phoneCoverSwitchedOffOpensLearningWordsOnHere(ctx) {
   await close(page);
   await define(page, 'casa', 1);
   const open = await panel(page);
-  assert.equal(open.tab, 'Here');
+  assert.equal(open.tab, 'In context');
   assert.equal(open.recall, false);
   assert.ok(open.definition, 'the definition shows');
   await page.close();

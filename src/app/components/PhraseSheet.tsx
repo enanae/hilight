@@ -203,7 +203,7 @@ export function PhraseSheet({
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={band([covered ? 'Recall' : 'Here', 'Words', 'Also seen', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
+      controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
@@ -519,13 +519,13 @@ function AlsoSeen({ phrase, row, lang, onResize, saveFirst }: { phrase: Phrase; 
                 {where && <span class="also-seen-where">{where}</span>}
               </span>
               <button type="button" class="btn btn-secondary btn-small also-seen-same" aria-pressed={kept} onClick={() => void toggle(shape)}>
-                {kept ? 'Same expression' : 'Same expression?'}
+                {kept ? 'Same phrase' : 'Same phrase?'}
               </button>
             </li>
           );
         })}
       </ul>
-      <p class="panel-small-line">Mark a variant as the same, and it counts as this phrase everywhere.</p>
+      <p class="panel-small-line">Mark another form as the same phrase, and it counts as this phrase everywhere.</p>
     </div>
   );
 }

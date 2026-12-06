@@ -27,7 +27,7 @@ export function RecallView(props: { word: string; printed: string; lastSeen: Enc
           {hint.after}
         </p>
       )}
-      {where && <p class="here-where">Met before, {where}</p>}
+      {where && <p class="here-where">Seen before, {where}</p>}
       <button type="button" class="panel-button recall-show" onClick={showRecalled}>
         Show definition
       </button>

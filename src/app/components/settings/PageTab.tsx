@@ -9,7 +9,7 @@ import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
 import { BookSwitch } from './parts';
 
-const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Device' };
+const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
 /** Phones are narrower than this: the automatic edge is ragged there (book-theme.css). */
 const WIDE_SCREEN_PX = 600;

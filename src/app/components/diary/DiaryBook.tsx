@@ -61,7 +61,7 @@ function DiaryList(): JSX.Element {
       ) : (
         <>
           {here && (
-            <div class="joined-row diary-scope" role="group" aria-label="Which sittings">
+            <div class="joined-row diary-scope" role="group" aria-label="Which sessions">
               <button type="button" aria-pressed={scope === 'book'} onClick={() => setScope('book')}>
                 This book
               </button>
@@ -221,7 +221,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
     <div class="diary diary-sitting">
       <button type="button" class="btn btn-secondary diary-back" onClick={() => (diarySitting.value = null)}>
         <Icon name="chevron-left" class="btn-arrow" />
-        All sittings
+        All sessions
       </button>
       <header class="diary-sitting-title">
         <p class="diary-kicker">
@@ -236,7 +236,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
       <Lines sitting={sitting} full />
       {sitting.words.length > 0 ? (
         <>
-          <h4 class="diary-label">Words in this sitting</h4>
+          <h4 class="diary-label">Words in this session</h4>
           <ul class="diary-word-rows">
             {sitting.words.map((w) => (
               <li key={w.word}>
@@ -254,7 +254,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
           </div>
         </>
       ) : (
-        <p class="diary-empty">No words were looked up or marked in this sitting.</p>
+        <p class="diary-empty">No words were looked up or marked in this session.</p>
       )}
     </div>
   );
@@ -277,10 +277,10 @@ function SittingNav({ sitting }: { sitting: Sitting }): JSX.Element {
   const after = at >= 0 && at < list.length - 1 ? list[at + 1] : undefined;
   return (
     <div class="diary-nav">
-      <button type="button" class="btn btn-secondary diary-step" aria-label="The sitting before" disabled={!before} onClick={() => before && (diarySitting.value = before.id)}>
+      <button type="button" class="btn btn-secondary diary-step" aria-label="The session before" disabled={!before} onClick={() => before && (diarySitting.value = before.id)}>
         <Icon name="chevron-left" />
       </button>
-      <button type="button" class="btn btn-secondary diary-step" aria-label="The sitting after" disabled={!after} onClick={() => after && (diarySitting.value = after.id)}>
+      <button type="button" class="btn btn-secondary diary-step" aria-label="The session after" disabled={!after} onClick={() => after && (diarySitting.value = after.id)}>
         <Icon name="chevron-right" />
       </button>
     </div>
@@ -288,7 +288,7 @@ function SittingNav({ sitting }: { sitting: Sitting }): JSX.Element {
 }
 
 function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[] }[]; query: string }): JSX.Element {
-  if (hits.length === 0) return <p class="diary-empty">No sitting has a word starting with “{query.trim()}”.</p>;
+  if (hits.length === 0) return <p class="diary-empty">No session has a word starting with “{query.trim()}”.</p>;
   return (
     <ul class="diary-hits">
       {hits.map(({ sitting, words }) => (

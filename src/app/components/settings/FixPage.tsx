@@ -196,7 +196,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
           <p class="try-hint">
             {ready
               ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
-              : 'Turn on this language’s word data (on the Data page) first, so that the book can be searched for names.'}
+              : 'Turn on the language pack for this language (on the Data page) first, so that the book can be searched for names.'}
           </p>
           <button type="button" class="btn-secondary names-find" disabled={!ready} onClick={() => startNameSearch(book, lang)}>
             Find names

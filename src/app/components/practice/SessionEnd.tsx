@@ -135,7 +135,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
                 </div>
                 {row.offer !== null && (
                   <>
-                    <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Its step now belongs to ${name(row.offer)}.`}</p>
+                    <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Ready for ${name(row.offer)}?`}</p>
                     <div class="joined-row practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
                       {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
                       <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>

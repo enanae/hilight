@@ -53,10 +53,10 @@ function pins(mouse: boolean, ring: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Hold it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for the shelf of your books; More books at its end goes to the start page.` },
+    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to the start page.` },
     word,
-    { name: 'The footline', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how far through the book you are, and the book's words by level. ${press} it to open the desk.` },
-    { name: 'The desk', demo: mouse ? 'click' : 'tap', text: `⋯ opens the desk: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. While one is open, Close sits here.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how far through the book you are, and the book's words by level. ${press} it to open the menu.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. While one is open, Close sits here.` },
   ];
 }
 
@@ -153,7 +153,7 @@ function Credits(): JSX.Element {
       </li>
       {LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []).map((info) => (
         <li key={info.language}>
-          {info.name} word data: {info.credit}
+          {info.name} language packs: {info.credit}
         </li>
       ))}
       <li>Tables of word forms: see Settings, "Sources and licences"</li>

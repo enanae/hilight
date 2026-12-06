@@ -158,7 +158,7 @@ describe('the Colours choice in Settings and the Text sheet', () => {
     render(<ColourChoice />);
     const group = screen.getByRole('radiogroup', { name: 'Colours' });
     const radios = screen.getAllByRole<HTMLInputElement>('radio');
-    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['Light', 'Sepia', 'Dark', 'Device']);
+    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['Light', 'Sepia', 'Dark', 'Same as device']);
     expect(radios.every((r) => group.contains(r) && r.name === radios[0]!.name)).toBe(true);
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Light' }).checked).toBe(true);
     expect(radios.filter((r) => r.checked)).toHaveLength(1);
@@ -170,6 +170,6 @@ describe('the Colours choice in Settings and the Text sheet', () => {
     expect(theme.value).toBe('sepia');
     expect(localStorage.getItem('hilight-theme')).toBe('sepia');
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Sepia' }).checked).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Device' }).checked).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Same as device' }).checked).toBe(false);
   });
 });

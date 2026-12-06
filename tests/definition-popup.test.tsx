@@ -281,7 +281,7 @@ describe('DefinitionPopup', () => {
     expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Fix');
     expect(document.activeElement?.textContent).toBe('Fix');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Here');
+    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('In context');
   });
 
   it('shows every form line on Forms', () => {
@@ -339,11 +339,11 @@ describe('DefinitionPopup', () => {
     });
     const popup = screen.getByRole('dialog');
     fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
-    fireEvent.click(within(popup).getByRole('button', { name: /^The outline takes too much or too little/ }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^The word is split in the wrong place/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Cut between D and u' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Split between D and u' }));
     expect(split).toHaveProperty('disabled', false);
     expect(popup.textContent).not.toContain('Tap a gap first');
   });

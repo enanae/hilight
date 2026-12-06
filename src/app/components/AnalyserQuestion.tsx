@@ -22,13 +22,13 @@ export function AnalyserQuestion() {
 
   return (
     <Modal
-      title={onDevice ? `Better ${languageName(language)} word data` : `Download ${languageName(language)} word data?`}
+      title={onDevice ? `Better ${languageName(language)} language pack` : `Download ${languageName(language)} language pack?`}
       class="question-content"
       openedByApp
       onClose={() => answer(null)}
     >
       <p class="question-main">
-        {benefit} {onDevice ? 'The word data is already saved on this device, so it is ready right away.' : 'This takes a one-time download.'}
+        {benefit} {onDevice ? 'The language pack is already saved on this device, so it is ready right away.' : 'This takes a one-time download.'}
       </p>
       <p class="question-detail">
         {onDevice ? '' : `Download size: ${sizeMb} MB (stays on your device until you remove it in Settings). `}

@@ -22,7 +22,7 @@ import { fontSize, language, languageName, levels, theme } from '../../state';
 import type { SettingsPlace, SettingsPage } from '../../settings-book';
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 
-const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Device colours' } as const;
+const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' } as const;
 
 /** The heading over each part's lines, and the part's colour (its tab's line). */
 export const PART_NAMES: Record<Exclude<SettingsPage, 'contents'>, string> = {
@@ -37,12 +37,12 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
   const lines: Record<Exclude<SettingsPage, 'contents'>, [string, string, SettingsPlace][]> = {
     try: [
       ['Page', `${THEME_WORDS[theme.value]} · ${fontSize.value} px`, { page: 'try', tab: 'page' }],
-      ['Word marks', `${levels.value.length} levels`, { page: 'try', tab: 'marks' }],
+      ['Levels and how they look', `${levels.value.length} levels`, { page: 'try', tab: 'marks' }],
       ['Taps and clicks', `Tap: ${tapGivesMeaning(gestureScheme.value) ? 'definition' : 'level'} · click: ${clickChangesLevel.value ? 'level' : 'definition'}`, { page: 'try', tab: 'taps' }],
       ['Sound', `${soundsOn.value ? 'On' : 'Off'}${canVibrate() ? ` · vibration ${vibrationOn.value ? 'on' : 'off'}` : ''}`, { page: 'try', tab: 'sound' }],
     ],
     study: [
-      ['Stepping with the arrows', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
+      ['Next and previous word', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
       ['Practice', practicePhrases.value === 'off' ? 'Words only' : 'Words and phrases', { page: 'study' }],
     ],
     fix: [['Language', `${languageName(language.value)} · ${getDictionarySetting(language.value) ? 'your dictionary' : 'Wiktionary'}`, { page: 'fix' }], ...namesLine()],

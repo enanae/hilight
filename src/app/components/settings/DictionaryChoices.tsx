@@ -62,7 +62,7 @@ export function FetchAheadPill(): JSX.Element {
   return (
     <InkPill
       name="Fetch words before reading"
-      question="When are words fetched before you read?"
+      question="When are words looked up ahead of time?"
       options={FETCH_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}

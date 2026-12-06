@@ -59,7 +59,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
         class="running-head-title"
         aria-expanded={open}
         aria-controls="shelf"
-        title={open ? 'Fold the shelf away' : 'Your books'}
+        title={open ? 'Close your books' : 'Your books'}
         onClick={() => (shelfOpen.value = !open)}
       >
         {/* The book's own text: read in its language, and run right to left where it is written so. */}
