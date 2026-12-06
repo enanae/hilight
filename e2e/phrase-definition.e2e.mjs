@@ -80,18 +80,26 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'veces', 2);
   const line = await lowLine(page);
-  assert.match(line, /^No translation yet: needs a one-time download \([\d.]+ MB\)\.$/, 'the line says why, with the real size');
-  // The line is cut with an ellipsis, not wrapped: the panel keeps its height.
-  const box = await page.evaluate(() => {
+  assert.match(line, /^Download needed \(\d+ MB\)$/, 'the line says why, with the real size');
+  // Whole on one line beside Ignore, on the narrowest phone (375 px), also for the other reasons and a long language
+  // name: the panel keeps its height and nothing is cut.
+  const fits = await page.evaluate(() => {
     const gloss = window.__e2e.popup().querySelector('.word-panel-low-gloss');
-    return { lines: Math.round(gloss.getBoundingClientRect().height / parseFloat(getComputedStyle(gloss).lineHeight || '20')), title: gloss.title };
+    const shown = gloss.textContent;
+    const out = {};
+    for (const text of [shown, 'Offline: added when online', 'No translator for Portuguese']) {
+      gloss.textContent = text;
+      out[text] = gloss.scrollWidth <= gloss.clientWidth;
+    }
+    gloss.textContent = shown;
+    return { out, title: gloss.title };
   });
-  assert.ok(box.lines <= 1, 'one line');
-  assert.equal(box.title, line, 'the whole line is kept as its title');
+  assert.deepEqual(Object.values(fits.out), [true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
+  assert.match(fits.title, /^No translation yet: download needed \(\d+ MB\)\.$/, 'the whole line is kept as its title');
   assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
   // Picking a level saves it at once, and the line adds what happens next.
   await pickLevel(page, 'Learning');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent.endsWith('It is added after the download.'), {
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.title.endsWith('It is added after the download.'), {
     message: 'the line after saving',
   });
   const [row] = await stored(page);
@@ -155,7 +163,7 @@ export async function phoneOfflineSaysItIsAddedLater(ctx) {
   });
   try {
     await selectPhrase(page, 'carta', 2);
-    assert.equal(await lowLine(page), 'No translation yet: you are offline. It is added when you are back online.');
+    assert.equal(await lowLine(page), 'Offline: added when online');
     assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.phrase-low-actions button')].map((b) => b.textContent).join('|')), 'Add a definition');
   } finally {
     await page.setOffline(false);
@@ -205,7 +213,7 @@ export async function wordListShowsWhatIsMissing(ctx) {
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 4, { message: 'four phrases' });
   const rows = await listRows(page);
   assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite ofTranslation', 'a filled row: the definition and its source');
-  assert.match(rows.find((r) => r.id === 'la sal del mar').line, /^No translation yet: needs a one-time download \([\d.]+ MB\)Get it$/);
+  assert.match(rows.find((r) => r.id === 'la sal del mar').line, /^No translation yet: download needed \(\d+ MB\)Get it$/);
   // "All | No translation (2)": only the two with none, each with Get it and Add a definition.
   const filter = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-missing-filter button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`));
   assert.deepEqual(filter, ['All:true', 'No translation (2):false']);

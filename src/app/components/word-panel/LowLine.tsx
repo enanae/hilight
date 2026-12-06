@@ -8,7 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
-import { noTranslationLine } from '../../../phrases/why-none';
+import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
@@ -173,7 +173,9 @@ export function PhraseLowLine(props: {
   useEffect(() => setBox(null), [text]);
   const wentAway = useBackFromLink(() => setBox(''));
   // Placeholder text, for the writer.
-  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? noTranslationLine(reason, languageName(lang), saved) : '';
+  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang)) : '';
+  // The whole line, with what happens next once saved, for the line's title and screen readers.
+  const whole = reason && !looking && made.kind !== 'working' ? noTranslationLine(reason, languageName(lang), saved) : standIn;
   const missing = shown === null && reason !== null;
   return (
     <>
@@ -199,7 +201,7 @@ export function PhraseLowLine(props: {
               <SourceLabel source={shown.source} />
             </span>
           ) : (
-            <span class="word-panel-low-gloss word-panel-low-fact" title={standIn || undefined}>
+            <span class="word-panel-low-gloss word-panel-low-fact" title={whole || undefined} aria-label={whole || undefined}>
               {standIn}
             </span>
           )}
