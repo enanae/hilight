@@ -1022,7 +1022,14 @@ function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] })
               <span class="book-lang" lang={lang}>
                 {word.text}
               </span>
-              <button type="button" class="btn-secondary btn-small" onClick={word.stop}>
+              <button
+                type="button"
+                class="btn-secondary btn-small"
+                onClick={() => {
+                  word.stop();
+                  keepInView(list.current);
+                }}
+              >
                 Stop ignoring
               </button>
             </li>
@@ -1031,6 +1038,29 @@ function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] })
       )}
     </div>
   );
+}
+
+/**
+ * Keep the ignored list in view while the word list fills again after Stop ignoring (the word goes back into it), so
+ * the next word can be taken back without scrolling down again. Watches for a short while, as the list fills late.
+ */
+function keepInView(element: HTMLElement | null): void {
+  if (!element) return;
+  const until = performance.now() + 800;
+  const check = () => {
+    if (!element.isConnected) return;
+    const box = element.getBoundingClientRect();
+    const view = scrollerOf(element)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    if (box.bottom < view.top || box.top > view.bottom) element.scrollIntoView?.({ block: 'nearest' });
+    if (performance.now() < until) requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+}
+
+/** The nearest ancestor that scrolls up and down. */
+function scrollerOf(element: HTMLElement): HTMLElement | null {
+  for (let at = element.parentElement; at; at = at.parentElement) if (/(auto|scroll)/.test(getComputedStyle(at).overflowY)) return at;
+  return null;
 }
 
 function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {

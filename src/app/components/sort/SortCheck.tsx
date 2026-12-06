@@ -76,8 +76,9 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onSa
                 <Snippet item={item} lang={sort.language} />
               </div>
               <div class="joined-row sort-check-answers" role="group" aria-label={`Answer for ${item.word}`}>
-                {ANSWERS.map((a) => (
-                  <button type="button" key={a} aria-pressed={given === a} onClick={() => onChange(i, a)}>
+                {/* "A name" is no longer offered: a word once sorted so shows as pressed Ignored (one Ignore, Ane 6 Dec). */}
+                {ANSWERS.filter((a) => a !== 'name').map((a) => (
+                  <button type="button" key={a} aria-pressed={given === a || (a === 'skip' && given === 'name')} onClick={() => onChange(i, a)}>
                     {a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a]}
                   </button>
                 ))}

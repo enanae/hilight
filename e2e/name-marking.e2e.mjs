@@ -154,3 +154,31 @@ export async function onALaptopTheCardOffersTheWholeNameAndKeyITakesIt(ctx) {
   assert.equal((await line(page)).label, 'Definition of hablaba', 'I takes the whole name and moves on');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
 }
+
+/** The word list holds every ignored word in one list; Stop ignoring keeps that list in view, for the next one. */
+export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx) {
+  const page = await openNames(ctx);
+  for (const name of ['Marta', 'Rosa']) {
+    const open = await openWord(page, name);
+    await press(page, open.box);
+  }
+  await page.key('Escape');
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('.vocab-aside'), { message: 'the ignored words' });
+  await page.evaluate(() => document.querySelector('.vocab-aside').scrollIntoView({ block: 'center' }));
+  await page.evaluate(() => document.querySelector('.vocab-aside .vocab-names-btn').click());
+  await page.waitFor(() => document.querySelectorAll('.vocab-aside-list li').length === 2, { message: 'both ignored words listed' });
+  await page.evaluate(() => document.querySelector('.vocab-aside-list button').click());
+  await wait(page, 1000);
+  const shown = await page.evaluate(() => {
+    const list = document.querySelector('.vocab-aside-list');
+    if (!list) return null;
+    let scroller = list.parentElement;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    const view = scroller?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const box = list.getBoundingClientRect();
+    return box.bottom > view.top && box.top < view.bottom;
+  });
+  assert.equal(shown, true, 'the ignored list is still in view');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.vocab-aside-list li').length), 1, 'one word left');
+}
