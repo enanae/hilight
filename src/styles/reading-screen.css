@@ -1297,12 +1297,10 @@
 }
 /* Ignore after the levels (R18 Q7): no level's mark, the muted text of a choice that sets the word aside. As wide as
    its word, so the levels keep their room for their names and the chosen one's tick. */
+/* As wide as a level and set off by its muted name only: squeezed behind a double rule it read as a cramped extra
+   (Ane, 6 Dec). */
 .level-band-row > .level-band-ignore {
-  flex: none;
-  padding: 0 var(--space-3);
-  /* Set apart by its muted name and a double rule, not a gap: the room goes to the levels' names. */
-  border-left-width: 3px;
-  border-left-style: double;
+  flex: 1 1 0;
 }
 .level-band-ignore:not(:disabled) {
   color: var(--text-muted);

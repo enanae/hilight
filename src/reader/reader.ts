@@ -568,6 +568,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
   }
 
+  /**
+   * Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css). Only in browsers
+   * other than Safari: there a paragraph above the screen that gets its real height as it comes near moved the text
+   * under the finger, and scrolling jumped (Ane on her iPhone, 6 Dec).
+   */
+  function laysOutLate(): boolean {
+    return typeof navigator !== 'undefined' && navigator.vendor !== 'Apple Computer, Inc.';
+  }
+
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
   function applyLayout(): void {
     vertical.value = verticalText && book.value?.vertical === true;
@@ -604,7 +613,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
-      if (shown.section.html.length > LONG_SECTION_CHARS) view.content.dataset.hlLong = '';
+      if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       view.show(shown.section);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
