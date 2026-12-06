@@ -187,12 +187,15 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-chunk[data-level="1"]').length >= 3, { timeout: 15_000, message: 'the chunks after a reload' });
   assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
 
-  // The variant shows under the phrase in the vocabulary panel.
+  // The variant shows on the phrase's own page in Vocabulary, under "Also met as", with its sentence.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
-  const row = await page.waitFor(() => document.querySelector('#vocab-panel .vb-phrase-variant')?.textContent ?? null, { message: 'the variant under the phrase' });
-  assert.equal(row, 'Also as dio cuentaTomás no se dio cuenta de nada hasta que se apagó la linterna.');
+  await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
+  const variants = await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-variants')?.textContent ?? null, { message: 'the variant on the phrase page' });
+  assert.equal(variants, 'Also met asTomás no se dio cuenta de nada hasta que se apagó la linterna.');
+  const marked = await page.evaluate(() => document.querySelector('#vocab-panel .vt-phrase-variant .vt-sentence-word')?.textContent ?? null);
+  assert.equal(marked, 'dio cuenta', 'the variant wears the phrase mark in its sentence');
 }
 
 export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
