@@ -41,7 +41,14 @@ export function ColourChoice(): JSX.Element {
           <label key={choice} class="theme-thumb">
             <input type="radio" name={id} value={choice} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
             <span class="theme-thumb-aa" style={thumbStyle(choice)} aria-hidden="true">
-              Aa
+              {choice === 'system' ? (
+                <>
+                  <span style={{ color: SCHEME_COLOURS.light.text }}>A</span>
+                  <span style={{ color: SCHEME_COLOURS.dark.text }}>a</span>
+                </>
+              ) : (
+                'Aa'
+              )}
             </span>
             <span class="theme-thumb-name">{THEME_NAMES[choice]}</span>
           </label>
@@ -51,11 +58,14 @@ export function ColourChoice(): JSX.Element {
   );
 }
 
-/** A scheme's page and text; Device shows light and dark halves, as it follows the device. */
+/**
+ * A scheme's page and text. Same as device shows a light half and a dark half side by side, as it follows the device,
+ * with the A in the light half's ink and the a in the dark half's, so both letters can be read (simulator walk, 6 Dec).
+ */
 function thumbStyle(choice: Theme): Record<string, string> {
   if (choice === 'system') {
     const { light, dark } = SCHEME_COLOURS;
-    return { background: `linear-gradient(135deg, ${light.bg} 50%, ${dark.bg} 50%)`, color: light.text };
+    return { background: `linear-gradient(90deg, ${light.bg} 50%, ${dark.bg} 50%)` };
   }
   const { bg, text } = SCHEME_COLOURS[choice];
   return { background: bg, color: text };
