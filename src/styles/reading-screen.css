@@ -829,14 +829,15 @@
   justify-self: end;
 }
 .word-panel-undo {
+  /* As drawn (studies page, 1B): 14 px text, 10 px sides, 8 px corners; 36 px tall, the story's least (MA1). */
   height: 36px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   cursor: pointer;
   pointer-events: auto;
 }

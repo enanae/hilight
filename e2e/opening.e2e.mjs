@@ -44,7 +44,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
 /** The slip's two lines, or null when no slip with Change is shown. */
 /** What was guessed about the book: a line in the book, above its first chapter, with Change (round A, MA5). */
 const assumedSlip = () => {
-  const line = window.__e2e.root().querySelector('.hl-assumed-line');
+  const line = window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-line');
   if (!line || line.closest('[hidden]') || line.getBoundingClientRect().height === 0) return null;
   return {
     message: line.querySelector('.hl-assumed-text').firstChild.textContent.trim(),
@@ -85,7 +85,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta')), 'the first chapter on screen');
   assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
 
-  const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-assumed-change')));
+  const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-change')));
   await page.click(change.x, change.y);
   assert.deepEqual(await page.waitFor(sheet, { message: 'the sheet' }), {
     heading: 'This book, as HiLight read it',
@@ -131,10 +131,17 @@ export async function phoneAssumedLineScrollsWithThePage(ctx) {
   await page.openBook(ctx.books.messy);
   await page.waitFor(assumedSlip, { message: 'the line in the book' });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/assumed-line.png`);
-  const before = await page.evaluate(() => window.__e2e.root().querySelector('.hl-assumed-line').getBoundingClientRect().top);
+  // Under the chapter's heading, as drawn (study 2D).
+  const above = await page.evaluate(() => {
+    const row = window.__e2e.root().querySelector('.hl-chapter-start-row');
+    const before = row.previousElementSibling;
+    return before ? (before.matches('h1, h2, h3, h4, h5, h6') ? before.textContent.trim() : before.querySelector('h1, h2, h3, h4, h5, h6')?.textContent.trim() ?? before.tagName) : null;
+  });
+  assert.match(above ?? '', /Capítulo I/i, `under the heading (${above})`);
+  const before = await page.evaluate(() => window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-line').getBoundingClientRect().top);
   await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 120));
   await sleep(300);
-  const after = await page.evaluate(() => window.__e2e.root().querySelector('.hl-assumed-line').getBoundingClientRect().top);
+  const after = await page.evaluate(() => window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-line').getBoundingClientRect().top);
   assert.ok(after < before - 50, `the line moves with the text (${before} → ${after})`);
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
 }

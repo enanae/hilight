@@ -1,5 +1,5 @@
 /**
- * What HiLight guessed when a book first opened (story O2), as a line in the book above the chapter's text (round A,
+ * What HiLight guessed when a book first opened (story O2), as a line in the book under the chapter's heading (round A,
  * story MA5): "Opened in Spanish." with Change, which opens "This book, as HiLight read it". It scrolls with the page,
  * covers nothing, and shows only in the chapter the book first opened at, until another book opens or the reader
  * changes what was guessed.
@@ -7,6 +7,7 @@
 import { effect, signal } from '@preact/signals';
 import { render } from 'preact';
 import type { ChapterStart } from '../reader/reader';
+import { chapterStartBox } from '../reader/section-view';
 import { bookAsReadOpen } from './light-surfaces';
 
 /** Placeholder text, for the writer: the line's button that opens "This book, as HiLight read it". */
@@ -41,14 +42,15 @@ function Line({ line }: { line: AssumedLine }) {
   );
 }
 
-/** The row above a chapter's text that holds the line; the reader tells it the chapter shown. */
+/** The row under a chapter's heading that holds the line; the reader tells it the chapter shown and places it. */
 export function createAssumedLine(doc: Document): ChapterStart {
-  const row = doc.createElement('div');
-  row.className = 'hl-chapter-start-row';
+  const { host: row, body } = chapterStartBox(doc);
   let shownAt: number | null = null;
   const draw = () => {
     const line = assumedLine.peek();
-    render(line && line.sectionIndex === shownAt ? <Line line={line} /> : null, row);
+    const shown = line !== null && line.sectionIndex === shownAt;
+    row.hidden = !shown;
+    render(shown ? <Line line={line} /> : null, body);
   };
   assumedLine.subscribe(draw);
   return {

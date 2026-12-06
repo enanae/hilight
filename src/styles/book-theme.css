@@ -789,13 +789,14 @@
   font-size: 0.8125rem !important;
 }
 
-/* What HiLight guessed when the book first opened (round A, story MA5): a line in the book above the chapter's text,
-   with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. */
+/* What HiLight guessed when the book first opened (round A, story MA5): a line in the book under the chapter's heading,
+   with Change, that scrolls with the page. A rule at its start sets it apart from the book's own words. Its box
+   (chapterStartBox) gives the space under it. */
 .hl-assumed-line {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--space-5);
+  margin: 0;
   padding: var(--space-1) 0 var(--space-1) var(--space-3);
   border-left: 2px solid var(--border);
   font: 400 var(--text-base) / 1.4 var(--font-ui);

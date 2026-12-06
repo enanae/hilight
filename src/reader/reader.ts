@@ -980,6 +980,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const index = sectionIndex.value;
     mounted.endOffer?.show(index);
     mounted.startNote?.show(index);
+    placeStartNote();
     placePartEnds(index);
     const b = book.value;
     const noun = sectionNoun(b);
@@ -1013,6 +1014,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       box.remove();
     }
     partEnds = [];
+  }
+
+  /**
+   * The chapter start's line goes under the chapter's heading (round A, MA5): after the first heading when no text comes
+   * before it, else above the text. Placed at once, before the place is set, as the part ends are.
+   */
+  function placeStartNote(): void {
+    const row = mounted?.startNote?.row;
+    if (!mounted || !row) return;
+    const { content } = mounted.view;
+    const heading = content.querySelector('h1, h2, h3, h4, h5, h6');
+    const textFirst = heading && [...content.querySelectorAll('p')].find((p) => p.textContent?.trim() && !(heading.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING));
+    if (heading && !textFirst) {
+      let at: Element = heading;
+      while (at.parentElement && at.parentElement !== content && at.parentElement.children.length === 1) at = at.parentElement;
+      at.after(row);
+    } else content.before(row);
   }
 
   /**
@@ -1262,7 +1280,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const endOffer = chapterEnd?.(doc) ?? null;
       if (endOffer) endRow.before(endOffer.row);
       const startNote = chapterStart?.(doc) ?? null;
-      if (startNote) view.content.before(startNote.row);
       mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
 
       const stopGestures = listenForWordGestures(view.content, {

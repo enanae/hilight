@@ -308,10 +308,10 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   const done = messageAt('mark-rest', markRestKey(section, part));
   if (done) {
     return (
-      <div class="hl-end-card hl-mark-rest placed-message" role="status" style={heldCardHeight ? { minHeight: `${heldCardHeight}px`, boxSizing: 'border-box' } : undefined}>
+      <div class="hl-end-card hl-mark-rest placed-message" role="status">
         <p class="hl-mark-rest-done">{done.message}</p>
         {done.undo && (
-          <button type="button" class="hl-end-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
+          <button type="button" class="hl-end-small-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
             Undo
           </button>
         )}
@@ -328,9 +328,6 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   );
 }
 
-/** The height of the Mark the rest card as Mark Known was pressed, kept by the card that says what it marked. */
-let heldCardHeight: number | null = null;
-
 /** How long after Mark Known its Undo is kept where the button was: the marks saved, the cards above counted again. */
 const KEEP_UNDO_MS = 1500;
 
@@ -340,8 +337,6 @@ const KEEP_UNDO_MS = 1500;
  * scrolls or presses again.
  */
 function keepUndoUnder(button: HTMLElement): void {
-  // The card keeps the height it had while it asked: nothing under it moves up, and the page has room to keep Undo here.
-  heldCardHeight = button.closest('.hl-mark-rest')?.getBoundingClientRect().height ?? null;
   const root = button.getRootNode();
   const scroller = root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : button.closest<HTMLElement>('.epub-scroller');
   if (!scroller) return;
@@ -366,7 +361,15 @@ function keepUndoUnder(button: HTMLElement): void {
     const undo = (root as ParentNode).querySelector?.('.hl-mark-rest-undo');
     const moved = undo ? undo.getBoundingClientRect().top - top : 0;
     if (Math.abs(moved) > 1) {
+      const before = scroller.scrollTop;
       scroller.scrollTop += moved;
+      // At the very end of the book's scroll there is no room to scroll by: the chapter end gets that room under it.
+      const short = moved - (scroller.scrollTop - before);
+      const end = undo?.closest<HTMLElement>('.hl-chapter-end');
+      if (short > 1 && end) {
+        end.style.paddingBottom = `${(parseFloat(end.style.paddingBottom) || 0) + short}px`;
+        scroller.scrollTop += short;
+      }
       leftAt = scroller.scrollTop;
     }
     requestAnimationFrame(check);
