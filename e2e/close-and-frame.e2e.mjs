@@ -197,7 +197,7 @@ export async function laptopEscapeGoesOneStepAtATime(ctx) {
   await page.close();
 }
 
-/** A swipe down from the handle closes every surface on a phone, all the way to the book (CF7). */
+/** A swipe down from the handle (a full page: its title row) closes every surface on a phone, all the way to the book (CF7). */
 export async function phoneSwipeDownClosesEverySurface(ctx) {
   const page = await openBook(ctx, PHONE);
   const problems = [];
@@ -206,7 +206,9 @@ export async function phoneSwipeDownClosesEverySurface(ctx) {
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
     await settle(600);
     const handle = await page.evaluate((sel) => {
-      const h = document.querySelector(`${sel} .frame-handle`);
+      // A sheet is swiped from its handle; a full page, which has none (rough edges audit), from its title row.
+      const handle = document.querySelector(`${sel} .frame-handle`);
+      const h = handle && handle.getBoundingClientRect().height > 0 ? handle : document.querySelector(`${sel} .frame-head`);
       if (!h) return null;
       const r = h.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };

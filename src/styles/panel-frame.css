@@ -405,3 +405,80 @@
 .modal.frame-column.resizing {
   transition: none;
 }
+
+/* === Every page wears the Vocabulary page's surfaces (rough edges audit, 6 Dec 2026) ===
+   Ane: rough edges make the app look unfinished. Vocabulary (VT16, VT17) set the rule that every page now follows:
+   the parts that stay put (the title row, a row of tabs or steps, the last row) sit on the desk tone; the part that
+   scrolls is paper; where a bar meets the paper there is one hard 1 px edge and no shadow. On a phone a page is a full
+   page: it covers the whole screen, the book's name too, with the desk tone running up behind the status bar (the
+   Home Screen app's --top-blur band, kept clear of content), square corners, and no handle, since it is not a sheet
+   to drag down (a swipe down from anywhere at its top still closes it, swipe-close.ts). Sheets over part of the page
+   (the word panel, ⋯, Text) keep their handle and rounded corners. */
+.frame-page:not(.vocab-panel) {
+  background: var(--desk);
+}
+.frame-page:not(.vocab-panel) > .frame-head {
+  background: var(--desk);
+  border-bottom: 1px solid var(--border-control);
+}
+.frame-page:not(.vocab-panel) > .frame-body,
+.toc-panel > .toc-list {
+  background: var(--paper);
+}
+.frame-page:not(.vocab-panel) > .frame-last {
+  border-top: 0;
+  background: var(--desk);
+}
+/* Rows between the title and the list that do not scroll: Contents' "Back to my place" and its choosing line. */
+.toc-panel > :is(.toc-back, .toc-choosing) {
+  background: var(--desk);
+}
+.toc-panel > .toc-back + .toc-list,
+.toc-panel > .toc-choosing + .toc-list,
+.toc-panel > .toc-choosing + .toc-back + .toc-list {
+  border-top: 1px solid var(--border-control);
+}
+/* Under the paper, above Close: the settings book's tabs and a diary sitting's ‹ and ›. */
+.frame-page > .book-tabs,
+.frame-page > .diary-nav {
+  border-top: 1px solid var(--border-control);
+  background: var(--desk);
+}
+.frame-page > .diary-nav {
+  padding-bottom: var(--space-4);
+}
+/* The one hard line is where the paper ends; between two desk bars (the tabs and Close) there is none. */
+.frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list) + .frame-last {
+  border-top: 1px solid var(--border-control);
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .modal.frame-modal.frame-page {
+    inset: 0;
+    padding-top: var(--top-blur, 0px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .reader-area.open ~ .toc-panel.frame,
+  .reader-area.open ~ .toc-panel.frame[dir='rtl'],
+  .toc-panel.frame {
+    top: 0;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* The band above the app (the Home Screen app's --top-blur) shows the page's own background: the desk tone while
+     Contents is open, as for Vocabulary (vocab-panel.css). */
+  html:has(#toc-panel.open),
+  html:has(#toc-panel.open) body {
+    background: var(--desk);
+  }
+  .frame-page > .frame-handle {
+    display: none;
+  }
+  .frame-page:not(.vocab-panel) > .frame-head {
+    min-height: 52px;
+    padding-top: 6px;
+  }
+}

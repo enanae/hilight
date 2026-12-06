@@ -1189,6 +1189,9 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, auto);
+  /* The first and last names keep room from the panel's edges: "Fix" flush with the edge read as cut off (rough
+     edges audit, 6 Dec). */
+  padding-inline: var(--space-3);
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1468,7 +1471,7 @@ span.panel-nav-close {
 }
 /* Words: lined up with the text above. */
 .word-panel .phrase-word {
-  padding-inline: 0;
+  padding-inline: var(--space-3);
   border-radius: 0;
 }
 .phrase-words-part > .panel-small-line {
