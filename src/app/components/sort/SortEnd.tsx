@@ -186,10 +186,9 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
   );
 }
 
-/** The word as it is now: wearing its level and answering as on the page, a name, or muted for Not for me. */
+/** The word as it is now: wearing its level and answering as on the page, or dotted when ignored. */
 function EndWord({ word, text, outcome, lang }: { word: string; text: string; outcome: Outcome; lang: string }): JSX.Element {
-  if (outcome === 'skip') return <span class="sort-end-word sort-outside-word book-lang">{text}</span>;
-  if (outcome === 'name') return <span class="sort-end-word sort-name-word book-lang">{text}</span>;
+  if (outcome === 'skip' || outcome === 'name') return <span class="sort-end-word sort-ignored-word book-lang">{text}</span>;
   return (
     <PanelWord word={word} level={outcome.level} lang={lang} class="sort-end-word book-lang">
       {text}

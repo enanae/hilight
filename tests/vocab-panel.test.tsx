@@ -3,6 +3,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
+import { correctionsOf } from '../src/app/corrections';
 import { language, lastLooked, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
@@ -519,12 +520,13 @@ describe('VocabPanel with names', () => {
     modal.value = null;
   });
 
-  it('leaves names out of the saved words, keeps their level, and says how many were set aside', async () => {
+  it('leaves ignored words out of the saved words, keeps their level, and lists them with Stop ignoring', async () => {
     await openPanel();
     expect(listedWords()).toEqual(['casa']);
     expect(vocabulary.level('es', 'perro')).toBe(2);
-    fireEvent.click(screen.getByRole('button', { name: '1 name set aside' }));
-    expect(modal.value).toBe('settings');
+    fireEvent.click(screen.getByRole('button', { name: '1 word ignored' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop ignoring' }));
+    expect(correctionsOf('es').names).toEqual([]);
   });
 
   it('leaves names out of the words of the book and their number', async () => {
@@ -539,7 +541,7 @@ describe('VocabPanel with names', () => {
     const { removeName } = await import('../src/app/corrections');
     removeName('es', 'perro', 'perro');
     await openPanel();
-    expect(screen.queryByRole('button', { name: /set aside/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /ignored/ })).toBeNull();
   });
 });
 

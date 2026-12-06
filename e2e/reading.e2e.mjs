@@ -367,8 +367,8 @@ export async function nameIsSetAside(ctx) {
   assert.equal(after.unknown, before.unknown - 1, 'the unknown count drops by one word');
 
   await page.openPlace('Vocabulary');
-  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
-  assert.match(text, /1 name set aside/);
+  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the ignored words row in the word list' });
+  assert.match(text, /1 word ignored/);
 }
 
 /** A finger drag from (x, y) by dy, in steps; with `pause`, the finger rests before it lifts, so that the release is slow. */

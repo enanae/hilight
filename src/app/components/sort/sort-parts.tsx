@@ -100,18 +100,23 @@ export function WordHead({ item }: { item: SortItem }): JSX.Element {
   );
 }
 
-/** The row under the levels: A name and Not for me (SP11), each a cell of a pick-one row. */
+/**
+ * Ignore under the levels (SP11): one button for a name and a word in another language alike. A word once sorted
+ * as "A name" counts as ignored too.
+ */
 export function OutsideRow({ current, onChoose, keys = false }: { current: Outcome | null; onChoose(outcome: Outcome): void; keys?: boolean }): JSX.Element {
   return (
-    <div class="joined-row sort-outside" role="group" aria-label="Not a level">
-      <button type="button" data-key={keys ? 'n' : undefined} aria-pressed={current === 'name'} onClick={() => onChoose('name')}>
-        <span>A name{keys && <Key>N</Key>}</span>
-      </button>
-      <button type="button" data-key={keys ? 'x' : undefined} aria-pressed={current === 'skip'} onClick={() => onChoose('skip')}>
-        <span>Ignore{keys && <Key>X</Key>}</span>
+    <div class="sort-outside">
+      <button type="button" class="btn-secondary btn-small" data-key={keys ? 'x' : undefined} aria-pressed={isIgnored(current)} onClick={() => onChoose('skip')}>
+        Ignore{keys && <Key>X</Key>}
       </button>
     </div>
   );
+}
+
+/** Whether an outcome leaves the word ignored: Ignore, or "A name" from before the two became one. */
+export function isIgnored(outcome: Outcome | null): outcome is 'skip' | 'name' {
+  return outcome === 'skip' || outcome === 'name';
 }
 
 /** A key's chip on its button (story SP12); hidden where the pointer is a finger. */
@@ -123,9 +128,9 @@ export function Key({ children }: { children: string }): JSX.Element {
   );
 }
 
-/** An outcome's name: the level's own name, "A name", or "Not for me" (or "Not a word", for a word cut out). */
+/** An outcome's name: the level's own name, or "Ignored" (or "Not a word", for a word cut out). */
 export function outcomeName(outcome: Outcome, skip: string = 'Ignored'): string {
-  if (outcome === 'name') return 'A name';
+  if (outcome === 'name') return 'Ignored';
   if (outcome === 'skip') return skip;
   return levelName(levels.value, outcome.level);
 }

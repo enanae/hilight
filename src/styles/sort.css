@@ -292,13 +292,10 @@
   color: var(--text-muted);
 }
 
-/* The marks of what a word will be: a name's dotted line, and Not for me muted. */
-.sort-name-word {
+/* An ignored word wears the dotted underline it has on the page. */
+.sort-ignored-word {
   text-decoration: underline dotted var(--name) 1px;
   text-underline-offset: 0.22em;
-}
-.sort-outside-word {
-  color: var(--text-muted);
 }
 
 /* --- A Not sure card (SP6) --- */
@@ -315,9 +312,9 @@
 .sort-definition > .btn-secondary {
   flex: 0 0 auto;
 }
-.joined-row.sort-outside button {
-  min-height: 36px;
-  font-size: 13px;
+.sort-outside {
+  display: flex;
+  justify-content: center;
 }
 
 /* --- The end (SP7): the ornament, then every word and where it ended --- */

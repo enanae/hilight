@@ -14,7 +14,7 @@ import { outcomeName } from './sort-parts';
 const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
   unsure: 'Not sure',
-  name: 'A name',
+  name: 'Ignored',
   skip: 'Ignored',
 };
 
@@ -83,8 +83,7 @@ export function SortList({ sort, onFlip, short = false }: Props): JSX.Element {
 }
 
 function ListWord({ outcome, lang, children }: { outcome: Outcome; lang: string; children: string }): JSX.Element {
-  if (outcome === 'skip') return <span class="sort-list-word sort-outside-word book-lang">{children}</span>;
-  if (outcome === 'name') return <span class="sort-list-word sort-name-word book-lang">{children}</span>;
+  if (outcome === 'skip' || outcome === 'name') return <span class="sort-list-word sort-ignored-word book-lang">{children}</span>;
   return (
     <LevelMark level={outcome.level} class="sort-list-word book-lang" lang={lang}>
       {children}

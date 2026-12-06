@@ -16,7 +16,7 @@ import { Key, Snippet, TopLine } from './sort-parts';
 const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
   unsure: 'Not sure',
-  name: 'A name',
+  name: 'Ignored',
   skip: 'Ignored',
 };
 
@@ -100,11 +100,10 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onSa
   );
 }
 
-/** The word as it will be: wearing the level its answer gives, a name's mark, or muted for Not for me. */
+/** The word as it will be: wearing the level its answer gives, or dotted when ignored. */
 function AnswerMark({ answer, lang, children }: { answer: Answer; lang: string; children: string }): JSX.Element {
   const outcome = outcomeOf(answer);
-  if (outcome === 'skip') return <span class="sort-check-head sort-outside-word">{children}</span>;
-  if (outcome === 'name') return <span class="sort-check-head sort-name-word">{children}</span>;
+  if (outcome === 'skip' || outcome === 'name') return <span class="sort-check-head sort-ignored-word">{children}</span>;
   return (
     <LevelMark level={outcome.level} class="sort-check-head book-lang" lang={lang}>
       {children}
@@ -117,12 +116,11 @@ function cutCount(sort: Sort): number {
   return sort.items.filter((item, i) => sort.answers[i] === 'skip' && skipName(sort, item.word) === 'Not a word').length;
 }
 
-/** "2 known, 1 name, 1 not for me. 2 to sort next." */
+/** "2 known, 1 ignored. 2 to sort next." A word once sorted as "A name" counts as ignored. */
 export function summaryLine(count: Record<Answer, number>, cut = 0): string {
-  const skipped = count.skip - cut;
+  const skipped = count.skip + count.name - cut;
   const parts = [
     count.know > 0 && `${count.know} ${levelWord(levels.value, 2)}`,
-    count.name > 0 && `${count.name} ${count.name === 1 ? 'name' : 'names'}`,
     skipped > 0 && `${skipped} ignored`,
     cut > 0 && `${cut} not a word`,
   ].filter(Boolean);

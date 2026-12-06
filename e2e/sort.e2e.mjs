@@ -53,10 +53,10 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // Undo goes back to the first word.
   await page.clickButton('Undo');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
-  for (const name of ['Know it', 'Not sure', 'A name', 'Ignored', 'Know it', 'Not sure']) await page.clickButton(name);
+  for (const name of ['Know it', 'Not sure', 'Ignore', 'Ignore', 'Know it', 'Not sure']) await page.clickButton(name);
 
   await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check');
-  assert.match(await text(page), /2 known, 1 name, 1 ignored\. 2 to sort next\./i);
+  assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await shot(page, 'sort-check');
 
   await page.clickButton('Save, then sort 2');
@@ -74,15 +74,14 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
   const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
   await page.clickButton('Learning');
-  await page.clickButton('Ignored');
+  await page.clickButton('Ignore');
 
   await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this sort'], 'the end');
   await shot(page, 'sort-end');
   const end = await text(page);
   const row = await page.evaluate((w) => [...document.querySelectorAll('.sort-end-row')].find((r) => r.innerText.includes(w))?.innerText ?? '', learning);
   assert.match(row, /Learning/, `${learning} wears the level chosen on its card`);
-  assert.match(end, /A name/);
-  assert.match(end, /Not for me/);
+  assert.match(end, /Ignored/);
 
   // Undo this sort asks once more, then puts every word back and returns to the start.
   await page.clickButton('Undo this sort');
@@ -160,7 +159,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.openPlace('Diary');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort', { within: '.diary-entry' });
-  await onScreen(page, ['Which words', 'Only the words of your sitting on'], 'the start screen, naming the sitting');
+  await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
@@ -168,7 +167,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.close();
 }
 
-/** A word put aside with Not for me loses its mark on the page and leaves the counts; the word list gives it back (SP11). */
+/** An ignored word loses its mark on the page and leaves the counts; the word list gives it back (SP11). */
 export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
@@ -177,7 +176,7 @@ export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const unknownBefore = await page.evaluate(() => window.__e2e.counts().unknown);
-  await page.clickButton('Ignored');
+  await page.clickButton('Ignore');
   for (let i = 1; i < 6; i++) await page.clickButton('Know it');
   await page.clickButton('Save');
   await onScreen(page, ['words sorted'], 'the end');
@@ -220,10 +219,10 @@ export async function desktopSortWithKeys(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent !== w, { message: 'the next word' }, first);
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
-  for (const key of ['ArrowRight', 'ArrowLeft', 'N', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'x', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
   await onScreen(page, ['Review before saving', 'Click a word in the list'], 'the check');
   await shot(page, 'sort-desktop-keys-check');
-  assert.match(await text(page), /2 known, 1 name, 1 ignored\. 2 to sort next\./i);
+  assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await page.key('Enter');
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   await page.key(' ');
@@ -304,10 +303,10 @@ export async function phoneNotAWordInJapanese(ctx) {
   await onScreen(page, ['Not a word'], 'Not a word in the side row');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
-  await onScreen(page, [`${word} looks cut from a longer word`, `Remove ${word} out`], 'the sheet');
+  await onScreen(page, [`${word} looks cut from a longer word`, `Remove ${word} from this sort`], 'the sheet');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
-  await page.clickButton(`Remove ${word} out`);
+  await page.clickButton(`Remove ${word} from this sort`);
   await onScreen(page, [`${word}: Not a word`], 'the piece taken out, under its own name');
   await page.close();
 }

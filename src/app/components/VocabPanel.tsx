@@ -22,7 +22,7 @@ import { InkPill, type PillOption } from './InkPill';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { openBookStart } from '../book-words';
-import { correctionsOf, openCorrectionSettings } from '../corrections';
+import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
@@ -774,17 +774,12 @@ export function VocabPanel(): JSX.Element {
             </>
           )}
         </div>
-        {!showingPhrases && (names.length > 0 || findNames) && (
+        {!showingPhrases && findNames && book && (
           <div class="vocab-names-row">
-            {names.length > 0 && (
-              <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings, under When something looks wrong" onClick={openCorrectionSettings}>
-                {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
-              </button>
-            )}
-            {findNames && book && <FindNames book={book} lang={lang} />}
+            <FindNames book={book} lang={lang} />
           </div>
         )}
-        {!showingPhrases && <NotForMeRow lang={lang} />}
+        {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
       </div>
       {/* The one Close, at the bottom in reach (rule A6). With a book open the footline's Close sits just below, so this one
           would be a second Close (story DD2). */}
@@ -998,18 +993,22 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
  * the search cannot run, and the button opens Settings, which says why.
  */
 /**
- * The words put aside with Not for me in a sort (story SP11): "3 words ignored", which opens their list,
- * each with Give back, which returns it to the levels as unknown.
+ * Every ignored word in one list (one Ignore, Ane 6 Dec): those ignored from the reading panel, kept as names with
+ * their capitals, and those ignored in a sort (story SP11). "3 words ignored" opens the list; Stop ignoring takes a
+ * word back to the levels as unknown.
  */
-function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
+function IgnoredRow({ lang, names }: { lang: string; names: readonly string[] }): JSX.Element | null {
   void notForMeVersion.value;
   const [open, setOpen] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Opened, the list is brought into view: it sits under the word list, at the panel's foot.
   useEffect(() => {
-    if (open) list.current?.scrollIntoView({ block: 'nearest' });
+    if (open) list.current?.scrollIntoView?.({ block: 'nearest' });
   }, [open]);
-  const words = [...notForMe(lang)].sort((a, b) => a.localeCompare(b, lang));
+  const words: { text: string; stop(): void }[] = [
+    ...names.map((name) => ({ text: name, stop: () => removeName(lang, name, name) })),
+    ...[...notForMe(lang)].map((word) => ({ text: word, stop: () => setNotForMe(lang, [word], false) })),
+  ].sort((a, b) => a.text.localeCompare(b.text, lang));
   if (words.length === 0) return null;
   return (
     <div class="vocab-names-row vocab-aside">
@@ -1019,11 +1018,11 @@ function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
       {open && (
         <ul ref={list} class="vocab-aside-list">
           {words.map((word) => (
-            <li key={word}>
+            <li key={word.text}>
               <span class="book-lang" lang={lang}>
-                {word}
+                {word.text}
               </span>
-              <button type="button" class="btn-secondary btn-small" onClick={() => setNotForMe(lang, [word], false)}>
+              <button type="button" class="btn-secondary btn-small" onClick={word.stop}>
                 Stop ignoring
               </button>
             </li>
