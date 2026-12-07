@@ -97,11 +97,17 @@ export function ComparisonLine({ compared, shown }: { compared: Compared | null;
   );
 }
 
-/** Under covers that carry a line: what they are compared by, and how to see the numbers. */
+/**
+ * Under covers that carry a line: how to see the numbers, as one short line beside a tiny cover showing its number
+ * (style guide 2.12). Each cover's own line already says what it is compared with ("Easier for you than El reloj").
+ */
 export function ComparisonNote({ children }: { children?: ComponentChildren }): JSX.Element {
   return (
     <p class="start-compared-note">
-      Compared with the book you are reading now, by how much of each text you know. {pointsWithMouse() ? 'Point to a cover to see its number.' : 'Hold a cover to see its number.'}
+      <span class="start-compared-sample" aria-hidden="true">
+        64%
+      </span>
+      {pointsWithMouse() ? 'Point to a cover to see its number' : 'Hold a cover to see its number'}
       {children}
     </p>
   );

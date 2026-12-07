@@ -547,11 +547,34 @@
   line-height: 1.35;
   color: var(--text-muted);
 }
+/* "Hold a cover to see its number" beside a tiny cover with its number at the foot (grey-text rule 2.12). */
 .start-compared-note {
-  margin: var(--space-3) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text);
+}
+.start-compared-sample {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 38px;
+  height: 48px;
+  padding: 0 0 4px 4px;
+  /* Drawn like the covers above it: a soft colour with a darker spine, no ruled outline. */
+  border-radius: 2px 4px 4px 2px;
+  background: color-mix(in srgb, var(--known) 22%, var(--surface));
+  box-shadow:
+    inset 4px 0 0 color-mix(in srgb, var(--known) 45%, var(--surface)),
+    0 1px 2px rgb(0 0 0 / 0.12);
   font-size: var(--text-sm);
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text);
 }
 .start-starter,
 .start-recent-open {

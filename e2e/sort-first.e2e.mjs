@@ -218,7 +218,9 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort the most used first' });
   const inBook = () => window.__e2e.root().querySelector('.hl-mark-rest')?.textContent ?? '';
-  assert.match(await page.evaluate(inBook), /Know most of them\? Check the ones the book uses most, then mark the rest\./);
+  assert.match(await page.evaluate(inBook), /Know most of them\?/);
+  // The order is in the buttons' numbers, not in a sentence (grey-text rule 2.12).
+  assert.deepEqual(await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-mark-rest .hl-step-number')].map((n) => n.textContent)), ['1', '2']);
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
   // One main button at the chapter end (round B, S1): Go on to … under it (R18, Q4); Sort and Warm up are ordinary buttons.
   // At the book's end, Choose your next book in the band takes Go on's place (SP5).

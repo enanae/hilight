@@ -593,9 +593,21 @@
   color: var(--text-muted);
 }
 /* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */
+/* "Know most of them?" in ink; the two buttons under it are numbered 1 and 2 (grey-text rule 2.12). */
 .hl-sort-first-hint {
-  font-size: 0.8125rem !important;
   margin: calc(-1 * var(--space-2)) 0 var(--space-4) !important;
+}
+.hl-step-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: var(--space-3);
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font: 600 var(--text-sm) / 1 var(--font-ui);
 }
 .hl-end-button.hl-sort-first-btn {
   display: flex;

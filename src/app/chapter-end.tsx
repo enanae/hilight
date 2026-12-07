@@ -598,7 +598,8 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       ) : (
         <p ref={line}>{count === null ? 'Counting the words still unknown…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unknown.`}</p>
       )}
-      {sortFirst && <p class="hl-end-legend hl-sort-first-hint">Know most of them? Check the ones the book uses most, then mark the rest.</p>}
+      {/* The order is shown by numbering the two buttons, not explained in a grey sentence (style guide 2.12). */}
+      {sortFirst && <p class="hl-sort-first-hint">Know most of them?</p>}
       {sortFirst && (
         <button
           type="button"
@@ -608,6 +609,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           disabled={count === null || busy}
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
         >
+          <StepNumber n={1} />
           Sort the most used first <Icon name="chevron-right" size={18} />
         </button>
       )}
@@ -643,11 +645,21 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       ) : (
         // Like Go on, out of the Tab order: K and the vocabulary's menu do the same from the keyboard.
         <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
+          {sortFirst && <StepNumber n={2} />}
           Mark {count === 1 ? 'it' : 'them'} {known}
         </button>
       )}
       <p class="hl-mark-rest-note">You can check these words later, in Sort</p>
     </div>
+  );
+}
+
+/** A step's number in its ink circle, before a button's name; not read out (the buttons' names stay as they are). */
+function StepNumber({ n }: { n: number }): JSX.Element {
+  return (
+    <span class="hl-step-number" aria-hidden="true">
+      {n}
+    </span>
   );
 }
 
