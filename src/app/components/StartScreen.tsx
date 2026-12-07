@@ -82,10 +82,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
         <h2 id="start-intro-title" class="upload-headline">
           Read epub books in the language you are learning
         </h2>
-        <p class="upload-lead">
-          Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
-          words across every book so you can practise them later.
-        </p>
         <Steps />
       </section>
       <section class="start-tile start-first" aria-labelledby="start-find-title">
@@ -165,7 +161,10 @@ function BringWordsBack() {
   );
 }
 
-/** What reading in HiLight is, in three steps, each with what the book shows. */
+/**
+ * What reading in HiLight is, in four steps on a 2 × 2 grid (GT4), each showing what the book shows rather than
+ * explaining it: a book, an underlined word with its definition, the word in its level's mark, and word cards.
+ */
 function Steps() {
   const learning = readerLevels(levels.value)[0]?.id ?? KNOWN;
   const sample = sampleWords(language.value);
@@ -174,19 +173,28 @@ function Steps() {
     <ol class="start-steps">
       <li class="start-tile start-step">
         <p class="start-tile-title">Open a book</p>
-        <Icon name="open-book" size={22} class="start-step-picture" />
+        <Icon name="open-book" size={24} class="start-step-picture" />
       </li>
       <li class="start-tile start-step">
-        <p class="start-tile-title">{pressWord()} a word</p>
-        <p class="start-step-picture start-step-word" lang={sample.lang} dir={sample.dir}>
-          <LevelMark level={UNKNOWN}>{newWord}</LevelMark>
-        </p>
+        <p class="start-tile-title">{pressWord()} an underlined word</p>
+        <span class="start-step-picture start-step-looked-up">
+          <span class="start-step-word" lang={sample.lang} dir={sample.dir}>
+            <LevelMark level={UNKNOWN}>{newWord}</LevelMark>
+          </span>
+          <span class="start-step-definition">a wild animal</span>
+        </span>
       </li>
       <li class="start-tile start-step">
         <p class="start-tile-title">Mark how well you know it</p>
         <p class="start-step-picture start-step-word" lang={sample.lang} dir={sample.dir}>
           <LevelMark level={learning}>{learnedWord}</LevelMark>
         </p>
+      </li>
+      <li class="start-tile start-step">
+        <p class="start-tile-title">Practise them later, from every book</p>
+        <span class="start-step-picture start-step-cards" data-level={learning}>
+          <Icon name="word-cards" size={28} />
+        </span>
       </li>
     </ol>
   );
