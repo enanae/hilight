@@ -23,6 +23,7 @@ import { language, type DefinitionPopup, type NeighbourWord } from '../../state'
 import { keepWordAfter, toggleName } from '../../word-mode';
 import { nameLabel } from '../WordFix';
 import { formChoices } from './form-choices';
+import { PickOne } from '../PickOne';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
 const JOINABLE = /^[\s\-‐‑'’]?$/u;
@@ -277,29 +278,37 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
         <p class="fix-label" id={`${inputId}-where`}>
           Where
         </p>
-        <div class="joined-row fix-where" role="group" aria-labelledby={`${inputId}-where`}>
-          <button type="button" aria-pressed={where === 'here'} onClick={() => setWhere('here')}>
-            <span class="cell-label">Only here</span>
-          </button>
-          <button type="button" aria-pressed={where === 'every'} onClick={() => setWhere('every')}>
-            <span class="cell-label">
-              Every “<span lang={lang}>{printed}</span>”
-            </span>
-          </button>
-        </div>
+        <PickOne
+          labelledBy={`${inputId}-where`}
+          class="fix-where"
+          value={where}
+          onChange={setWhere}
+          options={[
+            { value: 'here' as const, label: 'Only here' },
+            {
+              value: 'every' as const,
+              label: (
+                <>
+                  Every “<span lang={lang}>{printed}</span>”
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
       {choices && (
         <div class="fix-part">
           <p class="fix-label" id={`${inputId}-as`}>
             Look it up as
           </p>
-          <div class="joined-row fix-choices" role="group" aria-labelledby={`${inputId}-as`} lang={lang}>
-            {choices.offered.map((form) => (
-              <button key={form} type="button" aria-pressed={form === choices.current} onClick={() => form !== choices.current && use(form)}>
-                <span class="cell-label">{form}</span>
-              </button>
-            ))}
-          </div>
+          <PickOne
+            labelledBy={`${inputId}-as`}
+            class="fix-choices"
+            lang={lang}
+            value={choices.current}
+            onChange={(form) => form !== choices.current && use(form)}
+            options={choices.offered.map((form) => ({ value: form, label: form }))}
+          />
         </div>
       )}
       <form

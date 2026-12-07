@@ -11,6 +11,7 @@
  * reader never leaves the session being set up.
  */
 import { Icon } from '../Icon';
+import { PickOne } from '../PickOne';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
@@ -49,37 +50,52 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   useEnterStarts(available > 0, onStart);
   return (
     <>
-      <div class="joined-row joined-column practice-sources" role="group" aria-label="What to practise">
-        {ahead && (
-          <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
-            <span class="practice-source-name cell-label">Warm up for the next pages</span>
-            <span class="practice-source-detail">
-              {ahead.title}. {readinessSentence(ahead.scope, percentText(knownLevelThere(ahead.readiness)))}
-              {percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) &&
-                withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness))) !== null &&
-                ` ${withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness)))}`}
-            </span>
-          </button>
-        )}
-        <button type="button" class="practice-source" aria-pressed={any} onClick={() => onSource('any')}>
-          <span class="practice-source-name cell-label">Any of my {languageName(lang)} words</span>
-          <span class="practice-source-detail">The ones that have waited longest, from every book.</span>
-        </button>
-      </div>
+      <PickOne
+        label="What to practise"
+        column
+        class="practice-sources"
+        value={any ? 'any' : 'ahead'}
+        onChange={onSource}
+        options={[
+          ...(ahead
+            ? [
+                {
+                  value: 'ahead' as const,
+                  class: 'practice-source',
+                  labelClass: 'practice-source-name',
+                  label: 'Warm up for the next pages',
+                  detail: (
+                    <span class="practice-source-detail">
+                      {ahead.title}. {readinessSentence(ahead.scope, percentText(knownLevelThere(ahead.readiness)))}
+                      {percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) &&
+                        withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness))) !== null &&
+                        ` ${withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness)))}`}
+                    </span>
+                  ),
+                },
+              ]
+            : []),
+          {
+            value: 'any' as const,
+            class: 'practice-source',
+            labelClass: 'practice-source-name',
+            label: <>Any of my {languageName(lang)} words</>,
+            detail: <span class="practice-source-detail">The ones that have waited longest, from every book.</span>,
+          },
+        ]}
+      />
       {any && (
-        <div class="joined-row practice-type" role="group" aria-label="Session">
-          {(
-            [
-              // Plain names under "Any of my … words", not a second name for the vocabulary (R18 Q8).
-              ['any', 'Words'],
-              ['phrases', 'Phrases'],
-            ] as const
-          ).map(([value, label]) => (
-            <button type="button" key={value} class={source === value ? 'active' : undefined} aria-pressed={source === value} onClick={() => onSource(value)}>
-              <span class="cell-label">{label}</span>
-            </button>
-          ))}
-        </div>
+        <PickOne
+          label="Session"
+          class="practice-type"
+          value={source}
+          onChange={onSource}
+          // Plain names under "Any of my … words", not a second name for the vocabulary (R18 Q8).
+          options={[
+            { value: 'any', label: 'Words' },
+            { value: 'phrases', label: 'Phrases' },
+          ]}
+        />
       )}
       {source === 'phrases' && phrases.saved > 0 && available > 0 && (
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
@@ -88,13 +104,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         <p class="practice-size-label" id="practice-size-label">
           How many {unit}?
         </p>
-        <div class="joined-row" role="group" aria-labelledby="practice-size-label">
-          {SESSION_SIZES.map((n) => (
-            <button type="button" key={n} class={size === n ? 'active' : undefined} aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-              <span class="cell-label">{n}</span>
-            </button>
-          ))}
-        </div>
+        <PickOne labelledBy="practice-size-label" value={size} onChange={(n) => (sessionSize.value = n)} options={SESSION_SIZES.map((n) => ({ value: n, label: n }))} />
       </div>
       {available > 0 && available < size && (
         // Why the start button names fewer than the size picked (R17: five of twelve readers were puzzled), without a

@@ -13,6 +13,7 @@ import { focusBackToFootline, useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
+import { PickOne } from './PickOne';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -121,13 +122,7 @@ export function BookAsRead() {
               </span>
               <div class="as-read-control">
                 <div class="as-read-choices">
-                  <div class="joined-row">
-                    {choices.map((code) => (
-                      <button key={code} type="button" aria-pressed={language.value === code} onClick={() => void changeLanguage(code)}>
-                        <span class="cell-label">{languageName(code)}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <PickOne value={language.value} onChange={(code) => void changeLanguage(code)} options={choices.map((code) => ({ value: code, label: languageName(code) }))} />
                   <InkPill
                     class={other ? 'as-read-other chosen' : 'as-read-other'}
                     name="Another language"
@@ -146,16 +141,11 @@ export function BookAsRead() {
                 Starts at
               </span>
               <div class="as-read-choices">
-                <div class="joined-row">
-                  {read.start && (
-                    <button type="button" aria-pressed={startAt.value === 'story'} onClick={() => goTo('story')}>
-                      <span class="cell-label">{read.start.label ?? STORY_START}</span>
-                    </button>
-                  )}
-                  <button type="button" aria-pressed={startAt.value === 'first'} onClick={() => goTo('first')}>
-                    <span class="cell-label">{FIRST_PAGE}</span>
-                  </button>
-                </div>
+                <PickOne
+                  value={startAt.value}
+                  onChange={goTo}
+                  options={[...(read.start ? [{ value: 'story' as const, label: read.start.label ?? STORY_START }] : []), { value: 'first' as const, label: FIRST_PAGE }]}
+                />
                 <button type="button" class="btn btn-secondary" onClick={() => chooseInContents('start')}>
                   {CHOOSE_PLACE}
                 </button>
@@ -167,16 +157,11 @@ export function BookAsRead() {
                 Ends at
               </span>
               <div class="as-read-choices">
-                <div class="joined-row">
-                  {foundEnd !== 'file' && (
-                    <button type="button" aria-pressed={endAt === 'found'} onClick={() => endAtLast(false)}>
-                      {endName(book, foundEnd)}
-                    </button>
-                  )}
-                  <button type="button" aria-pressed={endAt === 'last'} onClick={() => endAtLast(true)}>
-                    {LAST_PAGE}
-                  </button>
-                </div>
+                <PickOne
+                  value={endAt}
+                  onChange={(end) => endAtLast(end === 'last')}
+                  options={[...(foundEnd !== 'file' ? [{ value: 'found' as const, label: endName(book, foundEnd) }] : []), { value: 'last' as const, label: LAST_PAGE }]}
+                />
                 <button type="button" class={endAt === 'other' ? 'btn btn-secondary chosen' : 'btn btn-secondary'} onClick={() => chooseInContents('end')}>
                   {CHOOSE_PLACE}
                 </button>
