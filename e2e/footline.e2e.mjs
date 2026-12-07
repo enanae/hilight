@@ -38,7 +38,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Diary', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Diary', 'Copies', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
   const open = await layout(page);
   assert.ok(Math.abs(desk.bottom - open.height) < 1 && desk.top >= 0, `the desk rises from the screen's bottom (${JSON.stringify(desk)})`);
   assert.deepEqual(open.first, before.first, 'the text stays where it was');

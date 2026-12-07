@@ -26,6 +26,7 @@ import { chapterPlace, pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
 import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
+import { openCopies } from '../copies';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
 import { opening } from '../opening';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
@@ -49,6 +50,8 @@ const PLACES: Place[] = [
   { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
   { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
   { icon: 'diary', name: 'Diary', title: 'Your reading sessions: where you read and the words you saw', run: () => openDiary() },
+  // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
+  { icon: 'copies', name: 'Copies', title: 'Save or open a copy of your words, and undo changes to many words at once', run: () => openCopies() },
   { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },

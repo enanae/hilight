@@ -281,7 +281,8 @@
 }
 .desk.frame-sheet > .desk-places {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Nine places in three full rows: no place left alone on a row (Copies joined them, story KW5). */
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--gap-buttons);
   min-height: 0;
   padding: var(--space-4) var(--space-6) var(--space-6);

@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 
-export type DeskIconName = 'vocabulary' | 'warm-up' | 'diary' | 'contents' | 'text' | 'settings' | 'help' | 'sort';
+export type DeskIconName = 'vocabulary' | 'warm-up' | 'diary' | 'contents' | 'text' | 'settings' | 'help' | 'sort' | 'copies';
 
 const PATHS: Record<DeskIconName, JSX.Element> = {
   vocabulary: (
@@ -62,6 +62,14 @@ const PATHS: Record<DeskIconName, JSX.Element> = {
       <rect class="f2" x="4" y="13" width="16" height="7" rx="1.5" />
       <path class="f" d="M6.5 6.5l9-2 1.6 7.3-9 2z" />
       <path d="M4 13h4.5l1 2h5l1-2H20" />
+    </>
+  ),
+  // Two sheets, one over the other, the top one with its lines: copies of your words (story KW5, step 1 walk).
+  copies: (
+    <>
+      <rect class="f2" x="8" y="3" width="12" height="15" rx="1.5" />
+      <rect class="f" x="4" y="6" width="12" height="15" rx="1.5" />
+      <path d="M7 11h6M7 14h6M7 17h4" />
     </>
   ),
 };
