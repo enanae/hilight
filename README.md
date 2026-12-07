@@ -1,12 +1,19 @@
 # HiLight
 
-A small personal project for reading epub books in the language you are learning. Every word shows how well you know it, and a tap shows its definition. It is free and open source, with no account: your words stay on your device.
+Read epub books in the language you are learning, and see how well you know every word.
 
-**[Open HiLight](https://enanae.github.io/hilight/)**. It runs in the browser on a phone, tablet or computer, can be added to the home screen, and works offline once opened.
+**[Open HiLight](https://enanae.github.io/hilight/)**: free, no account, works offline.
 
-It is my own little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), a free browser extension inspired by [LingQ](https://www.lingq.com/). It works in 21 languages (English, Spanish, French, German, Italian, Portuguese, Korean, Japanese, Chinese, Arabic, Russian, Hindi, Thai, Vietnamese, Turkish, Polish, Dutch, Swedish, Norwegian, Danish and Finnish), with a free starter book for 15 of them.
+<p>
+  <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, the next words are marked Known." />
+  <img src="docs/readme/dark.png" width="300" alt="The same page in the dark scheme: new words underlined, a learning word highlighted, known words plain." />
+</p>
 
-This is one person's project, so expect bugs and things to change. If something breaks or you have an idea, [open an issue](https://github.com/enanae/hilight/issues) or say hello in [Discussions](https://github.com/enanae/hilight/discussions).
+Underlined: unknown. Highlighted: learning. Plain: known.
+
+Tested with English, Spanish, French, German, Italian, Japanese, Korean, Chinese and Norwegian. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+
+This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
 The rest of this page is for developers.
 
