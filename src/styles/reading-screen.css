@@ -1523,6 +1523,19 @@ span.panel-nav-close {
 /* === The low word sheet on a phone (stories LP1 to LP5, study A of "Stepping through words with less on screen") ===
    The grab handle, one line about the word, a state line while there is something to undo, then the bottom band in
    the same place as in the whole panel (the levels and ‹ Close ›), without the tabs. About 197 px with three levels. */
+/* The low sheet's top row holds only the handle's bar (and the chapter's edge beside it): 24 px, the bar 10 px from the
+   top, so that the word sits close under it (Ane, 7 Dec: the gaps around the line were too big). */
+.hl-popup-sheet.word-panel.word-panel-low-sheet {
+  --top-row: 24px;
+}
+.word-panel-low-sheet .hl-popup-handle::before {
+  top: 10px;
+}
+/* Under the line, 8 px to the levels rather than the whole panel's 16: the levels and ‹ Close › stay where they are, the
+   sheet only loses height at its top. */
+.hl-popup-sheet.word-panel.word-panel-low-sheet .word-panel-band:has(> .panel-nav) {
+  padding-top: 8px;
+}
 .word-panel-low-sheet > .hl-popup-body {
   gap: 0;
   padding: 0 var(--panel-gutter);
@@ -1531,10 +1544,9 @@ span.panel-nav-close {
 .word-panel-low {
   display: flex;
   align-items: center;
-  /* With its padding, 50 px: the sheet is 197 px with three levels, as in study A. */
+  /* As tall as a button, so that Show definition or Name fits without the line growing (LP2), and no taller. */
   box-sizing: border-box;
-  min-height: 50px;
-  padding-bottom: 5px;
+  min-height: var(--target-min);
   overflow: hidden;
   cursor: pointer;
   /* A drag on the line moves the sheet, as the handle does (LP3). */
