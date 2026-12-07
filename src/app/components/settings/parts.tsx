@@ -19,10 +19,13 @@ export function BookSection({ title, children, class: className }: { title: stri
   );
 }
 
-/** One on/off setting: its name (16 px) with a short muted line under it, and a switch on the right. */
-export function BookSwitch(props: { label: string; hint?: ComponentChildren; checked: boolean; onChange(on: boolean): void }): JSX.Element {
+/**
+ * A setting that is on or off: its name, at most one short line in ink under it (rule GT5), and the switch. `sample`
+ * draws what the setting does under the row, for a setting a picture shows better than words.
+ */
+export function BookSwitch(props: { label: string; hint?: ComponentChildren; sample?: ComponentChildren; checked: boolean; onChange(on: boolean): void }): JSX.Element {
   const id = useId();
-  const { label, hint, checked, onChange } = props;
+  const { label, hint, sample, checked, onChange } = props;
   return (
     <div class="book-switch">
       <span class="book-switch-text">
@@ -50,6 +53,7 @@ export function BookSwitch(props: { label: string; hint?: ComponentChildren; che
           event.currentTarget.click();
         }}
       />
+      {sample && <div class="book-switch-sample">{sample}</div>}
     </div>
   );
 }
