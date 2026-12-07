@@ -10,7 +10,7 @@ import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
-import { chosenStartSteps, practicePhrases, sessionSize, stepsExplained } from '../src/practice/settings';
+import { chosenStartSteps, practicePhrases, sessionSize } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
@@ -75,7 +75,6 @@ beforeEach(async () => {
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 6;
   chosenStartSteps.value = {};
-  stepsExplained.value = [];
   practicePhrases.value = 'mixed';
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
 });
@@ -294,20 +293,23 @@ describe('practice: three steps', () => {
     expect(key).toContain('missed');
   });
 
-  it('the first end screen in a language says what the steps are, once (FS10)', async () => {
+  it('the end screen draws the steps as a ladder, with the words that climbed into each (GT2)', async () => {
     await save(['casa']);
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.practice-explain')?.textContent).toMatch(/^Each word climbs three steps: Recognise/);
-    expect(stepsExplained.value).toEqual(['es']);
+    const column = (name: string) => [...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith(name))!;
+    expect([...document.querySelectorAll('.step-ladder-name')].map((n) => n.textContent)).toEqual(['Recognise', 'Remember', 'Produce']);
+    // A Learning word starts at Remember: a right answer moves it up into Produce.
+    expect(column('Produce').querySelector('.step-ladder-chip')!.textContent).toMatch(/^casa ↑/);
+    expect(column('Remember').querySelector('.step-ladder-chip')).toBeNull();
+    expect(document.querySelector('.practice-explain')).toBeNull();
     cleanup();
-    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 2, level: 1 });
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.practice-end')).toBeTruthy();
-    expect(document.querySelector('.practice-explain')).toBeNull();
+    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all three$/);
   });
 
   it('Back takes the last answer back: the card, its dot and its record are as they were', async () => {
@@ -729,9 +731,11 @@ describe('the warm-up (P4)', () => {
     expect(currentWord()).toBe('rabo');
     for (let i = 0; i < 3; i++) await answer(true);
     expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
-    const [known, withLearning] = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
-    expect(known).toMatch(/^Known in Chapter III \d+%$/);
-    expect(withLearning).toMatch(/^If you count the Learning words you got right when you last practised them \d+% → \d+%/);
+    // GT2: the chapter with the share before → now, and a key of two totals.
+    expect(document.querySelector('.practice-end-share-head')!.textContent).toMatch(/^Chapter III\d+% → \d+%$/);
+    const [known, withLearning] = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);
+    expect(known).toMatch(/^\d+% Known$/);
+    expect(withLearning).toMatch(/^\d+% with the Learning words you got right$/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });
