@@ -1,0 +1,67 @@
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { tokenize, wordKey, wordsOf } from '../src/text/tokenizer';
+import { hasVietnameseWords, joinVietnameseWords, loadVietnameseWords, parseVietnameseWords, setVietnameseWords } from '../src/text/vietnamese-words';
+
+const words = (text: string) => tokenize(text, 'vi').filter((token) => token.isWord).map((token) => token.text);
+
+describe('Vietnamese words of more than one syllable', () => {
+  let list: ReadonlySet<string>;
+
+  beforeAll(async () => {
+    expect(await loadVietnameseWords()).toBe(true);
+    list = (await import('../src/text/vietnamese-words-list')).default.split('\n').reduce((set, word) => set.add(word), new Set<string>());
+  });
+
+  afterEach(() => setVietnameseWords(list));
+
+  it('joins the syllables of a word in the list, from a Global Storybooks story', () => {
+    expect(words('Xe đạp của anh thấp tè.')).toEqual(['Xe đạp', 'của', 'anh', 'thấp', 'tè']);
+    expect(words('Anh rời khỏi nhà và chuyển vào rừng sống. Và sống như vậy nhiều năm nữa.')).toEqual([
+      'Anh', 'rời khỏi', 'nhà', 'và', 'chuyển', 'vào', 'rừng', 'sống', 'Và', 'sống', 'như vậy', 'nhiều', 'năm', 'nữa',
+    ]);
+  });
+
+  it('takes the longest word: three syllables before two', () => {
+    expect(list.has('học sinh')).toBe(true);
+    expect(list.has('trường trung học')).toBe(true);
+    expect(words('Em là học sinh trường trung học.')).toEqual(['Em', 'là', 'học sinh', 'trường trung học']);
+  });
+
+  it('keeps the text exactly, and saves the word in lower case', () => {
+    const text = 'Cô giáo đi xe đạp đến trường học.';
+    const tokens = tokenize(text, 'vi');
+    expect(tokens.map((token) => token.text).join('')).toBe(text);
+    expect(wordsOf(text, 'vi')).toEqual(['cô giáo', 'đi', 'xe đạp', 'đến', 'trường học']);
+  });
+
+  it('matches text stored with letters and marks apart (NFD), keeping it as printed', () => {
+    const text = 'Xe đạp của anh.'.normalize('NFD');
+    const [bicycle] = tokenize(text, 'vi');
+    expect(bicycle!.text).toBe('Xe đạp'.normalize('NFD'));
+    expect(wordKey(bicycle!, 'vi')).toBe('xe đạp');
+  });
+
+  it('joins across a line break, saved with a plain space; not across punctuation', () => {
+    const [bicycle] = tokenize('xe\nđạp', 'vi');
+    expect(bicycle).toEqual({ text: 'xe\nđạp', isWord: true, lemma: 'xe đạp' });
+    expect(words('Đó là xe, đạp mạnh!')).toEqual(['Đó', 'là', 'xe', 'đạp', 'mạnh']);
+    expect(words('xe  đạp')).toEqual(['xe', 'đạp']);
+  });
+
+  it('leaves each syllable a word without the list, and other languages alone', () => {
+    setVietnameseWords(null);
+    expect(hasVietnameseWords()).toBe(false);
+    expect(words('Xe đạp của anh thấp tè.')).toEqual(['Xe', 'đạp', 'của', 'anh', 'thấp', 'tè']);
+    setVietnameseWords(list);
+    expect(wordsOf('học sinh', 'fr')).toEqual(['học', 'sinh']);
+  });
+
+  it('joins with a given list', () => {
+    const tokens = tokenize('ba con mèo', 'en');
+    expect(joinVietnameseWords(tokens, parseVietnameseWords('con mèo\n')).map((token) => token.text)).toEqual(['ba', ' ', 'con mèo']);
+  });
+
+  it('loads the list once', async () => {
+    expect(await loadVietnameseWords()).toBe(false);
+  });
+});

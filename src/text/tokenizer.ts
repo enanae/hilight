@@ -5,7 +5,10 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
+import { straightApostrophes } from './apostrophes';
 import { applyCorrections, correctionsFor } from './corrections';
+import { joinVietnameseWords } from './vietnamese-words';
+import { withThaiCompounds } from './thai-words';
 
 export interface Token {
   text: string;
@@ -165,6 +168,8 @@ function splitWords(text: string, locale: string): Token[] {
   }
   if (language === 'fr') return withoutEuphonicT(tokens);
   if (language === 'ja') return withoutPrintedReadings(tokens);
+  if (language === 'vi') return joinVietnameseWords(tokens);
+  if (language === 'th') return withThaiCompounds(tokens);
   return PROCLITICS[language] ? withProclitics(tokens, PROCLITICS[language]) : tokens;
 }
 
@@ -247,14 +252,14 @@ const normalised = new Map<string, Map<string, string>>();
 /** Past this many words a locale's answers are dropped and kept again from the start, so that the map stays small. */
 const MAX_NORMALISED = 50_000;
 
-/** NFC, locale-aware lower case, trimmed. */
+/** NFC, locale-aware lower case, trimmed, with straight apostrophes ("don’t" is "don't", see apostrophes.ts). */
 export function normalizeWord(word: string, locale: string): string {
   let known = normalised.get(locale);
   if (!known) normalised.set(locale, (known = new Map()));
   let key = known.get(word);
   if (key === undefined) {
     if (known.size >= MAX_NORMALISED) known.clear();
-    key = word.normalize('NFC').toLocaleLowerCase(locale).trim();
+    key = straightApostrophes(word.normalize('NFC').toLocaleLowerCase(locale).trim());
     known.set(word, key);
   }
   return key;
@@ -298,7 +303,8 @@ const withLinesJoined = (text: string) => text.replace(LONE_LINE_BREAK, (lineBre
 /**
  * Where each sentence of the text starts and ends, as the browser's sentence
  * segmenter finds them, with its pieces put back together where it broke a
- * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word after a full stop.
+ * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word after a full stop. Thai is cut
+ * again at its spaces (atThaiSpaces).
  */
 export function sentenceBounds(text: string, locale: string): { start: number; end: number }[] {
   const bounds: { start: number; end: number }[] = [];
@@ -309,5 +315,25 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || (STARTS_LOWER.test(part.segment) && ENDS_WITH_STOP.test(text.slice(last.start, last.end))))) last.end = end;
     else bounds.push({ start, end });
   }
-  return bounds;
+  return primaryTag(locale) === 'th' ? bounds.flatMap((bound) => atThaiSpaces(text, bound)) : bounds;
+}
+
+/**
+ * Thai ends a sentence with a space, not a full stop, so the browser's segmenter gives a whole paragraph as one
+ * sentence. A space (or a run of them) between two Thai characters ends a sentence; the space stays with the
+ * sentence before it, as the segmenter keeps a full stop's space. A space next to a number or a word in another
+ * script ("ปี 2024 เขา") does not.
+ */
+const THAI_SENTENCE_GAP = /(?<=\p{Script=Thai})[ \t\u00a0]+(?=\p{Script=Thai})/gu;
+
+function atThaiSpaces(text: string, { start, end }: { start: number; end: number }): { start: number; end: number }[] {
+  const pieces: { start: number; end: number }[] = [];
+  let from = start;
+  for (const gap of text.slice(start, end).matchAll(THAI_SENTENCE_GAP)) {
+    const to = start + gap.index + gap[0].length;
+    pieces.push({ start: from, end: to });
+    from = to;
+  }
+  pieces.push({ start: from, end });
+  return pieces;
 }

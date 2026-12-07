@@ -122,6 +122,12 @@ describe('a book that is not from Gutenberg', () => {
     expect(await storyStart(bookOf('<h1>Jeg liker å lese</h1><p>Jeg liker å lese.</p>'), 'nb')).toBeNull();
   });
 
+  it('takes a short sentence in Arabic or Hindi for text, scripts without lowercase letters, also when it ends in ؟ or ।', async () => {
+    const title = (name: string) => `<h1>${name}</h1><p>African Storybook</p>`;
+    expect(await findStoryStart(bookOf(title('قصص من أفريقيا'), '<h1>النار</h1><p>لِمَنْ سَأقْرَأُ الْيَوْمَ؟</p>'), 'ar')).toMatchObject({ sectionIndex: 1, textOffset: 0 });
+    expect(await findStoryStart(bookOf(title('अफ़्रीका की कहानियाँ'), '<h1>आग</h1><p>देखो, आग है।</p>'), 'hi')).toMatchObject({ sectionIndex: 1, textOffset: 0 });
+  });
+
   it('such as the Korean starter book, which opens past its title page at its first story', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/ko.epub')).buffer);
     expect(await findStoryStart(book, 'ko')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: '금도끼' });
@@ -143,10 +149,19 @@ describe('a book that is not from Gutenberg', () => {
     ['pl', 'Lubię czytać!', 'Liczymy zwierzęta'],
     ['nl', 'Ik hou van lezen!', 'Dieren tellen'],
     ['pt', 'Eu gosto de ler', 'Contando os animais'],
+    ['ar', 'أُحِبُّ أَنْ أَقْرَأَ!', 'لِنَعُدَّ الحَيَوَانَاتِ'],
+    ['ru', 'Я люблю читать!', 'Считаем животных'],
+    ['hi', 'मुझे पढ़ना पसंद है!', 'जानवरों की गिनती'],
+    ['vi', 'Tôi thích đọc!', 'Đếm thú'],
+    ['tr', 'Okumayı seviyorum!', 'Hayvan sayımı'],
   ])('such as the %s starter book from Global Storybooks, which opens past its title page at the easiest story', async (language, first, second) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${language}.epub`)).buffer);
-    expect(await findStoryStart(book, language)).toMatchObject({ sectionIndex: 1, textOffset: 0, label: first });
-    expect(book.toc.map((item) => item.label).slice(1, 3)).toEqual([first, second]);
+    // The Arabic and Hindi stories write some marks in another order than the titles here, as the sites do: compared as the app compares words.
+    const nfc = (text: string | null | undefined) => text?.normalize('NFC');
+    const found = await findStoryStart(book, language);
+    expect(found).toMatchObject({ sectionIndex: 1, textOffset: 0 });
+    expect(nfc(found!.label)).toBe(nfc(first));
+    expect(book.toc.map((item) => nfc(item.label)).slice(1, 3)).toEqual([nfc(first), nfc(second)]);
   });
 
   it('such as the Chinese starter book, the same stories in Traditional characters as written in Taiwan', async () => {

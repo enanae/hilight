@@ -99,6 +99,20 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   await page.waitFor(() => document.querySelector('.start-current .start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
 }
 
+export async function arabicStarterBookOpensRightToLeft(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'ar', { within: '.start-language' });
+  await page.waitFor(() => document.querySelector('#upload-area')?.textContent.includes('قصص من أفريقيا'), { message: 'the Arabic starter book offered' });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Arabic starter book open' });
+  // Past its title page, at the easiest story, read from right to left.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent.normalize('NFC') === 'أُحِبُّ'.normalize('NFC'), { timeout: 10_000, message: 'the book open on "أُحِبُّ أَنْ أَقْرَأَ!"' });
+  const [first, second] = await page.evaluate(() => window.__e2e.words().slice(0, 2).map((word) => word.getBoundingClientRect().left));
+  assert.ok(second < first, 'the second word to the left of the first');
+}
+
 export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);

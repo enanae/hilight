@@ -25,6 +25,8 @@ import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
+import { loadVietnameseWords } from '../text/vietnamese-words';
+import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
@@ -45,6 +47,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
+import { joinApostropheSpellings } from './join-apostrophes';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
@@ -787,6 +790,8 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 }
 
 async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
+  // Started first so that the book's first page is most often split with it already.
+  const wordList = loadWordList(language.value);
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;
@@ -806,12 +811,31 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
   void useFormTable(language.value);
+  void useThaiWords(language.value);
+  void wordList.then((changed) => {
+    if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+  });
 }
 
-/** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
+/** Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts). Resolves true when it newly came into use. */
+function loadWordList(code: string): Promise<boolean> {
+  return code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : Promise.resolve(false);
+}
+
+/** For a Thai book: fetch the Thai word list, then split the page again with the compounds it lists joined (thai-words.ts). */
+async function useThaiWords(code: string): Promise<void> {
+  if (code.split('-')[0] !== 'th' || hasThaiWords()) return;
+  if (await loadThaiWords()) wordSplitting.value = { count: wordSplitting.value.count + 1, language: code };
+}
+
+/**
+ * Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly,
+ * and join words saved under two apostrophes ("don’t" and "don't").
+ */
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
+  await joinApostropheSpellings(code).catch((error: unknown) => console.error('[hilight] could not join apostrophe spellings:', error));
 }
 
 export function closeBook(): void {

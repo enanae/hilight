@@ -16,12 +16,26 @@ import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
 import { cleanNoteText, joinNotes } from '../notes/store';
+import { hasTypographicApostrophe, straightApostrophes } from '../text/apostrophes';
 
 export type { PhraseDefinition, PhraseVariant, SavedPhrase } from './db';
 
 /** The id a phrase is saved under: its words' saved forms, in order. */
 export function phraseId(words: readonly string[]): string {
   return words.join(' ');
+}
+
+/**
+ * The phrase with its words' saved forms under the straight apostrophe, as words are saved (src/text/apostrophes.ts):
+ * "don’t worry" is "don't worry". The text as printed stays. The phrase itself when it has no other apostrophe.
+ */
+export function withStraightWords(row: SavedPhrase): SavedPhrase {
+  if (!hasTypographicApostrophe(JSON.stringify([row.words, row.variants ?? [], row.notSame ?? []]))) return row;
+  const words = row.words.map(straightApostrophes);
+  const next: SavedPhrase = { ...row, id: phraseId(words), words };
+  if (row.variants) next.variants = row.variants.map((v) => ({ ...v, words: v.words.map(straightApostrophes), forms: v.forms.map(straightApostrophes) }));
+  if (row.notSame) next.notSame = [...new Set(row.notSame.map(straightApostrophes))];
+  return next;
 }
 
 function isTextOrNull(value: unknown): value is string | null {
@@ -217,8 +231,10 @@ export function createPhraseStore(): PhraseStore {
       if (!Array.isArray(rows)) throw new Error('Expected an array of rows');
       const byLanguage = new Map<string, SavedPhrase[]>();
       for (const value of rows as unknown[]) {
-        const row = cleanPhrase(value);
-        if (!row) continue;
+        const clean = cleanPhrase(value);
+        if (!clean) continue;
+        // An older file may have "don’t worry": saved under the straight apostrophe, as words are.
+        const row = withStraightWords(clean);
         const group = byLanguage.get(row.language);
         if (group) group.push(row);
         else byLanguage.set(row.language, [row]);

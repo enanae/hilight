@@ -1,6 +1,7 @@
 /**
  * Builds a starter book from Global Storybooks for one of the languages whose
- * Gutenberg starters were in the spelling of their time or badly made (checked
+ * Gutenberg starters were in the spelling of their time or badly made, or that
+ * had no starter at all (Arabic, Hindi, Russian, Turkish, Vietnamese; checked
  * December 2026): the graded African Storybook stories in that language,
  * easiest first, as norwegian-book.mjs does for Norwegian. Only the stories
  * under a CC BY licence are taken, and the last page credits each story's
@@ -21,9 +22,86 @@ const ROOT = 'https://global-asp.github.io/';
 
 /**
  * What each book says in its own language. `folkTales` names the origin of the three folk tales,
- * which have no writer; `credit(story, origin)` is one line of the last page.
+ * which have no writer; `credit(story, origin)` is one line of the last page. `author` is the
+ * title page's name for African Storybook, where the book's script is not the Latin alphabet.
  */
 export const LANGUAGES = {
+  ar: {
+    site: 'storybooks-arabic/stories/ar/',
+    // In Arabic, like the rest of the book, so that no English words are read as unknown Arabic ones.
+    title: 'قصص من أفريقيا',
+    author: 'كتب القصص الأفريقية',
+    contents: 'المحتويات',
+    level: 'المستوى',
+    about: 'عن هذا الكتاب',
+    written: (name) => `كتبها ${name}`,
+    folkTales: ['حكاية شعبية من الزولو', 'حكاية شعبية من الجنوب الأفريقي', 'حكاية شعبية من غانا'],
+    credit: (s, origin) => `${origin}، ترجمها ${s.translator}. المصدر: ${s.source}. الرخصة: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `القصص من African Storybook (https://africanstorybook.org/)، وقد تُرجمت إلى العربية لـ Global Storybooks (${site}). هنا النص وحده، من دون الصور.`,
+      'لكل قصة رخصة من رخص المشاع الإبداعي (Creative Commons) تسمح لأي شخص بأن يشاركها ويغيّرها، ما دام يذكر من كتبها ومن ترجمها.',
+    ],
+  },
+  hi: {
+    site: 'storybooks-danmark/stories/hi/',
+    // In Hindi, like the rest of the book, so that no English words are read as unknown Hindi ones.
+    title: 'अफ़्रीका की कहानियाँ',
+    author: 'अफ़्रीकी कहानी पुस्तक',
+    contents: 'विषय-सूची',
+    level: 'स्तर',
+    about: 'इस किताब के बारे में',
+    written: (name) => `लेखक: ${name}`,
+    folkTales: ['ज़ुलु लोककथा', 'दक्षिणी अफ़्रीका की लोककथा', 'घाना की लोककथा'],
+    credit: (s, origin) => `${origin}, अनुवाद: ${s.translator}। स्रोत: ${s.source}। लाइसेंस: ${s.licence} (${s.licenceUrl})।`,
+    intro: (site) => [
+      `ये कहानियाँ African Storybook (https://africanstorybook.org/) से ली गई हैं और Global Storybooks (${site}) के लिए हिंदी में अनुवाद की गई हैं। यहाँ केवल पाठ है, चित्र नहीं।`,
+      'हर कहानी का एक Creative Commons लाइसेंस है, जिससे कोई भी उसे साझा कर सकता है और बदल सकता है, बशर्ते वह उन लोगों के नाम दे जिन्होंने उसे लिखा और अनुवाद किया।',
+    ],
+  },
+  ru: {
+    site: 'storybooks-danmark/stories/ru/',
+    // In Russian, like the rest of the book, so that no English words are read as unknown Russian ones.
+    title: 'Истории из Африки',
+    author: 'Африканская книга историй',
+    contents: 'Содержание',
+    level: 'Уровень',
+    about: 'Об этой книге',
+    written: (name) => `Автор: ${name}`,
+    folkTales: ['Народная сказка зулусов', 'Народная сказка юга Африки', 'Народная сказка Ганы'],
+    credit: (s, origin) => `${origin}, перевод: ${s.translator}. Источник: ${s.source}. Лицензия: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Эти истории взяты из African Storybook (https://africanstorybook.org/) и переведены на русский язык для Global Storybooks (${site}). Здесь только текст, без картинок.`,
+      'У каждой истории есть лицензия Creative Commons: любой может делиться ею и изменять её, если называет тех, кто её написал и перевёл.',
+    ],
+  },
+  tr: {
+    site: 'storybooks-danmark/stories/tr/',
+    title: "Global Storybooks'tan Hikâyeler",
+    contents: 'İçindekiler',
+    level: 'Seviye',
+    about: 'Bu kitap hakkında',
+    written: (name) => `Yazan: ${name}`,
+    folkTales: ['Bir Zulu halk masalı', "Afrika'nın güneyinden bir halk masalı", "Gana'dan bir halk masalı"],
+    credit: (s, origin) => `${origin}, çeviren: ${s.translator}. Kaynak: ${s.source}. Lisans: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Hikâyeler African Storybook'tan (https://africanstorybook.org/) alındı ve Global Storybooks (${site}) için Türkçeye çevrildi. Burada resimler olmadan yalnızca metin var.`,
+      'Her hikâyenin bir Creative Commons lisansı var: onu yazanların ve çevirenlerin adı verildiği sürece herkes onu paylaşabilir ve değiştirebilir.',
+    ],
+  },
+  vi: {
+    site: 'storybooks-danmark/stories/vi/',
+    title: 'Truyện từ Global Storybooks',
+    contents: 'Mục lục',
+    level: 'Cấp độ',
+    about: 'Về cuốn sách này',
+    written: (name) => `Tác giả: ${name}`,
+    folkTales: ['Truyện dân gian của người Zulu', 'Truyện dân gian miền nam châu Phi', 'Truyện dân gian Ghana'],
+    credit: (s, origin) => `${origin}, người dịch: ${s.translator}. Nguồn: ${s.source}. Giấy phép: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Các truyện này lấy từ African Storybook (https://africanstorybook.org/) và được dịch sang tiếng Việt cho Global Storybooks (${site}). Ở đây chỉ có phần chữ, không có tranh.`,
+      'Mỗi truyện có một giấy phép Creative Commons, cho phép mọi người chia sẻ và thay đổi truyện, miễn là ghi tên những người đã viết và dịch truyện.',
+    ],
+  },
   da: {
     site: 'storybooks-danmark/stories/da/',
     title: 'Fortællinger fra Global Storybooks',
@@ -187,7 +265,7 @@ ${stories.map((story) => `<li>${escape(story.title)}. ${escape(text.credit(story
   const book = {
     identifier: `hilight-starter-${language}-global-storybooks`,
     title: text.title,
-    author: 'African Storybook',
+    author: text.author ?? 'African Storybook',
     language,
     source: site,
     rights: 'Stories from African Storybook, translated for Global Storybooks, under CC BY 3.0 or CC BY 4.0 (each named on the last page)',

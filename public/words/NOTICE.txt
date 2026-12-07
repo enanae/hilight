@@ -1,0 +1,10 @@
+HiLight word lists (files <lang>.txt.gz)
+
+1. Thai (th.txt.gz)
+   From words_th.txt of PyThaiNLP (https://github.com/PyThaiNLP/pythainlp, pythainlp/corpus/words_th.txt,
+   branch dev, commit 269d0f9, fetched 2026-12-07), a list of Thai words made by the PyThaiNLP project.
+   Licence: Creative Commons Zero 1.0 Universal Public Domain Dedication (CC0 1.0,
+   https://creativecommons.org/publicdomain/zero/1.0/), as stated in pythainlp/corpus/corpus_license.md.
+   (PyThaiNLP's code is under the Apache License 2.0; its own word lists are CC0.)
+   Changes: only entries written wholly in Thai letters and marks were kept (no spaces, digits or Latin);
+   spellings were normalised to NFC, sorted and gzipped (tools/build-thai-words.mjs).
