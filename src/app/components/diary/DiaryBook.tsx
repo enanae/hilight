@@ -21,6 +21,7 @@ import { language, levels, modal, vocabularyVersion } from '../../state';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
+import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
 import { UndoMarks } from './UndoMarks';
 
@@ -59,6 +60,7 @@ function DiaryList(): JSX.Element {
       <header class="diary-title">
         <p>Each time you sit down to read, the book keeps a page.</p>
       </header>
+      <PanelTapHint />
       <label class="diary-search">
         <span class="visually-hidden">Find a word in the diary</span>
         <Icon name="search" />
@@ -241,6 +243,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
       {sitting.words.length > 0 ? (
         <>
           <h4 class="diary-label">Words in this session</h4>
+          <PanelTapHint />
           <ul class="diary-word-rows">
             {sitting.words.map((w) => (
               <li key={w.word}>

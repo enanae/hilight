@@ -23,6 +23,7 @@ import { middleLevels } from '../../known-words';
 import { offPath } from '../../level-order';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
+import { PanelTapHint } from '../vocab/PanelTapHint';
 import { BackButton } from './BackButton';
 import { ReadinessBar } from './ReadinessBar';
 import { frameCloseIsMain } from '../frame/frame-place';
@@ -151,6 +152,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           </p>
         )}
         {offers && <p class="practice-calm">{offers}</p>}
+        <PanelTapHint />
         <ul class="practice-end-rows">
           {rows.map((row) => {
             const pick = chosen.get(row.item) ?? row.level;
