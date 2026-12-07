@@ -6,6 +6,7 @@
  * word's dictionary form.
  */
 import { applyCorrections, correctionsFor } from './corrections';
+import { joinVietnameseWords } from './vietnamese-words';
 
 export interface Token {
   text: string;
@@ -165,6 +166,7 @@ function splitWords(text: string, locale: string): Token[] {
   }
   if (language === 'fr') return withoutEuphonicT(tokens);
   if (language === 'ja') return withoutPrintedReadings(tokens);
+  if (language === 'vi') return joinVietnameseWords(tokens);
   return PROCLITICS[language] ? withProclitics(tokens, PROCLITICS[language]) : tokens;
 }
 
