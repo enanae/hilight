@@ -511,7 +511,7 @@ export function openSettingsAt(place: SettingsPlace, returnTo: SettingsReturn | 
   modal.value = 'settings';
 }
 
-/** What HiLight sends and keeps, in one place: Settings at the Data page (story DD8). */
+/** What HiLight sends out and keeps, in one place: Settings at the Data page (story DD8). */
 export function openDataPage(returnTo: SettingsReturn | null = null): void {
   openSettingsAt({ page: 'privacy' }, returnTo);
 }

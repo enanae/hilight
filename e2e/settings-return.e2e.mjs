@@ -83,14 +83,14 @@ export async function helpComesBackWhereItWasLeft(ctx) {
     const page = await openSpanish(ctx, size);
     await page.openPlace('Help');
     await page.waitFor(() => document.querySelector('.modal.help-content'), { message: 'Help open' });
-    await page.evaluate(() => window.__e2e.button('What HiLight sends', '.modal.help-content').scrollIntoView({ block: 'center' }));
-    const before = await buttonRect(page, 'What HiLight sends', '.modal.help-content');
-    await page.clickButton('What HiLight sends', { within: '.modal.help-content' });
+    await page.evaluate(() => window.__e2e.button('Privacy', '.modal.help-content').scrollIntoView({ block: 'center' }));
+    const before = await buttonRect(page, 'Privacy', '.modal.help-content');
+    await page.clickButton('Privacy', { within: '.modal.help-content' });
     await settingsOpen(page);
     assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="privacy"]')), `${size}: Settings opens at what leaves the device`);
     await closeSettingsBy(page, how);
     await page.waitFor(() => document.querySelector('.modal.help-content'), { message: `${size}, ${how}: Help open again` });
-    assertSamePlace(before, await buttonRect(page, 'What HiLight sends', '.modal.help-content'), `${size}, ${how}: What HiLight sends`);
+    assertSamePlace(before, await buttonRect(page, 'Privacy', '.modal.help-content'), `${size}, ${how}: Privacy`);
     await page.close?.();
   });
 }
