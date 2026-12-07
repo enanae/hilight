@@ -124,6 +124,15 @@ const SHAPES = {
       <path d="M7.14 11.03h5.83M7.14 13.94h5.83M7.14 16.86h3.4" />
     </>
   ),
+  // Two word cards, the front one with a highlighted word: practising your words (start page step 4, GT4). The word
+  // takes its level's colour where the icon sits inside an element with data-level (start-screen.css).
+  'word-cards': (
+    <>
+      <path d="M7.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 21 5v8a1.5 1.5 0 0 1-1.5 1.5H18" />
+      <rect x="3" y="8.5" width="15" height="11" rx="1.5" />
+      <rect class="icon-word" x="6.5" y="12.25" width="8" height="3.5" rx="0.75" fill="currentColor" fill-opacity=".14" stroke="none" />
+    </>
+  ),
   // The tabs' icons (shared parts SP2, SP7): one motif, the highlighted word, as a soft-filled box. Drawn in
   // shared-parts/icons/, fitted to one size and weight.
   // Reading: the open book with a highlighted word.

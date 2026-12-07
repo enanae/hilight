@@ -122,10 +122,11 @@
   visibility: hidden;
 }
 
-/* --- New reader: three steps, a first book, their own book. --- */
+/* --- New reader: four steps on a 2 x 2 grid (GT4), a first book, their own book. Each step shows what the book
+   shows: centred, its number, its name in ink, then the picture. --- */
 .start-steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   margin: var(--space-7) 0 0;
   padding: 0;
@@ -136,8 +137,12 @@
 .start-step {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6) var(--space-5);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border-color: transparent;
+  background: var(--fill);
+  text-align: center;
   counter-increment: step;
 }
 
@@ -145,8 +150,9 @@
   content: counter(step);
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  flex: none;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--primary-fill);
   color: var(--on-primary);
@@ -154,15 +160,44 @@
   font-weight: 600;
 }
 
+.start-step > .start-tile-title {
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
 .start-step-picture {
-  margin-top: auto;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .start-step-word {
   font-family: var(--font-book);
   font-size: var(--text-xl);
+  line-height: 1.2;
   color: var(--text);
+}
+
+/* Step 2: the underlined word with a small definition card under it, as the word panel shows it. */
+.start-step-looked-up {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.start-step-definition {
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--text-base);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Step 4: the cards' word wears the Learning colour. */
+.start-step-cards .icon-word {
+  fill: var(--level-band, currentColor);
+  fill-opacity: 1;
 }
 
 .start-first {
