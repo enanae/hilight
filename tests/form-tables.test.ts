@@ -89,6 +89,21 @@ describe('the Norwegian genitive -s', () => {
   });
 });
 
+describe('the name of a letter', () => {
+  // As the Spanish table has it: "es" is listed first as the plural of the letter "e", then as a form of ser.
+  const table = parseFormTable('#hilight-forms 1 lemma-edits\ne 1s|0\nser 0es|1 0eres\n');
+
+  it('comes after the other dictionary forms of a form', () => {
+    expect(lookUpForms(table, 'es', 'es')).toEqual({ self: 'es', candidates: ['ser', 'e'] });
+    expect(storeWith({ es: table }).store.formOf('es', 'es')).toBe('ser');
+  });
+
+  it('stays when it is the only one', () => {
+    const letters = parseFormTable('#hilight-forms 1 lemma-edits\no 1es\n');
+    expect(lookUpForms(letters, 'es', 'oes')).toEqual({ self: 'oes', candidates: ['o'] });
+  });
+});
+
 /** A forms store with these tables and levels, as the vocabulary gives them (rank: higher is further along). */
 function storeWith(tables: Record<string, FormTable>, levels: Record<string, Record<string, number>> = {}) {
   let current = tables;
