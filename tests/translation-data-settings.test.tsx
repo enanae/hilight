@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DataPage } from '../src/app/components/settings/DataPage';
+import { PrivacyPage as DataPage } from '../src/app/components/settings/DataPage';
 import { TRANSLATION_CACHE } from '../src/translate/files';
 
 // The engine's own removal stops its worker and then deletes the cache, as bergamot.ts does.

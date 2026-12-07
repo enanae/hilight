@@ -115,12 +115,96 @@ const SHAPES = {
       <path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.25h3" />
     </>
   ),
-  // Two sheets, the front one with its lines: copies of your words (story KW5).
+  // Two sheets, the front one with its lines: copies of your words (story KW5), and Settings' Data tab (SP7: one thing,
+  // one picture). Fitted to the family's size (shared parts icons, 7 Dec).
   copies: (
     <>
-      <path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h9A1.5 1.5 0 0 1 20 4.5v12a1.5 1.5 0 0 1-1.5 1.5H16" />
-      <rect x="4" y="6" width="12" height="15" rx="1.5" />
-      <path d="M7 11h6M7 14h6M7 17h3.5" />
+      <path d="M8.11 6.17V4.71A1.46 1.46 0 0 1 9.57 3.25h8.75A1.46 1.46 0 0 1 19.78 4.71v11.66a1.46 1.46 0 0 1-1.46 1.46H15.89" />
+      <rect x="4.22" y="6.17" width="11.66" height="14.58" rx="1.46" />
+      <path d="M7.14 11.03h5.83M7.14 13.94h5.83M7.14 16.86h3.4" />
+    </>
+  ),
+  // The tabs' icons (shared parts SP2, SP7): one motif, the highlighted word, as a soft-filled box. Drawn in
+  // shared-parts/icons/, fitted to one size and weight.
+  // Reading: the open book with a highlighted word.
+  'tab-reading': (
+    <>
+      <path d="M12 6.34c-1.65-1.44-4.12-2.06-8.75-2.06v13.38c4.63 0 7.1.62 8.75 2.06 1.65-1.44 4.12-2.06 8.75-2.06V4.28c-4.63 0-7.1.62-8.75 2.06zM12 6.34v13.38" />
+      <rect x="14.06" y="9.43" width="4.73" height="3.91" rx="1.03" fill="currentColor" fill-opacity=".3" stroke="none" />
+    </>
+  ),
+  // Study: a word card over the practice dots.
+  'tab-study': (
+    <>
+      <rect x="3.69" y="3.25" width="16.63" height="11.25" rx="2.15" />
+      <path d="M8.09 8.92h7.82" />
+      <circle cx="7.11" cy="19.19" r="1.56" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="19.19" r="1.56" fill="currentColor" stroke="none" />
+      <circle cx="16.89" cy="19.19" r="1.56" />
+    </>
+  ),
+  // Edits: a page with the Fix tab's pencil.
+  'tab-edits': (
+    <>
+      <path d="M16.67 10.97V7.88l-4.63-4.63H3.81v17.49h6.17" />
+      <path d="M12.04 3.25V7.88H16.67" />
+      <path d="M6.9 10.97h6.17M6.9 14.57h3.6" />
+      <path d="M12.04 20.75l.62-2.68 5.04-5.04a1.44 1.44 0 0 1 2.06 2.06l-5.04 5.04z" />
+    </>
+  ),
+  // In context: lines of text with the word highlighted in one.
+  'tab-context': (
+    <>
+      <path d="M3.25 3.77h17.49M3.25 20.23h12.35M3.25 12h2.57" />
+      <rect x="7.88" y="8.4" width="12.86" height="7.2" rx="2.06" fill="currentColor" fill-opacity=".14" />
+      <path d="M10.46 12h7.72" />
+    </>
+  ),
+  // Test: a card with a question mark, over a line.
+  'tab-test': (
+    <>
+      <rect x="3.25" y="3.25" width="17.49" height="12.86" rx="2.26" fill="currentColor" fill-opacity=".14" />
+      <path d="M9.94 7.47a2.06 2.06 0 1 1 2.78 1.96c-.51 .21-.82 .62-.82 1.13v.41" />
+      <circle cx="12" cy="13.03" r="1.03" fill="currentColor" stroke="none" />
+      <path d="M3.25 20.75h17.49" />
+    </>
+  ),
+  // Forms: a table of forms, one cell highlighted.
+  'tab-forms': (
+    <>
+      <rect x="3.25" y="3.25" width="17.49" height="17.49" rx="2.57" />
+      <path d="M12 3.25v17.49M3.25 12h17.49" />
+      <path d="M12 12h8.75v6.17a2.57 2.57 0 0 1-2.57 2.57h-6.17z" fill="currentColor" fill-opacity=".3" stroke="none" />
+    </>
+  ),
+  // Fix: a highlighted word and the pencil.
+  'tab-fix': (
+    <>
+      <rect x="3.25" y="3.93" width="12.35" height="8.55" rx="1.9" fill="currentColor" fill-opacity=".14" />
+      <path d="M6.1 8.2h6.65" />
+      <path d="M10.38 20.07l.85-3.61 6.65-6.65a1.66 1.66 0 0 1 2.38 2.38l-6.65 6.65z" />
+    </>
+  ),
+  // Keys: a key cap.
+  'tab-keys': (
+    <>
+      <rect x="3.25" y="3.25" width="17.49" height="17.49" rx="3.6" />
+      <path d="M3.25 16.63h17.49" />
+      <path d="M8.4 11.49L12 7.88l3.6 3.6" />
+    </>
+  ),
+  // Words: one highlighted word.
+  'tab-word': (
+    <>
+      <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.74" fill="currentColor" fill-opacity=".14" />
+      <path d="M7.62 12h8.75" />
+    </>
+  ),
+  // Phrases: a highlighted phrase over two lines.
+  'tab-phrase': (
+    <>
+      <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.74" fill="currentColor" fill-opacity=".14" />
+      <path d="M7.08 9.27h9.85M7.08 14.73h6.02" />
     </>
   ),
   // A big A and a small a: the Text sheet (size, scheme, spacing).
@@ -142,6 +226,8 @@ const SHAPES = {
       <rect x="13" y="17" width="8.5" height="4.5" rx="1" />
     </>
   ),
+  // A play button's triangle, as a line drawing with soft corners: hear a sound or a word.
+  play: <path d="M8.25 5.6v12.8a.75.75 0 0 0 1.13.65l10.1-6.4a.75.75 0 0 0 0-1.3L9.38 4.95a.75.75 0 0 0-1.13.65z" />,
   alert: (
     <>
       <circle cx="12" cy="12" r="9" />

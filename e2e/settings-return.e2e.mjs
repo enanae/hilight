@@ -27,11 +27,11 @@ async function openSpanish(ctx, size) {
 }
 
 function settingsOpen(page) {
-  return page.waitFor(() => document.querySelector('.modal.settings-book .book-tabs'), { message: 'Settings open' });
+  return page.waitFor(() => document.querySelector('.modal.settings-book .book-page'), { message: 'Settings open' });
 }
 
 async function closeSettingsBy(page, how) {
-  // Escape goes one step at a time (story CF8): from a page inside Settings, first to its contents, then out.
+  // Escape goes one step at a time (story CF8): from a page inside Settings, first to its tab, then out.
   if (how === 'escape') {
     await page.key('Escape');
     if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) await page.key('Escape');
@@ -87,7 +87,7 @@ export async function helpComesBackWhereItWasLeft(ctx) {
     const before = await buttonRect(page, 'What HiLight sends', '.modal.help-content');
     await page.clickButton('What HiLight sends', { within: '.modal.help-content' });
     await settingsOpen(page);
-    assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="data"]')), `${size}: Settings opens at Data`);
+    assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="privacy"]')), `${size}: Settings opens at what leaves the device`);
     await closeSettingsBy(page, how);
     await page.waitFor(() => document.querySelector('.modal.help-content'), { message: `${size}, ${how}: Help open again` });
     assertSamePlace(before, await buttonRect(page, 'What HiLight sends', '.modal.help-content'), `${size}, ${how}: What HiLight sends`);
@@ -125,7 +125,7 @@ export async function wordListComesBackAsItWasLeft(ctx) {
     const before = await buttonRect(page, 'Find names in this book', '#vocab-panel');
     await page.clickButton('Find names in this book', { within: '#vocab-panel' });
     await settingsOpen(page);
-    assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="fix"]')), `${size}: Settings opens at Fix`);
+    assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="edits"]')), `${size}: Settings opens at Edits`);
     await closeSettingsBy(page, how);
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: `${size}, ${how}: the word list still open` });
     assertSamePlace(before, await buttonRect(page, 'Find names in this book', '#vocab-panel'), `${size}, ${how}: Find names in this book`);

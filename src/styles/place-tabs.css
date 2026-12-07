@@ -1,0 +1,51 @@
+/* === Tabs: parts of a place (style guide part 7, shared parts SP2) ===
+   A 24 px line icon above a 15 px word, each tab an equal share of a 60 px row. The chosen tab: a 56 × 32 soft pill
+   behind its icon, icon and word in ink at 600. The others: icon and word in the second ink. No bar, no ink fill. */
+.place-tabs {
+  display: flex;
+  flex: none;
+  height: 60px;
+  margin-top: 6px;
+}
+
+.place-tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2, var(--text-muted));
+  font: 400 15px / 18px var(--font-ui);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.place-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.place-tab[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.place-tab[aria-current='page'] > .place-tab-icon {
+  background: var(--fill-strong);
+}
+
+@media (hover: hover) {
+  .place-tab:not([aria-current='page']):hover > .place-tab-icon {
+    background: var(--fill);
+  }
+}

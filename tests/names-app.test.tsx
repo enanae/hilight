@@ -141,22 +141,6 @@ describe('names on the Fix page', () => {
     expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
   });
 
-  it('has a line on the contents page that says what the search found', async () => {
-    const { ContentsPage } = await import('../src/app/components/settings/ContentsPage');
-    const onGo = vi.fn();
-    const { unmount } = render(<ContentsPage onGo={onGo} />);
-    const line = () => screen.getByRole('button', { name: /^Names in this book/ });
-    expect(line().textContent).toContain('Not looked for yet');
-    fireEvent.click(line());
-    expect(onGo).toHaveBeenCalledWith({ page: 'fix' });
-    unmount();
-    await search(NAMES);
-    fireEvent.click(chip('燕城', true));
-    cleanup();
-    render(<ContentsPage onGo={onGo} />);
-    expect(line().textContent).toContain('2 found');
-  });
-
   it('says so when nothing is found', async () => {
     await search([]);
     expect(screen.getByText('No likely names found.')).toBeTruthy();

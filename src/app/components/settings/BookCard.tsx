@@ -11,7 +11,6 @@
  * card's foot) or moves the word one level along; a finger held on a word
  * opens the strip of levels above it, or gives the meaning, and a right-click
  * does the opposite of a click. A level set here is the word's real level.
- * Each gesture says which square of the map it was (`onGesture`).
  */
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
@@ -36,12 +35,6 @@ import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpa
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { titleOf } from '../../book-titles';
 
-/** A row and a column of the gesture map. */
-export interface GestureUsed {
-  row: 'finger' | 'mouse';
-  column: 'tap' | 'hold';
-}
-
 /** What a gesture on the card does: the definition, one level along (a click), the tap rule (QM3), or the strip of levels. */
 type CardAction = 'meaning' | 'step' | 'mark' | 'strip';
 
@@ -59,7 +52,7 @@ const CARD_CSS = '.book-content{max-width:none;margin:0;padding:12px 16px 0}.boo
 /** Where the card's own messages are said. */
 const CARD_KEY = 'book-card';
 
-export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }): JSX.Element {
+export function BookCard(): JSX.Element {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [meaningOf, setMeaningOf] = useState<string | null>(null);
@@ -79,7 +72,7 @@ export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }):
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  useCardGestures(host, lang, onGesture, setMeaningOf);
+  useCardGestures(host, lang, setMeaningOf);
 
   return (
     <div class="book-card">
@@ -248,7 +241,7 @@ interface Press {
 }
 
 /** The gestures on the card's words, as the gesture map sets them. */
-function useCardGestures(host: { current: HTMLElement | null }, lang: string, onGesture: (used: GestureUsed) => void, showMeaning: (word: string | null) => void): void {
+function useCardGestures(host: { current: HTMLElement | null }, lang: string, showMeaning: (word: string | null) => void): void {
   useEffect(() => {
     const content = host.current?.shadowRoot?.getElementById('hilight-book');
     if (!content) return;
@@ -297,7 +290,7 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
       } catch {
         return showError('Could not save that change. Please try again.');
       }
-      showUndo(`“${span.textContent ?? word}” is now ${levelName(levels.value, level)}`, undoSet(vocabulary, lang, previous), { place: 'setting', key: CARD_KEY });
+      showUndo(`${span.textContent ?? word}: ${levelName(levels.value, level)}`, undoSet(vocabulary, lang, previous), { place: 'setting', key: CARD_KEY });
     }
 
     function pick(span: HTMLElement): (index: number) => void {
@@ -327,13 +320,12 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
 
     function hold(current: Press): void {
       if (press !== current) return;
-      // A mouse held down gives the meaning, as in the book; it is not a square of the map.
+      // A mouse held down gives the definition, as in the book.
       if (current.mouse) {
         press = null;
         return act('meaning', current.span);
       }
       current.held = fingerHold();
-      onGesture({ row: 'finger', column: 'hold' });
       if (current.held === 'strip') act('strip', current.span);
     }
 
@@ -355,7 +347,6 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
         return pick(current.span)(chosen);
       }
       if (current.held === 'meaning') return act('meaning', current.span);
-      onGesture({ row: current.mouse ? 'mouse' : 'finger', column: 'tap' });
       act(current.mouse ? click() : fingerTap(), current.span);
     }
 
@@ -364,7 +355,6 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
       const span = wordAt(event.target);
       // A finger's long press brings a context menu on some phones: the hold decides there.
       if (!span || press) return;
-      onGesture({ row: 'mouse', column: 'hold' });
       act(rightClick(), span);
     }
 

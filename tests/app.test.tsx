@@ -101,13 +101,13 @@ describe('App', () => {
     });
   });
 
-  it('opens the settings book from the header at its contents, and the text size steps from dot to dot within its range on Try on', async () => {
+  it('opens Settings from the header on Reading, and the text size steps from dot to dot within its range on Text', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await findDialog('Settings');
     fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
-    const book = screen.getByRole('dialog', { name: 'Try on your book' });
+    const book = screen.getByRole('dialog', { name: /^Text/ });
     act(() => void (fontSize.value = 17));
     const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
     // A size kept from before the dots steps to the next dot: 17, then 18, then 20.
@@ -127,12 +127,12 @@ describe('App', () => {
     act(() => void (fontSize.value = 18));
   });
 
-  it('lists the parts on the contents page, and sets line spacing, the right edge and the layout of vertical books', async () => {
+  it('has four tabs, and sets line spacing, the right edge and the layout of vertical books on Text', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    const headings = [...dialog.querySelectorAll('.contents-heading')].map((h) => h.textContent);
-    expect(headings).toEqual(['Try on your book', 'How you study', 'When something looks wrong', 'Your data']);
+    const tabs = [...dialog.querySelectorAll('.place-tab')].map((tab) => tab.textContent);
+    expect(tabs).toEqual(['Reading', 'Study', 'Edits', 'Data']);
     fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
@@ -144,11 +144,11 @@ describe('App', () => {
     });
   });
 
-  it('shows the default book language on the Fix page, and choosing another calls changeLanguage', async () => {
+  it('shows the default book language on Edits, from the Language row, and choosing another calls changeLanguage', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Language/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^English/ }));
     const pill = within(dialog).getByRole('button', { name: 'Default book language: English' });
     fireEvent.click(pill);
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Korean' }));
@@ -166,11 +166,11 @@ describe('App', () => {
     expect(document.getElementById('live-region')).toBe(region);
   });
 
-  /** Settings open at "When something looks wrong", with "your own dictionary link" chosen. */
+  /** Settings open at Edits, with "your own dictionary link" chosen. */
   async function chooseOwnDictionary(): Promise<HTMLElement> {
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: Wiktionary' }));
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary link' }));
     return dialog;
@@ -200,21 +200,20 @@ describe('App', () => {
     expect(within(dialog).queryByRole('textbox', { name: 'Dictionary link' })).toBeNull();
   });
 
-  it('saves a typed dictionary link when Escape leaves its page, and shows it on Data too', async () => {
+  it('saves a typed dictionary link when Escape closes Settings, and shows it under Data too', async () => {
     render(<App />);
     const dialog = await chooseOwnDictionary();
     const field = within(dialog).getByRole('textbox', { name: 'Dictionary link' });
     fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
-    // Escape goes one step at a time (round E, CF8): from the Fix page to the contents page, then out of Settings.
-    expect(modal.value).toBe('settings');
-    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Close' }), { key: 'Escape' });
+    // Edits is a tab, not a step in: Escape closes Settings (round E, CF8).
     expect(modal.value).toBeNull();
 
     act(() => void (modal.value = 'settings'));
     const again = await findDialog('Settings');
     fireEvent.click(within(again).getByRole('button', { name: 'Data' }));
+    fireEvent.click(within(again).getByRole('button', { name: /^Words you look up go to your dictionary/ }));
     expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary link' })).toBeTruthy();
     act(() => void (modal.value = null));
   });
@@ -283,7 +282,7 @@ describe('App', () => {
     expect(problem.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
     // One description of what goes out: Settings at the Data page (story DD8).
     fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
-    const dialog = await findDialog('Your data');
+    const dialog = await findDialog('What leaves this device');
     expect(dialog.textContent).toContain('Goes out');
     expect(dialog.textContent).toContain("Wikimedia's privacy policy");
     expect(dialog.textContent).toContain('GoatCounter');
@@ -294,7 +293,7 @@ describe('App', () => {
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Try on' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     // Set in the book's own stylesheet, inside the card's shadow root.
     const card = () => dialog.querySelector<HTMLElement>('.book-card-text > div')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
     expect(card().lang).toBe('ar');
