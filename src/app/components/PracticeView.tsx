@@ -388,7 +388,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   } else {
     body = (
       <>
-        <SessionDots dots={dotsOf(run)} phrases={withPhraseCards(run)} />
+        <SessionDots dots={dotsOf(run)} />
         {cardFor(item, run)}
       </>
     );
