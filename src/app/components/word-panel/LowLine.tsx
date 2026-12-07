@@ -11,6 +11,7 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
+import { PickOne } from '../PickOne';
 import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
@@ -107,13 +108,14 @@ function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
   return (
     <div class="word-panel-low-forms-line" onClick={(event) => event.stopPropagation()}>
       {/* Placeholder text, for the writer. */}
-      <div class="joined-row word-panel-low-forms" role="group" aria-label="Looked up as, here" lang={lang}>
-        {forms.offered.map((form) => (
-          <button key={form} type="button" aria-pressed={form === forms.current} onClick={() => form !== forms.current && forms.onPick(form)}>
-            <span class="cell-label">{form}</span>
-          </button>
-        ))}
-      </div>
+      <PickOne
+        label="Looked up as, here"
+        class="word-panel-low-forms"
+        lang={lang}
+        value={forms.current}
+        onChange={(form) => form !== forms.current && forms.onPick(form)}
+        options={forms.offered.map((form) => ({ value: form, label: form }))}
+      />
       <span class="word-panel-low-forms-label" aria-hidden="true">
         Looked up as
       </span>

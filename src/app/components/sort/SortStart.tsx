@@ -12,6 +12,7 @@ import { sortOnlyNote, sortSitting, sortSize } from '../../sort';
 import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
+import { PickOne } from '../PickOne';
 import { Key } from './sort-parts';
 
 interface Props {
@@ -51,31 +52,25 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           <p class="sort-label" id="sort-which">
             Which words
           </p>
-          <div class="joined-row joined-column sort-sources" role="group" aria-labelledby="sort-which">
-            {sources.map(({ id }) => {
+          <PickOne
+            labelledBy="sort-which"
+            column
+            class="sort-sources"
+            value={source.id}
+            onChange={onChoose}
+            options={sources.map(({ id }) => {
               const about = SOURCES.find((s) => s.id === id)!;
               const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
-              return (
-                <button type="button" key={id} aria-pressed={id === source.id} onClick={() => onChoose(id)}>
-                  <span class="sort-source-name cell-label">{about.name}</span>
-                  <span class="sort-source-detail">{detail}</span>
-                </button>
-              );
+              return { value: id, label: about.name, labelClass: 'sort-source-name', detail: <span class="sort-source-detail">{detail}</span> };
             })}
-          </div>
+          />
           {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden but keeps its
               room, so the Sort button below stays under the finger from one choice to the other (R19). */}
           <div class="sort-how-many" hidden={source.id === 'before'} inert={source.id === 'before'}>
             <p class="sort-label" id="sort-how-many">
               How many
             </p>
-            <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
-              {SESSION_SIZES.map((n) => (
-                <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
-                  <span class="cell-label">{n}</span>
-                </button>
-              ))}
-            </div>
+            <PickOne labelledBy="sort-how-many" class="sort-sizes" value={SESSION_SIZES.find((n) => n === size) ?? null} onChange={(n) => (sortSize.value = n)} options={SESSION_SIZES.map((n) => ({ value: n, label: n }))} />
           </div>
           {take < size ? (
             <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>

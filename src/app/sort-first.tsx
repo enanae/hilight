@@ -16,6 +16,7 @@ import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMea
 import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
 import { Icon } from './components/Icon';
+import { PickOne } from './components/PickOne';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch, pressWord } from './input-modality';
 import { firstGestureLine, tipWay } from './tips';
@@ -178,14 +179,15 @@ export function TapQuestion({ onPick, look = 'book' }: { onPick?(): void; look?:
       <p class="tap-question-label" id={`tap-question-${look}`}>
         A tap on a word
       </p>
-      <div class="joined-row" role="group" aria-labelledby={`tap-question-${look}`}>
-        <button type="button" aria-pressed={!marks} onClick={() => pick(false)}>
-          <span class="cell-label">Shows its definition</span>
-        </button>
-        <button type="button" aria-pressed={marks} onClick={() => pick(true)}>
-          <span class="cell-label">Marks it</span>
-        </button>
-      </div>
+      <PickOne
+        labelledBy={`tap-question-${look}`}
+        value={marks}
+        onChange={pick}
+        options={[
+          { value: false, label: 'Shows its definition' },
+          { value: true, label: 'Marks it' },
+        ]}
+      />
       <div class="tap-question-hints">
         <p class={marks ? 'tap-question-held' : undefined}>Tap a word for its definition, then pick a level under it. Try it on the text below.</p>
         <p class={marks ? undefined : 'tap-question-held'}>
