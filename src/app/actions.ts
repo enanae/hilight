@@ -26,6 +26,7 @@ import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { loadVietnameseWords } from '../text/vietnamese-words';
+import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
@@ -809,6 +810,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
   void useFormTable(language.value);
+  void useThaiWords(language.value);
   void wordList.then((changed) => {
     if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
   });
@@ -817,6 +819,12 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
 /** Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts). Resolves true when it newly came into use. */
 function loadWordList(code: string): Promise<boolean> {
   return code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : Promise.resolve(false);
+}
+
+/** For a Thai book: fetch the Thai word list, then split the page again with the compounds it lists joined (thai-words.ts). */
+async function useThaiWords(code: string): Promise<void> {
+  if (code.split('-')[0] !== 'th' || hasThaiWords()) return;
+  if (await loadThaiWords()) wordSplitting.value = { count: wordSplitting.value.count + 1, language: code };
 }
 
 /** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
