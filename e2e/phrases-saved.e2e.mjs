@@ -105,7 +105,7 @@ export async function phoneUndoTakesTheSavedPhraseBack(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await selectThree(page);
   await choose(page, 'Learning');
-  const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo'); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
+  const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Undo')); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
   await page.click(undo.x, undo.y);
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]'), { message: 'the level taken back: none picked' });
   // Closed without a level, the phrase is not saved (Ane, 4 Dec, in place of story M4), and nothing says it was.

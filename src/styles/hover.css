@@ -34,7 +34,7 @@
   }
   /* Rows that open a page, and tabs other than the current one. By role and shape rather than one screen's
      classes, so they keep working when a screen is redrawn. */
-  :is(.contents-line, button.settings-row, [role='tab']:not([aria-selected='true']), .book-tab:not([aria-current='page'])):hover,
+  :is(.contents-line, button.settings-row, [role='tab']:not([aria-selected='true'], .place-tab), .book-tab:not([aria-current='page'])):hover,
   .hl-assumed-change.hl-assumed-change:hover {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));

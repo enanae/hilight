@@ -162,7 +162,7 @@ describe('the phrase sheet', () => {
   it('has the word panel\'s band: four tabs, the levels with none picked, and ‹ Close ›', async () => {
     open(0, 2, 'El gato duerme mucho.');
     await screen.findByText('[El gato duerme]');
-    expect([...document.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent)).toEqual(['In context', 'Words', 'Other forms', 'Note']);
+    expect([...document.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent)).toEqual(['In context', 'Words', 'Forms', 'Note']);
     const levels = await screen.findByRole('group', { name: 'Phrase level' });
     expect(levels.querySelector('[aria-pressed="true"]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();

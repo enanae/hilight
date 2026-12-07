@@ -53,7 +53,7 @@ export async function aWordsWholePanelHasFiveTabsWithFixLast(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['In context', 'Definitions', 'Other forms', 'Note', 'Fix']);
+  assert.deepEqual(await tabs(page), ['In context', 'Definitions', 'Forms', 'Note', 'Fix']);
   await shot(page, 'phone-1-tabs');
 }
 
@@ -70,7 +70,7 @@ export async function formsNoLongerHoldsTheFixes(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await page.wholeSheet();
-  await page.clickButton('Other forms', { within: '.hl-popup' });
+  await page.clickButton('Forms', { within: '.hl-popup' });
   await page.settled({ atLeast: 200 });
   const text = await tabText(page);
   assert.ok(text.length > 0, 'the Forms tab has text');

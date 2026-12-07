@@ -70,12 +70,12 @@ describe('In context', () => {
   });
 });
 
-describe('Other forms', () => {
+describe('Forms', () => {
   it('lays the verb out as a table by mood and tense, forms met wearing their mark, and a tap shows their sentences', async () => {
     forms.learn('es', 'canto', 'cantar');
     sheet({ book: bookOf(['Yo canto. Yo canto bien.', 'Quiero cantar.']) });
     await screen.findByText('1 of 3');
-    fireEvent.click(screen.getByRole('tab', { name: 'Other forms' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('Present');
     expect(screen.getByText('2 of 8 forms seen in this book. Grey ones you haven’t met yet.')).toBeTruthy();
     expect([...document.querySelectorAll('.vt-moods button')].map((b) => b.textContent)).toEqual(['Indicative', 'Subjunctive']);
@@ -98,7 +98,7 @@ describe('Other forms of a noun or adjective (VT17)', () => {
     forms.learn('es', 'chicas', 'chico');
     const group = { key: 'chico', words: [{ word: 'chico', level: 1 as const }] };
     sheet({ group, book: bookOf(['Las chicas cantan.']) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Other forms' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('masculine');
     const rows = [...document.querySelectorAll('.vt-form-grid tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
     expect(rows).toEqual([
@@ -126,7 +126,7 @@ describe('the last row', () => {
 
   it('has no Family tab where the language has no family data', () => {
     sheet({ book: null });
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['In context', 'Other forms']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['In context', 'Forms']);
   });
 
   it('shows the note under the definition', async () => {

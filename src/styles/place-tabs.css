@@ -35,17 +35,67 @@
   border-radius: 16px;
 }
 
-.place-tab[aria-current='page'] {
+.place-tab:is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) {
   color: var(--text);
   font-weight: 600;
 }
 
-.place-tab[aria-current='page'] > .place-tab-icon {
+.place-tab:is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) > .place-tab-icon {
   background: var(--fill-strong);
 }
 
 @media (hover: hover) {
-  .place-tab:not([aria-current='page']):hover > .place-tab-icon {
+  .place-tab:not([aria-current='page'], [aria-selected='true'], [aria-pressed='true']):hover > .place-tab-icon {
     background: var(--fill);
   }
+}
+
+.place-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The word panel's tabs: above the level row, on the panel's bar, with a hairline above. */
+.word-panel-tabs.place-tabs {
+  margin-top: 0;
+  padding: 4px 4px 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+/* Five tabs on a phone: 14 px words, so "In context" in 600 keeps clear of "Definitions" at 375 px. */
+.word-panel-tabs > .place-tab {
+  font-size: 14px;
+  letter-spacing: -0.3px;
+}
+/* Beside the book on a computer the panel is narrow: the words a little smaller so five fit. */
+.hl-popup-side .word-panel-tabs > .place-tab {
+  font-size: 13px;
+}
+
+/* Sideways, in a title row (Vocabulary's Words / Phrases): a 22 px icon beside the word, the soft pill around both.
+   Drawn 36 px high; a finger can press 44 px. */
+.place-tabs-sideways {
+  flex: none;
+  gap: 4px;
+  height: auto;
+  margin: 0;
+}
+.place-tabs-sideways > .place-tab {
+  position: relative;
+  flex: none;
+  flex-direction: row;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 18px;
+  font-size: 15px;
+}
+.place-tabs-sideways > .place-tab::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
+  background: var(--fill-strong);
 }

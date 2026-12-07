@@ -850,29 +850,7 @@
 .vocab-panel > .vocab-header .frame-title {
   font: 600 24px / 1.25 var(--font-book);
 }
-/* Words / Phrases: a small pick-one in the title row. */
-.vt-kind {
-  flex: none;
-  border-radius: 8px;
-}
-.vt-kind > button {
-  position: relative;
-  box-sizing: border-box;
-  /* A set width: picking one never changes either button's size, whatever the font draws bold (design rule 2). */
-  width: 5.5rem;
-  min-height: 36px;
-  padding: 0 8px;
-  font-size: 14px;
-}
-/* Drawn 36 px high as in the mockup; a finger can press 44 px. */
-.vt-kind > button::after {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-.vt-kind > button[aria-pressed='true'] {
-  font-weight: 600;
-}
+/* Words / Phrases: the tab look, sideways, in the title row (place-tabs.css .place-tabs-sideways). */
 .vt-kind-label {
   display: inline-grid;
 }
@@ -1099,48 +1077,28 @@
   border-top: 0;
   background: var(--desk);
 }
-.vt-caption {
-  margin: 0 2px 4px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
 .vt-level-row {
   border-radius: 10px;
+  grid-template-columns: 0.7fr;
+  grid-auto-columns: minmax(0, 1fr);
 }
+/* One thing per cell (SP2): All, then each level's "Aa" as the level row draws it, at the level row's size. */
 .vt-level-row > button {
-  flex-direction: column;
-  gap: 2px;
   min-height: 44px;
   padding: 0 2px;
-  font-size: 12px;
-  line-height: 1.1;
+  font-size: var(--text-base);
 }
 .vt-level-row > .vt-level-all {
   /* Narrower than a level's cell (VT2). */
   grid-column: span 1;
 }
-.vt-level-row {
-  grid-template-columns: 0.7fr;
-  grid-auto-columns: minmax(0, 1fr);
-}
-.vt-level-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vt-level-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.vt-level-count > .vb-band-dot {
-  width: 7px;
-  height: 7px;
+.vt-level-sample {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* === A word or phrase opened from the list (VT6, VT9, VT15, VT16, VT17): its own page ===
@@ -1199,18 +1157,9 @@
   min-height: 44px;
   padding: 0 4px;
 }
-/* The tabs (In context, Other forms, Family): a pick-one row in the bottom bar, in thumb reach (story IN1). */
+/* The tabs (In context, Forms, Family): the tab look (place-tabs.css), first in the bottom bar, in thumb reach. */
 .vt-tabs {
-  display: flex;
-  margin-bottom: 8px;
-}
-.vt-tabs > button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 15px;
-  white-space: nowrap;
+  margin: 0 -12px 4px;
 }
 .vt-word-page {
   flex: 1 1 auto;
@@ -1802,9 +1751,8 @@
 /* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
    a little narrower there so the title is never covered (finished edges, iPhone-native round). */
 @media (min-width: 600.02px) {
-  .vocab-panel > .vocab-header .vt-kind > button {
-    width: 4.5rem;
-    padding: 0 6px;
+  .vocab-panel > .vocab-header .vt-kind > .place-tab {
+    padding: 0 8px;
   }
 }
 

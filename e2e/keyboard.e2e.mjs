@@ -24,7 +24,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   // Enter opens the desk on its first place; Tab moves along the places; Escape closes it, back on the footline.
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk') && document.activeElement?.textContent === 'Vocabulary', { message: 'Enter opened the desk on Vocabulary' });
-  for (let i = 0; i < 3; i++) await page.key('Tab');
+  for (let i = 0; i < 4; i++) await page.key('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Contents', 'Tab moves along the places');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#desk') === null, { message: 'Escape closed the desk' });
@@ -35,7 +35,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open again' });
-  for (let i = 0; i < 3; i++) await page.key('Tab');
+  for (let i = 0; i < 4; i++) await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Enter opened the contents' });
   assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close');
