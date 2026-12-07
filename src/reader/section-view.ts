@@ -4,6 +4,7 @@
  */
 import themeCss from '../styles/book-theme.css?inline';
 import wordsCss from '../styles/book-words.css?inline';
+import tapHintCss from '../styles/panel-tap-hint.css?inline';
 import { DEFAULT_LEVELS } from '../levels/config';
 import { levelsCss } from '../levels/marks';
 import type { Section } from '../types';
@@ -37,7 +38,7 @@ export function createSectionView(host: HTMLElement): SectionView {
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
   const bookStyle = doc.createElement('style');
   const appStyle = doc.createElement('style');
-  appStyle.textContent = `${themeCss}\n${wordsCss}`;
+  appStyle.textContent = `${themeCss}\n${wordsCss}\n${tapHintCss}`;
   // Before the app's styles: the word rules there (names, the setting that hides unknown marks) win over a level's.
   const levelStyle = doc.createElement('style');
   levelStyle.textContent = levelCss;

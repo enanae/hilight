@@ -150,7 +150,7 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
   const card = await page.evaluate(() => {
     const el = window.__e2e.root().querySelector('.hl-this-sitting');
     el.scrollIntoView({ block: 'center' });
-    return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button')].map((b) => b.textContent) };
+    return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button:not(.panel-tap-hint-close)')].map((b) => b.textContent) };
   });
   assert.equal(card.words, 3, 'the three words of the sitting');
   assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this session']);

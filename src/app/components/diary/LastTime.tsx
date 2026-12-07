@@ -12,6 +12,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { lastTime, openDiary } from '../../diary';
 import { vocabularyVersion } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';
+import { PanelTapHint } from '../vocab/PanelTapHint';
 
 const SHOWN_WORDS = 12;
 
@@ -38,6 +39,7 @@ export function LastTime(): JSX.Element | null {
       {words.length > 0 && (
         <>
           <h3 class="diary-label">Words from that session</h3>
+          <PanelTapHint />
           <p class="diary-words book-lang" lang={sitting.language}>
             {words.map((w) => (
               <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>

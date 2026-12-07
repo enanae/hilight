@@ -63,6 +63,7 @@ import { marksOf, placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/s
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
+import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
@@ -231,6 +232,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
       <p class="hl-end-legend" lang={sitting.language}>
         {from}, {whenSaid(sitting.start)}.
       </p>
+      <PanelTapHint />
       <p class="hl-diary-words" lang={sitting.language}>
         {sitting.words.slice(0, SHOWN_WORDS).map((w) => (
           <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>

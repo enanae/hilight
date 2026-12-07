@@ -1,0 +1,34 @@
+/* The one line that says a tap on a word outside the book marks it, as in the book (R19 Q5, PanelTapHint.tsx). Also inside the book's own
+   stylesheet, for the chapter's end (section-view.ts). */
+.panel-tap-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.panel-tap-hint > span {
+  flex: 1;
+}
+.panel-tap-hint-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .panel-tap-hint-close:hover {
+    background: var(--surface-hover);
+  }
+}
