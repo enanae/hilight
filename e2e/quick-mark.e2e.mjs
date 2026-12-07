@@ -234,7 +234,7 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
     const b = document.querySelector('.sort-sources button');
     return { text: b.innerText, pressed: b.getAttribute('aria-pressed') };
   });
-  assert.match(first.text, /Marked while reading\s+Words you tapped New, still to get a level/);
+  assert.match(first.text, /Marked New\s+Words you tapped New, still to get a level/);
   assert.equal(first.pressed, 'true');
   await shot(page, 'qm6-sort');
   await page.clickButton('Sort 2 words', { partial: true });
@@ -279,7 +279,7 @@ export async function keysGiveLevelsInSort(ctx) {
   const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
   for (const word of ['casa', 'río']) await tapTo(page, word, '1');
   await page.openPlace('Sort');
-  await page.waitFor(() => /Marked while reading/.test(document.querySelector('.sort-sources')?.innerText ?? ''), { message: 'the start screen' });
+  await page.waitFor(() => /Marked New/.test(document.querySelector('.sort-sources')?.innerText ?? ''), { message: 'the start screen' });
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.give-count')?.textContent === '1 of 2', { message: 'the first card' });
   await page.key('3');

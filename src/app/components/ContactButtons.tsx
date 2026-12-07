@@ -11,7 +11,7 @@ export function ContactButtons(): JSX.Element {
   return (
     <span class="contact-buttons">
       <a class="btn btn-secondary" href={SAY_HELLO_URL} target="_blank" rel="noopener noreferrer">
-        Say hello
+        Send feedback
         <Icon name="out" class="btn-arrow" />
       </a>
       <a class="btn btn-secondary" href={REPORT_PROBLEM_URL} target="_blank" rel="noopener noreferrer">

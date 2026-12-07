@@ -85,7 +85,7 @@ describe('a new reader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
     expect(browse).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Say hello' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
     // Without books there are no tiles, so the links are the way to saved words and practice.
     expect(screen.getByRole('button', { name: 'Vocabulary' })).toBeTruthy();

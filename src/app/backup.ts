@@ -728,12 +728,12 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
   const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
-  if (parts.length === 0) return `Nothing new to add from this copy.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
+  if (parts.length === 0) return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
   const reload = summary.reload || summary.language !== undefined;
   const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
-  return `Added from the copy: ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
+  return `Added from the backup: ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
 }
 
 /**
@@ -813,7 +813,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
     made = await copyFile({ withBooks: true });
   } catch (error) {
     console.error('[vocab] backup failed:', error);
-    failure('Could not save a copy.', at);
+    failure('Could not make the backup.', at);
     return;
   }
   const { backup, file } = made;

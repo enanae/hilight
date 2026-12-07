@@ -95,7 +95,7 @@ function PhraseContext({ row }: { row: SavedPhrase }): JSX.Element {
       )}
       {variants.length > 0 && (
         <div class="vt-phrase-variants">
-          <p class="vt-phrase-also">Also met as</p>
+          <p class="vt-phrase-also">Also seen as</p>
           {variants.map((variant) => (
             <p key={variant.text} class="vt-sentence vt-phrase-variant book-lang" lang={row.language} dir="auto">
               {variant.sentence ? <MarkedSentence sentence={variant.sentence} phrase={variant.text} level={row.level} /> : variant.text}

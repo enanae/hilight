@@ -437,10 +437,10 @@ function FormsTab({
   const total = new Set(cells.map((c) => c.form)).size;
   const met = new Set(cells.filter((c) => c.met > 0).map((c) => c.form)).size;
   const intro = seen
-    ? `${formatCount(met)} of ${formatCount(total)} forms seen in this book.${met < total ? ' Grey ones you haven’t met yet.' : ''}`
-    : 'Open a book to see which forms you have met.';
+    ? `${formatCount(met)} of ${formatCount(total)} forms seen in this book.${met < total ? ' Grey ones you haven’t seen yet.' : ''}`
+    : 'Open a book to see which forms you have seen.';
   if (tables.length === 0) {
-    const plain = seen ? `${formatCount(times.size)} ${times.size === 1 ? 'form' : 'forms'} seen in this book. Grey ones you haven’t met yet.` : intro;
+    const plain = seen ? `${formatCount(times.size)} ${times.size === 1 ? 'form' : 'forms'} seen in this book. Grey ones you haven’t seen yet.` : intro;
     return <PlainForms group={group} language={language} times={times} intro={plain} onPickForm={onPickForm} />;
   }
   return (

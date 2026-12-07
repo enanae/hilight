@@ -140,7 +140,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
 
   // Sort this book's unknown words opens Sort with this book's words.
   await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Only the unknown words you have met in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
   await page.close();
 }
 

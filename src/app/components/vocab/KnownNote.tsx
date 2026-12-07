@@ -31,7 +31,7 @@ function SortUnknown({ book }: { book: Book }): JSX.Element | null {
   const words = unknownMetIn(lang, bookIdOf(book));
   if (words.size === 0) return null;
   return (
-    <button type="button" class="btn btn-secondary vt-sort-unknown" onClick={() => openSort(words, null, `Only the unknown words you have met in ${book.title}.`)}>
+    <button type="button" class="btn btn-secondary vt-sort-unknown" onClick={() => openSort(words, null, `Only the unknown words you have seen in ${book.title}.`)}>
       Sort this book’s unknown words
     </button>
   );

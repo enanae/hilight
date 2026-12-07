@@ -72,7 +72,7 @@ export function RoundMarkRest({
         <p>
           HiLight kept a note of{" "}
           {marked === 1 ? "this word" : `these ${formatCount(marked)} words`}.
-          To look them over, open Sort and choose "Marked known in one go".
+          To look them over, open Sort and choose "Marked known in bulk".
         </p>
         {/* Every message can be closed (R19). */}
         <button type="button" class="placed-message-close" aria-label="Dismiss" title="Dismiss" onClick={() => setNoteClosed(true)}>

@@ -54,7 +54,7 @@ export function StudyPage(): JSX.Element {
       </BookSection>
       <BookSection title="While you read">
         <BookSwitch
-          label="Words I read past become Known"
+          label="Turning the page marks new words known"
           hint="You can undo each page"
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}
