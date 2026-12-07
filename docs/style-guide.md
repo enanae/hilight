@@ -226,7 +226,7 @@ The placement register in the design synthesis has the full list, including what
 - **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
 - **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
 - **Close from Settings goes back to where you came from,** in one step (3 Dec).
-- **Contents is a plain grouped list:** chapter name left, pages left in grey on the right, the current row filled softly with a thin progress bar under it. No dotted leaders, no dashes, no length bar on other rows. Dotted leaders came last for all 7 readers (open points P3, locked 7 Dec).
+- **Contents is a plain grouped list:** chapter name left, pages left in grey on the right, the current row filled softly and marked with a thin ink bar. Rows keep their chapter number; a read chapter shows a tick in its place. The exact drawing is owned by the shared-components design ("Design shared components as one piece"). No dotted leaders, no dashes, no length bar on other rows. Dotted leaders came last for all 7 readers (open points P3, locked 7 Dec).
 - **Small actions in Settings are small soft-fill buttons** (32 px), not underlined text and not full-width rows with chevrons, which readers took for "opens a page" (open points P2, locked 7 Dec).
 - **The level row on the Vocabulary word page stays in the bottom bar.** Readers liked it under the headword (5 to 2, it reads in order), but there it sits in the top third of the screen, out of thumb reach (y 102 against 705 pt). Ane kept the bottom (7 Dec).
 
@@ -396,7 +396,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **(gap)** Undo still has several looks in the app (brand round, 7 Dec).
 
 ### Icons
-**Rule:** One icon family, line icons drawn in the text colour, the same stroke everywhere, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+**Rule:** One icon family, line icons on a 24 px grid with a 1.6 px stroke in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
 
 **Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
 
