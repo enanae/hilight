@@ -37,9 +37,14 @@ export function contentSecurityPolicy(scriptHashes: string[]): string {
   return directives.map(([name, sources]) => `${name} ${sources.join(' ')}`).join('; ');
 }
 
-/** The contents of each inline <script> (one without src) in `html`, in order. */
+/**
+ * The contents of each inline <script> (one without src) in `html`, in order. Data blocks
+ * (type="application/ld+json") are left out: the browser never runs them, so they need no hash.
+ */
 export function inlineScripts(html: string): string[] {
-  return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1] ?? '');
+  return [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)].map(
+    (match) => match[1] ?? '',
+  );
 }
 
 /** 'sha256-…', the hash a policy names to allow an inline script with exactly this text. */

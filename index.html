@@ -4,6 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HiLight — read epub books in the language you're learning</title>
+  <!-- What search engines, AI assistants and link previews say about HiLight. The address is the live site's;
+       the description is the start screen's own (StartScreen.tsx). tests/findable.test.ts keeps these in step. -->
+  <meta name="description" content="Read books in the language you are learning. Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later." />
+  <link rel="canonical" href="https://enanae.github.io/hilight/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HiLight" />
+  <meta property="og:title" content="HiLight" />
+  <meta property="og:description" content="Read books in the language you are learning. Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later." />
+  <meta property="og:url" content="https://enanae.github.io/hilight/" />
+  <meta property="og:image" content="https://enanae.github.io/hilight/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "HiLight",
+      "url": "https://enanae.github.io/hilight/",
+      "description": "Read books in the language you are learning. Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  </script>
   <!-- The tab icon, drawn for 16 px and 32 px (story I2; tools/home-screen-images.mjs). No SVG here: browsers would take it over these. -->
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -139,8 +164,16 @@
       for (var i = 0; i < places.length; i++) places[i].textContent = title;
     })();
   </script>
+  <!-- Also what AI assistants read: their crawlers do not run the script, so this is all of the start screen they see. -->
   <noscript>
-    <p style="padding:2em;font-family:sans-serif">HiLight needs JavaScript enabled in your browser to run.</p>
+    <!-- Without the script, the empty app and the frame above would hide this text for good. -->
+    <style>#app, #boot-frame { display: none; }</style>
+    <div style="padding:2em;font-family:sans-serif;max-width:40em">
+      <h2>Read books in the language you are learning</h2>
+      <p>Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your words across every book so you can practise them later.</p>
+      <p>HiLight is my own little take on <a href="https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda">Vocab Tracker</a>, a free browser extension that is itself inspired by <a href="https://www.lingq.com/">LingQ</a>. It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website.</p>
+      <p>HiLight needs JavaScript enabled in your browser to run.</p>
+    </div>
   </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
