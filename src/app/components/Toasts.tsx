@@ -58,20 +58,35 @@ const FOOTER_GAP = 0;
  * `bottom` is where the stack would sit without it (above the count bar).
  */
 export function footerLift(area: HTMLElement, bottom: number): number {
+  return footerPlace(area, bottom).lift;
+}
+
+/**
+ * Where the stack goes to clear a pinned footer: the lift (as footerLift), and the footer's own left and right edges
+ * when it is narrower than the window, as a laptop's column beside the book is. The line then sits over that column
+ * only, just above its band, instead of running across the book (Ane, 7 Dec).
+ */
+export function footerPlace(area: HTMLElement, bottom: number): { lift: number; span: { left: number; right: number } | null } {
   const toasts = [...area.children].map((child) => child.getBoundingClientRect()).filter((r) => r.width > 0);
-  if (toasts.length === 0) return 0;
+  if (toasts.length === 0) return { lift: 0, span: null };
   const height = area.offsetHeight;
   const left = Math.min(...toasts.map((r) => r.left));
   const right = Math.max(...toasts.map((r) => r.right));
   const top = window.innerHeight - bottom - height;
   let lift = 0;
+  let span: { left: number; right: number } | null = null;
   for (const footer of pinnedFooters()) {
     const r = footer.getBoundingClientRect();
     const across = r.left < right && r.right > left;
     const down = r.bottom > top && r.top < window.innerHeight - bottom;
-    if (r.height > 0 && across && down) lift = Math.max(lift, window.innerHeight - r.top + FOOTER_GAP);
+    if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
+      lift = window.innerHeight - r.top + FOOTER_GAP;
+      const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
+      const c = column.getBoundingClientRect();
+      span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
+    }
   }
-  return lift;
+  return { lift, span };
 }
 
 /** A message with a button in the slip: the app's (actionToast), or a request about words at risk that waited too long. */
@@ -158,11 +173,17 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       const el = area.current;
       if (!el) return;
       el.style.removeProperty('--footer-lift');
+      el.style.removeProperty('left');
+      el.style.removeProperty('right');
       // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
       if (!el.firstElementChild || pinnedFooters().length === 0) return;
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
-      const lift = footerLift(el, bottom);
+      const { lift, span } = footerPlace(el, bottom);
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
+      if (lift > 0 && span) {
+        el.style.left = `${Math.round(span.left)}px`;
+        el.style.right = `${Math.round(window.innerWidth - span.right)}px`;
+      }
     };
     place();
     window.addEventListener('resize', place);

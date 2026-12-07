@@ -474,6 +474,11 @@
 .frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list) + .frame-last {
   border-top: 1px solid var(--border-control);
 }
+/* Practice and Sort end their paper in a desk bar of their own (Next, the answers, Start): Close's row carries on
+   from that bar with no second line (Ane, 7 Dec). */
+.frame-page.practice-content > .frame-body:has(:is(.practice-actions, .sort-band)) + .frame-last {
+  border-top: none;
+}
 
 @media (max-width: 600px), (max-height: 500px) {
   .modal.frame-modal.frame-page {

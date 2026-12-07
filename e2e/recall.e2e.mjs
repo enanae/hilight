@@ -87,7 +87,7 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
   // The same word in another sentence: Recall, with a few words of the sentence met before.
   await define(page, 'casa', 1);
   const covered = await panel(page);
-  assert.equal(covered.tab, 'Test yourself', 'the first tab is Recall');
+  assert.equal(covered.tab, 'Test', 'the first tab is Recall');
   assert.ok(covered.recall, 'the Recall view');
   assert.equal(covered.definition, null, 'the definition is covered');
   assert.equal(covered.marked, 'casa', 'the word marked in the hint');
@@ -98,7 +98,7 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
   await page.clickButton('Show definition', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup().querySelector('.here-sense') !== null, { message: 'the definition shown' });
   const shown = await panel(page);
-  assert.equal(shown.tab, 'Test yourself', 'still the Recall tab');
+  assert.equal(shown.tab, 'Test', 'still the Recall tab');
   // Where the finger pressed Show, Translate the sentence is now: in the same place, above the tabs.
   assert.ok(shown.translate.top <= covered.show && covered.show <= shown.translate.bottom, `Translate under the finger that pressed Show (${JSON.stringify(shown.translate)}, ${covered.show})`);
   await page.close();

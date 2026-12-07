@@ -207,6 +207,40 @@ const SHAPES = {
       <path d="M7.08 9.27h9.85M7.08 14.73h6.02" />
     </>
   ),
+  // The words of a phrase: word slips over a card.
+  'tab-words': (
+    <>
+      <path d="M7.37 3.25h9.26M5.31 6.34h13.38" />
+      <rect x="3.25" y="9.43" width="17.49" height="11.32" rx="1.54" />
+      <path d="M6.86 13.54h7.2M6.86 17.14h4.12" />
+    </>
+  ),
+  // Definitions: a highlighted headword over its indented definition lines.
+  'tab-definitions': (
+    <>
+      <rect x="3.25" y="3.25" width="11.5" height="6.5" rx="1.9" fill="currentColor" fill-opacity=".14" />
+      <path d="M6.5 6.5h5" />
+      <path d="M6.5 13.5h14.25M6.5 17.25h14.25M6.5 21h8.5" />
+    </>
+  ),
+  // Note: a page with its corner turned and a highlighted word.
+  'tab-note': (
+    <>
+      <path d="M5.25 3.25h9.5l4 4v13.5H5.25z" />
+      <path d="M14.75 3.25v4h4" />
+      <rect x="8" y="10.75" width="8" height="4" rx="1.2" fill="currentColor" fill-opacity=".14" />
+      <path d="M8 17.75h5.5" />
+    </>
+  ),
+  // Family: a highlighted word with the two words it comes from or leads to.
+  'tab-family': (
+    <>
+      <rect x="8" y="3.25" width="8" height="5.5" rx="1.5" fill="currentColor" fill-opacity=".14" />
+      <path d="M12 8.75v3M6 11.75h12M6 11.75v3.5M18 11.75v3.5" />
+      <rect x="3.25" y="15.25" width="5.5" height="5.5" rx="1.5" />
+      <rect x="15.25" y="15.25" width="5.5" height="5.5" rx="1.5" />
+    </>
+  ),
   // A big A and a small a: the Text sheet (size, scheme, spacing).
   text: (
     <>

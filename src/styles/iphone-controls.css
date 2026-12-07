@@ -558,27 +558,6 @@ textarea {
   background-color: var(--fill);
 }
 
-/* --- Tabs: one style, the segmented row the Vocabulary word page uses (IN1) --- */
-.word-panel-tabs {
-  gap: 0;
-  margin: var(--space-4) var(--panel-gutter, var(--space-6)) 0;
-  padding: var(--track-inset);
-  border-top: none;
-  border-radius: var(--radius-track);
-  background: var(--fill);
-}
-.word-panel-tabs > button {
-  min-height: calc(var(--target-min, 44px) - 2 * var(--track-inset));
-  padding: 2px 6px;
-  border-top: none;
-  border-radius: calc(var(--radius-track) - var(--track-inset));
-  color: var(--text);
-}
-.word-panel-tabs > button[aria-selected='true'] {
-  background: var(--chosen-fill);
-  color: var(--on-chosen);
-}
-
 /* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
    the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
 .toc-panel > .toc-list.toc-list {

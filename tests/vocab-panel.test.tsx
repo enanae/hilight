@@ -427,7 +427,7 @@ describe('VocabPanel with a book open', () => {
     await waitFor(() => expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']));
     expect(document.querySelector('.vb-row .vb-row-times')?.textContent).toBe('4 times');
     expect(screen.getByRole('button', { name: 'Known, left out here' })).toHaveProperty('disabled', true);
-    expect(screen.getByRole('button', { name: /^All/ }).textContent).toBe('Allbut Known');
+    expect(screen.getByRole('button', { name: 'All but Known' }).textContent).toBe('All');
     expect(screen.getByText('Unknown words, most frequent from your place on')).toBeTruthy();
   });
 

@@ -35,10 +35,16 @@ describe('what search engines and AI assistants read', () => {
     expect(attribute('meta[property="og:image"]', 'content').startsWith(address)).toBe(true);
   });
 
-  it('gives one description, in the words people search with', () => {
-    for (const words of ['epub', 'language you are learning', 'Free', 'no account']) expect(description).toContain(words);
+  it('gives the title and the description in the words people search with', () => {
+    expect(page.querySelector('title')?.textContent).toContain('learn a language by reading epub books');
+    for (const words of ['learn a language by reading', 'epub', 'Free', 'no account']) expect(description).toContain(words);
     expect(attribute('meta[property="og:description"]', 'content')).toBe(description);
     expect(structuredSummary().description).toBe(description);
+  });
+
+  it('keeps the description within the length search engines show (Bing flags under 25 or over 160 characters)', () => {
+    expect(description.length).toBeGreaterThanOrEqual(25);
+    expect(description.length).toBeLessThanOrEqual(160);
   });
 
   it('shows crawlers that do not run the script the start screen’s text, not only that it needs JavaScript', () => {
@@ -46,6 +52,10 @@ describe('what search engines and AI assistants read', () => {
     expect(text).toContain('Read books in the language you are learning');
     expect(text).toContain('HiLight remembers your words across every book');
     expect(text).toContain('needs JavaScript');
+  });
+
+  it('gives crawlers that do not run the script a main heading, as the app’s header does', () => {
+    expect(page.querySelector('noscript h1')?.textContent).toBe('HiLight');
   });
 
   it('is a free web app in the structured summary', () => {

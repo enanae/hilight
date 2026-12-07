@@ -13,13 +13,14 @@ import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
 import { markWith, moveAfterMark, stepWord, toggleName } from '../../word-mode';
 import { Icon } from '../Icon';
+import { TAB_ICONS, TabFace } from '../PlaceTabs';
 import { reader } from '../../actions';
 import { sidePanelOpen } from '../../side-panel';
 import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
 
 /** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
-const WORD_TABS = ['Definitions', 'Other forms', 'Note', 'Fix'] as const;
+const WORD_TABS = ['Definitions', 'Forms', 'Note', 'Fix'] as const;
 const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
@@ -100,10 +101,10 @@ function PanelTabs({ names }: { names: readonly string[] }) {
     list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
   return (
-    <div class={names.length > 4 ? 'word-panel-tabs word-panel-tabs-five' : 'word-panel-tabs'} role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
+    <div class="place-tabs word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
       {slots.map((slot, i) => (
-        <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
-          {names[i]}
+        <button key={slot} type="button" role="tab" class="place-tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
+          <TabFace icon={TAB_ICONS[names[i] ?? ''] ?? 'tab-context'} label={names[i] ?? ''} />
         </button>
       ))}
     </div>

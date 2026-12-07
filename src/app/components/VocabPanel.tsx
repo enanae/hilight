@@ -798,10 +798,13 @@ export function VocabPanel(): JSX.Element {
       </button>
     </div>
   );
+  // Words / Phrases: the tab look, sideways in the title row (shared parts SP2): a 22 px icon beside the word, the soft
+  // pill around both on the one chosen.
   const kindRow = (
-          <div class="joined-row vt-kind" role="group" aria-label="Show" inert={covered}>
+          <div class="place-tabs place-tabs-sideways vt-kind" role="group" aria-label="Show" inert={covered}>
             {(['words', 'phrases'] as const).map((value) => (
-              <button key={value} type="button" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
+              <button key={value} type="button" class="place-tab" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
+                <Icon name={value === 'words' ? 'tab-word' : 'tab-phrase'} size={22} />
                 {/* The bold width is kept for both, so that the other button does not move when one is picked (design rule 2). */}
                 <span class="vt-kind-label" data-label={value === 'words' ? 'Words' : 'Phrases'}>
                   {value === 'words' ? 'Words' : 'Phrases'}
@@ -810,6 +813,9 @@ export function VocabPanel(): JSX.Element {
             ))}
           </div>
         );
+  // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words".
+  const listed = [...(showingPhrases ? phraseLevelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
+  const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
   const topParts = (
     <>
@@ -865,7 +871,7 @@ export function VocabPanel(): JSX.Element {
             <input
               type="search"
               class="vocab-search input-full"
-              placeholder={showingPhrases ? 'Search your phrases' : 'Search your words'}
+              placeholder={listed > 0 ? `Search ${formatCount(listed)} ${noun}` : showingPhrases ? 'Search your phrases' : 'Search your words'}
               aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
               value={search}
               onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}

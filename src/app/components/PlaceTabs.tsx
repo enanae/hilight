@@ -17,12 +17,34 @@ export function PlaceTabs<T extends string>({ tabs, chosen, onPick, label, class
     <nav class={extra ? `place-tabs ${extra}` : 'place-tabs'} aria-label={label}>
       {tabs.map((tab) => (
         <button key={tab.id} type="button" class="place-tab" data-tab={tab.id} aria-current={tab.id === chosen ? 'page' : undefined} onClick={() => onPick(tab.id)}>
-          <span class="place-tab-icon">
-            <Icon name={tab.icon} size={24} />
-          </span>
-          {tab.label}
+          <TabFace icon={tab.icon} label={tab.label} />
         </button>
       ))}
     </nav>
   );
 }
+
+/** What a tab shows: its icon in the pill's room, then its word. For tab rows that keep their own roles and keys. */
+export function TabFace({ icon, label }: { icon: IconName; label: string }): JSX.Element {
+  return (
+    <>
+      <span class="place-tab-icon">
+        <Icon name={icon} size={24} />
+      </span>
+      <span class="place-tab-label">{label}</span>
+    </>
+  );
+}
+
+/** The icon of each tab word used in the app: one picture per name, wherever the tab is. */
+export const TAB_ICONS: Readonly<Record<string, IconName>> = {
+  'In context': 'tab-context',
+  Test: 'tab-test',
+  Definitions: 'tab-definitions',
+  Forms: 'tab-forms',
+  Note: 'tab-note',
+  Fix: 'tab-fix',
+  Family: 'tab-family',
+  Words: 'tab-words',
+  Phrases: 'tab-phrase',
+};

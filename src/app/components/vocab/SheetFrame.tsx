@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { shownLevels } from '../../level-order';
 import { LevelMark } from '../LevelMark';
+import { TAB_ICONS, TabFace } from '../PlaceTabs';
 
 /** The rows either side of the open one in the list, and how to go to them. */
 export interface SheetSteps {
@@ -86,19 +87,19 @@ export function SheetFrame<T extends string>(props: {
         {props.children}
       </div>
       <div class="vt-word-last vt-bar">
-        <div class="joined-row vt-tabs" role="tablist" aria-label={props.tabsLabel}>
+        <div class="place-tabs vt-tabs" role="tablist" aria-label={props.tabsLabel}>
           {props.tabs.map(([value, name]) => (
             <button
               key={value}
               type="button"
               role="tab"
               id={`vt-tab-${value}`}
-              class={tab === value ? 'active' : undefined}
+              class="place-tab"
               aria-selected={tab === value}
               aria-controls="vt-word-page"
               onClick={() => props.onTab(value)}
             >
-              {name}
+              <TabFace icon={TAB_ICONS[name] ?? 'tab-context'} label={name} />
             </button>
           ))}
         </div>

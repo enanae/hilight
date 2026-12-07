@@ -601,7 +601,7 @@ const OPEN_FIRST = {
     frame: fn(() => document.querySelector('dialog[open]') !== null),
     done: fn(() => {
       const d = document.querySelector('dialog[open]');
-      return d !== null && d.textContent.length > 300;
+      return d !== null && d.textContent.length > 150;
     }),
     tracked: [{ name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) }],
     book: true,
