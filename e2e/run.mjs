@@ -293,7 +293,9 @@ async function main() {
       // gestures: the touch gestures a page starts with, unless a test stores its own; null leaves the app's default.
       // sortFirst: the block before page one (src/app/sort-first.tsx, story SF4) may show; otherwise it is taken as shown in
       // every language, as the tests written before it (2026-12-05) assume.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = !test.oldSettings, gestures = newReaderDefaults ? null : 'ring', sortFirst = false } = {}) {
+      // titlePage: a book opened for the first time shows its title page (story SP5); off unless asked, as the tests
+      // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = !test.oldSettings, gestures = newReaderDefaults ? null : 'ring', sortFirst = false, titlePage = sortFirst } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
@@ -314,6 +316,11 @@ async function main() {
         if (!sortFirst) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-sort-first-shown') === null) localStorage.setItem('hilight-sort-first-shown', JSON.stringify(${JSON.stringify(ALL_LANGUAGES)})); } catch {}`,
+          });
+        }
+        if (!titlePage) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); } catch {}`,
           });
         }
         if (!newReaderDefaults) {

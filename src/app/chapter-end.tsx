@@ -151,6 +151,9 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   const unmarked = useUnmarked() ?? 0;
   const questions = useSignal(0);
   if (!book || ahead === undefined) return null;
+  // Pages before the story (a title page, a notice) have no chapter end: "End of <book>" stood under them (SP5).
+  const edges = storyEdges.value;
+  if (edges && edges.start !== 'file' && sectionIndex < edges.start.sectionIndex) return null;
   const noun = sectionNoun(book);
   // The book's end comes after the story's last chapter: credits or a licence may follow, to be read or not (RK3).
   if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {

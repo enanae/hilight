@@ -1,25 +1,26 @@
 /**
- * Sort first (stories SF4 and SF5): readers who already know many words are asked to Sort before reading. Before page
- * one, once per language, a short block above the first paragraph (SF4); at the chapter ends of the first book in a
- * language, "Sort the most used first" on the Mark the rest card (SF5, in chapter-end.tsx).
+ * Sort first (stories SF4 and SF5): readers who already know many words are asked to Sort before reading. Before the
+ * book shows, once per language, the setup page "Before you start" (SF4, SP5); the title page of a book opened for the
+ * first time (SP5); at the chapter ends of the first book in a language, "Sort the most used first" on the Mark the
+ * rest card (SF5, in chapter-end.tsx).
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { render } from 'preact';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { readingStarted, sortBeforeReading } from './sort';
-import { languageName, levels } from './state';
+import { languageName, modal } from './state';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
-import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
-import { Icon } from './components/Icon';
+import { Modal } from './components/Modal';
 import { PickOne } from './components/PickOne';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
-import { hasTouch, pressWord } from './input-modality';
-import { firstGestureLine, tipWay } from './tips';
+import { hasTouch } from './input-modality';
+import { titleOf } from './book-titles';
+import type { Book } from '../types';
 
 /** Under this many words with a level in a language, a book opening offers to sort first (SF4). */
 export const OFFER_BELOW = 100;
@@ -49,25 +50,167 @@ export function mergeShown(langs: readonly string[]): void {
   if (more.length > 0) writeStored(SORT_FIRST_KEY, JSON.stringify([...shown, ...more]));
 }
 
-/** The block before page one is on the page: the first-open tip waits for the next page (SF4). */
+/** 'off' leaves the title page out: the browser tests written before it (7 Dec 2026) start with it so. */
+export const TITLE_PAGE_KEY = 'hilight-title-page';
+
+/** The setup page or the title page is up: the first-open tip waits for the next page (SF4). */
 export const sortFirstOffered = signal(false);
 
-/** Readers with few words in a language are offered to sort first, above the first paragraph, once per language (SF4). */
-export async function offerSortFirst(lang: string): Promise<void> {
-  if (shownIn().includes(lang) || vocabulary.saved(lang).length >= OFFER_BELOW) return;
+/** The setup page's question, while it is asked: its language, whether it asks what a tap does, and its answer. */
+export interface BeforeYouStart {
+  lang: string;
+  asksTap: boolean;
+  /** A few words from the book's first lines, for the sample under each answer. */
+  sample: string[];
+  answer(knowsSome: boolean | null): void;
+}
+export const beforeYouStart = signal<BeforeYouStart | null>(null);
+
+/**
+ * The pages before reading (story SP5). Readers with few words in a language are asked, once per language, on the
+ * setup page "Before you start", before the book shows (SF4): how much of the language they know, and in their first
+ * book ever on a touch screen what a tap on a word does (QM1). "I know some" opens Sort first; else the book opens on
+ * its title page, drawn for every book opened for the first time, with "Start reading" at the bottom.
+ */
+export async function offerSortFirst(lang: string, firstOpen = false): Promise<void> {
+  const asks = !shownIn().includes(lang) && vocabulary.saved(lang).length < OFFER_BELOW;
+  if (!asks && !firstOpen) return;
   const book = reader.book.peek();
   await reader.whenMarked();
-  if (reader.book.peek() !== book || shownIn().includes(lang)) return;
-  // In the reader's first book ever, the block also asks what a tap does (QM1); shown, it has been asked.
-  // On a device with no touch screen a tap does nothing: a click's way is said instead (QM7, R18).
+  if (reader.book.peek() !== book) return;
+  if (asks && !shownIn().includes(lang)) {
+    sortFirstOffered.value = true;
+    const knowsSome = await askBeforeYouStart(lang);
+    if (reader.book.peek() !== book) return;
+    if (knowsSome) {
+      sortFirstOffered.value = false;
+      sortBeforeReading();
+      return;
+    }
+  }
+  if (firstOpen && book && readStored(TITLE_PAGE_KEY) !== 'off') showTitlePage(book);
+  else sortFirstOffered.value = false;
+}
+
+/** Open the setup page and wait for its answer: true for "I know some", false for "New to …" or closed without one. */
+function askBeforeYouStart(lang: string): Promise<boolean> {
+  // In the reader's first book ever, the page also asks what a tap does (QM1); shown, it has been asked.
+  // On a device with no touch screen a tap does nothing: the row is left out (QM7, R18).
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch();
   if (asksTap) keepTapChoice();
+  // From the first lines of running text, not a chapter's heading.
+  const sample = reader
+    .wordsOnScreen()
+    .filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'))
+    .slice(0, 3)
+    .map((word) => word.span.textContent ?? '');
+  return new Promise((resolve) => {
+    beforeYouStart.value = {
+      lang,
+      asksTap,
+      sample,
+      answer(knowsSome) {
+        beforeYouStart.value = null;
+        if (modal.peek() === 'before') modal.value = null;
+        markShown(lang);
+        // Either way the slip saying that so many underlined words is normal is not needed (study D2-B, R18).
+        beginnerSlipDone(lang);
+        if (knowsSome === false) noteNewTo(lang);
+        resolve(knowsSome === true);
+      },
+    };
+    modal.value = 'before';
+  });
+}
+
+/**
+ * The setup page (SP5, drawing 02): "Before you start" over the book, never inside it. Two pick-one rows on cards, each
+ * with what it does drawn or said in one line, and "Open the book". Nothing is chosen for the reader: Open the book
+ * waits for an answer to the first question; Close opens the book as a new reader's would.
+ */
+export function BeforeYouStartPage(): JSX.Element | null {
+  const asked = beforeYouStart.value;
+  const [knowsSome, setKnowsSome] = useState<boolean | null>(null);
+  if (!asked) return null;
+  const name = languageName(asked.lang);
+  const marks = !tapGivesMeaning(gestureScheme.value);
+  const [first, ...rest] = asked.sample;
+  const words = (underlined: (i: number) => boolean) =>
+    asked.sample.map((word, i) => (
+      <span key={i}>
+        {i > 0 && ' '}
+        {underlined(i) ? <span class="before-sample-unknown">{word}</span> : word}
+      </span>
+    ));
+  return (
+    <Modal
+      title="Before you start"
+      subtitle="For all books"
+      class="before-page"
+      openedByApp
+      onClose={() => asked.answer(null)}
+      footer={
+        <div class="before-band">
+          <button type="button" class="btn btn-primary before-open" disabled={knowsSome === null} onClick={() => asked.answer(knowsSome)}>
+            Open the book
+          </button>
+        </div>
+      }
+    >
+      <h3 class="before-heading" id="before-knows">
+        How much {name} do you know?
+      </h3>
+      <div class="before-card">
+        <PickOne
+          labelledBy="before-knows"
+          value={knowsSome}
+          onChange={setKnowsSome}
+          options={[
+            { value: false, label: `New to ${name}` },
+            { value: true, label: 'I know some' },
+          ]}
+        />
+        {first !== undefined && (
+          <div class="before-samples" lang={asked.lang} aria-hidden="true">
+            <span>{words(() => true)}</span>
+            <span>{words((i) => i === rest.length)}</span>
+          </div>
+        )}
+      </div>
+      <p class="before-note">Every word is underlined until you mark it. With "I know some", you can mark the most used words Known in one go.</p>
+      {asked.asksTap && (
+        <>
+          <h3 class="before-heading" id="before-tap">
+            A tap on a word
+          </h3>
+          <div class="before-card">
+            <PickOne
+              labelledBy="before-tap"
+              value={marks}
+              onChange={setTapMarks}
+              options={[
+                { value: false, label: 'Shows its definition' },
+                { value: true, label: 'Marks it' },
+              ]}
+            />
+          </div>
+        </>
+      )}
+      <p class="before-note">You can change {asked.asksTap ? 'both' : 'this'} later in Settings.</p>
+    </Modal>
+  );
+}
+
+/**
+ * The book's title page (SP5, drawing 03), above its first paragraph the first time a book opens: its title in the
+ * book face, its author, the ornament, and "Start reading" at the bottom of the screen, in the thumb's reach. Start
+ * reading, or Sort's own Start reading, takes it away; the first paragraph is then at the top.
+ */
+function showTitlePage(book: Book): void {
   let drawn: HTMLElement | null = null;
-  let observer: IntersectionObserver | null = null;
   let stopWatching = () => {};
   const remove = reader.showLead((box) => {
     if (!box) {
-      observer?.disconnect();
       stopWatching();
       if (drawn) render(null, drawn);
       drawn = null;
@@ -75,126 +218,53 @@ export async function offerSortFirst(lang: string): Promise<void> {
       return;
     }
     drawn = box;
-    render(<SortFirstOffer lang={lang} onRead={() => remove?.()} asksTap={asksTap} />, box);
+    render(<TitlePage book={book} onRead={() => remove?.()} />, box);
     sortFirstOffered.value = true;
-    // Scrolled past, it has been seen: it does not come back in this language.
-    const host = (box.getRootNode() as ShadowRoot).host;
-    if (typeof IntersectionObserver === 'function') {
-      observer = new IntersectionObserver(([entry]) => {
-        if (entry && !entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0)) markShown(lang);
-      });
-      observer.observe(host);
-    }
   });
-  if (!remove) return;
-  // Start reading at a round's end takes it away too (SF2).
+  if (!remove) {
+    sortFirstOffered.value = false;
+    return;
+  }
   const at = readingStarted.peek();
   stopWatching = readingStarted.subscribe((now) => {
     if (now !== at) remove();
   });
 }
 
-/**
- * The block before page one (SF4, study A1; study D2-A): it asks how much of the language the reader knows. Some goes
- * to Sort first; New says that every underlined word is expected and puts Start reading in the same place as the button
- * just pressed, the words under it, so that nothing moves under the finger. In the reader's first book ever it also
- * asks what a tap on a word does (QM1, study 1A).
- */
-function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): void; asksTap: boolean }): JSX.Element {
-  const [isNew, setNew] = useState(false);
-  const name = languageName(lang);
+function TitlePage({ book, onRead }: { book: Book; onRead(): void }): JSX.Element {
+  const page = useRef<HTMLElement>(null);
+  // As tall as the screen: the title page is a page of its own, the text starts under it.
+  useLayoutEffect(() => {
+    const el = page.current;
+    if (!el) return;
+    // Its box is in a shadow root of its own, inside the book's: up through both to the book's scroller.
+    const host = (el.getRootNode() as ShadowRoot).host as HTMLElement;
+    let at: Node = host;
+    let scroller: HTMLElement | null = null;
+    while (!scroller && at.getRootNode() instanceof ShadowRoot) {
+      at = (at.getRootNode() as ShadowRoot).host;
+      scroller = (at as HTMLElement).closest<HTMLElement>('.epub-scroller');
+    }
+    if (!scroller) return;
+    // In vertical text the page is a strip before the first column, as wide as the screen.
+    if (host.dataset.writing === 'vertical-rl') el.style.width = `${scroller.clientWidth}px`;
+    else el.style.minHeight = `${scroller.clientHeight}px`;
+  }, []);
   return (
-    <section class="hl-before" aria-label="Before page one" lang="en" dir="ltr">
-      <p class="hl-before-title">How much {name} do you know?</p>
-      <p class="hl-before-text">Every word is underlined until you tell HiLight you know it.</p>
-      <div class="hl-before-buttons">
-        {isNew ? (
-          <button
-            type="button"
-            class="hl-end-button hl-end-primary"
-            ref={(button) => button?.focus({ preventScroll: true })}
-            onClick={() => {
-              markShown(lang);
-              onRead();
-            }}
-          >
-            Start reading
-          </button>
-        ) : (
-          <button
-            type="button"
-            class="hl-end-button"
-            onClick={() => {
-              // Told here that so many underlined words is normal: the slip saying it later never comes (study D2-B).
-              beginnerSlipDone(lang);
-              noteNewTo(lang);
-              setNew(true);
-            }}
-          >
-            New to {name}
-          </button>
-        )}
-        {!isNew && (
-          <button
-            type="button"
-            class="hl-end-button"
-            onClick={() => {
-              // What a tap does stays as the row above shows it: switching it here surprised readers (R18, Q1).
-              // The beginner's slip ("new to X") is not for a reader who just said they know some (R18).
-              beginnerSlipDone(lang);
-              markShown(lang);
-              sortBeforeReading();
-            }}
-          >
-            I know some <Icon name="chevron-right" size={18} />
-          </button>
-        )}
-      </div>
-      {/* Both lines are laid out in the same place, one hidden: the block keeps its height, so the page does not move. */}
-      <div class="hl-before-after">
-        <p class={isNew ? undefined : 'hl-before-held'}>
-          All those underlined words are expected in a new language. {pressWord()} only the words you want to learn; leave the rest as they are.
+    <section ref={page} class="hl-title-page" aria-label="Title page" lang="en" dir="ltr">
+      <div class="hl-title-page-face">
+        <p class="hl-title-page-title" lang={book.language || undefined}>
+          {titleOf(book)}
         </p>
-        <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer underlined words.</p>
+        {book.author && <p class="hl-title-page-author">{book.author}</p>}
+        <p class="hl-end-ornament" aria-hidden="true">
+          ❦
+        </p>
       </div>
-      {/* What a tap does, said once here instead of a tip as the book opens (round A, MA8); the tap question says it itself. */}
-      {asksTap ? <TapQuestion /> : <p class="hl-before-gesture">{firstGestureLine(tipWay.value)}</p>}
+      <button type="button" class="hl-end-button hl-end-primary hl-title-page-start" onClick={onRead}>
+        Start reading
+      </button>
     </section>
-  );
-}
-
-/**
- * "A tap on a word": Shows its definition | Marks it (QM1, QM2), a pick-one row that changes the setting at once, and
- * under it what each way does. Both hints are laid out in the same place, so the block keeps its height.
- */
-export function TapQuestion({ onPick, look = 'book' }: { onPick?(): void; look?: 'book' | 'app' }): JSX.Element {
-  const marks = !tapGivesMeaning(gestureScheme.value);
-  const first = firstLevelName();
-  const pick = (on: boolean) => {
-    setTapMarks(on);
-    onPick?.();
-  };
-  return (
-    <div class={`tap-question tap-question-${look}`}>
-      <p class="tap-question-label" id={`tap-question-${look}`}>
-        A tap on a word
-      </p>
-      <PickOne
-        labelledBy={`tap-question-${look}`}
-        value={marks}
-        onChange={pick}
-        options={[
-          { value: false, label: 'Shows its definition' },
-          { value: true, label: 'Marks it' },
-        ]}
-      />
-      <div class="tap-question-hints">
-        <p class={marks ? 'tap-question-held' : undefined}>Tap a word for its definition, then pick a level under it. Try it on the text below.</p>
-        <p class={marks ? undefined : 'tap-question-held'}>
-          Tap a word you don't know: {first}. Tap it again: {levels.value.at(-1)?.name ?? 'Known'}. Long-press a word for its definition. Try it on the text below.
-        </p>
-      </div>
-    </div>
   );
 }
 

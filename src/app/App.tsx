@@ -15,6 +15,7 @@ import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
 import { startPageScrollReset } from './page-scroll';
 import { language, modal, panel } from './state';
+import { BeforeYouStartPage } from './sort-first';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -116,6 +117,7 @@ export function App() {
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
+      {modal.value === 'before' && <BeforeYouStartPage />}
       <DefinitionPopup />
       <Toasts />
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of

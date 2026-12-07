@@ -1,8 +1,8 @@
 /**
  * Quick tap-to-mark (stories QM1 to QM7, studies 1A, 2B and 3A).
  *
- * - QM1: in the reader's first book ever, the box above the first page also asks "A tap on a word": Shows its
- *   definition | Marks it. Picking changes the setting at once, in the box, and nothing moves under the finger.
+ * - QM1: in the reader's first book ever, the setup page before the book (SP5) also asks "A tap on a word": Shows its
+ *   definition | Marks it. Picking changes the setting at once, and nothing moves under the finger.
  * - QM3: when a tap marks, an unmarked word goes to the first level, any level between to Known, and a tap on a Known
  *   word opens its definition. No tap sends a word back to Unknown. A definition open closes when another word is marked.
  * - QM4 to QM6: with more than three levels the words a tap marked wait for their own level: a card at the chapter's
@@ -11,6 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
+import { answerSetup, setupButton, setupText, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -44,16 +45,6 @@ async function openSpanish(ctx, { size = PHONE, theme = process.env.E2E_THEME ??
   return page;
 }
 
-/** The box above the first page, in its own shadow root inside the book's. */
-const LEAD = () => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot ?? null;
-const leadButton = (page, name) =>
-  page.evaluate(`(() => {
-    const button = [...((${LEAD})()?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim().startsWith(${JSON.stringify(name)}));
-    if (!button) return null;
-    const r = button.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, left: r.left, pressed: button.getAttribute('aria-pressed') };
-  })()`);
-const leadText = (page) => page.evaluate(`(${LEAD})()?.querySelector('section')?.textContent ?? ''`);
 const scheme = (page) => page.evaluate(() => localStorage.getItem('hilight-touch-gestures'));
 const levelOf = (page, word) => page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
 
@@ -66,69 +57,56 @@ async function tapTo(page, word, level) {
 
 export async function phoneFirstBookAsksWhatATapDoes(ctx) {
   const page = await openSpanish(ctx, { sortFirst: true, gestures: null });
-  await page.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-  const text = await leadText(page);
-  assert.match(text, /Every word is underlined until you tell HiLight you know it\./);
-  assert.ok(!/\bline/.test(text.replace(/underlined/g, '')), `no "line" for a mark in the box: ${text}`);
-  assert.match(text, /Tap a word for its definition, then pick a level under it\. Try it on the text below\./);
-  const definition = await leadButton(page, 'Shows its definition');
+  await waitForSetup(page);
+  const text = await setupText(page);
+  assert.ok(text.includes('A tap on a word'), 'the question on the setup page');
+  assert.match(text, /Every word is underlined until you mark it\./);
+  assert.ok(!/\bline/.test(text.replace(/underlined/g, '')), `no "line" for a mark: ${text}`);
+  const definition = await setupButton(page, 'Shows its definition');
   assert.equal(definition.pressed, 'true', 'Shows its definition is picked at the start');
-  await shot(page, 'qm1-box-definition');
+  await shot(page, 'qm1-setup-definition');
 
-  // Marks it: the setting changes at once, the box stays, nothing moves under the finger.
-  const marks = await leadButton(page, 'Marks it');
-  const boxHeight = await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row').getBoundingClientRect().height);
+  // Marks it: the setting changes at once, nothing moves under the finger.
+  const marks = await setupButton(page, 'Marks it');
   await page.click(marks.x, marks.y);
-  await page.waitFor(`(${LEAD})()?.textContent.includes('Tap it again: Known')`, { message: 'the Marks it hint' });
-  const after = await leadButton(page, 'Marks it');
+  await page.waitFor(() => localStorage.getItem('hilight-touch-gestures') === 'ring', { message: 'Marks it kept' });
+  const after = await setupButton(page, 'Marks it');
   assert.equal(after.pressed, 'true');
   assert.ok(Math.abs(after.top - marks.top) <= 1 && Math.abs(after.left - marks.left) <= 1, 'Marks it stays under the finger');
-  const heightAfter = await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row').getBoundingClientRect().height);
-  assert.ok(Math.abs(heightAfter - boxHeight) <= 1, `the box keeps its height (${boxHeight}, ${heightAfter})`);
-  assert.match(await leadText(page), /Tap a word you don't know: Learning\. Tap it again: Known\. Long-press a word for its definition\./);
-  assert.equal(await scheme(page), 'ring');
-  await shot(page, 'qm1-box-marks');
+  await shot(page, 'qm1-setup-marks');
 
-  // The text under the box works the picked way at once.
+  // The book works the picked way once it opens.
+  await answerSetup(page, 'New to');
+  await startFromTitlePage(page);
   await tapTo(page, 'casa', '1');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'a tap that marks opens nothing');
-
-  // Back to Shows its definition: a tap opens the definition.
-  const back = await leadButton(page, 'Shows its definition');
-  await page.click(back.x, back.y);
-  assert.equal(await scheme(page), 'hold-menu');
-  const rio = await page.wordRect('río', 0, { scroll: true });
-  await page.click(rio.x, rio.y);
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition' });
   await page.close();
 }
 
 export async function phoneIKnowSomeLeavesWhatATapDoes(ctx) {
-  // The tap setting stays as the row shows it: I know some no longer switches it to Marks it (R18, Q1).
+  // The tap setting stays as the row shows it: I know some does not switch it to Marks it (R18, Q1).
   const page = await openSpanish(ctx, { sortFirst: true, gestures: null });
-  await page.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-  const some = await leadButton(page, 'I know some');
-  await page.click(some.x, some.y);
+  await answerSetup(page, 'I know some');
   await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
   assert.equal(await scheme(page), 'hold-menu', 'still Shows its definition');
   await page.close();
 }
 
 export async function desktopWithNoTouchIsNotAskedWhatATapDoes(ctx) {
-  // A laptop with only a mouse: a tap means nothing there, so the box says what a click does instead (R18).
+  // A laptop with only a mouse: a tap means nothing there, so the setup page has no tap question (R18).
   const page = await openSpanish(ctx, { size: DESKTOP, sortFirst: true, gestures: null });
-  await page.waitFor(`(${LEAD})()?.textContent.includes('How much Spanish')`, { message: 'the box' });
-  const text = await leadText(page);
+  await waitForSetup(page);
+  const text = await setupText(page);
+  assert.ok(text.includes('How much Spanish'), 'the language question');
   assert.ok(!text.includes('A tap on a word'), 'no tap question');
-  assert.ok(text.includes('Click a word'), 'says what a click does');
   await page.close();
 }
 
 export async function phoneAReaderWhoChoseIsNotAsked(ctx) {
-  // A stored choice (a reader from before, or a later book): the box has no question.
+  // A stored choice (a reader from before, or a later book): the setup page has no tap question.
   const page = await openSpanish(ctx, { sortFirst: true, gestures: 'hold-menu' });
-  await page.waitFor(`(${LEAD})()?.textContent.includes('How much Spanish')`, { message: 'the box' });
-  assert.ok(!(await leadText(page)).includes('A tap on a word'));
+  await waitForSetup(page);
+  assert.ok(!(await setupText(page)).includes('A tap on a word'));
   await page.close();
 }
 
@@ -293,7 +271,7 @@ export async function keysGiveLevelsInSort(ctx) {
 
 /**
  * Only with E2E_SHOTS: the screens of the mockup check (QM8) at phone and desktop size, in the theme E2E_THEME names:
- * the box with its question, Settings → Taps, the chapter end's card, a card of Give levels and its end, Sort's list.
+ * the setup page with its question, Settings → Taps, the chapter end's card, a card of Give levels and its end, Sort's list.
  */
 export async function screensForTheMockupCheck(ctx) {
   if (!process.env.E2E_SHOTS) return;
@@ -301,12 +279,13 @@ export async function screensForTheMockupCheck(ctx) {
     // A device with no touch screen is not asked what a tap does (R18).
     if (name === 'phone') {
       const first = await openSpanish(ctx, { size, sortFirst: true, gestures: null, levels: FIVE });
-      await first.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-      await page.settled({ atLeast: 300 });
-      await shot(first, `${name}-1-box`);
-      await first.evaluate(`(${LEAD})().querySelectorAll('.tap-question button')[1].click()`);
-      await page.settled({ atLeast: 200 });
-      await shot(first, `${name}-2-box-marks`);
+      await waitForSetup(first);
+      await first.settled({ atLeast: 300 });
+      await shot(first, `${name}-1-setup`);
+      const marks = await setupButton(first, 'Marks it');
+      await first.click(marks.x, marks.y);
+      await first.settled({ atLeast: 200 });
+      await shot(first, `${name}-2-setup-marks`);
       await first.close();
     }
 
