@@ -28,7 +28,7 @@ describe('the addresses outside HiLight that its code names', () => {
   it('are each on the list of hosts it asks, or of links it only shows', () => {
     const listed = new Set([...Object.keys(hosts.fetched), ...hosts.named, ...NOT_ADDRESSES]);
     const unlisted = [...originsInCode()].filter(([origin]) => !listed.has(origin)).map(([origin, file]) => `${origin} (${file})`);
-    expect(unlisted, 'add each to src/outside-hosts.json; a host the app asks also goes on the What HiLight sends page').toEqual([]);
+    expect(unlisted, 'add each to src/outside-hosts.json; a host the app asks also goes on the Data page').toEqual([]);
   });
 
   it('are each still in the code, so the list holds nothing that is gone', () => {
@@ -36,7 +36,7 @@ describe('the addresses outside HiLight that its code names', () => {
     expect([...Object.keys(hosts.fetched), ...hosts.named].filter((origin) => !inCode.has(origin))).toEqual([]);
   });
 
-  it('include no host the app asks that the What HiLight sends page leaves out', () => {
+  it('include no host the app asks that the Data page leaves out', () => {
     const page = read('src/app/components/settings/DataPage.tsx');
     expect(Object.values(hosts.fetched).filter(({ namedAs }) => !page.includes(namedAs))).toEqual([]);
   });

@@ -260,7 +260,7 @@ let scrollWhenLeft = 0;
  */
 export function HelpModal() {
   const body = useRef<HTMLDivElement>(null);
-  // Back from Settings: the page as it was left, so that "What HiLight sends" is under the finger again.
+  // Back from Settings: the page as it was left, so that "Privacy" is under the finger again.
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = scrollWhenLeft;
     scrollWhenLeft = 0;
@@ -284,7 +284,7 @@ export function HelpModal() {
         <WhereDataGoes />
         <div class="help-buttons">
           <button type="button" class="btn btn-secondary" onClick={openDataPageHere}>
-            What HiLight sends
+            Privacy
           </button>
         </div>
         <p>Something wrong, or missing?</p>

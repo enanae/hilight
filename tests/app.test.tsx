@@ -256,7 +256,7 @@ describe('App', () => {
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
     expect(dialog.querySelector('.help-colophon h3')!.textContent).toBe('About this copy of HiLight');
     expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
-    for (const name of ['What HiLight sends', 'Turn tips off', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
+    for (const name of ['Privacy', 'Turn tips off', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
     for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
     // Close is in the frame's last row (round E); no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });
@@ -266,11 +266,11 @@ describe('App', () => {
     expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);
   });
 
-  it('opens the Data page from Help\'s What HiLight sends', async () => {
+  it('opens the Data page from Help\'s Privacy button', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'What HiLight sends' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Privacy' }));
     expect(modal.value).toBe('settings');
   });
 
