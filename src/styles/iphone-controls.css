@@ -389,7 +389,8 @@ textarea {
 .toc-list > .toc-entry.here > .toc-row {
   margin-inline: 0;
   position: relative;
-  padding-inline: var(--space-4);
+  /* The text set in from the card's edge, as Settings' rows (open points P3: the padding was lost with the mark). */
+  padding-inline: var(--space-6);
   border-top: none;
 }
 
