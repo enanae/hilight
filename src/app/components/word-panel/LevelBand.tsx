@@ -21,7 +21,7 @@ import type { Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
 import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
-import { hasDefaultLevels, LEVEL_PURPOSE } from '../../level-key';
+import { hasDefaultLevels, LEVEL_PURPOSE } from '../../level-purpose';
 
 /** More levels than this and the band takes two rows of three. */
 const ONE_ROW_MOST = 4;

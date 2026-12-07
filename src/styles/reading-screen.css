@@ -2075,27 +2075,6 @@ span.panel-nav-close {
 .level-band:has(.level-band-ignore) .level-band-row > button:not(.level-band-ignore) {
   padding: 0 1px;
 }
-/* The key under the levels for a reader's first marks (study D3-A), on a phone's sheet: the card on a computer keeps
-   clear of the word's sentence, and its level buttons say the same in their titles. */
-.hl-popup:not(.hl-popup-sheet) .level-key {
-  display: none;
-}
-/* A phone on its side has no line to spare (SHORT_SCREEN_PX in DefinitionPopup.tsx). */
-@media (max-height: 500px) {
-  .level-key {
-    display: none;
-  }
-}
-.level-key {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.35;
-  /* One line on the narrowest card and phone, so the band grows by as little as it can. */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 /* "74% known" beside the bar (study D1-A). */
 .footline-known {
   flex: none;
