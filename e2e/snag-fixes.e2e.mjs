@@ -98,7 +98,9 @@ export async function laptopPracticeEndScrolls(ctx) {
   const where = () => {
     const last = document.querySelector('.practice-end-rows > li:last-child').getBoundingClientRect();
     const row = document.querySelector('.practice-end-rows > li').getBoundingClientRect();
-    return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(row.y + row.height / 2), height: innerHeight };
+    // The wheel goes over the end page where it shows: since the step ladder (GT2) sits above the list, the list's first
+    // row starts below a short laptop window.
+    return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(Math.min(row.y + row.height / 2, innerHeight / 2)), height: innerHeight };
   };
   const before = await page.evaluate(where);
   assert.ok(before.lastBottom > before.height, `the list is longer than the window here (${before.lastBottom} > ${before.height})`);
