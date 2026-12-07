@@ -163,7 +163,21 @@ function splitWords(text: string, locale: string): Token[] {
     }
     if (tail) tokens.push({ text: tail, isWord: false });
   }
+  if (language === 'fr') return withoutEuphonicT(tokens);
   return language === 'ja' ? withoutPrintedReadings(tokens) : tokens;
+}
+
+const HYPHEN = /^[-\u2010\u2011]$/u;
+
+/**
+ * The French "t" put between a verb and its pronoun for the sound ("a-t-il", "va-t-on") is not a word: it becomes a
+ * gap, so that it is not underlined, counted or looked up as the letter t.
+ */
+function withoutEuphonicT(tokens: Token[]): Token[] {
+  return tokens.map((token, i) => {
+    const between = HYPHEN.test(tokens[i - 1]?.text ?? '') && HYPHEN.test(tokens[i + 1]?.text ?? '');
+    return token.isWord && between && token.text.toLowerCase() === 't' ? { text: token.text, isWord: false } : token;
+  });
 }
 
 /** Kana only, with the long-vowel mark: how a reading is written. */
