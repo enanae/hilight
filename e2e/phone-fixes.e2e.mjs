@@ -233,8 +233,10 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     // A tap that gives the definition moves the open panel to the word tapped (a tap that marks closes it, QM3).
     const page = await openBook(ctx, { gestures: 'hold-menu' });
     await define(page, 'tiempo');
-    // Here does not scroll (story R6): the long list is on Meanings, which stays open from word to word.
-    await page.clickButton('Definitions', { within: '.hl-popup' });
+    // Here does not scroll (story R6): the long list is on Definitions. A new word opens on its first tab (Ane, 6 Dec),
+    // so each word scrolled below picks Definitions first.
+    const definitions = () => page.clickButton('Definitions', { within: '.hl-popup' });
+    await definitions();
     const scrollToEnd = () =>
       page.evaluate(() => {
         const body = window.__e2e.popup().querySelector('.hl-popup-body');
@@ -257,7 +259,8 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
 
     // A tap on another word.
     await define(page, 'tiempo');
-    assert.ok((await scrollToEnd()) > 0);
+    await definitions();
+    assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end again');
     const casa = await page.wordRect('casa', 0, { scroll: true });
     await page.click(casa.x, casa.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
@@ -265,6 +268,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
 
     // Marking the word keeps its place.
+    await definitions();
     const middle = await page.evaluate(() => {
       const body = window.__e2e.popup().querySelector('.hl-popup-body');
       body.scrollTop = 40;
