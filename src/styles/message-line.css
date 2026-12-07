@@ -81,10 +81,16 @@
   display: flex;
   align-items: baseline;
   white-space: nowrap;
+  /* The book's serif and the app's sans have different lowercase heights: fix one x-height for both, so "Aa",
+     "casa" and "Learning" stand equally tall on their shared baseline. */
+  font-size-adjust: ex-height 0.52;
 }
 .message-line-text-word > .message-line-sample {
   flex: none;
   margin-inline-end: 8px;
+  /* The highlight hugs the letters evenly, cap height to baseline, instead of hanging below them. */
+  padding-block: 3px;
+  text-box: trim-both cap alphabetic;
 }
 
 .message-line-text-word > .message-line-word {
