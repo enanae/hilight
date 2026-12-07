@@ -102,14 +102,14 @@ export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
     () => {
       const t = document.querySelector('.undo-toast');
       if (!t) return null;
-      const message = t.querySelector('.toast-message');
-      const a = getComputedStyle(t.querySelector('.undo-btn'));
+      const message = t.querySelector('.message-line-text');
+      const a = getComputedStyle(t.querySelector('.undo-button'));
       return {
         clamp: getComputedStyle(message).webkitLineClamp,
         cut: message.scrollHeight > message.clientHeight + 1,
         border: a.borderTopColor,
         fill: a.backgroundColor,
-        height: t.querySelector('.undo-btn').getBoundingClientRect().height,
+        height: t.querySelector('.undo-button').getBoundingClientRect().height,
       };
     },
     { message: 'an undo toast' },

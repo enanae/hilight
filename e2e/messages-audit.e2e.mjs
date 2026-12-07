@@ -46,7 +46,7 @@ export async function topRowAfterAMark(ctx) {
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the panel' });
       await shot(page, `ma1-${label}-${theme}-before`);
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state .word-panel-undo'), { message: 'Undo on the top row' });
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .undo-button'), { message: 'Undo on the top row' });
       const row = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-state').textContent);
       assert.match(row, /^casa: Learning\s*Undo$/);
       await shot(page, `ma1-${label}-${theme}-after`);

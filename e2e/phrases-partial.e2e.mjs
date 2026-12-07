@@ -208,7 +208,7 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   // The pair dar + cuenta is not suggested again: both occurrences go.
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length === 0, { message: 'the suggestion gone' });
   assert.equal(await stateLine(page), 'Not suggested here againUndo');
-  await page.clickButton('Undo', { within: '.hl-popup' });
+  await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'the suggestion back after Undo' });
   await page.key('Escape');
   await page.reload();

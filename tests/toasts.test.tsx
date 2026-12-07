@@ -14,11 +14,12 @@ describe('the toast stack', () => {
     const message = 'Marked 1,076 words in 第二章 消えたガラス as known, 1 learning word kept';
     showUndo(message, async () => {});
     render(<Toasts place="dialog" />);
-    const text = document.querySelector('.undo-toast .toast-message');
+    const text = document.querySelector('.undo-toast .message-line-text');
     expect(text?.getAttribute('title')).toBe(message);
     const toast = text?.parentElement as HTMLElement;
-    expect([...toast.children].map((c) => c.tagName)).toEqual(['SPAN', 'BUTTON', 'BUTTON']);
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
+    // The message line (SP1): × at the far end, the level's mark, the words, the named Undo at the thumb end.
+    expect([...toast.children].map((c) => c.className.split(' ')[0])).toEqual(['message-line-close', 'level-mark', 'message-line-text', 'btn']);
+    expect(screen.getByRole('button', { name: 'Undo 1,076 words' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
   });
 
@@ -28,7 +29,7 @@ describe('the toast stack', () => {
     showUndo('Done', async () => {});
     render(<Toasts place="dialog" />);
     const area = document.querySelector('.toast-area') as HTMLElement;
-    expect([...area.children].map((c) => c.className)).toEqual(['error-toast', 'notice-toast', 'undo-toast']);
+    expect([...area.children].map((c) => c.className.split(' ').at(-1))).toEqual(['error-toast', 'notice-toast', 'undo-toast']);
   });
 
   it('in a dialog, dismisses an undo toast from its close button', () => {
@@ -49,10 +50,10 @@ describe('the slip on the page (story Q10)', () => {
     showUndo('Marked 14 words Known.', async () => {});
     render(<Toasts />);
     const area = document.querySelector('.toast-area') as HTMLElement;
-    expect([...area.children].map((c) => c.textContent)).toEqual(['Marked 14 words Known.Undo']);
-    expect(area.querySelector('.slip .slip-act')?.textContent).toBe('Undo');
+    expect([...area.children].map((c) => c.querySelector('.message-line-text')?.textContent)).toEqual(['Marked 14 words Known.']);
+    expect(area.querySelector('.undo-button')?.textContent).toBe('Undo 14 words');
     act(() => dismissToast(toasts.value.find((t) => t.kind === 'undo')!));
-    expect(area.textContent).toBe('Fine');
+    expect(area.querySelector('.message-line-text')?.textContent).toBe('Fine');
   });
 
   it('keeps a toast waiting while a tip is in the slip, but not an error', () => {
@@ -76,7 +77,7 @@ describe('the toasts, either place', () => {
       render(<Toasts />);
       vi.advanceTimersByTime(10 * 60_000);
       expect(toasts.value).toHaveLength(1);
-      fireEvent.click(document.querySelector('.toast-area .toast-message')!);
+      fireEvent.click(document.querySelector('.toast-area .message-line-text')!);
       expect(toasts.value).toHaveLength(1);
       fireEvent.click(document.body);
       expect(toasts.value).toEqual([]);

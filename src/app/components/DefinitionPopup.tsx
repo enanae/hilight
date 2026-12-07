@@ -28,7 +28,7 @@ import { LevelMark } from './LevelMark';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
-import { PanelHead, PanelTopRow } from './word-panel/PanelHead';
+import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
@@ -1600,6 +1600,7 @@ export function DefinitionPopup() {
       <span id={POPUP_KIND_ID} hidden>
         {popup ? 'Definition of' : 'Phrase:'}
       </span>
+      {!noting && <PanelMessage />}
       {!noting && <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />}
       {noting ? (
         <NoteView

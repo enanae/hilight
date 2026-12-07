@@ -264,7 +264,7 @@ export async function oneUndoOffer(ctx) {
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
   await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
-  await page.clickButton('Undo', { within: '.hl-popup .word-panel-state' });
+  await page.clickButton('Undo', { within: '.hl-popup .word-panel-state', partial: true });
   await page.waitFor(() => !/: one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo used' });
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
@@ -327,7 +327,7 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
     const lineHeight = parseFloat(getComputedStyle(word).lineHeight);
     const row = document.querySelector('.hl-popup .word-panel-state');
     const rest = row.querySelector('.word-panel-top-rest');
-    const undo = row.querySelector('.word-panel-undo').getBoundingClientRect();
+    const undo = row.querySelector('.panel-message-line .undo-button').getBoundingClientRect();
     return {
       wordHeight: word.getBoundingClientRect().height,
       lineHeight,

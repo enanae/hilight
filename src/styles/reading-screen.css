@@ -553,70 +553,16 @@
   }
 }
 
-/* --- The slip (round 6, story Q10, mockup 1A): the one place for news on the page, a card over the page just above
-   the footline, inset 12 px, never moving the text. A tip (TipLine.tsx) or a toast (Toasts.tsx), one at a time. --- */
-.slip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 10px 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--control);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: var(--text-base);
-  line-height: 1.35;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  pointer-events: auto;
-}
-
+/* --- The slip (story Q10): the one place for news on the page, just above the footline, never moving the text. A tip
+   (TipLine.tsx) or a toast (Toasts.tsx), one at a time, drawn as the message line (message-line.css). --- */
 .slip-tip {
   position: absolute;
-  bottom: calc(var(--hl-foot-h) + 10px);
-  inset-inline: 12px;
+  bottom: var(--hl-foot-h);
+  inset-inline: 0;
   z-index: var(--z-menu);
-  max-width: 32.5rem;
-  margin-inline: auto;
 }
 
-.toast-area.slip-area {
-  bottom: max(calc(var(--bar-height, 0px) + 10px), var(--footer-lift, 0px));
-  align-items: stretch;
-}
-
-.toast-area.slip-area > .slip {
-  align-self: center;
-  width: 100%;
-  max-width: 32.5rem;
-  min-height: 0;
-  padding: 10px 10px 10px 12px;
-  border-radius: var(--radius-lg);
-  background: var(--control);
-  font-size: var(--text-base);
-  line-height: 1.35;
-}
-
-.toast-area.slip-area > .slip:not(.error-toast) {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-
-.slip-text {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* A second line under a slip's message: "You were 62% into II." (D2). */
-.slip-detail {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-/* The tip's looping drawing, in a small round frame. */
+/* A tip's looping drawing in a small round frame, as Help shows it beside a part of the reading screen. */
 .slip-demo {
   display: grid;
   flex: none;
@@ -636,36 +582,6 @@
 .slip-demo .tip-demo-key {
   font-size: var(--text-lg);
   line-height: 1;
-}
-
-/* × on a tip: no more tips. A quiet button the finger's size. */
-.slip-close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-/* A toast's action (Undo, Back up): a real button, 44 px tall. */
-.toast-area.slip-area .slip-act {
-  flex: none;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  font-weight: 400;
-  text-decoration: none;
-  cursor: pointer;
 }
 
 /* What changed (WhatChanged.tsx, story Q12, mockup 1G): one card over the bottom of the page, footline and all. */
@@ -828,16 +744,15 @@
   flex: 0 1 auto;
   min-width: 0;
 }
-/* The panel's top row (round A, stories MA1 and MA2): what was just done at its left, the handle's bar in the middle,
-   Undo at its right. 40 px whatever it says, so nothing in the panel moves. Drags pass through it to the handle,
-   except on Undo. Only the word in a message is cut short ("comer cés…: one word"), never what happened to it. */
+/* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
+   nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
+   (message-line.css), never here. */
 .word-panel-state {
   position: absolute;
   z-index: 2;
   top: 0;
   inset-inline: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  display: flex;
   align-items: center;
   height: var(--top-row);
   padding: 0 var(--panel-gutter);
@@ -851,63 +766,11 @@
   min-width: 0;
   white-space: nowrap;
 }
-/* With no Undo or × to its right, the message may run under the handle's bar and on to the row's end. */
-.word-panel-state:not(:has(.word-panel-top-end > button)) > .word-panel-top-message {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-/* The word gives way first, down to two letters; only then what happened to it. */
-.word-panel-top-word {
-  flex: 0 1000 auto;
-  min-width: 2ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-  color: var(--text);
-}
 .word-panel-top-rest {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.word-panel-top-end {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-}
-/* The × beside Undo (R18, Q6): every message can be closed. */
-.word-panel-dismiss {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  pointer-events: auto;
-}
-.word-panel-undo {
-  /* As drawn (studies page, 1B): 14 px text, 10 px sides, 8 px corners; 36 px tall, the story's least (MA1). */
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-  pointer-events: auto;
 }
 
 .word-panel > .hl-popup-body {

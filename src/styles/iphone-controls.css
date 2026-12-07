@@ -133,23 +133,22 @@
 .btn-secondary,
 .vb-show-more,
 .hl-popup-retry,
-.undo-btn,
 .btn-danger,
-:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn) {
+.hl-popup :is(.btn-secondary, .hl-popup-retry) {
   border-color: transparent;
   background-color: var(--fill);
   background-image: none;
 }
 @media (hover: hover) {
-  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn, .btn-danger):hover:not(:disabled),
-  :is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .btn-danger):hover:not(:disabled),
+  .hl-popup :is(.btn-secondary, .hl-popup-retry):hover:not(:disabled) {
     border-color: transparent;
     background-color: var(--fill-strong);
     background-image: none;
   }
 }
-:is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn, .btn-danger):active:not(:disabled),
-:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):active:not(:disabled) {
+:is(.btn-secondary, .vb-show-more, .hl-popup-retry, .btn-danger):active:not(:disabled),
+.hl-popup :is(.btn-secondary, .hl-popup-retry):active:not(:disabled) {
   border-color: transparent;
   background-color: var(--fill-strong);
   background-image: none;
@@ -170,9 +169,7 @@ textarea {
   .btn-danger,
   .vb-show-more,
   .hl-popup-retry,
-  .undo-btn,
   .icon-btn,
-  .toast-close,
   .hl-popup-close {
     border-radius: var(--radius-pill);
   }
@@ -255,9 +252,7 @@ textarea {
 .panel-nav .panel-nav-arrow,
 .panel-nav-close,
 .shelf-open-epub,
-.toast-area.slip-area .slip-act,
 .word-panel-say,
-.word-panel-undo,
 .panel-button,
 .hl-end-button,
 .hl-end-small-button,
@@ -320,7 +315,7 @@ textarea {
 
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
    shadow does not show on a dark page. --- */
-:root:is([data-theme='light'], [data-theme='sepia']) :is(.hl-popup, .error-toast, .undo-toast, .notice-toast,
+:root:is([data-theme='light'], [data-theme='sepia']) :is(.hl-popup,
     .overflow-menu, .ink-menu, .modal, .text-sheet, .level-ring) {
   border-color: transparent;
 }
@@ -422,10 +417,10 @@ textarea {
 .toc-list > .toc-entry:is(:first-child, :last-child) { overflow: hidden; }
 
 /* --- Undo: one look everywhere (R18 Q6): a small filled capsule, 32 px drawn (44 px to the finger where the button
-   has its ::after hit area), 15 px semibold. The word panel's top line, the Vocabulary/Settings message line, Sort and
+   has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages, Sort and
    Practice. --- */
+.undo-button,
 .placed-message-undo,
-.word-panel-undo,
 .sort-undo,
 .sort-undo-lap,
 .practice-back {
@@ -476,7 +471,6 @@ textarea {
   .panel-button.panel-button,
   .here-translate.here-translate,
   .practice-choice.practice-choice,
-  .slip-act.slip-act,
   .what-changed-back.what-changed-back,
   .hl-assumed-change.hl-assumed-change,
   .shelf-open-epub.shelf-open-epub,

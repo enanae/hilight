@@ -253,9 +253,9 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
     expect(saved[0]!.translation).toBe(`[${text}]`);
-    expect(document.querySelector('.word-panel-state')?.textContent).toBe(`${text}: LearningUndo`);
+    expect(document.querySelector('.panel-message-line .message-line-text')?.textContent).toBe(`${text}: Learning`);
     expect(toasts.value).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.click(screen.getByRole('button', { name: `Undo ${text}` }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
     expect(toasts.value).toEqual([]);
   });
@@ -329,7 +329,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
-    await waitFor(() => expect(document.querySelector('.word-panel-state')?.textContent).toBe('El gato duerme: LearningUndo'));
+    await waitFor(() => expect(document.querySelector('.panel-message-line')?.textContent).toBe('AaEl gato duerme: LearningUndo El gato duerme'));
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());

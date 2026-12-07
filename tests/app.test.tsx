@@ -309,7 +309,7 @@ describe('App', () => {
     render(<App />);
     const undo = vi.fn(async () => {});
     act(() => showUndo('Marked 3 words as known', undo));
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo 3 words' }));
     expect(undo).toHaveBeenCalledOnce();
     expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
   });
@@ -352,7 +352,7 @@ describe('App', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<App />);
     act(() => showUndo('Marked 3 words as known', () => Promise.reject(new Error('db closed'))));
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo 3 words' }));
     expect(await screen.findByText('Could not undo that action. Please try again.')).toBeTruthy();
   });
 

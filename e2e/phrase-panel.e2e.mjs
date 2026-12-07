@@ -265,7 +265,7 @@ export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
     const row = window.__e2e.popup().querySelector('.word-panel-state');
     const head = row;
     const text = row.querySelector('.word-panel-top-rest');
-    const undo = row.querySelector('.word-panel-undo');
+    const undo = row.querySelector('.panel-message-line .undo-button');
     const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
       textCut: text.scrollWidth > text.clientWidth + 1,

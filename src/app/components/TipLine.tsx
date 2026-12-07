@@ -3,10 +3,10 @@ import { reader } from '../actions';
 import { languagePackLoading, modal, toasts } from '../state';
 import { slipCovered, tipInSlip } from '../slip';
 import { closeTip, shownTip, type TipDemo } from '../tips';
-import { Icon } from './Icon';
+import { MessageLine } from './MessageLine';
 
 /** The space between the tip and the panel it sits above. */
-const GAP = 8;
+const GAP = 0;
 
 /**
  * The tip (tips.ts, round A story MA8), right after the reader did something the long way: a small looping drawing of
@@ -42,14 +42,8 @@ export function TipLine() {
   }, [inSlip]);
   if (!visible) return null;
   return (
-    <div ref={element} class={`slip slip-tip${above === null ? '' : ' slip-tip-over-panel'}`} role="note" style={above === null ? undefined : { bottom: `${above}px` }}>
-      <span class="slip-demo">
-        <TipDemoDrawing demo={shown.tip.demo} />
-      </span>
-      <p class="slip-text">{shown.tip.text}</p>
-      <button type="button" class="slip-close" aria-label="Close tip" onClick={() => closeTip()}>
-        <Icon name="close" size={20} />
-      </button>
+    <div ref={element} class={`slip-tip${above === null ? '' : ' slip-tip-over-panel'}`} role="note" style={above === null ? undefined : { bottom: `${above}px` }}>
+      <MessageLine kind="tip" text={shown.tip.text} tipMark={<TipDemoDrawing demo={shown.tip.demo} />} closeLabel="Close tip" onClose={() => closeTip()} />
     </div>
   );
 }
