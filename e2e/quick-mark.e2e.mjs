@@ -186,25 +186,30 @@ export async function phoneWithFiveLevelsTheTapMarksWaitForTheirLevels(ctx) {
     count: document.querySelector('.give-count')?.textContent,
     word: document.querySelector('.give-word b')?.textContent,
     sentence: document.querySelector('.give-card .sort-sentence')?.textContent ?? '',
-    cells: [...document.querySelectorAll('.give-levels button')].map((b) => b.textContent.replace(/\d$|N$/, '').trim()),
+    cells: [...document.querySelectorAll('.give-levels .level-band-row button')].map((b) => b.getAttribute('aria-label')),
+    notNow: document.querySelector('.give-not-now')?.textContent.replace(/N$/, '').trim(),
+    closes: [...document.querySelectorAll('.sort button')].filter((b) => /^Close/.test(b.textContent.trim())).length,
   }));
   assert.equal(first.title, 'Give levels');
   assert.equal(first.count, '1 of 2');
   assert.equal(first.word, 'casa');
   assert.match(first.sentence, /casa/);
-  assert.deepEqual(first.cells, ['Unknown', 'New', 'Seen', 'Almost', 'Known', 'Not now']);
+  // The word panel's level row, then Not now; the frame's one Close (Ane, 6 Dec: this screen had a grid and two).
+  assert.deepEqual(first.cells, ['Unknown', 'New', 'Seen', 'Almost', 'Known']);
+  assert.equal(first.notNow, 'Not now');
+  assert.ok(first.closes <= 1, `one Close at most in the screen (${first.closes})`);
   await shot(page, 'qm5-give-levels');
 
   // Seen: saved, the next word at once, the cells where they were.
-  const seen = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels button')][2]));
+  const seen = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels .level-band-row button')][2]));
   await page.click(seen.x, seen.y);
   await page.waitFor(() => document.querySelector('.give-count')?.textContent === '2 of 2', { message: 'the second word' });
-  const seenAgain = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels button')][2]));
+  const seenAgain = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels .level-band-row button')][2]));
   assert.ok(Math.abs(seenAgain.y - seen.y) <= 1 && Math.abs(seenAgain.x - seen.x) <= 1, 'the levels stay under the finger');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-quick-marks')).es?.length ?? 0), 1, 'casa no longer waits');
 
   // Not now: río stays New and still waits.
-  const notNow = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels button')].at(-1)));
+  const notNow = await page.evaluate(() => window.__e2e.rect(document.querySelector('.give-not-now')));
   await page.click(notNow.x, notNow.y);
   await page.waitFor(() => document.querySelector('.give-done-line') !== null, { message: 'the end' });
   assert.equal(await page.evaluate(() => document.querySelector('.give-done-line').textContent), '1 of 2 have a level.');

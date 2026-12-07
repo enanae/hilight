@@ -204,7 +204,6 @@ function SortScreens(): JSX.Element | null {
               onLevel={(level) => giveCard({ level }, true)}
               // Not now leaves the word as it is: still at the level the tap gave, still waiting (QM5).
               onNotNow={() => giveCard({ level: vocabulary.level(lang, word) }, false)}
-              onClose={closeSort}
             />
           );
         }

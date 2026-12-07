@@ -74,9 +74,10 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
   }, [view]);
   const context = popup.context;
   if (!context) return <p class="fix-tab-none">This word cannot be fixed here.</p>;
+  // Shown whole: a phone's sheet grows to the rows (up to its grow share), rather than to its large height (Ane, 6 Dec).
   if (view !== 'list') {
     return (
-      <div class="fix-tab" role="group" aria-label="Fix">
+      <div class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
         <div class="fix-tool-head">
           <b class="fix-tool-title">{TOOL_TITLES[view]}</b>
         </div>
@@ -97,7 +98,7 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
   const aside = isNotForMe(lang, popup.word);
   const printed = context.printed.trim();
   return (
-    <div class="fix-tab" role="group" aria-label="Fix">
+    <div class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
       {behind && (
         <button type="button" class="fix-row fix-row-undo" onClick={() => act(() => removeCorrection(lang, behind))}>
           {/* Worded as Settings lists the correction: "Undo: 骆闻舟 is treated as one word". */}
