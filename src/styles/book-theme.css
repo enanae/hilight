@@ -1,6 +1,5 @@
 /* The shared joined row (pick one): the chapter end's 6 / 12 / 20 is the same row as everywhere in the app. */
 @import './joined-row.css';
-@import './tap-question.css';
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
 @import './iphone-controls.css';
@@ -604,57 +603,8 @@
   gap: var(--space-1);
   margin-bottom: var(--gap-buttons);
 }
-/* Sort first, before page one (SF4, study A1): in the book's look, above the first paragraph, a rule under it. */
-.hl-before {
-  padding: 2px 0 var(--space-5);
-  border-bottom: 1px solid var(--border);
-  font: 400 var(--text-lg) / 1.45 var(--font-ui);
-  color: var(--text);
-  /* The page's own alignment and spacing reach in through the box: the block keeps the app's. */
-  text-align: start;
-  text-indent: 0;
-  word-spacing: normal;
-  letter-spacing: normal;
-}
-.hl-before p {
-  margin: 0;
-}
-.hl-before-title {
-  margin-bottom: var(--space-2) !important;
-  font: 600 1.0625rem / 1.3 var(--font-book);
-}
-.hl-before-text {
-  margin-bottom: 0.625rem !important;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.hl-before-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--gap-buttons);
-}
-.hl-before-buttons .hl-end-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: 0 var(--space-3);
-}
 :host(.hl-lead-row) {
   margin-bottom: var(--space-5) !important;
-}
-/* In vertical text the block stays horizontal, a strip before the first column. */
-:host([data-writing='vertical-rl']) .hl-before-buttons {
-  grid-template-columns: 1fr;
-}
-:host([data-writing='vertical-rl']) .hl-before {
-  writing-mode: horizontal-tb;
-  /* Narrow enough that the book's first columns show beside it, on a phone and in a laptop's text column alike
-     (70vw was wider than a laptop's column, and left a phone too little room for the heading's column). */
-  width: min(24 * var(--book-size), 60vw);
-  padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  border-bottom: 0;
-  border-left: 1px solid var(--border);
 }
 /* "Next: El puente" above the bar (GT1). */
 .hl-warmup-next {
@@ -678,19 +628,6 @@
 }
 .hl-end-card > .hl-mark-rest-note:first-child {
   margin: 0 !important;
-}
-/* Under the block's buttons, what each choice does (study D2-A): under them, so the buttons never move. */
-.hl-before-after {
-  display: grid;
-  margin-top: 0.625rem;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.hl-before-after > p {
-  grid-area: 1 / 1;
-}
-.hl-before-held {
-  visibility: hidden;
 }
 /* Give them levels (QM5, study 3A): the words a tap marked in this chapter; a firmer edge than the cards around it. */
 .hl-give-levels {
@@ -799,12 +736,6 @@
 .hl-sitting-line-text {
   min-width: 0;
   margin: 0 !important;
-}
-/* What a tap on a word does (round A, story MA8): the box's last line, in place of a tip as the book opens. */
-.hl-before-gesture {
-  margin-top: var(--space-4) !important;
-  font-size: var(--text-base);
-  color: var(--text);
 }
 
 /* Undo after Mark them Known: small as drawn, centred where Mark N Known was pressed (press in place). */
@@ -1039,4 +970,44 @@
 .hl-book-end .hl-end-lead .hl-end-days {
   text-align: center !important;
   color: var(--ink2, var(--text));
+}
+
+/* === The title page (story SP5, drawing 03) ===
+   Above the first paragraph the first time a book opens, as tall as the screen: the title in the book face, the author,
+   the ornament, and "Start reading" at the bottom, in the thumb's reach. */
+.hl-title-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 0 var(--space-4);
+  font: 400 var(--text-lg) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+.hl-title-page p {
+  margin: 0;
+  text-indent: 0 !important;
+  text-align: center !important;
+}
+.hl-title-page-face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8) var(--space-2);
+}
+.hl-title-page-title {
+  font: 400 28px / 1.25 var(--font-book);
+  overflow-wrap: break-word;
+}
+.hl-title-page-author {
+  margin-top: var(--space-3) !important;
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--ink2, var(--text-muted));
+}
+.hl-title-page .hl-end-ornament {
+  margin: var(--space-6) 0 0 !important;
+}
+:host([data-writing='vertical-rl']) .hl-title-page {
+  writing-mode: horizontal-tb;
+  padding: var(--space-4);
 }

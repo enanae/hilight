@@ -542,7 +542,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
-  if (openedIn) void offerSortFirst(openedIn);
+  if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
 }

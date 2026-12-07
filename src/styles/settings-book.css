@@ -1251,10 +1251,6 @@
   flex-direction: column;
   gap: var(--space-3);
 }
-/* Settings → Taps (QM2): the finger's question, then the mouse's squares. */
-.try-tab > .tap-question {
-  margin: 0 0 var(--space-7);
-}
 
 /* === The ink look (R19 Q3): Settings drawn as the rest of the app ===
    Every page on the desk tone; each section's rows in one inset card of the page's paper under its book-face heading;

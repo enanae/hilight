@@ -1575,6 +1575,10 @@ async function main() {
       });
       await page.init();
       await page.clearStorage();
+      // The pages before reading (the setup page and the title page, story SP5) have their own tests: the scenes show the book.
+      await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `try { if (localStorage.getItem('hilight-sort-first-shown') === null) localStorage.setItem('hilight-sort-first-shown', '["en","es","fr","de","it","pt","ko","ja","zh","ar","ru","hi","th","vi","tr","pl","nl","sv","nb","da","fi"]'); if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); } catch (e) {}`,
+      });
       // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
       if (options.theme) {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
