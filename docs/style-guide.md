@@ -310,14 +310,16 @@ The values are in `theme-tokens.css`. These are the meanings.
 
 | Meaning | Token | Light / sepia / dark | Used for | Never for |
 |---|---|---|---|---|
-| Page | `--bg`, `--paper` | warm white / cream / near-black | the book, scrolling bodies | |
-| Desk tone | `--desk` | a step darker than paper | bars that stay put, behind grouped cards | the book page |
+| Page | `--bg`, `--paper` | warm white (`#fffcf4` cards) / cream / warm near-black (`#2a2520` cards) | the book, scrolling bodies | |
+| Desk tone | `--desk` | a step darker than paper: light cream `#f4edde`, sepia `#e7dcc1`, dark `#1b1814` | bars that stay put, behind grouped cards | the book page |
 | Ink | `--text` | near-black / brown-black / warm light grey | text, the main button by day, the chosen cell | |
+| Second ink | `--ink2` | strong warm ink (light `#3f382f`, sepia `#463a2d`, dark `#cfc9be`) | second-level text: row values, ›, subtitles, definitions in lists, unchosen tabs, book progress lines | |
+| Grey | `--muted` | warm grey-brown (light `#685b45`) | hints only: the search placeholder, help notes, the line under a chosen level | everyday text (it made the app look bland, Ane 7 Dec) |
 | Main button | `--primary-fill` | ink by day; muted paper (about `#CFC8B8`) at night | the one main action per screen | more than one button per screen |
 | Soft fill | `--fill` | a faint tint of ink | ordinary buttons, the track of a pick-one row | |
-| Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count | controls |
+| Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count (the number in `--unknown`) | controls |
 | Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark | chosen states, buttons, decoration |
-| Known | `--known` | green | its count only | "correct", buttons, storage |
+| Known | `--known` | green | its count only (the number in `--known`) | "correct", buttons, storage |
 | Danger | `--danger` | red | text of a delete action, after a question | fills |
 | Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
 
@@ -325,6 +327,13 @@ The values are in `theme-tokens.css`. These are the meanings.
 - Colour carries meaning, so a colour used for two things loses both.
 - Blue as links and progress, green as "correct", and teal or violet in storage were all counted as off-palette in the brand round.
 - Yellow beyond Learning was "overdone".
+
+**Warm, not grey (Ane, 7 Dec 13:15-13:31 UTC):** there was "too much grey (the faded ink) tone", which made the app "bland and uninviting". The fix has three parts, and the readers ranked the three together first (1.4 against 4.8 for the grey look; 5 of 8 first):
+- **Warm neutrals.** Desk, cards, soft fills and hairlines carry a warm tint instead of grey. Fills, separators and shadows use the desk's own hue (light: `rgba(110,85,30,…)`; dark: `rgba(255,226,186,…)`).
+- **Ink first.** Second-level text is the strong `--ink2`, not grey. Section headings are 15 px 600 ink. Grey is kept for hints.
+- **Colour where it means something.** Counts of words wear their level's colour on the number only ("**3** new words", "**20** words … still unknown", "Marked **20** Known"). The "Hi" mark is a drawn highlighter stroke in the brand yellow `--hi`, the only brand-yellow accent. Controls never take a level colour.
+- **Light stays light, and apart from sepia.** Light is a light cream (desk `#f4edde`, lightness about 91 %); sepia is darker and tanner (desk `#e7dcc1`, about 83 %). A warmer light that drifted to sepia's beige was turned down, and so was a lighter light that went grey. Ane picked cream over apricot and rose linen.
+- **Keep it calm.** Per-level coloured counts appear only on Today and the chapter end; elsewhere one count in ink. Counts are 600 on the number only, never whole lines.
 
 **Night main button (locked 7 Dec, open points P7):** muted paper, about `#CFC8B8`, with ink text (10.1:1). It replaces light paper, which glared, and a warm grey, which read as greyed out.
 
@@ -347,7 +356,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   | 28 | title, headword |
   | 20 | list words, a sentence |
   | 17 | body, buttons |
-  | 15 | tabs, segmented rows |
+  | 15 | tabs, segmented rows, section headings |
   | 13 | grey second lines |
 
 - **Laptop sizes, five only:** 12, 14, 16, 18, 24.
@@ -392,8 +401,9 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - A joined row of cells with no gaps means "pick one option". The choice is applied in the background and never takes you out of the menu.
 - Use it for every pick-one choice: levels, colours, line spacing, 6 / 12 / 20, filters. Use it for nothing else, and **not for tabs** that switch between parts of a place (they have their own look, below).
 - A choice that changes in place sits on its card as a joined row of fixed height, so nothing below it moves. A choice of several things at once (practice steps) is a list of rows with a tick, never iPhone switches (the raised thumb was "too iPhone gimmicky").
-- Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples with their counts.
-- The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (`#bdb8ae`, dark label), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
+- Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples.
+- A cell holds one thing: a picture or one short word. Never a name, a dot and a number squeezed into one small cell. Ane found the Vocabulary level filter built that way cramped and "not in line with the rest of the app" (7 Dec). The filter is "All" plus the same "Aa" samples as the level row, and the count lives in the search field ("Search 1,335 words"). Holding a sample shows its name, as in the level row.
+- The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (warm `#c9bda9`, dark label; was `#bdb8ae` before the warm palette), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
 
 **Why:**
 - A shape that always means the same thing can be read at a glance.
@@ -424,7 +434,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - **Undo:**
   - One look: a 32 px small side action, named with what it undoes: "Undo hermana", "Undo 164 words", "Undo 3 words".
   - It is called "Undo", never "Back".
-  - It sits at the thumb end of the message line (part 9). With the left-handed setting the line mirrors.
+  - It sits at the thumb end of the message line (part 9), which sits above the bar it belongs to, so Undo never takes the place of another control. With the left-handed setting the line mirrors, and so do ‹ ›.
   - When there is nothing to undo it is gone, not greyed out. Readers pressed a greyed Undo and read it as broken (4 of 8).
   - Never beside Next or Close, and only one Undo on screen at a time.
   - Pressing it again takes back the step before.
@@ -438,13 +448,16 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Tabs: parts of a place
 **Rule** (shared components, 7 Dec):
 - Tabs switch between parts of a place (Settings, Help, the word page and the word panel). They are plain words in the bottom band, at the top level only: never tabs inside tabs.
-- Each word has an equal share of the band to press. The chosen tab is the word in ink, weight 600, with a 3 × 28 px rounded ink bar **above** the word. The other words are a readable grey, checked in sepia.
-- The bar sits above the word so it cannot read as an underlined link or as the lilac Unknown underline.
+- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 60 px row.
+- **Chosen:** a 56 × 32 soft-fill pill (`--fill-strong`) behind the icon, ink icon, ink word at 600. **Others:** icon and word in second ink (`--ink2`).
+- No bar or underline, so a tab cannot read as a link or as the lilac Unknown underline. No ink fill, so a tab never looks like the main button or a chosen joined cell.
+- Short tab words so four fit at 15 px on a 375 px phone: In context / Test / Forms / Fix.
 - An inner page hides the tabs and shows "‹ Settings | Close" (Back narrower than Close). On laptop, Esc goes back one step.
-- Vocabulary's Words / Phrases switch takes the same tab look, still in its title row.
-- Word page and word panel tabs: In context / Test yourself / Other forms / Fix, above the level row.
+- Vocabulary's Words / Phrases switch takes the same parts, laid out sideways in its title row: a 22 px icon beside the word, and the soft pill wraps both (36 px drawn, 44 px target).
+- Word page and word panel tabs: In context / Test / Forms / Fix, above the level row.
+- Settings tabs: Reading / Study / Edits / Data. Help tabs: Reading / Your words / Keys. "Edits" (Language, Names in this book, Word corrections) replaced a second "Fix" tab (Ane, 7 Dec), so Fix means only fixing a word.
 
-**Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. Tabs inside tabs cut content off square (INSPECT-7).
+**Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. In the tab riffs (7 Dec) icon + word with a soft pill ranked first (1.38, 5 of 8 first): the icon gives each tab its own centre on crowded rows, and the soft pill matches the soft buttons; plain words with a bar (1.88) looked like text, not like part of an app of soft buttons; ink capsules (4.25) looked like main buttons. Tabs inside tabs cut content off square (INSPECT-7).
 
 **From:** shared components round, part 2 (7 Dec).
 
@@ -479,13 +492,18 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 **From:** shared components round, part 4 (7 Dec); open points P4.
 
 ### Icons
-**Rule:** One icon family, line icons on a 24 px grid with a 1.75 px stroke (`Icon.tsx`, the stroke every app icon already had; thinner looked fuzzy to a low-vision reader) in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+**Rule:**
+- One icon family: line icons on a 24 px grid, 1.75 stroke with round ends, in the text colour (`Icon.tsx`). Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+- **Drawn for the app, not stock** (Ane, 7 Dec): each icon shows what its place holds, using the app's own pictures. Where an icon stands for a word, it uses the highlighted word: a soft box with a faint fill (outlined when large, a small filled tab when small). In context = lines with one word highlighted; Test = the highlighted word behind "?"; Forms = a table of forms with one cell highlighted; Fix = the highlighted word with a pencil; Edits = a page with the same pencil; Reading = the open book with a highlighted word; Study = a word card over the practice dots; Words / Phrases = one word / two words under one highlight.
+- **One thing, one picture:** Data uses the Copies icon, Help's Your words uses the Vocabulary icon.
+- **Sort** is the tray with a word slip going into it (Ane preferred it, 7 Dec 13:43 UTC, over a card going to two piles).
+- **Same size, same weight, same detail** (Ane: "one long and thin one looks weird next to a chunky one … same with little detail next to a lot"): near-square shapes, drawn area about 17.5 × 17.5 (wide at most 19 × 16, tall at most 16 × 18.5), two to four strokes each, no solid blocks. Glyphs (›, ×, ⋯, ✓) are the exception.
 
-**Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
+**Why:** The tools menu mixed drawn desk objects and line icons; readers noticed, and did not read the drawn objects as a desk. Stock icons (pencil, database cylinder, branching nodes) said nothing about this app, and the Forms one did not say forms. Icons of different footprint and detail look unbalanced side by side in a tab row.
 
-**From:** brand round; open points P4 (locked by Ane 7 Dec). Gerd (cataracts) found thin icons fuzzy, and the Sort icon was unclear in every variant.
+**From:** brand round; open points P4 (locked by Ane 7 Dec); shared components icon pass (7 Dec, drawings in shared-parts/icons/). Gerd (cataracts) found thin icons fuzzy.
 
-Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Text a big and a small A, Sort a word card going to one of two piles); `DeskIcon.tsx` is gone. The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
+Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Text a big and a small A); `DeskIcon.tsx` is gone. Sort goes back to the tray with a word slip (shared parts build, SP7). The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
 
 ---
 
@@ -512,10 +530,13 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 - **Asks** wait for a chapter end or 30 minutes.
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
 - **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
-- **The message line** (shared components, 7 Dec) is the one place a message shows:
-  - On a book page it is the page's own bottom line (where "2 pages left" is). In the low word panel it takes the place of the line under the level row ("Learning · You are learning it"), so nothing is added and ‹ Close › does not move.
-  - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height. When there is no message, nothing is drawn.
+- **The message line** (shared components, 7 Dec) is the one place a message shows. **It always sits just above the bar, panel or band it belongs to, never inside it:**
+  - On the reading page it sits just above the bottom line, over the end of the page text. The bottom line ("2 pages left in this chapter") and its ⋯ never change, hide or move.
+  - Over the low word panel it sits just above the panel's top edge. The panel's own rows (word and definition, level row, the line naming the level, ‹ Close ›) never change, so the chosen level is always named.
+  - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height.
+  - When there is no message, nothing is drawn.
   - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end.
+  - Why above and not inside: inside the bottom line, Undo took the exact spot of ⋯, so reaching for the menu would undo 164 marks; inside the panel it pushed out the level's name (synthesis check, 7 Dec).
   - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
 **From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today.
@@ -591,7 +612,6 @@ Still to do, each a settled rule that some screens break:
 |---|---|
 | Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
 | Undo | One look everywhere (part 7): the shared components build. |
-| Two tabs called "Fix" | The word page and Settings both have a Fix tab. Two readers noticed. Ane to decide whether Settings' tab takes another plain word. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |
