@@ -83,9 +83,9 @@ export async function phoneEveryNumberAgrees(ctx) {
     await page.settled({ atLeast: 300 });
   }
   await page.settled({ atLeast: 600 });
-  // RK4, PG2: the chapter end's warm-up says "Next: … You know N% of its text.", the Known level alone.
+  // RK4, PG2, GT1: the chapter end's warm-up says where it is for; its key gives the Known level alone first.
   const warmUp = await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup p')?.textContent ?? null);
-  if (warmUp !== null) assert.match(warmUp, /^Next: El puente. You know \d+% of its text.$/);
+  if (warmUp !== null) assert.equal(warmUp, 'Next: El puente');
   // Going on reads on: the chapter left behind is ticked; "You are here" moves on.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'El puente' });

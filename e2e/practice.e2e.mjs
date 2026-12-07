@@ -66,7 +66,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
     },
     { timeout: 10_000, message: 'the warm-up offered at the chapter end' },
   );
-  assert.match(offer, /^Next: El puente. You know \d+% of its text.[\s\S]*4 words to warm up/);
+  assert.match(offer, /^Next: El puente\d+% Known[\s\S]*4 words to warm up/);
   await shot(page, 'phone-01-chapter-end-offer');
 
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());

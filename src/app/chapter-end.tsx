@@ -39,7 +39,6 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { knownThere, type Readiness } from '../practice/ahead';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
@@ -57,9 +56,8 @@ import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
-import { withMiddleLine } from './known-words';
-import { percentOf, percentText } from './percent';
+import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { KnownShareBar } from './components/practice/KnownShareBar';
 import { titleOf } from './book-titles';
 import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
@@ -489,7 +487,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-note">
-        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. To look them over, open Sort and choose "Marked known in bulk".
+        Look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”
       </p>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
@@ -648,7 +646,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           Mark {count === 1 ? 'it' : 'them'} {known}
         </button>
       )}
-      <p class="hl-mark-rest-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
+      <p class="hl-mark-rest-note">You can check these words later, in Sort</p>
     </div>
   );
 }
@@ -697,8 +695,8 @@ function newHere(lang: string): boolean {
 }
 
 /**
- * "Next: Capítulo III. You know 64% of its text." (story PG2), "82% if you count the Learning words you got right when
- * you last practised them.", its bar, the 6/12/20 choice and Warm up.
+ * "Next: Capítulo III", then one bar with its key in totals ("54% Known", "57% with the Learning words you got right",
+ * grey-text story GT1), the 6/12/20 choice and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
@@ -712,15 +710,11 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   const size = sessionSize.value;
   const readiness = readinessOf(ahead, config, now);
   const name = ahead.label ?? 'the next chapter';
-  const withMiddle = withMiddleLine(config, offPath.value, percentText(knownThere(readiness)));
   return (
     <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
-      {/* "Know" is the Known level (RK4); the second line adds the Learning words got right last time. */}
-      <p>
-        Next: {nameInSentence(name)}. You know {percentText(knownLevelThere(readiness))} of its text.
-      </p>
-      {withMiddle && percentOf(knownThere(readiness)) !== percentOf(knownLevelThere(readiness)) && <p class="hl-end-second">{withMiddle}</p>}
-      <ShareBar readiness={readiness} />
+      {/* Where the warm-up is for, then one bar and its key in totals (grey-text story GT1). */}
+      <p class="hl-warmup-next">Next: {nameInSentence(name)}</p>
+      <KnownShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {SESSION_SIZES.map((n) => (
@@ -746,23 +740,6 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
 /** A chapter's name inside a sentence: without a full stop or colon of its own at the end ("Una donnina."). */
 function nameInSentence(name: string): string {
   return name.replace(/[.:;,]+$/u, '');
-}
-
-/** The next chapter's text: at Known, then the Learning words got right last time, then the rest (RK4). */
-function ShareBar({ readiness }: { readiness: Readiness }): JSX.Element {
-  const config = levels.value;
-  // Learning words wear the colour of the first of the reader's own levels.
-  const learningLevel = config.length > 2 ? config[1]!.id : UNKNOWN;
-  const known = knownLevelThere(readiness);
-  const learning = Math.max(0, knownThere(readiness) - known);
-  const unknown = Math.max(0, 1 - known - learning);
-  return (
-    <div class="hl-end-bar" aria-hidden="true">
-      <i data-level={KNOWN} style={{ flexGrow: known }} />
-      <i data-level={learningLevel} style={{ flexGrow: learning }} />
-      <i data-level={UNKNOWN} style={{ flexGrow: unknown }} />
-    </div>
-  );
 }
 
 /** The end of the book (story Q14), in place of the end of a chapter. */
