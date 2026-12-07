@@ -19,23 +19,23 @@ afterEach(() => cleanup());
 
 describe('forgetting words on the Data page', () => {
   it('offers only "Forget all my words" with no book open', () => {
-    render(<DataPage />);
-    expect(screen.getByText('Forget saved words in Spanish')).toBeTruthy();
+    render(<DataPage onGo={() => {}} />);
+    expect(screen.getByText('Sets them back to Unknown. Your books stay.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Forget this book’s words' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Forget all my words' })).toBeTruthy();
   });
 
   it('asks first, and Cancel forgets nothing', () => {
-    render(<DataPage />);
+    render(<DataPage onGo={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Forget all my words' }));
-    expect(screen.getByText('Set all 2 words back to Unknown?')).toBeTruthy();
+    expect(screen.getByText('Set all 2 Spanish words back to Unknown?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
     expect(vocabulary.saved('es')).toHaveLength(2);
   });
 
   it('forgets every word, says so under the row with Undo, and Undo keeps a word changed since', async () => {
-    render(<DataPage />);
+    render(<DataPage onGo={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Forget all my words' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, forget' }));
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));

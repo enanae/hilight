@@ -127,7 +127,7 @@ export function correctionsOf(language: string): Corrections {
 
 /** Open Settings at "When something looks wrong", where the word corrections are. */
 export function openCorrectionSettings(): void {
-  openSettingsAt({ page: 'fix' });
+  openSettingsAt({ page: 'edits' });
 }
 
 function toList({ joins, splits, forms, names }: Corrections): Correction[] {

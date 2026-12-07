@@ -82,7 +82,7 @@ afterEach(() => cleanup());
 describe('Copies of your words', () => {
   it('is opened from Settings, which keep only a way to it', () => {
     modal.value = 'settings';
-    render(<DataPage />);
+    render(<DataPage onGo={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Back up' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Copies of your words' }));
     expect(modal.value).toBe('copies');

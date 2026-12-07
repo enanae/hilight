@@ -112,47 +112,6 @@
   }
 }
 
-/* --- The tabs along the bottom edge: the open one is the page's paper, joined to it --- */
-.book-tabs {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-.book-tab {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  min-width: 0;
-  min-height: 3.25rem;
-  margin-top: -1px;
-  padding: var(--space-3) var(--space-1);
-  border: 1px solid transparent;
-  border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--surface-hover-strong);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.book-tab[aria-current='page'] {
-  background: var(--paper);
-  border-color: var(--border);
-  color: var(--text);
-  font-weight: 600;
-}
-.book-tab:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
 /* --- The contents page --- */
 .contents {
   gap: var(--space-7);
@@ -1127,7 +1086,7 @@
   background: var(--desk);
 }
 /* Desk to desk: no line between the pages and the tabs, nor the tabs and Close. */
-.frame-page.settings-book > .book-tabs,
+.frame-page.settings-book > .place-tabs,
 .frame-page.settings-book > .frame-body + .frame-last {
   border-top: none;
 }
@@ -1155,13 +1114,6 @@
 .contents-value {
   margin-inline-start: auto;
 }
-.book-tabs {
-  display: block;
-  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
-  background: var(--desk);
-  border-top: none;
-}
-.book-tabs-track,
 .try-tabs {
   display: flex;
   gap: 0;
@@ -1170,7 +1122,6 @@
   border-radius: var(--radius-track);
   background: var(--fill);
 }
-.book-tabs-track > .book-tab,
 .try-tabs > .try-tab-button {
   flex: 1 1 0;
   min-width: 0;
@@ -1185,7 +1136,6 @@
   font-size: var(--text-base);
   font-weight: 400;
 }
-.book-tabs-track > .book-tab[aria-current='page'],
 .try-tabs > .try-tab-button[aria-selected='true'] {
   border: none;
   background: var(--chosen-fill);
@@ -1204,9 +1154,260 @@
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
-/* "Overview" is the longest page name: each tab takes room by its name, so the chosen one never runs to its fill's
-   edge on a 375 px phone. */
-.book-tabs-track > .book-tab {
+
+/* === Settings as grouped rows (shared parts SP3, drawings 09 and 11) ===
+   Each tab's page lies on the desk; its rows sit on rounded paper cards under a short heading. A row: name on the
+   left, what it is set to in grey on the right, a › only where it opens a page. Rows are 50 px; a hairline between
+   rows starts at the text, not the card's edge. */
+.settings-book .modal-body:has(> .book-page > .settings-rows) {
+  background: var(--desk);
+}
+.settings-rows.book-page-body {
+  gap: 0;
+  padding: var(--space-2) var(--space-5) var(--space-7);
+}
+.card-section {
+  display: flex;
+  flex-direction: column;
+}
+.card-section-title {
+  margin: 18px 0 7px 16px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text);
+}
+.settings-rows > .card-section-card,
+.settings-rows > .card-section:first-child .card-section-title {
+  margin-top: 14px;
+}
+.card-section-card {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.card-section-card > * {
+  position: relative;
+}
+.card-section-card > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--separator);
+  pointer-events: none;
+}
+
+.settings-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  text-align: start;
+}
+button.settings-row {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.settings-row-label {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.settings-row-value {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-row .row-go {
+  flex: none;
+  margin-inline-end: -6px;
+  color: var(--text-muted);
+}
+.settings-row-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+/* A choice made in place: the joined row on the right, 60 px tall, so nothing below it moves. */
+.settings-row-choice {
+  height: 60px;
+  padding-inline-end: 8px;
+}
+.settings-row-choice > .joined-row {
+  flex: none;
+  width: 196px;
+}
+
+/* The levels as the level row draws them: "Aa" in each level's mark. */
+.settings-level-samples {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.settings-level-samples > .level-mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-family: var(--font-book);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text);
+}
+
+/* Sound's play button: a small soft circle beside the word. */
+.settings-play {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0 0 0 2px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-strong);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* An on/off row on a card: the name and its hint, and a tick at the end when it is on (no switch). */
+.card-section-card > .book-switch {
+  min-height: 50px;
+  padding: 8px 16px;
+}
+.settings-book .switch {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.settings-book .switch::after {
+  content: '';
+  width: 14px;
+  height: 7px;
+  margin-top: -4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+  opacity: 0;
+}
+.settings-book .switch:checked::after {
+  opacity: 1;
+}
+.settings-book .switch:not(:checked) {
+  box-shadow: inset 0 0 0 1.5px var(--border-control);
+}
+
+
+/* Data's first row: a small drawing of what leaves the device, and the one line that says it. */
+.data-goes-row {
+  min-height: 64px;
+  padding-block: 10px;
+}
+.settings-row-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.settings-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+
+/* Forget: alone in the last card, full-width soft buttons in red. */
+.settings-rows > .forget-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin-top: 28px;
+  padding: 12px 16px;
+}
+.forget-card > *::before {
+  display: none;
+}
+.forget-card > .forget-button {
+  width: 100%;
+  min-height: 44px;
+  font-size: var(--text-lg);
+}
+.forget-card > .btn-danger.forget-button {
+  border: 0;
+  background: var(--fill-strong);
+  color: var(--danger);
+}
+
+/* Every heading in Settings is the same short UI heading: 15 px, 600, ink (shared parts SP6). */
+.settings-book .book-section-title {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 18px;
+}
+
+/* Grey hints stay grey: the book's "p inherits" rule above is for the book's own sentences. */
+.settings-book .modal-body p.settings-row-hint {
+  color: var(--text-muted);
+}
+
+.data-goes-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.data-goes-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  font-size: var(--text-base);
+}
+.data-goes-stays {
+  color: var(--text-muted);
+}
+.data-goes-pic {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 56px;
+  color: var(--text);
+}
+.settings-row-actions > .settings-action {
   flex: 1 1 auto;
-  padding-inline: var(--space-4);
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.settings-book .switch::before {
+  display: none;
+}
+.settings-book .switch:checked {
+  background: none;
 }

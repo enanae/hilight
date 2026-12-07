@@ -109,7 +109,7 @@ describe('the Text sheet, from the desk', () => {
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
     expect(sheet().classList.contains('open')).toBe(false);
     expect(modal.value).toBe('settings');
-    expect(takeSettingsPlace()).toEqual({ page: 'try', tab: 'page' });
+    expect(takeSettingsPlace()).toEqual({ page: 'text' });
   });
 
   it('comes back open when Settings closes, with one press of Close or Escape', async () => {
@@ -146,16 +146,16 @@ describe('the Text sheet, from the desk', () => {
 });
 
 describe('the book language', () => {
-  /** Opens Settings and turns to the Fix page ("When something looks wrong"). */
+  /** Opens Settings and turns to the Edits tab. */
   async function fixPage() {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
-    const contents = await findDialog('Settings');
-    await act(() => void fireEvent.click(within(contents).getByRole('button', { name: 'Fix' })));
-    return findDialog('When something looks wrong');
+    const settings = await findDialog('Settings');
+    await act(() => void fireEvent.click(within(settings).getByRole('button', { name: 'Edits' })));
+    return findDialog('Settings');
   }
 
-  it('is the first choice on the Fix page while a book is open', async () => {
+  it('is the first choice on Edits while a book is open', async () => {
     book.value = fakeBook;
     const dialog = await fixPage();
     const pills = dialog.querySelectorAll('.ink-pill');

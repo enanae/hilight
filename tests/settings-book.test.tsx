@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsBook } from '../src/app/components/settings/SettingsBook';
-import { TapsTab } from '../src/app/components/settings/TapsTab';
+import { ReadingPage } from '../src/app/components/settings/ReadingPage';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
-import { requestSettingsPlace, takeSettingsPlace, turnedPage } from '../src/app/settings-book';
+import { requestSettingsPlace, takeSettingsPlace, turnedTab } from '../src/app/settings-book';
 import { chooseBookLanguage, defaultBookLanguage } from '../src/app/state';
 import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
@@ -30,67 +30,67 @@ function swipe(target: Element, [x0, y0]: [number, number], [x1, y1]: [number, n
 }
 
 describe('the place Settings opens at', () => {
-  it('is the contents page, unless something asked for another place, and only once', () => {
-    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
-    requestSettingsPlace({ page: 'try', tab: 'sound' });
-    expect(takeSettingsPlace()).toEqual({ page: 'try', tab: 'sound' });
-    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
+  it('is Reading, unless something asked for another place, and only once', () => {
+    expect(takeSettingsPlace()).toEqual({ page: 'reading' });
+    requestSettingsPlace({ page: 'levels' });
+    expect(takeSettingsPlace()).toEqual({ page: 'levels' });
+    expect(takeSettingsPlace()).toEqual({ page: 'reading' });
   });
 
-  it('turns to the next and previous page, and stops at either end', () => {
-    expect(turnedPage('contents', 1)).toBe('try');
-    expect(turnedPage('fix', -1)).toBe('study');
-    expect(turnedPage('contents', -1)).toBeNull();
-    expect(turnedPage('data', 1)).toBeNull();
+  it('turns to the next and previous tab, and stops at either end', () => {
+    expect(turnedTab('reading', 1)).toBe('study');
+    expect(turnedTab('edits', -1)).toBe('study');
+    expect(turnedTab('reading', -1)).toBeNull();
+    expect(turnedTab('data', 1)).toBeNull();
   });
 });
 
-describe('the settings book', () => {
-  it('opens at the contents, with the Contents tab current and the title hidden', async () => {
+describe('the settings tabs (SP2, SP3)', () => {
+  it('opens on Reading, with four tabs: Reading, Study, Edits, Data', () => {
     render(<SettingsBook />);
-    expect(openTab()).toBe('Overview');
-    // No page numbers since the ink look (R19 Q3).
-    expect(dialog().querySelector('.book-folio')).toBeNull();
+    expect(openTab()).toBe('Reading');
+    const tabs = [...dialog().querySelectorAll('.place-tab')].map((tab) => tab.textContent);
+    expect(tabs).toEqual(['Reading', 'Study', 'Edits', 'Data']);
+    expect(dialog().textContent).toContain('For all books');
   });
 
-  it('turns with its tabs, which stay in the same place, and names the open part', () => {
+  it('switches with its tabs, which stay in the same place', () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
-    expect(screen.getByRole('dialog', { name: 'How you study' })).toBeTruthy();
-    const tabs = [...dialog().querySelectorAll('.book-tab')];
+    const tabs = [...dialog().querySelectorAll('.place-tab')];
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Data' }));
-    expect(screen.getByRole('dialog', { name: 'Your data' })).toBeTruthy();
     expect(openTab()).toBe('Data');
-    // The same five buttons, in the same order: none moved under the finger.
-    expect([...dialog().querySelectorAll('.book-tab')]).toEqual(tabs);
+    // The same four buttons, in the same order: none moved under the finger.
+    expect([...dialog().querySelectorAll('.place-tab')]).toEqual(tabs);
   });
 
-  it('turns to the next page on a swipe to the left and back on a swipe to the right', () => {
+  it('goes one step in from a row, with ‹ Settings in place of the tabs, and back again', () => {
+    render(<SettingsBook />);
+    fireEvent.click(within(dialog()).getByRole('button', { name: /^Text/ }));
+    expect(screen.getByRole('dialog', { name: /^Text/ })).toBeTruthy();
+    expect(within(dialog()).queryByRole('navigation', { name: 'Settings pages' })).toBeNull();
+    fireEvent.click(within(dialog()).getByRole('button', { name: /Settings/ }));
+    expect(openTab()).toBe('Reading');
+  });
+
+  it('turns to the next tab on a swipe to the left and back on a swipe to the right', () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
     const page = () => dialog().querySelector('.book-page')!;
     swipe(page(), [300, 400], [150, 410]);
-    expect(openTab()).toBe('Fix');
+    expect(openTab()).toBe('Edits');
     expect(page().classList.contains('book-page-next')).toBe(true);
     swipe(page(), [100, 400], [260, 395]);
     expect(openTab()).toBe('Study');
     expect(page().classList.contains('book-page-back')).toBe(true);
   });
 
-  it("does not turn on a short or mostly up-and-down swipe, or one that is a level's drag", () => {
-    requestSettingsPlace({ page: 'try', tab: 'marks' });
+  it('does not turn on a short or mostly up-and-down swipe', () => {
     render(<SettingsBook />);
     const page = dialog().querySelector('.book-page')!;
     swipe(page, [300, 400], [270, 400]);
     swipe(page, [300, 400], [200, 250]);
-    swipe(within(dialog()).getByRole('button', { name: /^Move Learning/ }), [300, 400], [100, 400]);
-    expect(openTab()).toBe('Try on');
-  });
-
-  it('opens Try on at the tab asked for', () => {
-    requestSettingsPlace({ page: 'try', tab: 'sound' });
-    render(<SettingsBook />);
-    expect(within(dialog()).getByRole('tab', { name: 'Sound' }).getAttribute('aria-selected')).toBe('true');
+    expect(openTab()).toBe('Reading');
   });
 });
 
@@ -99,8 +99,8 @@ function pointers(...kinds: ('coarse' | 'fine')[]): void {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: kinds.some((kind) => query.includes(`any-pointer: ${kind}`)) }));
 }
 
-describe('the gesture map', () => {
-  // A laptop with a touch screen: both ways are asked.
+describe('what taps and clicks do, on Reading', () => {
+  // A laptop with a touch screen: both are asked.
   beforeEach(() => pointers('coarse', 'fine'));
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -108,50 +108,38 @@ describe('the gesture map', () => {
     clickChangesLevel.value = false;
   });
 
-  it('on a phone, asks only what a tap does: no mouse squares (R18)', () => {
+  const group = (name: string) => screen.getByRole('group', { name });
+
+  it('on a phone, asks only what a tap does (R18)', () => {
     pointers('coarse');
-    render(<TapsTab lit={null} />);
-    expect(screen.getByText('A tap on a word')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Mouse,/ })).toBeNull();
+    render(<ReadingPage onGo={() => {}} />);
+    expect(group('Taps')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Clicks' })).toBeNull();
   });
 
-  it('with a mouse and no touch screen, shows only the mouse squares: no tap question (R18)', () => {
+  it('with a mouse and no touch screen, asks only what a click does (R18)', () => {
     pointers('fine');
-    render(<TapsTab lit={null} />);
-    expect(screen.queryByText('A tap on a word')).toBeNull();
-    expect(screen.getByRole('button', { name: /^Mouse, Click: Definition/ })).toBeTruthy();
+    render(<ReadingPage onGo={() => {}} />);
+    expect(screen.queryByRole('group', { name: 'Taps' })).toBeNull();
+    expect(group('Clicks')).toBeTruthy();
   });
 
-  it('asks what a tap on a word does for a finger, and keeps the squares for the mouse (QM2)', () => {
-    gestureScheme.value = 'hold-menu';
-    clickChangesLevel.value = false;
-    render(<TapsTab lit={null} />);
-    const button = (name: RegExp) => screen.getByRole('button', { name });
-    expect(screen.getByText('A tap on a word')).toBeTruthy();
-    expect(button(/^Shows its definition$/).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByRole('button', { name: /^Finger,/ })).toBeNull();
-    expect(button(/^Mouse, Click: Definition/)).toBeTruthy();
-    fireEvent.click(button(/^Marks it$/));
+  it('changes what a tap and a click do in place (QM2)', () => {
+    render(<ReadingPage onGo={() => {}} />);
+    const cell = (row: string, name: string) => within(group(row)).getByRole('button', { name });
+    expect(cell('Taps', 'Definition').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(cell('Taps', 'Level'));
     expect(gestureScheme.value).toBe('ring');
-    expect(button(/^Marks it$/).getAttribute('aria-pressed')).toBe('true');
-    expect(button(/^Mouse, Click: Definition/)).toBeTruthy();
-    fireEvent.click(button(/^Mouse, Right-click/));
+    expect(cell('Taps', 'Level').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(cell('Clicks', 'Level'));
     expect(clickChangesLevel.value).toBe(true);
-    expect(button(/^Mouse, Right-click: Definition/)).toBeTruthy();
     expect(gestureScheme.value).toBe('ring');
-  });
-
-  it('lights the square of the gesture just used on the book card', () => {
-    render(<TapsTab lit={{ row: 'mouse', column: 'hold' }} />);
-    const lit = [...document.querySelectorAll('.gesture-square-lit')];
-    expect(lit).toHaveLength(1);
-    expect(lit[0]!.getAttribute('aria-label')).toMatch(/^Mouse, Right-click/);
   });
 });
 
 describe('what the pages say after the simulated readers (S10)', () => {
-  it('says on Data what fetching ahead sends, what "on Wi-Fi" means here, and how translations go', async () => {
-    requestSettingsPlace({ page: 'data' });
+  it('says on what leaves the device what fetching ahead sends, what "on Wi-Fi" means here, and how translations go', async () => {
+    requestSettingsPlace({ page: 'privacy' });
     render(<SettingsBook />);
     const page = dialog().textContent ?? '';
     expect(page).toContain('Sends the dictionary the new words on the page you are reading, a few at a time');
@@ -189,15 +177,15 @@ describe('what the pages show, as the mockups draw them', () => {
   });
 
   it('shows each level card with its own word of the sample sentence', () => {
-    requestSettingsPlace({ page: 'try', tab: 'marks' });
+    requestSettingsPlace({ page: 'levels' });
     render(<SettingsBook />);
     const words = [...dialog().querySelectorAll('.level-card-word')].map((el) => el.textContent);
     expect(words.length).toBeGreaterThan(1);
     expect(new Set(words).size).toBe(words.length);
   });
 
-  it('asks on Fix what books that don’t say their language are read as, and opens such books in it', () => {
-    requestSettingsPlace({ page: 'fix' });
+  it('asks on Edits what books that don’t say their language are read as, and opens such books in it', () => {
+    requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
     expect(dialog().textContent).toContain('Books that don\'t say are read as');
     act(() => void (defaultBookLanguage.value = 'fr'));
@@ -205,7 +193,7 @@ describe('what the pages show, as the mockups draw them', () => {
   });
 
   it('offers to save or delete the use record only once it holds counts', () => {
-    requestSettingsPlace({ page: 'data' });
+    requestSettingsPlace({ page: 'privacy' });
     render(<SettingsBook />);
     expect(within(dialog()).queryByRole('button', { name: 'Delete the statistics' })).toBeNull();
     act(() => {

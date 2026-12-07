@@ -19,9 +19,9 @@
 /* Boxes, rows, tabs and pills: the same tint as the buttons (style.css), over whatever fill they have. */
 :is(
     .desk-place, .here-translate, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
-    .book-tab, .vb-row-btn, .toc-link, .vb-phrase-row, .level-card-open, .footline-row, .panel-nav-arrow,
+    .place-tab, .vb-row-btn, .toc-link, .vb-phrase-row, .level-card-open, .footline-row, .panel-nav-arrow,
     .panel-nav-close, .vb-form, .contents-line, .level-add, .word-panel-tabs > button, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
-    .hl-end-cover
+    .hl-end-cover, button.settings-row, .settings-play
   ):active:not(:disabled) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }

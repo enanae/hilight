@@ -31,15 +31,58 @@ import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
 import { UNKNOWN, type Level } from '../../../types';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
-import { BookSection, BookSwitch, SmallAction } from './parts';
+import { BookSection, BookSwitch, CardSection, SmallAction } from './parts';
+import type { SettingsPage } from '../../settings-book';
 import { wifiHint } from './DictionaryChoices';
 
-export function DataPage(): JSX.Element {
+export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Element {
+  const dictionary = usesOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
+  return (
+    <div class="book-page-body settings-rows">
+      <div class="card-section-card">
+        <button type="button" class="settings-row settings-row-page data-goes-row" onClick={() => onGo('privacy')}>
+          <span class="data-goes-lines">
+            <span class="data-goes-line">
+              <span class="data-goes-pic" aria-hidden="true">
+                <DeviceSmall />
+                <ArrowSmall />
+                <GlobeSmall />
+              </span>
+              {`Words you look up go to ${dictionary}`}
+            </span>
+            <span class="data-goes-line data-goes-stays">
+              <span class="data-goes-pic" aria-hidden="true">
+                <DeviceSmall />
+              </span>
+              {`Nothing else leaves this ${deviceNoun()}`}
+            </span>
+          </span>
+          <Icon name="chevron-right" class="row-go" />
+        </button>
+      </div>
+      <CardSection title="Your words">
+        <div class="settings-row-block">
+          <p class="settings-row-hint">A file with every level you gave, to keep or to move to another device.</p>
+          <div class="settings-row-actions">
+            <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
+              <Icon name="share" size={18} />
+              Save a copy
+            </SmallAction>
+            <SmallAction onClick={openCopies}>Copies of your words</SmallAction>
+          </div>
+          <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
+        </div>
+      </CardSection>
+      <ForgetCard />
+    </div>
+  );
+}
+
+/** What leaves the device (one step in from Data): the drawing, then what goes out, what comes in and what stays. */
+export function PrivacyPage(): JSX.Element {
   return (
     <div class="book-page-body">
-      <BookSection title="Where your data goes">
-        <WhereDataGoes />
-      </BookSection>
+      <WhereDataGoes />
       <BookSection title="Goes out">
         <div class="ink-sentence data-rows">
           <div class="data-row">
@@ -66,11 +109,38 @@ export function DataPage(): JSX.Element {
       </BookSection>
       <BookSection title="Stays here">
         <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}.`}</p>
-        <BackupRow />
-        <ForgetRow />
         <UseRecord />
       </BookSection>
     </div>
+  );
+}
+
+/** Data's first row draws where words go with three small line drawings (shared parts icon family, 1.6 stroke). */
+const SMALL = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
+
+function DeviceSmall(): JSX.Element {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
+      <path d="M10.5 18.5h3" />
+    </svg>
+  );
+}
+
+function ArrowSmall(): JSX.Element {
+  return (
+    <svg width="16" height="12" viewBox="0 0 16 12" {...SMALL}>
+      <path d="M1.5 6h12M10 2.5 13.5 6 10 9.5" />
+    </svg>
+  );
+}
+
+function GlobeSmall(): JSX.Element {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z" />
+    </svg>
   );
 }
 
@@ -448,33 +518,13 @@ function GoesOutDetails(): JSX.Element {
   );
 }
 
-/** The use record's switch; once it holds counts, a copy of it as a file, and deleting it after one question. No counts are shown here. */
-/**
- * Copies of the words are saved and opened in their own place (story KW5), not here: Settings hold choices only.
- */
-function BackupRow(): JSX.Element {
-  return (
-    <div class="ink-sentence data-rows">
-      <div class="data-row">
-        <span class="data-row-text">
-          Save or open a copy of your words
-          <span class="try-hint">Also where changes to many words at once can be undone.</span>
-        </span>
-        <span class="data-row-actions">
-          <SmallAction onClick={openCopies}>Copies of your words</SmallAction>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 const FORGET_ROW = { place: 'data', key: 'forget' } as const;
 
 /**
  * Setting words back to Unknown (story VT11), moved here from Vocabulary's More menu: the open book's words, or every
  * saved word in the language after a question. Either can be undone in the message under the row.
  */
-function ForgetRow(): JSX.Element {
+function ForgetCard(): JSX.Element {
   const [confirming, setConfirming] = useState(false);
   const lang = language.value;
   // Read so that the counts and buttons follow every change of level.
@@ -502,35 +552,30 @@ function ForgetRow(): JSX.Element {
     }, FORGET_ROW);
   };
   return (
-    <div class="ink-sentence data-rows">
-      <div class="data-row">
-        <span class="data-row-text">
-          {`Forget saved words in ${languageName(lang)}`}
-          <span class="try-hint">Sets them back to Unknown. You can undo it right after.</span>
-        </span>
-        <span class="data-row-actions">
-          {confirming ? (
-            <>
-              <span class="data-forget-question">{`Set all ${formatCount(saved)} words back to Unknown?`}</span>
-              <SmallAction danger onClick={() => void forget(null)}>
-                Yes, forget
-              </SmallAction>
-              <SmallAction onClick={() => setConfirming(false)}>Cancel</SmallAction>
-            </>
-          ) : (
-            <>
-              {reader.book.value && (
-                <SmallAction disabled={!bookWords || saved === 0} onClick={() => bookWords && void forget(new Set(bookWords.keys()))}>
-                  Forget this book’s words
-                </SmallAction>
-              )}
-              <SmallAction danger disabled={saved === 0} onClick={() => setConfirming(true)}>
-                Forget all my words
-              </SmallAction>
-            </>
+    <div class="card-section-card forget-card">
+      {confirming ? (
+        <>
+          <p class="settings-row-hint forget-question">{`Set all ${formatCount(saved)} ${languageName(lang)} words back to Unknown?`}</p>
+          <SmallAction danger class="forget-button" onClick={() => void forget(null)}>
+            Yes, forget
+          </SmallAction>
+          <SmallAction class="forget-button" onClick={() => setConfirming(false)}>
+            Cancel
+          </SmallAction>
+        </>
+      ) : (
+        <>
+          {reader.book.value && (
+            <SmallAction danger class="forget-button" disabled={!bookWords || saved === 0} onClick={() => bookWords && void forget(new Set(bookWords.keys()))}>
+              Forget this book’s words
+            </SmallAction>
           )}
-        </span>
-      </div>
+          <SmallAction danger class="forget-button" disabled={saved === 0} onClick={() => setConfirming(true)}>
+            Forget all my words
+          </SmallAction>
+          <p class="settings-row-hint forget-hint">Sets them back to Unknown. Your books stay.</p>
+        </>
+      )}
       <PlacedMessage place="data" itemKey={FORGET_ROW.key} class="data-row-message" />
     </div>
   );

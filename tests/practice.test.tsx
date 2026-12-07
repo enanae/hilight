@@ -547,7 +547,7 @@ describe('practice: levels set the starting step (P8)', () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
-    requestSettingsPlace({ page: 'try', tab: 'marks' });
+    requestSettingsPlace({ page: 'levels' });
     render(<SettingsBook />);
     await act(async () => void fireEvent.click(await screen.findByRole('button', { name: 'Change Seen' })));
     expect(screen.queryAllByRole('button', { name: /in practice:/ })).toEqual([]);
