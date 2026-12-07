@@ -4,7 +4,6 @@
  */
 import assert from 'node:assert/strict';
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function readerWith(ctx, on) {
   const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
@@ -14,7 +13,7 @@ async function readerWith(ctx, on) {
     await page.reload();
   }
   await page.openBook(ctx.books.spanish);
-  await sleep(900);
+  await page.settled({ atLeast: 900 });
   return page;
 }
 
@@ -35,7 +34,7 @@ async function turnOnce(page) {
   const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   await page.key(' ');
   await page.waitFor((b) => window.__e2e.scroller().scrollTop > b + 100, { message: 'the page turned' }, before);
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   return first;
 }
 

@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A phone-size tab with the app loaded; without anchoring, the page behaves as Safari's does. */
 async function newPage(ctx, anchoring) {
@@ -41,7 +40,7 @@ async function deepInTheLargeBook(ctx, anchoring, fraction = 0.4) {
     const s = window.__e2e.scroller();
     s.scrollTop = f * (s.scrollHeight - s.clientHeight);
   }, fraction);
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   return page;
 }
 
@@ -92,7 +91,7 @@ async function textSizeKeepsTheFirstWord(ctx, anchoring) {
   ];
   for (const [what, change] of changes) {
     await change();
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const at = await linesDownOf(page, before.index);
     assert.ok(at > -1 && at < 1, `after ${what}, "${before.text}" is within a line of the top of the page (${at.toFixed(2)} lines down)`);
   }
@@ -109,12 +108,12 @@ async function reopenShowsTheSameFirstWord(ctx, anchoring) {
   const page = await deepInTheLargeBook(ctx, anchoring);
   // Partly above the top of the page, as a place usually is.
   await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 9));
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   const before = await firstWord(page);
   for (const time of ['first', 'second']) {
     await page.reload();
     await page.waitForBook({ timeout: 30_000 });
-    await sleep(800);
+    await page.settled({ atLeast: 800 });
     const after = await firstWord(page);
     assert.equal(after.index, before.index, `reopened a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
   }
@@ -123,11 +122,11 @@ async function reopenShowsTheSameFirstWord(ctx, anchoring) {
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   await page.clickButton('Larger text');
   await page.clickButton('Larger text');
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   const larger = await firstWord(page);
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
-  await sleep(800);
+  await page.settled({ atLeast: 800 });
   assert.equal((await firstWord(page)).index, larger.index, 'reopened after a change of text size, the same first word');
 }
 
@@ -155,7 +154,7 @@ async function chapterNameFollowsTheText(ctx, anchoring) {
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   for (let i = 0; i < 3; i++) {
     await page.clickButton('Larger text');
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     assert.ok(await firstIsInChapterThree(), 'the text on screen is still chapter three');
     assert.equal(await label(), 'La montaña', 'the bottom bar still names chapter three');
   }

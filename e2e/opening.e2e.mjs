@@ -116,7 +116,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.waitForBook();
   assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj')), true, 'the title kept');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'NOVELA')), 'the place kept');
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   assert.equal(await page.evaluate(assumedSlip), null, 'no line the second time');
 }
 
@@ -140,7 +140,7 @@ export async function phoneAssumedLineScrollsWithThePage(ctx) {
   assert.match(above ?? '', /Capítulo I/i, `under the heading (${above})`);
   const before = await page.evaluate(() => window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-line').getBoundingClientRect().top);
   await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 120));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const after = await page.evaluate(() => window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-line').getBoundingClientRect().top);
   assert.ok(after < before - 50, `the line moves with the text (${before} → ${after})`);
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
@@ -151,7 +151,7 @@ export async function phoneBookAsItSaysShowsNoSlip(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   assert.equal(await page.evaluate(assumedSlip), null, 'nothing differs from the file: no slip');
 }
 
@@ -187,7 +187,7 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   assert.equal(await page.evaluate(() => document.querySelector('.modal[open]')), null, 'not asked again over the page');
   // Asked once per language.
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   assert.equal(await page.evaluate(() => document.querySelector('.word-list-question')), null, 'not asked a second time');
 }
 
@@ -281,7 +281,7 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   });
   await page.click(word.x, word.y);
   // Round A (MA6): nothing over the page as the word is saved; the invitation waits for the chapter end, as a card.
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
   await page.key('Escape');
   await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight));
@@ -336,7 +336,7 @@ export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
   const page = await ctx.newPage({});
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `window.__shifts = [];
       new PerformanceObserver((list) => {
@@ -347,7 +347,7 @@ export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
   });
   await page.reload();
   await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 15_000, message: 'the stored book shown' });
-  await sleep(1000);
+  await page.settled({ atLeast: 1000 });
   const shifts = await page.evaluate(() => window.__shifts);
   const jumps = shifts.filter((s) => Math.abs(s.moved) > 2 || Math.abs(s.grew) > 2);
   assert.deepEqual(jumps, [], `nothing moved up or down while the book opened: ${JSON.stringify(shifts)}`);

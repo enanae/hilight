@@ -16,7 +16,6 @@ export const knownDefects = {};
 
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
@@ -137,7 +136,7 @@ export async function phoneATapMarksThenKnownThenOpensTheDefinition(ctx) {
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.click(casa.x, casa.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tap on a Known word opens its definition' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   assert.equal(await levelOf(page, 'casa'), '2', 'Known stays Known');
 
   // With the definition open, a tap on another word marks it and closes the panel.
@@ -240,7 +239,7 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
   for (let i = 0; i < 2; i++) {
     const known = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.give-levels button')][4]));
     await page.click(known.x, known.y);
-    await sleep(100);
+    await page.settled({ atLeast: 100 });
   }
   await page.waitFor(() => document.querySelector('.sort-end-rows') !== null, { message: "Sort's usual end" });
   assert.equal(await levelOf(page, 'casa'), '2');
@@ -300,10 +299,10 @@ export async function screensForTheMockupCheck(ctx) {
     if (name === 'phone') {
       const first = await openSpanish(ctx, { size, sortFirst: true, gestures: null, levels: FIVE });
       await first.waitFor(`(${LEAD})()?.textContent.includes('A tap on a word')`, { message: 'the question in the box' });
-      await sleep(300);
+      await page.settled({ atLeast: 300 });
       await shot(first, `${name}-1-box`);
       await first.evaluate(`(${LEAD})().querySelectorAll('.tap-question button')[1].click()`);
-      await sleep(200);
+      await page.settled({ atLeast: 200 });
       await shot(first, `${name}-2-box-marks`);
       await first.close();
     }
@@ -320,15 +319,15 @@ export async function screensForTheMockupCheck(ctx) {
     });
     await page.waitFor(() => window.__e2e.root().querySelector('.hl-give-levels') !== null, { message: 'the card' });
     await page.evaluate(() => window.__e2e.root().querySelector('.hl-give-levels').scrollIntoView({ block: 'center' }));
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await shot(page, `${name}-3-chapter-end`);
     await page.evaluate(() => window.__e2e.root().querySelector('.hl-give-levels button').click());
     await page.waitFor(() => document.querySelector('.give-levels') !== null, { message: 'the first word' });
-    await sleep(600);
+    await page.settled({ atLeast: 600 });
     await shot(page, `${name}-4-give-levels`);
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => document.querySelectorAll('.give-levels button')[2].click());
-      await sleep(150);
+      await page.settled({ atLeast: 150 });
     }
     await page.waitFor(() => document.querySelector('.give-done-line') !== null, { message: 'the end' });
     await shot(page, `${name}-5-give-done`);
@@ -343,13 +342,13 @@ export async function screensForTheMockupCheck(ctx) {
     }
     await sortPage.openPlace('Sort');
     await sortPage.waitFor(() => document.querySelector('.sort-sources') !== null, { message: 'the start screen' });
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await shot(sortPage, `${name}-6-sort`);
     await sortPage.close();
 
     const settings = await openSpanish(ctx, { size, gestures: 'ring' });
     await openSettingsAt(settings, 'try', 'taps');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await shot(settings, `${name}-7-settings-taps`);
     await settings.close();
   }

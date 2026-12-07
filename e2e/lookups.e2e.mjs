@@ -7,7 +7,6 @@
  * every other word is answered "not found".
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
 
@@ -85,7 +84,7 @@ export async function networkCutMidLookup(ctx) {
   const hablaba = await page.wordRect('hablaba', 0, { scroll: true });
   await page.longPress(hablaba.x, hablaba.y);
   await page.waitFor(() => /Could not reach the dictionary/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the second popup says it could not connect' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   assert.equal(await offlineNotices(page), 1, 'offline is said once');
 
   // Back online: the notice goes, and Try again finds the definition.
@@ -108,10 +107,10 @@ export async function fetchAheadFillsTheCache(ctx) {
   const casa = await page.wordRect('casa', 0, { scroll: true });
   assert.ok(casa, '"casa" is on the first screen');
   // Still for 1.5 s, then two at a time; a dozen lookups at most on this page.
-  await sleep(1200);
+  await page.settled({ atLeast: 1200 });
   assert.equal(await page.evaluate(() => window.__dict.count), 0, 'nothing before the page has been still for 1.5 s');
   await page.waitFor(() => window.__dict.count > 0, { timeout: 5000, message: 'fetch-ahead starts' });
-  await sleep(6000);
+  await page.settled({ atLeast: 6000 });
   const stats = await page.evaluate(() => ({ count: window.__dict.count, words: window.__dict.words.size, peak: window.__dict.peak }));
   ctx.measure('fetch-ahead | words looked up on the first page (Spanish test book, phone)', stats.words, 'words');
   ctx.measure('fetch-ahead | dictionary requests for them (a word with no entry costs two)', stats.count, 'requests');
@@ -134,7 +133,7 @@ export async function theSiteCanTurnFetchAheadOff(ctx) {
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: FETCH_SCRIPT });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await sleep(4000);
+  await page.settled({ atLeast: 4000 });
   assert.equal(await page.evaluate(() => window.__dict.count), 0, 'nothing fetched ahead after the page was still for 4 s');
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(casa.x, casa.y);
@@ -155,13 +154,13 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
   await page.session.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: (1.6 * 1e6) / 8, uploadThroughput: (750 * 1e3) / 8 });
   await page.evaluate(() => (window.__dict.delayMs = 800));
   // On screen, untouched, for more than five seconds; then until fetch-ahead has asked for it and the answer is in.
-  await sleep(6000);
+  await page.settled({ atLeast: 6000 });
   const askedBy6s = await page.evaluate(() => window.__dict.words.has('casa'));
   const order = await page.evaluate(() => [...window.__dict.words]);
   ctx.measure('fetch-ahead target | words asked for in the first 6 s on the slowed phone, in order', order.join(' '), '');
   ctx.measure('fetch-ahead target | "casa" asked for within 6 s', String(askedBy6s), '');
   await page.waitFor(() => window.__dict.words.has('casa'), { timeout: 30_000, message: 'fetch-ahead asks for "casa"' });
-  await sleep(4000);
+  await page.settled({ atLeast: 4000 });
   await page.evaluate(() => {
     window.__shown = null;
     window.__lifted = null;

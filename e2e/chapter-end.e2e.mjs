@@ -15,7 +15,6 @@ export const knownDefects = {};
 
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
@@ -38,7 +37,7 @@ async function scrollToEnd(page) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
 }
 
 /** Where a button in the book is on screen, by selector, or null. */
@@ -169,7 +168,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
     { message: 'the card says what it marked, with Undo' },
   );
   assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
-  await sleep(1600);
+  await page.settled({ atLeast: 1600 });
   const settled = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-undo')));
   const room = await page.evaluate(() => { const s = window.__e2e.scroller(); return [s.scrollTop, s.clientHeight, s.scrollHeight]; });
   assert.ok(Math.abs(settled.x - mark.x) <= 1, `Undo centred where Mark Known was pressed (${settled.x}, ${mark.x})`);
@@ -223,7 +222,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   const page = await openSpanish(ctx, PHONE);
   // A new book: its start is kept once its words are read.
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end'), { message: 'the chapter end' });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   for (const word of ['casa', 'puerta']) {
     const r = await page.wordRect(word, 0, { scroll: true });
     await page.click(r.x, r.y);
@@ -242,9 +241,9 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
       return Boolean(b);
     });
     if (!more) break;
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
   }
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
@@ -265,14 +264,14 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   const at = (name) => top.order.findIndex((c) => c.includes(name));
   assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-book-known'), `days, first page, dumbbell (${top.order})`);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'book-end-top');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked-open').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   await shot(page, 'book-end-marked');
   await scrollToEnd(page);
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const end = await page.evaluate(() => {
     const root = window.__e2e.root();
     const e = root.querySelector('.hl-book-end');

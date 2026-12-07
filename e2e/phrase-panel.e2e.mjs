@@ -75,7 +75,7 @@ async function select(page, words, mobile = true) {
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase panel' });
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.wholeSheet();
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
 }
 
 /** The panel as a reader sees it. */
@@ -101,7 +101,7 @@ const panel = (page) =>
 
 async function tab(page, name) {
   await page.clickButton(name, { within: '.hl-popup .word-panel-tabs' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
 }
 
 async function level(page, name) {
@@ -152,7 +152,7 @@ export async function phonePickingUnknownSavesThePhrase(ctx) {
   await level(page, 'Unknown');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="0"]'), { message: 'saved as Unknown and drawn as a chunk' });
   assert.equal((await panel(page)).level, 'Unknown');
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'phrase-saved-unknown');
   // Forget sits where Ignore sits for a word (R19 Q9), at the end of the level row, on every tab.
   await tab(page, 'Words');
@@ -176,13 +176,13 @@ export async function phoneLearningPhraseOpensOnRecall(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the saved phrase' });
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.wholeSheet();
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const again = await panel(page);
   assert.equal(again.tabs[0], 'Test yourself');
   assert.ok(again.recall, 'its translation covered');
   await shot(page, 'phrase-recall');
   await page.clickButton('Show translation', { within: '.hl-popup' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const shown = await panel(page);
   assert.equal(shown.tabs[0], 'In context');
   assert.equal(shown.recall, false);
@@ -197,14 +197,14 @@ export async function phoneSameExpressionInAlsoSeenCountsTheShape(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'saved as Learning' });
   await tab(page, 'Other forms');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.also-seen-same'), { message: 'the shapes', timeout: 15_000 });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const before = await page.evaluate(() => {
     const b = window.__e2e.popup().querySelector('.also-seen-same');
     return window.__e2e.rect(b);
   });
   await page.click(before.x, before.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.also-seen-same[aria-pressed="true"]'), { message: 'kept as the same expression' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.also-seen-same')));
   // Press in place: the button just pressed is still under the finger.
   assert.ok(Math.abs(after.x - before.x) < 2 && Math.abs(after.y - before.y) < 2, `the button stays put (${JSON.stringify(before)} → ${JSON.stringify(after)})`);
@@ -221,7 +221,7 @@ export async function phoneNoteSavesWithThePhrase(ctx) {
     field.value = 'without noticing';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="0"]'), { message: 'the note saved the phrase, as Unknown' });
   await page.close();
 }
@@ -243,7 +243,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
     const first = await at();
     for (const name of ['Words', 'Other forms', 'Note', 'In context']) {
       await tab(page, name);
-      await sleep(300);
+      await page.settled({ atLeast: 300 });
       const now = await at();
       // Within a pixel: the card's held height is a fraction of a pixel, rounded by the layout.
       assert.ok(now.every((y, i) => Math.abs(y - first[i]) <= 1), `${label}: the band stays put on ${name} (${first} → ${now})`);

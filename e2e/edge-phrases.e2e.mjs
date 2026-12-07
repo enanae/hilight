@@ -200,7 +200,7 @@ export async function shiftArrowAtTheParagraphEnd(ctx) {
   const page = await openApp(ctx);
   await define(page, 'verano', 0);
   await page.key('ArrowRight', { shift: true });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const s = await snap(page);
   assert.ok(s.popup, 'the popup is still open');
   assert.equal(s.popupLabel, 'Definition of verano', 'on its word');

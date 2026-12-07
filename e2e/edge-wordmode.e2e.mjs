@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
-import { DESKTOP, PHONE, active, define, openApp, pressedIndex, sleep, snap } from './edge-lib.mjs';
+import { DESKTOP, PHONE, active, define, openApp, pressedIndex, snap } from './edge-lib.mjs';
 
 export const knownDefects = {};
 
@@ -125,7 +125,7 @@ export async function crossingIntoAChapterWithoutWordsGoesOn(ctx) {
   await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo'), { message: 'names chapter' });
   await until(/End of this chapter/); // end of the names chapter
   await page.key('n'); // into the picture chapter?
-  await sleep(800);
+  await page.settled({ atLeast: 800 });
   // Wherever it went, the mode must still be on, or the book's end must have been said.
   const shown = await page.evaluate(() => ({ words: window.__e2e.words().length, popup: window.__e2e.popup() !== null, text: window.__e2e.root().textContent.replace(/\s+/g, ' ').slice(-40) }));
   assert.ok(shown.popup, `the mode is still on after crossing (the chapter now shown has ${shown.words} words)`);
@@ -148,7 +148,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   // Chapter two: everything known (K).
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][1].click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('relojes') && !window.__e2e.busy(), { message: 'chapter two' });
   // On a computer the contents stay open in the column beside the book, with the focus in them, where K is not
@@ -159,7 +159,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   await page.waitFor(() => window.__e2e.counts().unknown === 0 && window.__e2e.counts().known > 0, { message: 'chapter two known' });
   await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
   await page.openPlace('Contents');
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][0].click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('Cada') && !window.__e2e.busy(), { message: 'chapter one' });
   await page.key('Escape');
@@ -170,7 +170,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
     await page.key('n');
   }
   await page.key('n');
-  await sleep(1000);
+  await page.settled({ atLeast: 1000 });
   const s = await page.evaluate(() => ({ popup: window.__e2e.popup() !== null, text: window.__e2e.root().textContent.replace(/\s+/g, ' ') }));
   assert.ok(s.popup, `the mode is still on after crossing a chapter of known words (shown now: ${s.text.slice(0, 50)})`);
   assert.ok(s.text.includes('remitente'), 'it went on to chapter three');
@@ -227,7 +227,7 @@ export async function wordsInLinksAndFootnoteMarkers(ctx) {
   for (let i = 0; i < 14; i++) {
     visited.push(await pressedText(page));
     await page.key('n');
-    await sleep(80);
+    await page.settled({ atLeast: 80 });
   }
   assert.ok(visited.includes('nota') && visited.includes('y'), `visited ${visited.join(' ')}`);
   assert.ok(!visited.includes('1'), 'the footnote marker "1" is not a stop');
@@ -242,7 +242,7 @@ export async function arrowsAtTheTopAndBottomLines(ctx) {
   await define(page, 'Capítulo');
   const first = await pressedIndex(page);
   await page.key('ArrowUp');
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const up = await snap(page);
   assert.ok(up.popup && up.pressed === first, `ArrowUp on the top line leaves the mode on the same word (now ${up.pressedText})`);
   // The last word of chapter 1 sits on the last line of the first file's text.
@@ -256,7 +256,7 @@ export async function arrowsAtTheTopAndBottomLines(ctx) {
   await define(page, last.text, last.nth);
   const end = await pressedIndex(page);
   await page.key('ArrowDown');
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const down = await snap(page);
   assert.ok(down.popup, 'the popup is still open on the bottom line');
   assert.ok(down.pressed === end || /End of this chapter/.test((await step(page)) ?? ''), `ArrowDown on the bottom line stays or says the chapter ends (now ${down.pressedText}, "${await step(page)}")`);
@@ -277,7 +277,7 @@ export async function resizingAndRotatingWithAPopupOpen(ctx) {
   const problems = [];
   for (const size of sizes) {
     await page.session.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.mobile ? 2 : 1, mobile: size.mobile });
-    await sleep(700);
+    await page.settled({ atLeast: 700 });
     const s = await snap(page);
     if (!s.popup || s.popupLabel !== 'Definition of casa') problems.push(`${size.name}: the popup is ${s.popup ? s.popupLabel : 'gone'}`);
     else {
@@ -301,10 +301,10 @@ export async function resizingWithAPhraseSheetOpen(ctx) {
   await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'a phrase' });
   const text = await label(page);
   await page.session.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
-  await sleep(700);
+  await page.settled({ atLeast: 700 });
   assert.equal(await label(page), text, 'the same phrase');
   await page.session.send('Emulation.setDeviceMetricsOverride', { width: 812, height: 375, deviceScaleFactor: 2, mobile: true });
-  await sleep(700);
+  await page.settled({ atLeast: 700 });
   assert.equal(await label(page), text);
   assert.ok(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length > 0), 'the outline is still drawn');
 }
@@ -319,7 +319,7 @@ export async function changingTextSizeAndThemeWithAPopupOpen(ctx) {
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'sheet' });
   const problems = [];
   const check = async (what) => {
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const s = await snap(page);
     if (!s.popup) return;
     const c = await clear(page);

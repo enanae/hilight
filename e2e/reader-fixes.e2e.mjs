@@ -24,7 +24,7 @@ const SHOTS = process.env.READER_FIXES_SHOTS || null;
 async function shot(page, name) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await sleep(250);
+  await page.settled({ atLeast: 250 });
   await page.screenshot(join(SHOTS, `${name}.png`));
 }
 
@@ -123,7 +123,7 @@ async function slide(page, from, count) {
   assert.equal(run.length, count, `${count} words from "${from}"`);
   await fingerDrag(page, path(run[0], run.at(-1)));
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
 }
 
 // ─── 1. Practice with a book open ─────────────────────────────────────
@@ -147,7 +147,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
 
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   // Practice has one door on the reading screen, the desk (story DD5): the panel has no Practice button.
   assert.equal(await page.evaluate(() => window.__e2e.button('Practice', '#vocab-panel')), null, 'no Practice button in the panel');
   await shot(page, 'phone-01-vocab-panel-practice');
@@ -213,7 +213,7 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await shot(page, `phone-02-sheet-placeholder-${theme}`);
       await page.evaluate(() => window.__release());
       await loaded(page);
-      await sleep(300);
+      await page.settled({ atLeast: 300 });
       const after = await measure();
       await shot(page, `phone-02-sheet-loaded-short-${theme}`);
       await page.clickButton('Next word', { within: '.hl-popup' });
@@ -221,7 +221,7 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await loaded(page);
       // The next word opens low (Ane, 4 Dec); its whole panel is measured.
       await page.wholeSheet();
-      await sleep(300);
+      await page.settled({ atLeast: 300 });
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);
       ctx.measure(`sheet | tabs top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
@@ -259,7 +259,7 @@ export async function backupSaysWhatItSaved(ctx) {
   assert.match(notice, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases, 0 notes and 1 book \(\d+ KB\)\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   assert.ok(readdirSync(dir).some((f) => /^HiLight words, .*\.json$/.test(f)), `the file was written (${readdirSync(dir).join(', ')})`);
 }
 
@@ -360,11 +360,11 @@ export async function savePhraseByTouch(ctx) {
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast').length), 0, 'no undo toast after the sheet closed');
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel' });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast, .notice-toast').length), 0, 'no toast over the panel');
     await shot(page, 'phone-13-vocab-panel-no-toast');
     await page.clickButton('Close', { within: '#footline' });
@@ -437,7 +437,7 @@ async function chooseFromLevels(page, word, level) {
  */
 export async function tipsComeOnlyAfterALongerWay(ctx) {
   const page = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   assert.equal(await tipOnPage(page), null, 'no tip as the book opens');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), false, 'no outlined word');
   // Four new words in a row, each opened by a tap with the panel closed between; slower than the phrase tip's few seconds.
@@ -453,7 +453,7 @@ export async function tipsComeOnlyAfterALongerWay(ctx) {
     if (n < 3) {
       assert.equal(await tipOnPage(page), null, `no tip after ${n + 1} taps`);
       await closePopup(page);
-      await sleep(4200);
+      await page.settled({ atLeast: 4200 });
     }
   }
   const tip = await page.waitFor(() => document.querySelector('.slip-tip')?.textContent, { message: 'the › tip' });
@@ -475,7 +475,7 @@ export async function tapRaisesNoNotice(ctx) {
     const r = await page.wordRect(w, 0);
     await page.click(r.x, r.y);
     await page.waitFor((t) => window.__e2e.levelsOf(t).some((l) => l !== '0' && l !== undefined), { message: `${w} marked by the tap` }, w);
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     assert.equal(await toasts(), 0, `no notice after the tap on ${w}`);
   }
   await shot(page, 'phone-07-tap-no-notice');
@@ -484,7 +484,7 @@ export async function tapRaisesNoNotice(ctx) {
   const rio = await page.wordRect('río', 1);
   await page.click(rio.x, rio.y);
   await page.waitFor(() => window.__e2e.popup() === null && window.__e2e.levelsOf('río').every((l) => l === '1'), { message: 'río marked, the sheet closed' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   assert.equal(await toasts(), 0, 'no notice after the tap on río');
 }
 
@@ -533,7 +533,7 @@ export async function arabicIsAlignedAndDirected(ctx) {
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.evaluate(() => document.querySelector('dialog.modal[open] .practice-source:last-of-type').click());
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // Pressed from the keyboard: the dialog opened by a key has focus on its close button; Start is reached with Tab.
   await page.evaluate(() => document.querySelector('dialog.modal[open] .practice-start').focus());
   await page.key('Enter');
@@ -560,7 +560,7 @@ export async function verticalBookOpensVerticalAndTheWordStaysClear(ctx) {
   assert.ok(low, 'a word low in a column');
   await page.longPress(low.x, low.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the popup' });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const overlap = await page.evaluate(() => {
     const w = window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect();
     const p = window.__e2e.popup().getBoundingClientRect();
@@ -582,23 +582,23 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   const said = await addFromCopy(page, file);
   assert.match(said, /^Added from the copy: 300 words/);
   await closeSettings(page);
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const start = await page.evaluate(() => window.__dict.count);
   const startEntries = await page.evaluate(() => window.__dict.entries.length);
   // A visit: the book's words listed, then scrolled to the end.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
-  await sleep(3000);
+  await page.settled({ atLeast: 3000 });
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;
   for (let i = 0; i < 20; i++) {
     await page.evaluate(() => document.querySelector('.vocab-scroll').scrollBy(0, 400));
-    await sleep(150);
+    await page.settled({ atLeast: 150 });
   }
-  await sleep(3000);
+  await page.settled({ atLeast: 3000 });
   const visit = (await page.evaluate(() => window.__dict.count)) - start;
   const looked = await page.evaluate((from) => new Set(window.__dict.entries.slice(from)).size, startEntries);
   await page.clickButton('Close vocabulary', { within: '#vocab-panel .frame-last' });
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   const after = (await page.evaluate(() => window.__dict.count)) - start;
   ctx.measure('vocabulary panel | Wiktionary requests for 300 saved words: on opening (3 s)', onOpen, '');
   ctx.measure('vocabulary panel | Wiktionary requests for 300 saved words: whole visit, list scrolled to the end', visit, '');
@@ -653,11 +653,11 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     const page = await open(ctx, { book: null });
     await page.setInputFiles('input[type="file"][accept*=".epub"]', [book]);
     await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy() && document.querySelector('#footline .footline-place'), { message: 'the book open', timeout: 15000 });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const current = async () => {
       await page.openPlace('Contents');
       await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
-      await sleep(400);
+      await page.settled({ atLeast: 400 });
       const result = await page.evaluate(() => ({
         current: [...document.querySelectorAll('#toc-panel [aria-current="true"] .toc-name')].map((e) => e.textContent.trim()),
       }));

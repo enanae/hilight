@@ -21,7 +21,7 @@ const TAG = `${DESKTOP ? 'desktop' : 'phone'}-${THEME || 'light'}`;
 async function shot(page, name) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await sleep(250);
+  await page.settled({ atLeast: 250 });
   await page.screenshot(`${SHOTS}/${TAG}-${name}.png`);
 }
 
@@ -62,7 +62,7 @@ async function define(page, text, nth = 0) {
     { message: `the definition of ${text}`, timeout: 8000 },
     text,
   );
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
   await page.wholeSheet();
 }
@@ -108,7 +108,7 @@ async function tapInBody(page, selector) {
     return window.__e2e.rect(el);
   }, selector);
   assert.ok(rect, `${selector} is in the popup`);
-  await sleep(100);
+  await page.settled({ atLeast: 100 });
   await page.click(rect.x, rect.y);
 }
 
@@ -143,7 +143,7 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   assert.equal(saved.value, text, 'Enter added no new line');
   assert.equal(saved.levels, before.levels, 'the level row is where it was');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('mostraba')), levelsBefore, 'a note changed no level');
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   await closePopup(page);
 
   // Another form of the word shows the note.
@@ -244,7 +244,7 @@ export async function noteOnASavedPhrase(ctx) {
     field.value = t;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   }, text);
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the panel stayed on its phrase');
   assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), /Learning/, 'the note left the level as it was');
   await shot(page, 'phrase-sheet-with-note');
@@ -387,9 +387,9 @@ export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
   await tapInBody(page, '.note-tab-field');
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
   await page.evaluate(() => window.__keyboard(true));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await type(page, 'one two three four five six seven eight nine ten eleven twelve thirteen');
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const view = await page.evaluate(() => {
     const popup = window.__e2e.popup();
     const box = (el) => el.getBoundingClientRect();
@@ -420,7 +420,7 @@ export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
   // Done closes the keyboard; the sheet is where it was, and the note is kept.
   await page.key('Enter');
   await page.evaluate(() => window.__keyboard(false));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
   assert.ok(Math.abs(after.y - sheetBefore.y) < 1, `the sheet is back where it was (${sheetBefore.y}, ${after.y})`);
   assert.ok((await popupState(page)).value.startsWith('one two'), 'the note is kept');
