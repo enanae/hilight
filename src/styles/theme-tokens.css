@@ -181,6 +181,7 @@
   --learning: #e0b040;
   --learning-bg: #584518;
   --known: #5cc497;
+  --known-on-chosen: #2f7a55; /* Known inside a chosen cell (the light warm cell at night): the warm-up bar, GT1. */
   --known-bg: rgba(92, 196, 151, 0.12);
   /* The dotted line under a name. */
   --name: #77736c;
@@ -270,6 +271,7 @@
   --learning: #865c00;
   --learning-bg: #fbe3a0;
   --known: #27714e;
+  --known-on-chosen: #7fd1a8; /* Known inside a chosen (ink) cell: the warm-up bar, GT1. */
   --known-bg: rgba(47, 138, 95, 0.1);
   --name: #a8a296;
   --danger: #ad3026;
@@ -351,6 +353,7 @@
   --learning: #76510f;
   --learning-bg: #e8cf8a;
   --known: #41643d;
+  --known-on-chosen: #7fd1a8;
   --known-bg: rgba(79, 122, 74, 0.1);
   --name: #a89a80;
   --danger: #9a3226;
