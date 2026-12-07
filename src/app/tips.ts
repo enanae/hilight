@@ -7,7 +7,7 @@
  * - › in an open word: the reader opened the next new word by tapping it, three times in a row (tip-triggers.ts);
  * - with a mouse, → or Tab: the same with three clicks;
  * - a phrase: the reader opened two words side by side within a few seconds;
- * - the dots at a phrase's ends: the reader closed a phrase and selected it again with different ends.
+ * - dragging a phrase's ends: the reader closed a phrase and selected it again with different ends.
  *
  * A tip sits just above the open panel, or above the bottom bar when nothing is open, until × or the reader's next
  * step. Only new readers get tips: a device that has shown the earlier first-visit hint (first-hint, before
@@ -46,8 +46,8 @@ export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse' | 'click-for-
 /** What the reader did the long way, which a tip has a shorter way for. */
 export type LongWay = 'next-word-by-tap' | 'neighbours' | 'phrase-again';
 
-/** The dots at a phrase's ends, after the reader selected the phrase again with different ends. */
-const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot' };
+/** Dragging a phrase's ends, after the reader selected the phrase again with different ends. */
+const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag either end of a phrase to make it longer or shorter.', demo: 'drag-dot' };
 /** The arrows in an open word's panel (story R9), after three taps on the next new word. */
 const ARROWS: Tip = { event: 'word-by-word', text: 'In an open word, › goes on to the next new word.', demo: 'arrows' };
 /** The keyboard way (seam fix Q5), after three clicks on the next new word. */

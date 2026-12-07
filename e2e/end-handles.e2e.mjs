@@ -99,11 +99,31 @@ export async function aWordsPopupHasAHandleAtEachEnd(ctx) {
   const end = knob({ knobs }, 'end');
   assert.ok(start.bar.x < words[0].x && end.bar.x > words[0].x, 'the handles stand at the two sides of the word');
   assert.ok(start.dot.y < words[0].top && end.dot.y > words[0].bottom, 'the start knob is above the line, the end knob below it');
-  // iPhone-style handles (selection story SL2, Study 3 locked 7 Dec): a 2 px bar at each end and a 13 px dot.
-  const parts = await page.evaluate(() =>
-    [...window.__e2e.root().querySelectorAll('.hl-end-handle')].map((h) => ({ bar: parseFloat(getComputedStyle(h, '::before').width), dot: h.querySelector('.hl-end-handle-knob').getBoundingClientRect().width })),
+  if (SHOTS) await page.screenshot(`${SHOTS}/word-phone.png`);
+  // Nothing is drawn (Ane, 7 Dec 2026: no ink bars or dots on the selection): the handles only mark where the ends are.
+  const drawn = await page.evaluate(() =>
+    [...window.__e2e.root().querySelectorAll('.hl-end-handle')].map((h) => ({
+      visible: getComputedStyle(h).visibility !== 'hidden',
+      bar: getComputedStyle(h, '::before').content,
+      dot: getComputedStyle(h.querySelector('.hl-end-handle-knob'), '::after').content,
+    })),
   );
-  assert.deepEqual(parts, [{ bar: 2, dot: 13 }, { bar: 2, dot: 13 }], 'each handle draws a 2 px bar and a 13 px dot');
+  const none = { visible: false, bar: 'none', dot: 'none' };
+  assert.deepEqual(drawn, [none, none], 'no handle draws a bar or a dot');
+}
+
+/** With nothing drawn, the reader grabs the end of the fill itself: a mouse press beside the word, halfway down its line, takes the end. */
+export async function theEndOfTheFillTakesAPressWithNoDotDrawn(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  const { words } = await layout(page);
+  await page.longPress(words[0].x, words[0].y);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "the word's popup" });
+  const end = knob(await layout(page), 'end');
+  // The bar's middle: just past the word, on its line, more than a knob's reach from the knob below it.
+  const from = { x: end.bar.x + 1, y: words[0].y };
+  assert.ok(Math.hypot(from.x - end.dot.x, from.y - end.dot.y) > 12, 'the press is away from the knob');
+  await mouseDragKnob(page, { dot: from, bar: end.bar }, words[2]);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 
 export async function draggingTheEndPastTheNextWordsMakesAPhrase(ctx) {
@@ -193,6 +213,7 @@ export async function aMouseDragsAHandleToo(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "the word's popup" });
   await mouseDragKnob(page, knob(await layout(page), 'end'), words[2]);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  if (SHOTS) await page.screenshot(`${SHOTS}/phrase-laptop.png`);
 }
 
 /**
