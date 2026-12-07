@@ -30,16 +30,13 @@ import {
   cleanPractice,
   mergeLookups,
   mergePhrasePractice,
-  mergePhraseWordPractice,
   mergePractice,
   storedLookups,
   storedPhrasePractice,
-  storedPhraseWordPractice,
   storedPractice,
   type Lookups,
   type PracticeRecords,
 } from './backup-records';
-import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '../practice/phrase-words';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
 import { chosenStartSteps, cleanStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
@@ -103,8 +100,6 @@ export interface Backup {
   practice?: PracticeRecords;
   /** The places of saved phrases in practice, per language, by phrase id. Absent likewise. */
   phrasePractice?: PracticeRecords;
-  /** The places of the cards of words in phrases, per language, by card key. Absent likewise. */
-  phraseWordPractice?: PracticeRecords;
   /** Notes on words, by language and the word they are kept under. Absent likewise. Notes on phrases are in their rows. */
   notes?: NoteRow[];
   /** The books on the shelf with their bytes; only in a backup made for moving (see backup-books.ts). */
@@ -254,10 +249,12 @@ function readJson(key: string): unknown {
 /**
  * Every localStorage key a backup holds, and no other: add a setting here and
  * it is backed up and restored. The last lookups (hilight-encounters), the
- * practice records (hilight-practice), those of saved phrases
- * (hilight-practice-phrase-records) and the records of the cards of words in
- * phrases (hilight-practice-phrase-words) are kept in the file's `lookups`,
- * `practice`, `phrasePractice` and `phraseWordPractice`, not here, because they merge word by word. Left out on purpose:
+ * practice records (hilight-practice) and those of saved phrases
+ * (hilight-practice-phrase-records) are kept in the file's `lookups`,
+ * `practice` and `phrasePractice`, not here, because they merge word by word.
+ * A file from before 7 Dec 2026 may also hold `phraseWordPractice` and the
+ * setting practicePhraseWordCards, for practice cards that were never offered:
+ * both are ignored. Left out on purpose:
  *   hilight-analyser-timings            how long this device took to start an analyser
  *   hilight-analysers-converted         see below
  *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
@@ -450,15 +447,6 @@ const SETTINGS: Setting[] = [
     },
   },
   {
-    name: 'practicePhraseWordCards',
-    key: PHRASE_WORD_CARDS_KEY,
-    format: 'text',
-    clean: (v) => (v === 'none' ? v : typeof v === 'string' && cleanKinds(v) ? kindsText(cleanKinds(v)!) : undefined),
-    apply: (v) => {
-      phraseWordCards.value = v === 'none' ? [] : (cleanKinds(v) ?? []);
-    },
-  },
-  {
     name: 'practicePhrases',
     key: PRACTICE_PHRASES_KEY,
     format: 'text',
@@ -642,7 +630,6 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     lookups: storedLookups(),
     practice: storedPractice(),
     phrasePractice: storedPhrasePractice(),
-    phraseWordPractice: storedPhraseWordPractice(),
     ...(withBooks ? { books: await backupBooks() } : {}),
     settings,
   };
@@ -681,9 +668,7 @@ async function restore(data: unknown): Promise<RestoreSummary> {
     notes: await notes.importRows(Array.isArray(data.notes) ? inKnownLanguage(data.notes) : []),
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
-    practice: mergePractice(cleanPractice(data.practice, isLanguage)) +
-      mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)) +
-      mergePhraseWordPractice(cleanPractice(data.phraseWordPractice, isLanguage)),
+    practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)),
     books: await restoreBackupBooks(cleanBackupBooks(data.books, isLanguage)),
     corrections: 0,
     settings: 0,

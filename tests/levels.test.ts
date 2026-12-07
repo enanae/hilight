@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLevel,
-  configuredLevels,
   DEFAULT_LEVELS,
   displayLevel,
   isDefaultLevels,
@@ -76,12 +75,6 @@ describe('parsing a stored configuration', () => {
   it('the default is unknown underlined in violet, Learning tinted amber, known plain', () => {
     expect(DEFAULT_LEVELS).toEqual([unknown, L(1, 'Learning', 'amber', 'highlight'), known]);
     expect(isDefaultLevels(parseLevels(JSON.parse(JSON.stringify(DEFAULT_LEVELS))))).toBe(true);
-    expect(configuredLevels(FOUR)).toEqual([
-      { id: 0, name: 'Unknown' },
-      { id: 1, name: 'Learning' },
-      { id: 3, name: 'Useful nouns' },
-      { id: 2, name: 'Known' },
-    ]);
   });
 });
 

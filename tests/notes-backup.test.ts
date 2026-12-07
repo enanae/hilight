@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { notes } from '../src/notes/notes';
-import { PHRASE_WORD_CARDS_KEY, PHRASE_WORD_PRACTICE_KEY, phraseWordCards } from '../src/practice/phrase-words';
 import { phraseStore, setPhraseNote, type SavedPhrase } from '../src/phrases/store';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -18,8 +17,6 @@ const PHRASE: SavedPhrase = {
   saved: '2026-11-30T10:00:00.000Z',
 };
 
-const RECORD = { box: 2, due: Date.UTC(2026, 11, 3) };
-
 async function clearNotes(): Promise<void> {
   for (const lang of ['es', 'fr']) {
     await notes.load(lang);
@@ -28,32 +25,24 @@ async function clearNotes(): Promise<void> {
   await phraseStore.load('es');
   for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
   localStorage.clear();
-  phraseWordCards.value = ['gap', 'side'];
 }
 
 beforeEach(clearNotes);
 
 describe('notes in a backup', () => {
-  it('a round trip keeps word notes, phrase notes, the cards\' records and their setting', async () => {
+  it('a round trip keeps word notes and phrase notes', async () => {
     await notes.set('es', 'casa', 'house, also home');
     await phraseStore.put(PHRASE);
     await setPhraseNote(phraseStore, 'es', PHRASE.id, 'said of an empty room');
-    phraseWordCards.value = ['meaning'];
-    localStorage.setItem(PHRASE_WORD_PRACTICE_KEY, JSON.stringify({ es: { 'gap\nmostrar\nno mostraba señales': RECORD } }));
 
     const file = JSON.parse(JSON.stringify(await makeBackup()));
     expect(file.notes).toEqual([expect.objectContaining({ language: 'es', word: 'casa', text: 'house, also home' })]);
     expect(file.phrases[0].note).toBe('said of an empty room');
-    expect(file.phraseWordPractice).toEqual({ es: { 'gap\nmostrar\nno mostraba señales': RECORD } });
-    expect(file.settings.practicePhraseWordCards).toBe('meaning');
 
     await clearNotes();
     const summary = await restoreBackup(file);
     expect(notes.get('es', 'casa')).toBe('house, also home');
     expect(phraseStore.get('es', PHRASE.id)?.note).toBe('said of an empty room');
-    expect(JSON.parse(localStorage.getItem(PHRASE_WORD_PRACTICE_KEY)!)).toEqual({ es: { 'gap\nmostrar\nno mostraba señales': RECORD } });
-    expect(phraseWordCards.value).toEqual(['meaning']);
-    expect(localStorage.getItem(PHRASE_WORD_CARDS_KEY)).toBe('meaning');
     expect(summary.notes).toBe(1);
     expect(describeRestore(summary)).toContain('1 note');
   });

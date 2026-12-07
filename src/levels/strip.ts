@@ -133,13 +133,6 @@ export function cellPlace(rows: number[], index: number): { row: number; column:
   return { row, column: index - firstOfRow(rows, row), cells: cellsIn(rows, row) };
 }
 
-/** The middle of cell `index` on screen. */
-export function cellCentre(layout: StripLayout, index: number): { x: number; y: number } {
-  const { box, rows } = layout;
-  const { row, column, cells } = cellPlace(rows, index);
-  return { x: box.left + ((column + 0.5) * (box.right - box.left)) / cells, y: box.top + (row + 0.5) * STRIP_CELL_HEIGHT_PX };
-}
-
 /** How many cells `row` holds. */
 function cellsIn(rows: number[], row: number): number {
   return rows[row] ?? 1;

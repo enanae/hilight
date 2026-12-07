@@ -12,8 +12,8 @@
  *   definition), a long press and lift gives the definition, a long press and
  *   slide the levels, a slide along the line a phrase.
  *
- * The other schemes of the trial ('phone', 'tap-opens', 'mix') are no longer
- * offered (2026-12-02): a reader who chose one gets the default.
+ * A reader who stored a scheme no longer offered (the trial's 'phone',
+ * 'tap-opens' and 'mix') gets the default.
  */
 import { effect, signal } from '@preact/signals';
 import type { GestureScheme } from '../reader/gestures';
@@ -56,7 +56,7 @@ export function keepTapChoice(): void {
 
 /** Whether a tap on a word gives its definition (else it marks the word, tap-marks.ts). */
 export function tapGivesMeaning(scheme: GestureScheme): boolean {
-  return scheme === 'tap-opens' || scheme === 'mix' || scheme === 'hold-menu';
+  return scheme === 'hold-menu';
 }
 
 /** Set what a finger's tap on a word does: its definition, or marking it. */

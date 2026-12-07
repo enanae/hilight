@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byDay, inDayOrder } from '../src/vocab/recent';
+import { byDay } from '../src/vocab/recent';
 import { dayReading, lastChangeDates, type Sitting } from '../src/diary/sittings';
 
 const at = (day: number, hour: number) => new Date(2026, 11, day, hour).getTime();
@@ -14,7 +14,6 @@ describe('byDay (story VT3)', () => {
       ['2026-12-03', ['e']],
       [null, ['c']],
     ]);
-    expect(inDayOrder(parts)).toEqual(['d', 'b', 'a', 'e', 'c']);
   });
 
   it('has no Earlier when every word has a date', () => {

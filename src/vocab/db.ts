@@ -326,11 +326,6 @@ export async function putLemmas(language: string, lemmas: Map<string, string | n
   await Promise.all([...puts, tx.done]);
 }
 
-/** Remove one cached lemma, so the next lookup asks Wiktionary again. */
-export async function deleteLemma(language: string, word: string): Promise<void> {
-  await (await vocab()).delete('lemma-cache', [language, word]);
-}
-
 // ─── Definition cache ────────────────────────────────────────────────
 
 /** A definition cached from the given source, or null. */

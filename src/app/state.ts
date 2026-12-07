@@ -878,9 +878,3 @@ vocabulary.subscribe(() => {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(catchUp, 0));
   else setTimeout(catchUp, 0);
 });
-
-/** How many words are saved for the current language. */
-export const savedCount = computed(() => {
-  vocabularyVersion.value;
-  return vocabulary.saved(language.value).length;
-});

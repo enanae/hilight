@@ -5,7 +5,6 @@ import {
   SITTING_GAP_MS,
   cleanSittings,
   continues,
-  firstMet,
   longAgo,
   marksOf,
   mergeSittings,
@@ -106,11 +105,6 @@ describe('finding sittings', () => {
     expect(sittingsWith(all, 'es', 'almoh').map((h) => h.sitting.id)).toEqual([thursday.id, tuesday.id]);
     expect(sittingsWith(all, 'es', 'ala')).toEqual([{ sitting: other, words: ['Álamo'] }]);
     expect(sittingsWith(all, 'es', '  ')).toEqual([]);
-  });
-
-  it('knows where a word was first met and on how many other days', () => {
-    expect(firstMet(all, 'es', 'almohada')).toEqual({ sitting: tuesday, otherDays: 1 });
-    expect(firstMet(all, 'es', 'nada')).toBeNull();
   });
 
   it('offers Last time only after a long gap', () => {

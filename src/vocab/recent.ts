@@ -33,8 +33,3 @@ export function byDay<T>(items: readonly T[], dateOf: (item: T) => number | unde
   if (undated.length > 0) parts.push({ day: null, at: null, items: undated });
   return parts;
 }
-
-/** The items in the order the parts list them, for stepping from word to word. */
-export function inDayOrder<T>(parts: readonly DayPart<T>[]): T[] {
-  return parts.flatMap((part) => part.items);
-}

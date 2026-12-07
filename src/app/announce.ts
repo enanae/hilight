@@ -22,21 +22,9 @@ let lastAt = -Infinity;
 /** The text without the trailing no-break space that makes a repeat a change. */
 const bare = (text: string) => text.replace(/ $/, '');
 
-/** A message said already elsewhere (an undo offer the popup said, moved to a toast): not said again, once. */
-let hushed: string | null = null;
-
-/** The next `say` of exactly this text says nothing (it was said by the sheet's own region). */
-export function saidAlready(text: string): void {
-  hushed = text.trim();
-}
-
 export function say(text: string, now = Date.now()): void {
   const message = text.trim();
   if (!message) return;
-  if (message === hushed) {
-    hushed = null;
-    return;
-  }
   const before = pageSaid.peek();
   const joined = now - lastAt < JOIN_MS && bare(before) ? `${bare(before)} ${message}` : message;
   lastAt = now;
@@ -46,7 +34,6 @@ export function say(text: string, now = Date.now()): void {
 /** Forget what was said (for tests, and when the page is reset). */
 export function resetSaid(): void {
   pageSaid.value = '';
-  hushed = null;
   lastAt = -Infinity;
 }
 

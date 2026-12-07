@@ -173,7 +173,7 @@ describe('IndexedDB refused', () => {
     const previous = await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
     expect(previous).toEqual([{ word: 'casa', level: 0 }, { word: 'perro', level: 0 }]);
     expect(vocabulary.level('es', 'casa')).toBe(1);
-    expect(state.savedCount.value).toBe(2);
+    expect(vocabulary.saved('es')).toHaveLength(2);
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
     expect(vocabulary.level('es', 'casa')).toBe(2);
     // The notice about storage covers the words: no second message per change.

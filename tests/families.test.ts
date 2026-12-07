@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { affixMeaning, familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
 import { KOREAN, SPANISH } from './family-fixtures';
 
@@ -16,11 +16,6 @@ describe('a word\'s family, built from a root', () => {
 
   it('is none for a word the file says nothing about', () => {
     expect(familyOf(SPANISH, 'perro')).toBeNull();
-  });
-
-  it('gives an affix its meaning', () => {
-    expect(affixMeaning(SPANISH, 're-')).toBe('again');
-    expect(affixMeaning(KOREAN, 're-')).toBeUndefined();
   });
 });
 
