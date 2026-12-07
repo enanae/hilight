@@ -1250,44 +1250,87 @@
 .vt-context .vt-showing {
   margin: 0 0 8px;
 }
-/* Other forms: the moods stick under the tabs while the tables scroll; each tense a ruled heading over its rows. */
-.vt-forms-intro {
-  /* Clear of the paper the stuck mood row draws 12 px above itself. */
-  margin: 0 0 14px;
+/* Other forms: the moods stick under the tabs while the tables scroll; each tense a heading over its rows.
+   Sizes are the interface tokens (style guide 6): headings and persons 15, forms 17 in the book face. */
+.vt-forms-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
 }
-.vt-moods {
+.vt-forms-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.vt-forms-key-item strong {
+  font-weight: 600;
+}
+.vt-forms-key-sample {
+  font: var(--text-lg) var(--font-book);
+}
+/* The stuck row sits on a band of solid paper: the rows scroll under it and never show through its soft track.
+   The scroll area's 12 px top padding is taken back (top: -12px), so stuck, the band starts at the header's line. */
+.vt-moods-band {
   position: sticky;
   top: -12px;
   z-index: 3;
+  margin: 8px 0 0;
+  padding: 8px 0;
+  background: var(--paper);
+}
+/* A short fade under the band, so a row going under it is not cut off at a hard edge. */
+.vt-moods-band::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background: linear-gradient(var(--paper), transparent);
+  pointer-events: none;
+}
+.vt-moods.joined-row {
   display: flex;
-  margin: 0 0 4px;
-  box-shadow: 0 -12px 0 var(--paper), 0 6px 0 var(--paper);
+  margin: 0;
+  /* The track's soft tint laid on paper, so it is as solid as the band. */
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--fill), var(--fill));
 }
 .vt-moods > button {
   flex: 1 1 0;
-  min-height: 44px;
-  font-size: 14.5px;
 }
 .vt-tense {
   margin: 14px 0;
 }
+.vt-moods-band + .vt-tense {
+  margin-top: 6px;
+}
 .vt-tense-head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   margin: 0;
-  padding: 4px 0;
-  border-bottom: 1.5px solid var(--text);
-  font-size: 13.5px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-base);
   font-weight: 600;
+  color: var(--text);
 }
 .vt-tense-seen {
   font-weight: 400;
-  color: var(--text-muted);
+  color: var(--ink2, var(--text));
+}
+.vt-tense-seen strong {
+  font-weight: 600;
+  color: var(--text);
 }
 .vt-tense-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 .vt-tense-table th,
 .vt-tense-table td {
@@ -1298,15 +1341,20 @@
 }
 .vt-tense-table th {
   width: 44%;
-  font-size: 13px;
+  padding-inline-end: 8px;
+  font-size: var(--text-base);
   font-weight: 400;
-  color: var(--text-muted);
+  color: var(--ink2, var(--text));
 }
 .vt-tense-table td {
-  font: 16.5px var(--font-book);
+  font: var(--text-lg) var(--font-book);
 }
+/* Not seen yet: grey. Seen: ink, 600, wearing its level's mark (below). */
 .vt-form-unmet {
   color: var(--text-muted);
+}
+.vt-form-met .panel-word {
+  font-weight: 600;
 }
 .vt-form-met {
   min-height: 32px;
@@ -1400,16 +1448,18 @@
 .vt-form-grid thead th,
 .vt-form-grid thead td {
   padding-top: 6px;
-  border-bottom: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
 }
 .vt-form-grid thead th {
   width: auto;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text);
 }
 .vt-noun-line {
   margin-top: 14px;
+  font-size: var(--text-base);
+  color: var(--ink2, var(--text));
 }
 .vt-form-none {
   color: var(--text-muted);

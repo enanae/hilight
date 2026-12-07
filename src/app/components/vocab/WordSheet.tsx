@@ -436,22 +436,64 @@ function FormsTab({
   const cells = tables.flatMap((t) => t.groups.flatMap((g) => g.cards.flatMap((c) => c.cells)));
   const total = new Set(cells.map((c) => c.form)).size;
   const met = new Set(cells.filter((c) => c.met > 0).map((c) => c.form)).size;
-  const intro = seen
-    ? `${formatCount(met)} of ${formatCount(total)} forms seen in this book.${met < total ? ' Grey ones you haven’t seen yet.' : ''}`
-    : 'Open a book to see which forms you have seen.';
-  if (tables.length === 0) {
-    const plain = seen ? `${formatCount(times.size)} ${times.size === 1 ? 'form' : 'forms'} seen in this book. Grey ones you haven’t seen yet.` : intro;
-    return <PlainForms group={group} language={language} times={times} intro={plain} onPickForm={onPickForm} />;
-  }
+  const unseen = cells.find((c) => c.met === 0)?.form ?? null;
+  const key = seen ? (
+    <FormsKey seen={met} total={total} seenSample={cells.find((c) => c.met > 0)?.form ?? null} unseenSample={unseen} language={language} onPickForm={onPickForm} />
+  ) : (
+    <NoBookLine />
+  );
+  if (tables.length === 0) return <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />;
   return (
     <div class="vt-forms">
-      <p class="vt-info vt-forms-intro">{intro}</p>
+      {key}
       {drawn.map((table, i) => (
         <FormTable key={i} table={table} titled={drawn.length > 1} language={language} onPickForm={onPickForm} />
       ))}
       {nounLine && <NounLine table={nounLine} language={language} onPickForm={onPickForm} />}
     </div>
   );
+}
+
+/**
+ * The key above the tables (style guide 2.12: show it, don't explain it in grey): a form seen in this book, wearing
+ * its mark, beside "Seen in this book: 2 of 41"; a form not seen yet, in grey, beside "Not seen yet".
+ */
+function FormsKey(props: {
+  seen: number;
+  total: number;
+  seenSample: string | null;
+  unseenSample: string | null;
+  language: string;
+  onPickForm(form: string): void;
+}): JSX.Element {
+  const { seen, total, seenSample, unseenSample, language } = props;
+  return (
+    <p class="vt-forms-key">
+      <span class="vt-forms-key-item">
+        {seenSample && (
+          <span class="vt-forms-key-sample book-lang" lang={language}>
+            <FormCell form={seenSample} met language={language} onPickForm={props.onPickForm} />
+          </span>
+        )}
+        <span>
+          Seen in this book: <strong>{formatCount(seen)}</strong> of {formatCount(total)}
+        </span>
+      </span>
+      {unseenSample && seen < total && (
+        <span class="vt-forms-key-item">
+          <span class="vt-forms-key-sample book-lang" lang={language}>
+            <span class="vt-form-unmet">{unseenSample}</span>
+          </span>
+          <span>Not seen yet</span>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** With no book open there is nothing to count against. */
+function NoBookLine(): JSX.Element {
+  return <p class="vt-forms-key">Open a book to see which forms you have seen.</p>;
 }
 
 /** "As a noun: el chico, los chicos." Each form with its article, a met one wearing its highlight. */
@@ -486,12 +528,15 @@ function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; 
   const cards = [...always.flatMap((g) => g.cards), ...(group?.cards ?? [])];
   const moodRow =
     moods.length > 1 ? (
-      <div key="moods" class="joined-row icon-cells vt-moods" role="group" aria-label="Forms">
-        {moods.map((g, i) => (
-          <button key={g.name} type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
-            {g.name}
-          </button>
-        ))}
+      // The band is solid paper, so the rows scrolling under the stuck row never show through it.
+      <div key="moods" class="vt-moods-band">
+        <div class="joined-row icon-cells vt-moods" role="group" aria-label="Forms">
+          {moods.map((g, i) => (
+            <button key={g.name} type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
+              {g.name}
+            </button>
+          ))}
+        </div>
       </div>
     ) : null;
   return (
@@ -503,7 +548,11 @@ function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; 
           {(!card.grid || titled) && (
             <h4 class="vt-tense-head">
               <span>{card.title}</span>
-              {card.seen > 0 && <span class="vt-tense-seen">{formatCount(card.seen)} seen</span>}
+              {card.seen > 0 && (
+                <span class="vt-tense-seen">
+                  <strong>{formatCount(card.seen)}</strong> seen
+                </span>
+              )}
             </h4>
           )}
           {card.grid ? (
@@ -585,7 +634,8 @@ function PlainForms(props: {
   group: WordGroup;
   language: string;
   times: ReadonlyMap<string, number>;
-  intro: string;
+  /** A book is open, so the forms seen in it are known. */
+  known: boolean;
   onPickForm(form: string): void;
 }): JSX.Element {
   const { group, language, times } = props;
@@ -596,7 +646,18 @@ function PlainForms(props: {
   );
   return (
     <div class="vt-forms">
-      <p class="vt-info vt-forms-intro">{props.intro}</p>
+      {props.known ? (
+        <FormsKey
+          seen={met.length}
+          total={met.length + others.length}
+          seenSample={met[0] ?? null}
+          unseenSample={others[0] ?? null}
+          language={language}
+          onPickForm={props.onPickForm}
+        />
+      ) : (
+        <NoBookLine />
+      )}
       <ul class="vt-plain-forms book-lang" lang={language}>
         {met.map((form) => (
           <li key={form}>

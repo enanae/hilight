@@ -77,16 +77,23 @@ describe('Forms', () => {
     await screen.findByText('1 of 3');
     fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('Present');
-    expect(screen.getByText('2 of 8 forms seen in this book. Grey ones you haven’t seen yet.')).toBeTruthy();
+    // The key: a seen form beside "Seen in this book: 2 of 8", a grey one beside "Not seen yet" (style guide 2.12).
+    const key = document.querySelector('.vt-forms-key');
+    expect(key?.textContent?.replace(/\s+/g, ' ')).toContain('Seen in this book: 2 of 8');
+    expect(key?.textContent).toContain('Not seen yet');
+    expect(key?.querySelector('.vt-form-met')).toBeTruthy();
+    expect(key?.querySelector('.vt-form-unmet')).toBeTruthy();
     expect([...document.querySelectorAll('.vt-moods button')].map((b) => b.textContent)).toEqual(['Indicative', 'Subjunctive']);
     const rows = [...document.querySelectorAll('.vt-tense-table tr')].map((r) => [r.querySelector('th')?.textContent, r.querySelector('td')?.textContent]);
     // The infinitive, gerund and participle come first, above the moods, as conjugation tables print them.
     expect(rows[0]).toEqual(['infinitive', 'cantar']);
     expect(rows).toContainEqual(['yo', 'canto']);
-    expect(document.querySelector('.vt-tense + .vt-moods')).toBeTruthy();
+    expect(document.querySelector('.vt-tense + .vt-moods-band > .vt-moods')).toBeTruthy();
     expect(document.querySelector('.vt-tense-seen')?.textContent).toBe('1 seen');
     expect(document.querySelectorAll('.vt-form-unmet').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'canto: its sentences' }));
+    // The form in the table (the key shows the same form as its sample of a seen one, and answers the same way).
+    const inTable = [...document.querySelectorAll<HTMLButtonElement>('.vt-tense-table .vt-form-met')].find((b) => b.getAttribute('aria-label') === 'canto: its sentences');
+    fireEvent.click(inTable!);
     await screen.findByText('1 of 2');
     expect(document.querySelector('.vt-showing')?.textContent).toContain('Only canto · 2 sentences');
     expect(screen.getByRole('tab', { name: 'Context' }).getAttribute('aria-selected')).toBe('true');
