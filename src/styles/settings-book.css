@@ -364,6 +364,17 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow-popup);
 }
+.book-card-said {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-4);
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+}
 .book-card-bubble-word {
   font-family: var(--font-book);
   font-size: var(--text-xl);
