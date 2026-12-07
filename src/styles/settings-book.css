@@ -441,9 +441,69 @@
   font-size: var(--text-lg);
   color: var(--text);
 }
+/* One short line in ink under a switch's name, never a grey paragraph (rule GT5). */
 .book-switch-hint {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--ink2, var(--text));
+}
+/* What a setting does, drawn under its row: spans the row, under the name and the switch. */
+.book-switch-sample {
+  grid-column: 1 / -1;
+}
+
+/* Stronger marks: "Aa → Aa", a thin pale underline, then a thick one in the text colour. */
+.stronger-sample {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-top: 2px;
+}
+.stronger-sample-thin,
+.stronger-sample-thick {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  color: var(--text);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+.stronger-sample-thin {
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--mark-violet-text) 40%, transparent);
+}
+.stronger-sample-thick {
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--mark-violet-text);
+}
+
+/* Cover the definition, while on: a Learning word, a covered stripe and the Show definition button, on a soft fill. */
+.covered-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px 10px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--fill);
+}
+.covered-sample-word {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  padding: 2px 4px;
+}
+.covered-sample-stripe {
+  flex: 1;
+  min-width: 40px;
+  height: 18px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, transparent 6px 12px);
+}
+.covered-sample-button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fill-strong);
+  font-weight: 600;
+  font-size: var(--text-base);
+  white-space: nowrap;
 }
 
 /* Marks: one card per level */

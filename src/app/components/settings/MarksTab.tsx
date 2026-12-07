@@ -114,7 +114,7 @@ export function MarksTab(): JSX.Element {
         </button>
       )}
       <p class="try-hint">Tap a card to rename it or change its mark. Drag ⋮⋮ to move it.</p>
-      <BookSwitch label="Stronger marks" hint="Bolder underlines and highlights; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
+      <BookSwitch label="Stronger marks" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>
           Reset to the defaults
@@ -368,4 +368,19 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
     onPointerDown,
     onKeyDown,
   };
+}
+
+/** "Aa → Aa": a mark as it is, then as Stronger marks draws it (a thin pale line, then a thick one in the text colour). */
+function StrongerSample(): JSX.Element {
+  return (
+    <span class="stronger-sample" aria-label="Thin underlines become thick">
+      <span class="stronger-sample-thin" aria-hidden="true">
+        Aa
+      </span>
+      <span aria-hidden="true">→</span>
+      <span class="stronger-sample-thick" aria-hidden="true">
+        Aa
+      </span>
+    </span>
+  );
 }

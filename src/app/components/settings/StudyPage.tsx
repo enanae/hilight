@@ -12,6 +12,7 @@ import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { practicePhrases, type PhraseOrder } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
+import { readerLevels } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
 import { levelSetBy } from '../../level-source';
@@ -54,7 +55,7 @@ export function StudyPage(): JSX.Element {
       <BookSection title="While you read">
         <BookSwitch
           label="Words I read past become Known"
-          hint="Words you scroll or page past without tapping them. You can undo each page."
+          hint="You can undo each page"
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}
         />
@@ -62,7 +63,7 @@ export function StudyPage(): JSX.Element {
       <BookSection title="Test yourself">
         <BookSwitch
           label="Cover the definition of Learning words"
-          hint="A Learning word opens on Test yourself: where you saw it before, and Show definition"
+          sample={coverLearning.value && <CoveredSample />}
           checked={coverLearning.value}
           onChange={(on) => (coverLearning.value = on)}
         />
@@ -71,6 +72,22 @@ export function StudyPage(): JSX.Element {
         <PracticeSentence />
       </BookSection>
     </div>
+  );
+}
+
+/** What a covered definition looks like, shown while the setting is on: a Learning word, a covered stripe, and Show definition. */
+function CoveredSample(): JSX.Element {
+  const learning = readerLevels(levels.value)[0]?.id ?? 1;
+  return (
+    <span class="covered-sample" aria-label="For example: a Learning word with its definition covered, and Show definition">
+      <LevelMark level={learning} class="covered-sample-word">
+        casa
+      </LevelMark>
+      <span class="covered-sample-stripe" aria-hidden="true" />
+      <span class="covered-sample-button" aria-hidden="true">
+        Show definition
+      </span>
+    </span>
   );
 }
 
