@@ -560,6 +560,37 @@ export class Page {
   }
 
   /** Open an epub through the app's own file input and wait for its words to be shown. */
+  /**
+   * Wait until the book's scroller has stopped moving: its scroll position the same for `quietMs`. For a smooth page
+   * turn or scroll, in place of a fixed sleep that a slow or busy machine outlasts.
+   */
+  async scrollSettled({ quietMs = 150, timeout = 5000 } = {}) {
+    const settled = await this.evaluate(
+      (quiet, limit) =>
+        new Promise((resolve) => {
+          const scroller = window.__e2e.scroller();
+          const started = performance.now();
+          let last = scroller.scrollTop;
+          let lastLeft = scroller.scrollLeft;
+          let changed = started;
+          const check = (now) => {
+            if (scroller.scrollTop !== last || scroller.scrollLeft !== lastLeft) {
+              last = scroller.scrollTop;
+              lastLeft = scroller.scrollLeft;
+              changed = now;
+            }
+            if (now - changed >= quiet) resolve(true);
+            else if (now - started > limit) resolve(false);
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        }),
+      quietMs,
+      timeout,
+    );
+    if (!settled) throw new Error(`the page was still scrolling after ${timeout} ms`);
+  }
+
   async openBook(path, { timeout = 15_000 } = {}) {
     await this.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
     await this.waitForBook({ timeout });

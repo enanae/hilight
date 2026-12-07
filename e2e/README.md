@@ -4,7 +4,9 @@ The built app in headless Chrome, driven the way a person uses it: real taps, lo
 
 ```bash
 npm run e2e                     # build, then run every test
-node e2e/run.mjs --reuse        # skip the build, serve the last one (e2e/.artifacts/build)
+node e2e/run.mjs --reuse        # serve the last build (e2e/.artifacts/build); builds again if the app changed since
+npm run e2e -- --jobs=3         # three runs side by side, each with its own Chrome, server and copy of the build
+node e2e/run.mjs --files=menus.e2e.mjs,keyboard.e2e.mjs   # only these test files
 node e2e/run.mjs --dist         # serve dist/ as it is
 node e2e/run.mjs gap vertical   # only tests whose "file:name" contains one of these
 E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command

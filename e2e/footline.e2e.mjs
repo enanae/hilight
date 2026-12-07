@@ -147,12 +147,12 @@ export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
     const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
     await page.key(' ');
     await page.waitFor((b) => window.__e2e.scroller().scrollTop !== b, { message: 'the page turned' }, before);
-    await new Promise((r) => setTimeout(r, 600));
+    await page.scrollSettled();
     return page.evaluate((b) => window.__e2e.scroller().scrollTop - b, before);
   };
   const plain = await turn();
   await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
-  await new Promise((r) => setTimeout(r, 300));
+  await page.scrollSettled();
   await page.evaluate(() => {
     const slip = document.createElement('div');
     slip.className = 'slip';
