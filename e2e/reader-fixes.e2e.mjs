@@ -591,11 +591,16 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // A visit: the book's words listed, then scrolled to the end.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
+  // The book's words are not marked yet: they wait behind "Show them" (R19 Q2), which lists them.
+  await page.clickButton('Show them', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-list li'), { message: 'the book\'s words listed' });
   await page.settled({ atLeast: 3000 });
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;
   for (let i = 0; i < 20; i++) {
     await page.evaluate(() => document.querySelector('.vocab-scroll').scrollBy(0, 400));
-    await page.settled({ atLeast: 150 });
+    // A quick scroll: a fixed pace, shorter than a row's dwell before its lookup (ROW_DWELL_MS). Waiting for the page
+    // to settle here let every row passed dwell long enough to be looked up.
+    await sleep(150);
   }
   await page.settled({ atLeast: 3000 });
   const visit = (await page.evaluate(() => window.__dict.count)) - start;
