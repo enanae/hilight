@@ -59,6 +59,15 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         <span aria-hidden="true">↓</span> goes out to the internet · <span aria-hidden="true">↑</span> comes in
       </p>
       <DictionaryCard controls={controls} />
+      {controls && (
+        <div class="data-ahead">
+          <span class="data-ahead-text">
+            Look up words ahead of time
+            <span class="data-ahead-hint">New words on your page, a few at a time</span>
+          </span>
+          <FetchAheadPill />
+        </div>
+      )}
       <VisitCard controls={controls} />
       <Service direction="in" name="GitHub" kind="hosts HiLight’s files">
         sends you the app; sees only the download
@@ -83,9 +92,6 @@ function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
       control={
         controls && (
           <div class="data-service-under">
-            <p class="data-ahead">
-              and new words on your page, ahead of time: <FetchAheadPill />
-            </p>
             <DictionaryPill name={own ? 'Dictionary: your own dictionary link' : 'Dictionary: Wiktionary'} shown={own ? 'Change dictionary' : 'Use another dictionary'} />
             <DictionaryLinkField />
           </div>
