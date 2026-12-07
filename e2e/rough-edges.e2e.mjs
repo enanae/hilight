@@ -192,9 +192,9 @@ export async function phonePagesAreFullPages(ctx) {
       if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
       if (s.handleShown) problems.push(`${name}: a handle on a full page`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-      // Vocabulary's list, Settings' contents page and Contents sit in rounded paper cards on the desk (inset groups,
+      // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (inset groups,
       // iPhone-native round); the desk runs down the whole body (R19).
-      const body = ['Vocabulary', 'Settings', 'Contents'].includes(name) ? s.desk : s.paper;
+      const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
       if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
       if (s.last && s.last !== s.desk) problems.push(`${name}: Close row ${s.last}, not the desk`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
@@ -215,8 +215,8 @@ export async function columnPagesWearTheSurfaces(ctx) {
     await settle(page, 500);
     const s = await surfaces(page, sel);
     if (name !== 'Vocabulary' && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-    // Vocabulary's list, Settings' contents page and Contents sit in rounded paper cards on the desk (R19).
-    const body = ['Vocabulary', 'Settings', 'Contents'].includes(name) ? s.desk : s.paper;
+    // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (R19).
+    const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
     if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
     await closeAll(page);
   }

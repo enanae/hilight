@@ -22,6 +22,7 @@ async function helpLooks(ctx, size, book, shotName) {
   await page.openBook(book);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
   await page.openPlace('Help');
+  await page.clickButton('What the marks mean', { within: '.help-content' });
   await page.waitFor(() => document.querySelector('.help-looks'), { message: 'the looks of a word' });
   const looks = await page.evaluate(() =>
     [...document.querySelectorAll('.help-looks > li')].map((li) => ({

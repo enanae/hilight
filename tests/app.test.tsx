@@ -226,7 +226,7 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('lists every shortcut in the help dialog, under Keys on a laptop', async () => {
+  it('lists every shortcut in the help dialog, on its Keys tab', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     // The frame shows first while the dialog's code arrives (lazy.tsx).
@@ -235,34 +235,38 @@ describe('App', () => {
       expect(found.classList.contains('modal-frame')).toBe(false);
       return found;
     });
-    const keys = within(dialog).getByRole('button', { name: 'Keys on a laptop' });
-    expect(keys.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(keys);
-    expect(keys.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Keys' }));
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
-    expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
+    expect([...dialog.querySelectorAll('.card-section-title')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
+    expect(dialog.querySelectorAll('.help-keys dt kbd').length).toBe(SHORTCUTS.length);
   });
 
-  it('draws Help as a map of the screen with four pins, then a colophon with its buttons and Close at the bottom (D3)', async () => {
+  it('draws Help as Settings does: tabs Reading, Your words and Keys, rows that go one step in, and Close at the bottom (SP2, SP3)', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
+    expect([...dialog.querySelectorAll('.place-tab')].map((t) => t.textContent)).toEqual(['Reading', 'Your words', 'Keys']);
+    // Reading: a key of four marked sample words, the tips and their switch.
+    expect([...dialog.querySelectorAll('.help-key-name')].map((n) => n.textContent)).toEqual(['Unknown', 'Learning', 'Known', 'Ignored']);
+    expect(dialog.querySelectorAll('.help-tip').length).toBe(4);
+    within(dialog).getByRole('button', { name: 'Turn tips off' });
+    // The reading screen is one step in: its map with four pins, and back to Help.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'The reading screen' }));
     const pins = [...dialog.querySelectorAll<HTMLElement>('button')].filter((b) => b.classList.contains('help-pin'));
     expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Your books', '2. A marked word', '3. The bottom bar', '4. The menu']);
-    expect(pins[1]!.getAttribute('aria-pressed')).toBe('true');
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^2\. A marked word\./);
     fireEvent.click(pins[2]!);
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
-    expect(dialog.querySelector('.help-colophon h3')!.textContent).toBe('About this copy of HiLight');
-    expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
-    for (const name of ['What HiLight sends', 'Turn tips off', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
+    fireEvent.click(dialog.querySelector<HTMLElement>('.frame-back')!);
+    // Your words: where they are kept, what is sent, practice, writing to the maker and the sources.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
+    expect(dialog.textContent).toContain('once a day');
+    for (const name of ['What HiLight sends', 'Practice and your levels', 'Sources and licences']) within(dialog).getByRole('button', { name: new RegExp(name) });
     for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
     // Close is in the frame's last row (round E); no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });
     expect(close.closest('.frame-last')).not.toBeNull();
     expect(dialog.querySelector('.modal-header button')).toBeNull();
-    // Nothing about Focus mode, More, the toolbar or Word by word.
     expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);
   });
 
@@ -270,6 +274,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'What HiLight sends' }));
     expect(modal.value).toBe('settings');
   });

@@ -2,8 +2,10 @@ import { bottomBarKnown } from '../bottom-bar';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { PlaceTabs, type PlaceTab } from './PlaceTabs';
+import { CardSection, PageRow } from './settings/parts';
 import { language, levels, modal, openDataPage, sampleWords } from '../state';
-import { lastInput, pointsWithMouse } from '../input-modality';
+import { pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
@@ -15,10 +17,9 @@ import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/WhereDataGoes';
 import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
-import { startTipsAgain, tipsOn, turnTipsOff } from '../tips';
+import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { KNOWN, LEARNING, UNKNOWN } from '../../types';
-import { Icon } from './Icon';
 
 /** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
 function showTipsAgain(): void {
@@ -181,26 +182,11 @@ function WordLooks(): JSX.Element {
   );
 }
 
-/** A fold-out (pattern B8): a paper button whose chevron turns, the part under it shown while open. */
-function FoldOut({ label, children }: { label: string; children: JSX.Element }): JSX.Element {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" class="btn btn-secondary help-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {label}
-        <Icon name="chevron-down" size={16} />
-      </button>
-      {open && <div class="help-fold-part">{children}</div>}
-    </>
-  );
-}
-
 function Shortcuts(): JSX.Element {
   return (
-    <div class="help-keyboard">
+    <>
       {SHORTCUT_SECTIONS.map((section) => (
-        <div key={section} class="help-section">
-          <h4>{section}</h4>
+        <CardSection key={section} title={section}>
           <dl class="help-keys">
             {SHORTCUTS.filter((s) => s.section === section).map((s) => (
               <Fragment key={`${s.mode}${s.label}`}>
@@ -211,9 +197,9 @@ function Shortcuts(): JSX.Element {
               </Fragment>
             ))}
           </dl>
-        </div>
+        </CardSection>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -250,78 +236,182 @@ function Credits(): JSX.Element {
   );
 }
 
-/** How far down Help was when it opened Settings, for its next opening (back from Settings); otherwise its top. */
-let scrollWhenLeft = 0;
+type HelpTab = 'reading' | 'words' | 'keys';
+type HelpPage = HelpTab | 'looks' | 'map' | 'practice' | 'sources';
+
+const TABS: readonly PlaceTab<HelpTab>[] = [
+  { id: 'reading', label: 'Reading', icon: 'tab-reading' },
+  { id: 'words', label: 'Your words', icon: 'vocabulary' },
+  { id: 'keys', label: 'Keys', icon: 'tab-keys' },
+];
+
+/** The title of each inner page, and the tab it is one step in from. */
+const INNER: Record<Exclude<HelpPage, HelpTab>, { title: string; tab: HelpTab }> = {
+  looks: { title: 'What the marks mean', tab: 'reading' },
+  map: { title: 'The reading screen', tab: 'reading' },
+  practice: { title: 'Practice and your levels', tab: 'words' },
+  sources: { title: 'Sources and licences', tab: 'words' },
+};
+
+function isTab(page: HelpPage): page is HelpTab {
+  return page === 'reading' || page === 'words' || page === 'keys';
+}
+
+/** Where Help was when it opened Settings, for its next opening (back from Settings); otherwise Reading at its top. */
+let leftAt: { page: HelpPage; scroll: number } | null = null;
 
 /**
- * Help (story D3, mockup H1 with the colophon): a book page. A map of the reading screen answers "what is this?";
- * then the page ends as a colophon, short paragraphs that each end in a paper button: what HiLight keeps and sends,
- * writing to the maker, the tips and the keys, and the sources. Close is at the bottom (pattern A6).
+ * Help (shared parts SP2, SP3, drawing 17): the same title row, grouped rows and tabs as Settings. Reading: a key of
+ * how words are marked, the reading screen and every gesture tip. Your words: where they are kept and sent, practice,
+ * writing to the maker and the sources. Keys: the keyboard. A row with › goes one step in, "‹ Help | Close".
  */
 export function HelpModal() {
+  const [page, setPage] = useState<HelpPage>(() => leftAt?.page ?? 'reading');
   const body = useRef<HTMLDivElement>(null);
   // Back from Settings: the page as it was left, so that "What HiLight sends" is under the finger again.
   useLayoutEffect(() => {
-    if (body.current) body.current.scrollTop = scrollWhenLeft;
-    scrollWhenLeft = 0;
+    if (body.current) body.current.scrollTop = leftAt?.scroll ?? 0;
+    leftAt = null;
   }, []);
+  // Each page opens at its top, so the tab just pressed stays under the finger.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) first.current = false;
+    else body.current?.scrollTo?.({ top: 0 });
+  }, [page]);
   function openDataPageHere(): void {
-    scrollWhenLeft = body.current?.scrollTop ?? 0;
+    leftAt = { page, scroll: body.current?.scrollTop ?? 0 };
     openDataPage('help');
   }
+  const inner = isTab(page) ? null : INNER[page];
   return (
-    <Modal title="Help" class="help-content" place="help" bodyRef={body} onClose={() => (modal.value = null)}>
-      <ScreenMap />
-      <section class="help-colophon" aria-labelledby="help-colophon-title">
-        <p class="help-ornament" aria-hidden="true">
-          ❦
-        </p>
-        <h3 id="help-colophon-title">About this copy of HiLight</h3>
-        <p>
-          It runs in your browser and keeps your words and books on this device. Only the words you look up go to Wiktionary, and once a day
-          HiLight counts that someone opened it, nothing more.
-        </p>
-        <WhereDataGoes />
-        <div class="help-buttons">
-          <button type="button" class="btn btn-secondary" onClick={openDataPageHere}>
-            What HiLight sends
-          </button>
-        </div>
-        <p>Something wrong, or missing?</p>
-        <div class="help-buttons">
-          <ContactButtons />
-        </div>
-        <p>New here, or forgot a gesture?</p>
-        <div class="help-buttons">
-          {tipsOn.value ? (
-            <button type="button" class="btn btn-secondary" onClick={turnTipsOff}>
-              Turn tips off
-            </button>
-          ) : (
-            <button type="button" class="btn btn-secondary" onClick={showTipsAgain}>
-              See the tips again
-            </button>
-          )}
-          {(pointsWithMouse() || lastInput() === 'keyboard') && (
-            <FoldOut label="Keys on a laptop">
-              <Shortcuts />
-            </FoldOut>
-          )}
-        </div>
-        <p>How does practice choose where a word starts?</p>
-        <div class="help-buttons">
-          <FoldOut label="Practice and your levels">
+    <Modal
+      title={inner?.title ?? 'Help'}
+      class="help-content"
+      place="help"
+      bodyRef={body}
+      back={inner ? { label: 'Help', onBack: () => setPage(inner.tab) } : null}
+      onClose={() => (modal.value = null)}
+      footer={inner ? null : <PlaceTabs<HelpTab> tabs={TABS} chosen={page as HelpTab} onPick={(tab) => setPage(tab)} label="Help pages" />}
+    >
+      <div key={page} class="book-page" data-page={page}>
+        {page === 'reading' && <ReadingHelp onGo={setPage} />}
+        {page === 'words' && <WordsHelp onGo={setPage} onSends={openDataPageHere} />}
+        {page === 'keys' && (
+          <div class="book-page-body settings-rows">
+            <Shortcuts />
+          </div>
+        )}
+        {page === 'looks' && (
+          <div class="book-page-body help-inner">
+            <WordLooks />
+          </div>
+        )}
+        {page === 'map' && (
+          <div class="book-page-body help-inner">
+            <ScreenMap />
+          </div>
+        )}
+        {page === 'practice' && (
+          <div class="book-page-body help-inner">
             <PracticeLevelsHelp />
-          </FoldOut>
-        </div>
-        <HomeScreenHelp />
-        <p class="help-sources-line">Dictionary: Wiktionary (CC BY-SA). Word families: Wiktextract. Fonts: Literata (OFL).</p>
-        <div class="help-buttons">
-          <FoldOut label="Sources and licences">
+          </div>
+        )}
+        {page === 'sources' && (
+          <div class="book-page-body help-inner">
             <Credits />
-          </FoldOut>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/** A key of how words are marked: a sample word in the first level, Learning, the last level, and ignored. */
+function MarkKey(): JSX.Element {
+  const config = levels.value;
+  const { words, lang, dir } = sampleWords(language.value);
+  const name = (id: number, fallback: string) => config.find((l) => l.id === id)?.name ?? fallback;
+  const last = config.at(-1);
+  const keys: { word: string; name: string; look: JSX.Element }[] = [
+    { word: words[0], name: name(UNKNOWN, 'Unknown'), look: <LevelMark level={UNKNOWN}>{words[0]}</LevelMark> },
+    { word: words[1], name: name(LEARNING, 'Learning'), look: <LevelMark level={LEARNING}>{words[1]}</LevelMark> },
+    { word: words[0], name: last?.name ?? 'Known', look: <LevelMark level={last?.id ?? KNOWN}>{words[0]}</LevelMark> },
+    { word: words[1], name: 'Ignored', look: <span class="help-look-ignored">{words[1]}</span> },
+  ];
+  return (
+    <ul class="help-key" aria-label="How words are marked">
+      {keys.map((key) => (
+        <li key={key.name}>
+          <span class="help-key-word" lang={lang} dir={dir}>
+            {key.look}
+          </span>
+          <span class="help-key-name">{key.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReadingHelp({ onGo }: { onGo(page: HelpPage): void }): JSX.Element {
+  return (
+    <div class="book-page-body settings-rows">
+      <CardSection title="Reading">
+        <MarkKey />
+      </CardSection>
+      <div class="card-section-card help-rows">
+        <PageRow label="What the marks mean" value={null} onClick={() => onGo('looks')} />
+        <PageRow label="The reading screen" value={null} onClick={() => onGo('map')} />
+      </div>
+      <CardSection title="Tips">
+        {gestureTips(tipWay.value).map((tip) => (
+          <div key={tip.text} class="settings-row help-tip">
+            <span class="slip-demo" aria-hidden="true">
+              <TipDemoDrawing demo={tip.demo} />
+            </span>
+            <span class="help-tip-text">{tip.text}</span>
+          </div>
+        ))}
+        {tipsOn.value ? (
+          <button type="button" class="settings-row help-action" onClick={turnTipsOff}>
+            Turn tips off
+          </button>
+        ) : (
+          <button type="button" class="settings-row help-action" onClick={showTipsAgain}>
+            See the tips again
+          </button>
+        )}
+      </CardSection>
+      <HomeScreenHelp />
+    </div>
+  );
+}
+
+function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): void }): JSX.Element {
+  return (
+    <div class="book-page-body settings-rows">
+      {/* The drawing lies on the desk with its own cards; the sentence and the row under it are on one card. */}
+      <section class="card-section help-data" aria-labelledby="help-data-title">
+        <h3 id="help-data-title" class="card-section-title">
+          Kept on this device
+        </h3>
+        <WhereDataGoes />
+        <div class="card-section-card">
+          <p class="help-card-text">Only the words you look up go to Wiktionary, and once a day HiLight counts that someone opened it.</p>
+          <PageRow label="What HiLight sends" value={null} onClick={onSends} />
         </div>
       </section>
-    </Modal>
+      <CardSection title="Practice">
+        <PageRow label="Practice and your levels" value={null} onClick={() => onGo('practice')} />
+      </CardSection>
+      <CardSection title="Something wrong, or missing?">
+        <div class="help-card-text help-buttons">
+          <ContactButtons />
+        </div>
+      </CardSection>
+      <CardSection title="Sources">
+        <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
+      </CardSection>
+    </div>
   );
 }

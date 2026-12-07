@@ -785,7 +785,15 @@ const SCENES = [
       await ctx.ensureBook('es');
       await openMenuItem(page, 'Help');
       await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Help open' });
-      await captureScrolled(page, ctx, 'help');
+      let part = await captureScrolled(page, ctx, 'help');
+      // Each tab of Help (SP2), then the reading screen one step in, numbered on.
+      for (const tab of ['Your words', 'Keys']) {
+        await page.clickButton(tab, { within: '.help-content' });
+        part = await captureScrolled(page, ctx, 'help', part);
+      }
+      await page.clickButton('Reading', { within: '.help-content' });
+      await page.clickButton('The reading screen', { within: '.help-content' });
+      await captureScrolled(page, ctx, 'help', part);
       await page.key('Escape');
     },
   },
