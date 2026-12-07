@@ -99,8 +99,8 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch();
   if (asksTap) keepTapChoice();
   // From the first lines of running text, not a chapter's heading.
-  const sample = reader
-    .wordsOnScreen()
+  // Optional: a test's reader may have no page to read words from.
+  const sample = (reader.wordsOnScreen?.() ?? [])
     .filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'))
     .slice(0, 3)
     .map((word) => word.span.textContent ?? '');
