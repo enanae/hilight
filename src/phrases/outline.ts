@@ -1,7 +1,8 @@
 /**
- * The outline around a phrase being chosen or whose sheet is open: the dark
- * line of the word in focus (book-words.css, .hl-pressed), drawn once around
- * the whole phrase, spaces between its words included. It is an SVG laid over
+ * The selection on the page (story SL1, Ane's Study 3, 7 Dec): a soft ink
+ * fill around a phrase being chosen or whose sheet is open, and the same fill
+ * around the one word in focus (SL3), spaces between the words included, with
+ * no stroke (book-words.css, .hl-phrase-outline). It is an SVG laid over
  * the text (no element of the text changes, so nothing moves), made of the
  * phrase's line fragments: fragments on neighbouring lines that overlap along
  * the line are joined into one shape; fragments that do not overlap (the end
@@ -9,8 +10,10 @@
  * shapes. Lines run top to bottom, or right to left in vertical text.
  */
 
-/** Space between the text and the line, as the focused word's outline-offset (2 px) plus half the line's width. */
+/** Space between the text and the edge of the fill. */
 const PAD_PX = 3;
+/** Along the line in Chinese and Japanese, where words have no space beside them: less, so the fill clears the next character. */
+const PAD_CLOSE_PX = 1;
 
 const OUTLINE_CLASS = 'hl-phrase-outline';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -56,8 +59,8 @@ export function lineFragments(rects: Iterable<{ left: number; right: number; top
  * each fragment grown by `pad`, neighbouring lines meeting halfway between
  * them, and lines that overlap along the line joined into one polygon.
  */
-export function outlineShapes(lines: Fragment[], pad = PAD_PX): [number, number][][] {
-  const grown = lines.map((l) => ({ a0: l.a0 - pad, a1: l.a1 + pad, b0: l.b0 - pad, b1: l.b1 + pad }));
+export function outlineShapes(lines: Fragment[], pad = PAD_PX, padAlong = pad): [number, number][][] {
+  const grown = lines.map((l) => ({ a0: l.a0 - padAlong, a1: l.a1 + padAlong, b0: l.b0 - pad, b1: l.b1 + pad }));
   // Lines that follow each other meet halfway, so that the shape has no gap between them.
   for (let i = 0; i + 1 < grown.length; i++) {
     const here = grown[i]!;
@@ -89,8 +92,8 @@ export function outlineShapes(lines: Fragment[], pad = PAD_PX): [number, number]
   });
 }
 
-/** The corners' radius, about the focused word's (--radius-sm). */
-const RADIUS_PX = 4;
+/** The corners' radius, as the mockup's (Study 3). */
+const RADIUS_PX = 7;
 
 /**
  * An SVG path through a closed polygon with rounded corners: repeated points
@@ -164,22 +167,54 @@ function overlay(className: string, pad: number, radius: number): Overlay {
   return made;
 }
 
-/** The phrase's outline, and the dashed one around a name the word's line guesses (story NM3). */
+/** The phrase's fill, the fill of the one word in focus, and the dashed outline around a name the word's line guesses (story NM3). */
 const phraseOverlay = overlay(OUTLINE_CLASS, PAD_PX, RADIUS_PX);
-// Further out and rounder than the word's own ring inside it, as the mockup draws it.
+// Its own class, not the phrase's: tests and the reader's helpers count the phrase's.
+const wordOverlay = overlay('hl-word-fill', PAD_PX, RADIUS_PX);
+// Further out and rounder than the word's fill inside it, as the mockup draws it.
 const guessOverlay = overlay(`${OUTLINE_CLASS} hl-name-guess`, 6, 9);
 
+/** Whether the phrase's fill is at half strength, one of its words being open (SL4). */
+let halfStrength = false;
+
 /**
- * Draw the outline quietly (a thin, muted line) while one of the phrase's
- * words is the thing in focus, so that the word's own ring is the only dark one.
+ * Draw the phrase's fill at half strength while one of the phrase's words is
+ * the thing in focus, so that the word's own fill stands out (SL4).
  */
-export function quietOutline(quiet: boolean): void {
-  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', quiet);
+export function quietOutline(next: boolean): void {
+  halfStrength = next;
+  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', halfStrength);
+  showWordFillIfAlone();
 }
 
-/** Remove the outline. */
+/** Remove the phrase's fill. */
 export function clearOutline(): void {
   clear(phraseOverlay);
+  showWordFillIfAlone();
+}
+
+/**
+ * The word in focus has no fill of its own while a phrase is being chosen
+ * (SL4): the phrase's fill shows it. It has while the phrase steps back for it.
+ */
+function showWordFillIfAlone(): void {
+  wordOverlay.drawn?.element.toggleAttribute('hidden', phraseOverlay.drawn !== null && !halfStrength);
+}
+
+/** Draw the fill around the one word in focus, from its first piece to its last (SL3), replacing the one before. */
+export function drawWordFill(first: HTMLElement, last: HTMLElement): void {
+  draw(wordOverlay, first, last);
+  showWordFillIfAlone();
+}
+
+/** Remove the fill of the word in focus. */
+export function clearWordFill(): void {
+  clear(wordOverlay);
+}
+
+/** How far the fill stands off the text along the line, for a word span: closer in Chinese and Japanese. */
+export function padAlongFor(word: HTMLElement): number {
+  return word.closest(':lang(zh), :lang(ja)') ? PAD_CLOSE_PX : PAD_PX;
 }
 
 /**
@@ -189,6 +224,8 @@ export function clearOutline(): void {
  */
 export function drawOutline(first: HTMLElement, last: HTMLElement): void {
   draw(phraseOverlay, first, last);
+  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', halfStrength);
+  showWordFillIfAlone();
 }
 
 /** Draw the dashed outline around a name of several words that the word's line guesses (NM3), replacing the one before. */
@@ -222,7 +259,8 @@ function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
   const redraw = () => {
     if (typeof doc.createRange().getClientRects !== 'function') return;
     const vertical = doc.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
-    const shapes = outlineShapes(lineFragments(textBoxes(first, last), vertical), over.pad);
+    const padAlong = over === guessOverlay ? over.pad : padAlongFor(first);
+    const shapes = outlineShapes(lineFragments(textBoxes(first, last), vertical), over.pad, padAlong);
     // The overlay's own corner, wherever its containing block puts it: the shapes are placed from there.
     const origin = element.getBoundingClientRect();
     const toScreen = ([a, b]: [number, number]): [number, number] => (vertical ? [-b, a] : [a, b]);

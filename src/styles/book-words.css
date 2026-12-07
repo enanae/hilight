@@ -105,10 +105,9 @@
   background-image: none;
 }
 
-/* The word whose definition is open (or loading): the word in focus in the word-by-word mode. The same
-   outline on a word a finger has held for the hold time (gestures.ts): lifting opens its definition,
-   sliding the ring of levels. */
-.hl-word.hl-pressed,
+/* A word a finger has held for the hold time (gestures.ts): lifting opens its definition, sliding the ring of
+   levels. Once its definition is open (.hl-pressed) it wears the soft ink fill of the selection instead
+   (outline.ts, .hl-word-fill below; selection story SL3). */
 .hl-word.hl-held {
   outline: 2px solid var(--text);
   outline-offset: 2px;
@@ -136,7 +135,7 @@
   }
 }
 /* Chinese and Japanese words have no space beside them: closer, so the box clears the next character. */
-.hl-word:is(.hl-pressed, .hl-held):is(:lang(zh), :lang(ja)) {
+.hl-word.hl-held:is(:lang(zh), :lang(ja)) {
   outline-offset: 1px;
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
@@ -210,7 +209,7 @@
   :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name], [data-skip]) {
     text-decoration: none;
   }
-  .hl-word:is(.hl-pressed, .hl-held) {
+  .hl-word.hl-held {
     outline-color: CanvasText;
   }
 }
@@ -319,12 +318,15 @@
 :host([data-writing='vertical-rl']) .book-content {
   touch-action: pan-x pinch-zoom;
 }
-/* The phrase being chosen, or whose sheet is open: one outline around all of
-   it, spaces included, in the line of the word in focus (.hl-pressed above),
-   drawn as an SVG over the text by src/phrases/outline.ts. The overlay's box
-   has no size and takes no room; the scroller is its containing block, so
-   it scrolls with the text. */
-.hl-phrase-outline {
+/* The selection (Ane's Study 3, 7 Dec; stories SL1-SL7): the phrase being chosen, or whose sheet is open, and
+   the one word whose definition is open, wear a soft ink fill around all of it, spaces included, with no stroke,
+   drawn as an SVG over the text by src/phrases/outline.ts. The fill is the text colour at the scheme's
+   --selection-alpha, set on the whole SVG so that pieces that overlap never darken twice, and blended
+   (--selection-blend: multiply on paper, screen at night) so that the glyphs and level highlights under it keep
+   their hue. The overlay's box has no size and takes no room; the scroller is its containing block, so it
+   scrolls with the text. */
+.hl-phrase-outline,
+.hl-word-fill {
   position: absolute;
   left: 0;
   top: 0;
@@ -333,41 +335,52 @@
   overflow: visible;
   pointer-events: none;
 }
-.book-content .hl-phrase-outline svg {
+.book-content :is(.hl-phrase-outline, .hl-word-fill) svg {
   max-width: none !important;
   max-inline-size: none !important;
   max-height: none !important;
   position: absolute;
   overflow: visible;
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 2px;
-  stroke-linejoin: round;
+  fill: var(--text);
+  stroke: none;
+  opacity: var(--selection-alpha);
+  mix-blend-mode: var(--selection-blend);
 }
-/* One of the phrase's words is open: the phrase keeps a thin muted line, the word has the dark ring. */
+/* One of the phrase's words is open (SL4): the phrase's fill at half strength, the word's own at full. */
 .book-content .hl-phrase-outline-quiet svg {
-  stroke: var(--text-muted);
-  stroke-width: 1px;
+  opacity: calc(var(--selection-alpha) / 2);
 }
-/* A name of several words that the word's line guesses (NM3): a dashed, muted line around all of it, the word in
-   focus keeping its own dark ring inside. */
+/* A name of several words that the word's line guesses (NM3, SL5): a suggestion, not a selection, so a dashed,
+   muted line around all of it, the word in focus keeping its own fill inside. */
 .book-content .hl-name-guess svg {
+  fill: none;
   stroke: var(--text-muted);
   stroke-width: 1.5px;
   stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  opacity: 1;
+  mix-blend-mode: normal;
 }
+/* Forced colours (SL6): an SVG cannot recolour the text under it, so the selection is a 2 px line in CanvasText. */
 @media (forced-colors: active) {
-  .hl-phrase-outline svg {
+  .book-content :is(.hl-phrase-outline, .hl-word-fill) svg {
     forced-color-adjust: none;
+    fill: none;
     stroke: CanvasText;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    opacity: 1;
+    mix-blend-mode: normal;
   }
 }
 
-/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a 10 px dot on the
-   outline's top edge at its start and on its bottom edge at its end, half inside the outline, so that it stays clear
-   of the lines above and below (simulator walk, 6 Dec: a dot wholly below the outline covered the next line). The handle element is as tall as the line and draws nothing itself, so that
-   the outline keeps its rounded ends (Ane, 3 Dec: no straight bars across them). The overlay takes no room and scrolls with the text, as the
-   outline's. Nothing in it takes a press: end-handles.ts decides which presses are the handles'. */
+/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts; SL2): as a phone's
+   text selection, a 2 px ink bar at each end of the fill, as tall as the line, and a 13 px dot centred 4 px past
+   the line's edge, above it at the start and below it at the end, in the gap between lines. In vertical text the
+   bars lie across the line and the dots sit beside it, the start's on the side of the line before (SL7). The
+   overlay takes no room and scrolls with the text, as the fill's. Nothing in it takes a press: end-handles.ts
+   decides which presses are the handles'. The bar and the dot are pseudo-elements: the book's rules take every
+   background off its elements (book-theme.css). */
 .hl-end-handles {
   position: absolute;
   left: 0;
@@ -382,12 +395,21 @@
   position: absolute;
   width: 0;
 }
-/* The dot is drawn by a pseudo-element: the book's rules take every background off its elements (book-theme.css). */
+.hl-end-handle::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  width: 2px;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 1px;
+  background: var(--text);
+}
 .hl-end-handle-knob {
   position: absolute;
-  left: -5px;
-  width: 10px;
-  height: 10px;
+  left: -6.5px;
+  width: 13px;
+  height: 13px;
 }
 .hl-end-handle-knob::after {
   content: '';
@@ -395,19 +417,41 @@
   inset: 0;
   border-radius: 50%;
   background: var(--text);
-  box-shadow: 0 0 0 2px var(--bg, Canvas);
 }
 .hl-end-handle-start .hl-end-handle-knob {
-  bottom: calc(100% - 5px);
+  bottom: calc(100% - 2.5px);
 }
 .hl-end-handle-end .hl-end-handle-knob {
-  top: calc(100% - 5px);
+  top: calc(100% - 2.5px);
+}
+.hl-end-handles-vertical .hl-end-handle {
+  width: auto;
+  height: 0;
+}
+.hl-end-handles-vertical .hl-end-handle::before {
+  left: 1px;
+  right: 1px;
+  width: auto;
+  top: -1px;
+  bottom: auto;
+  height: 2px;
+}
+.hl-end-handles-vertical .hl-end-handle-knob {
+  top: -6.5px;
+  bottom: auto;
+}
+.hl-end-handles-vertical .hl-end-handle-start .hl-end-handle-knob {
+  left: calc(100% - 2.5px);
+}
+.hl-end-handles-vertical .hl-end-handle-end .hl-end-handle-knob {
+  left: auto;
+  right: calc(100% - 2.5px);
 }
 @media (forced-colors: active) {
+  .hl-end-handle::before,
   .hl-end-handle-knob::after {
     forced-color-adjust: none;
     background: CanvasText;
-    box-shadow: 0 0 0 2px Canvas;
   }
 }
 

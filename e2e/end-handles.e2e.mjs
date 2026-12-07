@@ -96,9 +96,11 @@ export async function aWordsPopupHasAHandleAtEachEnd(ctx) {
   const end = knob({ knobs }, 'end');
   assert.ok(start.bar.x < words[0].x && end.bar.x > words[0].x, 'the handles stand at the two sides of the word');
   assert.ok(start.dot.y < words[0].top && end.dot.y > words[0].bottom, 'the start knob is above the line, the end knob below it');
-  // Only the dots are drawn: no straight bar across the outline's rounded ends (Ane, 3 Dec).
-  const bars = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-handle')].map((h) => getComputedStyle(h, '::before').content));
-  assert.deepEqual(bars, ['none', 'none'], 'the handles draw no bar');
+  // iPhone-style handles (selection story SL2, Study 3 locked 7 Dec): a 2 px bar at each end and a 13 px dot.
+  const parts = await page.evaluate(() =>
+    [...window.__e2e.root().querySelectorAll('.hl-end-handle')].map((h) => ({ bar: parseFloat(getComputedStyle(h, '::before').width), dot: h.querySelector('.hl-end-handle-knob').getBoundingClientRect().width })),
+  );
+  assert.deepEqual(parts, [{ bar: 2, dot: 13 }, { bar: 2, dot: 13 }], 'each handle draws a 2 px bar and a 13 px dot');
 }
 
 export async function draggingTheEndPastTheNextWordsMakesAPhrase(ctx) {

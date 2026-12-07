@@ -18,6 +18,7 @@ import { isVocabularySpan } from '../reader/highlighter';
 import { findStoryStart } from '../reader/story-start';
 import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
+import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
@@ -839,10 +840,35 @@ const PRESSED_CLASS = 'hl-pressed';
 /** The word whose definition is open: the span pressed and all its pieces. Kept only while the popup is open. */
 let pressed: { span: HTMLElement; pieces: HTMLElement[] } | null = null;
 
+/** The frame that draws the pressed word's fill, if one is waiting. */
+let fillFrame = 0;
+
 function markPressed(next: typeof pressed): void {
   for (const piece of pressed?.pieces ?? []) piece.classList.remove(PRESSED_CLASS);
   pressed = next;
   for (const piece of next?.pieces ?? []) piece.classList.add(PRESSED_CLASS);
+  showPressedFill();
+}
+
+/**
+ * The soft ink fill around the pressed word, from its first piece to its last
+ * (selection story SL3). Taken away at once; drawn in the next frame's own
+ * layout, as the handles are (end-handles.ts), so that opening the word's panel
+ * does not lay the chapter out an extra time.
+ */
+function showPressedFill(): void {
+  if (fillFrame) cancelAnimationFrame(fillFrame);
+  fillFrame = 0;
+  clearWordFill();
+  if (!pressed) return;
+  const draw = () => {
+    fillFrame = 0;
+    const first = pressed?.pieces[0];
+    const last = pressed?.pieces.at(-1);
+    if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
+  };
+  if (typeof requestAnimationFrame !== 'function') draw();
+  else fillFrame = requestAnimationFrame(draw);
 }
 
 /** Cancels the lookup of the open popup's word, which nothing needs once the popup closes or shows another word. */

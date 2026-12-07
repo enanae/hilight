@@ -124,14 +124,14 @@ export async function longPressShowsDefinition(ctx) {
       inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
       rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       pressed: [...pressed].map((s) => s.textContent),
-      outline: pressed[0] ? getComputedStyle(pressed[0]).outlineStyle : null,
+      filled: !!window.__e2e.root().querySelector('.hl-word-fill:not([hidden]) svg path'),
       sheet: popup.classList.contains('hl-popup-sheet'),
     };
   });
   assert.equal(state.label, 'Definition of casa');
   assert.ok(state.inside, `the popup is inside the 375 × 812 viewport: ${JSON.stringify(state.rect)}`);
   assert.deepEqual(state.pressed, ['casa'], 'the pressed word is marked');
-  assert.notEqual(state.outline, 'none', 'the pressed word is outlined');
+  assert.ok(state.filled, 'the pressed word wears the selection fill');
   assert.equal((await page.wordRect('casa', 0)).level, levelBefore, 'a long press does not change the level');
   assert.ok(state.sheet, 'on a phone the popup is a sheet at the bottom');
   await expectPopupClear(page);

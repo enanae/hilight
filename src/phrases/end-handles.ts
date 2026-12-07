@@ -1,11 +1,13 @@
 /**
  * Two handles on the text, at the start and the end of the words in focus (a
  * word whose popup is open, or a phrase whose sheet is), as a phone shows
- * when text is selected: a thin bar at each end with a round knob, above the
- * line at the start and below it at the end. Dragging a knob moves that end
+ * when text is selected (selection story SL2): a thin ink bar at each end of
+ * the fill, as tall as the line, with a round knob, above the line at the
+ * start and below it at the end. In vertical text the bars lie across the
+ * line and the knobs sit beside it (SL7). Dragging a knob moves that end
  * from word to word (launch plan B5 and B10); what that means is the
  * caller's (src/app/end-handles.ts). The handles are drawn over the text, in
- * an overlay that scrolls with it (as the phrase's outline, outline.ts).
+ * an overlay that scrolls with it (as the selection's fill, outline.ts).
  *
  * The handles take no press themselves. A knob is small, and a finger's
  * target round it would cover the words of the line next to it; so a press
@@ -15,7 +17,7 @@
  * accessibility tree; the keyboard has the + − row of "Adjust the ends" in
  * the sheet's menu.
  */
-import { textBoxes } from './outline';
+import { padAlongFor, textBoxes } from './outline';
 import type { PhraseEnd } from './selection';
 
 export interface EndHandleCallbacks {
@@ -31,12 +33,12 @@ export interface EndHandleCallbacks {
 
 const OVERLAY_CLASS = 'hl-end-handles';
 const HANDLE_CLASS = 'hl-end-handle';
-/** How far the outline of a word or a phrase stands off its text (outline.ts, and the focused word's outline-offset). */
+/** How far the fill of a word or a phrase stands off its text across the line (outline.ts). */
 const OUTLINE_PAD_PX = 3;
-/** A press this close to a knob's middle takes the handle when it is on no word: the knob is 10 px, with a little room. */
-const KNOB_REACH_PX = 10;
-/** On a word, only a press on the knob itself takes it (10 px and its 2 px ring): the knob sits half on the outline, beside the words. */
-const KNOB_ON_WORD_PX = 7;
+/** A press this close to a knob's middle takes the handle when it is on no word: the knob is 13 px, with a little room. */
+const KNOB_REACH_PX = 12;
+/** On a word, only a press on the knob itself takes it (13 px, and a pixel round it): the knob reaches a little over the line beside. */
+const KNOB_ON_WORD_PX = 8;
 /** A finger's press this close takes it too, when it is on no word: half of a 44 px target. */
 const FINGER_REACH_PX = 22;
 /** After a press on a handle, the click the browser sends belongs to it, if it comes within this time. */
@@ -105,7 +107,7 @@ function wordAt(content: HTMLElement, x: number, y: number): HTMLElement | null 
 /**
  * Show the handles at the start of `first` and the end of `last` (word spans
  * of one block, or one word twice), replacing those shown before. Nothing is
- * shown in vertical text, nor where nothing is laid out (jsdom).
+ * shown where nothing is laid out (jsdom).
  */
 export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks: EndHandleCallbacks): void {
   // The same ends again (the popup's word looked up, say): the handles stay, so that a drag under way goes on.
@@ -117,10 +119,10 @@ export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks:
   const content = first.closest<HTMLElement>('.book-content');
   const view = first.ownerDocument.defaultView;
   if (!content || !view || typeof first.ownerDocument.createRange !== 'function') return;
-  if (view.getComputedStyle(first).writingMode?.startsWith('vertical')) return;
+  const vertical = view.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
   const doc = first.ownerDocument;
   const overlay = doc.createElement('div');
-  overlay.className = OVERLAY_CLASS;
+  overlay.className = vertical ? `${OVERLAY_CLASS} ${OVERLAY_CLASS}-vertical` : OVERLAY_CLASS;
   overlay.setAttribute('aria-hidden', 'true');
   const handles = { start: handleElement(doc, 'start'), end: handleElement(doc, 'end') };
   overlay.append(handles.start, handles.end);
@@ -136,16 +138,28 @@ export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks:
     const tail = boxes.at(-1);
     if (!head || !tail) return;
     const origin = overlay.getBoundingClientRect();
+    const along = padAlongFor(from);
+    if (vertical) {
+      // Lines run down the screen: each bar lies across its line at the fill's end, as wide as the line.
+      const across = (handle: HTMLElement, y: number, box: DOMRect) => {
+        handle.style.top = `${y - origin.top}px`;
+        handle.style.left = `${box.left - OUTLINE_PAD_PX - origin.left}px`;
+        handle.style.width = `${box.width + 2 * OUTLINE_PAD_PX}px`;
+      };
+      across(handles.start, head.top - along, head);
+      across(handles.end, tail.bottom + along, tail);
+      return;
+    }
     const rtl = view.getComputedStyle(from).direction === 'rtl';
-    // On the outline's line, which stands OUTLINE_PAD_PX off the text.
+    // At the fill's ends, which stand off the text: `along` beside it, OUTLINE_PAD_PX above and below.
     const put = (handle: HTMLElement, x: number, box: DOMRect) => {
       handle.style.left = `${x - origin.left}px`;
       handle.style.top = `${box.top - OUTLINE_PAD_PX - origin.top}px`;
       handle.style.height = `${box.height + 2 * OUTLINE_PAD_PX}px`;
     };
     const out = rtl ? 1 : -1;
-    put(handles.start, (rtl ? head.right : head.left) + out * OUTLINE_PAD_PX, head);
-    put(handles.end, (rtl ? tail.left : tail.right) - out * OUTLINE_PAD_PX, tail);
+    put(handles.start, (rtl ? head.right : head.left) + out * along, head);
+    put(handles.end, (rtl ? tail.left : tail.right) - out * along, tail);
   };
 
   shown = { content, overlay, knobs, first, last, callbacks, place };
@@ -155,7 +169,7 @@ export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks:
   window.addEventListener('resize', onResize);
 }
 
-/** A handle: its bar (the element, as tall as the line) and its knob. */
+/** A handle: the element, as tall as the line, which draws the bar, and its knob. */
 function handleElement(doc: Document, end: PhraseEnd): HTMLElement {
   const handle = doc.createElement('div');
   handle.className = `${HANDLE_CLASS} ${HANDLE_CLASS}-${end}`;

@@ -124,6 +124,9 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.18;
+  --selection-blend: screen;
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
   --surface: #232327;
@@ -227,6 +230,9 @@
 /* === Light === */
 :root[data-theme='light'] {
   color-scheme: light;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.17;
+  --selection-blend: multiply;
   --bg: #fbfaf7;
   --surface: #f3f0e9;
   --desk: #ebe6dc;
@@ -305,6 +311,9 @@
 /* === Sepia === */
 :root[data-theme='sepia'] {
   color-scheme: light;
+  /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
+  --selection-alpha: 0.22;
+  --selection-blend: multiply;
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --desk: #e7dcc1;
