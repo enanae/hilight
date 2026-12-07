@@ -2,6 +2,9 @@
  * Makes the pictures at the top of README.md, from the real app on a phone-sized screen:
  *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next two Known
  *   docs/readme/dark.png     (dark)  the same page afterwards
+ *   docs/readme/start.png    the start page with the free starter book
+ *   docs/readme/sort.png     Sort words, a few words in
+ *   docs/readme/practice.png a Practice card, with its steps
  *
  * Needs a built site served by `npx vite preview --port 4173`, ffmpeg, and a network that reaches Wiktionary
  * (the definitions are real). Run: node tools/readme-media.mjs
@@ -19,8 +22,8 @@ const APP = 'http://localhost:4173/hilight/';
 const OUT = new URL('../docs/readme/', import.meta.url).pathname;
 const WIDTH = 480;
 
-/** Opens the Spanish starter book as a new reader, ready on its first page. */
-async function openStarterBook(browser, theme) {
+/** A phone-sized page on a fresh device, Spanish chosen, with Wiktionary reachable. */
+async function newReader(browser, theme) {
   const context = await browser.newContext({ ...devices['iPhone 15'], colorScheme: theme });
   await context.addInitScript((scheme) => {
     Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', 'es'] });
@@ -40,6 +43,13 @@ async function openStarterBook(browser, theme) {
   });
   const page = await context.newPage();
   await page.goto(APP);
+  await page.waitForTimeout(1500);
+  return page;
+}
+
+/** Opens the Spanish starter book as a new reader, ready on its first page. */
+async function openStarterBook(browser, theme) {
+  const page = await newReader(browser, theme);
   await page.getByRole('button', { name: 'Start with this book' }).click();
   await page.getByRole('button', { name: 'New to Spanish' }).click();
   await page.getByRole('button', { name: 'Start reading' }).click();
@@ -63,6 +73,44 @@ async function markWords(page) {
   await tap(page.getByRole('button', { name: 'Known', exact: true }).first());
   await tap(page.getByRole('button', { name: 'Close', exact: true }).last());
   await page.waitForTimeout(500);
+}
+
+/** Saves the page as a picture WIDTH pixels wide. */
+async function saveShot(page, name) {
+  const raw = join(mkdtempSync(join(tmpdir(), 'hilight-shot-')), name);
+  await page.screenshot({ path: raw });
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-vf', `scale=${WIDTH}:-1:flags=lanczos`, join(OUT, name)]);
+}
+
+/** Sort words from the starter book, as a reader who knows some Spanish, a few words in. */
+async function shootSort(browser) {
+  const page = await newReader(browser, 'light');
+  await page.getByRole('button', { name: 'Start with this book' }).click();
+  await page.getByRole('button', { name: /I know some/ }).click();
+  await page.waitForTimeout(2500);
+  for (const answer of ['Know it', 'Know it', 'Not sure', 'Know it']) {
+    await page.getByRole('button', { name: answer }).tap();
+    await page.waitForTimeout(900);
+  }
+  await saveShot(page, 'sort.png');
+}
+
+/** The first Practice card after marking a few words Learning, from all saved words. */
+async function shootPractice(browser) {
+  const page = await openStarterBook(browser, 'light');
+  await page.locator('span', { hasText: /^gusta$/ }).nth(1).tap();
+  await page.waitForTimeout(1500);
+  for (const level of ['Learning', 'Learning', 'Known', 'Learning', 'Learning', 'Known']) {
+    await page.getByRole('button', { name: level, exact: true }).first().tap();
+    await page.waitForTimeout(1500);
+  }
+  await page.getByRole('button', { name: 'Close', exact: true }).last().tap();
+  await page.getByRole('button', { name: 'Menu' }).tap();
+  await page.getByRole('button', { name: 'Practice', exact: true }).tap();
+  await page.getByRole('button', { name: /Any of my Spanish words/ }).tap();
+  await page.getByRole('button', { name: /^Start with/ }).tap();
+  await page.waitForTimeout(3500);
+  await saveShot(page, 'practice.png');
 }
 
 /** Runs `act` while taking screenshots back to back, then joins them into a GIF that keeps their real timing. */
@@ -95,8 +143,9 @@ const light = await openStarterBook(browser, 'light');
 await recordGif(light, () => markWords(light), join(OUT, 'marking.gif'));
 const dark = await openStarterBook(browser, 'dark');
 await markWords(dark);
-const still = join(mkdtempSync(join(tmpdir(), 'hilight-still-')), 'dark.png');
-await dark.screenshot({ path: still });
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', still, '-vf', `scale=${WIDTH}:-1:flags=lanczos`, join(OUT, 'dark.png')]);
+await saveShot(dark, 'dark.png');
+await saveShot(await newReader(browser, 'light'), 'start.png');
+await shootSort(browser);
+await shootPractice(browser);
 await browser.close();
-console.log(`Wrote ${OUT}marking.gif and ${OUT}dark.png`);
+console.log(`Wrote the pictures in ${OUT}`);
