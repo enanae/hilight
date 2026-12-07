@@ -415,6 +415,14 @@ describe('fallback forms', () => {
     expect(fallbackForms('es', 'libro')).toEqual([]);
   });
 
+  it('gives back the r of a Portuguese infinitive clipped before a joined pronoun (pegá-los, mantê-la)', () => {
+    expect(fallbackForms('pt', 'pegá')).toEqual(['pegar']);
+    expect(fallbackForms('pt', 'mantê')).toEqual(['manter']);
+    expect(fallbackForms('pt', 'perseguí')).toEqual(['perseguir']);
+    expect(fallbackForms('pt', 'compô')).toEqual(['compor']);
+    expect(fallbackForms('pt', 'casa')).toEqual([]);
+  });
+
   it('strips Arabic vowel marks, then a conjunction, then the article', () => {
     expect(fallbackForms('ar', 'وَالْكِتَابُ')).toEqual(['والكتاب', 'الكتاب', 'كتاب']);
     expect(fallbackForms('ar', 'فالكتاب')).toEqual(['الكتاب', 'كتاب']);

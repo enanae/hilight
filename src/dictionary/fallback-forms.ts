@@ -211,12 +211,27 @@ export function longEndings(language: string): string[] {
   return (NORDIC[language]?.rules ?? []).map(([ending]) => ending).filter((ending) => ending.length >= 3);
 }
 
+/**
+ * Portuguese infinitives lose their final r before a pronoun joined with a hyphen, and take an accent: pegá-los,
+ * mantê-la, perseguí-lo, compô-lo. The page splits the word at the hyphen, and the dictionary seldom has "pegá" or
+ * "mantê", so the infinitive is tried: the accented vowel unaccented, then r.
+ */
+const PORTUGUESE_CLIPPED: Record<string, string> = { á: 'ar', ê: 'er', í: 'ir', ô: 'or' };
+
+function portugueseForms(word: string): string[] {
+  const last = word.slice(-1);
+  const stem = word.slice(0, -1);
+  const ending = PORTUGUESE_CLIPPED[last];
+  return ending && stem.length > 0 ? [stem + ending] : [];
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: capitalised,
   ko: koreanForms,
   nb: (word) => nordicForms('nb', word),
+  pt: portugueseForms,
   sv: (word) => nordicForms('sv', word),
 };
 
