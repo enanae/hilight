@@ -941,3 +941,74 @@
   top: 4px;
   inset-inline-end: 4px;
 }
+
+/* The book's end (story PG7): the days it was read on, in the text colour; then its first page then and today. */
+.hl-end-days {
+  margin: 0 0 var(--space-5) !important;
+  font: 400 var(--text-lg, 1rem) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+.hl-first-page {
+  margin-bottom: var(--space-5);
+}
+.hl-first-page-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.hl-first-page-column {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.hl-first-page-head {
+  margin: 0 0 var(--space-2) !important;
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-first-page-text {
+  margin: 0 !important;
+  font: 400 var(--text-base) / 1.65 var(--font-book);
+  text-align: start !important;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual !important;
+  hyphens: manual !important;
+}
+.hl-first-page-text .level-mark {
+  cursor: pointer;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.hl-first-page-key {
+  margin: var(--space-3) 0 var(--space-4) !important;
+  font: 400 var(--text-base) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+.hl-book-known {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: var(--space-5);
+}
+.hl-book-known > .hl-dumbbell {
+  align-self: stretch;
+  margin-top: var(--space-4);
+}
+.hl-how-marked {
+  align-self: stretch;
+  margin: var(--space-2) 0 0;
+}
+.hl-how-marked > .hl-end-legend {
+  margin-bottom: var(--space-4) !important;
+}

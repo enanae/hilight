@@ -27,7 +27,32 @@ export function whatChangedSeen(): void {
   writeStored(WHAT_CHANGED_KEY, '1');
 }
 
+/**
+ * The bottom bar no longer shows how much the reader knows while reading (story PG1): a reader who read before this
+ * change is told once, on the same card. A new reader is marked as told at once.
+ */
+export const KNOWN_HIDDEN_KEY = 'hilight-told-known-hidden';
+
+function readKnownHiddenDue(): boolean {
+  if (readStored(KNOWN_HIDDEN_KEY) !== null) return false;
+  const readBefore = readStored(BOOK_POSITIONS_KEY) !== null;
+  if (!readBefore) writeStored(KNOWN_HIDDEN_KEY, '1');
+  return readBefore;
+}
+
+const knownHiddenDue = signal(readKnownHiddenDue());
+
+/** The line about the bottom bar is still to be shown. */
+export const knownHiddenToTell = computed(() => knownHiddenDue.value);
+
+/** The reader closed the card with the line on it: it never shows again. */
+export function knownHiddenSeen(): void {
+  knownHiddenDue.value = false;
+  writeStored(KNOWN_HIDDEN_KEY, '1');
+}
+
 /** For tests: as stored now, as on a fresh load. */
 export function reloadWhatChanged(): void {
   due.value = readDue();
+  knownHiddenDue.value = readKnownHiddenDue();
 }

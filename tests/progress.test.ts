@@ -1,0 +1,126 @@
+/** Stories PG3, PG5, PG6 and PG7: the look-up rate, the levels at a book's first opening, and covers compared. */
+import { describe, expect, it } from 'vitest';
+import { BOOK_SPAN, bookRates, countOf, monthCounts, rateSaid, roundTwo, wordsPerLookUp } from '../src/diary/look-ups';
+import { cleanSitting, withRead, type Sitting } from '../src/diary/sittings';
+import { daysRead, daysReadSaid, levelsThen } from '../src/diary/then-levels';
+import { compareShares, comparisonSaid, shortTitle } from '../src/vocab/compare-books';
+import type { Level } from '../src/types';
+
+const DAY = 24 * 60 * 60 * 1000;
+const START = new Date(2026, 8, 4, 20).getTime();
+
+function sitting(at: number, read: number | undefined, looked: number, extra: Partial<Sitting> = {}): Sitting {
+  return {
+    id: `s${at}`,
+    language: 'es',
+    book: 'reloj',
+    title: 'El reloj de la montaña',
+    start: at,
+    end: at + 30 * 60 * 1000,
+    startSection: 0,
+    endSection: 0,
+    words: Array.from({ length: looked }, (_, i) => ({ word: `w${at}-${i}`, looked: true as const })),
+    ...(read !== undefined && { read }),
+    ...extra,
+  };
+}
+
+describe('the look-up rate (PG3)', () => {
+  it('rounds to two significant figures', () => {
+    expect(roundTwo(24.6)).toBe(25);
+    expect(roundTwo(87.4)).toBe(87);
+    expect(roundTwo(254)).toBe(250);
+    expect(roundTwo(1234)).toBe(1200);
+    expect(roundTwo(4.4)).toBe(4);
+    expect(roundTwo(0.5)).toBe(1);
+  });
+
+  it('counts words read for each word looked up, sittings without a count of words read left out', () => {
+    const count = countOf([sitting(START, 900, 10), sitting(START + DAY, undefined, 50), sitting(START + 2 * DAY, 900, 10)]);
+    expect(count).toEqual({ read: 1800, looked: 20 });
+    expect(wordsPerLookUp(count)).toBe(90);
+  });
+
+  it('says nothing under 1,000 words read, and how many words were read with no look-ups', () => {
+    expect(rateSaid({ read: 999, looked: 3 })).toBeNull();
+    expect(rateSaid({ read: 1000, looked: 40 })).toEqual({ every: 25 });
+    expect(rateSaid({ read: 2412, looked: 0 })).toEqual({ none: 'You read 2,400 words without looking any up.' });
+  });
+
+  it('adds words read to a sitting and keeps them through storage', () => {
+    const s = withRead(withRead(sitting(START, undefined, 0), 120), 30);
+    expect(s.read).toBe(150);
+    expect(cleanSitting(JSON.parse(JSON.stringify(s)))?.read).toBe(150);
+    expect(cleanSitting({ ...s, read: -4 })?.read).toBeUndefined();
+  });
+});
+
+describe("a book's rate when you began it and now (PG4)", () => {
+  it('compares the first and the last 2,000 words read', () => {
+    const all = [sitting(START, 1000, 40), sitting(START + DAY, 1000, 40), sitting(START + 2 * DAY, 1500, 20), sitting(START + 3 * DAY, 1500, 15)];
+    const rates = bookRates(all, 'es', 'reloj');
+    expect(rates && wordsPerLookUp(rates.began)).toBe(25);
+    expect(rates && wordsPerLookUp(rates.now)).toBe(86);
+  });
+
+  it('is left out until there is enough for both, with no sitting in both', () => {
+    expect(bookRates([sitting(START, BOOK_SPAN + 500, 10)], 'es', 'reloj')).toBeNull();
+    expect(bookRates([sitting(START, 1500, 10), sitting(START + DAY, 1500, 10)], 'es', 'reloj')).toBeNull();
+  });
+});
+
+describe('months (PG5)', () => {
+  it('lists months with at least 1,000 words read, oldest first, with the books read in each', () => {
+    const oct = new Date(2026, 9, 3).getTime();
+    const nov = new Date(2026, 10, 3).getTime();
+    const months = monthCounts(
+      [sitting(START, 1000, 40), sitting(oct, 500, 5), sitting(nov, 1800, 20, { book: 'raton', title: 'El ratón Pérez' }), sitting(nov + DAY, 900, 10)],
+      'es',
+    );
+    expect(months.map((m) => m.month)).toEqual(['2026-09', '2026-11']);
+    expect(months[1]!.books).toEqual(['El ratón Pérez', 'El reloj de la montaña']);
+    expect(wordsPerLookUp(months[1]!)).toBe(90);
+  });
+});
+
+describe('the first page then and today (PG7)', () => {
+  const today = (levels: Record<string, Level>) => (word: string) => levels[word] ?? 0;
+
+  it("takes a word's level then from its first change since the opening, bulk marks included", () => {
+    const all = [
+      sitting(START - DAY, 100, 0, { words: [{ word: 'antes', from: 0, to: 1 }] }),
+      sitting(START, 100, 0, { words: [{ word: 'relojero', from: 0, to: 1 }] }),
+      sitting(START + DAY, 100, 0, { words: [{ word: 'relojero', from: 1, to: 2 }, { word: 'taller', from: 1, to: 2 }] }),
+      sitting(START + 2 * DAY, 100, 0, { bulk: [{ at: START + 2 * DAY, level: 2, words: ['pueblo', 'taller'] }] }),
+    ];
+    const then = levelsThen(all, 'es', START, ['relojero', 'taller', 'pueblo', 'antes', 'aceite'], today({ relojero: 2, taller: 2, pueblo: 2, antes: 1, aceite: 1 }));
+    expect(Object.fromEntries(then)).toEqual({ relojero: 0, taller: 1, pueblo: 0, antes: 1, aceite: 1 });
+  });
+
+  it('says on how many days the book was read, and between which dates', () => {
+    const all = [sitting(START, 100, 0), sitting(START + 60 * 60 * 1000, 100, 0), sitting(START + 89 * DAY, 100, 0)];
+    const read = daysRead(all, 'es', 'reloj')!;
+    expect(read.days).toBe(2);
+    expect(daysReadSaid(read, START)).toBe('You read it on 2 days, between 4 September and 2 December.');
+    expect(daysReadSaid({ days: 1, first: START, last: START }, START)).toBe('You read it on one day, 4 September.');
+    expect(daysRead(all, 'es', 'other')).toBeNull();
+  });
+});
+
+describe('covers compared with the book being read (PG6)', () => {
+  it('is "like" within 3 points, else easier or harder', () => {
+    expect(compareShares(0.67, 0.64)).toBe('like');
+    expect(compareShares(0.61, 0.64)).toBe('like');
+    expect(compareShares(0.68, 0.64)).toBe('easier');
+    expect(compareShares(0.6, 0.64)).toBe('harder');
+  });
+
+  it('says it with the short title of the book being read', () => {
+    expect(shortTitle('El reloj de la montaña')).toBe('El reloj');
+    expect(shortTitle('Niebla')).toBe('Niebla');
+    expect(shortTitle('Platero y yo')).toBe('Platero y');
+    expect(comparisonSaid('easier', 'El reloj')).toBe('Easier for you than El reloj');
+    expect(comparisonSaid('like', 'El reloj')).toBe('Like El reloj for you');
+    expect(comparisonSaid('harder', 'El reloj')).toBe('Harder for you than El reloj');
+  });
+});

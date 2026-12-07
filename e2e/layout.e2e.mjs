@@ -19,6 +19,9 @@ async function setDirection(page, on) {
 async function verticalBook(ctx, size = DESKTOP) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
+  // The bottom bar shows how much is known only when turned on (story PG1).
+  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
+  await page.reload();
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(ctx.books.japanese);
   await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });

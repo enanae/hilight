@@ -21,7 +21,7 @@ import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { knownLevelThere } from '../../warm-up';
 import { knownThere } from '../../../practice/ahead';
-import { withMiddleLabel } from '../../known-words';
+import { withMiddleLine } from '../../known-words';
 import { offPath } from '../../level-order';
 import { percentOf, percentText } from '../../percent';
 
@@ -47,7 +47,6 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
   useEnterStarts(available > 0, onStart);
-  const withMiddle = withMiddleLabel(levels.value, offPath.value);
   return (
     <>
       <div class="joined-row joined-column practice-sources" role="group" aria-label="What to practise">
@@ -55,8 +54,10 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name cell-label">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}. Known {ahead.scope}: {percentText(knownLevelThere(ahead.readiness))}.
-              {withMiddle && percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) && ` ${withMiddle}: ${percentText(knownThere(ahead.readiness))}.`}
+              {ahead.title}. {readinessSentence(ahead.scope, percentText(knownLevelThere(ahead.readiness)))}
+              {percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) &&
+                withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness))) !== null &&
+                ` ${withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness)))}`}
             </span>
           </button>
         )}
@@ -157,4 +158,13 @@ function useEnterStarts(canStart: boolean, onStart: () => void): void {
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   });
+}
+
+/**
+ * "Capítulo III: you know 64% of its text." (story PG2), from the warm-up's scope ("in Capítulo III", or "on the next
+ * pages", which says "The next pages: you know 64% of their text.").
+ */
+export function readinessSentence(scope: string, percent: string): string {
+  if (scope.startsWith('in ')) return `${scope.slice(3).replace(/[.:;,]+$/u, '')}: you know ${percent} of its text.`;
+  return `The next pages: you know ${percent} of their text.`;
 }

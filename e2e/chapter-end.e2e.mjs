@@ -22,6 +22,11 @@ const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process
 async function openSpanish(ctx, size) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
+  // For the mockup check: the colour scheme to take screenshots in.
+  if (process.env.E2E_THEME) {
+    await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
+    await page.reload();
+  }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
@@ -200,7 +205,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
-  assert.match(card.text, /^Known in El puente: \d+%$/);
+  assert.match(card.text, /^Next: El puente. You know \d+% of its text.$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
@@ -244,6 +249,30 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
   await shot(page, 'book-end');
+  // PG7: the book first, then its first page then and today; "How the words were marked" opens below the dumbbell.
+  const top = await page.evaluate(() => {
+    const e = window.__e2e.root().querySelector('.hl-book-end');
+    return {
+      days: e.querySelector('.hl-end-days')?.textContent ?? null,
+      heads: [...e.querySelectorAll('.hl-first-page-head')].map((h) => h.textContent),
+      key: e.querySelector('.hl-first-page-key')?.textContent ?? null,
+      order: [...e.children].map((c) => c.className),
+    };
+  });
+  assert.match(top.days, /^You read it on one day, \d+ \w+\.$/);
+  assert.deepEqual(top.heads.map((h) => h.replace(/\d+ \w+$/, 'D')), ['Then, D', 'Today']);
+  assert.equal(top.key, 'Underlined: words you had not marked yet. Tinted: Learning.');
+  const at = (name) => top.order.findIndex((c) => c.includes(name));
+  assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-book-known'), `days, first page, dumbbell (${top.order})`);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
+  await sleep(300);
+  await shot(page, 'book-end-top');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked-open').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
+  await sleep(200);
+  await shot(page, 'book-end-marked');
+  await scrollToEnd(page);
+  await sleep(500);
   const end = await page.evaluate(() => {
     const root = window.__e2e.root();
     const e = root.querySelector('.hl-book-end');
@@ -257,8 +286,8 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     };
   });
   assert.equal(end.title, 'The end of El reloj de la montaña');
-  assert.match(end.known, /^How much of this book’s text you knew.*\d+% now/);
-  assert.match(end.known, /\d+% at the start/);
+  assert.match(end.known, /^\d+% at the start\d+% now/);
+  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-first-page') !== null), 'the first page stays');
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
   assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);

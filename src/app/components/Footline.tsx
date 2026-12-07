@@ -20,7 +20,7 @@ import { reader } from '../actions';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
-import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
+import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
 import { chapterPlace, pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
@@ -183,7 +183,8 @@ export function Footline() {
         onClick={toggle}
       >
         <Position />
-        <KnownShare />
+        {/* How much the reader knows only when they asked for it while reading (story PG1). */}
+        {bottomBarKnown.value === 'show' && <KnownShare />}
         {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}

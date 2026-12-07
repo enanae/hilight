@@ -9,8 +9,10 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
 import { formatCount } from '../format';
-import { removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
-import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
+import { openOnShelf, removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
+import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
+import { ComparisonLine, ComparisonNote, useComparison, useHoldToShow } from './CoverComparison';
+import { currentBookOf, notStarted, shelfLoader, urlLoader, wordsReady } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, language, learningLanguage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
@@ -220,6 +222,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
               'removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />,
             )}
           </ul>
+          {comparedRows(others) && <ComparisonNote />}
         </section>
       )}
       <AnotherBook books={books} onBrowse={onBrowse} />
@@ -278,11 +281,21 @@ function howFar(book: ShelfBook): string {
   return shelfReadText(book);
 }
 
-/** One of the other recent books, as a row: the whole row opens it where it was left. */
+/** Whether a row of Your books says how it compares with the book being read (PG6). */
+function comparedRows(rows: ReadonlyArray<ShelfBook | RemovedRow>): boolean {
+  const current = currentBookOf(shelf.value, language.value);
+  if (!current || !(wordsReady(`shelf:${current.id}`) || openOnShelf.value?.id === current.id)) return false;
+  return rows.some((row) => !('removed' in row) && row.id !== current.id && row.language === language.value && notStarted(row) && wordsReady(`shelf:${row.id}`));
+}
+
+/** One of the other recent books, as a row: the whole row opens it where it was left. One not started yet says how it compares with the book being read (PG6). */
 function RecentBook({ book }: { book: ShelfBook }) {
+  const fresh = notStarted(book) && book.language === language.value;
+  const compared = useComparison(`shelf:${book.id}`, shelfLoader(book), fresh && book.id !== currentBookOf(shelf.value, language.value)?.id);
+  const { shown, handlers } = useHoldToShow();
   return (
     <li class="start-book start-recent-book">
-      <button type="button" class="start-recent-open" onClick={() => void openShelfBook(book)}>
+      <button type="button" class="start-recent-open" onClick={() => void openShelfBook(book)} {...(compared ? handlers : {})}>
         <BookCover title={book.title} author="" language={book.language} size="small" />
         <span class="start-recent-text">
           <span class="start-book-name start-book-title" lang={book.language}>
@@ -292,6 +305,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {howFar(book)}
             {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
+          <ComparisonLine compared={compared} shown={shown} />
         </span>
       </button>
       <RemoveButton book={book} />
@@ -402,6 +416,27 @@ function WordsTile() {
   );
 }
 
+/** The free book of the language, not opened yet: its cover, and how it compares with the book being read (PG6). */
+function StarterCompared({ starter }: { starter: StarterBook }) {
+  const compared = useComparison(`starter:${starter.file}`, urlLoader(`${import.meta.env.BASE_URL}starters/${starter.file}`, starter.file));
+  const { shown, handlers } = useHoldToShow();
+  return (
+    <>
+      <div class="start-starter" {...(compared ? handlers : {})}>
+        <BookCover title={starter.title} author={starter.author} language={starter.language} size="small" />
+        <div class="start-starter-text">
+          <p class="start-book-name" lang={starter.language}>
+            {starter.title}
+          </p>
+          <p class="start-book-meta">{starter.author} · free</p>
+          <ComparisonLine compared={compared} shown={shown} />
+        </div>
+      </div>
+      {compared && <ComparisonNote />}
+    </>
+  );
+}
+
 /** For a returning reader: the language, the starter book when it is not on the shelf yet, their own file and a free library. */
 function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
   const lang = language.value;
@@ -413,17 +448,7 @@ function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrows
         Start another book
       </h2>
       <LanguageQuestion />
-      {showStarter && (
-        <div class="start-starter">
-          <BookCover title={starter.title} author={starter.author} language={starter.language} size="small" />
-          <div class="start-starter-text">
-            <p class="start-book-name" lang={starter.language}>
-              {starter.title}
-            </p>
-            <p class="start-book-meta">{starter.author} · free</p>
-          </div>
-        </div>
-      )}
+      {showStarter && <StarterCompared starter={starter} />}
       {/* Continue is this screen's one main button (round B, S1): a new book is an ordinary one. */}
       <div class="start-another-actions">
         {showStarter && (

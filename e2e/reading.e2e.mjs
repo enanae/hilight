@@ -67,6 +67,9 @@ export async function uploadScreenThenBook(ctx) {
     return area && !area.classList.contains('hidden') && window.__e2e.button('Open an epub') !== null;
   }, { message: 'the upload screen with its "Open an epub" button' });
   assert.ok(upload);
+  // The bottom bar shows how much is known only when turned on (story PG1).
+  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
+  await page.reload();
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => window.__e2e.visible(document.querySelector('#footline .footline-bar')), { timeout: 30_000, message: 'the bar drawn once the book is scanned' });
   const shown = await page.evaluate(() => ({

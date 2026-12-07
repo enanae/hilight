@@ -497,3 +497,22 @@
 .start-removed-undo {
   flex: none;
 }
+
+/* A book not started yet, compared with the book being read now (story PG6), and what the comparison is by. */
+.start-compared {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.start-compared-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.start-starter,
+.start-recent-open {
+  -webkit-touch-callout: none;
+}

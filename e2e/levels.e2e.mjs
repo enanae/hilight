@@ -40,6 +40,9 @@ async function clickRadio(page, within, name) {
 async function fourLevels(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
+  // The bottom bar shows how much is known only when turned on (story PG1).
+  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
+  await page.reload();
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'try', 'marks');
   await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
