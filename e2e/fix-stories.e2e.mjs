@@ -62,7 +62,8 @@ export async function markRestAtChapterEnd(ctx) {
   assert.ok(left.every((w) => /^\p{Lu}/u.test(w)), `only names are left unknown (${left})`);
   // The card says what it did, with its Undo (round A, MA4).
   const said = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message')?.textContent, { message: 'the card says it' });
-  assert.match(said, /^Marked \d+ words? Known.*Undo$/);
+  // Its Undo names what it takes back (SP1, SP5).
+  assert.match(said, /^Marked \d+ words? Known.*Undo \d+ words?$/);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-done.png`);
   // Undo puts them back.
   await tapInBook(page, '.hl-mark-rest-undo');

@@ -208,7 +208,7 @@ export async function phoneBookEndLeavesOutTwoSamePages(ctx) {
     title: window.__e2e.root().querySelector('.hl-book-end .hl-end-title').textContent,
     firstPage: window.__e2e.root().querySelector('.hl-first-page') !== null,
   }));
-  assert.deepEqual(shown, { title: 'The end of El reloj de la montaña', firstPage: false });
+  assert.deepEqual(shown, { title: 'End of El reloj de la montaña', firstPage: false });
   await page.close();
 }
 
@@ -248,6 +248,9 @@ export async function desktopProgressFitsTheColumn(ctx) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
+  // The first page then and today is under See what you marked (SP5): the first chapter end showed its words already.
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-toggle'), { timeout: 10_000, message: 'the end of the book' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle[aria-expanded="false"]')?.click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-first-page'), { timeout: 10_000, message: 'the first page then and today' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
   await page.settled({ atLeast: 400 });

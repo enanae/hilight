@@ -328,7 +328,7 @@
   color: var(--on-primary);
   font-weight: 600;
 }
-:has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
   border-color: var(--border-control);
   background: var(--control);
   color: var(--text);
@@ -352,7 +352,7 @@
     background: var(--primary-fill-hover);
     color: var(--on-primary);
   }
-  :has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+  :has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     --hover-wash: var(--surface-hover-strong);
     background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
@@ -439,7 +439,7 @@
   text-indent: 0 !important;
   text-align: start !important;
 }
-:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(.hl-end-ornament, .hl-end-title) {
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(.hl-end-ornament, .hl-end-title, .hl-end-fin, .hl-end-sub, .hl-end-lead > .hl-end-days) {
   text-align: center !important;
 }
 .hl-chapter-end {
@@ -683,114 +683,6 @@
   font-size: var(--text-lg);
 }
 
-/* === The end of the book (story Q14; round 6, 2D) === */
-/* How much of the book was known at its first opening and now: two points joined by a line, in the Known colour,
-   on a track from 0 to 100 % (the end bar's colour), so that one point alone still reads as a place on a scale. */
-.hl-dumbbell {
-  position: relative;
-  height: 44px;
-  margin: var(--space-6) 7px var(--space-3);
-}
-.hl-dumbbell::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 14px;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--selected);
-}
-.hl-dumbbell-line {
-  position: absolute;
-  top: 14px;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--known);
-}
-.hl-dumbbell-point {
-  position: absolute;
-  top: 8px;
-  box-sizing: border-box;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border: 2px solid var(--known);
-  border-radius: 50%;
-  background: var(--bg);
-}
-.hl-dumbbell-now {
-  background: var(--known);
-}
-.hl-dumbbell-label {
-  position: absolute;
-  top: -14px;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.hl-dumbbell-label-start {
-  top: 22px;
-}
-.hl-end-heading {
-  margin: var(--space-6) 0 var(--space-4) !important;
-  font-weight: 600;
-}
-/* What next: up to two unfinished books and More books, as covers in a row of three. */
-.hl-end-covers {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap-buttons);
-  padding-bottom: var(--space-8);
-}
-.hl-end-cover {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: 400 var(--text-base) / 1.3 var(--font-ui);
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* The cover's colour comes from its title, as on the shelf (BookCover.tsx). */
-.hl-end-cover-face {
-  --cover-ink: hsl(var(--cover-hue, 30) 35% 48%);
-  display: block;
-  box-sizing: border-box;
-  height: 64px;
-  padding: var(--space-3);
-  overflow: hidden;
-  background: color-mix(in oklab, var(--cover-ink) 22%, var(--surface));
-  color: color-mix(in oklab, var(--cover-ink) 45%, var(--text));
-  font: 600 var(--text-base) / 1.2 var(--font-book);
-  overflow-wrap: anywhere;
-}
-.hl-end-cover-face.hl-end-cover-more {
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-weight: 400;
-}
-.hl-end-cover small {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-@media (hover: hover) {
-  .hl-end-cover:hover {
-    --hover-wash: var(--surface-hover-strong);
-    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
-  }
-}
-
 /* Under Mark the rest: a note of the words it marks is kept, to look over later in Sort (story SP9). */
 .hl-mark-rest-note {
   margin: var(--space-4) 0 0 !important;
@@ -1001,20 +893,163 @@
   font: 400 var(--text-base) / 1.45 var(--font-ui);
   color: var(--text);
 }
-.hl-book-known {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: var(--space-5);
-}
-.hl-book-known > .hl-dumbbell {
-  align-self: stretch;
-  margin-top: var(--space-4);
-}
 .hl-how-marked {
   align-self: stretch;
   margin: var(--space-2) 0 0;
 }
 .hl-how-marked > .hl-end-legend {
   margin-bottom: var(--space-4) !important;
+}
+
+/* === The chapter end in two steps (story SP5) ===
+   Step 1, calm: ornament, "End of …", "3 new words this sitting" and Previous chapter set apart in the page; then the
+   band: "See what you marked" (soft, full width) 16 px above the ink "Go on to …". Step 2 opens in place on a desk-toned
+   sheet above the same button, which now reads "Hide what you marked" and stays under the finger (chapter-end.tsx). */
+.hl-end-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hl-end-sub {
+  margin: calc(-1 * var(--space-3)) 0 0 !important;
+  font: 400 var(--text-lg) / 1.4 var(--font-ui);
+  color: var(--ink2, var(--text));
+  text-align: center !important;
+}
+.hl-end-count {
+  font-weight: 600;
+  color: var(--learning);
+}
+.hl-end-button.hl-end-previous {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  height: 44px;
+  margin-top: var(--space-6);
+  padding: 0 var(--space-5) 0 var(--space-3);
+  font-size: var(--text-base);
+}
+/* On a computer Previous and Next stay pinned above the text, as before. */
+@media (min-width: 900px) {
+  .hl-end-button.hl-end-previous {
+    display: none;
+  }
+}
+.hl-end-open {
+  font-size: var(--text-base);
+  /* As wide as the column plus its padding: the cards inside stay as wide as Go on below. */
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-5) var(--space-4) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--desk);
+}
+.hl-end-open > .hl-end-card,
+.hl-end-open > .hl-this-sitting,
+.hl-end-open > .hl-first-page,
+.hl-end-open > .hl-sitting-line {
+  margin-bottom: var(--space-6);
+}
+.hl-end-open .hl-end-card.hl-end-card {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.hl-end-open .hl-end-card.hl-end-card > p:first-child {
+  margin-bottom: var(--space-3);
+}
+.hl-end-head {
+  margin: 0 0 var(--space-3) !important;
+  font: 600 15px / 1.3 var(--font-ui);
+}
+/* The sitting's words as Vocabulary rows: the word in its mark, its short definition at the end. */
+.hl-end-rows {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius);
+  background: var(--paper, var(--bg));
+}
+.hl-end-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 46px;
+  border-top: 1px solid var(--border);
+}
+.hl-end-row:first-child {
+  border-top: none;
+}
+.hl-end-row > .level-mark {
+  flex: none;
+  font: 400 var(--text-xl) / 1.3 var(--font-book);
+  cursor: pointer;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.hl-end-row-gloss {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--ink2, var(--text-muted));
+  text-align: end !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Undo first, then Open in History beside it. */
+.hl-this-sitting > .hl-diary-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+.hl-this-sitting > .hl-diary-buttons {
+  align-items: center;
+}
+/* Open in History wears the Undo capsule's size (iphone-controls.css), so that the two sit as one row. */
+.hl-this-sitting > .hl-diary-buttons > .hl-end-small-button.hl-end-small-button {
+  height: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+}
+.hl-end-open > .hl-how-marked-open {
+  margin-bottom: var(--space-6);
+}
+/* Only one Undo on screen: while "Marked 20 Known" shows its own, the sitting's Undo waits. */
+.hl-end-open:has(.hl-mark-rest-undo) .hl-this-sitting .diary-undo {
+  display: none;
+}
+.hl-end-band {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-6) 0 var(--space-5);
+}
+.hl-end-band:empty {
+  display: none;
+}
+
+/* The end of the book: "Fin", the ornament, "End of <title>", then the two sentences, then or today (SP5). */
+.hl-end-fin {
+  margin: var(--space-8) 0 0 !important;
+  font: 400 28px / 1.2 var(--font-book);
+  text-align: center !important;
+}
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end .hl-book-known {
+  margin: 0 var(--space-2) var(--space-6) !important;
+  font: 400 var(--text-lg) / 1.5 var(--font-book);
+  text-align: center !important;
+}
+.hl-book-end .hl-end-lead .hl-end-days {
+  text-align: center !important;
+  color: var(--ink2, var(--text));
 }

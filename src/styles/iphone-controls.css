@@ -287,7 +287,7 @@ textarea {
 .hl-end-button.hl-end-button:not(.hl-end-primary),
 .hl-end-small-button.hl-end-small-button,
 .hl-assumed-change.hl-assumed-change,
-:has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner,
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner,
 .here-translate,
 .forms-chip,
 .size-step,

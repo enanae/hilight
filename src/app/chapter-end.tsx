@@ -20,20 +20,24 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * At the end of the book (story Q14), "The end of <title>" and what the book
- * did for the reader: how much of it they knew at its first opening and now,
- * mark the rest of the last chapter, the Learning words to practise, and what
- * to read next.
+ * In two steps (story SP5): first a calm page (the title, "3 new words this sitting", Previous chapter), with "See
+ * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
+ * button reads "Hide what you marked", kept under the finger. The first chapter end a reader sees starts open.
+ *
+ * At the end of the book (story Q14, SP5), "Fin", "End of <title>" and two
+ * plain sentences on how much of it the reader knew at its first opening and
+ * today; under "See what you marked", the first page then and today, mark the
+ * rest of the last chapter and the Learning words to practise; then "Choose
+ * your next book", which opens the start page.
  *
  * It lives inside the book's shadow root (reader.ts places its row), so its
  * look is in book-theme.css.
  */
 import { storyEdges, storyLastSection } from './story-range';
-import { shelfFinished, shelfReadText } from './shelf';
 import { signal, useSignal, type Signal } from '@preact/signals';
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { createContext, render } from 'preact';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
 import { knownThere, type Readiness } from '../practice/ahead';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
@@ -41,16 +45,14 @@ import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
-import type { ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
-import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
+import { closeBook, markChapterKnown, reader } from './actions';
 import { Icon } from './components/Icon';
 import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
 import { quickMarksVersion } from '../vocab/quick-marks';
 import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
 import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
-import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
@@ -59,7 +61,7 @@ import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, 
 import { withMiddleLine } from './known-words';
 import { percentOf, percentText } from './percent';
 import { titleOf } from './book-titles';
-import { marksOf, placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
+import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
@@ -68,6 +70,8 @@ import { firstPageOf, type PagePiece } from './first-page';
 import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
+import { useRowGloss } from './components/vocab/meaning';
+import { undoLabel } from './message-words';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -154,7 +158,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
     return (
       <OpenQuestions.Provider value={questions}>
-        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} main={questions.value === 0} />
+        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />
       </OpenQuestions.Provider>
     );
   }
@@ -167,15 +171,130 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
           ❦
         </p>
         <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
-        <ThisSitting section={sectionIndex} />
-        <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
-        <GiveLevelsCard section={sectionIndex} noun={noun} />
-        {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
-        <WarmUpCard ahead={ahead} main={false} />
-        <RequestCard />
-        <ThisSittingLine section={sectionIndex} />
+        <EndSteps
+          place={markRestKey(sectionIndex)}
+          more={hasMore(sectionIndex, unmarked, ahead)}
+          lead={
+            <>
+              <SittingCount />
+              {sectionIndex > 0 && (
+                <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={() => void reader.previousSection()}>
+                  <Icon name="chevron-left" size={18} />
+                  Previous {noun}
+                </button>
+              )}
+            </>
+          }
+        >
+          <ThisSitting section={sectionIndex} />
+          <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
+          <GiveLevelsCard section={sectionIndex} noun={noun} />
+          {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
+          <WarmUpCard ahead={ahead} main={false} />
+          <RequestCard />
+          <ThisSittingLine section={sectionIndex} />
+        </EndSteps>
       </section>
     </OpenQuestions.Provider>
+  );
+}
+
+/**
+ * The first chapter end the reader saw with its words open (SP5): every other chapter end starts closed; that one keeps
+ * opening, so that a reload shows it as it was.
+ */
+const OPENED_KEY = 'hilight-chapter-end-seen';
+
+function seenOpenBefore(place: string): boolean {
+  try {
+    const first = localStorage.getItem(OPENED_KEY);
+    return first !== null && first !== place;
+  } catch {
+    return false;
+  }
+}
+
+function noteSeenOpen(place: string): void {
+  try {
+    if (localStorage.getItem(OPENED_KEY) === null) localStorage.setItem(OPENED_KEY, place);
+  } catch {
+    // Private mode: the next chapter end opens again.
+  }
+}
+
+/** Whether the chapter end has anything to show under "See what you marked". */
+function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
+  const book = reader.book.peek();
+  if (sittingNow() || unmarked > 0 || requestForChapterEnd.value) return true;
+  if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
+  if (markedHere.value?.section === section) return true;
+  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
+}
+
+/**
+ * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "See what you marked"
+ * above the main button; pressed, what was marked and the offers open in place above it, and the same button reads
+ * "Hide what you marked", kept under the finger. The very first chapter end the reader sees starts open.
+ */
+function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
+  const [open, setOpen] = useState(() => !seenOpenBefore(place));
+  const toggle = useRef<HTMLButtonElement>(null);
+  const before = useRef<number | null>(null);
+  const seen = useSeen(() => open && noteSeenOpen(place));
+  useLayoutEffect(() => {
+    const top = before.current;
+    before.current = null;
+    if (top !== null && toggle.current) keepAt(toggle.current, top);
+  }, [open]);
+  const shown = open && more;
+  return (
+    <>
+      {!shown && <div class="hl-end-lead">{lead}</div>}
+      {shown && <div class="hl-end-open">{children}</div>}
+      <div ref={seen} class="hl-end-band">
+        {more && (
+          <button
+            ref={toggle}
+            type="button"
+            class="hl-end-button hl-end-toggle"
+            tabIndex={-1}
+            aria-expanded={shown}
+            onClick={() => {
+              before.current = toggle.current?.getBoundingClientRect().top ?? null;
+              setOpen(!shown);
+            }}
+          >
+            {shown ? 'Hide what you marked' : 'See what you marked'}
+          </button>
+        )}
+        {main}
+      </div>
+    </>
+  );
+}
+
+/** The book's scroller around an element inside the book's shadow root. */
+function scrollerOf(element: HTMLElement): HTMLElement | null {
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
+}
+
+/** Scroll the book so that the element is back where its top was (press in place). */
+function keepAt(element: HTMLElement, top: number): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  scroller.scrollTop += element.getBoundingClientRect().top - top;
+}
+
+/** "3 new words this sitting", under the chapter end's title while its words are not shown (SP5, step 1). */
+function SittingCount(): JSX.Element | null {
+  const sitting = sittingNow();
+  if (!sitting) return null;
+  const n = sitting.words.length;
+  return (
+    <p class="hl-end-sub">
+      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
+    </p>
   );
 }
 
@@ -228,29 +347,41 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   });
   if (!sitting || !inFullHere(sitting, section)) return null;
-  const from = sitting.firstLine ? `From «${clipStart(sitting.firstLine)}» to here` : placeOf(sitting) ? `From ${placeOf(sitting)} to here` : 'Up to here';
+  const n = sitting.words.length;
+  const marks = marksOf(sitting).length;
   return (
-    <div ref={seen} class="hl-end-card hl-this-sitting" role="group" aria-label="This reading session">
-      <p class="hl-end-kicker">This reading session</p>
-      <p class="hl-end-legend" lang={sitting.language}>
-        {from}, {whenSaid(sitting.start)}.
+    <div ref={seen} class="hl-this-sitting" role="group" aria-label="This reading session">
+      <p class="hl-end-head">
+        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
       </p>
       <PanelTapHint />
-      <p class="hl-diary-words" lang={sitting.language}>
+      <ul class="hl-end-rows" lang={sitting.language}>
         {sitting.words.slice(0, SHOWN_WORDS).map((w) => (
-          <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
-            {w.word}
-          </PanelWord>
+          <SittingRow key={w.word} word={w.word} lang={sitting.language} />
         ))}
-        {sitting.words.length > SHOWN_WORDS && <span class="hl-diary-more">and {formatCount(sitting.words.length - SHOWN_WORDS)} more</span>}
-      </p>
+      </ul>
+      {n > SHOWN_WORDS && <p class="hl-diary-more">and {formatCount(n - SHOWN_WORDS)} more</p>}
       <div class="hl-diary-buttons">
-        <button type="button" class="hl-end-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
-          Open in the diary
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label={`Undo ${marks === 1 ? '1 word' : `${formatCount(marks)} words`}`} onAsking={useQuestion} />
+        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+          Open in History
         </button>
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" onAsking={useQuestion} />
       </div>
     </div>
+  );
+}
+
+/** One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. */
+function SittingRow({ word, lang }: { word: string; lang: string }): JSX.Element {
+  const row = useRef<HTMLLIElement>(null);
+  const gloss = useRowGloss(lang, word, row);
+  return (
+    <li ref={row} class="hl-end-row">
+      <PanelWord word={word} level={vocabulary.level(lang, word)} lang={lang} opens>
+        {word}
+      </PanelWord>
+      <span class="hl-end-row-gloss">{gloss}</span>
+    </li>
   );
 }
 
@@ -302,11 +433,6 @@ function RequestCard(): JSX.Element | null {
 /** How many of a sitting's words the chapter end names; the diary has them all. */
 const SHOWN_WORDS = 12;
 
-/** The first words of a line. */
-function clipStart(line: string, max = 40): string {
-  return line.length <= max ? line : `${line.slice(0, max).replace(/\s+\S*$/, '')}…`;
-}
-
 /**
  * The words of the chapter's last part (or of the given part) still unmarked, counted again a moment after levels
  * change; null until first counted.
@@ -351,7 +477,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
         <p class="hl-mark-rest-done">{done.message}</p>
         {done.undo && (
           <button type="button" class="hl-end-small-button hl-mark-rest-undo" tabIndex={-1} onClick={() => undoInPlace(done)}>
-            Undo
+            {undoLabel(done.message)}
           </button>
         )}
         <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
@@ -640,7 +766,7 @@ function ShareBar({ readiness }: { readiness: Readiness }): JSX.Element {
 }
 
 /** The end of the book (story Q14), in place of the end of a chapter. */
-function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sectionIndex: number; unmarked: number; noun: string; main: boolean }): JSX.Element {
+function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIndex: number; unmarked: number; noun: string }): JSX.Element {
   const lang = language.value;
   // Worked out over the whole book: a frame after a mark, so that the mark paints first.
   settledVocabularyVersion.value;
@@ -654,53 +780,63 @@ function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sec
   const config = levels.value;
   const items = ahead ? warmUpItems(ahead, config, practicePhrases.value !== 'off', Date.now()) : [];
   const learning = words ? learningWords(words, lang) : 0;
-  const others = shelf.value.filter((b) => b.id !== id && !shelfFinished(b)).slice(0, 2);
+  const from = entry?.start?.known ?? null;
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
+      <p class="hl-end-fin">Fin</p>
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">The end of {titleOf(book)}</p>
-      {/* The book first (story PG7): the days it was read on, then its first page then and today. */}
-      <DaysRead book={book} />
-      <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
-      {now && (
-        <div class="hl-book-known">
-          <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
-          {entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
-        </div>
-      )}
-      <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
-      <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
-      {learning > 0 && items.length > 0 && ahead && (
-        <div class="hl-end-card hl-book-practise">
-          <p>
-            {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
-          </p>
-          <button
-            type="button"
-            class={`hl-end-button${main ? ' hl-end-primary' : ''}`}
-            onClick={() => {
-              warmUpRequest.value = { ahead, size: sessionSize.value };
-              modal.value = 'practice';
-            }}
-          >
-            Practise them
+      <p class="hl-end-title">End of {titleOf(book)}</p>
+      {now && <p class="hl-book-known">{knownSaid(from, now.known)}</p>}
+      <EndSteps
+        place={markRestKey(sectionIndex)}
+        more
+        lead={<DaysRead book={book} />}
+        main={
+          <button type="button" class="hl-end-button hl-end-primary hl-end-next-book" tabIndex={-1} onClick={() => closeBook()}>
+            Choose your next book
           </button>
-        </div>
-      )}
-      <p class="hl-end-heading">What next</p>
-      <div class="hl-end-covers">
-        {others.map((other) => (
-          <NextBook key={other.id} book={other} />
-        ))}
-        <button type="button" class="hl-end-cover" onClick={() => closeBook()}>
-          <span class="hl-end-cover-face hl-end-cover-more">More books</span>
-          <small>Home</small>
-        </button>
-      </div>
+        }
+      >
+        {/* The book first (story PG7): the days it was read on, then its first page then and today. */}
+        <DaysRead book={book} />
+        <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
+        {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
+        <ThisSitting section={sectionIndex} />
+        <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
+        <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
+        {learning > 0 && items.length > 0 && ahead ? (
+          <div class="hl-end-card hl-book-practise">
+            <p>
+              {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
+            </p>
+            <button
+              type="button"
+              class="hl-end-button"
+              onClick={() => {
+                warmUpRequest.value = { ahead, size: sessionSize.value };
+                modal.value = 'practice';
+              }}
+            >
+              Practise them
+            </button>
+          </div>
+        ) : null}
+      </EndSteps>
     </section>
   );
+}
+
+/**
+ * The share of the book known at its first opening and now, in two plain sentences (SP5, in place of the dumbbell):
+ * "When you started, you knew 12% of the words in this book. Today you know 41%." Only today's when the start is not
+ * known or the same.
+ */
+export function knownSaid(start: number | null, now: number): string {
+  const percent = (share: number) => Math.floor(share * 100);
+  if (start === null || percent(start) === percent(now)) return `You know ${percent(now)}% of the words in this book.`;
+  return `When you started, you knew ${percent(start)}% of the words in this book. Today you know ${percent(now)}%.`;
 }
 
 /**
@@ -861,41 +997,4 @@ function learningWords(words: ReadonlyMap<string, number>, lang: string): number
 function wholeBook(book: Book, lang: string, sectionIndex: number, words: ReadonlyMap<string, number>): PagesAhead {
   const phrases = new Map(phraseStore.list(lang).filter((p) => p.book === book.title).map((p) => [p.id, 1]));
   return { book, language: lang, sectionIndex, label: book.title, kind: 'next', scan: { words: new Map(words), phrases } };
-}
-
-/** The share of the book known at its first opening and now, joined by a line; only now when the start is not known. */
-function Dumbbell({ from: start, to }: { from: number | null; to: number }): JSX.Element {
-  const percent = (share: number) => Math.floor(share * 100);
-  // No change: one point.
-  const from = start !== null && percent(start) !== percent(to) ? start : null;
-  // A label stands centred over its point; near an end of the track it lines up with that end, so it stays inside the card.
-  const labelAt = (share: number) => (share < 0.12 ? { left: 0 } : share > 0.88 ? { right: 0 } : { left: `${share * 100}%`, transform: 'translateX(-50%)' });
-  const low = Math.min(from ?? to, to);
-  return (
-    <div class="hl-dumbbell" role="img" aria-label={from === null ? `${percent(to)}% now` : `${percent(from)}% at the start, ${percent(to)}% now`}>
-      {from !== null && <span class="hl-dumbbell-line" style={{ left: `${low * 100}%`, width: `${Math.abs(to - from) * 100}%` }} />}
-      {from !== null && <span class="hl-dumbbell-point" style={{ left: `${from * 100}%` }} />}
-      <span class="hl-dumbbell-point hl-dumbbell-now" style={{ left: `${to * 100}%` }} />
-      {from !== null && (
-        <span class="hl-dumbbell-label hl-dumbbell-label-start" style={labelAt(from)}>
-          {percent(from)}% at the start
-        </span>
-      )}
-      <span class="hl-dumbbell-label" style={labelAt(to)}>
-        {percent(to)}% now
-      </span>
-    </div>
-  );
-}
-
-/** An unfinished book from the shelf: its cover and how far it is read; a tap opens it where it was left. */
-function NextBook({ book }: { book: ShelfBook }): JSX.Element {
-  return (
-    <button type="button" class="hl-end-cover" onClick={() => void openShelfBook(book)}>
-      <span class="hl-end-cover-face" lang={book.language} style={{ '--cover-hue': coverHue(book.title) }}>
-        {book.title}
-      </span>
-      <small>{shelfReadText(book)}</small>
-    </button>
-  );
 }
