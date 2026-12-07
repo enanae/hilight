@@ -171,6 +171,63 @@ function readingOf(pieces: readonly LinderaPiece[], text: string): string | unde
   return reading === text ? undefined : reading;
 }
 
+/** A number with its counter read whole, not as its parts say: 一人 is ひとり, not いちにん. */
+const WHOLE_NUMBER_READINGS = new Map([
+  ['一人', 'ひとり'],
+  ['二人', 'ふたり'],
+  ['四人', 'よにん'],
+]);
+/** Counters read past what the rules below cover (一日 is ついたち or いちにち, 二日 ふつか): such a word is given no reading. */
+const IRREGULAR_COUNTERS = new Set(['日']);
+/** A number's last sound that becomes a small っ before some sounds (一本 いっぽん), and the sounds it does so before. */
+const DOUBLING: [ending: string, before: RegExp][] = [
+  ['いち', /^[かきくけこさしすせそたちつてとはひふへほ]/u],
+  ['はち', /^[かきくけこさしすせそたちつてとはひふへほ]/u],
+  ['じゅう', /^[かきくけこさしすせそたちつてとはひふへほ]/u],
+  ['ろく', /^[かきくけこはひふへほ]/u],
+  ['ひゃく', /^[かきくけこはひふへほ]/u],
+];
+/** After a doubled sound, h becomes p: いっ + ほん is いっぽん. */
+const H_TO_P: Record<string, string> = { は: 'ぱ', ひ: 'ぴ', ふ: 'ぷ', へ: 'ぺ', ほ: 'ぽ' };
+/** After a number ending in ん (三, 千, 何), the counters and numbers whose first sound changes: 三本 さんぼん, 三分 さんぷん. After 四 (よん) only 分 does: 四本 is よんほん. */
+const AFTER_N: Record<string, string> = {
+  本: 'ぼん',
+  匹: 'びき',
+  杯: 'ばい',
+  百: 'びゃく',
+  千: 'ぜん',
+  分: 'ぷん',
+  泊: 'ぱく',
+  階: 'がい',
+  軒: 'げん',
+};
+
+/** Two readings of a number and what follows it (a number or its counter) joined with the sound change between them. */
+function joinNumberSounds(before: string, piece: LinderaPiece, after: string): string {
+  if (before.endsWith('よん')) return before + (piece.surface === '分' ? 'ぷん' : after);
+  if (before.endsWith('ん')) return before + (AFTER_N[piece.surface] ?? after);
+  for (const [ending, sounds] of DOUBLING) {
+    if (!before.endsWith(ending) || !sounds.test(after)) continue;
+    const doubled = before.slice(0, -1) + 'っ';
+    return doubled + (H_TO_P[after[0]!] ?? after[0]!) + after.slice(1);
+  }
+  return before + after;
+}
+
+/** The reading of a number written in kanji with its counter (一匹 いっぴき, 三本 さんぼん); undefined when it cannot be told. */
+function numberReading(pieces: readonly LinderaPiece[], text: string): string | undefined {
+  const whole = WHOLE_NUMBER_READINGS.get(text);
+  if (whole) return whole;
+  if (IRREGULAR_COUNTERS.has(pieces.at(-1)!.surface)) return undefined;
+  let reading = '';
+  for (const piece of pieces) {
+    const part = piece.is_unknown ? undefined : field(piece, 7);
+    if (!part) return undefined;
+    reading = reading ? joinNumberSounds(reading, piece, toHiragana(part)) : toHiragana(part);
+  }
+  return reading;
+}
+
 function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const head = pieces[0]!;
   const second = pieces[1];
@@ -181,7 +238,7 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const counted = pieces.length > 1 && isNumeral(head);
   const lemma = compound ? head.surface + secondForm : counted ? text : (!head.is_unknown && field(head, 6)) || text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ja') };
-  const reading = readingOf(pieces, text);
+  const reading = counted ? numberReading(pieces, text) : readingOf(pieces, text);
   if (reading) token.reading = reading;
   if (compound) token.parts = [field(head, 6) ?? head.surface, secondForm!];
   if (isGrammarPiece(head)) token.isGrammar = true;

@@ -279,7 +279,7 @@ async function find(
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   // A German word printed with a capital is asked for that way first (Mutter, not mutter).
   const asPrinted = printedCapitalForm(language, word, printed);
-  const firstForms = asPrinted ? [asPrinted, word] : [word];
+  const firstForms = withStraightApostrophes(asPrinted ? [asPrinted, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
     result = await firstSettled([formLookup(language, form, template, limit)], signal);
@@ -307,6 +307,17 @@ async function find(
   remember(key, result.entry);
   putDefinition(language, word, source, result.entry).catch(() => {});
   return result;
+}
+
+/** Typographic apostrophes (’ and the modifier letter ʼ), which books print where Wiktionary's page names have '. */
+const TYPOGRAPHIC_APOSTROPHES = /[\u2019\u02bc]/gu;
+
+/**
+ * The forms to ask for, each with typographic apostrophes made straight first when it has any: Wiktionary has
+ * Dutch zebra's, 's and French aujourd'hui under a straight apostrophe, and no page for zebra’s as books print it.
+ */
+function withStraightApostrophes(forms: string[]): string[] {
+  return [...new Set(forms.flatMap((form) => [form.replace(TYPOGRAPHIC_APOSTROPHES, "'"), form]))];
 }
 
 /** Run `task` over the items with at most `limit` running at once; stops starting new ones when the signal aborts. */

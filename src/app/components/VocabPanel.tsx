@@ -14,7 +14,7 @@ import { fetchLemmas } from '../../dictionary/lookup';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, scanBookIndex, wordsInSentencesWith, type BookIndex } from '../../vocab/book-scan';
+import { countsFrom, scanBookIndex, withoutAccents, wordsInSentencesWith, type BookIndex } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
@@ -394,8 +394,8 @@ export function VocabPanel(): JSX.Element {
   const phrasesFound = phraseQuery ? savedPhrases.filter(phraseMatches).length : 0;
 
   const query = normalizeWord(search, lang);
-  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia).
-  const foldedQuery = foldAccents(query);
+  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź".
+  const foldedQuery = withoutAccents(query);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
@@ -409,7 +409,7 @@ export function VocabPanel(): JSX.Element {
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
-    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && foldAccents(w).includes(foldedQuery)) || noteMatches(w));
+    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && withoutAccents(w).includes(foldedQuery)) || noteMatches(w));
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search) : null), [index, search]);
   // When each row's level was last set (VT3): the vocabulary's own date, else the reading diary's.
@@ -1373,12 +1373,4 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
   }
   if (query) return `No words matching “${query}” in this filter.`;
   return 'No words match the current filters.';
-}
-
-/**
- * A word without the accents on its Latin letters (é → e, ç → c, å → a), for a search that need not type them. Other
- * scripts are left whole: a Hangul syllable or a kana's voicing mark is part of the letter.
- */
-function foldAccents(word: string): string {
-  return word.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
 }

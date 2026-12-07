@@ -163,7 +163,59 @@ function splitWords(text: string, locale: string): Token[] {
     }
     if (tail) tokens.push({ text: tail, isWord: false });
   }
-  return language === 'ja' ? withoutPrintedReadings(tokens) : tokens;
+  if (language === 'fr') return withoutEuphonicT(tokens);
+  if (language === 'ja') return withoutPrintedReadings(tokens);
+  return PROCLITICS[language] ? withProclitics(tokens, PROCLITICS[language]) : tokens;
+}
+
+/**
+ * Short words written with an apostrophe in front, which the browser's splitter cuts off as punctuation: Dutch 't
+ * (het), 's (des: 's avonds), 'n (een), 'k (ik), 'm (hem), 'r (haar), 'ns (eens). Without it they were the words t,
+ * s and n, given the definitions of the letters.
+ */
+const PROCLITICS: Record<string, RegExp> = {
+  nl: /^(?:t|s|n|k|m|r|ns)$/iu,
+};
+const APOSTROPHE = /['\u2019]$/u;
+/** A gap that ends with an apostrophe after a space or an opening mark. */
+const OPENING_APOSTROPHE = /[\s(\[«"“„‘—–-]['\u2019]$/u;
+
+/** Whether the gap token at `index` ends with an apostrophe that starts a word: not one right after a word (zebra'). */
+function opensWord(tokens: Token[], index: number): boolean {
+  const gap = tokens[index];
+  if (!gap || gap.isWord || !APOSTROPHE.test(gap.text)) return false;
+  return OPENING_APOSTROPHE.test(gap.text) || (gap.text.length === 1 && tokens[index - 1]?.isWord !== true);
+}
+
+/** The tokens with each proclitic joined to the apostrophe in front of it, as one word ('t, 's). */
+function withProclitics(tokens: Token[], proclitic: RegExp): Token[] {
+  const out: Token[] = [];
+  for (const token of tokens) {
+    const before = out.at(-1);
+    if (before && token.isWord && proclitic.test(token.text) && opensWord(out, out.length - 1)) {
+      const gap = before.text.slice(0, -1);
+      const apostrophe = before.text.slice(-1);
+      if (gap) before.text = gap;
+      else out.pop();
+      out.push({ text: apostrophe + token.text, isWord: true });
+    } else {
+      out.push(token);
+    }
+  }
+  return out;
+}
+
+const HYPHEN = /^[-\u2010\u2011]$/u;
+
+/**
+ * The French "t" put between a verb and its pronoun for the sound ("a-t-il", "va-t-on") is not a word: it becomes a
+ * gap, so that it is not underlined, counted or looked up as the letter t.
+ */
+function withoutEuphonicT(tokens: Token[]): Token[] {
+  return tokens.map((token, i) => {
+    const between = HYPHEN.test(tokens[i - 1]?.text ?? '') && HYPHEN.test(tokens[i + 1]?.text ?? '');
+    return token.isWord && between && token.text.toLowerCase() === 't' ? { text: token.text, isWord: false } : token;
+  });
 }
 
 /** Kana only, with the long-vowel mark: how a reading is written. */

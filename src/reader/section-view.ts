@@ -67,8 +67,13 @@ export function createSectionView(host: HTMLElement): SectionView {
   };
 }
 
-/** A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. */
-const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; text-indent: 0; text-align: start; }`;
+/**
+ * A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. Its alignment is
+ * important: the box is a div of the book, which the rule that justifies the book's paragraphs (book-theme.css) reaches
+ * with !important, and justified Chinese or Japanese spread "Opened at 我喜歡看書." letter by letter (language check of
+ * 7 Dec). The same holds for a part end's box.
+ */
+const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; text-indent: 0; text-align: start !important; }`;
 
 /**
  * A box placed in the book's text under a chapter's heading, with a shadow root of its own, as a part end's box is: the
@@ -87,7 +92,7 @@ export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLE
 }
 
 /** Inside a part-end box the card spans the text's column: the content has its padding already. */
-const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start; }
+const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start !important; }
 .hl-chapter-end { padding: 0; max-width: none; }`;
 
 /**

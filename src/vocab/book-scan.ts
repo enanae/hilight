@@ -105,9 +105,25 @@ export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query:
   return found;
 }
 
-/** Lower case, without the accents on Latin letters (é → e); other scripts are left whole. */
+/**
+ * Latin letters that have no accent to take off, being letters of their own in Unicode, written as a reader without
+ * them on the keyboard types them: Polish ł, Danish and Norwegian ø and æ, German ß.
+ */
+const PLAIN_LETTERS: Record<string, string> = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ß: 'ss', ẞ: 'SS', đ: 'd', Đ: 'D' };
+const WITH_PLAIN_LETTER = new RegExp(`[${Object.keys(PLAIN_LETTERS).join('')}]`, 'gu');
+
+/** Text without the accents on its Latin letters (é → e, ç → c, å → a, ł → l, ø → o, ß → ss); other scripts are left whole. */
+export function withoutAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC')
+    .replace(WITH_PLAIN_LETTER, (letter) => PLAIN_LETTERS[letter] ?? letter);
+}
+
+/** Lower case, without the accents on Latin letters (é → e, ł → l); other scripts are left whole. */
 export function foldText(text: string): string {
-  return text.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC').toLocaleLowerCase();
+  return withoutAccents(text).toLocaleLowerCase();
 }
 
 /** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */

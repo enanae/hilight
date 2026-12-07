@@ -143,6 +143,37 @@ describe('japanese analyser', () => {
     expect(summary('二三人は')).toEqual([['二三人', '二三人'], ['は', 'は']]);
   });
 
+  it('reads a number and its counter with the sound changes between them (language check of 7 Dec: 一匹 was いちひき)', () => {
+    const reading = (text: string) => words(text)[0]?.reading;
+    const cases: [string, string | undefined][] = [
+      ['一人', 'ひとり'],
+      ['二人', 'ふたり'],
+      ['四人', 'よにん'],
+      ['二三人', 'にさんにん'],
+      ['一匹', 'いっぴき'],
+      ['三匹', 'さんびき'],
+      ['一本', 'いっぽん'],
+      ['六本', 'ろっぽん'],
+      ['百本', 'ひゃっぽん'],
+      ['何本', 'なんぼん'],
+      ['一分', 'いっぷん'],
+      ['三分', 'さんぷん'],
+      ['十回', 'じゅっかい'],
+      ['八個', 'はっこ'],
+      ['一冊', 'いっさつ'],
+      ['三階', 'さんがい'],
+      ['一枚', 'いちまい'],
+      ['二三年', 'にさんねん'],
+      ['四本', 'よんほん'],
+      ['四分', 'よんぷん'],
+      ['三百', 'さんびゃく'],
+      ['六百', 'ろっぴゃく'],
+      ['八千', 'はっせん'],
+      ['一日', undefined],
+    ];
+    expect(cases.map(([text]) => [text, reading(text)])).toEqual(cases);
+  });
+
   it('does not take a dash drawn with long-vowel marks (ーー) for a word', () => {
     expect(words('る。ーー尤も今日は').map((t) => t.text)).not.toContain('ーー');
   });

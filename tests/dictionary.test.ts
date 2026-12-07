@@ -244,6 +244,16 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(y, 'es', 'y')?.definitions[0]?.text).toBe('and');
   });
 
+  it('puts a kana syllable after the other parts of speech, so で reads as the particle (language check of 7 Dec)', () => {
+    const de = {
+      ja: [
+        { partOfSpeech: 'Syllable', definitions: [{ definition: 'The hiragana syllable で (de).' }] },
+        { partOfSpeech: 'Particle', definitions: [{ definition: 'at, in' }] },
+      ],
+    };
+    expect(parseWiktionary(de, 'ja', 'で')?.definitions.map((d) => d.text)).toEqual(['at, in', 'The hiragana syllable で (de).']);
+  });
+
   it('keeps a plain form-of line as a pointer to its dictionary form', () => {
     const data = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: formOf('plural', 'casa') }] }] };
     const entry = parseWiktionary(data, 'es', 'casas');
@@ -403,6 +413,14 @@ describe('wiktionary page parsing', () => {
 describe('fallback forms', () => {
   it('has no rules for most languages', () => {
     expect(fallbackForms('es', 'libro')).toEqual([]);
+  });
+
+  it('gives back the r of a Portuguese infinitive clipped before a joined pronoun (pegá-los, mantê-la)', () => {
+    expect(fallbackForms('pt', 'pegá')).toEqual(['pegar']);
+    expect(fallbackForms('pt', 'mantê')).toEqual(['manter']);
+    expect(fallbackForms('pt', 'perseguí')).toEqual(['perseguir']);
+    expect(fallbackForms('pt', 'compô')).toEqual(['compor']);
+    expect(fallbackForms('pt', 'casa')).toEqual([]);
   });
 
   it('strips Arabic vowel marks, then a conjunction, then the article', () => {

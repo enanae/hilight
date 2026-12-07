@@ -28,4 +28,11 @@ describe('the language of a text by its common words', () => {
     const sample = 'Han var en gang en mann som hadde en sønn, og den sønnen var ikke så stor. Det var i den tid da han kom hjem. '.repeat(4);
     expect(languageOfWords(sample)).not.toBe('da');
   });
+
+  it('tells Turkish stored with separate marks and printed in capitals', () => {
+    // Its common words here all carry a mark or a capital İ.
+    const sample = 'Kedi çok yorgundu. İçin çok soğuktu, değil sıcak. Köpek gibi titriyordu, çok uyumak istiyordu. '.repeat(4);
+    expect(languageOfWords(sample.normalize('NFD'))).toBe('tr');
+    expect(languageOfWords(sample.toLocaleUpperCase('tr'))).toBe('tr');
+  });
 });

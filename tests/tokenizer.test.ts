@@ -33,9 +33,26 @@ describe('tokenize', () => {
     expect(tokenize("L'eau", 'fr').map((t) => t.text)).toEqual(["L'", 'eau']);
   });
 
+  it('does not count the French "t" between a verb and its pronoun as a word', () => {
+    expect(wordsOf('A-t-il dit ? Va-t-on ? Viens-tu ?', 'fr')).toEqual(['a', 'il', 'dit', 'va', 'on', 'viens', 'tu']);
+    expect(tokenize('a-t-il', 'fr').map((t) => t.text).join('')).toBe('a-t-il');
+  });
+
   it('keeps words whose apostrophe is not an elision, and other languages, whole', () => {
     expect(wordsOf("aujourd'hui quelqu'un", 'fr')).toEqual(["aujourd'hui", "quelqu'un"]);
     expect(wordsOf("don't", 'en')).toEqual(["don't"]);
+  });
+
+  it("keeps Dutch 't, 's and 'n whole with their apostrophe, not as the letters t, s and n", () => {
+    expect(wordsOf("'s Morgens zei ze 't niet, en ’s avonds was 't 'n feest.", 'nl')).toEqual(["'s", 'morgens', 'zei', 'ze', "'t", 'niet', 'en', '’s', 'avonds', 'was', "'t", "'n", 'feest']);
+    expect(wordsOf("„'k Weet het,” zei hij (’t was laat).", 'nl')).toEqual(["'k", 'weet', 'het', 'zei', 'hij', '’t', 'was', 'laat']);
+    const text = "Hij zei: 't Is ’s nachts.";
+    expect(tokenize(text, 'nl').map((t) => t.text).join('')).toBe(text);
+  });
+
+  it("leaves Dutch words with an apostrophe inside them, and other languages, as they were", () => {
+    expect(wordsOf("auto's, zo'n en z'n", 'nl')).toEqual(["auto's", "zo'n", 'en', "z'n"]);
+    expect(wordsOf("'t", 'en')).toEqual(['t']);
   });
 
   it('does not count numbers as words', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WINDOW_WORDS, wholeSentence, windowOver } from '../src/app/components/word-panel/sentence-window';
+import { hintOver, WINDOW_WORDS, wholeSentence, windowInText, windowOver } from '../src/app/components/word-panel/sentence-window';
 
 describe('the sentence window', () => {
   const words = Array.from({ length: 20 }, (_, i) => `w${i}`);
@@ -22,5 +22,16 @@ describe('the sentence window', () => {
     const shown = windowOver(sentence, ja, 7, 7, ja.length)!;
     expect(shown.before).toBe('ある日、隣の席に');
     expect(shown.after).toBe('が座った。彼は古い地図を広げて');
+  });
+
+  it('finds a Turkish word printed with a capital İ or I under its saved key', () => {
+    expect(hintOver('İnek “Möö,” diyor.', ['inek'], 'tr')?.word).toBe('İnek');
+    expect(hintOver('Işık yandı.', ['ışık'], 'tr')?.word).toBe('Işık');
+  });
+
+  it('marks the right letters of a saved Turkish phrase after a capital İ', () => {
+    const shown = windowInText('İnek ve at diyor.', 'at diyor', 'tr')!;
+    expect(shown.word).toBe('at diyor');
+    expect(shown.before).toBe('İnek ve ');
   });
 });

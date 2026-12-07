@@ -290,7 +290,7 @@ function PhraseHere(props: {
   // The words selected are a partial match of a saved phrase: said here, as in a word's Here.
   chunksDrawn.value;
   const like = row || single ? null : selectionPartial(phrase.words, partialAround);
-  const shown = phrase.sentence ? null : phrase.words.length > 0 ? phraseWindow(phrase.words, lang) : row?.sentence ? windowInText(row.sentence, row.text) : null;
+  const shown = phrase.sentence ? null : phrase.words.length > 0 ? phraseWindow(phrase.words, lang) : row?.sentence ? windowInText(row.sentence, row.text, lang) : null;
   return (
     <div class="here-view phrase-here" data-sheet-whole="">
       <div class="here-meaning phrase-meaning">
@@ -319,7 +319,7 @@ function PhraseHere(props: {
  * marked, that it is saved and at which level, and "Show translation" just above the tabs.
  */
 function PhraseRecall({ row, lang, onShow }: { row: SavedPhrase; lang: string; onShow(): void }) {
-  const hint: SentenceWindow | { before: string; word: string; after: string } | null = row.sentence ? (windowInText(row.sentence, row.text) ?? hintOver(row.sentence, [row.text.split(/\s+/)[0] ?? ''])) : null;
+  const hint: SentenceWindow | { before: string; word: string; after: string } | null = row.sentence ? (windowInText(row.sentence, row.text, lang) ?? hintOver(row.sentence, [row.text.split(/\s+/)[0] ?? ''], lang)) : null;
   return (
     <div class="here-view recall-view" data-sheet-whole="">
       {hint && (

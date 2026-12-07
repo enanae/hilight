@@ -14,9 +14,9 @@ export function RecallView(props: { word: string; printed: string; lastSeen: Enc
   const { word, printed, lastSeen, onPage, book } = props;
   const lang = language.value;
   const forms = [printed, word];
-  const earlier = lastSeen ? hintOver(lastSeen.sentence, forms) : null;
+  const earlier = lastSeen ? hintOver(lastSeen.sentence, forms, lang) : null;
   // Not met before elsewhere (or the earlier sentence does not show the word): another sentence on this page with it.
-  const hint = earlier ?? (onPage ? hintOver(onPage.sentence, [onPage.word]) : null);
+  const hint = earlier ?? (onPage ? hintOver(onPage.sentence, [onPage.word], lang) : null);
   const where = earlier && lastSeen ? placeOf(lastSeen, book) : hint ? 'on this page' : null;
   return (
     <div class="here-view recall-view" data-sheet-whole="">
