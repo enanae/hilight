@@ -11,7 +11,8 @@ const LAPTOP = { width: 1280, height: 800, mobile: false };
 
 export const knownDefects = {};
 
-const settle = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
 async function openBook(ctx, size) {
   const page = await ctx.newPage(size);
@@ -19,7 +20,7 @@ async function openBook(ctx, size) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
-  await settle();
+  await settle(page);
   return page;
 }
 
@@ -49,13 +50,13 @@ async function openVocabulary(page) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary opens' });
   // The book's words counted, their row placed (or, with none of them marked, the line that says so).
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row, #vocab-panel .vt-unmarked'), { message: 'the list' });
-  await settle(800);
+  await settle(page, 800);
 }
 
 /** Give the word open in the word panel a level, as the reader would. */
 async function markLearning(page) {
   await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-label="Learning"]').click());
-  await settle();
+  await settle(page);
 }
 
 async function opensOnTheWordLookedAt(ctx, size, open, leave) {

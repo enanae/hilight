@@ -9,7 +9,8 @@ const WIDE = { width: 1440, height: 900, mobile: false };
 
 export const knownDefects = {};
 
-const settle = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
 async function openBook(ctx, size) {
   const page = await ctx.newPage(size);
@@ -17,7 +18,7 @@ async function openBook(ctx, size) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
-  await settle();
+  await settle(page);
   return page;
 }
 
@@ -34,7 +35,7 @@ async function openColumn(page, name, selector) {
   await page.openPlace(name);
   await page.waitFor((sel) => document.querySelector(`${sel}.open`), { message: `${name} opens` }, selector);
   // The column's slide and the page's.
-  await settle(700);
+  await settle(page, 700);
   return page.evaluate((sel) => Math.round(document.querySelector(sel).getBoundingClientRect().left), selector);
 }
 
@@ -55,7 +56,7 @@ export async function columnOnALaptopCoversNoLineEnd(ctx) {
       assert.ok(w.right <= columnLeft, `word ${i} ends at ${w.right}, left of the ${name} column at ${columnLeft}`);
     });
     await page.clickButton('Close', { within: '#footline' });
-    await settle(700);
+    await settle(page, 700);
     assert.deepEqual(await wordsOnScreen(page), before, `closing ${name} brings the page back`);
   }
 }
@@ -93,7 +94,7 @@ export async function vocabularyListWorksFromTheKeyboard(ctx) {
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
   const step = async (key) => {
     await page.key(key);
-    await settle(250);
+    await settle(page, 250);
     return vocabState(page);
   };
   let state = await step('ArrowDown');
@@ -131,7 +132,7 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
   await openColumn(page, 'Vocabulary', '#vocab-panel');
   const { x, y } = await page.wordRect('ventana');
   await page.rightClick(x, y);
-  await settle(800);
+  await settle(page, 800);
   const found = await page.evaluate(() => {
     const scroller = document.querySelector('#vocab-panel .vocab-scroll');
     const row = scroller.querySelector('.vb-row.kb');
@@ -158,13 +159,13 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
   await page.waitFor((b) => document.querySelector('#vocab-panel .vb-row[data-key="ventana"] .vb-row-word')?.dataset.level !== b, { message: 'the row takes the new level' }, before);
 
   await page.clickButton('Close', { within: '#footline' });
-  await settle(700);
+  await settle(page, 700);
   assert.equal(await page.evaluate(() => window.__e2e.words('ventana')[0].classList.contains('hl-pressed')), false, 'the outline goes with the column');
   const closed = await page.wordRect('ventana');
   await page.rightClick(closed.x, closed.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'with the column closed, right-click opens the card' });
   await page.key('Escape');
-  await settle();
+  await settle(page);
   await openColumn(page, 'Contents', '#toc-panel');
   const withContents = await page.wordRect('ventana');
   await page.rightClick(withContents.x, withContents.y);
@@ -178,7 +179,7 @@ export async function clickingAWordWithVocabularyOpenFindsItInTheList(ctx) {
   const before = await page.evaluate(() => window.__e2e.words('ventana')[0].dataset.level);
   const { x, y } = await page.wordRect('ventana');
   await page.click(x, y);
-  await settle(800);
+  await settle(page, 800);
   const found = await page.evaluate(() => {
     const scroller = document.querySelector('#vocab-panel .vocab-scroll');
     const row = scroller.querySelector('.vb-row.kb');
@@ -216,7 +217,7 @@ export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
   await page.mouse('mouseMoved', a.x, a.y);
   await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
   for (let i = 1; i <= steps; i++) {
-    await settle(16);
+    await settle(page, 16);
     await page.mouse('mouseMoved', a.x + ((c.x - a.x) * i) / steps, a.y + ((c.y - a.y) * i) / steps, { button: 'left', buttons: 1 });
   }
   await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
@@ -230,7 +231,7 @@ export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
     { message: 'the Learning button' },
   );
   await page.click(learning.x, learning.y);
-  await settle(400);
+  await settle(page, 400);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closes' });
   await openColumn(page, 'Vocabulary', '#vocab-panel');
@@ -281,7 +282,7 @@ export async function contentsStaysOpenBesideThePage(ctx) {
   const target = await entryCenter(page, last.name);
   await page.click(target.x, target.y);
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#toc-panel .toc-back-btn'), { message: 'Back to my place' });
-  await settle();
+  await settle(page);
   const after = await contentsState(page);
   assert.ok(after.open, 'Contents stays open');
   assert.match(after.back.text, /^Back to my place · /, `the button (${after.back.text})`);
@@ -297,7 +298,7 @@ export async function contentsStaysOpenBesideThePage(ctx) {
   assert.equal(await page.evaluate(() => document.activeElement?.querySelector('.toc-name')?.textContent.trim()), before.entries[1].name, '↑ moves to the entry above');
   await page.key('Enter');
   await page.waitFor((n) => document.querySelector('#toc-panel .toc-entry.now .toc-name')?.textContent.trim() === n, { message: 'the middle entry looked at' }, before.entries[1].name);
-  await settle();
+  await settle(page);
   const second = await contentsState(page);
   assert.ok(second.open, 'Contents stays open after a jump by the keys');
   assert.deepEqual([second.back.x, second.back.y], [after.back.x, after.back.y], 'Back to my place stays in its spot');
@@ -317,7 +318,7 @@ export async function contentsClosesAfterAJumpOnAPhone(ctx) {
   const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents opens' });
-  await settle(400);
+  await settle(page, 400);
   const { entries } = await contentsState(page);
   const target = await entryCenter(page, entries[2].name);
   await page.click(target.x, target.y);
