@@ -25,6 +25,7 @@ import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
+import { loadVietnameseWords } from '../text/vietnamese-words';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
@@ -787,6 +788,8 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 }
 
 async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
+  // Started first so that the book's first page is most often split with it already.
+  const wordList = loadWordList(language.value);
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;
@@ -806,6 +809,14 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
   void useFormTable(language.value);
+  void wordList.then((changed) => {
+    if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+  });
+}
+
+/** Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts). Resolves true when it newly came into use. */
+function loadWordList(code: string): Promise<boolean> {
+  return code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : Promise.resolve(false);
 }
 
 /** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
