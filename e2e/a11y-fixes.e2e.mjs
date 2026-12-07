@@ -42,18 +42,18 @@ async function withBook(ctx, options) {
 async function define(page, text) {
   const rect = await page.wordRect(text, 0, { scroll: true });
   assert.ok(rect, `"${text}" is in the book`);
-  await sleep(150);
+  await page.settled({ atLeast: 150 });
   const again = await page.wordRect(text, 0);
   await page.longPress(again.x, again.y);
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading') && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: `the definition of ${text}`, timeout: 10_000 });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
   await page.wholeSheet();
 }
 
 async function openSettings(page, at = 'contents', tab = null) {
   await openSettingsAt(page, at, tab);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
 }
 
 /** The ring of focus drawn on the chosen option (a radio's label, or the button itself) against the option's own fill. */
@@ -83,9 +83,9 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     ctx.measure(`focus ring on a chosen segment, ${theme}`, segment.ratio, ':1');
     // Escape goes one step (story CF8): from the page to Settings' contents, then out.
     await page.key('Escape');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await page.key('Escape');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     // The vocabulary panel's level row in use: a level's cell, pressed (story VT2).
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-level-row button:not(.vt-level-all)'), { message: 'the vocabulary panel' });
@@ -97,7 +97,7 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
       ctx.measure(`focus ring on ${sel.split(' ').at(-2)}, ${theme}`, ring.ratio, ':1');
     }
     await page.key('Escape');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     // The popup's level in use.
     await define(page, 'casa');
     const level = await ringOnChosen(page, '.hl-popup .level-band [aria-pressed="true"]');
@@ -126,16 +126,16 @@ export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
   assert.notEqual(await headingLevel(), headingBefore, 'the heading changed level');
   assert.equal(await headingLevel(), bandLevel, 'the heading wears the level just set');
   // A key, a moment later (two things said within 100 ms are said together).
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   await page.key('3');
   await page.waitFor(() => window.__region.textContent.trim() === 'casa: Known', { message: 'said casa: Known' }).catch(async (error) => {
     throw new Error(`${error.message}; the region says "${await page.evaluate(() => window.__region.textContent)}", focus on ${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80))}, popup ${await page.evaluate(() => window.__e2e.popupLabel())}`);
   });
   await page.key('Escape');
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // A tap with no popup open moves the word one level along.
   const word = await page.wordRect('río', 0, { scroll: true });
-  await sleep(150);
+  await page.settled({ atLeast: 150 });
   const fresh = await page.wordRect('río', 0);
   await page.click(fresh.x, fresh.y);
   await page.waitFor(() => /^río: Learning ?$/.test(window.__region.textContent), { message: 'said río: Learning' });
@@ -217,13 +217,13 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
     field.value = 'Feminine. Also "home", where one lives; compare hogar for the warmer word, and casero.';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   await page.key('Escape');
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   await define(page, 'casa');
   await page.clickButton('Note', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const seen = await page.evaluate(() => {
     const body = window.__e2e.popup().querySelector('.hl-popup-body');
     const field = body.querySelector('.note-tab-field');
@@ -305,13 +305,13 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
     await define(page, 'casa');
     await check('the popup');
     await page.key('Escape');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     await check('the vocabulary panel');
     await page.key('Escape');
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await openSettings(page);
     await check('Settings, the contents');
     for (const [at, tab] of [['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
@@ -319,7 +319,7 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
       // One screenful at a time. Under Try on, the book card and its tabs stay pinned at the top, and the rest scrolls beneath them.
       await page.evaluate(() => document.querySelector('.modal .modal-body').scrollTo(0, 0));
       for (let part = 1; part <= 12; part++) {
-        await sleep(120);
+        await page.settled({ atLeast: 120 });
         await check(`Settings, ${tab ?? at}, part ${part}`);
         const moved = await page.evaluate(() => {
           const body = document.querySelector('.modal .modal-body');
@@ -343,10 +343,10 @@ export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
   const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const p = m.querySelector('.desk-places'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, scrolls: p.scrollHeight > p.clientHeight && getComputedStyle(p).overflowY === 'auto' }; });
   assert.ok(menu.top >= -1 && menu.bottom <= 200 + 1 && menu.scrolls, `the desk stays on screen and its places scroll (${JSON.stringify(menu)})`);
   await page.key('Escape');
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   // Its body scrolls between its handle and its Close row.
   const sheet = await page.evaluate(() => { const m = document.querySelector('#text-sheet'); const b = m.querySelector('.frame-body'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, scrolls: b.scrollHeight > b.clientHeight }; });
   assert.ok(sheet.top >= -1 && sheet.bottom <= 200 + 1 && sheet.left >= 0 && sheet.scrolls, `the Text sheet stays on screen and scrolls (${JSON.stringify(sheet)})`);
@@ -358,7 +358,7 @@ export async function zoomedWindowTextSheetLabelsStayOnScreen(ctx) {
   const page = await withBook(ctx, { width: 640, height: 400, mobile: false });
   await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open .try-label'), { message: 'the Text sheet' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const lefts = await page.evaluate(() => [...document.querySelectorAll('#text-sheet .try-label, #text-sheet .theme-thumb, #text-sheet .spacing-option')].map((e) => Math.round(e.getBoundingClientRect().left)));
   assert.ok(lefts.length > 0 && lefts.every((x) => x >= 0), `every label starts on screen (${lefts})`);
   await page.close();
@@ -376,7 +376,7 @@ const SIX = [
 /** Hold a word, slide 60 px up, and stay: the ring is open, with a level under the finger. */
 async function openRing(page, word = 'casa') {
   await page.wordRect(word, 1, { scroll: true });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const at = await page.wordRect(word, 1);
   await page.touch('touchStart', [{ x: at.x, y: at.y }]);
   await sleep(650);
@@ -385,7 +385,7 @@ async function openRing(page, word = 'casa') {
     await page.touch('touchMove', [{ x: at.x, y: at.y - 5 * i }]);
   }
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   return at;
 }
 

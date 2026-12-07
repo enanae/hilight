@@ -3,7 +3,6 @@
  * not a lookup.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
 
@@ -35,7 +34,7 @@ export async function aWordReachedByMovingOnIsNotLookedUp(ctx) {
   await page.waitFor(`(${pressedWord})() !== undefined && (${pressedWord})() !== ${JSON.stringify(first.word)}`, { message: 'the panel moved on' });
   const next = await page.evaluate(`(${pressedWord})()`);
   // The diary notes a lookup once the panel is drawn, and saves a moment later.
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   const looked = await lookedUp(page);
   assert.ok(looked.includes(first.word), `the word asked for is looked up: ${looked}`);
   assert.ok(!looked.includes(next), `the word moved on to is not: ${next} in ${looked}`);
@@ -74,7 +73,7 @@ export async function theWordAfterAnIgnoreOpensOnItsFirstTab(ctx) {
   await page.clickButton('Ignore', { within: '.fix-tab', partial: true });
   const pressedWord = () => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.dataset.word;
   await page.waitFor(`(${pressedWord})() !== undefined && (${pressedWord})() !== ${JSON.stringify(first.word)}`, { message: 'the panel moved on' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const tab = await page.evaluate(() => window.__e2e.popup()?.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? null);
   assert.notEqual(tab, 'Fix', 'the next word does not open on the Fix tab');
   assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.fix-tab') ?? null), null);

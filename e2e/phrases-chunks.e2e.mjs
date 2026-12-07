@@ -67,7 +67,7 @@ async function select(page, [a, b, c], mobile = true) {
 
 async function choose(page, name) {
   // The sheet is placed in the frame after it opens.
-  await sleep(150);
+  await page.settled({ atLeast: 150 });
   const rect = await page.waitFor(
     (n) => {
       const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === n);

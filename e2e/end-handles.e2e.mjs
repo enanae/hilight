@@ -178,7 +178,7 @@ export async function aPressOnAHandleKeepsThePopupAndTheWord(ctx) {
   // A tap on the knob: nothing changes.
   const end = knob(await layout(page), 'end');
   await page.click(end.dot.x, end.dot.y);
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   assert.match((await popupLabel(page)) ?? '', /Definition of Marta/, 'the popup stayed on the word');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('Marta')), before, "the word's level did not change");
 }
@@ -202,7 +202,7 @@ export async function aSavedPhraseMadeLongerKeepsItsLevel(ctx) {
   await openWord(page, words[0]);
   await dragKnob(page, knob(await layout(page), 'end'), words[1]);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía', { message: 'the phrase Marta vivía' });
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía', { message: 'saved as Learning' });
   await sleep(300);

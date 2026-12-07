@@ -119,7 +119,7 @@ async function define(page, text, nth = 0) {
     { message: `the definition of ${text}`, timeout: 8000 },
     text,
   );
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // These tests are about the whole panel: a phone's sheet opens low (story LP1).
   await page.wholeSheet();
 }
@@ -147,7 +147,7 @@ function path(a, b, step = 8) {
 
 /** Drag a finger (or the mouse) over words, and wait for the phrase's sheet. */
 async function select(page, words) {
-  await sleep(150);
+  await page.settled({ atLeast: 150 });
   const points = path(words[0], words.at(-1));
   if (page.mobile) {
     await page.touch('touchStart', [points[0]]);
@@ -170,7 +170,7 @@ async function select(page, words) {
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.wholeSheet();
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
 }
 
 /** Choose a level in the open sheet's level row. */
@@ -222,7 +222,7 @@ function assertRoom(r, label) {
 async function shot(page, name) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await page.screenshot(`${SHOTS}/${name}.png`);
 }
 
@@ -277,7 +277,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     assert.ok(middle > 0);
     await choose(page, 'Known');
     await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '2'), { message: 'casa known' });
-    await sleep(200);
+    await page.settled({ atLeast: 200 });
     assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-body').scrollTop), middle, 'marking keeps the scroll');
   });
 }
@@ -299,7 +299,7 @@ export async function aWordLowOnThePageEndsJustAboveThePanel(ctx) {
   });
   await page.longPress(low.x, low.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls') && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel', timeout: 8000 });
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   const gap = await page.evaluate(() => {
     const word = window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect();
     return window.__e2e.popup().getBoundingClientRect().top - word.bottom;
@@ -315,10 +315,10 @@ export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
   const page = await openBook(ctx);
   // A phrase's panel is taller than a word's.
   await select(page, await wordsFrom(page, 'vivía', 3));
-  await sleep(800);
+  await page.settled({ atLeast: 800 });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const low = await page.evaluate(() => {
     // Above the footline and anything over the page's foot (the toast that says the phrase was kept).
     const covers = [...document.querySelectorAll('#footline, .toast, .slip, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
@@ -331,7 +331,7 @@ export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
   });
   await page.longPress(low.x, low.y);
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: `the panel for the low word (${JSON.stringify(low)})` });
-  await sleep(800);
+  await page.settled({ atLeast: 800 });
   const at = await page.evaluate(() => ({
     word: window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect().top,
     bar: document.querySelector('.running-head-title').getBoundingClientRect().bottom,
@@ -345,7 +345,7 @@ export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
   const casa = await page.wordRect('casa', 0);
   await page.longPress(casa.x, casa.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   // A point between two words, above the panel.
   const gap = await page.evaluate(() => {
     const h = window.__e2e;
@@ -379,10 +379,10 @@ export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ct
     await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
     const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.here-translate')));
     await page.waitFor(() => /Show the Spanish/.test(window.__e2e.popup().querySelector('.here-translate')?.textContent ?? ''), { message: 'Show the Spanish' });
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     const before = await button();
     await page.waitFor(() => window.__e2e.popup().querySelector('.phrase-translation-compact .phrase-translation-actions'), { message: 'the message', timeout: 12_000 });
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     await shot(page, `rt5-no-translation-${size.mobile === false ? 'desktop' : 'phone'}`);
     const after = await button();
     const texts = await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-translation-compact').textContent);
@@ -406,7 +406,7 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
   // Closing does not bring the phrase back.
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   assert.equal(await popupLabel(page), null, 'the phrase sheet does not come back');
 
   // A long press on another word while the phrase's sheet is open.
@@ -428,7 +428,7 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
     const label = await popupLabel(page);
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
     await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, label);
-    await sleep(100);
+    await page.settled({ atLeast: 100 });
   }
   assert.deepEqual(await outlines(page), [], 'stepping out of the phrase removes its outline');
 }
@@ -490,13 +490,13 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         assertRoom(await sheetRoom(page), `${label}, new phrase`);
         await choose(page, 'Learning');
         await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'saved' });
-        await sleep(200);
+        await page.settled({ atLeast: 200 });
         assertRoom(await sheetRoom(page), `${label}, saved phrase`);
         await page.tapOutsidePopup();
         await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });
         await select(page, await wordsFrom(page, 'dieron', 2));
         await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-like'), { message: '"Like your phrase"' });
-        await sleep(200);
+        await page.settled({ atLeast: 200 });
         const like = await sheetRoom(page);
         assertRoom(like, `${label}, like your phrase`);
         const likeLines = await page.evaluate(() => {

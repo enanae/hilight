@@ -20,8 +20,8 @@ import { scrollWithin } from '../scroll-within';
 const SMALL_TOC = 60;
 
 /**
- * The book's contents as a book page (story D2, mockup C1): each entry with its length in pages and as a short bar,
- * the entries read ticked and dimmed, and the one the reader is in shaded with how far in they are. Choosing an
+ * The book's contents as a plain grouped list (open points P3, Ane 7 Dec): each entry's name, with its length in pages
+ * (or "Read") in grey at the row's end, and the one the reader is in shaded, with a thin bar for how far in they are. Choosing an
  * entry goes there and closes the panel, and the slip offers the way back to the place left (back-to-place.ts). An
  * entry's children are rendered only while it is expanded; opening the panel expands the branch that holds the
  * current section.
@@ -248,20 +248,29 @@ interface EntriesProps {
 }
 
 /**
- * "Read", "You are here · 3 pages left" or "11 pages" under an entry's name (story RK1), and for an entry that is not
- * the story what it is ("Title page"); after a jump wider than a phone (W4), "Your place · 3 pages left" for the
- * entry left and "Viewing · 9 pages" for the one looked at.
+ * Under an entry's name, where the reader is (story RK1): "You are here", or after a jump wider than a phone (W4)
+ * "Your place" for the entry left and "Viewing" for the one looked at; for an entry that is not the story, what it is
+ * ("Title page"). Null for any other entry.
  */
-function entryNote(facts: EntryFacts | undefined, label: string, title: string, role: 'place' | 'looking' | null = null): string | null {
+function entryPlace(facts: EntryFacts | undefined, label: string, title: string, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
-  if (role === 'looking') return facts.pages ? `Viewing · ${pagesText(facts.pages)}` : 'Viewing';
-  const what = facts.kind === 'before' ? (label.toLowerCase() === title.trim().toLowerCase() ? 'Title page' : 'Before the story') : facts.kind === 'after' ? 'After the story' : null;
-  if (facts.state === 'read') return 'Read';
-  const where = role === 'place' ? 'Your place' : 'You are here';
-  if (facts.state === 'here') return facts.pagesLeft === null ? where : `${where} · ${pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l')}`;
-  if (what) return what;
-  if (!facts.pages) return null;
-  return pagesText(facts.pages);
+  if (role === 'looking') return 'Viewing';
+  if (facts.state === 'read') return null;
+  if (facts.state === 'here') return role === 'place' ? 'Your place' : 'You are here';
+  return facts.kind === 'before' ? (label.toLowerCase() === title.trim().toLowerCase() ? 'Title page' : 'Before the story') : facts.kind === 'after' ? 'After the story' : null;
+}
+
+/**
+ * At the row's end, in grey (open points P3, Ane 7 Dec): "Read", "3 pages left" in the entry the reader is in, or the
+ * entry's length, "11 pages". Null while the length is unknown.
+ */
+function entryPages(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
+  if (!facts) return null;
+  if (role !== 'looking') {
+    if (facts.state === 'read') return 'Read';
+    if (facts.state === 'here') return facts.pagesLeft === null ? null : pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l');
+  }
+  return facts.pages ? pagesText(facts.pages) : null;
 }
 
 function pagesText(pages: number): string {
@@ -280,8 +289,6 @@ function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): voi
   next.focus();
 }
 
-const MARKS: Record<EntryFacts['state'], string> = { read: '✓', here: '●', ahead: '' };
-
 function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
@@ -293,16 +300,16 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const about = facts.get(key);
         const state = key === placeKey ? 'here' : (about?.state ?? 'ahead');
         const role = key === lookingKey ? 'looking' : key === placeKey && placeKey !== currentKey ? 'place' : null;
-        const note = entryNote(about, label, title, role);
+        const place = entryPlace(about, label, title, role);
+        const pages = entryPages(about, role);
+        // How far into the entry the reader is, as a thin bar under the row, where its length is known (P3).
+        const done = state === 'here' && role !== 'looking' && about && about.pages !== null ? about.done : null;
         const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
         return (
           <li key={i} class={`toc-entry ${state}${role === 'looking' ? ' now' : ''}`}>
-            <div class="toc-row" style={nested ? { paddingInlineStart: `${depth * 16}px` } : undefined}>
-              <span class="toc-mark" aria-hidden="true">
-                {MARKS[state]}
-              </span>
+            <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--space-6) + ${depth * 16}px)` } : undefined}>
               {hasChildren ? (
                 <button
                   type="button"
@@ -321,7 +328,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                 class={isCurrent ? 'toc-link current' : 'toc-link'}
                 aria-current={isCurrent ? 'true' : undefined}
                 aria-labelledby={`${id}-name`}
-                aria-describedby={note ? `${id}-note` : undefined}
+                aria-describedby={[place && `${id}-note`, pages && `${id}-pages`].filter(Boolean).join(' ') || undefined}
                 disabled={!location}
                 onClick={() => location && choose(key, location, label)}
               >
@@ -331,19 +338,25 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                     {label}
                   </bdi>
                   {/* The app's words, not the book's: the entry's description, while its name is the chapter's alone. */}
-                  {note && (
+                  {place && (
                     <small id={`${id}-note`} class="toc-note" lang="en">
-                      {note}
+                      {place}
                     </small>
                   )}
                 </span>
-                {/* Its length only, one solid line: not a track to fill, which read as "did I lose my reading?" (RK1). */}
-                {about && about.length !== null && about.length > 0 && (
-                  <span class="toc-length" aria-hidden="true" style={{ width: `${Math.round(16 + 44 * about.length)}px` }} />
+                {pages && (
+                  <small id={`${id}-pages`} class="toc-pages" lang="en" dir="ltr">
+                    {pages}
+                  </small>
                 )}
                 {/* A row that takes you somewhere ends in › (rule 20). */}
                 <Icon name="chevron-right" class="row-go" />
               </button>
+              {done !== null && (
+                <span class="toc-progress" aria-hidden="true">
+                  <i style={{ width: `${Math.round(done * 100)}%` }} />
+                </span>
+              )}
             </div>
             {isOpen && (
               <ul>

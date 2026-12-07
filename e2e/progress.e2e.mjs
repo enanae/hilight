@@ -16,7 +16,6 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 const BOOK_ID = 'El reloj de la montaña\nPrueba E2E';
 
@@ -75,7 +74,7 @@ const footParts = (page) =>
 
 export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
   const page = await openSpanish(ctx);
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   const hidden = await footParts(page);
   assert.equal(hidden.known, null, 'no "% known" by default');
   await shot(page, 'pg1-reading');
@@ -84,7 +83,7 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .book-tabs, .settings-book'), { message: 'Settings' });
   await page.evaluate(() => [...document.querySelectorAll('.modal button, .modal [role="tab"]')].find((b) => /Try on/.test(b.textContent))?.click());
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await page.evaluate(() => [...document.querySelectorAll('.modal button, .modal [role="tab"]')].find((b) => b.textContent.trim() === 'Page')?.click());
   await page.waitFor(() => document.querySelector('.bottom-bar-known'), { message: 'How much you know, while reading' });
   const row = await page.evaluate(() => {
@@ -101,7 +100,7 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
     cells: ['Hide it on the page:true', 'Show it:false'],
     hint: 'The chapter end and Vocabulary still show how much you know.',
   });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'pg1-settings');
   const show = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.bottom-bar-known label')].at(-1)));
   await page.click(show.x, show.y);
@@ -119,7 +118,7 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
 
 export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()) } });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-line'), { timeout: 30_000, message: 'the share line' });
   const note = await page.evaluate(() => ({
@@ -139,7 +138,7 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-sorted-once', '1'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#footline .footline-row'), { timeout: 15_000, message: 'the book again' });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-what-counts'), { timeout: 30_000, message: 'What this counts' });
   assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-counts-box')), null, 'folded');
@@ -172,7 +171,7 @@ export async function phoneDiaryShowsLookUpsByMonth(ctx) {
 
 export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-learning': 'es' } });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   // Some words Known, so that the two books differ.
   for (const word of ['casa', 'puerta', 'agua']) {
     const r = await page.wordRect(word, 0, { scroll: true });
@@ -189,7 +188,7 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   });
   assert.match(line.text, /^(Easier for you than El reloj|Like El reloj for you|Harder for you than El reloj)$/);
   assert.equal(line.note, 'Compared with the book you are reading now, by how much of each text you know. Hold a cover to see its number.');
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'pg6-start');
   const cover = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-compared').closest('.start-starter, .start-recent-open').querySelector('.book-cover')));
   await page.longPress(cover.x, cover.y);
@@ -200,14 +199,14 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
 
 export async function phoneBookEndLeavesOutTwoSamePages(ctx) {
   const page = await openSpanish(ctx);
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   await page.goToChapter('La montaña');
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end'), { timeout: 10_000, message: 'the end of the book' });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const shown = await page.evaluate(() => ({
     title: window.__e2e.root().querySelector('.hl-book-end .hl-end-title').textContent,
     firstPage: window.__e2e.root().querySelector('.hl-first-page') !== null,
@@ -220,7 +219,7 @@ export async function phoneBookEndLeavesOutTwoSamePages(ctx) {
 /** On a computer: Vocabulary's note, the Diary's Over time and the book end's first page fit the column and the page. */
 export async function desktopProgressFitsTheColumn(ctx) {
   const page = await openSpanish(ctx, { stored: { 'hilight-diary': JSON.stringify(pastSittings()), 'hilight-learning': 'es' }, size: { width: 1280, height: 800, mobile: false } });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-lookups'), { timeout: 30_000, message: 'the look-up line' });
   const inside = await page.evaluate(() => {
@@ -253,14 +252,14 @@ export async function desktopProgressFitsTheColumn(ctx) {
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-first-page'), { timeout: 10_000, message: 'the first page then and today' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   const first = await page.evaluate(() => window.__e2e.root().querySelector('.hl-first-page-text').textContent);
   assert.match(first, /^Marta vivía en una casa pequeña junto al río\./, 'the story, not its heading');
   await shot(page, 'desktop-pg7-book-end');
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('.start-compared'), { timeout: 30_000, message: 'a cover compared' });
   await page.evaluate(() => document.querySelector('.start-compared').closest('.start-tile').scrollIntoView({ block: 'center' }));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'desktop-pg6-start');
   await page.close();
 }

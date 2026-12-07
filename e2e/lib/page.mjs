@@ -560,6 +560,77 @@ export class Page {
   }
 
   /** Open an epub through the app's own file input and wait for its words to be shown. */
+  /**
+   * Let the page settle after a step: wait `atLeast` ms (what a fixed sleep waited), then on until nothing moves for
+   * `quietMs`: no finite animation or transition running, the book's scroller still, and no change to the page or the
+   * book's text. Never shorter than the sleep it replaces, longer on a slow or busy machine, so a test that checks that
+   * something did NOT happen still gives it the same time. Gives up quietly after `timeout` (a page that never rests).
+   */
+  async settled({ atLeast = 0, quietMs = 100, timeout = 3000 } = {}) {
+    if (atLeast > 0) await sleep(atLeast);
+    await this.evaluate(
+      (quiet, limit) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          let changed = started;
+          const touch = () => (changed = performance.now());
+          const observer = new MutationObserver(touch);
+          const watch = (root) => root && observer.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+          watch(document.documentElement);
+          watch(window.__e2e?.root?.());
+          const scroller = window.__e2e?.scroller?.();
+          let top = scroller?.scrollTop;
+          const moving = () =>
+            document.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+          const check = (now) => {
+            if (scroller && scroller.scrollTop !== top) {
+              top = scroller.scrollTop;
+              changed = now;
+            }
+            if (moving()) changed = now;
+            if (now - changed >= quiet || now - started > limit) {
+              observer.disconnect();
+              resolve();
+            } else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        }),
+      quietMs,
+      timeout,
+    );
+  }
+
+  /**
+   * Wait until the book's scroller has stopped moving: its scroll position the same for `quietMs`. For a smooth page
+   * turn or scroll, in place of a fixed sleep that a slow or busy machine outlasts.
+   */
+  async scrollSettled({ quietMs = 150, timeout = 5000 } = {}) {
+    const settled = await this.evaluate(
+      (quiet, limit) =>
+        new Promise((resolve) => {
+          const scroller = window.__e2e.scroller();
+          const started = performance.now();
+          let last = scroller.scrollTop;
+          let lastLeft = scroller.scrollLeft;
+          let changed = started;
+          const check = (now) => {
+            if (scroller.scrollTop !== last || scroller.scrollLeft !== lastLeft) {
+              last = scroller.scrollTop;
+              lastLeft = scroller.scrollLeft;
+              changed = now;
+            }
+            if (now - changed >= quiet) resolve(true);
+            else if (now - started > limit) resolve(false);
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        }),
+      quietMs,
+      timeout,
+    );
+    if (!settled) throw new Error(`the page was still scrolling after ${timeout} ms`);
+  }
+
   async openBook(path, { timeout = 15_000 } = {}) {
     await this.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
     await this.waitForBook({ timeout });

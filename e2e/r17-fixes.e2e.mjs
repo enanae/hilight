@@ -3,7 +3,6 @@
  * the definition.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
 
@@ -30,7 +29,7 @@ export async function landscapeCardKeepsRoomForTheDefinition(ctx) {
   // The test pages start with taps that change the level: a hold opens the card.
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the card' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   const body = await page.evaluate(() => {
     const el = document.querySelector('.hl-popup-body');
     return el ? el.getBoundingClientRect().height : 0;
@@ -62,7 +61,7 @@ export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
     await page.key('Escape');
     await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed' });
     if (i === 1) {
-      await sleep(400);
+      await page.settled({ atLeast: 400 });
       assert.doesNotMatch(await slipText(), /Lots of underlined words/, 'not after two words');
     }
   }

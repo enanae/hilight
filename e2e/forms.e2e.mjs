@@ -18,7 +18,7 @@ const SHOTS = process.env.HILIGHT_SHOTS ?? null;
 async function shot(page, name) {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await page.screenshot(`${SHOTS}/${name}.png`);
 }
 
@@ -87,7 +87,7 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1' && window.__e2e.levelsOf('mostraba').join('') === '1', {
     message: 'both forms learning',
   });
-  await sleep(100);
+  await page.settled({ atLeast: 100 });
   const frames = await page.evaluate(() => {
     window.__recording = false;
     return window.__frames;
@@ -193,7 +193,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await openFormTool(page);
   const top = await eraTop();
   const stays = async (why) => {
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     assert.equal(await page.evaluate(() => window.__e2e.popupLabel() ?? null), 'Definition of era', why);
     assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
     assert.equal(await eraTop(), top, `${why}: the text did not move`);

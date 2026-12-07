@@ -36,7 +36,7 @@ async function tapInBook(page, selector) {
     { message: `the button ${selector}` },
     selector,
   );
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const again = await page.evaluate((sel) => window.__e2e.rect(window.__e2e.root().querySelector(sel)), selector);
   await page.click(again?.x ?? rect.x, again?.y ?? rect.y);
 }
@@ -96,7 +96,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     assert.ok(rect, `${size.name}: a word in the middle of the screen`);
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-controls .segmented, .hl-popup .hl-popup-controls button'), { message: 'the card with its levels' });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s5-card-${size.width}.png`);
     const shown = await page.evaluate((fn) => {
       const whole = new Function(`return (${fn})`)();
@@ -107,7 +107,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
 
     await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const tocRows = await page.evaluate(() => {
       const list = document.querySelector('#toc-panel .toc-list').getBoundingClientRect();
       const row = document.querySelector('#toc-panel .toc-link').getBoundingClientRect();
@@ -121,7 +121,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     await page.waitFor(() => document.querySelector('.vocab-panel.open .vt-unmarked'), { message: 'the line on words not marked yet' });
     await page.clickButton('Show them', { within: '#vocab-panel' });
     await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-row').length >= 5, { message: 'the word list' });
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const vocabRows = await page.evaluate(() => {
       const items = [...document.querySelectorAll('.vocab-panel.open .vb-row')];
       const list = document.querySelector('.vocab-panel.open .vocab-scroll').getBoundingClientRect();
@@ -144,7 +144,7 @@ export async function enterStartsPractice(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-start'), { message: 'the practice dialog' });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-card'), { message: 'the first card after Enter' });
   assert.ok(await page.evaluate(() => document.querySelector('.practice-content:is([open], .practice-column)') !== null), 'the dialog is still open');
@@ -212,12 +212,12 @@ export async function theWordCardWearsNoFocusRing(ctx) {
   const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
   await page.click(learning.x, learning.y);
   await page.waitFor((l) => window.__e2e.labelOf(window.__e2e.popup()) !== l, { message: 'moved on after Learning' }, first);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const afterClick = await ring();
   assert.equal(afterClick.outline, 'none', `no ring around the card after a click on Learning (on ${afterClick.label})`);
   await page.key('2');
   await page.waitFor((l) => window.__e2e.labelOf(window.__e2e.popup()) !== l, { message: 'moved on after the key 2' }, afterClick.label);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const afterKey = await ring();
   assert.equal(afterKey.outline, 'none', `no ring around the card after the key 2 (on ${afterKey.label})`);
 }
@@ -238,7 +238,7 @@ export async function closeWithOneThumb(ctx) {
   const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   // With a book open the one Close is the footline's, where ⋯ was (story DD2): the panel has no Close of its own.
   const bottomClose = await page.evaluate(() => {
     const b = document.querySelector('#btn-desk');
@@ -252,14 +252,14 @@ export async function closeWithOneThumb(ctx) {
 
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel again' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   const header = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-header')));
   await swipe(page, { x: header.x, y: header.y }, { x: header.x + 5, y: header.y + 200 });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
 
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('.modal[open] .modal-header')));
   await swipe(page, { x: title.x, y: title.y }, { x: title.x, y: title.y + 200 });
   await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'practice closed by a swipe down' });

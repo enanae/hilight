@@ -53,7 +53,7 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
   const before = await firstWordAtTheTop(page);
   // The level is written to IndexedDB in the background; a moment for it, as a reader would take.
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
 
   await page.reload();
   await page.waitForBook();
@@ -154,7 +154,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   await page.click(word.x, word.y);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
   const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
 
   const worker = join(ctx.buildDir, 'sw.js');
   const versionA = readFileSync(worker, 'utf8');
@@ -192,7 +192,7 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
 export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(() => localStorage.getItem('hilight-last-title') !== null, { message: "the book's title kept for the next start" });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const { identifier } = await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `(() => {
       const seen = { start: false, titleBeforeText: false, texts: 0 };

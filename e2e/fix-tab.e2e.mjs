@@ -11,7 +11,6 @@ export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 const SHOTS = process.env.FIX_SHOTS ?? '';
-const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
 async function shot(page, name) {
   if (!SHOTS) return;
@@ -33,7 +32,7 @@ async function openWord(page, text, nth = 0) {
   if (page.mobile) await page.longPress(word.x, word.y);
   else await page.rightClick(word.x, word.y);
   await page.waitFor((t) => (window.__e2e.popup()?.textContent ?? '').includes(t) && !/Looking up/.test(window.__e2e.popup().textContent), { message: `the panel of "${text}"` }, text);
-  await wait(page, 400);
+  await page.settled({ atLeast: 400 });
 }
 
 const tabs = (page) => page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('[role="tab"]') ?? [])].map((t) => t.textContent.trim()));
@@ -69,7 +68,7 @@ export async function formsNoLongerHoldsTheFixes(ctx) {
   await openWord(page, 'casa');
   await page.wholeSheet();
   await page.clickButton('Other forms', { within: '.hl-popup' });
-  await wait(page, 200);
+  await page.settled({ atLeast: 200 });
   const text = await tabText(page);
   assert.ok(text.length > 0, 'the Forms tab has text');
   assert.ok(!/Fix this word|Ignore|Counts as/.test(text), `Forms has none of the fixes: ${text}`);
@@ -87,7 +86,7 @@ export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const gap = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelectorAll('.fix-gap')[1]));
   assert.ok(gap.height >= 44, `a gap is a 44 px target (${gap.height})`);
   await page.click(gap.x, gap.y);
-  await wait(page, 150);
+  await page.settled({ atLeast: 150 });
   assert.match(await panelText(page), /After the change/);
   assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.fix-preview b')].map((b) => b.textContent).join('|')), 'ca|sa');
   await shot(page, 'phone-3-outline-tool');
@@ -154,7 +153,7 @@ export async function theFormsLeaveTheDefinitionTheWholeLine(ctx) {
   await shot(page, 'phone-7-forms-under-320');
   await page.click(before.next.x + before.next.width / 2, before.next.y + before.next.height / 2);
   await page.waitFor(() => !/\bera\b/.test(window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? 'era'), { message: 'the next word' });
-  await wait(page, 500);
+  await page.settled({ atLeast: 500 });
   const after = await layout();
   assert.equal(after.forms, null, 'the next word offers no forms');
   assert.deepEqual([after.next.x, after.next.y], [before.next.x, before.next.y], 'Next stays under the finger');
@@ -198,20 +197,20 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   assert.ok(here.cardBottom <= here.wordTop, `the card is above era (${JSON.stringify(here)})`);
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   const fix = await measure();
   assert.equal(fix.tabsTop, here.tabsTop, 'the tabs stay under the pointer');
   assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
   await shot(page, 'desktop-2-fix-low-word');
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');
   assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
   // era is in the chapter's first lines: the card's empty top row takes no room on Fix, so the tool fits above it.
   assert.equal(tool.scrolls, false, `the tool shows whole (${tool.over} px over)`);
   await page.clickButton('In context', { within: '.hl-popup' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
 }
 
@@ -225,7 +224,7 @@ export async function aPhraseMadeOneWordKeepsTheWholePanel(ctx) {
   await page.clickButton('Words', { within: '.hl-popup' });
   await page.clickButton('Make it one word', { within: '.hl-popup', reveal: true });
   await page.waitFor(() => window.__e2e.words('casa pequeña').length > 0, { message: 'casa pequeña as one word' });
-  await wait(page, 400);
+  await page.settled({ atLeast: 400 });
   const state = await page.evaluate(() => ({ low: window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), tabs: window.__e2e.popup()?.querySelector('.word-panel-tabs') !== null }));
   assert.deepEqual(state, { low: false, tabs: true }, 'the whole panel, with its tabs');
 }

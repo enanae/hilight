@@ -10,7 +10,6 @@
  *   for a new reader, and a reader's stored choice is kept.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
 
@@ -47,7 +46,7 @@ async function waitForWord(page, text) {
     { message: `the definition of ${text}`, timeout: 8000 },
     text,
   );
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
 }
 
 const shownWord = (page) => page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())?.replace('Definition of ', '') ?? null);
@@ -71,7 +70,7 @@ export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
   // As on iOS, where the field may not get focus: the keys arrive at the page.
   await page.evaluate(() => document.activeElement?.blur());
   for (const key of ['2', 'n', 's', 'k', ' ', 'ArrowRight']) await page.key(key);
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   assert.deepEqual(await page.evaluate(() => window.__e2e.counts()), before, 'no word changed level');
   assert.equal(await shownWord(page), word, 'the popup stayed on its word');
   assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('note-tab-field')), 'a typed key moved focus into the note field');

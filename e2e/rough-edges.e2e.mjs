@@ -19,7 +19,8 @@ export const timeouts = {
   phonePagesAreFullPages: 180_000,
 };
 
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 const SHOTS = process.env.HILIGHT_EDGE_SHOTS ?? null;
 const THEMES = SHOTS ? ['light', 'sepia', 'dark'] : ['light'];
 
@@ -53,7 +54,7 @@ async function openBook(ctx, size, theme) {
   }
   if (size.mobile !== false) await topBlur(page);
   await page.openBook(ctx.books.spanish);
-  await settle(300);
+  await settle(page, 300);
   return page;
 }
 
@@ -66,9 +67,9 @@ async function shot(page, name) {
 const closeAll = async (page) => {
   for (let i = 0; i < 3; i++) {
     await page.key('Escape');
-    await settle(150);
+    await settle(page, 150);
   }
-  await settle(300);
+  await settle(page, 300);
 };
 
 /**
@@ -175,7 +176,7 @@ export async function phonePagesAreFullPages(ctx) {
     for (const [name, sel] of PAGES) {
       await page.openPlace(name);
       await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 10_000 }, sel);
-      await settle(600);
+      await settle(page, 600);
       await shot(page, `phone375-${theme}-${name.toLowerCase()}`);
       if (theme !== 'light') {
         await closeAll(page);
@@ -208,7 +209,7 @@ export async function columnPagesWearTheSurfaces(ctx) {
   for (const [name, sel] of PAGES) {
     await page.openPlace(name);
     await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 10_000 }, sel);
-    await settle(500);
+    await settle(page, 500);
     const s = await surfaces(page, sel);
     if (name !== 'Vocabulary' && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
     // Vocabulary's list, Settings' contents page and Contents sit in rounded paper cards on the desk (R19).
@@ -234,13 +235,13 @@ export async function everySurfaceWhole(ctx) {
       for (const [name, sel] of [...PAGES, ['Text', '#text-sheet.open']]) {
         await page.openPlace(name);
         await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 10_000 }, sel);
-        await settle(500);
+        await settle(page, 500);
         if (label !== 'phone375') await shot(page, `${label}-${theme}-${name.toLowerCase()}`);
         for (const p of await cutShort(page, sel)) problems.push(`${label} ${name}: ${p}`);
         await closeAll(page);
       }
       await page.openDesk();
-      await settle(400);
+      await settle(page, 400);
       await shot(page, `${label}-${theme}-desk`);
       for (const p of await cutShort(page, '#desk')) problems.push(`${label} desk: ${p}`);
       await closeAll(page);
@@ -248,12 +249,12 @@ export async function everySurfaceWhole(ctx) {
       const word = await page.wordRect('casa', 0, { scroll: true });
       await page.longPress(word.x, word.y);
       await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-controls'), { message: 'the word panel', timeout: 8000 });
-      await settle(500);
+      await settle(page, 500);
       if (size.mobile !== false) await page.wholeSheet();
-      await settle(400);
+      await settle(page, 400);
       for (const tab of ['In context', 'Definitions', 'Other forms', 'Note', 'Fix']) {
         await page.clickButton(tab, { within: '.hl-popup' });
-        await settle(300);
+        await settle(page, 300);
         await shot(page, `${label}-${theme}-word-${tab.replace(' ', '').toLowerCase()}`);
         for (const p of await cutShort(page, '.hl-popup')) problems.push(`${label} word panel, ${tab}: ${p}`);
       }

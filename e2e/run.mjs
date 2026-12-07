@@ -3,20 +3,23 @@
  * End-to-end tests: the built app in headless Chrome, driven over the
  * DevTools protocol. Node 22 built-in modules only.
  *
- *   node e2e/run.mjs [--reuse] [--dist] [filter ...]
+ *   node e2e/run.mjs [--reuse] [--dist] [--jobs=N] [filter ...]
  *
- * --reuse   serve the last e2e build (e2e/.artifacts/build) without building
+ * --reuse   serve the last e2e build (e2e/.artifacts/build) without building, unless the app changed since
  * --dist    serve dist/ as it is, without building
+ * --files=a.e2e.mjs,b.e2e.mjs  only these test files
+ * --jobs=N  run the test files in N runs side by side, each with its own Chrome, server and copy of the build
+ *           (the files are dealt out longest first; a file's tests stay together, in order)
  * filter    run only tests whose "file:name" contains one of the filters
  *
  * Exit codes: 0 all passed, 1 a test failed, 2 the setup failed,
  * 77 no Chrome was found (CI can treat it as skipped).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
@@ -39,8 +42,14 @@ const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };
 const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar', 'ru', 'hi', 'th', 'vi', 'tr', 'pl', 'nl', 'sv', 'nb', 'da', 'fi'];
 
 const args = process.argv.slice(2);
-const flags = new Set(args.filter((a) => a.startsWith('--')));
+const flags = new Set(args.filter((a) => a.startsWith('--') && !a.includes('=')));
+const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
 const filters = args.filter((a) => !a.startsWith('--'));
+const JOBS = Math.max(1, Number(option('jobs') ?? 1) || 1);
+/** Only these test files (names as in e2e/, comma-separated). */
+const ONLY_FILES = option('files')?.split(',') ?? null;
+/** One of the runs of a side-by-side run (--jobs): it leaves the failures folder to the run that started it. */
+const PART = flags.has('--part');
 
 // ─── Cleanup, also on Ctrl-C ───────────────────────────────────────────
 
@@ -96,6 +105,27 @@ function build() {
   console.log(`Built the app in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
 }
 
+/** The newest change to a file the build is made from, in ms. */
+function newestSource() {
+  let newest = 0;
+  const visit = (path) => {
+    const stat = statSync(path);
+    if (stat.isDirectory()) for (const name of readdirSync(path)) visit(join(path, name));
+    else newest = Math.max(newest, stat.mtimeMs);
+  };
+  for (const path of ['src', 'public', 'index.html', 'vite.config.ts', 'package.json']) if (existsSync(join(ROOT, path))) visit(join(ROOT, path));
+  return newest;
+}
+
+/** Whether --reuse can serve the last build: it exists and no source file changed after it was made. */
+function lastBuildIsCurrent() {
+  const index = join(BUILD, 'index.html');
+  if (!existsSync(index)) return false;
+  if (newestSource() <= statSync(index).mtimeMs) return true;
+  console.log('--reuse: the app changed since the last build, so it is built again.');
+  return false;
+}
+
 function freePort() {
   return new Promise((resolvePort, reject) => {
     const server = createServer();
@@ -120,7 +150,8 @@ function previewServer(outDir, port) {
     },
     async start() {
       if (child) return;
-      child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', outDir, '--port', String(port), '--strictPort', '--host', '127.0.0.1'], {
+      // --bypass-lock: the runs of --jobs each serve their own copy of the build at once.
+      child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', outDir, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
         cwd: ROOT,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
@@ -158,7 +189,9 @@ function previewServer(outDir, port) {
 
 /** Test files and their exported functions, in the order they are written in the file. */
 async function loadTests() {
-  const files = readdirSync(E2E).filter((f) => f.endsWith('.e2e.mjs')).sort();
+  const files = readdirSync(E2E)
+    .filter((f) => f.endsWith('.e2e.mjs') && (!ONLY_FILES || ONLY_FILES.includes(f)))
+    .sort();
   const tests = [];
   for (const file of files) {
     const path = join(E2E, file);
@@ -200,7 +233,7 @@ async function main() {
   }
 
   const runStarted = Date.now();
-  rmSync(FAILURES, { recursive: true, force: true });
+  if (!PART) rmSync(FAILURES, { recursive: true, force: true });
   mkdirSync(FAILURES, { recursive: true });
 
   const tests = await loadTests();
@@ -208,10 +241,11 @@ async function main() {
     console.log(`No tests match ${filters.join(', ')}.`);
     return EXIT.failed;
   }
+  if (JOBS > 1 && !PART) return runSideBySide(tests, runStarted);
 
   let outDir = BUILD;
   if (flags.has('--dist')) outDir = join(ROOT, 'dist');
-  else if (!flags.has('--reuse') || !existsSync(join(BUILD, 'index.html'))) build();
+  else if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
   if (!existsSync(join(outDir, 'index.html'))) throw new Error(`${outDir} has no index.html`);
   // The small table of word forms that pages made with formTables: 'small' get (not into dist/).
   if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
@@ -364,6 +398,81 @@ async function main() {
   if (count('FAIL') + count('KNOWN') > 0) console.log(`Screenshots and logs of failures: ${FAILURES.replace(`${ROOT}/`, '')}/`);
   // A known defect is reported and does not fail the run; a test marked as a defect that passes does, so the mark is removed.
   return count('FAIL') + count('FIXED?') > 0 ? EXIT.failed : EXIT.ok;
+}
+
+// ─── Side by side (--jobs) ─────────────────────────────────────────────
+
+/** Copy a folder as hard links (in no time, with no space), copying for real the files `ownCopy` names. */
+function linkTree(from, to, ownCopy) {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const source = join(from, entry.name);
+    const target = join(to, entry.name);
+    if (entry.isDirectory()) linkTree(source, target, ownCopy);
+    else if (ownCopy(source)) copyFileSync(source, target);
+    else linkSync(source, target);
+  }
+}
+
+/**
+ * Deal the test files out to JOBS runs of this script, longest first (by line count, a stand-in for time), and
+ * run them at once. Each run gets its own Chrome, server and port, and its own copy of the build: a test may
+ * change a file in the build (storage.e2e.mjs rewrites sw.js) or stop the server (offline), which would reach
+ * the other runs' tests if they shared them. The copy links the files, apart from the few a test writes.
+ */
+async function runSideBySide(tests, runStarted) {
+  if (flags.has('--dist')) throw new Error('--jobs works on the e2e build; leave out --dist');
+  if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
+  writeFormTables(join(BUILD, 'e2e-forms'));
+  const files = [...new Set(tests.map((t) => t.file))];
+  const weight = (file) => readFileSync(join(E2E, file), 'utf8').split('\n').length;
+  const shares = Array.from({ length: Math.min(JOBS, files.length) }, () => ({ files: [], weight: 0 }));
+  for (const file of files.sort((a, b) => weight(b) - weight(a))) {
+    const lightest = shares.reduce((a, b) => (b.weight < a.weight ? b : a));
+    lightest.files.push(file);
+    lightest.weight += weight(file);
+  }
+  console.log(`${tests.length} tests in ${files.length} files, in ${shares.length} runs side by side.\n`);
+
+  const children = shares.map((share, i) => {
+    const dir = join(ARTIFACTS, `build-${i + 1}`);
+    rmSync(dir, { recursive: true, force: true });
+    // Files a test or the run writes (sw.js, e2e-forms/) get copies of their own, so a write does not reach the other copies.
+    linkTree(BUILD, dir, (path) => /^(sw\.js|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
+    cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--files=${share.files.join(',')}`, ...filters], {
+      cwd: ROOT,
+      env: { ...process.env, HILIGHT_BUILD_DIR: dir },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    lastResorts.push(() => child.exitCode === null && child.kill('SIGKILL'));
+    const summary = { passed: 0, failed: 0, known: 0, fixed: 0 };
+    let rest = '';
+    const onData = (data) => {
+      rest += data;
+      const lines = rest.split('\n');
+      rest = lines.pop();
+      for (const line of lines) {
+        const totals = line.match(/^(\d+) passed, (\d+) failed, (\d+) failing on a known app defect, (\d+) marked/);
+        if (totals) [summary.passed, summary.failed, summary.known, summary.fixed] = totals.slice(1).map(Number);
+        // Each run's own header, summary and pointer to the failures folder are left out: the totals come at the end.
+        else if (!/^(Chrome|HeadlessChrome|Built the app|Screenshots and logs of failures)/.test(line) && line.trim() !== '') console.log(line);
+      }
+    };
+    child.stdout.on('data', onData);
+    child.stderr.on('data', onData);
+    return new Promise((done) => child.on('exit', (code) => done({ code, summary })));
+  });
+  const runs = await Promise.all(children);
+  const sum = (key) => runs.reduce((n, r) => n + r.summary[key], 0);
+  console.log(
+    `\n${sum('passed')} passed, ${sum('failed')} failed, ${sum('known')} failing on a known app defect, ` +
+      `${sum('fixed')} marked as defects but passing; ${seconds(Date.now() - runStarted)} in all (${shares.length} runs side by side).`,
+  );
+  if (sum('failed') + sum('known') > 0) console.log(`Screenshots and logs of failures: ${FAILURES.replace(`${ROOT}/`, '')}/`);
+  const broken = runs.find((r) => r.code !== EXIT.ok && r.code !== EXIT.failed);
+  if (broken) return broken.code;
+  return runs.some((r) => r.code === EXIT.failed) ? EXIT.failed : EXIT.ok;
 }
 
 let code;

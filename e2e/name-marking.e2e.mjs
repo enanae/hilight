@@ -46,13 +46,13 @@ async function openWord(page, text, nth = 0) {
   if (page.mobile) await page.longPress(word.x, word.y);
   else await page.rightClick(word.x, word.y);
   await page.waitFor((t) => (window.__e2e.labelOf(window.__e2e.popup()) ?? '').endsWith(t) && !/Looking up/.test(window.__e2e.popup().textContent), { message: `the sheet of "${text}"` }, text);
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   return line(page);
 }
 
 async function press(page, box) {
   await page.click(box.x, box.y);
-  await wait(page, 500);
+  await page.settled({ atLeast: 500 });
 }
 
 export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(ctx) {
@@ -140,7 +140,7 @@ export async function aPickedPhraseCanBeNamed(ctx) {
   await wait(page, 16);
   await page.touch('touchEnd', []);
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
-  await wait(page, 500);
+  await page.settled({ atLeast: 500 });
   const box = await page.evaluate(() => {
     const button = window.__e2e.popup().querySelector('.level-band-ignore:not(:disabled)');
     return button ? window.__e2e.rect(button) : null;
@@ -156,7 +156,7 @@ export async function onALaptopTheCardOffersTheWholeNameAndKeyITakesIt(ctx) {
   assert.equal(ruiz.button, 'Ignore all of it', `the card's line (${ruiz.text})`);
   assert.ok(ruiz.outline, 'with the dashed outline');
   await page.key('i');
-  await wait(page, 500);
+  await page.settled({ atLeast: 500 });
   assert.equal((await line(page)).label, 'Definition of hablaba', 'I takes the whole name and moves on');
   assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
 }
@@ -175,7 +175,7 @@ export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx)
   await page.evaluate(() => document.querySelector('.vocab-aside .vocab-names-btn').click());
   await page.waitFor(() => document.querySelectorAll('.vocab-aside-list li').length === 2, { message: 'both ignored words listed' });
   await page.evaluate(() => document.querySelector('.vocab-aside-list button').click());
-  await wait(page, 1000);
+  await page.settled({ atLeast: 1000 });
   const shown = await page.evaluate(() => {
     const list = document.querySelector('.vocab-aside-list');
     if (!list) return null;
@@ -219,7 +219,7 @@ export async function theUndoMessageGoesWhenSortOpens(ctx) {
   await press(page, marta.ignore);
   await page.openPlace('Sort');
   await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
-  await wait(page, 800);
+  await page.settled({ atLeast: 800 });
   const left = await page.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent).filter((t) => /Ignored/.test(t)));
   assert.deepEqual(left, [], 'no undo message left over the sorting pile');
 }

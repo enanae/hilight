@@ -423,7 +423,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 
 **From:** iPhone round IN7, built in `iphone-controls.css`.
 
-**(gap)** `greyed-out.css` still describes a dashed edge. `iphone-controls.css` overrides it, so the old file should go.
+Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56) in `theme-tokens.css`; `greyed-out.css` is gone. `tests/tokens.test.ts` keeps the label between 2.9 and 3.6:1.
 
 ### Close, Back, Undo
 - **Close:**
@@ -502,6 +502,8 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **Why:** The tools menu mixed drawn desk objects and line icons; readers noticed, and did not read the drawn objects as a desk. Stock icons (pencil, database cylinder, branching nodes) said nothing about this app, and the Forms one did not say forms. Icons of different footprint and detail look unbalanced side by side in a tab row.
 
 **From:** brand round; open points P4 (locked by Ane 7 Dec); shared components icon pass (7 Dec, drawings in shared-parts/icons/). Gerd (cataracts) found thin icons fuzzy.
+
+Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Text a big and a small A); `DeskIcon.tsx` is gone. Sort goes back to the tray with a word slip (shared parts build, SP7). The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
 
 ---
 
@@ -612,7 +614,4 @@ Still to do, each a settled rule that some screens break:
 | Undo | One look everywhere (part 7): the shared components build. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
-| `greyed-out.css` | Remove its dashed edge. |
 | Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |
-| Dark red delete text | "Forget all my words" measures 4.2:1 on its soft fill in dark; raise it to 4.5:1. |
-| Grey labels in Contents | "You are here" and pages measure 4.1 to 4.3:1; raise to 4.5:1. |

@@ -77,7 +77,7 @@ async function markWords(page, count) {
 /** Drag along "Marta vivía en" and mark the phrase Learning. */
 async function savePhrase(page) {
   await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const run = await page.evaluate(() => {
     const h = window.__e2e;
     const words = h.words();
@@ -119,7 +119,7 @@ async function writeNote(page) {
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
   for (const char of NOTE) await page.key(char);
   await page.key('Enter');
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   await closePopup(page);
 }
 

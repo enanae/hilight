@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { writeEdgeBooks } from './edge-books.mjs';
-import { DESKTOP, PHONE, active, define, openApp, sleep, snap } from './edge-lib.mjs';
+import { DESKTOP, PHONE, active, define, openApp, snap } from './edge-lib.mjs';
 
 export const knownDefects = {};
 
@@ -39,7 +39,7 @@ export async function badFilesOnTheStartScreen(ctx) {
     if (!shown) problems.push(`${name}: no message`);
     const s = await page.evaluate(() => ({ start: !document.querySelector('#upload-area.hidden'), reader: document.querySelector('#reader-area.open') !== null, busy: window.__e2e.busy() }));
     if (!s.start || s.reader || s.busy) problems.push(`${name}: ${JSON.stringify(s)}`);
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
   }
   assert.deepEqual(problems, []);
   // A file that is not a book at all: the screen that names the cause (story O4), and back to the start.
@@ -57,13 +57,13 @@ export async function badFileWhileReadingKeepsTheBook(ctx) {
   const files = await books(ctx);
   const page = await openApp(ctx);
   await page.evaluate(() => window.__e2e.scroller().scrollTo(0, 600));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const top = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   const words = await page.evaluate(() => window.__e2e.words().length);
   for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub']) {
     await page.setInputFiles(FILE_INPUT, [files[name]]);
     await page.waitFor(() => document.querySelector('.error-toast'), { message: `a message for ${name}` });
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
   }
   const s = await page.evaluate(() => ({ words: window.__e2e.words().length, top: window.__e2e.scroller().scrollTop, busy: window.__e2e.busy(), title: document.querySelector('#book-title')?.textContent }));
   assert.equal(s.words, words, 'the same words are on the page');
@@ -142,7 +142,7 @@ export async function secondBookChosenWhileTheFirstLoads(ctx) {
   await page.setInputFiles(FILE_INPUT, [ctx.books.large]);
   await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
   await page.waitFor(() => window.__e2e.words().length === 1 && !window.__e2e.busy(), { timeout: 20_000, message: 'the second book alone on the page' });
-  await sleep(2500);
+  await page.settled({ atLeast: 2500 });
   const title = () => page.evaluate(() => document.querySelector('#book-title')?.textContent);
   assert.equal(await title(), 'Libro de prueba', 'still the second book once the first had time to finish');
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 1);
@@ -158,7 +158,7 @@ export async function largeBookChosenAfterASmallOne(ctx) {
   await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
   await page.setInputFiles(FILE_INPUT, [ctx.books.large]);
   await page.waitFor(() => document.querySelector('#book-title')?.textContent === 'El libro largo' && window.__e2e.words().length > 50 && !window.__e2e.busy(), { timeout: 30_000, message: 'the large book shown' });
-  await sleep(1500);
+  await page.settled({ atLeast: 1500 });
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El libro largo');
 }
 
@@ -178,7 +178,7 @@ export async function oneHugeParagraph(ctx) {
   await page.key('Escape');
   // A long press on a word in the middle of the scrolled text.
   await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight / 2));
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const mid = await page.evaluate(() => {
     const h = window.__e2e;
     const span = h.words().find((s) => h.inView(s));
@@ -234,10 +234,10 @@ export async function reloadWithEachSurfaceOpen(ctx) {
   const problems = [];
   for (const [name, open] of Object.entries(OPEN)) {
     await page.evaluate(() => window.__e2e.scroller().scrollTo(0, 400));
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     await open(page);
     // The reading position is kept a second after scrolling stops, and when the page is left.
-    await sleep(1500);
+    await page.settled({ atLeast: 1500 });
     const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
     await page.reload();
     try {
@@ -246,7 +246,7 @@ export async function reloadWithEachSurfaceOpen(ctx) {
       problems.push(`${name}: ${error.message}`);
       break;
     }
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
     const s = await snap(page);
     if (s.toc || s.vocab || s.text || s.menu || s.dialog || s.popup) problems.push(`${name}: something is open after the reload: ${JSON.stringify(s)}`);
     const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
@@ -265,11 +265,11 @@ export async function backAndForwardWithASurfaceOpen(ctx) {
   for (const name of ['help', 'vocabulary', 'definition', 'text']) {
     const page = await openApp(ctx);
     await OPEN[name](page);
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     await page.evaluate(() => setTimeout(() => history.back(), 0));
     await page.waitFor(() => location.href === 'about:blank', { timeout: 8000, message: 'left the app' }).catch(() => problems.push(`${name}: Back did not leave the app`));
     await page.session.send('Runtime.evaluate', { expression: 'history.forward()' }).catch(() => {});
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     try {
       await page.waitFor(() => location.href.includes('/hilight/') && window.__e2e && window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 12_000, message: 'back in the app with the book' });
     } catch (error) {
