@@ -13,6 +13,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { levels } from '../../state';
 import { levelWord } from '../LevelMark';
 import { Icon } from '../Icon';
+import { PickOne } from '../PickOne';
 import { Key, Snippet, TopLine } from './sort-parts';
 
 // After the pass, a Know it answer is named by its level, as everywhere else (R18 Q8).
@@ -80,14 +81,14 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
                 </AnswerMark>
                 <Snippet item={item} lang={sort.language} />
               </div>
-              <div class="joined-row sort-check-answers" role="group" aria-label={`Answer for ${item.word}`}>
-                {/* "A name" is no longer offered: a word once sorted so shows as pressed Ignored (one Ignore, Ane 6 Dec). */}
-                {ANSWERS.filter((a) => a !== 'name').map((a) => (
-                  <button type="button" key={a} aria-pressed={given === a || (a === 'skip' && given === 'name')} onClick={() => onChange(i, a)}>
-                    <span class="cell-label">{a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a]}</span>
-                  </button>
-                ))}
-              </div>
+              {/* "A name" is no longer offered: a word once sorted so shows as pressed Ignored (one Ignore, Ane 6 Dec). */}
+              <PickOne
+                label={`Answer for ${item.word}`}
+                class="sort-check-answers"
+                value={given === 'name' ? 'skip' : given}
+                onChange={(a) => onChange(i, a)}
+                options={ANSWERS.filter((a) => a !== 'name').map((a) => ({ value: a, label: a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a] }))}
+              />
             </div>
           );
         })}

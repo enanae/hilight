@@ -23,6 +23,7 @@ import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
+import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
 
@@ -72,15 +73,17 @@ function DiaryList(): JSX.Element {
       ) : (
         <>
           {here && (
-            <div class="joined-row diary-scope" role="group" aria-label="Which sessions">
-              <button type="button" aria-pressed={scope === 'book'} onClick={() => setScope('book')}>
-                <span class="cell-label">This book</span>
-              </button>
-              <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
-                {/* Sessions of this language only (R20 L13): the name says so. */}
-                <span class="cell-label">All {languageName(lang)} books</span>
-              </button>
-            </div>
+            <PickOne
+              label="Which sessions"
+              class="diary-scope"
+              value={scope}
+              onChange={setScope}
+              options={[
+                { value: 'book' as const, label: 'This book' },
+                // Sessions of this language only (R20 L13): the name says so.
+                { value: 'all' as const, label: <>All {languageName(lang)} books</> },
+              ]}
+            />
           )}
           {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
           {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
