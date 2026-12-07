@@ -310,14 +310,16 @@ The values are in `theme-tokens.css`. These are the meanings.
 
 | Meaning | Token | Light / sepia / dark | Used for | Never for |
 |---|---|---|---|---|
-| Page | `--bg`, `--paper` | warm white / cream / near-black | the book, scrolling bodies | |
-| Desk tone | `--desk` | a step darker than paper | bars that stay put, behind grouped cards | the book page |
+| Page | `--bg`, `--paper` | warm white (`#fffcf4` cards) / cream / warm near-black (`#2a2520` cards) | the book, scrolling bodies | |
+| Desk tone | `--desk` | a step darker than paper: light cream `#f4edde`, sepia `#e7dcc1`, dark `#1b1814` | bars that stay put, behind grouped cards | the book page |
 | Ink | `--text` | near-black / brown-black / warm light grey | text, the main button by day, the chosen cell | |
+| Second ink | `--ink2` | strong warm ink (light `#3f382f`, sepia `#463a2d`, dark `#cfc9be`) | second-level text: row values, ›, subtitles, definitions in lists, unchosen tabs, book progress lines | |
+| Grey | `--muted` | warm grey-brown (light `#685b45`) | hints only: the search placeholder, help notes, the line under a chosen level | everyday text (it made the app look bland, Ane 7 Dec) |
 | Main button | `--primary-fill` | ink by day; muted paper (about `#CFC8B8`) at night | the one main action per screen | more than one button per screen |
 | Soft fill | `--fill` | a faint tint of ink | ordinary buttons, the track of a pick-one row | |
-| Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count | controls |
+| Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count (the number in `--unknown`) | controls |
 | Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark | chosen states, buttons, decoration |
-| Known | `--known` | green | its count only | "correct", buttons, storage |
+| Known | `--known` | green | its count only (the number in `--known`) | "correct", buttons, storage |
 | Danger | `--danger` | red | text of a delete action, after a question | fills |
 | Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
 
@@ -325,6 +327,13 @@ The values are in `theme-tokens.css`. These are the meanings.
 - Colour carries meaning, so a colour used for two things loses both.
 - Blue as links and progress, green as "correct", and teal or violet in storage were all counted as off-palette in the brand round.
 - Yellow beyond Learning was "overdone".
+
+**Warm, not grey (Ane, 7 Dec 13:15-13:31 UTC):** there was "too much grey (the faded ink) tone", which made the app "bland and uninviting". The fix has three parts, and the readers ranked the three together first (1.4 against 4.8 for the grey look; 5 of 8 first):
+- **Warm neutrals.** Desk, cards, soft fills and hairlines carry a warm tint instead of grey. Fills, separators and shadows use the desk's own hue (light: `rgba(110,85,30,…)`; dark: `rgba(255,226,186,…)`).
+- **Ink first.** Second-level text is the strong `--ink2`, not grey. Section headings are 15 px 600 ink. Grey is kept for hints.
+- **Colour where it means something.** Counts of words wear their level's colour on the number only ("**3** new words", "**20** words … still unknown", "Marked **20** Known"). The "Hi" mark is a drawn highlighter stroke in the brand yellow `--hi`, the only brand-yellow accent. Controls never take a level colour.
+- **Light stays light, and apart from sepia.** Light is a light cream (desk `#f4edde`, lightness about 91 %); sepia is darker and tanner (desk `#e7dcc1`, about 83 %). A warmer light that drifted to sepia's beige was turned down, and so was a lighter light that went grey. Ane picked cream over apricot and rose linen.
+- **Keep it calm.** Per-level coloured counts appear only on Today and the chapter end; elsewhere one count in ink. Counts are 600 on the number only, never whole lines.
 
 **Night main button (locked 7 Dec, open points P7):** muted paper, about `#CFC8B8`, with ink text (10.1:1). It replaces light paper, which glared, and a warm grey, which read as greyed out.
 
@@ -347,7 +356,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   | 28 | title, headword |
   | 20 | list words, a sentence |
   | 17 | body, buttons |
-  | 15 | tabs, segmented rows |
+  | 15 | tabs, segmented rows, section headings |
   | 13 | grey second lines |
 
 - **Laptop sizes, five only:** 12, 14, 16, 18, 24.
@@ -394,7 +403,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - A choice that changes in place sits on its card as a joined row of fixed height, so nothing below it moves. A choice of several things at once (practice steps) is a list of rows with a tick, never iPhone switches (the raised thumb was "too iPhone gimmicky").
 - Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples.
 - A cell holds one thing: a picture or one short word. Never a name, a dot and a number squeezed into one small cell. Ane found the Vocabulary level filter built that way cramped and "not in line with the rest of the app" (7 Dec). The filter is "All" plus the same "Aa" samples as the level row, and the count lives in the search field ("Search 1,335 words"). Holding a sample shows its name, as in the level row.
-- The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (`#bdb8ae`, dark label), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
+- The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (warm `#c9bda9`, dark label; was `#bdb8ae` before the warm palette), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
 
 **Why:**
 - A shape that always means the same thing can be read at a glance.
@@ -439,13 +448,15 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 ### Tabs: parts of a place
 **Rule** (shared components, 7 Dec):
 - Tabs switch between parts of a place (Settings, Help, the word page and the word panel). They are plain words in the bottom band, at the top level only: never tabs inside tabs.
-- Each word has an equal share of the band to press. The chosen tab is the word in ink, weight 600, with a 3 × 28 px rounded ink bar **above** the word. The other words are a readable grey, checked in sepia.
-- The bar sits above the word so it cannot read as an underlined link or as the lilac Unknown underline.
+- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 60 px row.
+- **Chosen:** a 56 × 32 soft-fill pill (`--fill-strong`) behind the icon, ink icon, ink word at 600. **Others:** icon and word in second ink (`--ink2`).
+- No bar or underline, so a tab cannot read as a link or as the lilac Unknown underline. No ink fill, so a tab never looks like the main button or a chosen joined cell.
+- Short tab words so four fit at 15 px on a 375 px phone: In context / Test / Forms / Fix.
 - An inner page hides the tabs and shows "‹ Settings | Close" (Back narrower than Close). On laptop, Esc goes back one step.
-- Vocabulary's Words / Phrases switch takes the same tab look, still in its title row.
-- Word page and word panel tabs: In context / Test yourself / Other forms / Fix, above the level row.
+- Vocabulary's Words / Phrases switch takes the same parts, laid out sideways in its title row: a 22 px icon beside the word, and the soft pill wraps both (36 px drawn, 44 px target).
+- Word page and word panel tabs: In context / Test / Forms / Fix, above the level row.
 
-**Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. Tabs inside tabs cut content off square (INSPECT-7).
+**Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. In the tab riffs (7 Dec) icon + word with a soft pill ranked first (1.38, 5 of 8 first): the icon gives each tab its own centre on crowded rows, and the soft pill matches the soft buttons; plain words with a bar (1.88) looked like text, not like part of an app of soft buttons; ink capsules (4.25) looked like main buttons. Tabs inside tabs cut content off square (INSPECT-7).
 
 **From:** shared components round, part 2 (7 Dec).
 
