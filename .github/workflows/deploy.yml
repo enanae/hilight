@@ -25,8 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # A known serious problem in a package the app ships stops the deploy.
-      - run: npm audit --omit=dev --audit-level=high
+      # npm audit runs every night instead (nightly-audit.yml), so a newly published advisory does not block a deploy.
       - run: npm run typecheck
       # Kiwi's Korean model (about 97 MB) is served from this site; fetched from PyPI and checked against its SHA-256 (tools/kiwi-model.mjs).
       - run: npm run kiwi-model
