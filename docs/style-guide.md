@@ -392,7 +392,8 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - A joined row of cells with no gaps means "pick one option". The choice is applied in the background and never takes you out of the menu.
 - Use it for every pick-one choice: levels, colours, line spacing, 6 / 12 / 20, filters. Use it for nothing else, and **not for tabs** that switch between parts of a place (they have their own look, below).
 - A choice that changes in place sits on its card as a joined row of fixed height, so nothing below it moves. A choice of several things at once (practice steps) is a list of rows with a tick, never iPhone switches (the raised thumb was "too iPhone gimmicky").
-- Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples with their counts.
+- Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples.
+- A cell holds one thing: a picture or one short word. Never a name, a dot and a number squeezed into one small cell. Ane found the Vocabulary level filter built that way cramped and "not in line with the rest of the app" (7 Dec). The filter is "All" plus the same "Aa" samples as the level row, and the count lives in the search field ("Search 1,335 words"). Holding a sample shows its name, as in the level row.
 - The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (`#bdb8ae`, dark label), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
 
 **Why:**
