@@ -1382,21 +1382,23 @@
   padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-control);
 }
+/* Previous and Next share the room either side of Back to list equally, so stepping from row to row never resizes them:
+   the button just pressed stays under the finger whatever the next neighbour's name (press-in-place rule). */
 .vt-word-nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 8px;
 }
 .vt-word-back {
-  flex: 1 0 auto;
   min-height: 44px;
 }
-/* A neighbour takes the room its name needs; Back to list keeps its whole label. Where a name would be cut, both
-   neighbours show their arrows only (SheetFrame.tsx). */
+/* Where a name would be cut, both neighbours show their arrows only (SheetFrame.tsx); the buttons keep their size. */
 .vt-word-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 44px;
   min-height: 44px;
   padding: 0 10px;
@@ -1406,10 +1408,6 @@
 .vt-word-step-name {
   min-width: 0;
   overflow: hidden;
-}
-.vt-word-nav.arrows-only .vt-word-step {
-  flex: none;
-  width: 52px;
 }
 .vt-word-nav.arrows-only .vt-word-step-name {
   display: none;

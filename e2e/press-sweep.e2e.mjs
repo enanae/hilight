@@ -194,3 +194,135 @@ export async function desktopSettingsButtonsStay(ctx) {
   });
   report('Settings, laptop', result);
 }
+
+/** Where the element matching `selector` is, to the pixel; null when there is none on screen. */
+function boxOf(page, selector) {
+  return page.evaluate((s) => {
+    const e = [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().height > 0);
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+  }, selector);
+}
+
+function assertSamePlace(before, after, what) {
+  assert.ok(after, `${what}: gone after its press`);
+  for (const side of ['x', 'y', 'w', 'h']) assert.ok(Math.abs(after[side] - before[side]) <= TOLERANCE, `${what}: moved from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+}
+
+/**
+ * Closing an open level card at the foot of Settings makes the page shorter while it is scrolled to its end: the
+ * browser pulls the page down, and the card's button with it (63 px on a laptop, 7 Dec). The page now gets room at its
+ * foot, so the button stays where it was pressed; the room goes again as the reader scrolls back up.
+ */
+async function levelCardClosesInPlace(ctx, size) {
+  const page = await openTestBook(ctx, size);
+  await page.openPlace('Settings');
+  await settle(page, 600);
+  await page.clickButton('Levels and how they look', { partial: true });
+  await settle(page, 600);
+  const selector = 'dialog.settings-book .level-card-open[aria-label="Change Learning"]';
+  let pressed = 0;
+  for (const scroll of [300, 150, 'end']) {
+    // Unknown's and Learning's cards open, Known's closed, the page scrolled down.
+    for (const [name, open] of [['Unknown', true], ['Learning', true], ['Known', false]]) {
+      await page.evaluate(
+        (n, open) => {
+          const button = [...document.querySelectorAll(`dialog.settings-book [aria-label="Change ${n}"]`)].find((x) => x.getBoundingClientRect().height > 0);
+          if ((button.getAttribute('aria-expanded') === 'true') !== open) button.click();
+        },
+        name,
+        open,
+      );
+      await settle(page, 300);
+    }
+    await page.evaluate(
+      (s, scroll) => {
+        const button = [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().height > 0);
+        let at = button.parentElement;
+        while (at && !(['auto', 'scroll'].includes(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight)) at = at.parentElement;
+        window.__levelScroller = at;
+        at.scrollTop = scroll === 'end' ? at.scrollHeight : scroll;
+      },
+      selector,
+      scroll,
+    );
+    await settle(page, 400);
+    const before = await boxOf(page, selector);
+    const view = await page.evaluate(() => {
+      const r = window.__levelScroller.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    });
+    if (!before || before.y < view.top || before.y + before.h > view.bottom) continue;
+    // Not under the sample page that stays at the top of Settings.
+    const onTop = await page.evaluate((s, x, y) => !!document.elementFromPoint(x, y)?.closest(s), selector, before.x + before.w / 2, before.y + before.h / 2);
+    if (!onTop) continue;
+    pressed++;
+    await page.click(before.x + before.w / 2, before.y + before.h / 2);
+    await settle(page, 500);
+    const expanded = await page.evaluate((s) => [...document.querySelectorAll(s)].find((x) => x.getBoundingClientRect().height > 0).getAttribute('aria-expanded'), selector);
+    assert.equal(expanded, 'false', `Learning's card closed (scrolled to ${scroll})`);
+    assertSamePlace(before, await boxOf(page, selector), `Change Learning, scrolled to ${scroll}`);
+  }
+  assert.ok(pressed > 0, "Learning's card button was on screen");
+  // The room given at the foot goes once the reader scrolls back up.
+  await page.evaluate(() => (window.__levelScroller.scrollTop = 0));
+  await settle(page, 300);
+  assert.equal(await page.evaluate(() => window.__levelScroller.style.paddingBottom), '', 'the room at the foot is gone after scrolling up');
+}
+
+export async function phoneLevelCardClosesInPlace(ctx) {
+  await levelCardClosesInPlace(ctx, PHONE);
+}
+
+export async function desktopLevelCardClosesInPlace(ctx) {
+  await levelCardClosesInPlace(ctx, DESKTOP);
+}
+
+/** Tap unknown words of different lengths on the first screen, so the word list has rows (a tap marks Learning in these tests). */
+async function markWords(page, words) {
+  for (const word of words) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l !== '0'), { message: `"${word}" marked` }, word);
+    if (await page.evaluate(() => document.querySelector('.hl-popup[role="dialog"]') !== null)) await page.key('Escape');
+    await settle(page, 150);
+  }
+}
+
+/**
+ * On a word's page the buttons before and after it in the list took the width of the neighbour's name, so stepping
+ * through the list (from the first rows down, and back) moved the button just pressed by up to 70 px (R19). Both now
+ * keep one width whatever the names.
+ */
+async function wordStepsStayPut(ctx, size) {
+  const page = await openTestBook(ctx, size);
+  // Newest first in Recent: the list reads el, ventana, mañana, cada, jardín, agua, la.
+  await markWords(page, ['la', 'agua', 'jardín', 'cada', 'mañana', 'ventana', 'el']);
+  await page.openPlace('Vocabulary');
+  await settle(page, 600);
+  const first = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
+  await page.click(first.x, first.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-next'), { message: "the first word's page" });
+  await settle(page, 500);
+  for (const side of ['next', 'previous']) {
+    for (let step = 0; step < 5; step++) {
+      const selector = `#vocab-panel .vt-word-${side}`;
+      if (await page.evaluate((s) => document.querySelector(s).disabled, selector)) break;
+      const before = await boxOf(page, selector);
+      const other = await boxOf(page, `#vocab-panel .vt-word-${side === 'next' ? 'previous' : 'next'}`);
+      await page.click(before.x + before.w / 2, before.y + before.h / 2);
+      await settle(page, 400);
+      assertSamePlace(before, await boxOf(page, selector), `${side === 'next' ? 'Next' : 'Previous'} word, step ${step + 1}`);
+      assertSamePlace(other, await boxOf(page, `#vocab-panel .vt-word-${side === 'next' ? 'previous' : 'next'}`), `the other step button, step ${step + 1}`);
+    }
+  }
+}
+
+export async function phoneWordPageStepsStayPut(ctx) {
+  await wordStepsStayPut(ctx, PHONE);
+}
+
+export async function desktopWordPageStepsStayPut(ctx) {
+  await wordStepsStayPut(ctx, DESKTOP);
+}
