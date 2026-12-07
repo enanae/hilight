@@ -55,12 +55,13 @@ function KindMark({ kind, text, level: given, tipMark }: Pick<MessageLineProps, 
  * "hermana: Learning" with the word set apart, as on the page, on one line: only the word is cut short when the line is
  * narrow, never what happened to it. Other messages as they are, wrapping if they must.
  */
-function Words({ text, detail }: { text: string; detail?: string }): JSX.Element {
+function Words({ text, detail, mark }: { text: string; detail?: string; mark: JSX.Element | null }): JSX.Element {
   const parts = wordAndState(text);
   return (
     <p class={parts ? 'message-line-text message-line-text-word' : 'message-line-text'} title={text}>
       {parts ? (
         <>
+          {mark}
           <b class="message-line-word">{parts.word}</b>
           <span class="message-line-state">: {parts.state}</span>
         </>
@@ -74,14 +75,16 @@ function Words({ text, detail }: { text: string; detail?: string }): JSX.Element
 
 export function MessageLine(props: MessageLineProps): JSX.Element {
   const { text, kind, undo, action, onClose } = props;
+  const mark = <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
   const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...props.rest}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>
-      <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />
-      <Words text={text} detail={props.detail} />
+      {/* Beside "hermana: Learning" the sample sits on the words' own baseline, inside their line. */}
+      {!wordAndState(text) && mark}
+      <Words text={text} detail={props.detail} mark={wordAndState(text) ? mark : null} />
       {undo && <UndoButton message={text} onUndo={undo} />}
       {action && (
         <button type="button" class="btn btn-secondary btn-small message-line-act" onClick={() => action.run()}>

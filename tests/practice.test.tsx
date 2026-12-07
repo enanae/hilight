@@ -322,7 +322,7 @@ describe('practice: three steps', () => {
     expect(records('es').casa?.step).toBe(2);
     expect(currentWord()).toBe('perro');
     // The message line above the answers names the word; its Undo is the only one, and not in the answer band.
-    expect(document.querySelector('.message-line-text')?.textContent).toBe('casa: Knew it');
+    expect(document.querySelector('.message-line-text')?.textContent?.replace(/^Aa/, '')).toBe('casa: Knew it');
     expect(undoButtons().map((b) => b.textContent)).toEqual(['Undo casa']);
     expect(undoButtons()[0]!.closest('.practice-actions')).toBeNull();
     await act(() => void fireEvent.click(undoButtons()[0]!));

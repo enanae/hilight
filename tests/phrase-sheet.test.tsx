@@ -253,7 +253,7 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
     expect(saved[0]!.translation).toBe(`[${text}]`);
-    expect(document.querySelector('.panel-message-line .message-line-text')?.textContent).toBe(`${text}: Learning`);
+    expect(document.querySelector('.panel-message-line .message-line-text')?.textContent?.replace(/^Aa/, '')).toBe(`${text}: Learning`);
     expect(toasts.value).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: /^Undo «Uno/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
