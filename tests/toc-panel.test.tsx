@@ -298,7 +298,9 @@ describe('a contents page (D2)', () => {
   // Four chapters, one section each, of 3,000, 1,500, 6,000 and 1,500 characters: 2, 1, 4 and 1 pages.
   const chapters = () => book([entry('Uno', 0), entry('Dos', 1), entry('Tres', 2), entry('Cuatro', 3)], 4);
   const row = (name: string) => linkButtons().find((b) => nameOf(b) === name)!;
-  const noteOf = (name: string) => row(name).querySelector('.toc-note')?.textContent ?? null;
+  // What the row says beside the name: "You are here" under it and the pages at its end, read together.
+  const noteOf = (name: string) =>
+    [row(name).querySelector('.toc-note')?.textContent, row(name).querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ') || null;
 
   beforeEach(() => {
     reader.book.value = chapters();
@@ -326,7 +328,8 @@ describe('a contents page (D2)', () => {
     expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', '1 page', 'You are here · 2 pages left', '1 page']);
     const entries = [...document.querySelectorAll('.toc-entry')];
     expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry ahead', 'toc-entry here', 'toc-entry ahead']);
-    expect(entries.map((li) => li.querySelector('.toc-mark')?.textContent)).toEqual(['✓', '', '●', '']);
+    // A plain list (open points P3): no tick or dot in front of the names.
+    expect(document.querySelectorAll('.toc-mark')).toHaveLength(0);
   });
 
   it('says "last page" near a chapter\'s end, as the bottom bar does', () => {
@@ -335,11 +338,12 @@ describe('a contents page (D2)', () => {
     expect(noteOf('Tres')).toBe('You are here · last page');
   });
 
-  it('draws each chapter as long as it is against the longest, its length only, with no track to fill (RK1)', () => {
+  it('puts the pages in grey at the row\'s end, and a thin bar for how far in only on the row the reader is in (P3)', () => {
     render(<TocPanel />);
-    const bars = linkButtons().map((b) => b.querySelector<HTMLElement>('.toc-length')!);
-    expect(bars.map((bar) => bar.style.width)).toEqual(['38px', '27px', '60px', '27px']);
-    expect(bars.every((bar) => bar.childElementCount === 0)).toBe(true);
+    expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['2 pages', '1 page', '2 pages left', '1 page']);
+    const bars = [...document.querySelectorAll<HTMLElement>('.toc-progress > i')];
+    expect(bars.map((bar) => bar.style.width)).toEqual(['50%']);
+    expect(bars[0]!.closest('.toc-entry')!.classList.contains('here')).toBe(true);
   });
 
   it('after a jump, offers the way back to the place left in the slip, and goes back there', async () => {
@@ -399,7 +403,7 @@ describe('a contents page (D2)', () => {
     reader.goTo.mockImplementation(async () => void (reader.progress.value = 0.5));
     render(<TocPanel />);
     expect([noteOf('Peter'), noteOf('Benjamin'), noteOf('Tod'), noteOf('Notes')]).toEqual(['You are here', null, null, '2 pages']);
-    expect(row('Benjamin').querySelector('.toc-length')).toBeNull();
+    expect(row('Benjamin').querySelector('.toc-pages')).toBeNull();
     fireEvent.click(row('Tod'));
     await act(async () => {
       await Promise.resolve();
