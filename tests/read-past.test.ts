@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ReadPast, wordsToMark } from '../src/app/read-past';
+import { isVocabularySpan } from '../src/reader/highlighter';
+import { vocabulary } from '../src/vocab/vocabulary';
 
 function span(word: string, data: Record<string, string> = {}): HTMLElement {
   const el = document.createElement('span');
@@ -30,12 +32,19 @@ describe('words read past', () => {
     expect(t.move(1, [{ span: span('c'), at: 900 }])).toEqual([b]);
   });
 
-  it('marks only words with no level that are not names, skipped text or opened words', () => {
+  it('marks only words with no level that are not names, skipped text or opened words', async () => {
+    await vocabulary.set('es', [{ word: 'perro', level: 1 }]);
     const plain = span('casa');
     const learning = span('perro', { level: '1' });
     const name = span('Marta', { name: '' });
     const looked = span('río');
     const again = span('casa');
-    expect(wordsToMark('es', [plain, learning, name, looked, again], (w) => w === 'río')).toEqual(['casa']);
+    expect(wordsToMark('es', [plain, learning, name, looked, again], (w) => w === 'río', isVocabularySpan)).toEqual(['casa']);
+  });
+
+  it('goes by the saved level, not the level the page was painted with', () => {
+    // Painted Unknown before the saved words were read, saved as Learning: stays.
+    const painted = span('perro', { level: '0' });
+    expect(wordsToMark('es', [painted], () => false, isVocabularySpan)).toEqual([]);
   });
 });

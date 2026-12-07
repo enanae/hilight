@@ -102,6 +102,15 @@ async function chapterEndInOrder(ctx, size) {
   await page.close();
 }
 
+/**
+ * Runs in the page: whether the part's only unknown words left look like names (a capital letter), which Mark the rest
+ * leaves to the reader (R20 L12, src/reader/unasked.ts). Returns them, or null while other words are still unknown.
+ */
+function onlyNamesLeft() {
+  const left = [...window.__e2e.root().querySelectorAll('.hl-word[data-level="0"]:not([data-name]):not([data-grammar]):not([data-skip]):not([data-cont])')].map((s) => s.textContent);
+  return left.every((w) => /^\p{Lu}/u.test(w)) ? left : null;
+}
+
 export async function phoneChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, PHONE);
 }
@@ -143,7 +152,8 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await page.click(again.x, again.y);
   const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
+  const names = await page.waitFor(onlyNamesLeft, { message: 'every unknown word known but those that look like names' });
+  assert.deepEqual([...new Set(names)].sort(), ["Marta", "Tomás"], "only the names are left unknown");
   // Nothing left to mark: the card says what it did, with Undo in it, and no toast (round A, MA4).
   const undo = await page.waitFor(
     () => {
@@ -219,7 +229,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'chapter one known' });
+  await page.waitFor(onlyNamesLeft, { message: 'chapter one known, but for names' });
   for (let i = 0; i < 4; i++) {
     const more = await page.evaluate(() => {
       const b = window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])');

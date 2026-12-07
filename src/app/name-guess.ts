@@ -3,11 +3,8 @@
  * page around the word's span (see text/name-guess.ts for the rules).
  */
 import type { LookupResult } from '../types';
-import { peekDefinition } from '../dictionary/definition-memory';
-import { tableForm } from '../forms/registry';
-import { commonWords } from '../phrases/grammar-words';
 import { nameRun, runText, suggestedRun, type TextWord } from '../text/name-guess';
-import { normalizeWord } from '../text/tokenizer';
+import { ordinaryWord } from './ordinary-word';
 import { blockWordsAt, reader } from './actions';
 import { nameSearchOf } from './name-search';
 import { suggestsNames } from './names';
@@ -47,10 +44,4 @@ function suggestedNames(language: string): string[] {
   if (!book || !suggestsNames(language)) return [];
   const search = nameSearchOf(book, language);
   return search.kind === 'done' ? search.names.map((name) => name.text).filter((text) => !search.rejected.has(text)) : [];
-}
-
-/** Whether a word is an ordinary word of the language, as far as is known without waiting: common, in the form table, or looked up already. */
-function ordinaryWord(language: string, printed: string): boolean {
-  const key = normalizeWord(printed, language);
-  return commonWords(language)(key) || tableForm(language, printed) !== null || peekDefinition(language, key) !== null;
 }

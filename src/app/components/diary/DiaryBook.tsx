@@ -17,7 +17,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
-import { language, levels, modal, vocabularyVersion } from '../../state';
+import { language, languageName, levels, modal, vocabularyVersion } from '../../state';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
@@ -76,7 +76,8 @@ function DiaryList(): JSX.Element {
                 <span class="cell-label">This book</span>
               </button>
               <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
-                <span class="cell-label">All books</span>
+                {/* Sessions of this language only (R20 L13): the name says so. */}
+                <span class="cell-label">All {languageName(lang)} books</span>
               </button>
             </div>
           )}
