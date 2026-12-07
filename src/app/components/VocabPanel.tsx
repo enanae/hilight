@@ -931,7 +931,7 @@ export function VocabPanel(): JSX.Element {
           </p>
         )}
         {!showingPhrases && !search && order === 'frequent' && (
-          <p class="vt-info">Words you don’t know yet, by how often they come up from your place to the end of the book. Known words are left out here.</p>
+          <p class="vt-info">Unknown words, most frequent from your place on</p>
         )}
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>

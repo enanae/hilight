@@ -932,8 +932,15 @@ input[type='range'] {
   overscroll-behavior: contain;
 }
 
-.modal-body p {
-  color: var(--text-muted);
+/* No blanket grey for a dialog's paragraphs (style guide 2.12): a paragraph is ink unless its own class makes it a
+   short grey second line. */
+
+/* Text longer than one short line that still has to be words: ink at body size, never small and grey (2.12). */
+.ink-note {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--text);
 }
 
 /* The word card takes focus itself (opened from the keyboard, or when the control that had focus is replaced as the

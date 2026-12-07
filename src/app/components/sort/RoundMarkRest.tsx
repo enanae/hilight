@@ -153,8 +153,7 @@ export function RoundMarkRest({
         </button>
       )}
       <p class="sort-note">
-        HiLight keeps a note of which words this marks, so you can check them
-        later.
+        HiLight notes these words, so you can check them later
       </p>
     </div>
   );

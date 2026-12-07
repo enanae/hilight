@@ -241,7 +241,7 @@ export async function desktopSortWithKeys(ctx) {
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
   for (const key of ['ArrowRight', 'ArrowLeft', 'x', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
-  await onScreen(page, ['Review before saving', 'Click a word in the list'], 'the check');
+  await onScreen(page, ['Review before saving', 'Click a word to switch'], 'the check');
   await shot(page, 'sort-desktop-keys-check');
   assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await page.key('Enter');

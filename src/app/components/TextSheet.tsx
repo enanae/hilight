@@ -118,7 +118,7 @@ function DirectionChoice(): JSX.Element | null {
           </label>
         ))}
       </div>
-      <p class="direction-note">For this book. New Japanese and Chinese books follow how they were made.</p>
+      <p class="direction-note">For this book only</p>
     </div>
   );
 }

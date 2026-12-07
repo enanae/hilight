@@ -147,7 +147,7 @@ export function DictionaryLinkField(): JSX.Element | null {
           Enter a dictionary link above, or choose Wiktionary.
         </p>
       )}
-      <p id={`${id}-hint`} class="try-hint">
+      <p id={`${id}-hint`} class="ink-note">
         Use <code>{'{word}'}</code> where the word goes and <code>{'{lang}'}</code> for the two-letter language code.
       </p>
     </div>

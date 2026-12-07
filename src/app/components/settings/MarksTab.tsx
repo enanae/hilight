@@ -113,7 +113,7 @@ export function MarksTab(): JSX.Element {
           + Add a level before {config.at(-1)!.name}
         </button>
       )}
-      <p class="try-hint">Tap a card to rename it or change its mark. Drag ⋮⋮ to move it.</p>
+      <p class="try-hint">Tap a card to change it. Drag ⋮⋮ to move it.</p>
       <BookSwitch label="Stronger marks" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>

@@ -43,7 +43,7 @@ export function ReviewSheet(props: {
           <button type="button" class="btn btn-secondary btn-small vt-review-ignore" onClick={props.onIgnore}>
             Ignore them instead
           </button>
-          <p class="vt-info">After saving, an Undo button stays at the top of the list until you do something else.</p>
+          <p class="vt-info">You can undo it after saving</p>
         </div>
         <div class="vt-review-last">
           <button type="button" class="btn btn-secondary" onClick={props.onCancel}>
