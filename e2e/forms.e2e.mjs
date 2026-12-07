@@ -192,14 +192,21 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   // As in Safari, which has no scroll anchoring to hide a jump of the text.
   await page.evaluate(() => (window.__e2e.scroller().style.overflowAnchor = 'none'));
   await lookUp(page, 'era', { close: false });
-  const eraTop = () => page.evaluate(() => Math.round(window.__e2e.rect(window.__e2e.words('era')[0]).y));
   await openFormTool(page);
-  const top = await eraTop();
+  // The sheet fits each view of its tab (Ane, 6 Dec), so the text may shift to keep era just above it; era stays in view.
+  const eraAboveTheSheet = () =>
+    page.evaluate(() => {
+      const era = window.__e2e.words('era')[0].getBoundingClientRect();
+      const sheet = window.__e2e.popup().getBoundingClientRect();
+      return era.top >= window.__e2e.scroller().getBoundingClientRect().top && era.bottom <= sheet.top;
+    });
   const stays = async (why) => {
     await page.settled({ atLeast: 400 });
     assert.equal(await page.evaluate(() => window.__e2e.popupLabel() ?? null), 'Definition of era', why);
     assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
-    assert.equal(await eraTop(), top, `${why}: the text did not move`);
+    assert.ok(await eraAboveTheSheet(), `${why}: era stays in view above the panel`);
+    // The panel stays on Fix: the word in the text is the same, only what it is looked up as changed.
+    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim()), 'Fix', `${why}: still on Fix`);
   };
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
@@ -220,6 +227,8 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('era', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
   await stays('the popup stays on era as its own word');
+  // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row.
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser' && s.dataset.level === '2'), { message: 'era follows ser, which is Known' });

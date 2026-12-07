@@ -51,11 +51,15 @@ export async function markRestAtChapterEnd(ctx) {
   await tapInBook(page, '.hl-mark-rest-btn');
   const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
   assert.match(question, /^Mark \d+ words? as Known\?$/);
+  const asked = Number(question.match(/\d+/)[0]);
   // Nothing changes before the answer.
   assert.equal((await page.evaluate(() => window.__e2e.counts())).unknown, before.unknown);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-question.png`);
   await tapInBook(page, '.hl-mark-rest-yes[data-ready]');
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
+  // Every word it asked about becomes known; names stay unknown, as the app never marks a name on its own (R20 L6).
+  await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words it asked about known' }, before.unknown - asked);
+  const left = await page.evaluate(() => [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '0').map((s) => s.textContent))]);
+  assert.ok(left.every((w) => /^\p{Lu}/u.test(w)), `only names are left unknown (${left})`);
   // The card says what it did, with its Undo (round A, MA4).
   const said = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message')?.textContent, { message: 'the card says it' });
   assert.match(said, /^Marked \d+ words? Known.*Undo$/);

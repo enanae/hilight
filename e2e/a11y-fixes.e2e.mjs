@@ -178,7 +178,8 @@ export async function phoneContentsEntriesSayWhereTheReaderIs(ctx) {
   // The note under the current entry describes it, so a screen reader hears where the reader is after its name.
   const note = await page.evaluate(() => {
     const link = document.querySelector('#toc-panel [aria-current="true"]');
-    return document.getElementById(link.getAttribute('aria-describedby'))?.textContent;
+    // aria-describedby lists ids: the note first, then the pages left (P3).
+    return (link.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
   });
   assert.match(note ?? '', /^You are here/, `the current entry says so (${note})`);
   assert.equal(await page.evaluate(() => document.querySelector('#toc-panel input[type=range]')), null, 'no slider (D2)');

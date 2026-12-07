@@ -9,7 +9,7 @@ import { effect, signal } from '@preact/signals';
 import { vocabulary } from '../vocab/vocabulary';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { offPath } from './level-order';
-import { coverLearning, definition, language } from './state';
+import { coverLearning, definition, language, type DefinitionPopup } from './state';
 import { phrase } from '../phrases/selection';
 import { clearPopupUndo, popupUndo } from './popup-undo';
 
@@ -75,14 +75,22 @@ effect(() => {
 });
 
 // A new word opens on its first slot too (Ane, 6 Dec: swiping a new word's low panel up showed the Note tab picked
-// on the word before). The tab picked stays only while the panel shows the same word.
+// on the word before). The tab picked stays only while the panel shows the same word in the text: a fix that changes
+// what it is looked up as ("era" followed as "ser") keeps the reader on Fix.
 let tabWord: string | null = null;
 effect(() => {
-  const word = definition.value?.word ?? null;
+  const shown = definition.value;
+  const word = shown ? wordInText(shown) : null;
   if (word === null || word === tabWord) return;
   tabWord = word;
   if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
+
+/** The word as it stands in the text: its printed form between its neighbours, else what is looked up. */
+function wordInText(shown: DefinitionPopup): string {
+  const context = shown.context;
+  return context ? [context.before, context.printed, context.after].join('\u0000') : shown.word;
+}
 
 /**
  * Story R7: the word whose panel opened on Recall, its definition covered, and whether Show has uncovered it. Decided

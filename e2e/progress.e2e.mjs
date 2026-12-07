@@ -155,7 +155,7 @@ export async function phoneDiaryShowsLookUpsByMonth(ctx) {
   await page.openPlace('Diary');
   await page.waitFor(() => document.querySelector('.diary'), { message: 'the diary' });
   assert.equal(await page.evaluate(() => document.querySelector('.diary-over-time')), null, 'not in This book');
-  await page.clickButton('All books', { within: '.diary' });
+  await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   const over = await page.evaluate(() => ({
     head: document.querySelector('.diary-over-time .diary-day-head').textContent,
@@ -234,7 +234,7 @@ export async function desktopProgressFitsTheColumn(ctx) {
   await shot(page, 'desktop-pg4-vocabulary');
   await page.clickButton('Close', { within: '#footline' });
   await page.openPlace('Diary');
-  await page.clickButton('All books', { within: '.diary' });
+  await page.clickButton('All Spanish books', { within: '.diary' });
   await page.waitFor(() => document.querySelector('.diary-over-time'), { message: 'Over time' });
   await shot(page, 'desktop-pg5-diary');
   await page.escapeOut({ message: 'the diary closed' });
@@ -247,7 +247,8 @@ export async function desktopProgressFitsTheColumn(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'chapter one known' });
+  // Names stay unknown: the app never marks a name on its own (R20 L6).
+  await page.waitFor(() => window.__e2e.counts().known > 0 && window.__e2e.words().every((s) => s.dataset.level !== '0' || /^\p{Lu}/u.test(s.textContent)), { message: 'chapter one known' });
   await page.goToChapter('La montaña');
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
