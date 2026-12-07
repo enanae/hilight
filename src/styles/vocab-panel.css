@@ -924,7 +924,7 @@
   position: absolute;
   top: 18px;
   translate: -50% 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--text);
   white-space: nowrap;
 }
@@ -948,7 +948,7 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   margin: 6px 0 0;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   color: var(--text);
 }
 .vt-share-key > span {
