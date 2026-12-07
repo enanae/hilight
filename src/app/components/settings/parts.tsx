@@ -2,7 +2,10 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useId } from 'preact/hooks';
 
-/** A part of a page under a heading in the book face (18 px), as the mockups' "Word by word" or "Goes out". */
+/**
+ * A part of a page under a heading in the book face (18 px), as the mockups' "Word by word" or "Goes out". Its rows
+ * sit in one inset card under the heading, as everywhere in the ink look (R19 Q3).
+ */
 export function BookSection({ title, children, class: className }: { title: string; children: ComponentChildren; class?: string }): JSX.Element {
   const id = useId();
   return (
@@ -10,7 +13,7 @@ export function BookSection({ title, children, class: className }: { title: stri
       <h3 id={id} class="book-section-title">
         {title}
       </h3>
-      {children}
+      <div class="book-section-card">{children}</div>
     </section>
   );
 }

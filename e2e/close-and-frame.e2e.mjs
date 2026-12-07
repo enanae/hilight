@@ -139,6 +139,9 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   const page = await openBook(ctx, PHONE);
   const start = await historyNow(page);
   await page.openPlace('Vocabulary');
+  // A new reader's words are all not marked yet: listed behind Unknown (R19 Q2).
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-unmarked'), { message: 'the line on words not marked yet' });
+  await page.clickButton('Show them', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
   await settle(500);
   // A tap on a row opens its word (story VT4).

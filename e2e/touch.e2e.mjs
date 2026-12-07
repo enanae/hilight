@@ -31,13 +31,18 @@ async function openWordLevels(page) {
 const heights = (page, selector) =>
   page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().height > 0).map((e) => Math.round(e.getBoundingClientRect().height * 10) / 10), selector);
 
-/** The height a finger can press: the box, plus a press area its ::after reaches beyond it (an ink pill's). */
+/**
+ * The height a finger can press: the box, plus a press area its ::after reaches beyond it (an ink pill's). A cell of a
+ * joined row sits a few pixels inside its track (iPhone-native round), so a finger on the track's edge still lands on
+ * it: the track's height counts.
+ */
 const pressHeights = (page, selector) =>
   page.evaluate(
     (sel) =>
       [...document.querySelectorAll(sel)]
         .filter((e) => e.getBoundingClientRect().height > 0)
         .map((e) => {
+          if (e.parentElement?.classList.contains('joined-row')) return Math.round(e.parentElement.getBoundingClientRect().height * 10) / 10;
           const after = getComputedStyle(e, '::after');
           const beyond = after.content === 'none' || after.position !== 'absolute' ? 0 : Math.max(0, -parseFloat(after.top) || 0) + Math.max(0, -parseFloat(after.bottom) || 0);
           return Math.round((e.getBoundingClientRect().height + beyond) * 10) / 10;
@@ -103,6 +108,7 @@ export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
         clamp: getComputedStyle(message).webkitLineClamp,
         cut: message.scrollHeight > message.clientHeight + 1,
         border: a.borderTopColor,
+        fill: a.backgroundColor,
         height: t.querySelector('.undo-btn').getBoundingClientRect().height,
       };
     },
@@ -110,8 +116,9 @@ export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
   );
   assert.equal(toast.clamp, 'none', 'no line clamp');
   assert.equal(toast.cut, false, 'the message is not cut');
-  // Round 6 (Q10): the action looks like a button, with an edge, and is a whole finger tall.
-  assert.notEqual(toast.border, 'rgba(0, 0, 0, 0)', 'the action has an edge');
+  // Round 6 (Q10): the action looks like a button, and is a whole finger tall. Since the iPhone-native round a button
+  // is filled rather than outlined: an edge or a fill.
+  assert.ok(toast.border !== 'rgba(0, 0, 0, 0)' || toast.fill !== 'rgba(0, 0, 0, 0)', 'the action has an edge or a fill');
   assert.ok(toast.height >= 44, `the action is at least 44 px tall (${toast.height})`);
 }
 

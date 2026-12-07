@@ -49,7 +49,8 @@ describe('the settings book', () => {
   it('opens at the contents, with the Contents tab current and the title hidden', async () => {
     render(<SettingsBook />);
     expect(openTab()).toBe('Overview');
-    expect(dialog().querySelector('.book-folio')?.textContent).toBe('1');
+    // No page numbers since the ink look (R19 Q3).
+    expect(dialog().querySelector('.book-folio')).toBeNull();
   });
 
   it('turns with its tabs, which stay in the same place, and names the open part', () => {
