@@ -49,14 +49,14 @@ await page.waitForSelector('.modal .book-tabs');
 await page.locator('.book-tabs').getByRole('tab', { name: /Data/ }).first().click().catch(async () => button('Data', '.book-tabs').click());
 // Today a button there opens Copies of your words, which shows what the copy would do first (KW3, KW5);
 // older builds have Open a backup on the Data page itself.
-const copies = page.locator('.modal').getByRole('button', { name: 'Copies of your words' });
+const copies = page.locator('.modal').getByRole('button', { name: 'Backups' });
 if (await copies.count()) {
   await copies.first().click();
   await page.waitForSelector('.copies-place .backup-open-input', { state: 'attached' });
 }
 await page.waitForSelector('.backup-open-input', { state: 'attached' });
 await page.setInputFiles('.backup-open-input', [opts.backup]);
-const add = page.getByRole('button', { name: 'Add from this copy' });
+const add = page.getByRole('button', { name: 'Add from this backup' });
 await add.waitFor({ timeout: 5_000 }).then(() => add.click()).catch(() => {});
 // Said under the buttons today; in a toast in older builds.
 const said = await page.waitForFunction(() => document.querySelector('.modal .data-row-message, .copies-place .data-row-message')?.textContent || document.body.innerText.match(/(Restored|Added from the copy|Imported)[^\n]*/)?.[0] || null, null, { timeout: 30_000 });

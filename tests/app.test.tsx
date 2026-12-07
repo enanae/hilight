@@ -136,7 +136,7 @@ describe('App', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
-    fireEvent.click(within(dialog).getByRole('switch', { name: 'Even right edge' }));
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'Justify text' }));
     expect(justify.value).not.toBe('auto');
     act(() => {
       lineSpacing.value = 'normal';
@@ -262,7 +262,7 @@ describe('App', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
     expect(dialog.textContent).toContain('once a day');
     for (const name of ['Privacy', 'Practice and your levels', 'Sources and licences']) within(dialog).getByRole('button', { name: new RegExp(name) });
-    for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
+    for (const name of ['Send feedback', 'Report a problem']) within(dialog).getByRole('link', { name });
     // Close is in the frame's last row (round E); no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });
     expect(close.closest('.frame-last')).not.toBeNull();
@@ -281,13 +281,13 @@ describe('App', () => {
 
   it('says what the app sends, from the start screen, on the Data page, with a hello to GitHub discussions and a problem to GitHub issues', async () => {
     render(<App />);
-    const hello = screen.getByRole('link', { name: 'Say hello' });
+    const hello = screen.getByRole('link', { name: 'Send feedback' });
     expect(hello.getAttribute('href')).toBe('https://github.com/enanae/hilight/discussions/new?category=say-hello');
     const problem = screen.getByRole('link', { name: 'Report a problem' });
     expect(problem.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
     // One description of what goes out: Settings at the Data page (story DD8).
     fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
-    const dialog = await findDialog('What leaves this device');
+    const dialog = await findDialog('Privacy');
     expect(dialog.textContent).toContain('goes out to the internet');
     expect(dialog.textContent).toContain("Wikimedia's privacy policy");
     expect(dialog.textContent).toContain('GoatCounter');

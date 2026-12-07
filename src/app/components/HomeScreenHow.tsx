@@ -15,7 +15,7 @@ const STEPS: { icon: IconName; text: string }[] = [
   { icon: 'add-square', text: 'Choose Add to Home Screen' },
   { icon: 'move', text: 'Open it there, and bring your words with the file HiLight makes now' },
 ];
-export const MAKE_THE_FILE = 'Make the file for my words';
+export const MAKE_THE_FILE = 'Back up my words';
 
 /** The backup code is fetched only when the button needs it; the file holds the books too, for the move. */
 const makeTheFile = () => void import('../backup').then((m) => m.downloadBackup({ withBooks: true }));

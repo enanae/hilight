@@ -83,7 +83,7 @@ export async function backupAndImport(ctx) {
   await page.allowDownloads(downloads);
   // Copies are saved and opened in Copies of your words (story KW5), reached from Settings' Data page.
   await openCopies(page);
-  await page.clickButton('Save a copy', { within: '.copies-place' });
+  await page.clickButton('Back up now', { within: '.copies-place' });
   let file = null;
   for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));

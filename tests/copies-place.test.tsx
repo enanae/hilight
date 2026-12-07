@@ -79,12 +79,12 @@ beforeEach(async () => {
 
 afterEach(() => cleanup());
 
-describe('Copies of your words', () => {
+describe('Backups', () => {
   it('is opened from Settings, which keep only a way to it', () => {
     modal.value = 'settings';
     render(<DataPage onGo={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Back up' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Copies of your words' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Backups' }));
     expect(modal.value).toBe('copies');
   });
 
@@ -93,7 +93,7 @@ describe('Copies of your words', () => {
     await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
     const download = catchDownload();
     render(<CopiesPlace />);
-    fireEvent.click(screen.getByRole('button', { name: 'Save a copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(download.done()).toBe(true));
     download.restore();
     expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
@@ -102,7 +102,7 @@ describe('Copies of your words', () => {
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
     await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
-    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Last copy saved \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words changed since\.$/);
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Last backup \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words changed since\.$/);
   });
 
   it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {
@@ -130,20 +130,20 @@ describe('Copies of your words', () => {
         },
       ),
     );
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Add from this copy' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add from this backup' })).toBeTruthy());
     const rows = [...document.querySelectorAll('.copies-row')].map((r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`);
     expect(rows).toEqual([
       expect.stringMatching(/^Saved on an iPad: \w{3} \d{1,2} \w{3}, \d\d:\d\d$/),
       'Words in it: 3',
       'Words on this computer: 2',
-      'New words from the copy: 1',
-      'Newer in the copy, take its level: 1',
-      'Changed here after the copy was saved, stay as they are: 1',
+      'New words from the backup: 1',
+      'Newer in the backup, take its level: 1',
+      'Changed here after the backup was made, stay as they are: 1',
       'Known: 1 → 3',
     ]);
     expect(screen.getByText('Saved 3 days before your last change here.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Open a copy' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore from backup' })).toBeTruthy());
     expect(vocabulary.level('es', 'gato')).toBe(0);
     expect(vocabulary.level('es', 'casa')).toBe(1);
   });
@@ -158,11 +158,11 @@ describe('Copies of your words', () => {
         { language: 'es', word: 'casa', level: 2 },
       ]),
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Add from this copy' }));
-    await waitFor(() => expect(said()).toBe('Added from the copy: 2 words in 1 language. 1 word you changed here since stays as it is.'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add from this backup' }));
+    await waitFor(() => expect(said()).toBe('Added from the backup: 2 words in 1 language. 1 word you changed here since stays as it is.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
     expect(vocabulary.level('es', 'casa')).toBe(1);
-    expect(await screen.findByText('Added from a copy')).toBeTruthy();
+    expect(await screen.findByText('Added from a backup')).toBeTruthy();
     expect(document.querySelector('.copies-change .try-hint')?.textContent).toMatch(/^Today, \d\d:\d\d · Spanish · 2 added$/);
 
     // The reader changes one of them since: it stays.
@@ -172,7 +172,7 @@ describe('Copies of your words', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo 1' }));
     await waitFor(() => expect(vocabulary.level('es', 'gato')).toBe(0));
     expect(vocabulary.level('es', 'luna')).toBe(2);
-    await waitFor(() => expect(screen.queryByText('Added from a copy')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Added from a backup')).toBeNull());
     expect(await listChanges()).toEqual([]);
   });
 
@@ -193,11 +193,11 @@ describe('Copies of your words', () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     render(<CopiesPlace />);
     choose(copy([{ language: 'es', word: 'casa', level: 2, changed: Date.now() - 86_400_000 }]));
-    expect(await screen.findByText('Nothing in this copy is newer than your words here.')).toBeTruthy();
+    expect(await screen.findByText('Nothing in this backup is newer than your words here.')).toBeTruthy();
     const main = document.querySelector('.copies-actions .btn-primary')!;
     expect(main.textContent).toBe('Keep my words as they are');
     fireEvent.click(main);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Open a copy' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore from backup' })).toBeTruthy());
     expect(vocabulary.level('es', 'casa')).toBe(1);
   });
 
@@ -214,7 +214,7 @@ describe('Copies of your words', () => {
   it('opens an older word list too', async () => {
     render(<CopiesPlace />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
-    fireEvent.click(await screen.findByRole('button', { name: 'Add from this copy' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add from this backup' }));
     await waitFor(() => expect(said()).toBe('Imported 2 words.'));
   });
 

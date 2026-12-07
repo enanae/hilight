@@ -48,7 +48,7 @@ export async function badFilesOnTheStartScreen(ctx) {
   // A file that is not a book at all: the screen that names the cause (story O4), and back to the start.
   await page.setInputFiles(FILE_INPUT, [files['notes.txt']]);
   await page.waitFor(() => document.querySelector('.open-failure h2')?.textContent === 'This is not an epub book', { message: 'the failure screen for notes.txt' });
-  await page.clickButton('Back to the start page', { within: '.open-failure' });
+  await page.clickButton('Back to Home', { within: '.open-failure' });
   await page.waitFor(() => !document.querySelector('.open-failure') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen again' });
   await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
   await page.waitForBook();

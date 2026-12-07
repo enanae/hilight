@@ -152,13 +152,13 @@ function BringWordsBack() {
         <h2 id="start-back-title" class="start-tile-title">
           Used HiLight before?
         </h2>
-        <p class="start-tile-text">Your words are kept on each device separately. If you saved a copy, bring them back here.</p>
+        <p class="start-tile-text">Your words are kept on each device separately. If you made a backup, restore it here.</p>
       </div>
       <button type="button" class="btn-secondary upload-browse" onClick={() => input.current?.click()}>
-        Bring my words back
+        Restore from backup
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
-      <input ref={input} type="file" class="backup-open-input" aria-label="Choose a copy of your words" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
+      <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup file" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       <p class="start-tile-text start-back-note">
         Your words stay on this device only. HiLight has no account. Closing tabs does not clear them; clearing the browser’s website data does.
       </p>
@@ -464,11 +464,11 @@ function CopiesLine() {
   const changed = changesSinceBackup();
   const text =
     saved === undefined
-      ? `No copy saved yet. Your words are only on ${deviceHere()}.`
-      : `Last copy saved ${daysAgo(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
+      ? `No backup yet. Your words are only on ${deviceHere()}.`
+      : `Last backup ${daysAgo(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
   return (
     <button type="button" class="start-tile start-stat start-copies" onClick={openCopies}>
-      <span class="start-label">Copies of your words</span>
+      <span class="start-label">Backups</span>
       <span class="start-tile-text">{text}</span>
     </button>
   );
@@ -540,7 +540,7 @@ function Inspiration() {
   return (
     <section class="start-about-section" aria-labelledby="start-about-title">
       <h2 id="start-about-title" class="start-about-title">
-        Where HiLight comes from
+        About HiLight
       </h2>
       <p class="start-about">
         HiLight is my own little take on{' '}

@@ -35,7 +35,7 @@ export function DiaryBook(): JSX.Element {
   const open = id ? all.find((s) => s.id === id) : undefined;
   return (
     <Modal
-      title="Reading diary"
+      title="Reading log"
       class="help-content diary-content"
       place="diary"
       onClose={close}

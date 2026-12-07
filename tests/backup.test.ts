@@ -136,7 +136,7 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: false, language: 'ko' });
-    expect(describeRestore(summary)).toBe('Added from the copy: 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
+    expect(describeRestore(summary)).toBe('Added from the backup: 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
     // A second backup of the restored profile holds the same, and now also the configuration that says "No mark" for Unknown.
     const after = await makeBackup();
     const { levels: restoredLevels, ...restSettings } = after.settings;
@@ -199,7 +199,7 @@ describe('a backup', () => {
     expect(await saved('es')).toEqual({ casa: 2, luna: 2, sol: 1, mar: 2 });
     expect(summary.words).toBe(2);
     expect(summary.kept).toBe(2);
-    expect(describeRestore(summary)).toBe('Added from the copy: 2 words in 1 language. 2 words you changed here since stay as they are.');
+    expect(describeRestore(summary)).toBe('Added from the backup: 2 words in 1 language. 2 words you changed here since stay as they are.');
     // The file's date comes with its level.
     expect(vocabulary.changedAt('es', 'casa')).toBe(set + 1000);
   });
@@ -212,7 +212,7 @@ describe('a backup', () => {
   it('asks for no reload when the language is the one open', async () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { language: language.value, fontSize: 18 } });
     expect(summary.reload).toBe(false);
-    expect(describeRestore(summary)).toBe('Added from the copy: your settings.');
+    expect(describeRestore(summary)).toBe('Added from the backup: your settings.');
   });
 
   it('drops garbage inside a valid backup and restores the rest', async () => {
@@ -301,11 +301,11 @@ describe('describeRestore', () => {
   it('names only what the backup held', () => {
     const base = { kind: 'backup', words: 0, languages: 0, phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
     expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
-      'Added from the copy: 1,240 words in 3 languages, 14 corrections and your settings.',
+      'Added from the backup: 1,240 words in 3 languages, 14 corrections and your settings.',
     );
-    expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Added from the copy: 1 word in 1 language.');
-    expect(describeRestore({ ...base, corrections: 1 })).toBe('Added from the copy: 1 correction.');
-    expect(describeRestore(base)).toBe('Nothing new to add from this copy.');
+    expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Added from the backup: 1 word in 1 language.');
+    expect(describeRestore({ ...base, corrections: 1 })).toBe('Added from the backup: 1 correction.');
+    expect(describeRestore(base)).toBe('Nothing new to add from this backup.');
   });
 });
 
@@ -322,7 +322,7 @@ describe('restoring corrections and book languages', () => {
     const summary = await restoreBackup(backupWith({ corrections: {} }));
     expect(stored()).toEqual(CORRECTIONS);
     expect(summary.corrections).toBe(0);
-    expect(describeRestore(summary)).toBe('Nothing new to add from this copy.');
+    expect(describeRestore(summary)).toBe('Nothing new to add from this backup.');
   });
 
   it('merges per language and per item: a restored item replaces one about the same text, nothing is removed', async () => {
@@ -465,11 +465,11 @@ describe('custom dictionary addresses in a backup', () => {
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(summary.dictionariesSkipped).toBe(true);
     expect(describeRestore(summary)).toBe(
-      'Added from the copy: your settings. Custom dictionary links were skipped. Set them in Settings.',
+      'Added from the backup: your settings. Custom dictionary links were skipped. Set them in Settings.',
     );
-    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to add from this copy. Custom dictionary links were skipped. Set them in Settings.');
+    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to add from this backup. Custom dictionary links were skipped. Set them in Settings.');
     expect(describeRestore({ ...summary, reload: true })).toBe(
-      'Added from the copy: your settings. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
+      'Added from the backup: your settings. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
     );
   });
 });
@@ -566,7 +566,7 @@ describe('restoring a file can be undone', () => {
     await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
     expect(await saved('es')).toEqual({ casa: 3, perro: 2, gato: 2 });
     const toast = toasts.value.at(-1);
-    expect(toast).toMatchObject({ kind: 'undo', message: 'Added from the copy: 2 words in 1 language.' });
+    expect(toast).toMatchObject({ kind: 'undo', message: 'Added from the backup: 2 words in 1 language.' });
     await toast?.undo?.();
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
   });

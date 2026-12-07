@@ -63,9 +63,9 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
           <div class="settings-row-actions">
             <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
               <Icon name="share" size={18} />
-              Save a copy
+              Back up now
             </SmallAction>
-            <SmallAction onClick={openCopies}>Copies of your words</SmallAction>
+            <SmallAction onClick={openCopies}>Backups</SmallAction>
           </div>
           <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
         </div>
@@ -81,10 +81,10 @@ export function PrivacyPage(): JSX.Element {
     <div class="book-page-body">
       <WhereDataGoes controls />
       <MoreAboutEach />
-      <BookSection title="Comes in">
+      <BookSection title="Downloads">
         <Downloads />
       </BookSection>
-      <BookSection title="Stays here">
+      <BookSection title="Usage statistics">
         <UseRecord />
       </BookSection>
     </div>
@@ -334,7 +334,7 @@ function MoreAboutEach(): JSX.Element {
       </p>
       <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
       <p>
-        Count my visit tells{' '}
+        Share anonymous usage data tells{' '}
         <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
           GoatCounter
         </a>{' '}

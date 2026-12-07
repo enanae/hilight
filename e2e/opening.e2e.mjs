@@ -233,7 +233,7 @@ export async function phoneEachFailureNamesItsCause(ctx) {
   for (const expected of cases) {
     const { page, screen } = await openFailing(ctx, {}, expected.file);
     for (const key of ['heading', 'badge', 'name', 'note', 'what'].filter((k) => k in expected)) assert.equal(screen[key], expected[key], `${expected.name}: ${key}`);
-    assert.deepEqual(screen.buttons, ['Choose another file', 'Back to the start page'], `${expected.name}: buttons`);
+    assert.deepEqual(screen.buttons, ['Choose another file', 'Back to Home'], `${expected.name}: buttons`);
     assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, `${expected.name}: no book shown`);
     await page.close();
   }
@@ -241,7 +241,7 @@ export async function phoneEachFailureNamesItsCause(ctx) {
 
 export async function phoneFailureGoesBackToTheStartPageOrTheOpenBook(ctx) {
   const { page } = await openFailing(ctx, {}, ctx.books.pdf);
-  await page.clickButton('Back to the start page', { within: '.open-failure' });
+  await page.clickButton('Back to Home', { within: '.open-failure' });
   await page.waitFor(() => !document.querySelector('.open-failure') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page again' });
 
   // Over an open book: the failure takes the page's place, and Back returns to the book where it was.
@@ -308,7 +308,7 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   assert.deepEqual(sheet, {
     title: 'HiLight on your Home Screen',
     steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open it there, and bring your words with the file HiLight makes now'],
-    button: 'Make the file for my words',
+    button: 'Back up my words',
   });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
@@ -325,8 +325,8 @@ export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {
     },
     { message: 'the welcome' },
   );
-  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Open the file from Safari', 'Go to the start page'], start: false });
-  await page.clickButton('Go to the start page');
+  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Open the file from Safari', 'Go to Home'], start: false });
+  await page.clickButton('Go to Home');
   await page.waitFor(() => !document.querySelector('.home-screen-welcome') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
 }
 

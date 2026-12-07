@@ -144,7 +144,7 @@ export function SpacingChoice(): JSX.Element {
 function EvenEdge(): JSX.Element {
   const auto = justify.value === 'auto';
   const on = auto ? window.innerWidth >= WIDE_SCREEN_PX : justify.value === 'on';
-  return <BookSwitch label="Even right edge" hint="Lines end at the same place" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />;
+  return <BookSwitch label="Justify text" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />;
 }
 
 /**

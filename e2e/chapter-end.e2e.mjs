@@ -293,7 +293,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
   assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);
-  assert.deepEqual(end.next, ['More booksStart page']);
+  assert.deepEqual(end.next, ['More booksHome']);
   assert.equal(end.goOn, false, 'no Go on at the end of the book');
   assert.equal(end.footline, 'Finished');
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-cover')].at(-1).click());

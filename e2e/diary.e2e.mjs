@@ -66,7 +66,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
   }));
-  assert.equal(list.title, 'Reading diary');
+  assert.equal(list.title, 'Reading log');
   assert.equal(list.days, 1);
   assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
   assert.ok(list.words >= 1, 'the entry shows its words');

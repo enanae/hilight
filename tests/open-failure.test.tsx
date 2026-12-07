@@ -68,7 +68,7 @@ describe('the failure screen', () => {
     expect(screen.getByText(FAILURE_TEXT.pdf.next)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
     expect(choose).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the start page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));
     expect(openFailure.value).toBeNull();
   });
 
