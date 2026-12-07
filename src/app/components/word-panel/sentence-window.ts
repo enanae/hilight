@@ -82,10 +82,11 @@ export function phraseWindow(spans: readonly HTMLElement[], language: string): S
 
 /**
  * The window over a saved sentence around `text` found in it (a saved phrase opened away from its page), cut to about
- * WINDOW_WORDS words; null when the sentence does not hold the text.
+ * WINDOW_WORDS words; null when the sentence does not hold the text. Case is set aside by the language's rules
+ * (Turkish İnek is inek, Işık is ışık).
  */
-export function windowInText(sentence: string, text: string): SentenceWindow | null {
-  const at = sentence.toLocaleLowerCase().indexOf(text.toLocaleLowerCase());
+export function windowInText(sentence: string, text: string, language: string): SentenceWindow | null {
+  const at = sentence.toLocaleLowerCase(language).indexOf(text.toLocaleLowerCase(language));
   if (at < 0) return null;
   const side = Math.max(2, Math.floor((WINDOW_WORDS - text.split(/\s+/).length) / 2));
   const beforeWords = sentence.slice(0, at).split(/(?<=\s)/);
@@ -101,12 +102,12 @@ export const HINT_SIDE_WORDS = 4;
 /**
  * Recall's hint (story R7): the few words around the word in a sentence met before, the word as printed there. The
  * word is found by any of `forms` (as printed now, as saved), whole, else at the start of a word ("casas" for
- * "casa"); null when none is found.
+ * "casa"), case set aside by the language's rules (Turkish İnek is inek); null when none is found.
  */
-export function hintOver(text: string, forms: readonly string[], side = HINT_SIDE_WORDS): { before: string; word: string; after: string } | null {
+export function hintOver(text: string, forms: readonly string[], language: string, side = HINT_SIDE_WORDS): { before: string; word: string; after: string } | null {
   const words = text.trim().split(/\s+/);
-  const bare = (w: string) => w.toLocaleLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  const wanted = forms.map((f) => f.toLocaleLowerCase()).filter(Boolean);
+  const bare = (w: string) => w.toLocaleLowerCase(language).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const wanted = forms.map((f) => f.toLocaleLowerCase(language)).filter(Boolean);
   let at = words.findIndex((w) => wanted.includes(bare(w)));
   if (at < 0) at = words.findIndex((w) => wanted.some((f) => bare(w).startsWith(f)));
   if (at < 0) return null;
