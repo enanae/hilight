@@ -9,6 +9,7 @@ import { pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
+import { SiteLinks } from './SiteLinks';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
@@ -407,6 +408,11 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       <CardSection title="Something wrong, or missing?">
         <div class="help-card-text help-buttons">
           <ContactButtons />
+        </div>
+      </CardSection>
+      <CardSection title="On the website">
+        <div class="help-card-text help-buttons">
+          <SiteLinks />
         </div>
       </CardSection>
       <CardSection title="Sources">
