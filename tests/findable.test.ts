@@ -35,8 +35,9 @@ describe('what search engines and AI assistants read', () => {
     expect(attribute('meta[property="og:image"]', 'content').startsWith(address)).toBe(true);
   });
 
-  it('gives one description, in the words people search with', () => {
-    for (const words of ['epub', 'language you are learning', 'Free', 'no account']) expect(description).toContain(words);
+  it('gives the title and the description in the words people search with', () => {
+    expect(page.querySelector('title')?.textContent).toContain('learn a language by reading epub books');
+    for (const words of ['learn a language by reading', 'epub', 'Free', 'no account']) expect(description).toContain(words);
     expect(attribute('meta[property="og:description"]', 'content')).toBe(description);
     expect(structuredSummary().description).toBe(description);
   });
