@@ -9,7 +9,7 @@
  */
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { clampWidth, KEY_STEP_PX, readPanelWidth, savePanelWidth, widthBounds } from '../panel-width';
+import { clampWidth, KEY_STEP_PX, PLACE_LIMITS_REM, readPanelWidth, savePanelWidth, widthBounds } from '../panel-width';
 
 const WIDTH_PROPERTY = '--hl-vocab-width';
 /** What each arrow key does to the width: the panel sits at the right, so Left widens it. */
@@ -20,7 +20,7 @@ interface Props {
   panel: RefObject<HTMLElement | null>;
   /**
    * Another place in the column on a computer (round E, Frame A): its width is kept under its own name and set on the
-   * panel itself; its own width (the narrowest) is the one its CSS gives it. Without it, Vocabulary.
+   * panel itself; its own width is the one its CSS gives it, and the narrowest unless PLACE_LIMITS_REM names the place. Without it, Vocabulary.
    */
   place?: string;
 }
@@ -56,7 +56,9 @@ export function PanelResizer({ panel, place }: Props): JSX.Element {
     document.documentElement.classList.toggle('resizing-panel', dragging);
   }, [panel, dragging]);
 
-  const bounds = () => widthBounds(window.innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, place !== undefined && own.px > 0 ? own.px : undefined);
+  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const ownPx = () => (place !== undefined && own.px > 0 ? own.px : undefined);
+  const bounds = () => widthBounds(window.innerWidth, remPx(), ownPx(), place === undefined ? undefined : PLACE_LIMITS_REM[place]);
   const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
 
   const resizeTo = (next: number | null, keep: boolean) => {
@@ -104,8 +106,8 @@ export function PanelResizer({ panel, place }: Props): JSX.Element {
       aria-label="Panel width"
       aria-valuemin={Math.round(min)}
       aria-valuemax={Math.round(max)}
-      aria-valuenow={clampWidth(width ?? min, { min, max })}
-      title="Drag to widen the panel. Double-click for its usual width."
+      aria-valuenow={clampWidth(width ?? ownPx() ?? min, { min, max })}
+      title="Drag to change the panel's width. Double-click for its usual width."
       tabIndex={0}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}

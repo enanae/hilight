@@ -268,7 +268,7 @@ let leftAt: { page: HelpPage; scroll: number } | null = null;
 export function HelpModal() {
   const [page, setPage] = useState<HelpPage>(() => leftAt?.page ?? 'reading');
   const body = useRef<HTMLDivElement>(null);
-  // Back from Settings: the page as it was left, so that "What HiLight sends" is under the finger again.
+  // Back from Settings: the page as it was left, so that "Privacy" is under the finger again.
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = leftAt?.scroll ?? 0;
     leftAt = null;
@@ -398,7 +398,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
         <WhereDataGoes />
         <div class="card-section-card">
           <p class="help-card-text">Only the words you look up go to Wiktionary, and once a day HiLight counts that someone opened it.</p>
-          <PageRow label="What HiLight sends" value={null} onClick={onSends} />
+          <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>
       <CardSection title="Practice">

@@ -120,7 +120,7 @@ export async function holdingKInTheTextMarksTheChapterOnceNotRepeatedly(ctx) {
   const page = await openApp(ctx);
   await hold(page, { key: 'k', code: 'KeyK', keyCode: 75 }, 8);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'marking done' });
-  const toasts = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area > *')].map((e) => e.textContent.trim()).filter((t) => t.startsWith('Marked')));
+  const toasts = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area .message-line-text')].map((e) => e.textContent.trim()).filter((t) => t.startsWith('Marked')));
   assert.equal(toasts.length, 1, `one message, not a stack: ${JSON.stringify(toasts)}`);
 }
 

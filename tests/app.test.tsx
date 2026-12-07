@@ -261,7 +261,7 @@ describe('App', () => {
     // Your words: where they are kept, what is sent, practice, writing to the maker and the sources.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
     expect(dialog.textContent).toContain('once a day');
-    for (const name of ['What HiLight sends', 'Practice and your levels', 'Sources and licences']) within(dialog).getByRole('button', { name: new RegExp(name) });
+    for (const name of ['Privacy', 'Practice and your levels', 'Sources and licences']) within(dialog).getByRole('button', { name: new RegExp(name) });
     for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
     // Close is in the frame's last row (round E); no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });
@@ -270,12 +270,12 @@ describe('App', () => {
     expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);
   });
 
-  it('opens the Data page from Help\'s What HiLight sends', async () => {
+  it('opens the Data page from Help\'s Privacy button', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'What HiLight sends' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Privacy' }));
     expect(modal.value).toBe('settings');
   });
 

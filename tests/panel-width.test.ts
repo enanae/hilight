@@ -1,6 +1,6 @@
 // The vocabulary panel's width: its bounds for a window, and the width kept for next time.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clampWidth, PANEL_WIDTH_KEY, readPanelWidth, savePanelWidth, widthBounds } from '../src/app/panel-width';
+import { clampWidth, PANEL_WIDTH_KEY, PLACE_LIMITS_REM, readPanelWidth, savePanelWidth, widthBounds } from '../src/app/panel-width';
 
 describe('widthBounds', () => {
   it('runs from the panel’s own width to 48rem on a wide window', () => {
@@ -17,6 +17,14 @@ describe('widthBounds', () => {
 
   it('grows with the text size', () => {
     expect(widthBounds(2000, 20)).toEqual({ min: 425, max: 960 });
+  });
+
+  it('lets Sort narrow below its own width, to 30rem, and widen to 60rem', () => {
+    expect(widthBounds(1440, 16, 640, PLACE_LIMITS_REM.sort)).toEqual({ min: 480, max: 960 });
+  });
+
+  it('still leaves the book 22.5rem beside Sort', () => {
+    expect(widthBounds(1280, 16, 640, PLACE_LIMITS_REM.sort)).toEqual({ min: 480, max: 920 });
   });
 });
 

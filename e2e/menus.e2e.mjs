@@ -13,15 +13,21 @@ export const knownDefects = {};
 
 const THEMES = ['light', 'sepia', 'dark'];
 
-/** Open Settings at Try on your book → Marks, with the card of the level at `index` open; its editor gets the id "open-level". */
+/** Open Settings at Try on your book → Marks, with the card of the level at `index` open; its editor gets the id "open-level" (and an editor opened before loses it). */
 async function openLevel(page, index) {
   if (!(await page.evaluate(() => document.querySelector('.level-cards')))) await openSettingsAt(page, 'try', 'marks');
   const name = await page.evaluate((i) => document.querySelectorAll('.level-card')[i].getAttribute('aria-label'), index);
   await page.evaluate((n) => window.__e2e.button(`Change ${n}`).scrollIntoView({ block: 'center' }), name);
-  await page.clickButton(`Change ${name}`);
+  // "Change" opens and closes the card: a card already open is left open.
+  const open = await page.evaluate((i) => document.querySelectorAll('.level-card')[i].querySelector('.level-editor') !== null, index);
+  if (!open) await page.clickButton(`Change ${name}`);
   await page.waitFor((i) => {
     const editor = document.querySelectorAll('.level-card')[i]?.querySelector('.level-editor');
-    if (editor) editor.id = 'open-level';
+    // Several cards can be open at once: only the one just opened is "open-level".
+    if (editor) {
+      document.getElementById('open-level')?.removeAttribute('id');
+      editor.id = 'open-level';
+    }
     return editor;
   }, { message: `${name} open` }, index);
 }
