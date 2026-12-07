@@ -20,7 +20,9 @@
   justify-content: center;
   width: var(--target-min);
   height: var(--target-min);
-  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  /* Taller than the line without making it taller; never past the right edge, which in a list that scrolls made a
+     scroll bar across (R20, the end of a practice session). */
+  margin: calc(var(--space-4) * -1) 0;
   border: none;
   border-radius: var(--radius-pill);
   background: none;

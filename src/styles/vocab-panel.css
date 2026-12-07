@@ -1773,3 +1773,36 @@
     height: 44px;
   }
 }
+
+/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts, with Sort. A clear gap
+   from the level buttons and the list below. */
+.vt-known-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.vt-lookups {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.vt-counts-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  align-self: stretch;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.vt-counts-box > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}

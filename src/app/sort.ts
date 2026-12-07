@@ -34,6 +34,18 @@ effect(() => void writeStored(SIZE_KEY, String(sortSize.value)));
 
 /** The sort under way, or the one closed half done; null when there is none. */
 export const sort = signal<Sort | null>(readSort());
+
+/**
+ * The reader has finished a round of Sort, from anywhere (story PG4): Vocabulary's note on what "% known" counts then
+ * folds to a small "What this counts" button. Kept on this device.
+ */
+export const SORTED_ONCE_KEY = 'hilight-sorted-once';
+export const sortedOnce = signal(readStored(SORTED_ONCE_KEY) === '1');
+effect(() => {
+  if (sort.value?.step !== 'end' || sortedOnce.peek()) return;
+  sortedOnce.value = true;
+  writeStored(SORTED_ONCE_KEY, '1');
+});
 effect(() => void writeStored(SORT_KEY, sort.value ? JSON.stringify(sort.value) : ''));
 
 /** Only these words (one sitting's, from the diary, story SP10) while Sort is open; null for every word. */
@@ -63,15 +75,19 @@ function whenWordsReady(open: () => void): void {
 }
 
 /** Open Sort (the desk's tray), at its start screen, or at the sort closed half done; with `only`, one sitting's words. */
-export function openSort(only: ReadonlySet<string> | null = null, sitting: string | null = null): void {
-  whenWordsReady(() => showSort(only, sitting));
+export function openSort(only: ReadonlySet<string> | null = null, sitting: string | null = null, note: string | null = null): void {
+  whenWordsReady(() => showSort(only, sitting, note));
 }
 
-function showSort(only: ReadonlySet<string> | null, sitting: string | null): void {
+/** What Sort's start says the words are, when opened with only some (Vocabulary's "Sort this book's unknown words"). */
+export const sortOnlyNote = signal<string | null>(null);
+
+function showSort(only: ReadonlySet<string> | null, sitting: string | null, note: string | null = null): void {
   sortStraight.value = false;
   levelsFromEnd.value = null;
   sortOnly.value = only;
   sortSitting.value = only ? sitting : null;
+  sortOnlyNote.value = only ? note : null;
   modal.value = 'sort';
 }
 

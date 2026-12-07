@@ -9,7 +9,6 @@
  * set back to Unknown with Undo is marked again only if they read past it once more.
  */
 import { effect, signal } from '@preact/signals';
-import { isVocabularySpan } from '../reader/highlighter';
 import { readStored, writeStored } from '../storage';
 import { KNOWN, UNKNOWN } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -68,13 +67,14 @@ export class ReadPast {
 /** Words the reader opened (a definition, a word's panel) since the book was opened: they are not "read past". */
 const opened = new Set<string>();
 
-/** The words among `spans` to mark Known: never given a level, not a name or skipped text, and not opened. Each once. */
-export function wordsToMark(lang: string, spans: readonly HTMLElement[], wasOpened: (word: string) => boolean): string[] {
+/** The words among `spans` to mark Known: never given a level, ones the app may mark on its own (`mayMark`), and not opened. Each once. */
+export function wordsToMark(lang: string, spans: readonly HTMLElement[], wasOpened: (word: string) => boolean, mayMark: (span: HTMLElement) => boolean = (span) => reader.mayMarkUnasked(span)): string[] {
   const words = new Set<string>();
   for (const span of spans) {
     const word = span.dataset.word;
-    if (!word || !span.isConnected || !isVocabularySpan(span)) continue;
-    if ((Number(span.dataset.level) || UNKNOWN) !== UNKNOWN) continue;
+    // Names and pieces of words are left out as Mark the rest leaves them out (one rule, see reader/unasked.ts).
+    if (!word || !span.isConnected || !mayMark(span)) continue;
+    if ((vocabulary.level(lang, word) || UNKNOWN) !== UNKNOWN) continue;
     const key = vocabulary.levelWord(lang, word);
     // A word the reader set themselves, even to Unknown, keeps their choice.
     if (vocabulary.changedAt(lang, key) !== undefined || wasOpened(key)) continue;

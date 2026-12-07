@@ -17,13 +17,14 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
-import { language, levels, modal, vocabularyVersion } from '../../state';
+import { language, languageName, levels, modal, vocabularyVersion } from '../../state';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
 import { UndoMarks } from './UndoMarks';
+import { OverTime } from './OverTime';
 
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
@@ -76,10 +77,13 @@ function DiaryList(): JSX.Element {
                 <span class="cell-label">This book</span>
               </button>
               <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
-                <span class="cell-label">All books</span>
+                {/* Sessions of this language only (R20 L13): the name says so. */}
+                <span class="cell-label">All {languageName(lang)} books</span>
               </button>
             </div>
           )}
+          {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
+          {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
           {list.length === 0 ? <p class="diary-empty">Nothing here yet. Read a while, and the book keeps a page of it here.</p> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>

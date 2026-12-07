@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { ordinaryWord } from './ordinary-word';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { SIDE_BY_SIDE } from './use-media';
 import { slipCover } from './slip';
@@ -101,6 +102,8 @@ export const chunkSource = createChunkSource(phraseStore, forms);
 
 export const reader = createReader({
   vocabulary,
+  // A word printed with a capital everywhere that is not an ordinary word looks like a name: never marked on its own.
+  ordinaryWord,
   // Under a chapter's last line: its title, mark the rest, the warm-up for the next one; or the end of the book.
   chapterEnd: (doc) => createChapterEnd(doc),
   chapterStart: (doc) => createAssumedLine(doc),

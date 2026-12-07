@@ -2,7 +2,7 @@
 // The reading diary as it is kept (story RD1) and undone (RD3): a book open, a lookup and levels set go on the
 // sitting under way; Undo sets the words back unless they changed since.
 import { signal } from '@preact/signals';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Reader } from '../src/reader/reader';
 import type { Book } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -52,6 +52,24 @@ describe('keeping the diary', () => {
     expect(noteReading()).toBeNull();
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     expect(sittings.value).toEqual([]);
+  });
+
+  it('undoes a mark on the word its level belongs to now: a form put under its dictionary word since (R20, Gwen)', async () => {
+    const reader = fakeReader(BOOK);
+    stop = startDiary(reader);
+    const s = noteReading()!;
+    await vocabulary.set('es', [{ word: 'corrió', level: 5 }]);
+    stop();
+    stop = () => {};
+    // Later the form's level moved to its dictionary word, as when a table of forms arrives.
+    await vocabulary.set('es', [{ word: 'correr', level: 5 }, { word: 'corrió', level: 0 }], { exact: true });
+    const levelWord = vi.spyOn(vocabulary, 'levelWord').mockImplementation((_l, w) => (w === 'corrió' ? 'correr' : w));
+    try {
+      expect(await undoSittingMarks(s.id)).toBe(1);
+      expect(vocabulary.level('es', 'correr')).toBe(0);
+    } finally {
+      levelWord.mockRestore();
+    }
   });
 
   it('undoes a sitting’s marks, leaving a word changed since as it is', async () => {

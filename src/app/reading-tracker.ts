@@ -12,6 +12,25 @@ import { reader } from './actions';
 import { readingOf, updateReading, type BookReading } from './book-reading';
 import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
 import { openStory, storyChars, storyEdges } from './story-range';
+import { currentSitting, noteWordsRead } from './diary';
+import { isVocabularySpan } from '../reader/highlighter';
+
+/**
+ * The running words on screen not counted yet in the sitting under way (story PG3), each place in the text once; the
+ * places are noted as counted. Nothing while a long chapter is still being marked, when a word's place is not final.
+ */
+export function newWordsOnScreen(seen: Set<string>): number {
+  if (reader.marking.peek()) return 0;
+  const section = reader.sectionIndex.peek();
+  let count = 0;
+  for (const { span, at } of reader.wordsOnScreen()) {
+    const place = `${section}:${at}`;
+    if (seen.has(place) || !isVocabularySpan(span)) continue;
+    seen.add(place);
+    count++;
+  }
+  return count;
+}
 
 /** A run of reading on: where it started, and where the last screen ended, in characters from the book's start. */
 export interface Run {
@@ -41,15 +60,16 @@ export function readOn(
   jumped: boolean,
   ends: readonly { key: string; end: number }[],
   storyEnd: number,
-): { run: Run; read: string[]; finished: boolean } {
+): { run: Run; read: string[]; finished: boolean; follows: boolean } {
   const follows = run !== null && !jumped && screen.from <= run.lastTo + RUN_GAP;
-  if (!follows) return { run: { start: screen.from, lastTo: screen.to }, read: [], finished: false };
+  if (!follows) return { run: { start: screen.from, lastTo: screen.to }, read: [], finished: false, follows };
   const start = Math.min(run.start, screen.from);
   const passed = (end: number) => end > start && end <= screen.to;
   return {
     run: { start, lastTo: screen.to },
     read: ends.filter((entry) => passed(entry.end)).map((entry) => entry.key),
     finished: passed(storyEnd),
+    follows,
   };
 }
 
@@ -104,6 +124,8 @@ export function watchReading(): () => void {
   let jumpedAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let book = reader.book.peek();
+  /** The places in the text counted as read in the sitting under way (story PG3). */
+  let counted = { sitting: currentSitting.peek(), seen: new Set<string>() };
 
   const look = () => {
     timer = undefined;
@@ -120,6 +142,11 @@ export function watchReading(): () => void {
     const settling = Date.now() - jumpedAt < SETTLE_MS;
     const step = readOn(run, screenChars(lengths, span), settling, storyEnds(open.toc, lengths, span, story), story.end);
     run = step.run;
+    // Words count as read when they come on screen while reading on; a screen reached by a jump does not (story PG3).
+    // A new sitting counts every place again; the first one of an opened book takes over what was counted before it began.
+    const sitting = currentSitting.peek();
+    if (counted.sitting !== sitting) counted = { sitting, seen: counted.sitting === null ? counted.seen : new Set() };
+    if (step.follows) noteWordsRead(newWordsOnScreen(counted.seen));
     if (step.read.length > 0 || step.finished) updateReading(open, (entry) => adding(entry, open.toc, step.read, step.finished));
     // A look while settling may be the last one: the screen is looked at again once the page has settled.
     if (settling) timer = setTimeout(look, SETTLE_MS);
@@ -132,6 +159,7 @@ export function watchReading(): () => void {
     if (open !== book) {
       book = open;
       run = null;
+      counted = { sitting: null, seen: new Set() };
     }
     timer ??= setTimeout(look, LOOK_EVERY_MS);
   });

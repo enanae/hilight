@@ -17,6 +17,13 @@
   flex-direction: column;
   gap: var(--space-6);
 }
+/* While a card or the end is shown, held to the dialog's height, so that the card and the end's list are the boxes
+   that scroll, as meant. Without it they grew with their text, the dialog's body scrolled instead, and the wheel over
+   them reached neither: a box that keeps its bounce (native-touch.css) and has nothing to scroll stops the wheel
+   (R20, Lucía). The start screen scrolls in the dialog's body. */
+.practice:has(> .practice-card, > .practice-end) {
+  min-height: 0;
+}
 /* It takes the focus when a session starts (FS8), only so that keys reach the cards: no ring. */
 .practice:focus {
   outline: none;

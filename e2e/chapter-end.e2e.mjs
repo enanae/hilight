@@ -22,6 +22,11 @@ const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process
 async function openSpanish(ctx, size) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
+  // For the mockup check: the colour scheme to take screenshots in.
+  if (process.env.E2E_THEME) {
+    await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
+    await page.reload();
+  }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
@@ -102,6 +107,15 @@ async function chapterEndInOrder(ctx, size) {
   await page.close();
 }
 
+/**
+ * Runs in the page: whether the part's only unknown words left look like names (a capital letter), which Mark the rest
+ * leaves to the reader (R20 L12, src/reader/unasked.ts). Returns them, or null while other words are still unknown.
+ */
+function onlyNamesLeft() {
+  const left = [...window.__e2e.root().querySelectorAll('.hl-word[data-level="0"]:not([data-name]):not([data-grammar]):not([data-skip]):not([data-cont])')].map((s) => s.textContent);
+  return left.every((w) => /^\p{Lu}/u.test(w)) ? left : null;
+}
+
 export async function phoneChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
   await chapterEndInOrder(ctx, PHONE);
 }
@@ -143,7 +157,8 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   await page.click(again.x, again.y);
   const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
+  const names = await page.waitFor(onlyNamesLeft, { message: 'every unknown word known but those that look like names' });
+  assert.deepEqual([...new Set(names)].sort(), ["Marta", "Tomás"], "only the names are left unknown");
   // Nothing left to mark: the card says what it did, with Undo in it, and no toast (round A, MA4).
   const undo = await page.waitFor(
     () => {
@@ -190,7 +205,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
-  assert.match(card.text, /^Known in El puente: \d+%$/);
+  assert.match(card.text, /^Next: El puente. You know \d+% of its text.$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
@@ -219,7 +234,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
-  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'chapter one known' });
+  await page.waitFor(onlyNamesLeft, { message: 'chapter one known, but for names' });
   for (let i = 0; i < 4; i++) {
     const more = await page.evaluate(() => {
       const b = window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])');
@@ -234,6 +249,30 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
   await shot(page, 'book-end');
+  // PG7: the book first, then its first page then and today; "How the words were marked" opens below the dumbbell.
+  const top = await page.evaluate(() => {
+    const e = window.__e2e.root().querySelector('.hl-book-end');
+    return {
+      days: e.querySelector('.hl-end-days')?.textContent ?? null,
+      heads: [...e.querySelectorAll('.hl-first-page-head')].map((h) => h.textContent),
+      key: e.querySelector('.hl-first-page-key')?.textContent ?? null,
+      order: [...e.children].map((c) => c.className),
+    };
+  });
+  assert.match(top.days, /^You read it on one day, \d+ \w+\.$/);
+  assert.deepEqual(top.heads.map((h) => h.replace(/\d+ \w+$/, 'D')), ['Then, D', 'Today']);
+  assert.equal(top.key, 'Underlined: words you had not marked yet. Tinted: Learning.');
+  const at = (name) => top.order.findIndex((c) => c.includes(name));
+  assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-book-known'), `days, first page, dumbbell (${top.order})`);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
+  await sleep(300);
+  await shot(page, 'book-end-top');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked-open').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
+  await sleep(200);
+  await shot(page, 'book-end-marked');
+  await scrollToEnd(page);
+  await sleep(500);
   const end = await page.evaluate(() => {
     const root = window.__e2e.root();
     const e = root.querySelector('.hl-book-end');
@@ -247,8 +286,8 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     };
   });
   assert.equal(end.title, 'The end of El reloj de la montaña');
-  assert.match(end.known, /^How much of this book’s text you knew.*\d+% now/);
-  assert.match(end.known, /\d+% at the start/);
+  assert.match(end.known, /^\d+% at the start\d+% now/);
+  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-first-page') !== null), 'the first page stays');
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
   assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);
