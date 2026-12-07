@@ -45,13 +45,13 @@
   flex: none;
 }
 
-/* The level's "Aa" sample, as the level row draws it. */
+/* The level's "Aa" sample, as the level row draws it, at the words' size so the three share one height. */
 .message-line-sample {
-  padding: 1px 4px;
+  padding: 0 4px;
   font-family: var(--font-book);
-  font-size: var(--text-sm);
+  font-size: inherit;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: inherit;
 }
 
 .message-line-alert {
@@ -76,10 +76,15 @@
   overflow-wrap: anywhere;
 }
 
-/* "hermana: Learning" stays on one line: the word gives way first, never the state. */
+/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. */
 .message-line-text-word {
   display: flex;
+  align-items: baseline;
   white-space: nowrap;
+}
+.message-line-text-word > .message-line-sample {
+  flex: none;
+  margin-inline-end: 8px;
 }
 
 .message-line-text-word > .message-line-word {
