@@ -212,9 +212,9 @@ export function clearWordFill(): void {
   clear(wordOverlay);
 }
 
-/** How far the fill stands off the text along the line, for a word span: closer in Chinese and Japanese. */
+/** How far the fill stands off the text along the line, for a word span: closer in Chinese, Japanese and Thai (no spaces). */
 export function padAlongFor(word: HTMLElement): number {
-  return word.closest(':lang(zh), :lang(ja)') ? PAD_CLOSE_PX : PAD_PX;
+  return word.closest(':lang(zh), :lang(ja), :lang(th)') ? PAD_CLOSE_PX : PAD_PX;
 }
 
 /**
