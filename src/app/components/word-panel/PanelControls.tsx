@@ -20,7 +20,7 @@ import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
 
 /** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
-const WORD_TABS = ['Definitions', 'Forms', 'Note', 'Fix'] as const;
+const WORD_TABS = ['Define', 'Forms', 'Note', 'Fix'] as const;
 const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */

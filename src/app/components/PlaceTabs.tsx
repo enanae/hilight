@@ -38,9 +38,9 @@ export function TabFace({ icon, label }: { icon: IconName; label: string }): JSX
 
 /** The icon of each tab word used in the app: one picture per name, wherever the tab is. */
 export const TAB_ICONS: Readonly<Record<string, IconName>> = {
-  'In context': 'tab-context',
+  Context: 'tab-context',
   Test: 'tab-test',
-  Definitions: 'tab-definitions',
+  Define: 'tab-definitions',
   Forms: 'tab-forms',
   Note: 'tab-note',
   Fix: 'tab-fix',

@@ -133,19 +133,19 @@
   --greyed-opacity: 0.42;
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
-  --surface: #232327;
+  --surface: #26221d;
   /* What floats over the page: the popup, toasts, the level ring. */
-  --surface-raised: #232328;
+  --surface-raised: #302a23;
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
-  --desk: #18181b;
-  --paper: #26262b;
+  --desk: #1b1814;
+  --paper: #2a2520;
   /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
   --control: #2c2c31;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
-  --fill: rgba(255, 255, 255, 0.09);
-  --fill-strong: rgba(255, 255, 255, 0.15);
+  --fill: rgba(255, 226, 186, 0.08);
+  --fill-strong: rgba(255, 226, 186, 0.14);
   --thumb: #2c2c31;
-  --separator: rgba(255, 255, 255, 0.14);
+  --separator: rgba(255, 226, 186, 0.15);
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
      drawn as an outline with a tick (--chosen-outline). */
   --selected: #34343a;
@@ -153,9 +153,9 @@
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
   --surface-hover-strong: rgba(255, 255, 255, 0.1);
-  --text: #dedad2;
+  --text: #e2dbcf;
   /* Raised from #9b978f (story RT10): the small grey lines (a download, a hint, the shelf's captions) were too dim. */
-  --text-muted: #aeaaa2;
+  --text-muted: #b9ab96;
   /* The main button at night: muted paper with ink (open points P7, Ane 7 Dec), 10.1:1. The light page's paper
      (#fbfaf7, round B) glared; a warm grey (#4a4236) and the softened greys before it read as greyed out. */
   --primary-fill: #cfc8b8;
@@ -230,6 +230,10 @@
   --mark-grey-line: rgba(181, 178, 171, 0.6);
   --mark-grey-tint: #464542;
   --mark-grey-text: #b5b2ab;
+  /* Warm at night too (SP6): the second ink, the highlighter, and a chosen cell a step softer than the text. */
+  --ink2: #cfc9be;
+  --hi: #c99a2e;
+  --chosen-fill: #c9bda9;
 }
 
 /* === Light === */
@@ -240,25 +244,25 @@
   --selection-blend: multiply;
   --greyed-opacity: 0.5;
   --bg: #fbfaf7;
-  --surface: #f3f0e9;
-  --desk: #ebe6dc;
-  --paper: #fbfaf7;
-  --surface-raised: #f2f0eb;
+  --surface: #f9f4e9;
+  --desk: #f4edde;
+  --paper: #fffcf4;
+  --surface-raised: #fffcf4;
   --control: #ffffff;
-  --fill: rgba(60, 50, 30, 0.075);
-  --fill-strong: rgba(60, 50, 30, 0.13);
+  --fill: rgba(110, 85, 30, 0.075);
+  --fill-strong: rgba(110, 85, 30, 0.12);
   --thumb: #ffffff;
-  --separator: rgba(60, 50, 30, 0.18);
+  --separator: rgba(110, 85, 30, 0.18);
   --selected: #e8e3d8;
-  --surface-hover-faint: rgba(0, 0, 0, 0.025);
-  --surface-hover: rgba(0, 0, 0, 0.045);
-  --surface-hover-strong: rgba(0, 0, 0, 0.08);
+  --surface-hover-faint: rgba(110, 85, 30, 0.03);
+  --surface-hover: rgba(110, 85, 30, 0.05);
+  --surface-hover-strong: rgba(110, 85, 30, 0.09);
   --text: #1f1d1a;
-  --text-muted: #6b665e;
+  --text-muted: #685b45;
   /* The main button: ink, with the page's colour as its text. */
   --primary-fill: #1f1d1a;
   --on-primary: #fbfaf7;
-  --border: #e3dfd6;
+  --border: #e9dfca;
   --border-button: var(--border);
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
@@ -312,6 +316,11 @@
   --mark-grey-line: rgba(128, 123, 113, 0.45);
   --mark-grey-tint: #e6e5e4;
   --mark-grey-text: #6a665e;
+  /* Warm, not grey (shared parts SP6, Ane picked cream 7 Dec): the second ink, for row values, ›, subtitles, lists'
+     definitions and tabs not chosen; --text-muted only for hints. And the "Hi" highlighter. */
+  --ink2: #3f382f;
+  --hi: #f8cf4a;
+  --chosen-fill: var(--text);
 }
 
 /* === Sepia === */
@@ -336,7 +345,7 @@
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);
   --text: #3b3126;
-  --text-muted: #6e6152;
+  --text-muted: #62574a;
   /* The main button: ink, with the page's colour as its text. */
   --primary-fill: #3b3126;
   --on-primary: #f4ecd8;
@@ -395,6 +404,9 @@
   --mark-grey-line: rgba(119, 114, 105, 0.6);
   --mark-grey-tint: #d8d7d6;
   --mark-grey-text: #615e56;
+  --ink2: #463a2d;
+  --hi: #e9bf45;
+  --chosen-fill: var(--text);
 }
 
 /* === More contrast, when the device asks for it ===

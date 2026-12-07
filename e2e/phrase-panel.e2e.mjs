@@ -126,8 +126,8 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     const here = await panel(page);
     assert.equal(here.heading, 'Sin darse cuenta');
     assert.equal(here.wordClass, 'phrase');
-    assert.deepEqual(here.tabs, ['In context', 'Words', 'Forms', 'Note']);
-    assert.equal(here.tab, 'In context');
+    assert.deepEqual(here.tabs, ['Context', 'Words', 'Forms', 'Note']);
+    assert.equal(here.tab, 'Context');
     assert.equal(here.level, null, 'a new phrase opens with no level picked');
     assert.ok(here.close, '‹ Close › under the levels');
     assert.equal(here.marked, 'Sin darse cuenta', 'the sentence with the phrase marked');
@@ -187,7 +187,7 @@ export async function phoneLearningPhraseOpensOnRecall(ctx) {
   await page.clickButton('Show translation', { within: '.hl-popup' });
   await page.settled({ atLeast: 200 });
   const shown = await panel(page);
-  assert.equal(shown.tabs[0], 'In context');
+  assert.equal(shown.tabs[0], 'Context');
   assert.equal(shown.recall, false);
   assert.equal(await chunkLevel(page), '1');
   await page.close();
@@ -234,7 +234,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
     const page = await openChapterThree(ctx, size);
     await select(page, await wordsFrom(page, 'Sin', 3), size.mobile);
     const here = await panel(page);
-    assert.deepEqual(here.tabs, ['In context', 'Words', 'Forms', 'Note']);
+    assert.deepEqual(here.tabs, ['Context', 'Words', 'Forms', 'Note']);
     assert.equal(here.level, null);
     if (!size.mobile) await shot(page, 'phrase-desktop-here');
     // Press in place: the tabs, the levels and ‹ Close › stay under the finger or pointer from tab to tab.
@@ -244,7 +244,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
         return ['.word-panel-tabs', '.level-band', '.panel-nav-close'].map((sel) => p.querySelector(sel).getBoundingClientRect().top);
       });
     const first = await at();
-    for (const name of ['Words', 'Forms', 'Note', 'In context']) {
+    for (const name of ['Words', 'Forms', 'Note', 'Context']) {
       await tab(page, name);
       await page.settled({ atLeast: 300 });
       const now = await at();

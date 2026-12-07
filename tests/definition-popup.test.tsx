@@ -281,7 +281,7 @@ describe('DefinitionPopup', () => {
     expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Fix');
     expect(document.activeElement?.textContent).toBe('Fix');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('In context');
+    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Context');
   });
 
   it('shows every form line on Forms', () => {
@@ -309,7 +309,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
     expect([...popup.querySelectorAll('.meanings-list li')].map((li) => li.textContent)).toEqual(['this city; our cityhere']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });

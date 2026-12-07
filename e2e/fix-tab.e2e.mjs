@@ -53,7 +53,7 @@ export async function aWordsWholePanelHasFiveTabsWithFixLast(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['In context', 'Definitions', 'Forms', 'Note', 'Fix']);
+  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms', 'Note', 'Fix']);
   await shot(page, 'phone-1-tabs');
 }
 
@@ -221,7 +221,7 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   });
   assert.ok(reached, `the tool's last row is reached by scrolling inside the card (${tool.over} px over)`);
   await page.evaluate(() => (window.__e2e.popup().querySelector('.hl-popup-body').scrollTop = 0));
-  await page.clickButton('In context', { within: '.hl-popup' });
+  await page.clickButton('Context', { within: '.hl-popup' });
   await page.settled({ atLeast: 300 });
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
 }

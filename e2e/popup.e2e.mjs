@@ -117,13 +117,13 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['In context', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
+  assert.deepEqual(tabs, ['Context', 'Define', 'Forms', 'Note', 'Fix'], 'the five tabs');
   await desk.clickButton('Fix', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
   for (const name of ['The word is split in the wrong place', 'It is looked up as the wrong word', 'Ignore'])
     assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
-  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Definitions').focus());
+  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Define').focus());
   await desk.key('Enter');
   await desk.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings from the keyboard' });
   await desk.key('Escape');
@@ -217,12 +217,12 @@ export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
         await define(page, word);
         const start = await where(page);
         assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
-        for (const tab of ['Definitions', 'Forms', 'Note', 'In context', 'Forms', 'Definitions']) {
+        for (const tab of ['Define', 'Forms', 'Note', 'Context', 'Forms', 'Define']) {
           await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
           await new Promise((resolve) => setTimeout(resolve, 350));
           assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
         }
-        await page.clickButton('In context', { within: '.hl-popup .word-panel-tabs' });
+        await page.clickButton('Context', { within: '.hl-popup .word-panel-tabs' });
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
       }
@@ -243,8 +243,8 @@ export async function longDefinitionKeepsControlsInView(ctx) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
       assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
-      await page.clickButton('Definitions', { within: '.hl-popup' });
-      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Definitions' });
+      await page.clickButton('Define', { within: '.hl-popup' });
+      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Define' });
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
       assert.ok(b.body.scrolls, `${label}: the long list of meanings scrolls in the body`);

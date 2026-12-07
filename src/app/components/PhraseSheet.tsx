@@ -232,7 +232,7 @@ export function PhraseSheet({
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={band([covered ? 'Test' : 'In context', 'Words', 'Forms', 'Note'], null)}
+      controls={band([covered ? 'Test' : 'Context', 'Words', 'Forms', 'Note'], null)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} />

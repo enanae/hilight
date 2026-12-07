@@ -9,10 +9,10 @@ import type { JSX } from 'preact';
 const SHAPES = {
   contents: (
     <>
-      <path d="M9 7h11M9 12h11M9 17h11" />
-      <Dot x={4.75} y={7} />
-      <Dot x={4.75} y={12} />
-      <Dot x={4.75} y={17} />
+      <path d="M8.83 6.24h12.67M8.83 12h12.67M8.83 17.76h12.67" />
+      <Dot x={3.94} y={6.24} r={1.44} />
+      <Dot x={3.94} y={12} r={1.44} />
+      <Dot x={3.94} y={17.76} r={1.44} />
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -103,7 +103,7 @@ const SHAPES = {
     </>
   ),
   // A sheet with a folded corner and two lines: the reader's note.
-  note: <path d="M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19M9 12.5h7M9 16h5" />,
+  note: <path d="M4.93 2.75h9.25L19.07 7.65v13.6H4.93zM14.18 2.75V7.65H19.07M8.19 12.54h7.62M8.19 16.35h5.44" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />,
   refresh: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 1.8M19.5 4v4.5H15" />,
   // A card with a tick, and one behind it: practice with cards.
@@ -244,20 +244,17 @@ const SHAPES = {
   // A big A and a small a: the Text sheet (size, scheme, spacing).
   text: (
     <>
-      <path d="M3.5 18.5L8 6l4.5 12.5M5.2 14h5.6M20.2 12.5v6" />
-      <circle cx="17.5" cy="15.75" r="2.7" />
+      <path d="M2.5 19.11L7.62 4.89l5.12 14.22M4.43 13.99h6.37M21.5 12.28v6.83" />
+      <circle cx="18.43" cy="15.98" r="3.07" />
     </>
   ),
-  // A word card at the top going to one of two piles of cards: sorting the words passed without a mark (Sort).
-  // Clearer than the tray, which readers took for an inbox (open points P4).
+  // A tray with a word slip going in: sorting the words passed without a mark (Sort). Ane's pick of the old Sort
+  // (7 Dec), redrawn as a line icon and fitted to the family's size (shared parts SP7).
   sort: (
     <>
-      <rect x="8.5" y="2.5" width="7" height="5" rx="1" />
-      <path d="M10.75 5h2.5" />
-      <path d="M10.5 9.75L7.25 12.5M9.3 12.6l-2.05-.1.1-2.05M13.5 9.75l3.25 2.75M14.7 12.6l2.05-.1-.1-2.05" />
-      <path d="M3.5 15h6.5M14 15h6.5" />
-      <rect x="2.5" y="17" width="8.5" height="4.5" rx="1" />
-      <rect x="13" y="17" width="8.5" height="4.5" rx="1" />
+      <path d="M3.25 12.77h4.73l1.13 2.47h5.76l1.13-2.47h4.73v5.66a1.54 1.54 0 0 1-1.54 1.54H4.8a1.54 1.54 0 0 1-1.54-1.54z" />
+      <path d="M7.27 11.95L6.13 5.98l9.57-1.96 1.44 7.1" />
+      <path d="M8.81 8.04l4.73-.93" />
     </>
   ),
   // A play button's triangle, as a line drawing with soft corners: hear a sound or a word.

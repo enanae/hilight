@@ -18,7 +18,7 @@ import { LevelRow, SheetFrame, type SheetSteps } from './SheetFrame';
 type PhraseTab = 'context' | 'words';
 
 const TABS: readonly (readonly [PhraseTab, string])[] = [
-  ['context', 'In context'],
+  ['context', 'Context'],
   ['words', 'Words'],
 ];
 

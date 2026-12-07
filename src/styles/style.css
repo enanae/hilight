@@ -3251,7 +3251,7 @@ kbd,
   flex: none;
   width: 1.05em;
   height: 1.05em;
-  color: var(--text-muted);
+  color: var(--ink2);
 }
 .toc-link > .row-go,
 .contents-line > .row-go {

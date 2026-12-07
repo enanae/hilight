@@ -20,7 +20,7 @@ export type Scheme = Exclude<Theme, 'system'>;
 export const SCHEME_COLOURS: Record<Scheme, { bg: string; text: string }> = {
   light: { bg: '#fbfaf7', text: '#1f1d1a' },
   sepia: { bg: '#f4ecd8', text: '#3b3126' },
-  dark: { bg: '#141416', text: '#dedad2' },
+  dark: { bg: '#141416', text: '#e2dbcf' },
 };
 
 const LIGHT_QUERY = '(prefers-color-scheme: light)';

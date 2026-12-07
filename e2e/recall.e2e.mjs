@@ -74,7 +74,7 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
   // A new word: Here, its definition showing. Marking it Learning while the panel is open does not cover it.
   await define(page, 'casa');
   const fresh = await panel(page);
-  assert.equal(fresh.tab, 'In context');
+  assert.equal(fresh.tab, 'Context');
   assert.ok(fresh.definition, 'the definition shows');
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
@@ -112,7 +112,7 @@ export async function phoneCoverSwitchedOffOpensLearningWordsOnHere(ctx) {
   await close(page);
   await define(page, 'casa', 1);
   const open = await panel(page);
-  assert.equal(open.tab, 'In context');
+  assert.equal(open.tab, 'Context');
   assert.equal(open.recall, false);
   assert.ok(open.definition, 'the definition shows');
   await page.close();
