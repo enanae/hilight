@@ -57,12 +57,3 @@ export function textSections(lengths: readonly number[] | null, sectionCount: nu
   const withText = all.filter((i) => (lengths[i] ?? 0) > 0);
   return withText.length > 0 ? withText : all;
 }
-
-/** Which of `parts` (see textSections) a section belongs to, from 0: the last part at or before it, else the first. */
-export function partIndexOf(parts: readonly number[], sectionIndex: number): number {
-  let index = 0;
-  parts.forEach((section, i) => {
-    if (section <= sectionIndex) index = i;
-  });
-  return index;
-}

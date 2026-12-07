@@ -2083,37 +2083,6 @@ function useOfflineNotice(): void {
 }
 
 /**
- * The room a typical entry takes while it is looked up: the headword (when no
- * heading names the word) and three definition lines, in the entry's own
- * classes so that the room matches, drawn as grey bars. The bars show only
- * after a moment (style.css), so an entry that comes from the cache does not
- * flash them; a screen reader hears "Looking up".
- */
-export function EntryPlaceholder({ headword }: { headword: boolean }) {
-  return (
-    <div class="hl-popup-loading hl-placeholder">
-      <span class="visually-hidden">Looking up…</span>
-      {headword && (
-        <div class="hl-popup-word" aria-hidden="true">
-          <span class="hl-ph-line" style={{ width: '35%' }} />
-        </div>
-      )}
-      <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
-        <li>
-          <span class="hl-ph-line" style={{ width: '90%' }} />
-        </li>
-        <li>
-          <span class="hl-ph-line" style={{ width: '75%' }} />
-        </li>
-        <li>
-          <span class="hl-ph-line" style={{ width: '55%' }} />
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-/**
  * The sheet's height: low, as tall as its content; at the default height a word's sheet's own height
  * (rest), and a phrase's as tall as its content (up to the placement's
  * maxHeight); at the large height that height; under the finger

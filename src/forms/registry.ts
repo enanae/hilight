@@ -47,11 +47,6 @@ export function settleFormTable(language: string): void {
   tell(key);
 }
 
-/** For tests: forget which languages are settled. */
-export function unsettleFormTables(): void {
-  settled.clear();
-}
-
 /** Hear when a language's table is added or removed. */
 export function onFormTable(listener: (language: string) => void): () => void {
   listeners.add(listener);

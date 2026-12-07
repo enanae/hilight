@@ -93,9 +93,6 @@ window.addEventListener(
 /** The level given last in this session, for Space ("the same again"). */
 let lastLevel: Level | null = null;
 
-/** Whether the mode is on: a word's definition is open. */
-export const inWordMode = (): boolean => definition.value !== null;
-
 /** The word in focus: the first piece of a word cut by markup, as the reader's word list has it. */
 export function focusedWord(): HTMLElement | null {
   const span = pressedWordSpan();
