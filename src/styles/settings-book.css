@@ -871,47 +871,153 @@
   text-decoration-thickness: 1.5px;
 }
 
-/* --- Your data --- */
-.data-drawing {
-  margin: 0;
+/* --- Your data: where it goes, drawn (WhereDataGoes.tsx, story GT7, study 7B) --- */
+.data-map {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.35;
   color: var(--text);
 }
-.data-drawing > svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.data-map p {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
 }
-/* As the mockup draws it (settings round 8): solid lines in the text colour, dashed ones and crosses fainter. */
-.data-drawing-line,
-.data-drawing-device {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1.5;
-  stroke-linecap: round;
+.data-ink2 {
+  font-weight: 400;
+  color: var(--ink2, var(--text));
 }
-.data-drawing-device {
-  fill: var(--bg);
+.data-map svg {
+  flex: none;
 }
-.data-drawing-head {
-  fill: var(--text);
+/* The reader's device: an ink outline round what stays on it. */
+.data-device {
+  padding: 12px 14px 14px;
+  border: 1.75px solid var(--text);
+  border-radius: 22px;
+  background: var(--paper, var(--bg));
 }
-.data-drawing-dash,
-.data-drawing-cross {
-  fill: none;
-  stroke: var(--border-control);
-  stroke-width: 1.5;
+.data-map .data-device-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-bottom: 8px;
 }
-.data-drawing-dash {
-  stroke-dasharray: 4 4;
-}
-.data-drawing-text {
-  fill: var(--text-muted);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-}
-.data-drawing-name {
-  fill: var(--text);
+.data-device-head b {
   font-weight: 600;
+}
+.data-device-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.data-device-items li,
+.data-map .data-device-stays {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* "✕ HiLight has no account…" wraps under its mark, as a sentence. */
+.data-map .data-device-stays.data-device-none {
+  display: block;
+}
+.data-map .data-device-stays {
+  margin-top: 10px;
+  color: var(--ink2, var(--text));
+}
+.data-map .data-device-stays + .data-device-stays {
+  margin-top: 4px;
+}
+.data-word {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--learning-bg);
+  font: 400 var(--text-base) var(--font-book);
+}
+/* The edge of the device: a dashed line each side of where things go out and come in. */
+.data-map .data-edge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 6px;
+  font-size: var(--text-sm);
+  color: var(--ink2, var(--text));
+  text-align: center;
+}
+.data-edge::before,
+.data-edge::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px dashed var(--border-control);
+}
+/* One card per outside service: its direction, name and kind, what it gets, and its control. */
+.data-service {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--paper, var(--bg));
+}
+.data-service-maybe {
+  border: 1.5px dashed var(--border-control);
+  background: transparent;
+}
+.data-service-dir {
+  display: flex;
+  grid-row: 1 / span 2;
+  justify-content: center;
+}
+.data-in-backing {
+  fill: var(--fill-strong);
+}
+.data-map .data-service-name {
+  grid-column: 2;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+.data-service-name b {
+  font-weight: 600;
+}
+.data-service-name .data-ink2 {
+  font-size: var(--text-base);
+}
+.data-service-side {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.data-service-what {
+  grid-column: 2;
+}
+.data-service-under {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  grid-column: 2 / span 2;
+  margin-top: 6px;
+}
+/* Looking words up ahead: its own row under the dictionary's card. */
+/* Looking words up ahead sends the same dictionary more words: said in the card, with its choice inline. */
+.data-map .data-ahead {
+  margin: 0;
+}
+/* "More about each": opened on purpose, so in ink at body size. */
+.modal-body .data-more p {
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--text);
+}
+.data-more {
+  margin-top: 12px;
 }
 .data-rows {
   display: flex;
