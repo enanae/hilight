@@ -401,91 +401,81 @@
   align-self: flex-start;
 }
 
-/* What the reader knows: the line with its number on the right, the bar and its key. In a box at the start of a
-   warm-up; on the end page no box round a number (rule B2). */
-.practice-ready {
+/* The end of a warm-up (story GT2): where, with "54% → 57%" on the right, then the shared bar and key. */
+.modal-body .practice-end-share-head {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-.modal-body .practice-ready-line {
-  display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.practice-ready-line b {
+  margin: 12px 0 0;
+  font-size: var(--text-base);
   color: var(--text);
-  font-weight: 600;
+}
+.practice-end-share-head b {
+  font: 600 22px / 1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.practice-ready-bar {
-  display: flex;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  background: var(--selected);
-}
-.practice-ready-bar i,
-.practice-ready-key i {
-  display: block;
-  background-color: var(--level-text);
-  background-image: var(--mark-tint-image, none);
-}
-.practice-ready-bar i {
-  height: 100%;
-  transition: width 0.9s ease;
-}
-/* Known is the level's own colour, never a tint; Unknown is the empty track. */
-.practice-ready-bar i[data-level='2'],
-.practice-ready-key i[data-level='2'] {
-  background-color: var(--known);
-  background-image: none;
-}
-.practice-ready-bar i[data-level='0'] {
-  background: none;
-}
-.practice-ready-key i[data-level='0'] {
-  background: var(--selected);
-}
-@media (prefers-reduced-motion: reduce) {
-  .practice-ready-bar i {
-    transition: none;
-  }
-}
-.modal-body .practice-ready-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.practice-ready-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.practice-ready-key i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.modal-body .practice-end-phrases {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
 }
 
-/* The end page's bars have no box (B2). */
-.practice-end .practice-ready {
-  padding: 0;
-  border: 0;
-  background: none;
+/* What the session did to the steps, as a ladder (StepLadder.tsx, GT2): three columns on soft fills, each under its
+   step circle, with the words that climbed into it; under it the words that passed all three. */
+.step-ladder {
+  margin-top: 14px;
 }
+.step-ladder-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step-ladder-steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px 10px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: var(--text-base);
+  text-align: center;
+}
+.step-ladder-circle {
+  color: var(--text);
+}
+.step-ladder-name {
+  margin: 4px 0 2px;
+}
+.step-ladder-chip {
+  display: inline-block;
+  max-width: 100%;
+  margin: 3px 2px 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px var(--known);
+  /* The whole chip wears the word's highlight (data-level gives its tint), as a marked word in the book. */
+  background-image: var(--mark-tint-image, none);
+  font: 400 var(--text-base) / 1.4 var(--book-lang-family, var(--font-book));
+  overflow-wrap: anywhere;
+}
+.modal-body .step-ladder-passed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.step-ladder-passed .step-ladder-chip {
+  margin: 0;
+}
+
 .practice-known {
   display: flex;
   flex-direction: column;

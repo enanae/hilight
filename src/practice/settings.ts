@@ -52,17 +52,3 @@ function readStartSteps(): Record<string, StartStep> {
 export const chosenStartSteps = signal<Readonly<Record<string, StartStep>>>(readStartSteps());
 effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(chosenStartSteps.value)));
 
-/** The languages whose first end screen has explained the three steps (fix story FS10): once in each. */
-const STEPS_EXPLAINED_KEY = 'hilight-practice-steps-explained';
-
-function readExplained(): readonly string[] {
-  try {
-    const value: unknown = JSON.parse(readStored(STEPS_EXPLAINED_KEY) ?? '[]');
-    return Array.isArray(value) ? value.filter((lang): lang is string => typeof lang === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-export const stepsExplained = signal<readonly string[]>(readExplained());
-effect(() => void writeStored(STEPS_EXPLAINED_KEY, JSON.stringify(stepsExplained.value)));

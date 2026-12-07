@@ -104,7 +104,8 @@ export async function warmUpFromAChaptersEnd(ctx) {
   assert.equal(new Set(places.map((p) => Math.round(p.bottom))).size, 1, `the answer buttons stay in one place: ${places.map((p) => p.bottom)}`);
   const end = await page.evaluate(() => document.querySelector('.practice-content').textContent);
   assert.match(end, /Ready for El puente/);
-  assert.match(end, /Known in El puente/);
+  assert.match(end, /El puente\d+%( → \d+%)?/);
+  assert.match(end, /\d+% Known/);
   await shot(page, 'phone-04-end');
   await page.clickButton('Start El puente', { within: '.practice' });
   await page.waitFor(() => !document.querySelector('.modal') && window.__e2e.words('sombrero').length > 0, { message: 'chapter two opened' });

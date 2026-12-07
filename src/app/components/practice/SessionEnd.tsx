@@ -6,13 +6,12 @@
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. Practice
- * changes no level by itself (design rule 4). The first end screen in a
- * language says once what the three steps are (fix story FS10).
+ * changes no level by itself (design rule 4). A warm-up's share is one bar with "54% → 57%" and a key of totals,
+ * and what the session did to the steps is drawn as a ladder (story GT2).
  */
 import type { JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { stepsExplained } from '../../../practice/settings';
 import { stepChangeText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
@@ -24,7 +23,10 @@ import { offPath } from '../../level-order';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
-import { ReadinessBar } from './ReadinessBar';
+import { KnownShareBar, share } from './KnownShareBar';
+import { StepLadder } from './StepLadder';
+import { percentOf, percentText } from '../../percent';
+import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
 
 export interface EndRow {
@@ -85,6 +87,16 @@ function YourWords({ lang }: { lang: string }): JSX.Element {
   );
 }
 
+/**
+ * "54% → 57%": how much of the pages ahead the reader knows counting the middle-level words got right, before the
+ * session and now (story GT2); Known alone for a reader with no middle level. One number when it did not change.
+ */
+function shareChange(before: Readiness, after: Readiness): string {
+  const withMiddle = middleNames(levels.peek(), offPath.peek()) !== null;
+  const of = (r: Readiness) => share(r.known + (withMiddle ? r.lately : 0), r);
+  return percentOf(of(before)) === percentOf(of(after)) ? percentText(of(after)) : `${percentText(of(before))} → ${percentText(of(after))}`;
+}
+
 /** "One word is ready for a new level." (round 4); nothing when none is. */
 function offersText(count: number): string | null {
   if (count === 0) return null;
@@ -109,12 +121,6 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
   const offers = offersText(rows.filter((row) => row.offer !== null).length);
-  // The first end screen in a language says what the steps are, once (fix story FS10).
-  const lang = rows[0]?.lang;
-  const [explain] = useState(() => lang !== undefined && !stepsExplained.peek().includes(lang));
-  useEffect(() => {
-    if (explain && lang !== undefined) stepsExplained.value = [...stepsExplained.peek(), lang];
-  }, []);
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -132,23 +138,24 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           {summary}
         </p>
         {warmUp && (
-          <ReadinessBar readiness={warmUp.after} before={warmUp.before} scope={scope}>
+          <div class="practice-end-share">
+            <p class="practice-end-share-head">
+              <span>{scope.replace(/^(in|on) /u, '')}</span>
+              <b>{shareChange(warmUp.before, warmUp.after)}</b>
+            </p>
+            <KnownShareBar readiness={warmUp.after} />
             {phrases.length > 0 && (
-              <p class="practice-ready-line">
-                <span>Saved phrases there you knew today</span>{' '}
+              <p class="practice-end-phrases">
                 <b>
                   {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
-                </b>
+                </b>{' '}
+                saved phrases there you knew today
               </p>
             )}
-          </ReadinessBar>
+          </div>
         )}
         {wordsIn && <YourWords lang={wordsIn} />}
-        {explain && (
-          <p class="practice-note practice-explain">
-            Each word climbs three steps: Recognise is picking its definition, Remember is recalling its definition, and Produce is recalling the word itself.
-          </p>
-        )}
+        <StepLadder climbs={rows} />
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
         <ul class="practice-end-rows">
