@@ -27,15 +27,14 @@ import { formatCount } from '../format';
 import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
-import { DeskIcon, type DeskIconName } from './DeskIcon';
 import { opening } from '../opening';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 interface Place {
-  icon: DeskIconName;
+  icon: IconName;
   /** Placeholder text, for the writer's review. */
   name: string;
   title: string;
@@ -48,7 +47,7 @@ interface Place {
  * the reading screen's one door to practice (Q4, DD5). */
 const PLACES: Place[] = [
   { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
-  { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
+  { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
   { icon: 'diary', name: 'Diary', title: 'Your reading sessions: where you read and the words you saw', run: () => openDiary() },
   // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
   { icon: 'copies', name: 'Copies', title: 'Save or open a copy of your words, and undo changes to many words at once', run: () => openCopies() },
@@ -56,7 +55,7 @@ const PLACES: Place[] = [
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
   { icon: 'help', name: 'Help', title: 'Help with reading, gestures and shortcuts (?)', run: () => (modal.value = 'help') },
-  // The tray (story SP2): no count, no dot, no badge, ever (D6).
+  // Sort (story SP2): no count, no dot, no badge, ever (D6).
   { icon: 'sort', name: 'Sort', title: 'Sort the words you passed without marking, a few at a time', run: () => openSort() },
 ];
 
@@ -163,7 +162,7 @@ export function Footline() {
           <div class="desk-places">
             {PLACES.map((place) => (
               <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
-                <DeskIcon name={place.icon} />
+                <Icon name={place.icon} size={26} class="desk-icon" />
                 <span>{place.name}</span>
               </button>
             ))}

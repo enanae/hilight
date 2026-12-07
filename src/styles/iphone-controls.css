@@ -592,8 +592,9 @@ textarea {
   padding-top: var(--space-6);
   background: var(--desk);
 }
+/* The soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
 .toc-list > .toc-entry.here > .toc-row.toc-row {
-  background: var(--fill-strong);
+  background: var(--fill);
   box-shadow: none;
 }
 /* Practice's Undo is drawn 32 px high, 4 px less than before: its finger area grows by 2 px above and below, so the

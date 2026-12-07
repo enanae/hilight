@@ -108,6 +108,40 @@ const SHAPES = {
   refresh: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 1.8M19.5 4v4.5H15" />,
   // A card with a tick, and one behind it: practice with cards.
   practice: <path d="M5 7h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7zM7.5 4H19a1.5 1.5 0 0 1 1.5 1.5V16M7 13.5l2 2 4-4" />,
+  // A calendar page: the reading diary, sittings by day.
+  diary: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.25h3" />
+    </>
+  ),
+  // Two sheets, the front one with its lines: copies of your words (story KW5).
+  copies: (
+    <>
+      <path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h9A1.5 1.5 0 0 1 20 4.5v12a1.5 1.5 0 0 1-1.5 1.5H16" />
+      <rect x="4" y="6" width="12" height="15" rx="1.5" />
+      <path d="M7 11h6M7 14h6M7 17h3.5" />
+    </>
+  ),
+  // A big A and a small a: the Text sheet (size, scheme, spacing).
+  text: (
+    <>
+      <path d="M3.5 18.5L8 6l4.5 12.5M5.2 14h5.6M20.2 12.5v6" />
+      <circle cx="17.5" cy="15.75" r="2.7" />
+    </>
+  ),
+  // A word card at the top going to one of two piles of cards: sorting the words passed without a mark (Sort).
+  // Clearer than the tray, which readers took for an inbox (open points P4).
+  sort: (
+    <>
+      <rect x="8.5" y="2.5" width="7" height="5" rx="1" />
+      <path d="M10.75 5h2.5" />
+      <path d="M10.5 9.75L7.25 12.5M9.3 12.6l-2.05-.1.1-2.05M13.5 9.75l3.25 2.75M14.7 12.6l2.05-.1-.1-2.05" />
+      <path d="M3.5 15h6.5M14 15h6.5" />
+      <rect x="2.5" y="17" width="8.5" height="4.5" rx="1" />
+      <rect x="13" y="17" width="8.5" height="4.5" rx="1" />
+    </>
+  ),
   alert: (
     <>
       <circle cx="12" cy="12" r="9" />
