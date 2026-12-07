@@ -52,7 +52,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to the start page.` },
+    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to Home.` },
     word,
     { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, Page, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. Each of them has Close at its foot. The Diary keeps a page for each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },

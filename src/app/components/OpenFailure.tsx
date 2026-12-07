@@ -11,7 +11,7 @@ import { fileSize } from './ReaderArea';
 /** Placeholder text, for the writer. */
 export const CHOOSE_ANOTHER = 'Choose another file';
 export const TRY_AGAIN = 'Try again';
-const START_PAGE = 'Back to the start page';
+const START_PAGE = 'Back to Home';
 
 /** A stored book as the "no room" screen lists it. */
 interface Stored {

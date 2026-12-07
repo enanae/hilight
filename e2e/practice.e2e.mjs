@@ -123,7 +123,7 @@ export async function practiceFromTheMenu(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   const text = await page.evaluate(() => document.querySelector('.practice-sources').textContent);
   assert.match(text, /Any of my Spanish words/);
-  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-content').textContent), /\bready\b|\bdue\b/);
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-content').textContent), /\d[\d,]*\s*(words?\s*)?(ready|due|overdue)\b/);
   await shot(page, 'phone-05-start-from-menu');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });

@@ -77,7 +77,7 @@ describe('Forms', () => {
     await screen.findByText('1 of 3');
     fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('Present');
-    expect(screen.getByText('2 of 8 forms seen in this book. Grey ones you haven’t met yet.')).toBeTruthy();
+    expect(screen.getByText('2 of 8 forms seen in this book. Grey ones you haven’t seen yet.')).toBeTruthy();
     expect([...document.querySelectorAll('.vt-moods button')].map((b) => b.textContent)).toEqual(['Indicative', 'Subjunctive']);
     const rows = [...document.querySelectorAll('.vt-tense-table tr')].map((r) => [r.querySelector('th')?.textContent, r.querySelector('td')?.textContent]);
     // The infinitive, gerund and participle come first, above the moods, as conjugation tables print them.

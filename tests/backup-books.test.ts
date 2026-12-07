@@ -93,13 +93,13 @@ describe('restoring a file where no book is open', () => {
     const switchLanguage = vi.fn(async () => {});
     await restoreBackupFile(fileFor('es'), switchLanguage);
     expect(switchLanguage).toHaveBeenCalledWith('es');
-    expect(toasts.value.at(-1)?.message).toBe('Added from the copy: your settings.');
+    expect(toasts.value.at(-1)?.message).toBe('Added from the backup: your settings.');
   });
 
   it('without a way to switch, asks for a reload as before', async () => {
     language.value = 'en';
     toasts.value = [];
     await restoreBackupFile(fileFor('es'));
-    expect(toasts.value.at(-1)?.message).toBe('Added from the copy: your settings. Reload the page to apply settings.');
+    expect(toasts.value.at(-1)?.message).toBe('Added from the backup: your settings. Reload the page to apply settings.');
   });
 });

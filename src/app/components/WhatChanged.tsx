@@ -60,7 +60,7 @@ export function WhatChanged() {
   return (
     <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <h2 id="what-changed-title" class="what-changed-title">
-        {due ? 'Where things moved' : 'What changed'}
+        What’s new
       </h2>
       <PlacedMessage place="what-changed" class="what-changed-row" />
       {due && CHANGES.map((change) => (

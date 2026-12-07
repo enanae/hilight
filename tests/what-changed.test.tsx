@@ -32,7 +32,7 @@ describe('What changed (story Q12)', () => {
   it('shows a reader who read before one card with the three changes and one button', async () => {
     const { WhatChanged } = await loaded({ [POSITIONS]: '[]' });
     render(<WhatChanged />);
-    const card = screen.getByRole('dialog', { name: 'Where things moved' });
+    const card = screen.getByRole('dialog', { name: 'What’s new' });
     // The three moves, and the bottom bar's "% known" now hidden while reading (story PG1).
     expect(card.querySelectorAll('.what-changed-row')).toHaveLength(4);
     expect(card.textContent).toContain('The bottom bar no longer shows how much you know while you read. Settings › Page can bring it back.');
@@ -42,7 +42,7 @@ describe('What changed (story Q12)', () => {
   it('tells a reader who already saw the moves only that the bottom bar hides how much they know, once (PG1)', async () => {
     const { WhatChanged, reloadWhatChanged, knownHiddenToTell } = await loaded({ [POSITIONS]: '[]', 'hilight-told-quieter-screen': '1' });
     render(<WhatChanged />);
-    const card = screen.getByRole('dialog', { name: 'What changed' });
+    const card = screen.getByRole('dialog', { name: 'What’s new' });
     expect([...card.querySelectorAll('.what-changed-row')].map((row) => row.textContent)).toEqual([
       '2 pages left · ⋯The bottom bar no longer shows how much you know while you read. Settings › Page can bring it back.',
     ]);

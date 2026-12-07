@@ -13,12 +13,12 @@ import type { Around } from './scan';
 export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
   // Its detail names the reader's first level: see tappedDetail.
-  { id: 'tapped', name: 'Marked while reading', detail: 'Words you tapped New, still to get a level' },
+  { id: 'tapped', name: 'Marked New', detail: 'Words you tapped New, still to get a level' },
   { id: 'before', name: 'Most common in this book', detail: 'The words this book uses most, most used first' },
   { id: 'came-back', name: 'Seen most often', detail: 'Seen three times or more in pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
   { id: 'coming-up', name: 'In the next pages', detail: 'Seen most in the next pages' },
-  { id: 'marked', name: 'Marked known in one go', detail: 'Set to Known by Mark the rest known' },
+  { id: 'marked', name: 'Marked known in bulk', detail: 'Set to Known by Mark the rest known' },
 ];
 
 /** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */

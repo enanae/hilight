@@ -61,7 +61,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             options={sources.map(({ id }) => {
               const about = SOURCES.find((s) => s.id === id)!;
               const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
-              return { value: id, label: about.name, labelClass: 'sort-source-name', detail: <span class="sort-source-detail">{detail}</span> };
+              return { value: id, label: id === 'tapped' ? `Marked ${firstLevelName()}` : about.name, labelClass: 'sort-source-name', detail: <span class="sort-source-detail">{detail}</span> };
             })}
           />
           {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden but keeps its

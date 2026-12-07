@@ -117,7 +117,7 @@ function VisitCard({ controls }: { controls: boolean }): JSX.Element {
             type="checkbox"
             role="switch"
             class="switch data-visit-switch"
-            aria-label="Count my visit"
+            aria-label="Share anonymous usage data"
             checked={visitCountOn.value && !notTracked}
             disabled={notTracked}
             onChange={(event) => setVisitCount(event.currentTarget.checked)}

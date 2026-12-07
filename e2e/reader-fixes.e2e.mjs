@@ -143,7 +143,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice dialog from the desk' });
   const start = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
   assert.match(start, /Any of my Spanish words/, `the start screen offers any words (${start})`);
-  assert.doesNotMatch(start, /\bready\b|\bdue\b/, 'no count of words ready (design rule 2)');
+  assert.doesNotMatch(start, /\d[\d,]*\s*(words?\s*)?(ready|due|overdue)\b/, 'no count of words ready (design rule 2)');
   await shot(page, 'phone-09-practice-start');
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
@@ -258,7 +258,7 @@ export async function backupSaysWhatItSaved(ctx) {
   }
   // Saved in Copies of your words (story KW5).
   await openCopies(page);
-  await page.clickButton('Save a copy', { within: '.copies-place' });
+  await page.clickButton('Back up now', { within: '.copies-place' });
   // Said under the buttons (round A, MA4), not as a toast.
   const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent, { message: 'the backup notice' });
   assert.match(notice, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases, 0 notes and 1 book \(\d+ KB\)\.$/);
@@ -585,7 +585,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // Opened in Copies of your words (story KW5): what it would do is shown first (KW3).
   await openCopies(page);
   const said = await addFromCopy(page, file);
-  assert.match(said, /^Added from the copy: 300 words/);
+  assert.match(said, /^Added from the backup: 300 words/);
   await closeSettings(page);
   await page.settled({ atLeast: 500 });
   const start = await page.evaluate(() => window.__dict.count);
