@@ -17,7 +17,7 @@ const GRID_COLUMNS = 6;
  * floating panels are: the panel's colour, one hairline round it and between
  * the cells, and the shadow. The cell under the finger is filled with the
  * main button's ink; the word's current level has the pressed shade of the
- * level row in the word's sheet (StatusChoice). Each name wears the mark its
+ * level row in the word's sheet (LevelBand). Each name wears the mark its
  * words wear in the book, except on the ink. While a finger holds it, it takes no input of its own
  * (the finger's events go to the word, gestures.ts and PanelWord.tsx) and is hidden from
  * screen readers: the popup's buttons set the same levels. A strip a panel's word left open after the finger

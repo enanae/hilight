@@ -2,9 +2,8 @@
  * The strip of levels a finger opens on a phone (hold a word, then slide;
  * gestures.ts): the reader's levels as cells of one bar, like the phone's own
  * edit menu, set just above the held word, where the thumb below it does not
- * hide them, with the first (unknown) on the left. The cells lie as the level
- * row in the word's sheet lays its options (StatusChoice): three in a row,
- * four as two by two, five as three and two, six as two rows of three, so
+ * hide them, with the first (unknown) on the left. The cells lie in
+ * rows: three in a row, four as two by two, five as three and two, six as two rows of three, so
  * that every cell is whole and none is empty. In vertical text, whose lines
  * run down, the bar stands to the right of the word as one column instead.
  *

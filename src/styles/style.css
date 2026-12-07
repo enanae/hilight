@@ -1545,115 +1545,10 @@ kbd,
   }
 }
 
-/* The word's status (StatusChoice: the status in the popup and the phrase's sheet): one grid of options with
-   one-pixel hairlines between them (the grid's own colour shows through its gaps). Three in a row; four as two by
-   two; five as three and two; six as two rows of three, so no cell is empty and no option is cut. The current
-   status has a darker fill and heavier text, not the accent: choosing a status is an action on the word, not a
-   filter that stays. */
-.status-choice {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background-color: var(--border-control);
-  overflow: hidden;
-}
-.status-choice-4 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-/* With large text (the browser's text size at about 200 %) three names do not fit side by side: two to a row, and
-   an odd last one across the row. */
+/* The word sheet's controls keep their width from the sheet, never from their contents (inline-size containment),
+   so a long level name wraps inside its cell instead of widening the sheet. */
 .hl-popup-controls {
   container-type: inline-size;
-}
-@container (max-width: 13rem) {
-  .status-choice,
-  .status-choice-4,
-  .status-choice-5 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .status-choice > button,
-  .status-choice-5 > button,
-  .status-choice-5 > button:nth-child(n + 4) {
-    grid-column: auto;
-  }
-  .status-choice > button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-.status-choice-5 {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.status-choice-5 > button {
-  grid-column: span 2;
-}
-.status-choice-5 > button:nth-child(n + 4) {
-  grid-column: span 3;
-}
-.status-choice > button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: calc(var(--control-h) - 2px);
-  padding: var(--space-2) var(--space-3);
-  border: none;
-  background-color: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: 400;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* On a phone or another touch screen a level is a 44 px target. */
-@media (pointer: coarse), (max-width: 600px) {
-  .status-choice > button {
-    min-height: var(--target-min);
-  }
-}
-.status-choice > button:focus-visible {
-  outline-offset: -4px;
-}
-@media (hover: hover) {
-  .status-choice > button:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
-  }
-}
-.status-choice > button:active {
-  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
-}
-/* The word's level: the one chosen look (round B), an outline in the text colour, bold, and a tick before the name. */
-.status-choice > .current {
-  z-index: 1;
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
-.status-choice > .current::before {
-  content: '✓\00a0';
-  content: '✓\00a0' / '';
-}
-/* The digit that marks with the option, in its corner (where a keyboard is used: see Key chips). */
-.status-choice .status-key {
-  position: absolute;
-  top: 0.1875rem;
-  left: 0.3125rem;
-  min-width: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: 1;
-}
-/* The chosen option keeps its fill now; its digit stays the text colour, as before. */
-.status-choice > .current .status-key {
-  color: var(--text);
 }
 
 /* === Help (story D3, mockup H1 with the colophon): a book page, a map of the screen, then a colophon === */
@@ -2871,13 +2766,6 @@ kbd,
   align-items: center;
   gap: var(--gap-buttons);
   margin-top: var(--space-3);
-}
-/* The word's status, under the body (StatusChoice): the popup's full width, 44 px buttons. */
-.hl-popup-status {
-  margin-top: var(--space-4);
-}
-.hl-popup-status > button {
-  min-height: var(--target-min);
 }
 /* The one state line (StateLine.tsx), under the level row and the moves: a chapter's edge, an action with its
    Undo, which word a status belongs to. It wraps; it is never cut. */
