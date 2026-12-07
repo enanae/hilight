@@ -8,6 +8,7 @@ import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
+import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
 import { openOnShelf, removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
@@ -552,6 +553,10 @@ function Inspiration() {
           LingQ
         </a>
         . It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website.
+      </p>
+      <p class="start-about">
+        What HiLight can do, and how it compares with LingQ, Readlang and Vocab Tracker:
+        <SiteLinks />
       </p>
       <p class="start-about">
         Reading with HiLight? I would like to hear from you, on GitHub.
