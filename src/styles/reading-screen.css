@@ -290,7 +290,7 @@
 @media (hover: hover) {
   .desk-place:hover,
   .shelf-tile:hover .book-cover {
-    background: var(--surface-hover);
+    background: var(--surface-hover-strong);
   }
   .footline-row:hover .footline-end,
   .running-head-title:hover {
@@ -1141,7 +1141,8 @@
 }
 @media (hover: hover) {
   .level-band-row > button:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 .level-band-row > button:focus-visible {

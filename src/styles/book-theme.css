@@ -354,7 +354,8 @@
   }
   :has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
-    background: var(--control) linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
     color: var(--text);
   }
 }
@@ -527,7 +528,8 @@
 }
 @media (hover: hover) {
   .hl-end-button:not(.hl-end-primary):not(:disabled):hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
   .hl-end-button.hl-end-primary:not(:disabled):hover {
     border-color: var(--primary-fill-hover);
@@ -784,7 +786,8 @@
 }
 @media (hover: hover) {
   .hl-end-cover:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 
@@ -881,7 +884,8 @@
 }
 @media (hover: hover) {
   .hl-end-small-button:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 /* A request waiting for the chapter end (story MA6): what it asks, then its button and Not now. */

@@ -15,6 +15,8 @@ import './styles/copies.css';
 import './styles/panel-frame.css';
 // Last: the iPhone-native controls (segmented rows, filled buttons, the one greyed-out look).
 import './styles/iphone-controls.css';
+// After it: one hover look for every control, with a mouse.
+import './styles/hover.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';

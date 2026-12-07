@@ -789,7 +789,7 @@ input[type='range'] {
 @media (hover: hover) {
   button.toc-toggle:hover {
     color: var(--text);
-    background: var(--surface-hover);
+    background: var(--surface-hover-strong);
   }
 }
 
@@ -1131,7 +1131,7 @@ input[type='range'] {
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), --hover-wash var(--dur-fast);
   /* The press tint is the feedback; the phone's own flash would be a second colour. */
   -webkit-tap-highlight-color: transparent;
 }
@@ -1194,7 +1194,8 @@ input[type='range'] {
 @media (hover: hover) {
   :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
       .toolbar-btn, .icon-btn, .overflow-item, .hl-popup-close):hover:not(:disabled, .btn-primary) {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 
   :is(.btn-secondary, .vb-show-more, .hl-popup-retry):hover:not(:disabled) {
@@ -2093,7 +2094,7 @@ kbd,
 }
 @media (hover: hover) {
   .hl-popup-icon:hover {
-    background-color: var(--surface-hover);
+    background-color: var(--surface-hover-strong);
   }
 }
 .hl-popup-icon:active,
