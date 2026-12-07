@@ -1221,11 +1221,6 @@ button.settings-row {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-@media (hover: hover) {
-  button.settings-row:hover {
-    background: var(--surface-hover-faint);
-  }
-}
 .settings-row-label {
   display: inline-flex;
   flex: 1;
