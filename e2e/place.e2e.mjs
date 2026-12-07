@@ -82,7 +82,6 @@ function chooseSpacing(page, value) {
 
 async function textSizeKeepsTheFirstWord(ctx, anchoring) {
   const page = await deepInTheLargeBook(ctx, anchoring);
-  const before = await firstWord(page);
   await page.openPlace('Text');
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   const changes = [
@@ -93,6 +92,9 @@ async function textSizeKeepsTheFirstWord(ctx, anchoring) {
     ['Tight spacing', () => chooseSpacing(page, 'Tight')],
   ];
   for (const [what, change] of changes) {
+    // The first word on screen before each change, as the reader sees it: the word held is the first of its line, and a
+    // later word of that line can be rewrapped onto the next one, so a word taken once at the start can end a line down.
+    const before = await firstWord(page);
     await change();
     await page.settled({ atLeast: 500 });
     const at = await linesDownOf(page, before.index);
