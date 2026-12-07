@@ -63,9 +63,9 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
           <div class="settings-row-actions">
             <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
               <Icon name="share" size={18} />
-              Save a copy
+              Back up now
             </SmallAction>
-            <SmallAction onClick={openCopies}>Copies of your words</SmallAction>
+            <SmallAction onClick={openCopies}>Backups</SmallAction>
           </div>
           <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
         </div>
@@ -81,10 +81,10 @@ export function PrivacyPage(): JSX.Element {
     <div class="book-page-body">
       <WhereDataGoes controls />
       <MoreAboutEach />
-      <BookSection title="Comes in">
+      <BookSection title="Downloads">
         <Downloads />
       </BookSection>
-      <BookSection title="Stays here">
+      <BookSection title="Usage statistics">
         <UseRecord />
       </BookSection>
     </div>
@@ -240,7 +240,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: 'Translation for sentences',
       bytes: translation,
       colour: 'violet',
-      note: translation === 0 ? 'Comes when you translate' : undefined,
+      note: translation === 0 ? 'Downloads the first time you translate' : undefined,
       remove: async () => {
         await removeTranslationData();
         afterTranslationRemoved();
@@ -274,7 +274,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: `${languageName(code)} word forms`,
       bytes,
       colour: 'amber',
-      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Comes when you open a book in ${languageName(code)}` : undefined,
+      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Downloads when you open a book in ${languageName(code)}` : undefined,
       remove: async () => {
         setFormTablesEnabled(code, false, reader.book.value ? language.value : undefined);
         await removeFormTableData(code);
@@ -334,7 +334,7 @@ function MoreAboutEach(): JSX.Element {
       </p>
       <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
       <p>
-        Count my visit tells{' '}
+        Share anonymous usage data tells{' '}
         <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
           GoatCounter
         </a>{' '}
@@ -422,7 +422,7 @@ function UseRecord(): JSX.Element {
     <>
       <BookSwitch
         label="Keep usage statistics"
-        hint="When you read, for your own look back"
+        hint="Counts how you use HiLight, on this device only, so you can look back at it"
         checked={useRecordOn.value}
         onChange={(on) => {
           setUseRecord(on);

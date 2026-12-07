@@ -30,8 +30,8 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         {hasTouch() && <TapsRow />}
         {hasMouse() && <ClicksRow />}
         <SoundRow />
-        {canVibrate() && <BookSwitch label="Vibration" hint="When levels open and practice ends" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
-        <BookSwitch label="Show where I last looked it up" hint="Under the definition, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
+        {canVibrate() && <BookSwitch label="Vibration" hint="Vibrate when you change a word’s level and when practice ends" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
+        <BookSwitch label="Show where I last looked it up" hint="Shows the sentence where you last looked the word up, in any book, under its definition" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
       </CardSection>
       <CardSection title="Language">
         <PageRow label={languageName(language.value)} value={getDictionarySetting(language.value) ? 'Your dictionary' : 'Wiktionary'} onClick={() => onGo('edits')} />

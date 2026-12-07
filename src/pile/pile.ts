@@ -13,17 +13,17 @@ import type { Around } from './scan';
 export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
   // Its detail names the reader's first level: see tappedDetail.
-  { id: 'tapped', name: 'Marked while reading', detail: 'Words you tapped New, still to get a level' },
+  { id: 'tapped', name: 'Marked New', detail: 'Words you tapped as New that don’t have a level yet' },
   { id: 'before', name: 'Most common in this book', detail: 'The words this book uses most, most used first' },
   { id: 'came-back', name: 'Seen most often', detail: 'Seen three times or more in pages you read' },
-  { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
-  { id: 'coming-up', name: 'In the next pages', detail: 'Seen most in the next pages' },
-  { id: 'marked', name: 'Marked known in one go', detail: 'Set to Known by Mark the rest known' },
+  { id: 'looked-up', name: 'Looked up again', detail: 'Words you looked up more than once that are still unknown' },
+  { id: 'coming-up', name: 'In the next pages', detail: 'Words that come up most in the next pages' },
+  { id: 'marked', name: 'Marked known in bulk', detail: 'Words you marked Known with “Mark the rest known”' },
 ];
 
 /** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */
 export function tappedDetail(firstLevel: string): string {
-  return `Words you tapped ${firstLevel}, still to get a level`;
+  return `Words you tapped as ${firstLevel} that don’t have a level yet`;
 }
 
 /** A sort from "Before you read" takes this many words, whatever the reader's 6, 12 or 20 (SF2). */

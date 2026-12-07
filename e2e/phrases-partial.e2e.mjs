@@ -196,7 +196,7 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
   const variants = await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-variants')?.textContent ?? null, { message: 'the variant on the phrase page' });
-  assert.equal(variants, 'Also met asTomás no se dio cuenta de nada hasta que se apagó la linterna.');
+  assert.equal(variants, 'Also seen asTomás no se dio cuenta de nada hasta que se apagó la linterna.');
   const marked = await page.evaluate(() => document.querySelector('#vocab-panel .vt-phrase-variant .vt-sentence-word')?.textContent ?? null);
   assert.equal(marked, 'dio cuenta', 'the variant wears the phrase mark in its sentence');
 }

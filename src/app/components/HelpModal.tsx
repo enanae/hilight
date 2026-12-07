@@ -9,6 +9,7 @@ import { pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
+import { SiteLinks } from './SiteLinks';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
@@ -52,10 +53,10 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to the start page.` },
+    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to Home.` },
     word,
     { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, Page, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. Each of them has Close at its foot. The Diary keeps a page for each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort. Each of them has Close at its foot. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
 
@@ -165,7 +166,7 @@ function WordLooks(): JSX.Element {
           <LevelMark level={LEARNING}>{phrase}</LevelMark>
         </span>
         <span>
-          <b>A saved phrase</b>: one mark under all its words, in the phrase's level
+          <b>A saved phrase</b>: one underline under the whole phrase, in its level colour
         </span>
       </li>
       <li>
@@ -175,7 +176,7 @@ function WordLooks(): JSX.Element {
           </span>
         </span>
         <span>
-          <b>The phrase in another shape</b>: dots in its level's colour, lower down
+          <b>Another form of a saved phrase</b>: a dotted underline in the phrase's level colour
         </span>
       </li>
     </ul>
@@ -407,6 +408,11 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       <CardSection title="Something wrong, or missing?">
         <div class="help-card-text help-buttons">
           <ContactButtons />
+        </div>
+      </CardSection>
+      <CardSection title="On the website">
+        <div class="help-card-text help-buttons">
+          <SiteLinks />
         </div>
       </CardSection>
       <CardSection title="Sources">

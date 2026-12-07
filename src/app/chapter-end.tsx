@@ -363,8 +363,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-note">
-        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. To look them over, open Sort and choose "Marked known in
-        one go".
+        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. To look them over, open Sort and choose "Marked known in bulk".
       </p>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
@@ -697,7 +696,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sec
         ))}
         <button type="button" class="hl-end-cover" onClick={() => closeBook()}>
           <span class="hl-end-cover-face hl-end-cover-more">More books</span>
-          <small>Start page</small>
+          <small>Home</small>
         </button>
       </div>
     </section>

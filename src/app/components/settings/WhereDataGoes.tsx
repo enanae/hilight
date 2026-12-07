@@ -1,6 +1,6 @@
 /**
  * Where your data goes, drawn (grey-text story GT7, study 7B): the reader's phone as an ink-outlined box ("On this
- * phone · HiLight runs here") with what stays in it, then a dashed edge ("↓ goes out to the internet · ↑ comes in"),
+ * phone · stored here only") with what stays in it, then a dashed edge ("Services HiLight connects to"),
  * then one card per outside service by name, with what each gets: Wiktionary (or the reader's own dictionary),
  * GoatCounter, GitHub, and Google Translate in a dashed card because it gets something only when the reader asks.
  *
@@ -25,7 +25,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         <p class="data-device-head">
           <DeviceIcon />
           <b>On this {noun}</b>
-          <span class="data-ink2">· HiLight runs here</span>
+          <span class="data-ink2">· stored here only</span>
         </p>
         <ul class="data-device-items">
           <li>
@@ -44,7 +44,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
           </li>
           <li>
             <TranslateIcon />
-            Translating sentences
+            Sentence translations
           </li>
         </ul>
         <p class="data-device-stays">
@@ -56,7 +56,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         </p>
       </section>
       <p class="data-edge">
-        <span aria-hidden="true">↓</span> goes out to the internet · <span aria-hidden="true">↑</span> comes in
+        Services HiLight connects to
       </p>
       <DictionaryCard controls={controls} />
       {controls && (
@@ -69,11 +69,11 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         </div>
       )}
       <VisitCard controls={controls} />
-      <Service direction="in" name="GitHub" kind="hosts HiLight’s files">
-        sends you the app; sees only the download
+      <Service direction="in" name="GitHub" kind="website hosting">
+        your browser downloads HiLight from here, like any website
       </Service>
       <Service direction="out" name="Google Translate" maybe>
-        gets a sentence only if you tap “Open in Google Translate”
+        only if you tap “Open in Google Translate”: the sentence then opens on Google’s website
       </Service>
     </div>
   );
@@ -98,7 +98,7 @@ function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
         )
       }
     >
-      gets <span class="data-word">casa</span>, each word you look up
+      receives each word you look up, such as <span class="data-word">casa</span>, to show its definition
     </Service>
   );
 }
@@ -110,14 +110,14 @@ function VisitCard({ controls }: { controls: boolean }): JSX.Element {
     <Service
       direction="out"
       name="GoatCounter"
-      kind="visit counter"
+      kind="visitor count"
       side={
         controls && (
           <input
             type="checkbox"
             role="switch"
             class="switch data-visit-switch"
-            aria-label="Count my visit"
+            aria-label="Share anonymous usage data"
             checked={visitCountOn.value && !notTracked}
             disabled={notTracked}
             onChange={(event) => setVisitCount(event.currentTarget.checked)}
@@ -125,7 +125,9 @@ function VisitCard({ controls }: { controls: boolean }): JSX.Element {
         )
       }
     >
-      {notTracked ? 'your browser asks not to be tracked: nothing is sent' : 'when on: gets “opened”, once a day'}
+      {notTracked
+        ? 'nothing is sent, because your browser is set to “Do Not Track”'
+        : 'when this is on, HiLight tells GoatCounter once a day that it was opened, to count how many people use it. No personal details are sent.'}
     </Service>
   );
 }

@@ -37,8 +37,8 @@ describe('the start page line (story KW6)', () => {
 
   it('says when no copy was saved, and opens Copies of your words', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    const line = screen.getByRole('button', { name: /^Copies of your words/ });
-    expect(line.textContent).toContain('No copy saved yet. Your words are only on this computer.');
+    const line = screen.getByRole('button', { name: /^Backups/ });
+    expect(line.textContent).toContain('No backup yet. Your words are only on this computer.');
     fireEvent.click(line);
     expect(modal.value).toBe('copies');
   });
@@ -47,7 +47,7 @@ describe('the start page line (story KW6)', () => {
     backupMade(Date.now() - 9 * 86_400_000);
     countChanges(46, () => true, () => {});
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('button', { name: /^Copies of your words/ }).textContent).toContain('Last copy saved 9 days ago. 46 words changed since.');
+    expect(screen.getByRole('button', { name: /^Backups/ }).textContent).toContain('Last backup 9 days ago. 46 words changed since.');
   });
 
   it('counts days by the calendar', () => {
@@ -70,7 +70,7 @@ describe('an empty start (story KW7)', () => {
     expect(container.textContent).toContain('HiLight has no account.');
     const input = container.querySelector<HTMLInputElement>('.start-back input[type="file"]')!;
     const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
-    fireEvent.click(screen.getByRole('button', { name: 'Bring my words back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore from backup' }));
     expect(chooser).toHaveBeenCalled();
     const file = new File(['{}'], 'copy.json');
     fireEvent.change(input, { target: { files: [file] } });

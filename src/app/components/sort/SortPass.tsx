@@ -103,11 +103,11 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   );
 }
 
-/** "好意 looks cut from a longer word": the longer word to sort instead, when the dictionary knows one, or take it out. */
+/** "好意 looks like part of a longer word": the longer word to sort instead, when the dictionary knows one, or take it out. */
 function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; longer: string | null | undefined; onLonger(longer: string): void; onTakeOut(): void }): JSX.Element {
   return (
     <div class="sort-box sort-not-a-word" role="group" aria-label="Not a word">
-      <p class="sort-heading book-lang">{word} looks cut from a longer word</p>
+      <p class="sort-heading book-lang">{word} looks like part of a longer word</p>
       {longer === undefined && <p class="sort-note">Looking for it…</p>}
       {longer && (
         <p class="sort-note">

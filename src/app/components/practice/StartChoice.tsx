@@ -77,7 +77,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
             class: 'practice-source',
             labelClass: 'practice-source-name',
             label: <>Any of my {languageName(lang)} words</>,
-            detail: <span class="practice-source-detail">Longest waiting first</span>,
+            detail: <span class="practice-source-detail">Most overdue first</span>,
           },
         ]}
       />
@@ -107,7 +107,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         // Why the start button names fewer than the size picked (R17: five of twelve readers were puzzled), without a
         // separate count of what is due (design rule 2).
         <p class="practice-note" role="status">
-          Shorter: fewer {unit} need practice now
+          Shorter: fewer {unit} due now
         </p>
       )}
       {available === 0 && source === 'ahead' && ahead && (

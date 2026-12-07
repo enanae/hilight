@@ -30,12 +30,12 @@ export function CopiesPlace(): JSX.Element {
   };
   return (
     <Modal
-      title={question ? 'Open this copy?' : 'Copies of your words'}
+      title={question ? 'Restore this backup?' : 'Backups'}
       class="copies-place"
       place="copies"
       onClose={close}
       // Looking at a copy is one step in: "‹ Copies" goes back and opens nothing.
-      back={question ? { label: 'Copies', onBack: () => question.answer(false) } : null}
+      back={question ? { label: 'Backup', onBack: () => question.answer(false) } : null}
     >
       {question ? <CopyQuestion preview={question.preview} answer={question.answer} /> : <CopiesMain />}
     </Modal>
@@ -56,20 +56,20 @@ function CopiesMain(): JSX.Element {
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
     <div class="book-page-body copies">
-      <BookSection title="Copies">
+      <BookSection title="Backups">
         <p class="copies-last">{lastCopyLine()}</p>
         <div class="copies-actions">
           <button type="button" class="btn btn-primary" onClick={save}>
-            Save a copy
+            Back up now
           </button>
           <button type="button" class="btn btn-secondary" onClick={() => input.current?.click()}>
-            Open a copy
+            Restore from backup
           </button>
           <input
             ref={input}
             type="file"
             class="backup-open-input"
-            aria-label="Choose a copy of your words to open"
+            aria-label="Choose a backup file to restore"
             accept=".json"
             hidden
             onChange={(e) => void open(e.currentTarget)}
@@ -77,7 +77,7 @@ function CopiesMain(): JSX.Element {
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="ink-note">
-          {`A copy holds your words, phrases, notes, practice and books, with your place in each. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
+          {`A backup holds your words, phrases, notes, practice and books, with your place in each. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Back up now goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
         </p>
       </BookSection>
       <ChangesSection />
@@ -88,10 +88,10 @@ function CopiesMain(): JSX.Element {
 /** "Last copy saved Thu 27 Nov, 21:40. 46 words changed since." */
 function lastCopyLine(): string {
   const saved = lastCopySaved();
-  if (saved === undefined) return `No copy saved yet. Your words are only on ${deviceHere()}.`;
+  if (saved === undefined) return `No backup yet. Your words are only on ${deviceHere()}.`;
   const changed = changesSinceBackup();
   const since = changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`;
-  return `Last copy saved ${dayAndTime(saved)}. ${since}`;
+  return `Last backup ${dayAndTime(saved)}. ${since}`;
 }
 
 // ─── Changes (story KW4) ──────────────────────────────────────────────
@@ -109,8 +109,8 @@ function ChangesSection(): JSX.Element {
   }, [version]);
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
-    <BookSection title="Changes">
-      <p class="try-hint">Changes to many words at once, for 30 days</p>
+    <BookSection title="Recent changes">
+      <p class="try-hint">Changes to many words at once. You can undo each for 30 days.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
       {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
       {shown && shown.length > 0 && (
@@ -257,7 +257,7 @@ export function changeTitle(record: ChangeRecord): string {
   const cause = record.cause;
   switch (cause.kind) {
     case 'copy':
-      return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} copy` : 'Added from a copy';
+      return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} backup` : 'Added from a backup';
     case 'forms':
       if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}`;
       return `Forms of ${words} now listed under one word each`;
@@ -279,7 +279,7 @@ export function changeDetail(record: ChangeRecord, now = Date.now()): string {
     case 'copy': {
       const added = record.words.filter((w) => w.before === 0).length;
       const took = n - added;
-      parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the copy's level` : ''].filter(Boolean).join(', '));
+      parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the backup's level` : ''].filter(Boolean).join(', '));
       if (cause.device) parts.push(`saved on ${withArticle(cause.device as Parameters<typeof withArticle>[0])}`);
       break;
     }
@@ -314,12 +314,12 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
   const nothingNewer = preview.languages.length > 0 && preview.languages.every((l) => l.added === 0 && l.newer === 0);
   return (
     <div class="book-page-body copies">
-      {preview.languages.length === 0 && <p class="copies-none">This copy holds no words.</p>}
+      {preview.languages.length === 0 && <p class="copies-none">This backup holds no words.</p>}
       {preview.languages.map((lang, i) => (
         // Said once, in the first copy's card: an older copy is what the reader most needs to see.
         <LanguageQuestion key={lang.language} preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
       ))}
-      {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this copy is newer than your words here.</p>}
+      {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this backup is newer than your words here.</p>}
       <p class="try-hint">The newer change wins; notes from both stay</p>
       {/* A copy with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
@@ -329,13 +329,13 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
               Keep my words as they are
             </button>
             <button type="button" class="btn btn-secondary" onClick={() => answer(true)}>
-              Add from this copy
+              Add from this backup
             </button>
           </>
         ) : (
           <>
             <button type="button" class="btn btn-primary" onClick={() => answer(true)}>
-              Add from this copy
+              Add from this backup
             </button>
             <button type="button" class="btn btn-secondary" onClick={() => answer(false)}>
               Cancel
@@ -355,18 +355,18 @@ function LanguageQuestion({ preview, lang, note }: { preview: CopyPreview; lang:
   }
   rows.push(['Words in it', formatCount(lang.inCopy)], [`Words on ${deviceHere()}`, formatCount(lang.here)]);
   const plan: [string, string][] = [
-    ['New words from the copy', formatCount(lang.added)],
-    ['Newer in the copy, take its level', formatCount(lang.newer)],
-    ['Changed here after the copy was saved, stay as they are', formatCount(lang.keptHere)],
+    ['New words from the backup', formatCount(lang.added)],
+    ['Newer in the backup, take its level', formatCount(lang.newer)],
+    ['Changed here after the backup was made, stay as they are', formatCount(lang.keptHere)],
     [knownName(), lang.knownBefore === lang.knownAfter ? formatCount(lang.knownBefore) : `${formatCount(lang.knownBefore)} → ${formatCount(lang.knownAfter)}`],
   ];
   return (
     <>
-      <BookSection title={`The copy · ${name}`}>
+      <BookSection title={`The backup · ${name}`}>
         <Rows rows={rows} />
         {note && <p class="copies-warning">{note}</p>}
       </BookSection>
-      <BookSection title="If you add from this copy">
+      <BookSection title="If you add from this backup">
         <Rows rows={plan} />
       </BookSection>
     </>

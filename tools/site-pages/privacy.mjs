@@ -2,40 +2,38 @@
 // in step: every request the app makes is one of the services below.
 export function privacyPage({ icon, contactFoot }) {
   const kept = [
-    [icon('open-book', 20), 'Books'],
-    ['<span class="book" style="font-weight:600">Aa</span>', 'Words and levels'],
-    [icon('note', 20), 'Notes'],
-    [icon('text', 20), 'Translating sentences'],
+    [icon('open-book', 20), 'Your books'],
+    ['<span class="book" style="font-weight:600">Aa</span>', 'Your words and their levels'],
+    [icon('note', 20), 'Your notes'],
+    [icon('text', 20), 'Sentence translations'],
   ];
-  const service = (dir, name, kind, line, maybe = false) =>
-    `<div class="service${maybe ? ' maybe' : ''}"><span class="dir" aria-hidden="true">${dir}</span><h3>${name}${kind ? ` <span>· ${kind}</span>` : ''}</h3><p>${line}</p></div>`;
+  const service = (name, what, line, onlyIfAsked = false) =>
+    `<div class="service${onlyIfAsked ? ' maybe' : ''}"><h3>${name} <span>· ${what}</span></h3><p>${line}</p></div>`;
 
   return {
-    title: 'Privacy: no account, no cookies, no trackers | HiLight',
-    description: 'HiLight keeps your books and words on your device. No account, cookies, ads or trackers. What goes to Wiktionary, GoatCounter and GitHub, and why.',
+    title: 'Privacy: no account, no cookies, no tracking | HiLight',
+    description: 'HiLight stores your books and words on your device. No account, cookies, ads or tracking. Which services it connects to, and what they receive.',
     body: `
 <h1>Privacy</h1>
-<p class="lead">HiLight runs in your browser. Your books and words stay on your device, and there is no account to make.</p>
+<p class="lead">HiLight runs in your browser. Your books and words are stored on your device, and you don’t need an account.</p>
 
-<section class="device" aria-label="On your device">
-  <p class="device-head">${icon('add-square')}<b>On your device</b><span>· HiLight runs here</span></p>
+<section class="device" aria-label="Stored on your device">
+  <p class="device-head">${icon('check')}<b>Stored only on your device</b></p>
   <ul>${kept.map(([ic, what]) => `<li>${ic}${what}</li>`).join('')}</ul>
-  <p class="stays">${icon('check', 20)}These never leave your device.</p>
-  <p class="stays">${icon('close', 20)}HiLight has no account, cookies, ads or trackers.</p>
+  <p class="stays">${icon('close', 20)}No account, no cookies, no ads and no tracking.</p>
 </section>
 
-<p class="edge"><span aria-hidden="true">↓</span> goes out to the internet · <span aria-hidden="true">↑</span> comes in</p>
-
+<h2>Services HiLight connects to</h2>
 <div class="services">
-  ${service('↓', 'Wiktionary', 'dictionary', 'Gets <span class="book">casa</span>, each word you look up. You can choose another dictionary in Settings.')}
-  ${service('↓', 'GoatCounter', 'visit counter', 'Gets “opened”, once a day, if Count my visit is on. Nothing is sent if your browser asks sites not to track you.')}
-  ${service('↑', 'GitHub', 'hosts HiLight’s files', 'Sends you the app, language packs and translation models; sees only the download.')}
-  ${service('↓', 'Google Translate', '', 'Gets a sentence only if you tap “Open in Google Translate”.', true)}
+  ${service('Wiktionary', 'dictionary', 'When you look up a word, HiLight sends that word to Wiktionary to get its definition. You can choose a different dictionary in Settings.')}
+  ${service('GoatCounter', 'visitor count', 'Once a day, HiLight tells GoatCounter that it was opened, so I can see how many people use it. No personal details are sent. You can turn this off in Settings, and nothing is sent if your browser is set to “Do Not Track”.')}
+  ${service('GitHub', 'website hosting', 'The app is hosted on GitHub. Your browser downloads HiLight, its language packs and its translation files from there, like any website.')}
+  ${service('Google Translate', 'only if you ask', 'Only if you tap “Open in Google Translate”: the sentence is then opened on Google’s website.', true)}
 </div>
 
 <section class="block">
-  <div class="section-ic"><div class="ic">${icon('back-up')}</div><h2>Your words are yours</h2></div>
-  <p>Everything is kept in your browser's storage on this device. Save a backup file to keep a copy, or to move your words to another device. Clearing the browser's data for this site deletes them.</p>
+  <div class="section-ic"><div class="ic">${icon('back-up')}</div><h2>Backups</h2></div>
+  <p>Your words and books are kept in your browser on this device. If you clear your browser data for this site, they are deleted. Save a backup file to keep a copy, or to move your words to another device.</p>
 </section>
 
 ${contactFoot('Questions about privacy?', false)}

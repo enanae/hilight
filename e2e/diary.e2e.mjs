@@ -66,7 +66,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
   }));
-  assert.equal(list.title, 'Reading diary');
+  assert.equal(list.title, 'Reading log');
   assert.equal(list.days, 1);
   assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
   assert.ok(list.words >= 1, 'the entry shows its words');
@@ -80,7 +80,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   await shot(page, 'diary-sitting');
 
   // "‹ Diary" in the last row goes back one step, to the list (round E, CF3); search finds the sitting by its word.
-  await page.clickButton('Diary', { within: '.diary-content .frame-last' });
+  await page.clickButton('History', { within: '.diary-content .frame-last' });
   await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
   const looked = sitting.words.find((w) => w.looked).word;
   await page.evaluate((q) => {

@@ -24,7 +24,7 @@ const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its own words 
 function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
-      <li>In Safari, open HiLight and tap Save words and books (on the start screen, or in Help).</li>
+      <li>In Safari, open HiLight and tap Save words and books (on Home, or in Help).</li>
       <li>Choose Download. The file goes to Downloads in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
@@ -66,7 +66,7 @@ const HAVE_WORDS = 'Have words in Safari?';
 const HAVE_WORDS_TEXT = 'This app keeps its own copy, so it starts empty. Open the file you made in Safari to bring your words and books here.';
 export const OPEN_THE_FILE = 'Open the file from Safari';
 const FRESH = 'Starting fresh?';
-export const GO_TO_START = 'Go to the start page';
+export const GO_TO_START = 'Go to Home';
 
 /** The welcome is put away for this visit with "Go to the start page". */
 export const welcomePutAway = signal(false);

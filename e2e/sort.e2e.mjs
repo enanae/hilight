@@ -194,9 +194,9 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   // What was done, with Undo, until the next step (round A, MA4); after it, the note of where to look.
   await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked, in the card', timeout: 10_000 });
   await openSort(page);
-  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked known in one go"'), { message: 'the note of where to look', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked known in bulk"'), { message: 'the note of where to look', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
-  await onScreen(page, ['Marked known in one go'], 'the source of the marked words');
+  await onScreen(page, ['Marked known in bulk'], 'the source of the marked words');
   await page.close();
 }
 
@@ -352,7 +352,7 @@ export async function phoneNotAWordInJapanese(ctx) {
   await onScreen(page, ['Not a word'], 'Not a word in the side row');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
-  await onScreen(page, [`${word} looks cut from a longer word`, `Remove ${word} from this sort`], 'the sheet');
+  await onScreen(page, [`${word} looks like part of a longer word`, `Remove ${word} from this sort`], 'the sheet');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Remove ${word} from this sort`);

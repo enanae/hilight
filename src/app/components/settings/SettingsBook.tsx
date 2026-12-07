@@ -26,7 +26,7 @@ const TABS: readonly PlaceTab<SettingsTab>[] = [
 ];
 
 /** The title of each inner page; the tabs' pages are all "Settings". */
-const INNER_TITLES = { text: 'Text', levels: 'Levels and how they look', privacy: 'What leaves this device' } as const;
+const INNER_TITLES = { text: 'Text', levels: 'Levels and how they look', privacy: 'Privacy' } as const;
 
 /** A finger that moves this far sideways, and twice as far sideways as up or down, turns the page. */
 const SWIPE_PX = 60;

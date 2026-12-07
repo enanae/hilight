@@ -54,7 +54,7 @@ export function StudyPage(): JSX.Element {
       </BookSection>
       <BookSection title="While you read">
         <BookSwitch
-          label="Words I read past become Known"
+          label="Turning the page marks new words known"
           hint="You can undo each page"
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}
@@ -210,7 +210,7 @@ function TracedSentence(): JSX.Element {
         />
       </div>
       <p class="try-hint" role="status">
-        {word === null ? 'The arrows have no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
+        {word === null ? 'There are no more words to step to in this sentence.' : stayed ? `${word} stays selected because “Go to the next word” is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
       </p>
       {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
       <p class="try-hint">
@@ -235,7 +235,7 @@ export function PracticeSentence(): JSX.Element {
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
-        In practice, bring in saved phrases{' '}
+        Include saved phrases in practice{' '}
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
         .
       </p>
