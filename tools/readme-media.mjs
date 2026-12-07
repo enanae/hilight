@@ -1,0 +1,102 @@
+/**
+ * Makes the pictures at the top of README.md, from the real app on a phone-sized screen:
+ *   docs/readme/marking.gif  (light) a word's definition opens, it is marked Learning, the next two Known
+ *   docs/readme/dark.png     (dark)  the same page afterwards
+ *
+ * Needs a built site served by `npx vite preview --port 4173`, ffmpeg, and a network that reaches Wiktionary
+ * (the definitions are real). Run: node tools/readme-media.mjs
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// The machine's own Playwright, as the browser tests use it (e2e/simulated-reader-setups.mjs).
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+
+const APP = 'http://localhost:4173/hilight/';
+const OUT = new URL('../docs/readme/', import.meta.url).pathname;
+const WIDTH = 480;
+
+/** Opens the Spanish starter book as a new reader, ready on its first page. */
+async function openStarterBook(browser, theme) {
+  const context = await browser.newContext({ ...devices['iPhone 15'], colorScheme: theme });
+  await context.addInitScript((scheme) => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', 'es'] });
+    localStorage.setItem('hilight-theme', scheme);
+  }, theme);
+  // Wiktionary is fetched by Node and handed over, so the browser needs no proxy settings of its own.
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === 'localhost') return route.continue();
+    if (!url.hostname.endsWith('wiktionary.org')) return route.abort();
+    const response = await fetch(url);
+    return route.fulfill({
+      status: response.status,
+      headers: { 'content-type': response.headers.get('content-type') ?? 'application/json', 'access-control-allow-origin': '*' },
+      body: Buffer.from(await response.arrayBuffer()),
+    });
+  });
+  const page = await context.newPage();
+  await page.goto(APP);
+  await page.getByRole('button', { name: 'Start with this book' }).click();
+  await page.getByRole('button', { name: 'New to Spanish' }).click();
+  await page.getByRole('button', { name: 'Start reading' }).click();
+  await page.waitForTimeout(2500);
+  // The "Opened at …" note's close button.
+  await page.locator('p, div', { hasText: /^Opened at/ }).last().locator('xpath=..').getByRole('button').last().click();
+  await page.waitForTimeout(1500);
+  return page;
+}
+
+/** Taps through the definition and levels of the first few words. */
+async function markWords(page) {
+  const tap = async (locator) => {
+    await locator.tap();
+    await page.waitForTimeout(1500);
+  };
+  await page.waitForTimeout(800);
+  await tap(page.locator('span', { hasText: /^gusta$/ }).nth(1));
+  await tap(page.getByRole('button', { name: 'Learning', exact: true }).first());
+  await tap(page.getByRole('button', { name: 'Known', exact: true }).first());
+  await tap(page.getByRole('button', { name: 'Known', exact: true }).first());
+  await tap(page.getByRole('button', { name: 'Close', exact: true }).last());
+  await page.waitForTimeout(500);
+}
+
+/** Runs `act` while taking screenshots back to back, then joins them into a GIF that keeps their real timing. */
+async function recordGif(page, act, file) {
+  const folder = mkdtempSync(join(tmpdir(), 'hilight-gif-'));
+  const frames = [];
+  let recording = true;
+  const recorder = (async () => {
+    while (recording) {
+      const path = join(folder, `${String(frames.length).padStart(4, '0')}.png`);
+      const takenAt = Date.now();
+      await page.screenshot({ path });
+      frames.push({ path, takenAt });
+    }
+  })();
+  await act();
+  recording = false;
+  await recorder;
+  const list = frames.map((frame, i) => {
+    const seconds = ((frames[i + 1]?.takenAt ?? frame.takenAt + 1500) - frame.takenAt) / 1000;
+    return `file '${frame.path}'\nduration ${seconds}\n`;
+  });
+  writeFileSync(join(folder, 'frames.txt'), `${list.join('')}file '${frames.at(-1).path}'\n`);
+  const filter = `fps=15,scale=${WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`;
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(folder, 'frames.txt'), '-vf', filter, file]);
+}
+
+const browser = await chromium.launch();
+const light = await openStarterBook(browser, 'light');
+await recordGif(light, () => markWords(light), join(OUT, 'marking.gif'));
+const dark = await openStarterBook(browser, 'dark');
+await markWords(dark);
+const still = join(mkdtempSync(join(tmpdir(), 'hilight-still-')), 'dark.png');
+await dark.screenshot({ path: still });
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', still, '-vf', `scale=${WIDTH}:-1:flags=lanczos`, join(OUT, 'dark.png')]);
+await browser.close();
+console.log(`Wrote ${OUT}marking.gif and ${OUT}dark.png`);
