@@ -180,13 +180,17 @@ function wordsBeforeFormOf(body: HTMLElement): string {
   return /\p{L}{2,}/u.test(before) ? before : '';
 }
 
+/** Headings for a word as a piece of the writing system, not as a word: a Letter, or a kana Syllable. */
+const SCRIPT_PIECES = new Set(['letter', 'syllable']);
+
 /**
- * The sections with a Letter last: in running text "y" is the conjunction, not the letter Wiktionary lists first
- * (walk of 6 Dec).
+ * The sections with a Letter or Syllable last: in running text "y" is the conjunction, not the letter Wiktionary
+ * lists first (walk of 6 Dec), and Japanese で is the particle "at, in", not "the hiragana syllable で" (language
+ * check of 7 Dec).
  */
 function inReadingOrder(sections: Section[]): Section[] {
-  const letter = (section: Section) => section.partOfSpeech.trim().toLowerCase() === 'letter';
-  return [...sections.filter((section) => !letter(section)), ...sections.filter(letter)];
+  const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());
+  return [...sections.filter((section) => !piece(section)), ...sections.filter(piece)];
 }
 
 /**
