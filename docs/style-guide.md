@@ -209,10 +209,11 @@ Every mockup and build is checked for these on every screen, in all three themes
   - a sound has a play button beside it
   - a step in practice is its circle (quarter, half, full)
 - Words and numbers stay as the label beside the picture, not in place of it.
+- Keeping the detail does not mean keeping its old drawing. Redraw a creative solution so it belongs to the family: our ink, paper, corners, sizes and line icons, in HiLight's own voice. The aim is details that feel made for HiLight, never stock, factory-bundled controls, and never one-off styling that looks like another app.
 
 **Why:** Drawing the shared parts as one family (7 Dec), the first combined design swapped today's drawn line-spacing pictures and size scale for words and A− / A+. Ane: "it looks nicer and like we put more care into the design with the visual details". A check then found nine more places where unifying had flattened a picture (Help's level key, the Vocabulary level filter, the level samples in Settings, the word page's mark and play button, the practice step circle, the setup samples, the Data drawing, reading progress on the shelf).
 
-**From:** Ane, 7 Dec 12:47 UTC; shared components craft check (project folder `shared-parts/mix/craft-audit.md`).
+**From:** Ane, 7 Dec 12:47 and 12:54 UTC ("align creative solutions so they feel more cohesive while still nice and fitting to our brand rather than factory-bundled defaults"); shared components craft check (project folder `shared-parts/mix/craft-audit.md`).
 
 ---
 
