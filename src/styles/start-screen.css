@@ -522,3 +522,148 @@
 .start-recent-open {
   -webkit-touch-callout: none;
 }
+
+/* === The returning reader's start page (shared parts SP4, drawing 01): grouped rows on cards, as Settings ===
+   "I am learning …", Your books as rows with their covers and a thin line of how far, then Open an epub; Vocabulary
+   and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
+.start-group-title {
+  margin: 0 0 7px 16px;
+  font: 600 15px / 18px var(--font-ui);
+  color: var(--text);
+}
+.start-group-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper);
+  list-style: none;
+}
+.start-group-card > * {
+  position: relative;
+}
+.start-group-card > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 0.5px;
+  background: var(--separator);
+  pointer-events: none;
+}
+.start-books .start-recent-list {
+  margin: 0;
+}
+nav.start-group-card,
+.start-group-card.start-current {
+  margin-bottom: 0;
+}
+/* Go on reading has no hairline between the book and its button. */
+.start-current > * + *::before {
+  display: none;
+}
+.start-books .start-recent-book {
+  padding-inline: 16px 4px;
+}
+.start-books .start-recent-book + .start-recent-book {
+  border-top: 0;
+}
+.start-books .start-recent-text {
+  flex: 1;
+}
+.start-books .start-recent-text .start-progress-bar {
+  height: 3px;
+  margin-top: 7px;
+  background: var(--fill-strong);
+}
+.start-books .start-recent-text .start-progress-bar > span {
+  background: var(--text);
+}
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px / 22px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.start-row-label {
+  flex: 1;
+  min-width: 0;
+}
+.start-row .row-go {
+  flex: none;
+  margin-inline-end: -6px;
+  color: var(--ink2);
+}
+.start-row:active {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .start-row:hover {
+    background: var(--surface-hover-strong);
+  }
+}
+/* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
+.start-books .start-tile {
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+}
+/* Go on reading: the book read last, kept at the foot of the screen while the page scrolls. */
+.start-books .start-current {
+  position: sticky;
+  bottom: 8px;
+  z-index: 1;
+  display: block;
+  padding: 14px 16px 16px;
+  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+}
+.start-current-book {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.start-current-text {
+  min-width: 0;
+}
+.start-current-text .start-book-name {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.start-current-text .start-book-meta {
+  margin: 2px 0 0;
+}
+.start-books .start-current .start-wide {
+  width: 100%;
+}
+
+/* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */
+.hi-mark {
+  display: inline-block;
+  padding: 0 7px 0 5px;
+  border-radius: 3px 8px 4px 9px;
+  background: linear-gradient(transparent 36%, var(--hi) 36%, var(--hi) 90%, transparent 90%);
+  font: 600 32px / 1.05 var(--font-book);
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+/* The returning reader's page lies on the desk, so that its paper cards stand out (as Settings and Help do). */
+body:has(#upload-area:not(.hidden) .start-books),
+body:has(#upload-area:not(.hidden) .start-books) .app-header {
+  background: var(--desk);
+}
+#upload-area:has(.start-books) {
+  background: var(--desk);
+}

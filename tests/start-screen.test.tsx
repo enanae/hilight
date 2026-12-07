@@ -105,26 +105,27 @@ describe('a returning reader', () => {
     shelf.value = [book('a', 'Niebla'), book('b', 'Marianela')];
   });
 
-  it('gets the book read last first, then the other recent books, in place of the introduction', () => {
+  it('lists Your books, the one read last first, and keeps it at the foot with Go on reading, in place of the introduction (SP4)', () => {
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(Array.from(container.querySelectorAll('.start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
-    expect(screen.getByRole('heading', { name: 'Keep reading' })).toBeTruthy();
+    expect(Array.from(container.querySelectorAll('.start-recent-list .start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
+    expect(screen.getByRole('heading', { name: 'Your books' })).toBeTruthy();
+    expect(container.querySelector('.start-current .start-book-title')?.textContent).toBe('Niebla');
+    expect(screen.getByRole('button', { name: 'Open an epub' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeNull();
   });
 
   it('goes on with the book read last with one tap, and reopens another from its row', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go on reading' }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
   });
 
-  it('has one door each to Vocabulary and Practice: the tiles, with no second link line (DD1)', () => {
+  it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Vocabulary' })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Words in/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Vocabulary/ })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
   });
 
@@ -137,14 +138,14 @@ describe('a returning reader', () => {
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     // Rounded down, as every percentage (RK7): 2.5 of 11 parts is 22.7%.
-    expect(screen.getByText('22% read')).toBeTruthy();
+    expect(screen.getAllByText('22% read').length).toBeGreaterThan(0);
   });
 
   it('gives the same share of the text as the footline did, not the share of the parts', () => {
     // Part 3 of 7 by files, but the first two files are a cover and a title page: no text read yet.
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByText('0% read')).toBeTruthy();
+    expect(screen.getAllByText('0% read').length).toBeGreaterThan(0);
   });
 
   it('is offered the starter book only while it is not one of their books', () => {

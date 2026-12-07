@@ -10,8 +10,12 @@ export function Header() {
   return (
     <header class="app-header">
       <div class="header-left">
+        {/* The "Hi" mark (SP4); its name for a screen reader and a search engine is HiLight. No version: Report a problem sends it. */}
         <h1 class="logo">
-          HiLight<span class="version">v{__APP_VERSION__}</span>
+          <span class="hi-mark" aria-hidden="true">
+            Hi
+          </span>
+          <span class="visually-hidden">HiLight</span>
         </h1>
         <span class="tagline">free epub reader for language learners</span>
       </div>

@@ -126,15 +126,6 @@ input[type='range'] {
   line-height: 1.1;
 }
 
-/* Beside the wordmark, small and muted: there for bug reports, not to be read first. */
-.version {
-  margin-left: var(--space-3);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--text-muted);
-}
-
 .tagline {
   font-size: var(--text-sm);
   color: var(--text-muted);

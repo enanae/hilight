@@ -15,7 +15,7 @@ async function closeBook(page) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-book'), { message: 'the start screen with its recent books' });
 }
 
-const recentTitles = (page) => page.evaluate(() => [...document.querySelectorAll('.start-book-title')].map((t) => t.textContent));
+const recentTitles = (page) => page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((t) => t.textContent));
 
 export async function closedBooksStayOnTheListMostRecentFirst(ctx) {
   const page = await ctx.newPage();
@@ -27,7 +27,7 @@ export async function closedBooksStayOnTheListMostRecentFirst(ctx) {
 
   // A reload keeps the list and, with no book open when the page was left, stays on the start screen.
   await page.reload();
-  await page.waitFor(() => document.querySelectorAll('.start-book').length === 2, { message: 'two recent books after a reload' });
+  await page.waitFor(() => document.querySelectorAll('.start-recent-list .start-book').length === 2, { message: 'two recent books after a reload' });
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, 'no book is reopened');
 }
 
@@ -41,7 +41,7 @@ export async function recentBookReopensWhereItWasLeft(ctx) {
   await closeBook(page);
 
   // The book read last is the large one, gone on with by Continue.
-  await page.clickButton('Continue', { within: '.start-current' });
+  await page.clickButton('Go on reading', { within: '.start-current' });
   await page.waitForBook();
   assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('#cap2') !== null), 'the book opens at chapter 2, where it was left');
 }
@@ -96,7 +96,7 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   // Past the English notes for the teacher, on the first sentence of the first story.
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Il', { timeout: 10_000, message: 'the book open on "Il y avait une fois"' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
+  await page.waitFor(() => document.querySelector('.start-current .start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
 }
 
 export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
@@ -113,7 +113,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
   await page.waitFor(() => window.__e2e.words().length > 50, { timeout: 30_000, message: 'the first tale with its words marked' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('Korean'), { message: 'the book listed as Korean' });
+  await page.waitFor(() => document.querySelector('.start-current .start-book-meta')?.textContent.includes('Korean'), { message: 'the book listed as Korean' });
 }
 
 /** Continue from the start page, again and again, comes back to the same first word: the place does not creep up a line each time. */
@@ -160,7 +160,7 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   const before = await firstWord(page);
   for (const time of ['first', 'second', 'third']) {
     await closeBook(page);
-    await page.clickButton('Continue', { within: '.start-current' });
+    await page.clickButton('Go on reading', { within: '.start-current' });
     await page.waitForBook();
     await tallWordBoxes();
     await new Promise((done) => setTimeout(done, 800));
