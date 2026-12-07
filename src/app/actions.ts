@@ -340,10 +340,12 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
   if (!merged || merged.length === 0) return;
   const n = merged.length;
   // Placeholder text, for the writer.
+  // The level kept is the one the reader set last (story KW2), or, where none was set, the one further along.
+  const which = merged.every((m) => m.kept === 'set') ? 'the one you set last' : merged.some((m) => m.kept === 'set') ? 'the one you set last, or the one further along' : 'the one further along';
   const message =
     n === 1
-      ? `Forms of “${merged[0]!.word}” had different levels. They now all have the one further along.`
-      : `Forms of ${formatCount(n)} words had different levels. Each word now has the one further along.`;
+      ? `Forms of “${merged[0]!.word}” had different levels. They now all have ${which}.`
+      : `Forms of ${formatCount(n)} words had different levels. Each word now has ${which}.`;
   // In Practice, on that word's card (MA4), not over the round.
   const onCard = untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined;
   showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))), onCard);

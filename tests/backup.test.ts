@@ -61,9 +61,9 @@ describe('a backup', () => {
     expect(backup.backup).toBe(1);
     expect(new Date(backup.created).getTime()).not.toBeNaN();
     expect([...backup.words].sort((a, b) => a.word.localeCompare(b.word))).toEqual([
-      { language: 'es', word: 'casa', level: 1 },
-      { language: 'fr', word: 'chat', level: 2 },
-      { language: 'es', word: 'perro', level: 2 },
+      { language: 'es', word: 'casa', level: 1, changed: expect.any(Number) },
+      { language: 'fr', word: 'chat', level: 2, changed: expect.any(Number) },
+      { language: 'es', word: 'perro', level: 2, changed: expect.any(Number) },
     ]);
     expect(Object.keys(backup.settings).sort()).toEqual(
       [
@@ -176,10 +176,37 @@ describe('a backup', () => {
     expect(markUnknown.value).toBe(false);
   });
 
-  it('merges words: a restored level replaces the stored one, other words stay', async () => {
-    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'luna', level: 2 }]);
-    await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'casa', level: 2 }], settings: {} });
-    expect(await saved('es')).toEqual({ casa: 2, luna: 2 });
+  it('merges words: for each word the level that changed last stays, other words stay (KW1)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'luna', level: 2 }, { word: 'sol', level: 1 }]);
+    const set = vocabulary.changedAt('es', 'casa')!;
+    const summary = await restoreBackup({
+      app: 'hilight',
+      backup: 1,
+      created: '',
+      words: [
+        // Changed later in the file: the file's level.
+        { language: 'es', word: 'casa', level: 2, changed: set + 1000 },
+        // Changed earlier in the file: the level here stays.
+        { language: 'es', word: 'luna', level: 1, changed: set - 1000 },
+        // No date in the file: it only fills a gap.
+        { language: 'es', word: 'sol', level: 2 },
+        { language: 'es', word: 'mar', level: 2 },
+        // A date from a wrong clock, far ahead: never newer.
+        { language: 'es', word: 'luna', level: 3, changed: set + 30 * 86_400_000 },
+      ],
+      settings: {},
+    });
+    expect(await saved('es')).toEqual({ casa: 2, luna: 2, sol: 1, mar: 2 });
+    expect(summary.words).toBe(2);
+    expect(summary.kept).toBe(2);
+    expect(describeRestore(summary)).toBe('Restored 2 words in 1 language. 2 words you changed here since stay as they are.');
+    // The file's date comes with its level.
+    expect(vocabulary.changedAt('es', 'casa')).toBe(set + 1000);
+  });
+
+  it('an empty device never counts as newer: every word of the file comes', async () => {
+    await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'casa', level: 2, changed: 5 }, { language: 'es', word: 'luna', level: 1 }], settings: {} });
+    expect(await saved('es')).toEqual({ casa: 2, luna: 1 });
   });
 
   it('asks for no reload when the language is the one open', async () => {
@@ -497,7 +524,7 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
     forms.learn('es', 'mostraban', 'mostrar');
     await vocabulary.set('es', [{ word: 'mostraba', level: 1 }]);
     const backup = await makeBackup();
-    expect(backup.words.filter((row) => row.language === 'es')).toEqual([{ language: 'es', word: 'mostrar', level: 1 }]);
+    expect(backup.words.filter((row) => row.language === 'es')).toEqual([{ language: 'es', word: 'mostrar', level: 1, changed: expect.any(Number) }]);
     await freshProfile();
     const summary = await restoreBackup(JSON.parse(JSON.stringify(backup)));
     expect(summary.words).toBe(1);
@@ -527,7 +554,7 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
 });
 
 describe('restoring a file can be undone', () => {
-  const file = (words: { language: string; word: string; level: number }[]) =>
+  const file = (words: { language: string; word: string; level: number; changed?: number }[]) =>
     new File([JSON.stringify({ app: 'hilight', backup: 1, created: '', words, settings: {} })], 'backup.json');
 
   beforeEach(async () => {
@@ -536,7 +563,7 @@ describe('restoring a file can be undone', () => {
   });
 
   it('puts every level back as it was, and forgets the words it added', async () => {
-    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3 }, { language: 'es', word: 'gato', level: 2 }]));
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
     expect(await saved('es')).toEqual({ casa: 3, perro: 2, gato: 2 });
     const toast = toasts.value.at(-1);
     expect(toast).toMatchObject({ kind: 'undo', message: 'Restored 2 words in 1 language.' });
@@ -547,7 +574,7 @@ describe('restoring a file can be undone', () => {
   it('changes no word when the restore stops halfway', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(phraseStore, 'importRows').mockRejectedValueOnce(new Error('the disk is full'));
-    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3 }, { language: 'es', word: 'gato', level: 2 }]));
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3, changed: Date.now() + 1000 }, { language: 'es', word: 'gato', level: 2 }]));
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
     expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. Nothing in your vocabulary was changed.' });
     vi.restoreAllMocks();

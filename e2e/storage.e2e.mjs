@@ -88,7 +88,7 @@ export async function backupAndImport(ctx) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));
   }
   assert.ok(file, `a .json download (folder holds: ${readdirSync(downloads).join(', ') || 'nothing'})`);
-  assert.match(file, /^hilight-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.match(file, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
   const backup = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
   const text = JSON.stringify(backup);
   assert.ok(text.includes('"casa"'), 'the backup holds "casa"');

@@ -258,11 +258,11 @@ export async function backupSaysWhatItSaved(ctx) {
   await page.clickButton('Back up', { within: '.modal' });
   // Said under the buttons (round A, MA4), not as a toast.
   const notice = await page.waitFor(() => document.querySelector('.modal .data-row-message')?.textContent, { message: 'the backup notice' });
-  assert.match(notice, /^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds 2 words, 0 phrases and 0 notes\.$/);
+  assert.match(notice, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases and 0 notes\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
   await sleep(300);
-  assert.ok(readdirSync(dir).some((f) => /^hilight-backup-.*\.json$/.test(f)), `the file was written (${readdirSync(dir).join(', ')})`);
+  assert.ok(readdirSync(dir).some((f) => /^HiLight words, .*\.json$/.test(f)), `the file was written (${readdirSync(dir).join(', ')})`);
 }
 
 // ─── 4. Menus and panels from the keyboard ────────────────────────────

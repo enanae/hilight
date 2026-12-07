@@ -134,11 +134,31 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(await storedRows('es')).toEqual({ casa: 2, mostrar: 1 });
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
     // mostraba moved without a conflict; casa and casas disagreed.
-    expect(merge.merged).toEqual([{ word: 'casa', level: 2, earlier: 1, forms: ['casas'] }]);
+    expect(merge.merged).toEqual([{ word: 'casa', level: 2, earlier: 1, forms: ['casas'], kept: 'further' }]);
     await undoSet(vocab, 'es', merge.merged!.map(({ word, earlier }) => ({ word, level: earlier })))();
     expect(vocab.level('es', 'casa')).toBe(1);
     expect(vocab.level('es', 'casas')).toBe(1);
     expect(vocab.saved('es')).toHaveLength(2);
+  });
+
+  it('keep the level the reader set last, also when it is further back (story KW2, R20 L2)', async () => {
+    await putWords([
+      // The reader lowered casa after casas was Known: casa's level was set last.
+      { language: 'es', word: 'casa', level: 1, changed: 2000 },
+      { language: 'es', word: 'casas', level: 2, changed: 1000 },
+      // Only one of these was set by the reader: it wins over the one further along.
+      { language: 'es', word: 'mostraba', level: 1, changed: 500 },
+      { language: 'es', word: 'mostrar', level: 2 },
+    ]);
+    const { vocab, changes } = setUp({ es: { casas: 'casa', mostraba: 'mostrar' } });
+    await vocab.load('es');
+    expect(vocab.level('es', 'casa')).toBe(1);
+    expect(vocab.level('es', 'mostrar')).toBe(1);
+    const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
+    expect(merge.merged).toEqual([
+      { word: 'casa', level: 1, earlier: 2, forms: ['casas'], kept: 'set' },
+      { word: 'mostrar', level: 1, earlier: 2, forms: ['mostraba'], kept: 'set' },
+    ]);
   });
 
   it('follow the reader\'s order of levels, not the level ids', async () => {
