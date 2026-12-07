@@ -113,10 +113,10 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
   assert.deepEqual(await row(page), { names: ROW, pressed: [] }, 'the panel before saving: no level picked');
   assert.equal(await page.evaluate(() => /Save as/.test(window.__e2e.popup().textContent)), false, 'no "Save as" caption');
   await tapInRow(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the phrase saved' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the phrase saved' });
   assert.deepEqual(await savedPhrases(page), ['Marta vivía en']);
   await tapInRow(page, 'Unknown');
-  await page.waitFor(() => /Unknown/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the phrase now Unknown' });
+  await page.waitFor(() => /Unknown/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the phrase now Unknown' });
   assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'still saved, as Unknown');
   await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
@@ -132,7 +132,7 @@ export async function aForgottenPhraseIsNotKeptAgain(ctx) {
     const page = await openBook(ctx);
     await selectThree(page, 'Marta');
     await tapInRow(page, 'Learning');
-    await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the phrase saved' });
+    await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the phrase saved' });
     await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
     await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
     await page.clickButton('Forget this phrase', { within: '.hl-popup' });

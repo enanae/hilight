@@ -76,6 +76,27 @@
   overflow-wrap: anywhere;
 }
 
+/* "hermana: Learning" stays on one line: the word gives way first, never the state. */
+.message-line-text-word {
+  display: flex;
+  white-space: nowrap;
+}
+
+.message-line-text-word > .message-line-word {
+  flex: 0 1000 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-line-state {
+  flex: none;
+}
+
+.message-line-left-hand .message-line-text-word {
+  justify-content: flex-end;
+}
+
 .message-line-left-hand .message-line-text {
   text-align: end;
 }

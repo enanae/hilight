@@ -25,7 +25,7 @@ const line = (page) =>
         const band = popup.querySelector('.level-band-ignore:not(:disabled)');
         return band ? window.__e2e.rect(band) : null;
       })(),
-      state: popup.querySelector('.word-panel-state')?.textContent ?? null,
+      state: popup.querySelector('.panel-message-line')?.textContent ?? null,
       outline: window.__e2e.root().querySelector('.hl-name-guess path') !== null,
     };
   });

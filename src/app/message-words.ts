@@ -18,12 +18,23 @@ function wordCount(message: string): string | null {
   return /(\d[\d,.  ]*\d|\d) (words?)\b/.exec(message)?.slice(1, 3).join(' ') ?? null;
 }
 
-/** What an Undo for this message takes back, for its label: the word, else the count of words, else nothing. */
-export function undoName(message: string): string {
-  return wordAndState(message)?.word ?? wordCount(message) ?? '';
+
+/** Past this many letters a word in an Undo is shortened, so the button keeps its words whole beside the message. */
+const NAME_MAX = 10;
+
+/** A word or phrase as an Undo names it: "hermana", "Sin darse…". */
+function shortName(word: string): string {
+  const letters = [...word];
+  return letters.length > NAME_MAX ? `${letters.slice(0, NAME_MAX - 1).join('').trimEnd()}…` : word;
 }
 
-/** The label of the Undo for this message: "Undo hermana", "Undo 164 words", or "Undo" alone. */
+/** What an Undo for this message takes back, for its label: the word, else the count of words, else nothing. */
+function undoName(message: string): string {
+  const word = wordAndState(message)?.word;
+  return word ? shortName(word) : (wordCount(message) ?? '');
+}
+
+/** The label of the Undo for this message: "Undo hermana", "Undo 164 words", "Undo Sin decir…", or "Undo" alone. */
 export function undoLabel(message: string): string {
   const name = undoName(message);
   return name ? `Undo ${name}` : 'Undo';

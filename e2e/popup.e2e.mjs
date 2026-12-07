@@ -157,7 +157,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   assert.equal(sheet.limit, false, 'nothing says it was cut');
   // It can be saved like any phrase.
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'saved, said in the header' });
+  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'saved, said in the header' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed' });
 
@@ -255,17 +255,17 @@ export async function longDefinitionKeepsControlsInView(ctx) {
   }
 }
 
-/** A correction offers its undo once: at the end of the panel's header, with no toast beside it. */
+/** A correction offers its undo once: in the message line above the panel, with no toast beside it. */
 export async function oneUndoOffer(ctx) {
   const page = await openBook(ctx, DESKTOP);
   const toasts = () => page.evaluate(() => document.querySelectorAll('.undo-toast').length);
   await define(page, 'casa');
   await openOutlineTool(page);
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
-  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
+  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
-  await page.clickButton('Undo', { within: '.hl-popup .word-panel-state', partial: true });
-  await page.waitFor(() => !/: one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo used' });
+  await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
+  await page.waitFor(() => !/: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo used' });
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
 }
@@ -320,27 +320,28 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   await define(page, 'casa');
   await openOutlineTool(page);
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
-  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
+  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   const shape = await page.evaluate(() => {
     const head = document.querySelector('.hl-popup .word-panel-head');
     const word = head.querySelector('.hl-popup-word');
     const lineHeight = parseFloat(getComputedStyle(word).lineHeight);
-    const row = document.querySelector('.hl-popup .word-panel-state');
-    const rest = row.querySelector('.word-panel-top-rest');
-    const undo = row.querySelector('.panel-message-line .undo-button').getBoundingClientRect();
+    const row = document.querySelector('.hl-popup .panel-message-line');
+    const rest = row.querySelector('.message-line-text');
+    const undo = row.querySelector('.undo-button').getBoundingClientRect();
+    const top = document.querySelector('.hl-popup .word-panel-state');
     return {
       wordHeight: word.getBoundingClientRect().height,
       lineHeight,
       restCut: rest.scrollWidth > rest.clientWidth + 1,
       undoRight: undo.right,
       rowRight: row.getBoundingClientRect().right,
-      rowHeight: row.getBoundingClientRect().height,
+      rowHeight: top.getBoundingClientRect().height,
       scrolls: head.scrollWidth > head.clientWidth + 1,
     };
   });
   assert.ok(shape.wordHeight < shape.lineHeight * 1.6, `the word on one line (${shape.wordHeight} px, line ${shape.lineHeight} px)`);
   assert.equal(shape.restCut, false, '"one word" whole');
-  assert.ok(shape.undoRight <= shape.rowRight + 1, 'Undo inside the top row');
+  assert.ok(shape.undoRight <= shape.rowRight + 1, 'Undo inside the message line');
   assert.equal(shape.rowHeight, 40, 'the top row keeps its 40 px');
   assert.equal(shape.scrolls, false, 'nothing reaches past the header');
   await page.close();

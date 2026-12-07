@@ -253,19 +253,19 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
 }
 
 /**
- * RT6: a long phrase wraps in the header. The level just set and its Undo sit on the top row (round A, MA1): the level
- * name and Undo stay whole; only the phrase itself may be cut there (MA2).
+ * RT6: a long phrase wraps in the header. The level just set and its Undo sit in the message line above the panel (SP1):
+ * the level name and Undo stay whole.
  */
 export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
   const page = await openChapterThree(ctx, PHONE);
   await select(page, await wordsFrom(page, 'Sin', 7));
   await level(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the level in the header' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the level in the message line' });
   const shape = await page.evaluate(() => {
-    const row = window.__e2e.popup().querySelector('.word-panel-state');
+    const row = window.__e2e.popup().querySelector('.panel-message-line');
     const head = row;
-    const text = row.querySelector('.word-panel-top-rest');
-    const undo = row.querySelector('.panel-message-line .undo-button');
+    const text = row.querySelector('.message-line-text');
+    const undo = row.querySelector('.undo-button');
     const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
       textCut: text.scrollWidth > text.clientWidth + 1,
@@ -276,7 +276,7 @@ export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
   });
   await shot(page, 'phrase-long-header');
   assert.equal(shape.textCut, false, 'the level name whole');
-  assert.equal(shape.undoCut, false, 'Undo whole, inside the top row');
+  assert.equal(shape.undoCut, false, 'Undo whole, inside the message line');
   assert.equal(shape.phraseCut, false, 'the phrase not cut');
   assert.ok(shape.phraseLines >= 2, `the phrase wraps (${shape.phraseLines} lines)`);
   await page.close();

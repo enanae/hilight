@@ -51,14 +51,18 @@ function KindMark({ kind, text, level: given, tipMark }: Pick<MessageLineProps, 
   );
 }
 
-/** "hermana: Learning" with the word set apart, as on the page; other messages as they are. */
+/**
+ * "hermana: Learning" with the word set apart, as on the page, on one line: only the word is cut short when the line is
+ * narrow, never what happened to it. Other messages as they are, wrapping if they must.
+ */
 function Words({ text, detail }: { text: string; detail?: string }): JSX.Element {
   const parts = wordAndState(text);
   return (
-    <p class="message-line-text" title={text}>
+    <p class={parts ? 'message-line-text message-line-text-word' : 'message-line-text'} title={text}>
       {parts ? (
         <>
-          <b class="message-line-word">{parts.word}</b>: {parts.state}
+          <b class="message-line-word">{parts.word}</b>
+          <span class="message-line-state">: {parts.state}</span>
         </>
       ) : (
         text

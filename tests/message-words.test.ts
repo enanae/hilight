@@ -13,6 +13,7 @@ describe('message words', () => {
     expect(undoLabel('Marked 164 words Known, 2 Learning kept.')).toBe('Undo 164 words');
     expect(undoLabel('Marked 1,164 words Known')).toBe('Undo 1,164 words');
     expect(undoLabel('Note removed')).toBe('Undo');
+    expect(undoLabel('Sin decir nada a nadie: Learning')).toBe('Undo Sin decir…');
   });
 
   it('finds the level a message ends on', () => {

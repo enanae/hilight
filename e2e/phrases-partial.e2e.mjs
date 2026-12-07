@@ -130,7 +130,7 @@ async function define(page, word, nth = 0) {
 const stateLine = (page) =>
   page.evaluate(() => {
     const popup = window.__e2e.popup();
-    return (popup?.querySelector('.hl-popup-like') ?? popup?.querySelector('.hl-popup-state, .word-panel-state'))?.textContent ?? null;
+    return (popup?.querySelector('.hl-popup-like') ?? popup?.querySelector('.hl-popup-state, .panel-message-line'))?.textContent ?? null;
   });
 
 export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {

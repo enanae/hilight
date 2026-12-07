@@ -356,7 +356,7 @@ export async function savePhraseByTouch(ctx) {
     }
     const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => b.getAttribute('aria-label') === 'Learning')));
     await page.click(learning.x, learning.y);
-    await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the header says so' });
+    await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the header says so' });
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
@@ -383,9 +383,9 @@ export async function savePhraseWithNumberKeys(ctx) {
   assert.deepEqual(chips, ['1', '2', '3', 'I'], 'number chips on the phrase\'s levels, and I for Ignore at the end of the same row');
   await shot(page, 'desktop-05-phrase-sheet-keys');
   await page.key('3');
-  await page.waitFor(() => /Known/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: '3 saves it as Known' });
+  await page.waitFor(() => /Known/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: '3 saves it as Known' });
   await page.key('2');
-  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: '2 makes it Learning' });
+  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: '2 makes it Learning' });
   await shot(page, 'desktop-05-phrase-saved-by-key');
   // The Note tab from the keyboard, as for a word.
   await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
