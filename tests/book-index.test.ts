@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../src/types';
-import { countsFrom, scanBookIndex, scanBookWords, wordsInSentencesWith } from '../src/vocab/book-scan';
+import { countsFrom, foldText, scanBookIndex, scanBookWords, withoutAccents, wordsInSentencesWith } from '../src/vocab/book-scan';
 
 function fakeBook(sections: (string[] | null)[]): Book {
   return {
@@ -56,5 +56,17 @@ describe('scanBookIndex (stories VT3, VT5)', () => {
     const index = await scanBookIndex(fakeBook([['猫が好きです。犬も好き。']]), 'ja');
     expect(index.sentences).toHaveLength(2);
     expect(wordsInSentencesWith(index, '犬').size).toBeGreaterThan(0);
+  });
+});
+
+describe('text without its accents', () => {
+  it('takes off accents and writes letters that have none to take off as plain ones (ł, ø, æ, ß)', () => {
+    expect(withoutAccents('embuçado')).toBe('embucado');
+    expect(withoutAccents('Łódź')).toBe('Lodz');
+    expect(withoutAccents('søster')).toBe('soster');
+    expect(withoutAccents('blåbærsyltetøy')).toBe('blabaersyltetoy');
+    expect(withoutAccents('Straße')).toBe('Strasse');
+    expect(withoutAccents('늑대 オオカミ')).toBe('늑대 オオカミ');
+    expect(foldText('ŁÓDŹ')).toBe('lodz');
   });
 });
