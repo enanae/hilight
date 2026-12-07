@@ -88,3 +88,26 @@ describe('the colour tokens', () => {
     });
   }
 });
+
+describe('warm, not grey (shared parts SP6)', () => {
+  for (const scheme of SCHEMES) {
+    const token = tokensOf(scheme);
+    it(`keeps the second ink readable on the desk, the paper and the fills in ${scheme}`, () => {
+      for (const bg of ['--desk', '--paper', '--surface', '--bg']) {
+        expectContrast(scheme, token, '--ink2', bg, 7);
+        expectContrast(scheme, token, '--text-muted', bg, 4.5);
+      }
+      for (const fill of ['--fill', '--fill-strong']) {
+        const under = blend(token(fill).replace(/rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)/, 'rgb($1,$2,$3)'), alphaOf(token(fill)), token('--desk'));
+        const ratio = contrastRatio(token('--ink2'), under);
+        expect({ scheme, fill, enough: ratio !== null && ratio >= 4.5 }).toEqual({ scheme, fill, enough: true });
+      }
+    });
+  }
+
+  it('keeps light mode light: its desk is plainly lighter than sepia’s', () => {
+    const light = parseColour(tokensOf('light')('--desk'))!;
+    const sepia = parseColour(tokensOf('sepia')('--desk'))!;
+    expect(light.reduce((a, b) => a + b, 0)).toBeGreaterThan(sepia.reduce((a, b) => a + b, 0) + 30);
+  });
+});

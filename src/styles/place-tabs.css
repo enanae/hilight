@@ -19,7 +19,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink2, var(--text-muted));
+  color: var(--ink2);
   font: 400 15px / 18px var(--font-ui);
   letter-spacing: -0.2px;
   white-space: nowrap;

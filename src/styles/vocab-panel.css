@@ -279,7 +279,7 @@
   margin-inline-start: auto;
   min-width: 0;
   font-size: var(--text-base);
-  color: var(--text-muted);
+  color: var(--ink2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
