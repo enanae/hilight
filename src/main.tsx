@@ -42,6 +42,7 @@ import { startDiary } from './app/diary';
 import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
 import { watchReading } from './app/reading-tracker';
+import { watchReadPast } from './app/read-past';
 import { watchStoryEdges } from './app/story-range';
 import { watchReadingTime } from './app/requests';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
@@ -59,6 +60,8 @@ startUseRecord({ book: reader.book });
 startDiary(reader);
 watchStoryEdges();
 watchReading();
+// Words read past become Known, where the reader turned that on (R19 Q4).
+watchReadPast();
 // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
 watchReadingTime(() => reader.book.peek() !== null);
 registerServiceWorker();

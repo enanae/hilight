@@ -1,0 +1,57 @@
+/**
+ * R19 Q4: "Words I read past become Known", off by default. With it on, a page turn marks the words that went off the
+ * top of the screen (never given a level, not opened) Known, with one Undo; with it off nothing changes.
+ */
+import assert from 'node:assert/strict';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function readerWith(ctx, on) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  if (on) {
+    await page.evaluate(() => localStorage.setItem('hilight-read-past-known', 'on'));
+    await page.reload();
+  }
+  await page.openBook(ctx.books.spanish);
+  await sleep(900);
+  return page;
+}
+
+/** The unknown words fully on the first screen, then a page turn; their levels after it settles. */
+async function turnOnce(page) {
+  const first = await page.evaluate(() => {
+    const h = window.__e2e;
+    const box = h.scroller().getBoundingClientRect();
+    return h
+      .words()
+      .filter((s) => { const r = s.getBoundingClientRect(); return r.top >= box.top && r.bottom <= box.top + box.height * 0.6; })
+      .filter((s) => (s.dataset.level ?? '0') === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.skip === undefined)
+      .map((s) => s.dataset.word);
+  });
+  assert.ok(first.length >= 5, `unknown words on the first screen (${first.length})`);
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.key(' ');
+  await page.waitFor((b) => window.__e2e.scroller().scrollTop > b + 100, { message: 'the page turned' }, before);
+  await sleep(1500);
+  return first;
+}
+
+export async function readingPastMarksWordsKnownWithOneUndo(ctx) {
+  const page = await readerWith(ctx, true);
+  const words = await turnOnce(page);
+  const toast = await page.waitFor(() => document.querySelector('.undo-toast .toast-message')?.textContent ?? null, { message: 'an Undo for the page' });
+  assert.match(toast, /^Marked \d+ words? Known as you read past them\.$/);
+  const levels = await page.evaluate((ws) => ws.map((w) => window.__e2e.levelsOf(w)[0]), words);
+  assert.ok(levels.every((l) => l === '2'), `the words read past are Known (${levels.join(',')})`);
+  await page.clickButton('Undo', { within: '.undo-toast' });
+  await page.waitFor((ws) => ws.every((w) => (window.__e2e.levelsOf(w)[0] ?? '0') === '0'), { message: 'Undo gave the words back' }, words);
+}
+
+export async function offByDefaultNothingChanges(ctx) {
+  const page = await readerWith(ctx, false);
+  const words = await turnOnce(page);
+  const levels = await page.evaluate((ws) => ws.map((w) => window.__e2e.levelsOf(w)[0] ?? '0'), words);
+  assert.ok(levels.every((l) => l === '0'), `nothing marked (${levels.join(',')})`);
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-toast') !== null), false, 'no Undo');
+}
