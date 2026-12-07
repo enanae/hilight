@@ -281,16 +281,14 @@ describe('practice: three steps', () => {
     expect(screen.getByText('casa-meaning')).toBeTruthy();
   });
 
-  it('a missed card\'s dot is hollow, not green, and the key names a miss (FS5, FS10)', async () => {
+  it('a missed card\'s dot is hollow, not green, and each card names its step under the word (FS5, FS10, SP5)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     await start();
+    expect(document.querySelector('.practice-step')!.textContent).toMatch(/Recognise|Remember|Produce/);
+    expect(document.querySelector('.practice-dots-key')).toBeNull();
     await answer(false);
     expect(dots()[0]).toBe('missed:0');
-    const key = document.querySelector('.practice-dots-key')!.textContent;
-    expect(key).toContain('Recognise');
-    expect(key).toContain('Produce');
-    expect(key).toContain('missed');
   });
 
   it('the end screen draws the steps as a ladder, with the words that climbed into each (GT2)', async () => {

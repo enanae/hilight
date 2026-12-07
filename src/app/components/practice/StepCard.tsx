@@ -20,7 +20,7 @@ import { Reading } from '../Reading';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
-import { RECOGNISE, SAY_IT, type Step } from '../../../practice/steps';
+import { RECOGNISE, SAY_IT, STEP_NAMES, type Step } from '../../../practice/steps';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
@@ -37,6 +37,16 @@ interface Answers {
   onAnswer(correct: boolean): void;
   /** The answer is being shown: a page turns (sound/feedback.ts). */
   onShown(): void;
+}
+
+/** The card's step under the word (SP5, drawing 13): its circle, filled as far as the step, and its name. */
+function StepName({ step }: { step: Step }): JSX.Element {
+  return (
+    <p class="practice-step">
+      <i class="practice-dot ahead" data-step={step} aria-hidden="true" />
+      {STEP_NAMES[step]}
+    </p>
+  );
 }
 
 /** The keys of a card: picks at Recognise, show and answer at the other steps. */
@@ -117,6 +127,10 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
     <>
       <div class="practice-card">
         {children}
+      </div>
+      <ReasonLine reason={picked === null ? 'Pick a definition first' : null} />
+      {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
+      <div class="practice-actions practice-actions-choices">
         <div class="practice-choices" role="group" aria-label="Which definition?">
           {choices.map((choice, i) => (
             <button
@@ -132,9 +146,6 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
             </button>
           ))}
         </div>
-      </div>
-      <ReasonLine reason={picked === null ? 'Pick a definition first' : null} />
-      <div class="practice-actions">
           <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
@@ -276,6 +287,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       <Recognise choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
         {label}
         <Headword word={word} level={level} lang={lang} reading={reading} />
+        <StepName step={step} />
         {inSentence(false)}
       </Recognise>
     );
@@ -291,6 +303,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
+            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -309,6 +322,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           {label}
           {/* The reading gives the answer away for a word in kanji: it shows with the meaning (fix story S8). */}
           <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} wordClass={shown && result?.ok ? firstWordClass(result.entry) : undefined} />
+          <StepName step={step} />
           {inSentence(false)}
         </>
       )}
@@ -371,6 +385,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       <Recognise choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
         {label}
         {phrase(true)}
+        <StepName step={step} />
         {inSentence(false)}
       </Recognise>
     );
@@ -385,6 +400,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {label}
             <p class="practice-meaning">{translation}</p>
+            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -410,6 +426,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {/* Placeholder text, for the writer. */}
             <p class="practice-kind">Phrase · fill in the gap</p>
+            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -431,6 +448,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
         <>
           {label}
           {phrase(shown)}
+          <StepName step={step} />
           {inSentence(false)}
         </>
       )}
