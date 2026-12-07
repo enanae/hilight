@@ -129,8 +129,9 @@ describe('VocabPanel with saved words', () => {
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
     // Both saved just now: under Today (VT3).
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
-    // No ⋯ menu any more (VT11): Forget is on Settings' data page.
-    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+    // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Choose several', 'Export your words']);
   });
 
   it('filters by level', async () => {

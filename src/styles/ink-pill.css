@@ -110,3 +110,74 @@
   }
 }
 
+
+/* An action menu (ActionMenu.tsx, shared parts SP4, drawing 07): a round ⋯ in a soft fill, and a card of actions,
+   each its word first and its icon after, 48 px, a hairline between them from the word on. */
+.action-menu-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A finger can press 44 px. */
+.action-menu-button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.action-menu-button[aria-expanded='true'] {
+  background: var(--fill-strong);
+}
+.ink-menu.action-menu {
+  min-width: 15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+}
+.action-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px / 22px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.action-menu-item + .action-menu-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+.action-menu-label {
+  flex: 1;
+}
+.action-menu-item:active {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .action-menu-item:hover,
+  .action-menu-button:hover {
+    background-color: var(--surface-hover-strong);
+  }
+}
