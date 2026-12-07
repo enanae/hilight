@@ -3,7 +3,7 @@ import { reader } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, messageAt, modal, placedMessage } from '../state';
 import { PlacedMessage } from './PlacedMessage';
-import { whatChangedDue, whatChangedSeen } from '../what-changed';
+import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../../phrases/selection';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
@@ -13,12 +13,21 @@ const CHANGES = [
   { picture: '‹ Close ›', text: 'Word by word is gone as a mode: any word you open has the arrows.' },
 ] as const;
 
+/** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
+const KNOWN_HIDDEN = { picture: '2 pages left · ⋯', text: 'The bottom bar no longer shows how much you know while you read. Settings › Page can bring it back.' } as const;
+
+/** Every line the card showed is told: none of them shows again. */
+function seen(): void {
+  if (whatChangedDue.peek()) whatChangedSeen();
+  if (knownHiddenToTell.peek()) knownHiddenSeen();
+}
+
 /**
  * Whether the card shows now: once, over an open book, when nothing else is open over the page; and while it says that
  * levels were given back after an update (MA4).
  */
 export function whatChangedShown(): boolean {
-  return (whatChangedDue.value || messageAt('what-changed') !== null) && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
+  return (whatChangedDue.value || knownHiddenToTell.value || messageAt('what-changed') !== null) && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
 }
 
 /**
@@ -35,7 +44,7 @@ export function WhatChanged() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (whatChangedDue.peek()) whatChangedSeen();
+      seen();
       placedMessage.value = null;
     };
     window.addEventListener('keydown', onKey, true);
@@ -43,8 +52,9 @@ export function WhatChanged() {
   }, [shown]);
   if (!shown) return null;
   const due = whatChangedDue.value;
+  const knownHidden = knownHiddenToTell.value;
   const close = () => {
-    if (due) whatChangedSeen();
+    seen();
     placedMessage.value = null;
   };
   return (
@@ -61,6 +71,14 @@ export function WhatChanged() {
           <span>{change.text}</span>
         </div>
       ))}
+      {knownHidden && (
+        <div class="what-changed-row">
+          <span class="what-changed-picture" aria-hidden="true">
+            {KNOWN_HIDDEN.picture}
+          </span>
+          <span>{KNOWN_HIDDEN.text}</span>
+        </div>
+      )}
       <button ref={back} type="button" class="what-changed-back" onClick={close}>
         Back to the book
       </button>

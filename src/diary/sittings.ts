@@ -82,6 +82,11 @@ export interface Sitting {
   phrases?: string[];
   /** The notes of the bulk marks made in the sitting. */
   bulk?: BulkMark[];
+  /**
+   * Running words that came on screen while reading on (story PG3), each place in the text once per sitting; a screen
+   * reached by a jump is not counted. Sittings kept before this was noted have none.
+   */
+  read?: number;
 }
 
 // ─── Pure rules ──────────────────────────────────────────────────────
@@ -178,6 +183,11 @@ export function withoutBulk(sitting: Sitting, words: readonly string[]): Sitting
   let at = bulk.length - 1;
   while (at >= 0 && [...bulk[at]!.words].sort().join('\n') !== key) at--;
   return at < 0 ? sitting : { ...sitting, bulk: bulk.filter((_, i) => i !== at) };
+}
+
+/** The sitting with `count` more running words read. */
+export function withRead(sitting: Sitting, count: number): Sitting {
+  return count > 0 ? { ...sitting, read: (sitting.read ?? 0) + count } : sitting;
 }
 
 /** Whether a sitting is worth keeping: it has words, or it lasted a minute. */
@@ -285,6 +295,7 @@ export function cleanSitting(value: unknown): Sitting | undefined {
   if (phrases.length > 0) sitting.phrases = phrases;
   const bulk = cleanList(s.bulk, cleanBulk, MAX_BULK);
   if (bulk.length > 0) sitting.bulk = bulk;
+  if (Number.isInteger(s.read) && (s.read as number) >= 0) sitting.read = s.read as number;
   return sitting;
 }
 

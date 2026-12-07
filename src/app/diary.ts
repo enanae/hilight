@@ -30,6 +30,7 @@ import {
   withoutMarks,
   withPassed,
   withPhrase,
+  withRead,
   worthKeeping,
   writeSittings,
   type Sitting,
@@ -132,6 +133,26 @@ function withWordsOnScreen(reader: Reader, sitting: Sitting): Sitting {
   return withPassed(sitting, words);
 }
 
+/** Running words read since the sitting under way was last saved (story PG3); they go on it at the next note. */
+let unsavedRead = 0;
+
+/**
+ * Running words came on screen while reading on (reading-tracker.ts, story PG3). Kept until the next note of the
+ * sitting, which happens at most every NOTE_EVERY_MS, so that scrolling does not write the diary on every screen.
+ */
+export function noteWordsRead(count: number): void {
+  if (count <= 0) return;
+  unsavedRead += count;
+  onActivity();
+}
+
+/** The sitting with the words read since the last note added. */
+function withUnsavedRead(sitting: Sitting): Sitting {
+  const count = unsavedRead;
+  unsavedRead = 0;
+  return withRead(sitting, count);
+}
+
 /** Note that the reader is reading now: the sitting under way goes on, or a new one starts. Returns it. */
 export function noteReading(now = Date.now()): Sitting | null {
   const reader = readerRef;
@@ -153,7 +174,7 @@ export function noteReading(now = Date.now()): Sitting | null {
       ...(!current.startChapter && at.chapter && { startChapter: at.chapter }),
     };
     currentSitting.value = next.id;
-    const passed = withWordsOnScreen(reader, next);
+    const passed = withUnsavedRead(withWordsOnScreen(reader, next));
     replace(passed);
     return passed;
   }
@@ -172,7 +193,7 @@ export function noteReading(now = Date.now()): Sitting | null {
   };
   currentSitting.value = sitting.id;
   closedByReader = false;
-  const passed = withWordsOnScreen(reader, sitting);
+  const passed = withUnsavedRead(withWordsOnScreen(reader, sitting));
   save([...all, passed]);
   return passed;
 }
@@ -282,7 +303,15 @@ export function startDiary(reader: Reader): () => void {
     const book = reader.book.value;
     // A closed book ends its sitting; an opened one starts or goes on with one once it is shown.
     if (!book) {
-      if (currentSitting.peek() !== null) closedByReader = true;
+      if (currentSitting.peek() !== null) {
+        // The words read since the last note go on the sitting before it ends.
+        if (unsavedRead > 0) {
+          const open = sittings.peek().find((s) => s.id === currentSitting.peek());
+          if (open) replace(withUnsavedRead(open));
+        }
+        closedByReader = true;
+      }
+      unsavedRead = 0;
       currentSitting.value = null;
       lastTime.value = null;
       return;

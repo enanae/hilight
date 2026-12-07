@@ -40,7 +40,7 @@ import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/setting
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
-import { KNOWN, UNKNOWN, type Book } from '../types';
+import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import type { ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
@@ -56,13 +56,16 @@ import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { knownLevelThere, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
-import { withMiddleLabel } from './known-words';
+import { withMiddleLine } from './known-words';
 import { percentOf, percentText } from './percent';
 import { titleOf } from './book-titles';
 import { marksOf, placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
+import { daysRead, daysReadSaid, dateSaid, levelsThen } from '../diary/then-levels';
+import { firstPageOf, type PagePiece } from './first-page';
+import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
 
@@ -568,7 +571,10 @@ function newHere(lang: string): boolean {
   return saidNewTo(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
 }
 
-/** "Known in Chapter III: 64%", "With your Learning words: 82%", its bar, the 6/12/20 choice and Warm up. */
+/**
+ * "Next: Capítulo III. You know 64% of its text." (story PG2), "82% if you count the Learning words you got right when
+ * you last practised them.", its bar, the 6/12/20 choice and Warm up.
+ */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
   // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
@@ -581,18 +587,14 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   const size = sessionSize.value;
   const readiness = readinessOf(ahead, config, now);
   const name = ahead.label ?? 'the next chapter';
-  const withMiddle = withMiddleLabel(config, offPath.value);
+  const withMiddle = withMiddleLine(config, offPath.value, percentText(knownThere(readiness)));
   return (
     <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
-      {/* "Known" is the Known level (RK4); the second line adds the Learning words got right last time. */}
+      {/* "Know" is the Known level (RK4); the second line adds the Learning words got right last time. */}
       <p>
-        Known in {name}: {percentText(knownLevelThere(readiness))}
+        Next: {nameInSentence(name)}. You know {percentText(knownLevelThere(readiness))} of its text.
       </p>
-      {withMiddle && percentOf(knownThere(readiness)) !== percentOf(knownLevelThere(readiness)) && (
-        <p class="hl-end-second">
-          {withMiddle}: {percentText(knownThere(readiness))}
-        </p>
-      )}
+      {withMiddle && percentOf(knownThere(readiness)) !== percentOf(knownLevelThere(readiness)) && <p class="hl-end-second">{withMiddle}</p>}
       <ShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
@@ -614,6 +616,11 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       </button>
     </div>
   );
+}
+
+/** A chapter's name inside a sentence: without a full stop or colon of its own at the end ("Una donnina."). */
+function nameInSentence(name: string): string {
+  return name.replace(/[.:;,]+$/u, '');
 }
 
 /** The next chapter's text: at Known, then the Learning words got right last time, then the rest (RK4). */
@@ -655,13 +662,13 @@ function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sec
         ❦
       </p>
       <p class="hl-end-title">The end of {titleOf(book)}</p>
+      {/* The book first (story PG7): the days it was read on, then its first page then and today. */}
+      <DaysRead book={book} />
+      <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
       {now && (
-        <div class="hl-end-card hl-book-known">
-          <p>How much of this book’s text you knew</p>
+        <div class="hl-book-known">
           <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
-          {entry?.start && (
-            <WhileReading {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />
-          )}
+          {entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
         </div>
       )}
       <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
@@ -697,12 +704,111 @@ function BookEnd({ book, sectionIndex, unmarked, noun, main }: { book: Book; sec
   );
 }
 
-/** "212 words marked and 9 phrases saved while you read it.", leaving out what is none. */
+/**
+ * "You read it on 14 days, between 4 September and 2 December." (story PG7), from the diary's sittings of this book;
+ * nothing when the diary has none.
+ */
+function DaysRead({ book }: { book: Book }): JSX.Element | null {
+  const read = daysRead(sittings.value, language.value, bookIdOf(book));
+  return read ? <p class="hl-end-days">{daysReadSaid(read)}</p> : null;
+}
+
+/** Fewer words than this differ between the two first pages, and they are left out: two same pages read as a reproach. */
+const MIN_CHANGED_WORDS = 5;
+
+/**
+ * The first page of the story twice (story PG7): "Then, 4 September", each word in the level it had at the book's
+ * first opening (rebuilt from the diary, diary/then-levels.ts), and "Today", in its level now; a key, and "Read its
+ * first page again", which opens the story's start. Left out unless at least MIN_CHANGED_WORDS words differ.
+ */
+function FirstPageThenToday({ book, since }: { book: Book; since: number | null }): JSX.Element | null {
+  const lang = language.value;
+  const edges = storyEdges.value;
+  settledVocabularyVersion.value;
+  const [page, setPage] = useState<PagePiece[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void firstPageOf(book, lang, edges?.start ?? null).then((pieces) => live && setPage(pieces), () => live && setPage([]));
+    return () => {
+      live = false;
+    };
+  }, [book, lang, edges?.start]);
+  const config = levels.value;
+  const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
+  const opened = since ?? bookSittings.at(-1)?.start ?? null;
+  if (!page || page.length === 0 || opened === null) return null;
+  const today = (word: string) => displayLevel(config, vocabulary.level(lang, word));
+  const then = levelsThen(sittings.value, lang, opened, page.flatMap((p) => (p.word ? [p.word] : [])), today);
+  const thenOf = (word: string) => displayLevel(config, then.get(word) ?? today(word));
+  const changed = page.filter((p) => p.word && thenOf(p.word) !== today(p.word)).length;
+  if (changed < MIN_CHANGED_WORDS) return null;
+  const learning = config.length > 2 ? config[1]!.name : null;
+  const column = (heading: string, levelOf: (word: string) => Level) => (
+    <div class="hl-first-page-column">
+      <p class="hl-first-page-head">{heading}</p>
+      <p class="hl-first-page-text" lang={lang}>
+        {page.map((piece, i) =>
+          piece.word ? (
+            <PanelWord key={i} word={piece.word} level={levelOf(piece.word)} lang={lang} opens>
+              {piece.text}
+            </PanelWord>
+          ) : (
+            piece.text
+          ),
+        )}
+      </p>
+    </div>
+  );
+  return (
+    <div class="hl-first-page" role="group" aria-label="The first page, then and today">
+      <div class="hl-first-page-columns">
+        {column(`Then, ${dateSaid(opened)}`, thenOf)}
+        {column('Today', today)}
+      </div>
+      <p class="hl-first-page-key">
+        Underlined: words you had not marked yet.{learning && ` Tinted: ${learning}.`}
+      </p>
+      <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={() => void readFirstPageAgain(edges?.start ?? null)}>
+        Read its first page again
+      </button>
+    </div>
+  );
+}
+
+/** Open the story's first page, keeping the place left at the book's end, with the way back (story PG7). */
+function readFirstPageAgain(edge: StoryEdge | null): Promise<void> {
+  const place = !edge || edge === 'file' ? { sectionIndex: 0, scrollFraction: 0 } : { sectionIndex: edge.sectionIndex, scrollFraction: edge.share, textOffset: edge.textOffset };
+  // Loaded when used: back-to-place.ts watches the reader from its first import, which this module comes before.
+  return import('./back-to-place').then(({ goKeepingPlace }) => goKeepingPlace(() => reader.returnTo(place), 'the first page'));
+}
+
+/**
+ * "How the words were marked" (story PG7): a small button under the dumbbell that opens, below it, the line on the
+ * words marked while reading and all at once, with Hide. The first page stays on screen.
+ */
+function HowMarked(props: { marked: number; bulk: number; phrases: number }): JSX.Element | null {
+  const [open, setOpen] = useState(false);
+  const line = whileReadingLine(props.marked, props.bulk, props.phrases);
+  if (!line) return null;
+  return open ? (
+    <div class="hl-end-card hl-how-marked">
+      <p class="hl-end-legend">{line}</p>
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => setOpen(false)}>
+        Hide
+      </button>
+    </div>
+  ) : (
+    <button type="button" class="hl-end-small-button hl-how-marked-open" tabIndex={-1} aria-expanded="false" onClick={() => setOpen(true)}>
+      How the words were marked
+    </button>
+  );
+}
+
 /**
  * "8 words marked and 2 phrases saved while you read it, and 793 with Mark the rest known." Words marked all at once
  * are not counted as marked while reading (Bjørn, Priya: "I didn't read 793 of them"), but said apart.
  */
-function WhileReading({ marked, bulk, phrases }: { marked: number; bulk: number; phrases: number }): JSX.Element | null {
+function whileReadingLine(marked: number, bulk: number, phrases: number): string | null {
   const byHand = Math.max(0, marked - bulk);
   const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
@@ -710,7 +816,7 @@ function WhileReading({ marked, bulk, phrases }: { marked: number; bulk: number;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
   const line = [read, all].filter(Boolean).join(', and ');
-  return <p class="hl-end-legend">{line.charAt(0).toUpperCase() + line.slice(1)}.</p>;
+  return `${line.charAt(0).toUpperCase() + line.slice(1)}.`;
 }
 
 /**

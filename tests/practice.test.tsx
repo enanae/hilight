@@ -726,7 +726,7 @@ describe('the warm-up (P4)', () => {
     expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
     const [known, withLearning] = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
     expect(known).toMatch(/^Known in Chapter III \d+%$/);
-    expect(withLearning).toMatch(/^With your Learning words \d+% → \d+%/);
+    expect(withLearning).toMatch(/^If you count the Learning words you got right when you last practised them \d+% → \d+%/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });

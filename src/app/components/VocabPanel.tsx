@@ -53,6 +53,8 @@ import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { KnownNote } from './vocab/KnownNote';
+import { openBookStart } from '../book-words';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
@@ -769,7 +771,7 @@ export function VocabPanel(): JSX.Element {
   const inScroll = upright && chosen === null;
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll);
-  const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} order={config.map((level) => level.id)} /> : null;
+  const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} order={config.map((level) => level.id)} book={book} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
   const rowProps: RowProps = {
@@ -1091,14 +1093,18 @@ function unitOf(n: number, phrases: boolean): string {
   return phrases ? (n === 1 ? 'phrase' : 'phrases') : n === 1 ? 'word' : 'words';
 }
 
-/** "You know 72% of this book's text" over a thin bar with a part per level, Known first (VT1, round C wording). */
-function ShareLine({ coverage, order }: { coverage: Coverage; order: readonly Level[] }): JSX.Element {
+/**
+ * "You know 72% of this book's text · 51% when you began it" over a thin bar with a part per level, Known first (VT1,
+ * round C wording), then how often the reader looks words up and what the number counts (story PG4).
+ */
+function ShareLine({ coverage, order, book }: { coverage: Coverage; order: readonly Level[]; book: Book | null }): JSX.Element {
   // Known first, then the reader's own levels from the furthest along, then unknown: the bar fills from the left.
   const parts = [...order].reverse();
+  const start = openBookStart();
   return (
     <div class="vt-share">
       <p class="vt-share-line">
-        You know <b>{percentText(knownShare(coverage))}</b> of this book’s text
+        You know <b>{percentText(knownShare(coverage))}</b> of this book’s text{start && ` · ${percentText(start.known)} when you began it`}
       </p>
       <div class="vt-share-bar" aria-hidden="true">
         {parts.map((level) => {
@@ -1106,6 +1112,7 @@ function ShareLine({ coverage, order }: { coverage: Coverage; order: readonly Le
           return words === 0 ? null : <i key={level} data-level={level} style={{ flexGrow: words }} />;
         })}
       </div>
+      {book && <KnownNote book={book} />}
     </div>
   );
 }

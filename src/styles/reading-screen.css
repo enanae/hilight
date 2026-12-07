@@ -230,6 +230,11 @@
   text-align: end;
 }
 
+/* With "64% known" hidden (story PG1), ⋯ keeps its place at the line's end. */
+.footline-row:not(:has(.footline-words)) .footline-end {
+  margin-inline-start: auto;
+}
+
 .footline:not(.desk-open) .footline-row[aria-expanded='false'] .footline-end {
   font-size: var(--text-xl);
 }

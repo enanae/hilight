@@ -48,6 +48,9 @@ async function sortSixKnown(page) {
 export async function phoneEveryNumberAgrees(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
+  // The bottom bar shows how much is known only when turned on (story PG1).
+  await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
+  await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => document.querySelector('#footline .footline-bar') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
@@ -78,9 +81,9 @@ export async function phoneEveryNumberAgrees(ctx) {
     await sleep(300);
   }
   await sleep(600);
-  // RK4: the chapter end's warm-up says "Known in", the Known level alone.
+  // RK4, PG2: the chapter end's warm-up says "Next: … You know N% of its text.", the Known level alone.
   const warmUp = await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup p')?.textContent ?? null);
-  if (warmUp !== null) assert.match(warmUp, /^Known in El puente: \d+%$/);
+  if (warmUp !== null) assert.match(warmUp, /^Next: El puente. You know \d+% of its text.$/);
   // Going on reads on: the chapter left behind is ticked; "You are here" moves on.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'El puente' });

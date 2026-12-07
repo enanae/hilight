@@ -88,7 +88,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     // "Known" is the Known level only (RK4): the Learning words got right count on the second line.
     const lines = [...document.querySelectorAll('.practice-ready-line')].map((line) => line.textContent);
     expect(lines[0]).toMatch(/^Known in Chapter III of \S.* \d+%$/);
-    expect(lines[1]).toMatch(/^With your Learning words \d+% → \d+%/);
+    expect(lines[1]).toMatch(/^If you count the Learning words you got right when you last practised them \d+% → \d+%/);
   });
 
   it('shows how many words are Known instead, when none of its words are there', async () => {

@@ -8,7 +8,7 @@ import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, t
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
-import { BOTTOM_BAR_KEY, bottomBarShows, isBottomBarShows, type BottomBarShows } from './bottom-bar';
+import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
@@ -475,6 +475,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (isBottomBarShows(v) ? v : undefined),
     apply: (v) => {
       bottomBarShows.value = v as BottomBarShows;
+    },
+  },
+  {
+    name: 'bottomBarKnown',
+    key: BOTTOM_BAR_KNOWN_KEY,
+    format: 'text',
+    clean: (v) => (isBottomBarKnown(v) ? v : undefined),
+    apply: (v) => {
+      if (isBottomBarKnown(v)) bottomBarKnown.value = v;
     },
   },
   {

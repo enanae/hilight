@@ -24,6 +24,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
 import { UndoMarks } from './UndoMarks';
+import { OverTime } from './OverTime';
 
 export function DiaryBook(): JSX.Element {
   const id = diarySitting.value;
@@ -80,6 +81,8 @@ function DiaryList(): JSX.Element {
               </button>
             </div>
           )}
+          {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
+          {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
           {list.length === 0 ? <p class="diary-empty">Nothing here yet. Read a while, and the book keeps a page of it here.</p> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>
