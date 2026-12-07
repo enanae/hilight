@@ -45,8 +45,9 @@ describe('tokenize', () => {
   });
 
   it("keeps Dutch 't, 's and 'n whole with their apostrophe, not as the letters t, s and n", () => {
-    expect(wordsOf("'s Morgens zei ze 't niet, en ’s avonds was 't 'n feest.", 'nl')).toEqual(["'s", 'morgens', 'zei', 'ze', "'t", 'niet', 'en', '’s', 'avonds', 'was', "'t", "'n", 'feest']);
-    expect(wordsOf("„'k Weet het,” zei hij (’t was laat).", 'nl')).toEqual(["'k", 'weet', 'het', 'zei', 'hij', '’t', 'was', 'laat']);
+    // Keys have the straight apostrophe, however it was printed (src/text/apostrophes.ts).
+    expect(wordsOf("'s Morgens zei ze 't niet, en ’s avonds was 't 'n feest.", 'nl')).toEqual(["'s", 'morgens', 'zei', 'ze', "'t", 'niet', 'en', "'s", 'avonds', 'was', "'t", "'n", 'feest']);
+    expect(wordsOf("„'k Weet het,” zei hij (’t was laat).", 'nl')).toEqual(["'k", 'weet', 'het', 'zei', 'hij', "'t", 'was', 'laat']);
     const text = "Hij zei: 't Is ’s nachts.";
     expect(tokenize(text, 'nl').map((t) => t.text).join('')).toBe(text);
   });

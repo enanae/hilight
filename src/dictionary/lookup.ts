@@ -10,6 +10,7 @@ import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
+import { straightApostrophes } from '../text/apostrophes';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -309,15 +310,12 @@ async function find(
   return result;
 }
 
-/** Typographic apostrophes (’ and the modifier letter ʼ), which books print where Wiktionary's page names have '. */
-const TYPOGRAPHIC_APOSTROPHES = /[\u2019\u02bc]/gu;
-
 /**
  * The forms to ask for, each with typographic apostrophes made straight first when it has any: Wiktionary has
  * Dutch zebra's, 's and French aujourd'hui under a straight apostrophe, and no page for zebra’s as books print it.
  */
 function withStraightApostrophes(forms: string[]): string[] {
-  return [...new Set(forms.flatMap((form) => [form.replace(TYPOGRAPHIC_APOSTROPHES, "'"), form]))];
+  return [...new Set(forms.flatMap((form) => [straightApostrophes(form), form]))];
 }
 
 /** Run `task` over the items with at most `limit` running at once; stops starting new ones when the signal aborts. */

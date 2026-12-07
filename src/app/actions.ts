@@ -47,6 +47,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
+import { joinApostropheSpellings } from './join-apostrophes';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
@@ -827,10 +828,14 @@ async function useThaiWords(code: string): Promise<void> {
   if (await loadThaiWords()) wordSplitting.value = { count: wordSplitting.value.count + 1, language: code };
 }
 
-/** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
+/**
+ * Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly,
+ * and join words saved under two apostrophes ("don’t" and "don't").
+ */
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
+  await joinApostropheSpellings(code).catch((error: unknown) => console.error('[hilight] could not join apostrophe spellings:', error));
 }
 
 export function closeBook(): void {

@@ -13,7 +13,8 @@ import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadV
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
-import { vocabulary } from '../vocab/vocabulary';
+import { levelOrder, vocabulary } from '../vocab/vocabulary';
+import { withStraightApostrophes } from '../vocab/apostrophes';
 import { planImport, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
@@ -566,7 +567,9 @@ async function importWords(rows: unknown[]): Promise<{ words: number; languages:
   const now = Date.now();
   for (const [language, languageRows] of byLanguage) {
     await vocabulary.load(language);
-    const plan = planImport(language, languageRows, wordsHere(language), now);
+    // An older file may have "don’t" where words are now kept as "don't" (src/vocab/apostrophes.ts).
+    const straight = withStraightApostrophes(languageRows, levelOrder).map((row): VocabRow => ({ language, ...row }));
+    const plan = planImport(language, straight, wordsHere(language), now);
     kept += plan.keptHere;
     if (plan.rows.length === 0) continue;
     await vocabulary.importRows(plan.rows);

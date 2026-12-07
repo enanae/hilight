@@ -18,6 +18,7 @@ import { signal } from '@preact/signals';
 import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
+import { straightApostrophes } from '../text/apostrophes';
 
 export type { NoteRow } from './db';
 
@@ -81,7 +82,9 @@ export interface NoteStore {
   list(language: string): NoteRow[];
   /** Move a note from one word to another (a correction gave the word another dictionary form), joining it to a note there. */
   move(language: string, from: string, to: string): Promise<void>;
-  /** Notes from a backup, merged: a note on a word that has one is joined to it (both texts kept when they differ). Skips malformed rows. Returns the number taken. */
+  /** Put notes back as they were, by the word they are kept under (null: none there): an undo. */
+  restore(language: string, rows: readonly [string, NoteRow | null][]): Promise<void>;
+  /** Notes from a backup, merged (each word under its straight apostrophe, see src/text/apostrophes.ts): a note on a word that has one is joined to it (both texts kept when they differ). Skips malformed rows. Returns the number taken. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): NoteRow[];
@@ -258,6 +261,10 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
       if (changes.length > 0) await change(language, changes);
     },
 
+    async restore(language, rows) {
+      if (rows.length > 0) await change(language, [...rows]);
+    },
+
     async importRows(rows) {
       if (!Array.isArray(rows)) throw new Error('Expected an array of rows');
       const byLanguage = new Map<string, NoteRow[]>();
@@ -273,7 +280,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
         const map = await notesOf(language);
         const changes = new Map<string, NoteRow>();
         for (const row of group) {
-          const key = keyOf(language, row.word);
+          const key = keyOf(language, straightApostrophes(row.word));
           const there = changes.get(key) ?? map.get(key);
           const text = there ? joinNotes(there.text, row.text) : row.text;
           if (there?.text === text) continue;
