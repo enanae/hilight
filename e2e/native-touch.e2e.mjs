@@ -6,6 +6,9 @@
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 /** Runs in the page: what on the open surfaces breaks one of the three rules, named so that a failure says where. */

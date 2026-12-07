@@ -17,6 +17,9 @@ import { join } from 'node:path';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, PHONE, active, define, openApp, pressedIndex, snap } from './edge-lib.mjs';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? null);

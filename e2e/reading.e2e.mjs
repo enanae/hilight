@@ -23,6 +23,9 @@ async function chooseChapter(page, label) {
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
 }
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);

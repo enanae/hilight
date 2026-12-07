@@ -20,6 +20,9 @@
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, active, anyOpen, clearAll, define, firstVisibleIndex, openApp, pressedIndex, snap, tabTo } from './edge-lib.mjs';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 // ─── Ways to open and close each surface ───────────────────────────────

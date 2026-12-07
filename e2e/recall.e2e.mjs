@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 
 const PHONE = { width: 375, height: 812, mobile: true };
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 async function openBook(ctx, settings = {}) {

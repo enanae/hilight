@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 /** The Spanish starter book until December 2026 (Gutenberg's Ratón Pérez), kept for its floated pictures. */
 const RATON_PEREZ = fileURLToPath(new URL('../tests/fixtures/raton-perez.epub', import.meta.url));
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 async function closeBook(page) {

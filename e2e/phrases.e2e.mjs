@@ -12,6 +12,9 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A folder to write screenshots into, when set. */
 const SHOTS = process.env.PHRASE_SHOTS ?? '';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 async function openBook(ctx, path, size = {}) {

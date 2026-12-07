@@ -14,6 +14,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const SHOTS = process.env.RING_SHOTS ?? '';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 const LEVELS = {
