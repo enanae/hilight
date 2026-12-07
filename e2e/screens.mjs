@@ -537,7 +537,7 @@ const SCENES = [
         ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a panel in this chapter`);
         return null;
       };
-      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Definitions', () => window.__e2e.popup().querySelectorAll('.meanings-list li').length >= 2);
+      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Define', () => window.__e2e.popup().querySelectorAll('.meanings-list li').length >= 2);
       await closePopup(page);
       await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips') !== null);
       await closePopup(page);
@@ -583,12 +583,12 @@ const SCENES = [
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
-      for (const [tab, key] of [['Definitions', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
+      for (const [tab, key] of [['Define', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
         await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page);
         await ctx.capture(key, { note: `"${word}"` });
       }
-      await page.clickButton('In context', { within: '.hl-popup' });
+      await page.clickButton('Context', { within: '.hl-popup' });
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
       await page.waitFor(() => document.querySelector('.hl-popup .panel-message-line .undo-button'), { message: 'the level message on the top row' });
       await settle(page);

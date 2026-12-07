@@ -1627,7 +1627,7 @@ export function DefinitionPopup() {
           head={null}
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="In context" low />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="Context" low />}
         >
           <WordPanelBody
             popup={popup}
@@ -1663,7 +1663,7 @@ export function DefinitionPopup() {
           }
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'In context'} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'} />}
         >
           <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} />
         </PopupLayout>

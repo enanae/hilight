@@ -238,7 +238,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     await define(page, 'tiempo');
     // Here does not scroll (story R6): the long list is on Definitions. A new word opens on its first tab (Ane, 6 Dec),
     // so each word scrolled below picks Definitions first.
-    const definitions = () => page.clickButton('Definitions', { within: '.hl-popup' });
+    const definitions = () => page.clickButton('Define', { within: '.hl-popup' });
     await definitions();
     const scrollToEnd = () =>
       page.evaluate(() => {

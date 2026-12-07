@@ -255,7 +255,7 @@ export async function everySurfaceWhole(ctx) {
       await settle(page, 500);
       if (size.mobile !== false) await page.wholeSheet();
       await settle(page, 400);
-      for (const tab of ['In context', 'Definitions', 'Forms', 'Note', 'Fix']) {
+      for (const tab of ['Context', 'Define', 'Forms', 'Note', 'Fix']) {
         await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page, 300);
         await shot(page, `${label}-${theme}-word-${tab.replace(' ', '').toLowerCase()}`);

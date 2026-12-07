@@ -89,7 +89,7 @@ describe('Forms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'canto: its sentences' }));
     await screen.findByText('1 of 2');
     expect(document.querySelector('.vt-showing')?.textContent).toContain('Only canto · 2 sentences');
-    expect(screen.getByRole('tab', { name: 'In context' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Context' }).getAttribute('aria-selected')).toBe('true');
   });
 });
 
@@ -126,7 +126,7 @@ describe('the last row', () => {
 
   it('has no Family tab where the language has no family data', () => {
     sheet({ book: null });
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['In context', 'Forms']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms']);
   });
 
   it('shows the note under the definition', async () => {
