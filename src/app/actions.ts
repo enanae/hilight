@@ -329,10 +329,10 @@ const defining = computed(() => definition.value !== null);
 const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
-// Only levels set here count (set() sends `before`): words taken from a copy, or moved to their dictionary form, are not
-// new changes the last copy lacks (R20, L3).
-vocabulary.subscribe(({ entries, before }) => {
-  if (before) countChanges(entries.length, reminderBusy, backUpNow);
+// Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
+// last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
+vocabulary.subscribe(({ entries, moved, merged }) => {
+  if (!moved && !merged) countChanges(entries.length, reminderBusy, backUpNow);
 });
 // The Home Screen invitation (story O5) counts the words saved.
 vocabulary.subscribe(({ entries }) => countSavedWords(entries.filter((entry) => entry.level !== 0).length));

@@ -99,3 +99,6 @@
 .copies-see-all {
   align-self: flex-start;
 }
+.copies > .copies-nothing-newer {
+  padding-inline: var(--space-2);
+}

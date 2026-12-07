@@ -75,7 +75,7 @@ function CopiesMain(): JSX.Element {
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="try-hint">
-          {`A copy holds your words, phrases, notes and practice. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
+          {`A copy holds your words, phrases, notes and practice, but not your books. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
         </p>
       </BookSection>
       <ChangesSection />
@@ -272,6 +272,7 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
     preview.savedAt !== undefined && preview.lastChangeHere !== undefined && preview.savedAt < preview.lastChangeHere
       ? gapText(preview.lastChangeHere - preview.savedAt)
       : null;
+  const nothingNewer = preview.languages.length > 0 && preview.languages.every((l) => l.added === 0 && l.newer === 0);
   return (
     <div class="book-page-body copies">
       {preview.languages.length === 0 && <p class="copies-none">This copy holds no words.</p>}
@@ -279,14 +280,29 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
         // Said once, in the first copy's card: an older copy is what the reader most needs to see.
         <LanguageQuestion key={lang.language} preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
       ))}
+      {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this copy is newer than your words here.</p>}
       <p class="try-hint">For each word, the newer change is kept. Notes from both are kept.</p>
+      {/* A copy with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
-        <button type="button" class="btn btn-primary" onClick={() => answer(true)}>
-          Add from this copy
-        </button>
-        <button type="button" class="btn btn-secondary" onClick={() => answer(false)}>
-          Cancel
-        </button>
+        {nothingNewer ? (
+          <>
+            <button type="button" class="btn btn-primary" onClick={() => answer(false)}>
+              Keep my words as they are
+            </button>
+            <button type="button" class="btn btn-secondary" onClick={() => answer(true)}>
+              Add from this copy
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" class="btn btn-primary" onClick={() => answer(true)}>
+              Add from this copy
+            </button>
+            <button type="button" class="btn btn-secondary" onClick={() => answer(false)}>
+              Cancel
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -302,7 +318,7 @@ function LanguageQuestion({ preview, lang, note }: { preview: CopyPreview; lang:
   const plan: [string, string][] = [
     ['New words from the copy', formatCount(lang.added)],
     ['Newer in the copy, take its level', formatCount(lang.newer)],
-    ['Changed here since, stay as they are', formatCount(lang.keptHere)],
+    ['Changed here after the copy was saved, stay as they are', formatCount(lang.keptHere)],
     [knownName(), lang.knownBefore === lang.knownAfter ? formatCount(lang.knownBefore) : `${formatCount(lang.knownBefore)} → ${formatCount(lang.knownAfter)}`],
   ];
   return (
