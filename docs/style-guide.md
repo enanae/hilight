@@ -455,6 +455,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - An inner page hides the tabs and shows "‹ Settings | Close" (Back narrower than Close). On laptop, Esc goes back one step.
 - Vocabulary's Words / Phrases switch takes the same parts, laid out sideways in its title row: a 22 px icon beside the word, and the soft pill wraps both (36 px drawn, 44 px target).
 - Word page and word panel tabs: In context / Test / Forms / Fix, above the level row.
+- Settings tabs: Reading / Study / Edits / Data. Help tabs: Reading / Your words / Keys. "Edits" (Language, Names in this book, Word corrections) replaced a second "Fix" tab (Ane, 7 Dec), so Fix means only fixing a word.
 
 **Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. In the tab riffs (7 Dec) icon + word with a soft pill ranked first (1.38, 5 of 8 first): the icon gives each tab its own centre on crowded rows, and the soft pill matches the soft buttons; plain words with a bar (1.88) looked like text, not like part of an app of soft buttons; ink capsules (4.25) looked like main buttons. Tabs inside tabs cut content off square (INSPECT-7).
 
@@ -491,11 +492,16 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **From:** shared components round, part 4 (7 Dec); open points P4.
 
 ### Icons
-**Rule:** One icon family, line icons on a 24 px grid with a 1.6 px stroke in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+**Rule:**
+- One icon family: line icons on a 24 px grid, 1.75 stroke with round ends, in the text colour (`Icon.tsx`). Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+- **Drawn for the app, not stock** (Ane, 7 Dec): each icon shows what its place holds, using the app's own pictures. Where an icon stands for a word, it uses the highlighted word: a soft box with a faint fill (outlined when large, a small filled tab when small). In context = lines with one word highlighted; Test = the highlighted word behind "?"; Forms = a table of forms with one cell highlighted; Fix = the highlighted word with a pencil; Edits = a page with the same pencil; Reading = the open book with a highlighted word; Study = a word card over the practice dots; Words / Phrases = one word / two words under one highlight.
+- **One thing, one picture:** Data uses the Copies icon, Help's Your words uses the Vocabulary icon.
+- **Sort** is the tray with a word slip going into it (Ane preferred it, 7 Dec 13:43 UTC, over a card going to two piles).
+- **Same size, same weight, same detail** (Ane: "one long and thin one looks weird next to a chunky one … same with little detail next to a lot"): near-square shapes, drawn area about 17.5 × 17.5 (wide at most 19 × 16, tall at most 16 × 18.5), two to four strokes each, no solid blocks. Glyphs (›, ×, ⋯, ✓) are the exception.
 
-**Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
+**Why:** The tools menu mixed drawn desk objects and line icons; readers noticed, and did not read the drawn objects as a desk. Stock icons (pencil, database cylinder, branching nodes) said nothing about this app, and the Forms one did not say forms. Icons of different footprint and detail look unbalanced side by side in a tab row.
 
-**From:** brand round; open points P4 (locked by Ane 7 Dec). Gerd (cataracts) found thin icons fuzzy, and the Sort icon was unclear in every variant.
+**From:** brand round; open points P4 (locked by Ane 7 Dec); shared components icon pass (7 Dec, drawings in shared-parts/icons/). Gerd (cataracts) found thin icons fuzzy.
 
 ---
 
@@ -604,7 +610,6 @@ Still to do, each a settled rule that some screens break:
 |---|---|
 | Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
 | Undo | One look everywhere (part 7): the shared components build. |
-| Two tabs called "Fix" | The word page and Settings both have a Fix tab. Two readers noticed. Ane to decide whether Settings' tab takes another plain word. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | `greyed-out.css` | Remove its dashed edge. |
