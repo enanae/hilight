@@ -413,7 +413,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 
 **From:** iPhone round IN7, built in `iphone-controls.css`.
 
-**(gap)** `greyed-out.css` still describes a dashed edge. `iphone-controls.css` overrides it, so the old file should go.
+Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56) in `theme-tokens.css`; `greyed-out.css` is gone. `tests/tokens.test.ts` keeps the label between 2.9 and 3.6:1.
 
 ### Close, Back, Undo
 - **Close:**
@@ -479,11 +479,13 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **From:** shared components round, part 4 (7 Dec); open points P4.
 
 ### Icons
-**Rule:** One icon family, line icons on a 24 px grid with a 1.6 px stroke in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+**Rule:** One icon family, line icons on a 24 px grid with a 1.75 px stroke (`Icon.tsx`, the stroke every app icon already had; thinner looked fuzzy to a low-vision reader) in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
 
 **Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
 
 **From:** brand round; open points P4 (locked by Ane 7 Dec). Gerd (cataracts) found thin icons fuzzy, and the Sort icon was unclear in every variant.
+
+Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Text a big and a small A, Sort a word card going to one of two piles); `DeskIcon.tsx` is gone. The start page keeps its sample words under steps 2 and 3, because they show what a mark looks like (principle 2.11).
 
 ---
 
@@ -592,7 +594,4 @@ Still to do, each a settled rule that some screens break:
 | Two tabs called "Fix" | The word page and Settings both have a Fix tab. Two readers noticed. Ane to decide whether Settings' tab takes another plain word. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
-| `greyed-out.css` | Remove its dashed edge. |
 | Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |
-| Dark red delete text | "Forget all my words" measures 4.2:1 on its soft fill in dark; raise it to 4.5:1. |
-| Grey labels in Contents | "You are here" and pages measure 4.1 to 4.3:1; raise to 4.5:1. |
