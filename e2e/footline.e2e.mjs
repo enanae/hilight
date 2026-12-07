@@ -34,20 +34,21 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
 
-  // ⋯ opens the desk over the page and over the footline; the text does not move (design rule 1).
+  // ⋯ opens the tools menu over the page, growing up from ⋯ (SP4); the text does not move (design rule 1).
   const dots = await page.buttonCenter('Menu', { within: '#footline' });
   await page.openDesk();
   const desk = await page.evaluate(() => {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Diary', 'Copies', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Text', 'Contents', 'Sort', 'History', 'Backup', 'Settings', 'Help']);
   const open = await layout(page);
-  assert.ok(Math.abs(desk.bottom - open.height) < 1 && desk.top >= 0, `the desk rises from the screen's bottom (${JSON.stringify(desk)})`);
+  const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
+  assert.ok(desk.bottom <= foot && foot - desk.bottom < 12 && desk.top >= 0, `the menu rises from just above the footline (${JSON.stringify(desk)}, footline at ${foot})`);
   assert.deepEqual(open.first, before.first, 'the text stays where it was');
-  // The desk's own Close is under the finger that pressed ⋯ (design rule 2, story CF1).
-  const close = await page.evaluate(() => window.__e2e.rect(document.querySelector('#desk .frame-close')));
-  assert.ok(dots.y >= close.top && dots.y <= close.bottom && dots.x >= close.left && dots.x <= close.right, `Close lies under ⋯ (${JSON.stringify(close)}, ${dots.x},${dots.y})`);
+  // ⋯ has become Close in the same spot: the same line, pressed again where it was pressed, closes (design rule 2, CF1).
+  assert.ok(await page.evaluate(() => document.querySelector('#footline .footline-close') !== null), 'the footline says Close');
+  assert.ok(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('#btn-desk') !== null, dots), 'Close is under the finger that pressed ⋯');
   await page.click(dots.x, dots.y);
   await page.waitFor(() => document.querySelector('#desk') === null, { message: 'the desk closed' });
 

@@ -153,15 +153,15 @@ describe('chapter or section', () => {
 });
 
 describe('the desk (R3)', () => {
-  it('⋯ opens the nine places in the locked order, Vocabulary first and marked as main; Close ▾ is the same button', () => {
+  it('⋯ opens the tools menu in its groups, Vocabulary first (nearest the thumb); Close is the same button (SP4)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     const row = screen.getByRole('button', { name: 'Menu' });
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Diary', 'Copies', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
-    expect(places[0]!.classList.contains('main')).toBe(true);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Text', 'Contents', 'Sort', 'History', 'Backup', 'Settings', 'Help']);
+    expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
     fireEvent.click(row);

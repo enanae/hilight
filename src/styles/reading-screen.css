@@ -239,56 +239,103 @@
   font-size: var(--text-xl);
 }
 
-/* The desk: seven places in rows of four, over the page just above the footline. */
-.desk {
+/* The tools menu (shared parts SP4, drawing 05): a list growing up from ⋯ at the footline's end, ⋯ turned into Close
+   in the same spot. Each row an icon, then the word, 48 px; groups split by an 8 px band; a hairline between rows
+   starts at the word. The first place (Vocabulary) is at the bottom, nearest the thumb. */
+.desk.tools-menu {
   position: absolute;
-  bottom: 100%;
-  inset-inline: 0;
-  display: grid;
-  /* Seven places with the Diary, in rows of four. */
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--gap-buttons);
-  /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
-  max-height: calc(100dvh - var(--hl-foot-h));
-  overflow-y: auto;
-  padding: var(--space-6) var(--space-6) var(--space-4);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-.desk-place {
+  bottom: calc(100% + 6px);
+  inset-inline: auto 12px;
+  z-index: var(--z-menu);
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
+  width: 236px;
+  /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
+  max-height: calc(100dvh - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
+  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+}
+.desk.tools-menu.tools-menu-left {
+  inset-inline: 12px auto;
+}
+.tools-menu-gap {
+  flex: none;
+  height: 8px;
+  background: var(--fill);
+}
+.desk-place {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px / 22px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The hairline above a row, from the word on: in column-reverse the row above is the next one in the list. */
+.desk-place + .desk-place::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 52px 0;
+  height: 0.5px;
+  background: var(--separator);
+  pointer-events: none;
+}
+.desk-place-name {
+  flex: 1;
+  min-width: 0;
+}
+.desk-place > kbd {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 76px;
-  padding: 0 var(--space-1);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  cursor: pointer;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--fill);
+  color: var(--ink2);
+  font: 500 12px / 1 var(--font-ui);
 }
-
-.desk-place.main {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
+.desk-place > kbd::after {
+  content: attr(data-key);
 }
-
-/* The tools' icons: the app's one line-icon family (Icon.tsx), a little larger in the tiles (open points P4, Ane
-   7 Dec: the drawn desk objects with their soft fills retired). */
 .desk-icon {
-  width: 26px;
-  height: 26px;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.desk-place:active {
+  background: var(--fill);
+}
+/* With a mouse the rows are a little lower, as a computer's menus are. */
+@media (hover: hover) and (pointer: fine) {
+  .desk-place {
+    height: 40px;
+    font-size: 16px;
+  }
+  .desk-icon {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 @media (hover: hover) {
-  .desk-place:hover,
+  .desk-place:hover {
+    background: var(--surface-hover-strong);
+  }
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
@@ -504,9 +551,8 @@
   min-height: 48px;
 }
 
-/* Wider than a phone: the desk and the text sheet are a card at the footline's end, under the pointer's ⋯. */
+/* Wider than a phone: the text sheet is a card at the footline's end, under the pointer's ⋯. */
 @media (min-width: 600px) {
-  .desk,
   .reader-area .text-sheet {
     inset-inline: auto 8px;
     width: 23rem;

@@ -31,7 +31,7 @@ const THEMES = SHOTS ? ['light', 'sepia', 'dark'] : ['light'];
 const PAGES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
-  ['Diary', '.diary-content[open]'],
+  ['History', '.diary-content[open]'],
   ['Contents', '#toc-panel.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],

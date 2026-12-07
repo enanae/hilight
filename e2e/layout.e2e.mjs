@@ -337,8 +337,7 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
 
       // A dialog's close button, and the dialog itself, are inside the window.
       for (const name of ['Settings', 'Help']) {
-        await page.openDesk();
-        await page.clickButton(name, { within: '#desk' });
+        await page.openPlace(name);
         const dialog = await page.waitFor(() => {
           const modal = document.querySelector('.modal[open]');
           if (!modal) return null;

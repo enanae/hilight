@@ -289,26 +289,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.desk.frame-sheet {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-}
-.desk.frame-sheet > .desk-places {
-  display: grid;
-  /* Nine places in three full rows: no place left alone on a row (Copies joined them, story KW5). */
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap-buttons);
-  min-height: 0;
-  padding: var(--space-4) var(--space-6) var(--space-6);
-  overflow-y: auto;
-}
-
 @media (max-width: 599.98px), (max-height: 500px) {
   /* Over the footline, from the bottom of the screen, under the book's name at the most. */
-  .reader-area .text-sheet.frame-sheet,
-  .footline .desk.frame-sheet {
+  .reader-area .text-sheet.frame-sheet {
     bottom: 0;
     z-index: calc(var(--z-menu) + 1);
     max-height: calc(100% - var(--hl-head-h));
@@ -317,17 +300,13 @@
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
   }
-  .footline .desk.frame-sheet {
-    max-height: calc(100dvh - var(--frame-top));
-  }
 }
 
 /* On a computer the ⋯ menu and Text are cards above the footline's end, which closes them: no handle, no Close row.
    The book's title sheet and the Home Screen how-to are not opened from ⋯: they keep their Close row. */
 @media (min-width: 600px) and (min-height: 500.02px) {
   .frame-sheet > .frame-handle,
-  .frame-footline-closes.text-sheet > .frame-last,
-  .desk.frame-sheet > .frame-last {
+  .frame-footline-closes.text-sheet > .frame-last {
     display: none;
   }
 }

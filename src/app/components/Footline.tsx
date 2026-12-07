@@ -1,17 +1,17 @@
 /**
  * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
  * toolbar and the bottom bar. It shows where the reader is (the chapter and what the reader chose to see of how far,
- * story RK2), a small bar of the book's words in their levels beside "64% known", and ⋯, which opens the desk: the
- * seven places that are not the page, each a drawn desk object, Vocabulary first. The desk lies over the page (design
- * rule 1). On a phone the desk, like every panel, covers the footline and ends in its own Close row where ⋯ was
- * (round E, CF2, CF6); on a computer the footline stays in view and its button turns into Close in ⋯'s place, for the
- * desk, the Text card and every place in the column (Frame A, CF11).
+ * story RK2), a small bar of the book's words in their levels beside "64% known", and ⋯, which opens the tools menu:
+ * the places that are not the page, a list of icons and words growing up from ⋯ (shared parts SP4). The menu lies over
+ * the page (design rule 1); the footline stays in view and ⋯ turns into Close in the same spot, for the menu, and
+ * for the Text card and every place in the column on a computer (Frame A, CF11).
  */
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
 import { sidePanelOpen } from '../side-panel';
 import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
+import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { knownShare } from '../../vocab/coverage';
@@ -28,35 +28,44 @@ import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
 import { opening } from '../opening';
-import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
+import { pointsWithMouse } from '../input-modality';
+import { readingHand } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
 import { Icon, type IconName } from './Icon';
 
 interface Place {
   icon: IconName;
-  /** Placeholder text, for the writer's review. */
   name: string;
   title: string;
   run(): void;
-  main?: boolean;
+  /** Its key on a computer (shortcuts.ts), shown at the row's end. */
+  key?: string;
 }
 
-/** The desk's places, in the locked order (R3): Vocabulary first. The desk holds only places: other books are reached
- * from the shelf under the book's name, whose last tile opens the start page (DD7). The cup is called Practice and is
- * the reading screen's one door to practice (Q4, DD5). */
-const PLACES: Place[] = [
-  { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
-  { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
-  { icon: 'diary', name: 'Diary', title: 'Your reading sessions: where you read and the words you saw', run: () => openDiary() },
-  // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
-  { icon: 'copies', name: 'Copies', title: 'Save or open a copy of your words, and undo changes to many words at once', run: () => openCopies() },
-  { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
-  { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
-  { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
-  { icon: 'help', name: 'Help', title: 'Help with reading, gestures and shortcuts (?)', run: () => (modal.value = 'help') },
-  // Sort (story SP2): no count, no dot, no badge, ever (D6).
-  { icon: 'sort', name: 'Sort', title: 'Sort the words you passed without marking, a few at a time', run: () => openSort() },
+/**
+ * The tools menu (shared parts SP4, drawing 05), in groups, the group nearest the thumb first: it grows up from ⋯, so
+ * the first place is at the bottom. Vocabulary and Practice; Text and Contents; then Sort, History, Backup,
+ * Settings and Help at the far end. The menu holds only places: other books are reached from the shelf under the
+ * book's name (DD7). Practice is the reading screen's one door to practice (Q4, DD5).
+ */
+const GROUPS: Place[][] = [
+  [
+    { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
+    { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
+  ],
+  [
+    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
+    { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
+  ],
+  [
+    // Sort (story SP2): no count, no dot, no badge, ever (D6).
+    { icon: 'sort', name: 'Sort', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
+    { icon: 'diary', name: 'History', title: 'Your reading log: where you read and the words you saw', run: () => openDiary() },
+    // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
+    { icon: 'copies', name: 'Backup', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },
+    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
+    { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
+  ],
 ];
 
 /**
@@ -88,9 +97,7 @@ export function Footline() {
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
   const focusFirst = useRef(false);
-  const deskSheet = useRef<HTMLElement>(null);
-  // On a phone the desk is a sheet: swipe down and the phone's back close it (CF7, CF8).
-  useSwipeDownToClose(deskSheet, () => (deskOpen.value = false), open);
+  // The phone's back closes the menu (CF8).
   useBackCloses(open, () => (deskOpen.value = false));
 
   // The desk goes with the book; a click outside it or Escape closes it.
@@ -143,10 +150,8 @@ export function Footline() {
     focusFirst.current = event.detail === 0;
     deskOpen.value = true;
   };
-  const closeDesk = () => {
-    if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
-    deskOpen.value = false;
-  };
+  // The keys only where there is a keyboard to press them.
+  const keys = pointsWithMouse();
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -157,18 +162,21 @@ export function Footline() {
   return (
     <div ref={root} id="footline" class={open ? 'footline desk-open' : 'footline'}>
       {open && (
-        <nav ref={deskSheet} id="desk" class="desk frame-sheet" aria-label="Menu">
-          <FrameHandle />
-          <div class="desk-places">
-            {PLACES.map((place) => (
-              <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
-                <Icon name={place.icon} size={26} class="desk-icon" />
-                <span>{place.name}</span>
-              </button>
-            ))}
-          </div>
-          {/* On a phone, where ⋯ was: pressing the same spot twice opens and closes the desk (CF6). */}
-          <FrameLastRow onClose={closeDesk} closeName="Close the menu" />
+        // Grows up from ⋯, which has become Close in the same spot (SP4); with the left-handed setting, at the left.
+        <nav id="desk" class={readingHand.value === 'left' ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
+          {GROUPS.map((group, i) => (
+            <Fragment key={group[0]!.name}>
+              {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
+              {group.map((place) => (
+                <button key={place.icon} type="button" class="desk-place" title={place.title} aria-keyshortcuts={place.key} onClick={go(place)}>
+                  <Icon name={place.icon} size={22} class="desk-icon" />
+                  <span class="desk-place-name">{place.name}</span>
+                  {/* The key is drawn from its attribute, so that the row's text stays its name. */}
+                  {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
+                </button>
+              ))}
+            </Fragment>
+          ))}
         </nav>
       )}
       {/* One button, the whole line: where you are, the book's words, and ⋯ (or Close ▾ in its place). */}
@@ -316,19 +324,18 @@ function KnownShare(): JSX.Element | null {
   );
 }
 
-/** How many places the desk has in a row (seven places in rows of four, with the Diary): the up and down arrows move by a row. */
-const DESK_COLUMNS = 4;
 
 /**
  * Where a key moves focus on the open desk (story RT7), or null to leave the key alone. `at`: the focused place,
- * -1 when focus is elsewhere; `onButton`: focus is on the footline's button. The arrows move between the places,
- * going round at the ends (left and right by one, up and down by a row), Home and End to the first and the last;
+ * -1 when focus is elsewhere; `onButton`: focus is on the footline's button. The menu is a list growing up from ⋯,
+ * the first place at the bottom: ↑ goes to the next place and ↓ back, going round at the ends, Home and End to the
+ * first and the last;
  * Tab and Shift+Tab go round the places and the footline's button. From anywhere else (the desk opened with the
  * mouse), Tab or an arrow takes the first place, instead of closing the desk.
  */
 export function deskKeyTarget(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>, at: number, count: number, onButton: boolean): number | 'button' | null {
   if (count === 0 || event.ctrlKey || event.metaKey || event.altKey) return null;
-  const arrows: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: DESK_COLUMNS, ArrowUp: -DESK_COLUMNS };
+  const arrows: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
   if (event.key === 'Tab') {
     if (onButton) return event.shiftKey ? count - 1 : 0;
     if (at < 0) return event.shiftKey ? count - 1 : 0;

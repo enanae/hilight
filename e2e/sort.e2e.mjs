@@ -205,7 +205,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const page = await openSpanish(ctx);
   await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
   const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary')).at(-1).passed.map((p) => p.word));
-  await page.openPlace('Diary');
+  await page.openPlace('History');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort', { within: '.diary-entry' });
   await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');

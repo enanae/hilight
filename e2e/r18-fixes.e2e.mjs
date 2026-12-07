@@ -102,7 +102,7 @@ export async function aTapOnAWordInTheDiaryDoesWhatItDoesInTheBook(ctx) {
   await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.some((w) => w.word === 'casa')), { message: 'casa in the diary' });
 
   const openWordInDiary = async () => {
-    await page.openPlace('Diary');
+    await page.openPlace('History');
     await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
     await page.evaluate(() => document.querySelector('.diary-entry-head').click());
     return page.waitFor(() => {

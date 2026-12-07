@@ -263,11 +263,6 @@ textarea {
   border-color: transparent;
   background-color: var(--fill);
 }
-/* Desk places are objects on the desk: a sheet of the page's paper, no outline. */
-.desk-place {
-  border-color: transparent;
-  background-color: var(--control);
-}
 
 /* --- Fields: a fill, no outline; the focus ring shows where you type --- */
 .diary-search,
@@ -438,11 +433,6 @@ textarea {
 /* R19: a field's own input sits on the field's fill, not a second fill inside it (a square strip in the Diary search). */
 .diary-search input {
   background-color: transparent;
-}
-/* R19: the desk's main place is a sheet like the others; its old outline read as a stuck focus ring. */
-.desk-place.main {
-  border-color: transparent;
-  box-shadow: none;
 }
 /* R19: the Settings contents page is on the desk tone all the way down and under the scrollbar's room, not a paper
    band under its last card and a paper strip down its right edge. */
