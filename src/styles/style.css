@@ -3254,7 +3254,7 @@ kbd,
 .modal-body .empty-page-line,
 .empty-page-line {
   margin: var(--space-5) 0 var(--space-6);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   line-height: 1.4;
   color: var(--text);
 }
