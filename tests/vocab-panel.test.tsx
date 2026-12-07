@@ -79,7 +79,7 @@ function orders(): { labels: string[]; chosen: string | undefined } {
   return { labels: buttons.map((b) => b.textContent ?? ''), chosen: buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent ?? undefined };
 }
 
-/** Wait for the book's scan, which the share line "You know N% of this book's text" shows. */
+/** Wait for the book's scan, which the share line "54% of this book's text you marked Known" shows. */
 async function scanned(): Promise<void> {
   await waitFor(() => expect(document.querySelector('.vt-share')).toBeTruthy());
 }

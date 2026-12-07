@@ -94,13 +94,13 @@ export async function phoneEveryNumberAgrees(ctx) {
   assert.equal(notes['La casa del río'], 'Read', `the chapter read to its end is ticked (${JSON.stringify(notes)})`);
   assert.match(notes['El puente'], /^You are here/, 'the chapter after it is where you are, not read');
 
-  // RK3: "% known" in the bottom bar is the Vocabulary's "You know N% of this book's text".
+  // RK3: "% known" in the bottom bar is the Vocabulary's "N% of this book's text you marked Known".
   foot = await footline(page);
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-line'), { message: 'the share line' });
   const band = await page.evaluate(() => document.querySelector('#vocab-panel .vt-share-line').textContent);
   const known = /^(\d+)% known$/.exec(foot.known)?.[1];
-  assert.match(band, new RegExp(`^You know ${known}% of this book’s text`), `the band and the bottom bar agree (${band} / ${foot.known})`);
+  assert.match(band, new RegExp(`^${known}%of this book’s text`), `the band and the bottom bar agree (${band} / ${foot.known})`);
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
 
