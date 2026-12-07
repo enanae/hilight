@@ -59,7 +59,7 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
       </div>
       <CardSection title="Your words">
         <div class="settings-row-block">
-          <p class="settings-row-hint">A file with every level you gave, to keep or to move to another device.</p>
+          <p class="settings-row-hint">To keep, or to move to another device</p>
           <div class="settings-row-actions">
             <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
               <Icon name="share" size={18} />

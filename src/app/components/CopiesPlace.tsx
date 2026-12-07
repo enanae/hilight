@@ -76,7 +76,7 @@ function CopiesMain(): JSX.Element {
           />
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
-        <p class="try-hint">
+        <p class="ink-note">
           {`A copy holds your words, phrases, notes, practice and books, with your place in each. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
         </p>
       </BookSection>
@@ -110,7 +110,7 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Changes">
-      <p class="try-hint">When many words changed at once. You can undo each one for 30 days.</p>
+      <p class="try-hint">Changes to many words at once, for 30 days</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
       {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
       {shown && shown.length > 0 && (
@@ -320,7 +320,7 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
         <LanguageQuestion key={lang.language} preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
       ))}
       {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this copy is newer than your words here.</p>}
-      <p class="try-hint">For each word, the newer change is kept. Notes from both are kept.</p>
+      <p class="try-hint">The newer change wins; notes from both stay</p>
       {/* A copy with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
         {nothingNewer ? (

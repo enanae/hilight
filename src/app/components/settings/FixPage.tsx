@@ -145,10 +145,10 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
       </p>
       {/* A pack that could not be loaded is not left looking as if it were in use (R18). */}
       {(language.value === 'ko' || language.value === 'ja') && analyserStates.value[language.value]?.kind === 'failed' && (
-        <p class="try-hint">This language pack could not be loaded, so words are split more simply for now. To try again, open Data.</p>
+        <p class="ink-note">This language pack could not be loaded, so words are split more simply for now. To try again, open Data.</p>
       )}
-      {language.value === 'ko' && <p class="try-hint">{KOREAN_MEMORY_NOTE}</p>}
-      {language.value === 'ja' && <p class="try-hint">{JAPANESE_MEMORY_NOTE}</p>}
+      {language.value === 'ko' && <p class="ink-note">{KOREAN_MEMORY_NOTE}</p>}
+      {language.value === 'ja' && <p class="ink-note">{JAPANESE_MEMORY_NOTE}</p>}
       {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
     </div>
   );
@@ -180,7 +180,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
   });
   return (
     <>
-      <p class="try-hint">Added from a word's Fix tab when something about it looked wrong.</p>
+      <p class="try-hint">Added from a word's Fix tab</p>
       {rows.length === 0 ? (
         <p class="try-hint">No corrections in this language yet.</p>
       ) : (
@@ -245,7 +245,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
     return {
       body: (
         <>
-          <p class="try-hint">
+          <p class="ink-note">
             {ready
               ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
               : 'Turn on the language pack for this language (on the Data page) first, so that the book can be searched for names.'}
@@ -267,7 +267,7 @@ function namesView(book: Book, lang: string, search: NameSearchState): { body: J
     body: (
       <>
         <p class="names-found">{said}</p>
-        <p class="try-hint">{`${formatCount(places)} ${places === 1 ? 'place' : 'places'} in the book are no longer unknown words. Tap a name that isn't one.`}</p>
+        <p class="ink-note">{`${formatCount(places)} ${places === 1 ? 'place' : 'places'} in the book are no longer unknown words. Tap a name that isn't one.`}</p>
         <div class="name-chips">
           {search.names.map((name) => (
             <NameChip key={name.text} book={book} lang={lang} text={name.text} on={!search.rejected.has(name.text)} />

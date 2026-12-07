@@ -215,6 +215,19 @@ Every mockup and build is checked for these on every screen, in all three themes
 
 **From:** Ane, 7 Dec 12:47 and 12:54 UTC ("align creative solutions so they feel more cohesive while still nice and fitting to our brand rather than factory-bundled defaults"); shared components craft check (project folder `shared-parts/mix/craft-audit.md`).
 
+### 2.12 Show it; don't explain it in small grey text
+**Rule:**
+- Small grey text is one short line only: about eight words, a second line under a name ("You can undo each page", "Under the definition, from any book").
+- Anything longer is shown, not explained: a bar with a key in words, a drawing, a sample of the effect, a ladder. Where words are still needed, they are ink at body size.
+- Text the reader opens on purpose (Help, fold-outs such as "More about each") is ink at body size.
+- An empty page is a drawing, one ink line and one button.
+- Numbers that change are given as both totals in words ("57% with the Learning words you got right"), never as a difference ("+3%"), which readers take for a gain.
+- Settings keep a few words beside every picture: icons alone in Settings were misread by every reader.
+
+**Why:** Readers do not read chunks of small grey text (Ane, 7 Dec, on the Warm up card). An audit found about 130 such places, most of them from a few shared styles. Eight readers then picked pictures over paragraphs for every screen tried.
+
+**From:** Ane, 7 Dec 13:45 UTC; grey-text round, picks 1A 2B 3A 4A 5B 6A 7B (project folder `grey-text/`).
+
 ---
 
 ## 3. Where things go
@@ -357,7 +370,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   | 20 | list words, a sentence |
   | 17 | body, buttons |
   | 15 | tabs, segmented rows, section headings |
-  | 13 | grey second lines |
+  | 13 | grey second lines: one short line only (2.12) |
 
 - **Laptop sizes, five only:** 12, 14, 16, 18, 24.
 - **No other sizes.**

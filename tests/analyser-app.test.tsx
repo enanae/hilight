@@ -177,7 +177,7 @@ describe('asking whether to download the word list (story O3)', () => {
     void openTestBook('ja', JAPANESE);
     const page = await question();
     expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a language pack (about 18 MB, once)');
-    expect(page.textContent).toContain('On an older phone');
+    expect(page.textContent).toContain('Long books open slower on older phones');
     expect(loadAnalyser).not.toHaveBeenCalled();
     expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
   });

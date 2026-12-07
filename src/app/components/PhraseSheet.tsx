@@ -656,7 +656,7 @@ function AlsoSeen({ phrase, row, lang, onResize, saveFirst }: { phrase: Phrase; 
           );
         })}
       </ul>
-      <p class="panel-small-line">Mark another form as the same phrase, and it counts as this phrase everywhere.</p>
+      <p class="panel-small-line">Same phrase: it counts as this one everywhere</p>
     </div>
   );
 }

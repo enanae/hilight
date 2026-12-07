@@ -214,9 +214,7 @@ function TracedSentence(): JSX.Element {
       </p>
       {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
       <p class="try-hint">
-        {definitionShown.value === 'tap'
-          ? 'On a phone, the panel shows each word with Show definition: tap it to see the definition.'
-          : 'On a phone, the panel shows each word with its definition.'}
+        {definitionShown.value === 'tap' ? 'On a phone: the word, then Show definition' : 'On a phone: the word and its definition'}
       </p>
     </div>
   );

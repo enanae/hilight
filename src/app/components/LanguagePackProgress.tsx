@@ -41,7 +41,7 @@ export function LanguagePackProgress() {
           );
         })}
       </ol>
-      <p class="word-list-note">The book opens when this is done, so that you mark whole words.</p>
+      <p class="word-list-note">The book opens when this is done</p>
     </section>
   );
 }
