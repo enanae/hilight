@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   hasAnalyser,
   normalizeWord,
+  sentenceBounds,
   setAnalyser,
   splitSentences,
   tokenize,
@@ -108,6 +109,24 @@ describe('splitSentences', () => {
 
   it('drops empty results', () => {
     expect(splitSentences('   ', 'en')).toEqual([]);
+  });
+
+  it('ends a Thai sentence at a space, as Thai writes no full stop', () => {
+    // "This morning I went to the market. Mother bought fish and vegetables. We cooked dinner together."
+    const paragraph = 'เช้านี้ฉันไปตลาด แม่ซื้อปลากับผัก เราทำอาหารเย็นด้วยกัน';
+    expect(splitSentences(paragraph, 'th')).toEqual(['เช้านี้ฉันไปตลาด', 'แม่ซื้อปลากับผัก', 'เราทำอาหารเย็นด้วยกัน']);
+    const bounds = sentenceBounds(paragraph, 'th');
+    expect(bounds.map(({ start, end }) => paragraph.slice(start, end)).join('')).toBe(paragraph);
+    expect(paragraph.slice(bounds[0]!.start, bounds[0]!.end)).toBe('เช้านี้ฉันไปตลาด ');
+  });
+
+  it('does not end a Thai sentence at a space beside a number or a word in another script', () => {
+    // "In the year 2024 he read Harry Potter."
+    expect(splitSentences('ในปี 2024 เขาอ่าน Harry Potter จบแล้ว', 'th')).toEqual(['ในปี 2024 เขาอ่าน Harry Potter จบแล้ว']);
+  });
+
+  it('keeps spaces inside sentences in other languages', () => {
+    expect(splitSentences('Mẹ mua cá và rau', 'vi')).toEqual(['Mẹ mua cá và rau']);
   });
 
   it('reads a line break in the source text as a space, not as the end of a sentence', () => {

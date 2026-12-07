@@ -302,7 +302,8 @@ const withLinesJoined = (text: string) => text.replace(LONE_LINE_BREAK, (lineBre
 /**
  * Where each sentence of the text starts and ends, as the browser's sentence
  * segmenter finds them, with its pieces put back together where it broke a
- * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word after a full stop.
+ * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word after a full stop. Thai is cut
+ * again at its spaces (atThaiSpaces).
  */
 export function sentenceBounds(text: string, locale: string): { start: number; end: number }[] {
   const bounds: { start: number; end: number }[] = [];
@@ -313,5 +314,25 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || (STARTS_LOWER.test(part.segment) && ENDS_WITH_STOP.test(text.slice(last.start, last.end))))) last.end = end;
     else bounds.push({ start, end });
   }
-  return bounds;
+  return primaryTag(locale) === 'th' ? bounds.flatMap((bound) => atThaiSpaces(text, bound)) : bounds;
+}
+
+/**
+ * Thai ends a sentence with a space, not a full stop, so the browser's segmenter gives a whole paragraph as one
+ * sentence. A space (or a run of them) between two Thai characters ends a sentence; the space stays with the
+ * sentence before it, as the segmenter keeps a full stop's space. A space next to a number or a word in another
+ * script ("ปี 2024 เขา") does not.
+ */
+const THAI_SENTENCE_GAP = /(?<=\p{Script=Thai})[ \t\u00a0]+(?=\p{Script=Thai})/gu;
+
+function atThaiSpaces(text: string, { start, end }: { start: number; end: number }): { start: number; end: number }[] {
+  const pieces: { start: number; end: number }[] = [];
+  let from = start;
+  for (const gap of text.slice(start, end).matchAll(THAI_SENTENCE_GAP)) {
+    const to = start + gap.index + gap[0].length;
+    pieces.push({ start: from, end: to });
+    from = to;
+  }
+  pieces.push({ start: from, end });
+  return pieces;
 }
