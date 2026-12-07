@@ -482,9 +482,6 @@
   content: '✓';
   content: '✓' / '';
 }
-.as-read-done {
-  width: 100%;
-}
 
 /* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
 .home-screen-how.open {
@@ -1865,9 +1862,6 @@ span.panel-nav-close {
 .hl-popup:not(.hl-popup-sheet) .fix-part {
   gap: var(--space-1);
 }
-.hl-popup:not(.hl-popup-sheet) .fix-tool-head .fix-tab-back {
-  min-height: 32px;
-}
 .hl-popup:not(.hl-popup-sheet) .fix-tool-title {
   line-height: 1.2;
 }
@@ -1922,23 +1916,6 @@ span.panel-nav-close {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-.fix-back,
-.fix-tab-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-  margin-left: calc(-1 * var(--space-3));
-  padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-2xl);
-  cursor: pointer;
 }
 .fix-tool-title {
   font-size: var(--text-xl);

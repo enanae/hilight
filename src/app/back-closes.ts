@@ -95,9 +95,3 @@ export function useBackCloses(open: boolean, close: () => void): void {
     };
   }, [open]);
 }
-
-/** For the unit tests: forget every layer. */
-export function resetBackLayers(): void {
-  layers.length = 0;
-  goingBack = 0;
-}

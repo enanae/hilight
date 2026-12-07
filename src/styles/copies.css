@@ -73,9 +73,14 @@
 }
 .copies-change-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-3) var(--space-5);
+}
+/* The title keeps its line; the buttons go under it when both do not fit (a phone). */
+.copies-change-line > .copies-change-text {
+  flex: 1 1 14rem;
 }
 .copies-change-text {
   display: flex;
@@ -101,4 +106,17 @@
 }
 .copies > .copies-nothing-newer {
   padding-inline: var(--space-2);
+}
+.copies-change-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gap-buttons);
+}
+.copies-change-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.copies-change-words > .diary-words {
+  margin: 0;
 }

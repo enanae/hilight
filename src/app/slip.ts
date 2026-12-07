@@ -8,7 +8,6 @@
 import { computed, signal } from '@preact/signals';
 import { bookAsReadOpen, deskOpen, homeScreenHowOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { openFailure } from './open-failure';
-import { panel } from './state';
 import { whatChangedDue } from './what-changed';
 
 /** A tip is in the slip now (set by TipLine.tsx). */
@@ -21,9 +20,6 @@ export const tipInSlip = signal(false);
 export const slipCovered = computed(
   () => deskOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || homeScreenHowOpen.value || whatChangedDue.value || openFailure.value !== null,
 );
-
-/** Something lies over the page: a tip steps aside. */
-export const slipAside = computed(() => panel.value !== null || slipCovered.value);
 
 /** A toast that is not an error waits. */
 export const toastsAside = slipCovered;

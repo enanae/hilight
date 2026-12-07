@@ -300,14 +300,6 @@
   background: var(--surface-hover-strong);
 }
 
-.start-stat-number {
-  margin-top: var(--space-2);
-  font-size: var(--text-headword);
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
 .start-words-rows {
   display: flex;
   flex-direction: column;

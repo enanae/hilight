@@ -16,6 +16,8 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
 import { BookSection } from './settings/parts';
+import { PanelTapHint } from './vocab/PanelTapHint';
+import { PanelWord } from './vocab/PanelWord';
 
 /** Changes shown before "See all". */
 const FIRST_CHANGES = 3;
@@ -75,7 +77,7 @@ function CopiesMain(): JSX.Element {
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="try-hint">
-          {`A copy holds your words, phrases, notes and practice, but not your books. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
+          {`A copy holds your words, phrases, notes, practice and books, with your place in each. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
         </p>
       </BookSection>
       <ChangesSection />
@@ -127,8 +129,12 @@ function ChangesSection(): JSX.Element {
   );
 }
 
+/** Words shown first when a change's words are opened; "Show all" lists the rest. */
+const SHOWN_WORDS = 60;
+
 function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
   const [plan, setPlan] = useState<UndoPlan | null>(null);
+  const [open, setOpen] = useState(false);
   const ask = async () => setPlan(await planUndo(record, vocabulary));
   const undo = async () => {
     const n = await undoChange(record, vocabulary);
@@ -142,11 +148,18 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
           <span class="try-hint">{changeDetail(record)}</span>
         </span>
         {!plan && (
-          <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
-            Undo
-          </button>
+          <span class="copies-change-buttons">
+            {/* Which words, each with its level as everywhere in the app: some can be changed, the rest kept (step 1 walk, Graham). */}
+            <button type="button" class="btn btn-secondary btn-small" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? 'Hide words' : 'Show words'}
+            </button>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
+              Undo
+            </button>
+          </span>
         )}
       </div>
+      {open && <ChangeWords record={record} />}
       {plan && (
         <UndoQuestion
           plan={plan}
@@ -157,6 +170,32 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
         />
       )}
     </li>
+  );
+}
+
+/** The words of a change at their levels now; a tap on one does what it does in the book. */
+function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
+  void vocabularyVersion.value;
+  const [all, setAll] = useState(false);
+  const lang = record.language;
+  const words = all ? record.words : record.words.slice(0, SHOWN_WORDS);
+  const left = record.words.length - words.length;
+  return (
+    <div class="copies-change-words">
+      <PanelTapHint />
+      <p class="diary-words book-lang" lang={lang}>
+        {words.map((w) => (
+          <PanelWord key={w.word} word={w.word} level={vocabulary.level(lang, w.word)} lang={lang} opens>
+            {w.word}
+          </PanelWord>
+        ))}
+      </p>
+      {left > 0 && (
+        <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
+          {`See all ${formatCount(record.words.length)} words`}
+        </button>
+      )}
+    </div>
   );
 }
 

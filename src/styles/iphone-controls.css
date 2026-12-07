@@ -17,8 +17,7 @@
 
 /* --- Pick-one rows: track and thumb --- */
 .joined-row,
-.level-band-row,
-.status-choice {
+.level-band-row {
   gap: 0;
   padding: var(--track-inset);
   border: none;
@@ -91,7 +90,6 @@
 
 /* No tick: the ink is the chosen look. (Selectors as specific as the ones that draw the tick, loaded after them.) */
 .joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before,
-.status-choice > .current::before,
 .ink-menu-option[aria-checked='true'] .cell-label::before,
 .level-ring-label.current:not(.hover) .level-ring-name::before,
 .as-read-other.chosen::before,
@@ -169,7 +167,6 @@ textarea {
   .btn,
   .btn-primary,
   .btn-secondary,
-  .btn-quiet,
   .btn-danger,
   .vb-show-more,
   .hl-popup-retry,
@@ -282,7 +279,6 @@ textarea {
 .note-tab-field,
 .definition-box > input,
 .input-full,
-.settings-select,
 .hl-note-input,
 .word-fix-input,
 .vocab-search {

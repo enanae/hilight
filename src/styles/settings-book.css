@@ -157,12 +157,6 @@
 .contents {
   gap: var(--space-7);
 }
-.contents-title {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-2xl);
-  font-weight: 600;
-}
 .contents-group {
   display: flex;
   flex-direction: column;

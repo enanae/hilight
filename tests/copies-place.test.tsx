@@ -101,7 +101,7 @@ describe('Copies of your words', () => {
       words: { language: string; word: string }[];
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
-    await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?/));
+    await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
     expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Last copy saved \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words changed since\.$/);
   });
 
@@ -199,6 +199,16 @@ describe('Copies of your words', () => {
     fireEvent.click(main);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Open a copy' })).toBeTruthy());
     expect(vocabulary.level('es', 'casa')).toBe(1);
+  });
+
+  it('shows the words of a change at their levels now', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }, { word: 'gato', level: 1 }]);
+    await recordChange('es', { kind: 'read-past', book: 'Marianela' }, [{ word: 'casa', level: 0 }, { word: 'gato', level: 0 }], () => 2);
+    render(<CopiesPlace />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show words' }));
+    const words = [...document.querySelectorAll('.copies-change-words .diary-words > *')].map((w) => w.textContent);
+    expect(words).toEqual(['casa', 'gato']);
+    expect(screen.getByRole('button', { name: 'Hide words' }).getAttribute('aria-expanded')).toBe('true');
   });
 
   it('opens an older word list too', async () => {

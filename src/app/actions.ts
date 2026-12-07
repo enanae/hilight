@@ -660,9 +660,6 @@ export async function removeFromShelf(id: string): Promise<void> {
   }
 }
 
-/** Placeholder text, for the writer: what a book with no text in any section is told. */
-export const NO_TEXT = 'This book has no text to read.';
-
 /** Whether any section of the book has a letter in it (a book of pictures only has none). */
 async function bookHasText(book: Book): Promise<boolean> {
   for (let i = 0; i < book.sectionCount; i++) {

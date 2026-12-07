@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "language-packs": "node tools/kiwi-model.mjs && node tools/sudachi-files.mjs",
+    "pretest": "npm run language-packs",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "node e2e/run.mjs",

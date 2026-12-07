@@ -83,6 +83,11 @@ function viteBin() {
 function build() {
   // Built into a folder of its own: dist/ may hold files someone put there, which a build would delete.
   const started = Date.now();
+  // The Korean and Japanese language packs are not in git; each tool fetches its files only when they are missing.
+  for (const tool of ['kiwi-model.mjs', 'sudachi-files.mjs']) {
+    const fetched = spawnSync(process.execPath, [join(ROOT, 'tools', tool)], { cwd: ROOT, stdio: 'inherit' });
+    if (fetched.status !== 0) throw new Error(`tools/${tool} failed: the language pack files are needed for the build`);
+  }
   const result = spawnSync(process.execPath, [viteBin(), 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'warn'], {
     cwd: ROOT,
     encoding: 'utf8',

@@ -19,6 +19,7 @@ const PLACES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
   ['Diary', '.diary-content[open]'],
+  ['Copies', '.copies-place[open]'],
   ['Contents', '#toc-panel.open'],
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],
@@ -34,11 +35,12 @@ async function openBook(ctx, size) {
   return page;
 }
 
-/** The Close buttons a reader can see now: on screen, not hidden, and the topmost thing at their middle. */
+/** The Close buttons a reader can see now: on screen, not hidden, and the topmost thing at their middle.
+ *  A tip's × ("Close tip") closes the tip, not the place, so it is not one of them. */
 const visibleCloses = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('button')]
-      .filter((b) => b.textContent.trim() === 'Close' || b.getAttribute('aria-label') === 'Close' || /^Close /.test(b.getAttribute('aria-label') ?? ''))
+      .filter((b) => b.textContent.trim() === 'Close' || b.getAttribute('aria-label') === 'Close' || (/^Close /.test(b.getAttribute('aria-label') ?? '') && b.getAttribute('aria-label') !== 'Close tip'))
       .filter((b) => {
         const r = b.getBoundingClientRect();
         if (r.width === 0 || r.height === 0 || r.bottom <= 0 || r.top >= innerHeight) return false;

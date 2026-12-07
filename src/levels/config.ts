@@ -17,9 +17,6 @@ import { KNOWN, UNKNOWN, type Level } from '../types';
 export const LEVEL_STYLES = ['underline', 'highlight', 'text', 'none'] as const;
 export type LevelStyle = (typeof LEVEL_STYLES)[number];
 
-/** How the start screen's caption describes each style ("Underlined: unknown"). */
-export const STYLE_WORDS: Record<LevelStyle, string> = { underline: 'Underlined', highlight: 'Tinted', text: 'Coloured', none: 'Plain' };
-
 /** The curated colours, each defined per colour scheme in theme-tokens.css (--mark-<name>-line, -tint, -text). */
 export const CURATED_COLOURS = ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'grey'] as const;
 export type CuratedColour = (typeof CURATED_COLOURS)[number];
