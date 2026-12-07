@@ -48,7 +48,7 @@ export async function landscapeCardKeepsRoomForTheDefinition(ctx) {
  */
 export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
   const page = await openBook(ctx, {});
-  const slipText = () => page.evaluate(() => [...document.querySelectorAll('.slip')].map((s) => s.textContent).join(' '));
+  const slipText = () => page.evaluate(() => [...document.querySelectorAll('.message-line')].map((s) => s.textContent).join(' '));
   const words = await page.evaluate(() => {
     const seen = new Set();
     return window.__e2e
@@ -68,10 +68,10 @@ export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
       assert.doesNotMatch(await slipText(), /Lots of underlined words/, 'not after two words');
     }
   }
-  await page.waitFor(() => [...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after three words' });
-  const buttons = await page.evaluate(() => [...[...document.querySelectorAll('.slip')].find((s) => s.textContent.includes('Lots of underlined')).querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
+  await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after three words' });
+  const buttons = await page.evaluate(() => [...[...document.querySelectorAll('.message-line')].find((s) => s.textContent.includes('Lots of underlined')).querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
   assert.equal(buttons.length, 1, `× only: ${JSON.stringify(buttons)}`);
-  await page.evaluate(() => [...document.querySelectorAll('.slip')].find((s) => s.textContent.includes('Lots of underlined')).querySelector('button').click());
-  await page.waitFor(() => ![...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined')), { message: 'put away' });
+  await page.evaluate(() => [...document.querySelectorAll('.message-line')].find((s) => s.textContent.includes('Lots of underlined')).querySelector('button').click());
+  await page.waitFor(() => ![...document.querySelectorAll('.message-line')].some((s) => s.textContent.includes('Lots of underlined')), { message: 'put away' });
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-beginner-slip-shown'))), ['es']);
 }

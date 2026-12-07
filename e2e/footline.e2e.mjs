@@ -158,7 +158,7 @@ export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
   await page.scrollSettled();
   await page.evaluate(() => {
     const slip = document.createElement('div');
-    slip.className = 'slip';
+    slip.className = 'slip-tip';
     const area = window.__e2e.scroller().getBoundingClientRect();
     Object.assign(slip.style, { position: 'fixed', left: `${area.left}px`, width: `${area.width}px`, top: `${area.bottom - 60}px`, height: '60px' });
     document.body.append(slip);
