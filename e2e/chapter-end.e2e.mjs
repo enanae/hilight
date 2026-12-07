@@ -101,7 +101,8 @@ async function chapterEndInOrder(ctx, size) {
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
   // The first chapter end opens its words without a press; the button under them closes them again (SP5).
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known', 'Hide what you marked']);
+  // The two are numbered 1 and 2 for their order (grey-text rule 2.12); the numbers are not read out.
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['1Sort the most used first', '2Mark them Known', 'Hide what you marked']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);

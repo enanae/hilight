@@ -181,10 +181,10 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   const line = await page.evaluate(() => {
     const el = document.querySelector('.start-compared');
     el.closest('.start-starter, .start-recent-open').scrollIntoView({ block: 'center' });
-    return { text: el.textContent, note: document.querySelector('.start-compared-note')?.textContent ?? null };
+    return { text: el.textContent, note: document.querySelector('.start-compared-note')?.lastChild?.textContent ?? null };
   });
   assert.match(line.text, /^(Easier for you than El reloj|Like El reloj for you|Harder for you than El reloj)$/);
-  assert.equal(line.note, 'Compared with the book you are reading now, by how much of each text you know. Hold a cover to see its number.');
+  assert.equal(line.note, 'Hold a cover to see its number');
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg6-start');
   const cover = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-compared').closest('.start-starter, .start-recent-open').querySelector('.book-cover')));
