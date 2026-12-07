@@ -16,6 +16,9 @@ const OWN_WIDTH = 340;
 /** At 1280 px the widest is 48rem (768 px): the book keeps more than its 22.5rem. */
 const WIDEST = 768;
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */

@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import { raiseNotice } from './lib/toasts.mjs';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName ?? null);
 
 export async function keyboardToolbarContentsAndReview(ctx) {

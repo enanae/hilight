@@ -18,6 +18,9 @@ async function marginTap(page, side) {
   await page.click(side === 'right' ? box.right - 12 : box.left + 12, box.top + box.height / 2);
 }
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 /** The first word of the page not more than half hidden at the top (the place the reader keeps), and where it stands. */

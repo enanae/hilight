@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { raiseNotice } from './lib/toasts.mjs';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 const MIN_TARGET = 44;

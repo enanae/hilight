@@ -1,6 +1,9 @@
 /** Word marks take no room, and the book's lines are measured: Spanish and Arabic at phone size, Japanese horizontally, Spanish on a desktop. */
 import assert from 'node:assert/strict';
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 
 /**

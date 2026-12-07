@@ -99,6 +99,9 @@ export async function verticalJapanese(ctx) {
   assert.ok(kept.inView, `the first word on screen, "${anchor.text}" (#${anchor.index}), is still in view (scrollTop ${kept.scrollTop})`);
 }
 
+/** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
+export const startsWithOldSettings = true;
+
 export const knownDefects = {};
 
 const PHONE = { width: 375, height: 812, mobile: true };
