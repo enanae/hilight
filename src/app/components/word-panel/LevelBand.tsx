@@ -160,7 +160,7 @@ function IgnoreButton({ ignore, keys, disabled }: { ignore: BandIgnore; keys: bo
     <button
       type="button"
       class="level-band-ignore"
-      title="Such as a name or a word in another language: not counted, skipped when you step"
+      title="For names and words in other languages. They aren’t counted, and Next skips them."
       aria-keyshortcuts={keys ? 'I' : undefined}
       disabled={disabled || onIgnore === null}
       onClick={() => onIgnore?.()}

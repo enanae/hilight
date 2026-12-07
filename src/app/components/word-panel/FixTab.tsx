@@ -123,7 +123,7 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
       {named && (
         <Row
           title={named === 'Ignore' && !aside ? 'Ignore' : 'Stop ignoring'}
-          line={named === 'Ignore' && !aside ? 'Such as a name or a word in another language: not counted, skipped when you step' : 'It goes back to being a word'}
+          line={named === 'Ignore' && !aside ? 'For names and words in other languages. They aren’t counted, and Next skips them.' : 'It counts as a normal word again.'}
           onClick={toggleName}
           keys="I"
         />

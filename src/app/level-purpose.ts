@@ -10,4 +10,4 @@ export function hasDefaultLevels(config: LevelConfig): boolean {
 }
 
 /** What each of the app's own levels is for, in a level button's title, one level at a time. */
-export const LEVEL_PURPOSE: Readonly<Record<number, string>> = { 0: 'New to you', 1: 'You are practising it', 2: 'You know it: plain text' };
+export const LEVEL_PURPOSE: Readonly<Record<number, string>> = { 0: 'New to you', 1: 'You are practising it', 2: 'Known words have no underline' };

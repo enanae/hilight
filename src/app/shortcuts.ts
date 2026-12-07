@@ -127,7 +127,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'F',
-    help: 'Fix the word: its outline, the word it is looked up as, and more',
+    help: 'Fix where the word starts and ends, which dictionary word it is looked up as, and more',
     run: () => {},
   },
   {

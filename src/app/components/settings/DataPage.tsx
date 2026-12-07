@@ -240,7 +240,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: 'Translation for sentences',
       bytes: translation,
       colour: 'violet',
-      note: translation === 0 ? 'Comes when you translate' : undefined,
+      note: translation === 0 ? 'Downloads the first time you translate' : undefined,
       remove: async () => {
         await removeTranslationData();
         afterTranslationRemoved();
@@ -274,7 +274,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: `${languageName(code)} word forms`,
       bytes,
       colour: 'amber',
-      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Comes when you open a book in ${languageName(code)}` : undefined,
+      note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Downloads when you open a book in ${languageName(code)}` : undefined,
       remove: async () => {
         setFormTablesEnabled(code, false, reader.book.value ? language.value : undefined);
         await removeFormTableData(code);
@@ -422,7 +422,7 @@ function UseRecord(): JSX.Element {
     <>
       <BookSwitch
         label="Keep usage statistics"
-        hint="When you read, for your own look back"
+        hint="Counts how you use HiLight, on this device only, so you can look back at it"
         checked={useRecordOn.value}
         onChange={(on) => {
           setUseRecord(on);

@@ -352,7 +352,7 @@ export async function phoneNotAWordInJapanese(ctx) {
   await onScreen(page, ['Not a word'], 'Not a word in the side row');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
-  await onScreen(page, [`${word} looks cut from a longer word`, `Remove ${word} from this sort`], 'the sheet');
+  await onScreen(page, [`${word} looks like part of a longer word`, `Remove ${word} from this sort`], 'the sheet');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Remove ${word} from this sort`);

@@ -234,7 +234,7 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
     const b = document.querySelector('.sort-sources button');
     return { text: b.innerText, pressed: b.getAttribute('aria-pressed') };
   });
-  assert.match(first.text, /Marked New\s+Words you tapped New, still to get a level/);
+  assert.match(first.text, /Marked New\s+Words you tapped as New that don’t have a level yet/);
   assert.equal(first.pressed, 'true');
   await shot(page, 'qm6-sort');
   await page.clickButton('Sort 2 words', { partial: true });

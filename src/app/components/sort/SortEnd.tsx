@@ -178,7 +178,7 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
       {ornament}
       {title}
       {/* The receipt says whose decisions these were (Priya, Ola and Mateus missed it in the live round). */}
-      <p class="sort-hint sort-end-hint">Each one by your own choice. Tap a word to change it.</p>
+      <p class="sort-hint sort-end-hint">You chose each of these. Tap a word to change it.</p>
       {rows}
       <div class="sort-end-actions">
         <button type="button" class="btn-secondary sort-wide" onClick={onBack}>
