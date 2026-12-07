@@ -1,0 +1,24 @@
+name: Nightly package audit
+
+# Moved out of the deploy workflow (7 Dec 2026): a newly published advisory no longer blocks a deploy.
+# Instead this checks every night and fails, which GitHub reports to the repository owner.
+on:
+  schedule:
+    # 00:43 UTC: 01:43 in Oslo in winter, 02:43 in summer.
+    - cron: '43 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to the same commits as deploy.yml; Dependabot updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # A known serious problem in a package the app ships. Reads only package-lock.json; nothing is installed.
+      - run: npm audit --omit=dev --audit-level=high

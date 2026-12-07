@@ -38,3 +38,7 @@ Export an `async function` from a file `e2e/<area>.e2e.mjs`; tests run in the or
 In the page, `window.__e2e` has small helpers for the reader's shadow root: `words(text)`, `rect(el)`, `inView(el)`, `firstVisible()`, `counts()`, `levelsOf(word)`, `button(name, within)`, `popup()`.
 
 Find elements by role, accessible name and data attributes (`.hl-word`, `data-level`, `data-name`, `role="dialog"`), not by layout classes. A test that shows an app defect stays as it should be and is listed in its file's `knownDefects` export with the reason: it is reported as `KNOWN` and does not fail the run, and once it passes it is reported as `FIXED?` and fails the run until the entry is removed.
+
+## The nightly run
+
+`node tools/nightly.mjs` runs the slow checks once a night instead of for every pull request: `npm ci`, the full suite with `--jobs=3` (press sweep, rough edges and the timing tests included), then the rough-edges check again with screenshots in all three themes. It runs on a worktree of `origin/main` and writes `report.md`, `report.json`, the logs, the failure screenshots and the shots into `hilight-nightly-results/<date>/` beside the checkout (`--results=<dir>` to change it). A failure is called new when the last report did not have it; for each new failure the report names the pull requests merged since the last report that changed the test's file, or else the app. Tests listed in `knownDefects` are reported apart and do not count. The package audit runs as its own nightly GitHub Action (`.github/workflows/nightly-audit.yml`), not in the deploy.
