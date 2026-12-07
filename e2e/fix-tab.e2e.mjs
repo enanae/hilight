@@ -10,10 +10,7 @@ import { mkdirSync } from 'node:fs';
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
 
-export const knownDefects = {
-  aComputerCardGrowsUpwardsForFix:
-    'On a 1280 x 800 laptop the "Looked up as" tool scrolls 16 px inside the card for a word low on the page: the iPhone-native controls (PR 265) made the tabs and level row 33 px taller, and the card already reaches the top of the window. Needs a design call',
-};
+export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 const SHOTS = process.env.FIX_SHOTS ?? '';
@@ -213,8 +210,17 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');
   assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
-  // era is in the chapter's first lines: the card's empty top row takes no room on Fix, so the tool fits above it.
-  assert.equal(tool.scrolls, false, `the tool shows whole (${tool.over} px over)`);
+  // On a short laptop screen the tool may scroll a little inside the card, as the Fix list can (product owner, 7 Dec):
+  // its last row, the field and Save, is reached by scrolling the card's body.
+  const reached = await page.evaluate(() => {
+    const body = window.__e2e.popup().querySelector('.hl-popup-body');
+    body.scrollTop = body.scrollHeight;
+    const b = body.getBoundingClientRect();
+    const last = body.querySelector('.word-fix-form').getBoundingClientRect();
+    return last.top >= b.top - 0.5 && last.bottom <= b.bottom + 0.5;
+  });
+  assert.ok(reached, `the tool's last row is reached by scrolling inside the card (${tool.over} px over)`);
+  await page.evaluate(() => (window.__e2e.popup().querySelector('.hl-popup-body').scrollTop = 0));
   await page.clickButton('In context', { within: '.hl-popup' });
   await page.settled({ atLeast: 300 });
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');
