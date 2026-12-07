@@ -39,6 +39,9 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
   return note && { ...note, dismiss: clearHeaderNote };
 }
 
+/** Whether the message line above the panel is showing (read in a render, it re-renders when that changes). */
+export const panelMessageShown = (): boolean => popupUndo.value !== null || headerNote.value !== null;
+
 /**
  * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
  * height whatever it says, so the panel never changes height. Messages are not drawn here: they sit in the message
