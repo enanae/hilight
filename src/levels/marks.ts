@@ -89,6 +89,3 @@ export function contrastRatio(a: string, b: string): number | null {
   const [light, dark] = [luminance(x), luminance(y)].sort((p, q) => q - p) as [number, number];
   return (light + 0.05) / (dark + 0.05);
 }
-
-/** The contrast text needs on the page. */
-export const TEXT_CONTRAST = 4.5;

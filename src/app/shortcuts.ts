@@ -354,7 +354,7 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && (event.target as Element).closest('#toc-panel, #vocab-panel')) panel.value = null;
     return;
   }
-  // An item of an open menu: its keys are the menu's (menu-keys.ts), and Enter and Space press the item.
+  // An item of an open menu (the ink pill's, InkPill.tsx) handles its own keys, and Enter and Space press the item.
   if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
   // The definition popup, or a phrase's sheet in its place.
   if (definition.value || shownPhrase()) {

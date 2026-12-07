@@ -67,9 +67,6 @@ export interface PhraseWordCard {
 export const cardKey = (kind: PhraseWordKind, form: string, phraseId?: string): string =>
   phraseId === undefined ? `${kind}\n${form}` : `${kind}\n${form}\n${phraseId}`;
 
-/** Whether an item of a session is one of these cards. */
-export const isPhraseWordKey = (item: string): boolean => PHRASE_WORD_KINDS.some((kind) => item.startsWith(`${kind}\n`));
-
 export interface CardOptions {
   /** The dictionary form a saved word follows. */
   formOf(word: string): string;

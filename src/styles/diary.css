@@ -125,9 +125,6 @@
   color: var(--text-muted);
   text-align: center;
 }
-.diary-back {
-  margin-bottom: var(--space-5);
-}
 .diary-kicker {
   margin: 0 0 var(--space-3);
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
@@ -274,14 +271,6 @@
     border-top: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
-}
-
-/* A word's entry: First met (story RD6). */
-.vb-first-met p {
-  margin: 0 0 var(--space-2);
-}
-.vb-first-met .btn {
-  margin-top: var(--space-3);
 }
 
 /* An entry's head and its Sort (story SP10), side by side. */

@@ -34,8 +34,3 @@ export function pickSense(language: string, word: string, sense: string): void {
   picks.value = { ...picks.value, [keyOf(language, word)]: sense };
   writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
 }
-
-/** Read the picks again (tests, another tab). */
-export function reloadSensePicks(): void {
-  picks.value = read();
-}

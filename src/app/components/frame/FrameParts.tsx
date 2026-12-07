@@ -58,8 +58,3 @@ export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, 
     </div>
   );
 }
-
-/** The step back the reader sees in `root` (the last row's on a phone, the title row's in a column), for focus. */
-export function shownBack(root: HTMLElement): HTMLElement | null {
-  return [...root.querySelectorAll<HTMLElement>('.frame-back')].find((el) => el.offsetParent !== null || el.getClientRects().length > 0) ?? null;
-}

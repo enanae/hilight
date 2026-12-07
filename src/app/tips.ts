@@ -159,8 +159,3 @@ export function startTipsAgain(): void {
 
 /** Whether tips are on (for Help's wording). */
 export const tipsOn = computed(() => !state.value.off);
-
-/** For tests: as stored now, as on a fresh load. */
-export function reloadTips(): void {
-  state.value = readTips();
-}
