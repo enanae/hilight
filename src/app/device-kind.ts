@@ -1,0 +1,37 @@
+/**
+ * The kind of device HiLight runs on, in the words readers use for it ("this iPhone", "saved on an iPad"): a web page
+ * cannot read a device's own name, and a person's name never goes into a file (story KW8).
+ */
+export type DeviceKind = 'iPhone' | 'iPad' | 'Android phone' | 'Android tablet' | 'Mac' | 'Windows computer' | 'Chromebook' | 'computer';
+
+export const DEVICE_KINDS: readonly DeviceKind[] = ['iPhone', 'iPad', 'Android phone', 'Android tablet', 'Mac', 'Windows computer', 'Chromebook', 'computer'];
+
+/** From the browser's own description. An iPad asks for the desktop site and calls itself a Mac, but a Mac has no touch screen. */
+export function deviceKindOf(userAgent: string, maxTouchPoints = 0): DeviceKind {
+  if (/iPhone|iPod/.test(userAgent)) return 'iPhone';
+  if (/iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'iPad';
+  if (/Android/.test(userAgent)) return /Mobile/.test(userAgent) ? 'Android phone' : 'Android tablet';
+  if (/CrOS/.test(userAgent)) return 'Chromebook';
+  if (/Macintosh|Mac OS X/.test(userAgent)) return 'Mac';
+  if (/Windows/.test(userAgent)) return 'Windows computer';
+  return 'computer';
+}
+
+/** This device's kind. */
+export function thisDevice(): DeviceKind {
+  try {
+    return deviceKindOf(navigator.userAgent, navigator.maxTouchPoints ?? 0);
+  } catch {
+    return 'computer';
+  }
+}
+
+/** "an iPad", "a Mac". */
+export function withArticle(kind: DeviceKind): string {
+  return `${/^[AEIOUi]/.test(kind) ? 'an' : 'a'} ${kind}`;
+}
+
+/** Whether the value names a device kind (a file's `device` field is checked before it is shown). */
+export function isDeviceKind(value: unknown): value is DeviceKind {
+  return typeof value === 'string' && (DEVICE_KINDS as readonly string[]).includes(value);
+}

@@ -16,7 +16,7 @@
  * dictionary form is not known keeps a row of its own, as before. When a
  * printed form that has a row of its own gets a known dictionary form, its
  * level moves to the dictionary form (consolidate); when the forms of one word
- * had different levels, the level further along in the reader's order wins,
+ * had different levels, the level the reader set last wins (else the one further along in the reader's order),
  * and the change says so (`merged`), so that the app can offer one undo.
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
@@ -252,7 +252,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * Move the levels of the given words that are printed forms with a known
    * dictionary form, and a row of their own, to that dictionary form, in
    * memory, noted for the next write. Where the dictionary form and its forms
-   * had different levels, the one further along wins. Returns the change to
+   * had different levels, the one the reader set last wins (one with a date);
+   * where none has a date, the one further along. Returns the change to
    * announce, or null when nothing moved.
    */
   function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before'>> | null {
@@ -272,6 +273,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     const merged: LevelMerge[] = [];
     for (const [key, members] of groups) {
       const own = words.get(key);
+      const known = datesOf(language);
       const levels = [...(own === undefined ? [] : [own]), ...members.map((word) => words.get(word)!)];
       let winner = levels[0]!;
       let lowest = levels[0]!;
@@ -279,8 +281,18 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         if (rank(level) > rank(winner)) winner = level;
         if (rank(level) < rank(lowest)) lowest = level;
       }
+      // A level the reader set (it has a date) is never overruled by one nobody set: the newest set one wins (story
+      // KW2; "further along" undid marks the reader had just lowered, R20 L2). Only where none was set does the level
+      // further along win.
+      let newestSet = -1;
+      for (const word of own === undefined ? members : [key, ...members]) {
+        const at = known.get(word);
+        if (at !== undefined && at > newestSet) {
+          newestSet = at;
+          winner = words.get(word)!;
+        }
+      }
       if (own !== winner) entries.push({ word: key, level: winner });
-      const known = datesOf(language);
       const newest = Math.max(...[key, ...members].map((word) => known.get(word) ?? 0));
       if (newest > 0) known.set(key, newest);
       for (const word of members) {
@@ -289,7 +301,21 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         moved.push({ from: word, to: key });
         forms.keep(language, word);
       }
-      if (rank(lowest) !== rank(winner)) merged.push({ word: key, level: winner, earlier: lowest, forms: members });
+      if (levels.some((level) => level !== winner)) {
+        // What an undo gives back: the other level set last, else the one furthest from the level kept.
+        let earlier: Level | undefined;
+        let earlierAt = -1;
+        for (const word of own === undefined ? members : [key, ...members]) {
+          const level = words.get(word)!;
+          const at = known.get(word) ?? 0;
+          if (level !== winner && (earlier === undefined || at > earlierAt)) {
+            earlier = level;
+            earlierAt = at;
+          }
+        }
+        if (earlierAt <= 0) earlier = rank(lowest) !== rank(winner) ? lowest : levels.find((level) => level !== winner)!;
+        merged.push({ word: key, level: winner, earlier: earlier!, forms: members, kept: newestSet >= 0 ? 'set' : 'further' });
+      }
     }
     apply(words, entries);
     remember(language, entries);

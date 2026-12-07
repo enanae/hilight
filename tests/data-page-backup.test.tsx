@@ -55,11 +55,11 @@ describe('the backup row on the Data page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back up' }));
     await waitFor(() => expect(download.done()).toBe(true));
     download.restore();
-    expect(download.name()).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
     const file = JSON.parse(await download.text()) as { app: string; words: { language: string; word: string }[] };
     expect(file.app).toBe('hilight');
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
-    await waitFor(() => expect(shownUnderButtons()).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds \d+ words?, \d+ phrases? and \d+ notes?\.$/));
+    await waitFor(() => expect(shownUnderButtons()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds \d+ words?, \d+ phrases? and \d+ notes?\.$/));
   });
 
   it('Open a backup asks for a file', () => {

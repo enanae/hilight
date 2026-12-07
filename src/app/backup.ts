@@ -14,6 +14,8 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
+import { planImport, type WordsHere } from '../vocab/newer-wins';
+import { thisDevice, type DeviceKind } from './device-kind';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
@@ -89,6 +91,8 @@ export interface Backup {
   backup: 1;
   /** ISO date and time. */
   created: string;
+  /** The kind of device it was saved on (device-kind.ts), shown before it is opened (story KW3). Absent from older files. */
+  device?: string;
   words: VocabRow[];
   /** Saved phrases. Absent from backups made before phrases existed. */
   phrases: SavedPhrase[];
@@ -118,8 +122,11 @@ export interface BackupOptions {
 export interface RestoreSummary {
   /** 'words' for an older word list, which holds nothing else. */
   kind: 'backup' | 'words';
+  /** Words the file gave a level: new here, or changed later in the file than here (story KW1). */
   words: number;
   languages: number;
+  /** Words the file held another level for that changed later here: they stay as they are. Absent counts as none. */
+  kept?: number;
   phrases: number;
   /** Notes on words taken from the file (new, or joined to a note here); absent counts as none. */
   notes?: number;
@@ -543,15 +550,41 @@ function inKnownLanguage(rows: unknown[]): unknown[] {
  * languages. Rows of a word's forms (from a file made before levels followed
  * dictionary forms) are joined under it as the languages load, and count once.
  */
-async function importWords(rows: unknown[]): Promise<{ words: number; languages: number }> {
-  const known = inKnownLanguage(rows);
-  const stored = await vocabulary.importRows(known);
-  if (stored === 0) return { words: 0, languages: 0 };
-  const valid = known.filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
-  const languages = new Set(valid.map((row) => row.language));
-  await Promise.all([...languages].map((code) => vocabulary.load(code)));
-  const words = new Set(valid.map((row) => `${row.language}\n${vocabulary.levelWord(row.language, row.word)}`)).size;
-  return { words, languages: languages.size };
+/**
+ * Merge a file's words: for each word, the level that changed last stays (story KW1, see vocab/newer-wins.ts).
+ * `words` counts the words the file gave a level (new here, or newer in the file); `kept` those it held another level
+ * for that changed later here, and stay.
+ */
+async function importWords(rows: unknown[]): Promise<{ words: number; languages: number; kept: number }> {
+  const valid = inKnownLanguage(rows).filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
+  const byLanguage = new Map<string, VocabRow[]>();
+  for (const row of valid) {
+    const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
+    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+  }
+  let words = 0;
+  let kept = 0;
+  const languages = new Set<string>();
+  const now = Date.now();
+  for (const [language, languageRows] of byLanguage) {
+    await vocabulary.load(language);
+    const plan = planImport(language, languageRows, wordsHere(language), now);
+    kept += plan.keptHere;
+    if (plan.rows.length === 0) continue;
+    await vocabulary.importRows(plan.rows);
+    words += plan.added + plan.newer;
+    languages.add(language);
+  }
+  return { words, languages: languages.size, kept };
+}
+
+/** This device's words of a language, as planImport reads them. */
+export function wordsHere(language: string): WordsHere {
+  return {
+    level: (word) => vocabulary.level(language, word),
+    changedAt: (word) => vocabulary.changedAt(language, word),
+    key: (word) => vocabulary.levelWord(language, word),
+  };
 }
 
 function readSetting({ key, format }: Setting): unknown {
@@ -578,7 +611,8 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   const rows = stored.filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => vocabulary.load(code)));
   for (const code of codes) rows.push(...vocabulary.exportRows(code));
-  const words = rows.map(({ language, word, level }) => ({ language, word, level }));
+  // Each word with the date its level was set, so that a copy opened elsewhere keeps the newer change (story KW1).
+  const words = rows.map(({ language, word, level, changed }) => (changed === undefined ? { language, word, level } : { language, word, level, changed }));
   // The same for phrases.
   const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => phraseStore.load(code)));
@@ -591,6 +625,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     app: 'hilight',
     backup: 1,
     created: new Date().toISOString(),
+    device: thisDevice(),
     words,
     phrases: phraseRows,
     notes: noteRows,
@@ -698,23 +733,26 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
   const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
-  if (parts.length === 0) return `Nothing new to restore from this backup.${skipped}`;
+  if (parts.length === 0) return `Nothing new to restore from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
   const reload = summary.reload || summary.language !== undefined;
-  return `Restored ${list}.` + (reload ? ' Reload the page to apply settings.' : '') + skipped;
+  const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : '';
+  return `Restored ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
 }
 
-/** Today's date as YYYY-MM-DD in the reader's time zone. */
-function localDate(): string {
-  const now = new Date();
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+/**
+ * "HiLight words, iPhone, 7 Dec 2026.json": the date and the kind of device, so that copies from two devices are told
+ * apart in a folder, and never a person's name (story KW8).
+ */
+export function backupFileName(withBooks: boolean, device: DeviceKind, at: Date): string {
+  const day = at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `HiLight ${withBooks ? 'words and books' : 'words'}, ${device}, ${day}.json`;
 }
 
 /**
  * What a backup just made holds, said once it is handed to the browser:
- * "hilight-backup-2026-11-30.json holds 25 words, 1 phrase and 2 notes."
+ * "HiLight words, iPhone, 30 Nov 2026.json holds 25 words, 1 phrase and 2 notes."
  * It does not say the file was saved: Safari on an iPhone still asks, and
  * the reader can say no. Words count every language's saved words; phrases
  * and notes likewise.
@@ -746,7 +784,7 @@ export async function downloadBackup(options: BackupOptions = {}, at?: MessageAt
     const backup = await sealBackup(await makeBackup(options));
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
     const link = document.createElement('a');
-    const file = `hilight-backup-${options.withBooks ? 'with-books-' : ''}${localDate()}.json`;
+    const file = backupFileName(options.withBooks === true, thisDevice(), new Date());
     link.href = url;
     link.download = file;
     link.click();

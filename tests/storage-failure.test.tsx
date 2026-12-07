@@ -182,8 +182,8 @@ describe('IndexedDB refused', () => {
     const { makeBackup } = await import('../src/app/backup');
     const backup = await makeBackup();
     expect(backup.words).toEqual([
-      { language: 'es', word: 'casa', level: 2 },
-      { language: 'es', word: 'perro', level: 2 },
+      { language: 'es', word: 'casa', level: 2, changed: expect.any(Number) },
+      { language: 'es', word: 'perro', level: 2, changed: expect.any(Number) },
     ]);
   });
 
@@ -244,8 +244,8 @@ describe('saving words fails later', () => {
 
     const { makeBackup } = await import('../src/app/backup');
     expect((await makeBackup()).words).toEqual([
-      { language: 'es', word: 'casa', level: 1 },
-      { language: 'es', word: 'perro', level: 2 },
+      { language: 'es', word: 'casa', level: 1, changed: expect.any(Number) },
+      { language: 'es', word: 'perro', level: 2, changed: expect.any(Number) },
     ]);
   });
 
@@ -258,7 +258,7 @@ describe('saving words fails later', () => {
     expect(await db.getWords('es')).toHaveLength(2);
 
     const { makeBackup } = await import('../src/app/backup');
-    expect((await makeBackup()).words).toEqual([{ language: 'es', word: 'perro', level: 2 }]);
+    expect((await makeBackup()).words).toEqual([{ language: 'es', word: 'perro', level: 2, changed: expect.any(Number) }]);
   });
 
   it('makes a backup from the message (story M7)', async () => {

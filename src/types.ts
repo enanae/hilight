@@ -40,12 +40,14 @@ export interface VocabRow {
 export interface LevelMerge {
   /** The dictionary form. */
   word: string;
-  /** The level it has now: the one further along. */
+  /** The level it has now: the one the reader set last, else the one further along. */
   level: Level;
-  /** The level furthest back among them, which an undo gives the word. */
+  /** The other level, which an undo gives the word: the other one set last, else the one furthest back. */
   earlier: Level;
   /** The printed forms whose levels moved to it. */
   forms: string[];
+  /** How the level kept was chosen: the reader set it last ('set'), or none was set and it is further along. */
+  kept?: 'set' | 'further';
 }
 
 /** Sent to subscribers after levels changed in one language. */
