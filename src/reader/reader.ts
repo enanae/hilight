@@ -14,6 +14,7 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
+import { markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
@@ -27,8 +28,13 @@ export interface ReaderElements {
 }
 
 export interface ReaderOptions {
-  /** The saved levels: read per word, set by a tap or a key, and heard when they change. */
-  vocabulary: Pick<Vocabulary, 'level' | 'levelWord' | 'set' | 'subscribe'>;
+  /** The saved levels: read per word, set by a tap or a key, and heard when they change; loaded before words are counted. */
+  vocabulary: Pick<Vocabulary, 'level' | 'levelWord' | 'set' | 'subscribe'> & Partial<Pick<Vocabulary, 'load'>>;
+  /**
+   * Whether a printed word is an ordinary word of the language (see unasked.ts): a word printed with a capital
+   * everywhere that is not one looks like a name, which the app never marks on its own. Every word when absent.
+   */
+  ordinaryWord?(language: string, printed: string): boolean;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement, byRightClick?: boolean): void;
   /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
@@ -234,6 +240,8 @@ export interface Reader {
   unknownWordsIn(atEnd?: boolean | number): Promise<Set<string>>;
   /** Resolves when the shown section's words are all marked and painted (at once when they are). */
   whenMarked(): Promise<void>;
+  /** Whether the app may give this word a level on its own (Mark the rest, read past): see unasked.ts. */
+  mayMarkUnasked(span: HTMLElement): boolean;
   /**
    * A box above the first paragraph on screen, in the book's text but not of it (partEndBox): `draw` fills it, and is
    * called with null when it goes. The page is moved so that the box is at the top, the paragraph under it (SF4).
@@ -329,7 +337,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -647,6 +655,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     updateProgress();
   }
 
+  /** What markableUnasked needs to know about the shown section. */
+  function unaskedContext() {
+    const lower = new Map<string, boolean>();
+    return {
+      language,
+      ordinary: ordinaryWord,
+      seenInLowerCase(word: string) {
+        let seen = lower.get(word);
+        if (seen === undefined) {
+          seen = (spansByWord.get(word) ?? []).some((span) => !/^\p{Lu}/u.test(span.textContent ?? ''));
+          lower.set(word, seen);
+        }
+        return seen;
+      },
+    };
+  }
+
   /**
    * The different words of the part on screen still at unknown, and those at the reader's own levels,
    * once the marking has ended; read a slice at a time. Null when another section was shown meanwhile.
@@ -655,6 +680,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!mounted) return null;
     const token = navigation;
     const stale = () => !mounted || token !== navigation;
+    // Counted from the saved words themselves, once they are read: the spans' levels are painted from them and can lag
+    // behind (a book shown before the saved words were read showed every word as unknown; R20 finding L6).
+    await vocabulary.load?.(language);
     await whenMarked();
     if (stale()) return null;
     updatePart();
@@ -662,14 +690,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const unknown = new Set<string>();
     const kept = new Set<string>();
     const spelled = new Set<string>();
+    const context = unaskedContext();
     const collect = (i: number) => {
       for (const span of spans.slice(i * COLLECT_STEP, (i + 1) * COLLECT_STEP)) {
         const word = span.dataset.word;
-        if (!word || !isVocabularySpan(span)) continue;
-        const level = Number(span.dataset.level) || UNKNOWN;
+        if (!word || !markableUnasked(span, context)) continue;
         // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
         // Counted by the word a level belongs to (niños and niño are one), so that the count asked is the count marked.
         const key = vocabulary.levelWord(language, word);
+        const level = vocabulary.level(language, word) || UNKNOWN;
         if (level === UNKNOWN) {
           unknown.add(key);
           spelled.add(word);
@@ -1740,6 +1769,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     whenMarked,
+
+    mayMarkUnasked(span) {
+      return markableUnasked(span, unaskedContext());
+    },
 
     showLead(draw) {
       clearLead();

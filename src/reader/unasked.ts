@@ -1,0 +1,73 @@
+/**
+ * Which words the app may give a level to on its own, without the reader asking for that word: "Mark the rest"
+ * (Mark them Known at a chapter's end, and the count it shows) and "Words I read past become Known" (R20 finding L12,
+ * root 6: what counts as a word for these is decided here once, so that the count shown is the count marked).
+ *
+ * Left out, besides names, grammar words and skipped text (isVocabularySpan):
+ * - a word that looks like a name in this chapter: printed with a capital letter wherever it appears, in a language
+ *   whose capitals can show a name, and not an ordinary word of the language (Luis, Buby, Affmo);
+ * - a piece of a word glued to a picture: a book that prints a chapter's first letter as a picture leaves the rest of
+ *   the word ("ntre" of "Entre") as text of its own.
+ */
+import { capitalsShowNames, startsWithCapital } from '../text/name-guess';
+import { isVocabularySpan } from './highlighter';
+
+export interface UnaskedContext {
+  language: string;
+  /** Whether the word (a span's data-word) is printed in lower case somewhere in the chapter. */
+  seenInLowerCase(word: string): boolean;
+  /** Whether a printed word is an ordinary word of the language (common, in the table of forms, or with a definition). */
+  ordinary(language: string, printed: string): boolean;
+}
+
+/** Whether the app may mark the word of this span on its own. */
+export function markableUnasked(span: HTMLElement, context: UnaskedContext): boolean {
+  const word = span.dataset.word;
+  if (!word || !isVocabularySpan(span)) return false;
+  if (gluedToPicture(span)) return false;
+  return !looksLikeName(span, word, context);
+}
+
+function looksLikeName(span: HTMLElement, word: string, { language, seenInLowerCase, ordinary }: UnaskedContext): boolean {
+  const printed = span.textContent ?? '';
+  if (!capitalsShowNames(language) || !startsWithCapital(printed)) return false;
+  return !seenInLowerCase(word) && !ordinary(language, printed);
+}
+
+const PICTURES = new Set(['IMG', 'SVG', 'PICTURE', 'IMAGE']);
+
+/**
+ * Whether nothing but a picture stands right before the word, with no space between: the word's first letter is
+ * that picture. Looks back through empty text and up out of the inline elements the word is the first thing in.
+ */
+export function gluedToPicture(span: HTMLElement): boolean {
+  let node: Node | null = span;
+  while (node) {
+    let before: Node | null = node.previousSibling;
+    while (before && before.nodeType === 3 && before.textContent === '') before = before.previousSibling;
+    if (before) {
+      if (before.nodeType === 3) return false;
+      return before instanceof Element && endsWithPicture(before);
+    }
+    const parent: Node | null = node.parentNode;
+    if (!(parent instanceof Element) || !isInline(parent)) return false;
+    node = parent;
+  }
+  return false;
+}
+
+function endsWithPicture(element: Element): boolean {
+  let last: Element | null = element;
+  while (last) {
+    if (PICTURES.has(last.tagName.toUpperCase())) return true;
+    if (last.textContent?.trim()) return false;
+    last = last.lastElementChild;
+  }
+  return false;
+}
+
+const INLINE = new Set(['SPAN', 'A', 'B', 'I', 'EM', 'STRONG', 'SMALL', 'BIG', 'SUP', 'SUB', 'FONT', 'U', 'S', 'MARK', 'CITE', 'Q', 'ABBR']);
+
+function isInline(element: Element): boolean {
+  return INLINE.has(element.tagName.toUpperCase());
+}

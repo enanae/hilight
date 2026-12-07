@@ -376,6 +376,48 @@ describe('words and levels', () => {
     expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 5 });
   });
 
+  it('Mark the rest leaves out words that look like names and word pieces glued to a picture letter (R20 L12)', async () => {
+    detach();
+    reader = createReader({ vocabulary, onDefine, ordinaryWord: (_language, printed) => !['Luis', 'Buby', 'I'].includes(printed) });
+    detach = reader.mount({ scroller, host });
+    const { book } = fakeBook([
+      {
+        html: '<p><img src="e.png" alt="E">ntre amigos, Luis vio a Buby I. Then they spoke. Then luck came.</p>',
+        blocks: ['Entre amigos, Luis vio a Buby I. Then they spoke. Then luck came.'],
+      },
+    ]);
+    await reader.open(book, 'en');
+    const counted = await reader.countSectionUnknown();
+    const { previous } = await reader.markSectionKnown();
+    const marked = previous.map((p) => p.word);
+    expect(marked).not.toContain('ntre');
+    expect(marked).not.toContain('luis');
+    expect(marked).not.toContain('buby');
+    expect(marked).not.toContain('i');
+    // An ordinary word printed with a capital only at a sentence's start is still a word.
+    expect(marked).toContain('then');
+    expect(marked).toContain('amigos');
+    expect(counted).toBe(marked.length);
+  });
+
+  it('counts the words still unknown from the saved words once they are read, not from the page as first painted (R20 L6)', async () => {
+    let loaded!: () => void;
+    const late = fakeVocabulary();
+    const levels = new Map<string, Level>();
+    const reading = new Promise<void>((resolve) => (loaded = resolve));
+    const slow = { ...late, load: () => reading, level: (_language: string, word: string) => levels.get(word) ?? 0 };
+    detach();
+    reader = createReader({ vocabulary: slow, onDefine });
+    detach = reader.mount({ scroller, host });
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    const count = reader.countSectionUnknown();
+    // The saved words arrive after the page was painted with every word unknown.
+    for (const word of ['hello', 'world', 'today']) levels.set(word, 2);
+    loaded();
+    expect(await count).toBe(2);
+  });
+
   it('markSectionKnown leaves learning words alone and counts them', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
