@@ -49,7 +49,7 @@ describe('what search engines and AI assistants read', () => {
 
   it('shows crawlers that do not run the script the start screen’s text, not only that it needs JavaScript', () => {
     const text = page.querySelector('noscript')?.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(text).toContain('Read books in the language you are learning');
+    expect(text).toContain('Read epub books in the language you are learning');
     expect(text).toContain('HiLight remembers your words across every book');
     expect(text).toContain('needs JavaScript');
   });
@@ -62,5 +62,6 @@ describe('what search engines and AI assistants read', () => {
     const summary = structuredSummary();
     expect(summary['@type']).toBe('WebApplication');
     expect(summary.isAccessibleForFree).toBe(true);
+    expect((summary.featureList as string[]).join(' ')).toContain('Japanese');
   });
 });

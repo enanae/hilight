@@ -81,7 +81,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
     <>
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
-          Read books in the language you are learning
+          Read epub books in the language you are learning
         </h2>
         <p class="upload-lead">
           Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your

@@ -48,7 +48,7 @@ The book's language can be any of 21 languages. Japanese, Korean and Chinese can
 - Settings section headings and the two labels in the fix controls (`Split`, `Dictionary form`) are shown in capitals by the stylesheet (`text-transform: uppercase`); the source text is in normal case.
 - `title` texts are tooltips: shown on hover with a mouse, never on a touch screen. Some are also the accessible description of a control.
 - Text marked "screen readers only" is never shown. Live regions are read aloud when they change.
-- Tests match much of this text. Renaming is possible, but the tests in `tests/` and `e2e/` that match the old wording must be updated in the same change. To find them: `grep -rn "the text" tests e2e` (for example `grep -rn "Mark known" tests e2e`). Strings matched by tests at the time of reading include: `Undo`, `Dismiss`, `This is a name`, `Fix`, `Forget all`, `Forget in book`, `Yes, forget`, `Cancel`, `Mark group as known`, `Find names in this book`, `Try again`, `Looking up...`, `No definition found for`, `{n} unique in book`, `Order`, `Contents`, `More`, `Mark known`, `Menu`, `Exit review`, `Show menus (F)`, `Status of casa: learning. Change`, `Dictionary for English`, `URL template`, `Save`, `Split`, `Tap a gap first`, `Not in use`, `Remove data`, `Reload`, `Reload to update`, `Open vocabulary`, `Downloading the Japanese word data`, the restore messages, the correction messages, the Mark known messages, `Next section →`, `Previous section →`, `Section 22 of 25, 52% through the book`, `Read books in the language you are learning`, `Open an epub`, `Project Gutenberg`, `No book open`, `No vocabulary saved yet`, `No words match the current filters.`, `Re-fetch`, `Sepia`, `Off`, `Reset to default`, and the font-preview sentence in English.
+- Tests match much of this text. Renaming is possible, but the tests in `tests/` and `e2e/` that match the old wording must be updated in the same change. To find them: `grep -rn "the text" tests e2e` (for example `grep -rn "Mark known" tests e2e`). Strings matched by tests at the time of reading include: `Undo`, `Dismiss`, `This is a name`, `Fix`, `Forget all`, `Forget in book`, `Yes, forget`, `Cancel`, `Mark group as known`, `Find names in this book`, `Try again`, `Looking up...`, `No definition found for`, `{n} unique in book`, `Order`, `Contents`, `More`, `Mark known`, `Menu`, `Exit review`, `Show menus (F)`, `Status of casa: learning. Change`, `Dictionary for English`, `URL template`, `Save`, `Split`, `Tap a gap first`, `Not in use`, `Remove data`, `Reload`, `Reload to update`, `Open vocabulary`, `Downloading the Japanese word data`, the restore messages, the correction messages, the Mark known messages, `Next section →`, `Previous section →`, `Section 22 of 25, 52% through the book`, `Read epub books in the language you are learning`, `Open an epub`, `Project Gutenberg`, `No book open`, `No vocabulary saved yet`, `No words match the current filters.`, `Re-fetch`, `Sepia`, `Off`, `Reset to default`, and the font-preview sentence in English.
 
 ## 2. Inventory
 
@@ -84,7 +84,7 @@ Each entry has: Text (exact, placeholders as `{name}`), Where (file:line and pos
 - Known problems: none.
 
 #### `start.headline`
-- Text: `Read books in the language you are learning`
+- Text: `Read epub books in the language you are learning`
 - Where: `src/app/components/UploadArea.tsx:32`; large heading in the middle of the start screen.
 - When: Start screen, no book open.
 - Job: Tells a first-time visitor what the app does, in one line, before they decide to open a file.
