@@ -219,7 +219,7 @@ function FreeBooks({ language: lang }: { language: string }) {
   return (
     <p class="upload-gutenberg">
       Find more free books in {languageName(lang)}:{' '}
-      <a href={freeBooksUrl(lang)} target="_blank" rel="noopener">
+      <a class="btn-secondary btn-small link-button" href={freeBooksUrl(lang)} target="_blank" rel="noopener">
         Project Gutenberg
       </a>
     </p>

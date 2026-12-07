@@ -112,7 +112,7 @@
   content: '✓' / '';
 }
 
-/* A cell that cannot be picked now takes the one greyed-out look (greyed-out.css). */
+/* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */
 
 /* Focus is drawn inside the cell, inside the chosen outline, so the row's edge stays whole. */
 .joined-row > button:focus-visible,

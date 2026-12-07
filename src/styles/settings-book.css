@@ -1090,8 +1090,12 @@
 }
 
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
-.data-sources a {
-  color: var(--accent);
+.data-sources a:not(.link-button) {
+  color: var(--link);
+}
+/* A long address in a credit breaks where it must, so it stays inside the card on a phone. */
+.data-sources p {
+  overflow-wrap: anywhere;
 }
 .data-sources > p + p {
   margin-top: var(--space-3);

@@ -28,7 +28,7 @@
   pointer-events: auto;
 }
 
-/* The left edge, which a drag moves (PanelResizer.tsx): a strip 8 px wide over the border, a line in the accent while
+/* The left edge, which a drag moves (PanelResizer.tsx): a strip 8 px wide over the border, a grey line while
    the pointer is on it or it is dragged. Wider than a phone only (below). */
 .panel-resizer {
   position: absolute;
@@ -52,7 +52,7 @@
 }
 .panel-resizer:hover::after,
 .vocab-panel.resizing .panel-resizer::after {
-  background: var(--accent);
+  background: var(--text-muted);
 }
 /* From the keyboard: the usual ring, drawn inside the strip so the panel's edge does not cut it. */
 .panel-resizer:focus-visible {
@@ -238,7 +238,7 @@
 }
 /* The row the list's keys are on (story W2, frame 2A): a blue edge, which stands for the focus ring. */
 .vb-row.kb > .vb-row-btn {
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--focus-ring);
 }
 .vb-row.kb > .vb-row-btn:focus-visible {
   outline: none;
@@ -330,7 +330,7 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
-/* Plain accent text, as in the locked mockup; the line comes with the pointer or the keyboard's focus. */
+/* Plain ink text (blue is the focus ring only, open points P5); the line comes with the pointer or the keyboard's focus. */
 .vb-link:hover,
 .vb-link:focus-visible {
   text-decoration: underline;
@@ -380,7 +380,7 @@
 .vb-track-read {
   background: color-mix(in srgb, var(--text) 16%, var(--border));
 }
-/* Dots in the text's colour; the shown sentence's a larger dot ringed in the accent (as in the locked mockup). */
+/* Dots in the text's colour; the shown sentence's a larger dot ringed in the page colour. */
 .vb-track-dot {
   position: absolute;
   width: 7px;
@@ -395,7 +395,7 @@
   height: 10px;
   margin: -5px 0 0 -5px;
   background: var(--text);
-  box-shadow: 0 0 0 1.5px var(--link);
+  box-shadow: 0 0 0 1.5px var(--bg);
   z-index: 1;
 }
 .vb-track-axis {
@@ -512,7 +512,7 @@
   color: var(--text-muted);
 }
 .vb-node[aria-pressed='true'] {
-  border: 2px solid var(--accent);
+  border: 2px solid var(--text);
 }
 .vb-node-word {
   font-family: var(--book-lang-family, var(--font-book));

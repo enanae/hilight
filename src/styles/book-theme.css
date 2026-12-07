@@ -3,7 +3,6 @@
 @import './tap-question.css';
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
-@import './greyed-out.css';
 @import './iphone-controls.css';
 
 /* The app's theme for a book section inside a shadow root, in the reader and
@@ -359,7 +358,7 @@
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
 .hl-banner:not(.hl-end-banner):active,
 .hl-banner:not(.hl-end-banner)[aria-busy='true'] {
-  color: var(--accent);
+  color: var(--text-muted);
 }
 /* Each row has one place on screen in every section, so that a chapter button
    pressed there is still under the finger in the section it leads to

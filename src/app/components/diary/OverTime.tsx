@@ -2,7 +2,7 @@
  * The Diary's All books view opens with "Over time" (story PG5): for each month with enough reading, how many words the
  * reader read for each word they looked up, as a bar and a number, with the books read that month named under it,
  * then one sentence comparing the first month with the latest. Shown once two months have enough; nothing until then.
- * Longer bars are more words read per look-up; the bar is the accent colour, never green or red.
+ * Longer bars are more words read per look-up; the bar is grey, never green, red or blue.
  */
 import type { JSX } from 'preact';
 import { monthCounts, monthName, monthOf, rateSaid, type MonthCount } from '../../../diary/look-ups';

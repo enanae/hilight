@@ -414,7 +414,7 @@
 }
 
 .start-about a {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
 }
 

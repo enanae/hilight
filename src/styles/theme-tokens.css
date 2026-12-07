@@ -10,11 +10,12 @@
    src/app/theme.ts and the script in index.html); without one the page is dark. */
 :root {
   /* === Made of the scheme's own values === */
-  --link: var(--accent);
+  /* Blue is the keyboard focus ring and nothing else (open points P5, Ane 7 Dec): links are ink, and a link on a
+     line of its own wears the soft button look (.link-button). Progress, pins, tints and icons are ink or grey. */
+  --link: var(--text);
   --focus-ring: var(--accent);
-  /* The main button (round B, locked by Ane 6 Dec): ink by day, the light page's paper at night, each scheme's
-     --primary-fill and --on-primary below. The accent is kept for the focus ring, links and progress, so that a
-     reader's own accent (launch plan B9) changes those and nothing else. A switch that is on takes the same fill. */
+  /* The main button (round B, locked by Ane 6 Dec): ink by day, muted paper at night (open points P7, 7 Dec), each
+     scheme's --primary-fill and --on-primary below. A switch that is on takes the same fill. */
   --switch-on: var(--primary-fill);
   /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a
      tick (joined-row.css). Every pick-one row, the level band, menus of options and toggle buttons wear it. */
@@ -127,6 +128,9 @@
   /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
   --selection-alpha: 0.18;
   --selection-blend: screen;
+  /* A greyed-out button's label at about 3:1 on the page and the desk tone (open points P1, Ane 7 Dec):
+     readable, yet plainly not live. Each scheme's ink needs its own strength. */
+  --greyed-opacity: 0.42;
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
   --surface: #232327;
@@ -152,9 +156,9 @@
   --text: #dedad2;
   /* Raised from #9b978f (story RT10): the small grey lines (a download, a hint, the shelf's captions) were too dim. */
   --text-muted: #aeaaa2;
-  /* The main button at night: the light page's paper with its ink (round B, Ane 6 Dec). The softened greys it had
-     (#a29e96, a switch at #b5b1a9) read as greyed out; sepia paper (#cbbd99) was too brown. */
-  --primary-fill: #fbfaf7;
+  /* The main button at night: muted paper with ink (open points P7, Ane 7 Dec), 10.1:1. The light page's paper
+     (#fbfaf7, round B) glared; a warm grey (#4a4236) and the softened greys before it read as greyed out. */
+  --primary-fill: #cfc8b8;
   --on-primary: #1f1d1a;
   --border: #2f2f35;
   /* The edge of an ordinary button. --border was nearly the button's own grey at night, so the button had no edge
@@ -164,11 +168,10 @@
   --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
   --border-control: #706e76;
-  /* Ink blue: the focus ring, links, progress. Never a fill behind text. */
+  /* Ink blue: the keyboard focus ring only (open points P5). Never a fill behind text. */
   --accent: #93aef0;
-  --accent-tint: rgba(147, 174, 240, 0.14);
   /* What a phone flashes on a tapped word. */
-  --tap-highlight: rgba(147, 174, 240, 0.2);
+  --tap-highlight: rgba(222, 218, 210, 0.16);
   /* The unknown word's line; the tint behind its count. */
   --unknown: #a48feb;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
@@ -182,7 +185,8 @@
   /* The dotted line under a name. */
   --name: #77736c;
   /* Used as text only. */
-  --danger: #f07a6e;
+  /* 4.5:1 on a soft-fill button over every surface, the desk tone included (open points P2: #f07a6e was 4.2:1). */
+  --danger: #f48a7f;
   /* Behind --danger text, on hover. */
   --danger-tint: rgba(240, 122, 110, 0.12);
   /* Text on the fill of the same name. */
@@ -233,6 +237,7 @@
   /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
   --selection-alpha: 0.17;
   --selection-blend: multiply;
+  --greyed-opacity: 0.5;
   --bg: #fbfaf7;
   --surface: #f3f0e9;
   --desk: #ebe6dc;
@@ -257,8 +262,7 @@
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
   --accent: #2b4f96;
-  --accent-tint: rgba(43, 79, 150, 0.1);
-  --tap-highlight: rgba(43, 79, 150, 0.15);
+  --tap-highlight: rgba(31, 29, 26, 0.1);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
@@ -268,7 +272,7 @@
   --known: #27714e;
   --known-bg: rgba(47, 138, 95, 0.1);
   --name: #a8a296;
-  --danger: #b8342a;
+  --danger: #ad3026;
   --danger-tint: rgba(192, 54, 44, 0.08);
   --on-known: #fff;
   --overlay: rgba(31, 29, 26, 0.35);
@@ -314,6 +318,7 @@
   /* The selection's soft ink fill (book-words.css, story SL1): the text colour at this strength, blended. */
   --selection-alpha: 0.22;
   --selection-blend: multiply;
+  --greyed-opacity: 0.56;
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --desk: #e7dcc1;
@@ -338,8 +343,7 @@
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;
   --accent: #2c4d8a;
-  --accent-tint: rgba(44, 77, 138, 0.1);
-  --tap-highlight: rgba(44, 77, 138, 0.15);
+  --tap-highlight: rgba(59, 49, 38, 0.1);
   --unknown: #6849a5;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);
@@ -349,7 +353,7 @@
   --known: #41643d;
   --known-bg: rgba(79, 122, 74, 0.1);
   --name: #a89a80;
-  --danger: #a2362a;
+  --danger: #9a3226;
   --danger-tint: rgba(168, 56, 44, 0.08);
   --on-known: #fff;
   --overlay: rgba(40, 30, 10, 0.35);
