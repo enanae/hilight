@@ -288,7 +288,7 @@ describe('App', () => {
     // One description of what goes out: Settings at the Data page (story DD8).
     fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
     const dialog = await findDialog('What leaves this device');
-    expect(dialog.textContent).toContain('goes out to the internet');
+    expect(dialog.textContent).toContain('Services HiLight connects to');
     expect(dialog.textContent).toContain("Wikimedia's privacy policy");
     expect(dialog.textContent).toContain('GoatCounter');
   });
