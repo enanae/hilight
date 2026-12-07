@@ -1,5 +1,7 @@
 # Design
 
+> **Read [`style-guide.md`](style-guide.md) first.** It holds the rules and their reasons, and wins where the two differ. This file stays as the technical reference for word marks, reader-defined levels, book type per script and the level menu. Its Direction, colour values, Controls (toolbar, buttons, underlined small actions) and Popup sections predate the 6-7 Dec design rounds and are out of date.
+
 What the app should look like and why. The values here are the source for `src/styles/theme-tokens.css`; when the two disagree, the stylesheet is what ships and this file is out of date.
 
 ## Direction

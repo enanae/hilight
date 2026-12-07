@@ -1,0 +1,509 @@
+# HiLight style guide
+
+This guide says how HiLight looks and behaves, and why. It is written so that a future decision can see the reason behind a rule before changing it.
+
+Each rule has three parts:
+- **Rule:** what to do.
+- **Why:** the reason, usually something readers ran into or a choice Ane made.
+- **From:** the round, walkthrough or decision it comes from, with its date.
+
+A rule can change when new evidence beats its "why". If you overrule one, write the new reason here, in the same place.
+
+Status marks:
+- No mark: settled and built.
+- **(proposed)**: recommended, not yet confirmed by Ane.
+- **(gap)**: the rule is settled, but some screens do not follow it yet. Part 14 lists these.
+
+Related files:
+- [`design.md`](design.md): the technical detail of word marks, reader-defined levels, book type per script and the level menu. Its sections on colour values, the toolbar and the buttons are older than this guide. Where the two disagree, this guide wins.
+- [`interface-text.md`](interface-text.md): every piece of interface text.
+- [`numbers.md`](numbers.md): what each count means.
+- [`gestures.md`](gestures.md): taps, holds and keys.
+- `src/styles/theme-tokens.css`: the values. When a value here and a token differ, the token is what ships and this guide needs updating.
+- The design synthesis (project folder `design-synthesis/`, 7 Dec 2026): the full evidence behind these rules. It also lists placements that failed and looks that were turned down.
+
+---
+
+## 1. The idea
+
+**Rule:** The book leads. The reading page is the one place with a strong character: Literata on warm paper, a yellow highlight on Learning words, a lilac underline on Unknown words. Everything else is a calm, modern, standard app layer that stays in the background: soft filled buttons, grouped rounded sections, solid bars and plain lists.
+
+**Why:**
+- In the brand round (7 Dec), all 8 readers named the same brand: a yellow highlighter on Literata, on warm paper.
+- All 8 also said the book should lead, with the controls in the background.
+- The reading page scored 4.25 out of 5 for "belongs". The screens that tried to be a book (a Settings "book" with a contents page, hard ruled frames) or a desk (drawn tiles) scored lowest, and no reader noticed the desk at all.
+- Ane turned down the hard book frame ("like a game built in Unity ported to a phone") and dotted contents leaders in menus.
+- Ane kept the soft iPhone-like controls and the 6 Dec Vocabulary look.
+
+**From:** brand round, wide round and mixes (7 Dec); Ane's notes of 7 Dec, 11:13 and 11:23 UTC.
+
+**The two reference screens.** When in doubt, make a screen look like one of these two:
+- **The reading page** (as built after PR 265) for anything you read.
+- **The Vocabulary tab** (as built 6 Dec) for anything you use.
+
+**Retired metaphors:**
+- **The Settings "book":** its contents page, coloured tab lines, book-face headings and dotted leaders. Readers called it "another app" in R19 and in the brand round.
+- **The desk:** drawn desk objects. The wording already says "menu", and readers saw the tiles as phone widgets. Tools and the start page keep their tiles, with one line-icon family (open points P4: 6 of 7 readers first; locked by Ane 7 Dec).
+
+---
+
+## 2. Principles
+
+These ten came back in round after round. Most bad layouts in the record broke one of them.
+
+### 2.1 Nothing moves under the finger
+**Rule:**
+- A button just pressed, if it is still on screen, stays exactly under the finger or pointer, so it can be pressed again without moving.
+- Content above a button that gets pressed again and again has a fixed height.
+- Results appear where the button was pressed.
+- No height changes on scroll.
+
+**Why:** Readers hit this in every round from 30 Nov to 7 Dec:
+- level buttons jumped after a mark
+- a Settings level card moved the pressed button 277 px
+- the laptop card grew when its tabs were switched
+- Vocabulary's folding header jumped (Ane: "jumpy transitions not acceptable")
+- Sort buttons moved when a sentence wrapped
+- auto-advance to the next word tripped readers in R18, R19 and R20
+
+**From:** Ane's rule (2 Dec); PR 74, PR 130, PR 261; Vocabulary round (6 Dec).
+
+**Check:** at phone and laptop sizes. The laptop card bug got through because only the phone was checked.
+
+### 2.2 Often-used controls sit where the thumb is
+**Rule:**
+- On a phone, tabs, level buttons, Previous / Next and answers go in the bottom band.
+- On a laptop, keep pointer travel short: things open next to what was clicked.
+- Rare or risky actions may sit away from the thumb, on purpose. Sort's last answer and its Undo are at the top for that reason.
+
+**Why:** Controls placed at the top failed every time:
+- Previous / Next chapter as small grey text at the top
+- the title page's only "Next chapter" in the top right corner
+- word page tabs at the top (2 of 8 readers reached them one-handed; 8 of 8 once they sat above the level row)
+- messages arriving from the top (ranked last)
+
+**From:** Ane (2 Dec); reading screen round 2; iPhone round (6 Dec); R16, R17.
+
+### 2.3 If it can be pressed, it looks like a button
+**Rule:**
+- Every action is a button with a fill: no underlined text actions, no grey text that is secretly a button.
+- Things that cannot be pressed carry no button look: no fill, no chevron, no border.
+
+**Why:**
+- Plain-text controls were missed: grey "Close", 12 px chapter links, underlined footer links, Undo as underlined text.
+- Inert things that looked pressable confused readers: step cards, Forms chips, a tile that looked chosen.
+
+**From:** Ane's rule (practice round 2, 2 Dec); R16, R17.
+
+### 2.4 One job, one look
+**Rule:** One look each for:
+- Undo
+- Close
+- the panel frame
+- a heading
+- a list row
+- the icon set
+
+A new screen uses the shared part. It does not draw its own.
+
+**Why:**
+- Undo had 4 to 5 looks in every round since R18. Close had 5 looks in 3 places.
+- Text sizes reached 16, and Settings showed 3 to 4 layouts.
+- Each extra look made readers feel they were "in another app".
+
+**From:** R18 Q6, R19, brand round inspector; Ane's ONE DESIGN LANGUAGE rule (6 Dec).
+
+### 2.5 A colour means one thing
+**Rule:**
+- **Yellow** means Learning. It is never used for a chosen state, a button or decoration. The one exception is the "Hi" mark.
+- **Lilac** means Unknown.
+- **Ink** (the text colour) is for the main action and the chosen option.
+- **Red** text means delete.
+- Any other colour on a control is a mistake. See part 5.
+
+**Why:**
+- Yellow as decoration was "overdone" (Ane, 7 Dec). Readers in the wide round said yellow on buttons stops meaning Learning.
+- Blue, green, teal and violet on controls were counted as off-palette by every brand reader.
+- Blue selection broke the level colours (selection round).
+
+**From:** brand round; selection round (6-7 Dec); button round B (6 Dec).
+
+### 2.6 Numbers are honest, agree with each other, and do not nag
+**Rule:**
+- Every number says what it counts.
+- Two numbers on one screen never mean different things in the same form.
+- Progress shows at natural breaks (chapter end, book end), not on the page.
+- There are no waiting counts, no streaks and no stats in Settings.
+- Put the number before the noun ("109 known"). Never as a superscript.
+
+**Why:**
+- "Start with 6 words" gave fewer cards (about 12 readers).
+- "II · 62%" next to "74% known" confused readers.
+- "111 words known" read as almost done.
+- Waiting counts were "a list of my mistakes" (9 of 9 disliked them).
+- One reader: "If one number is wrong, I don't believe the others".
+- Superscripts read as footnotes.
+
+**From:** read/known/progress round (6 Dec); motivation research (7 Dec); sorting pile (4 Dec); Ane's rules.
+
+### 2.7 Messages appear where they are about, and never cover the next press
+**Rule:**
+- A message appears in the place it is about and lasts until the next step. There are no timers.
+- Every message can be dismissed.
+- Asks (storage, backup, Home Screen) wait for a chapter end or 30 minutes.
+- A message never covers the button the reader is about to press.
+- Tips show only when the reader used a longer way.
+
+**Why:**
+- Toasts covered "Go on to …", the Sort buttons and the chapter-end buttons.
+- Outlined "try this word" tips read as a stray selection in three rounds.
+- Readers want to know before something changes.
+
+**From:** messages round A, locked 6 Dec; Ane (4 Dec): every toast can be dismissed.
+
+### 2.8 No lag
+**Rule:**
+- After a mark, move on at once.
+- No pauses to "show feedback".
+- No smooth-scroll before opening a panel.
+
+**Why:** Ane felt the 350 ms pause after a mark and the scroll-then-reopen on Next as lag. "Any lag" is out.
+
+**From:** word card feel (3 Dec); reading screen Study B (2 Dec).
+
+### 2.9 Plain, familiar words
+**Rule:**
+- Use the word a new reader would guess, the one e-readers, language apps or plain speech use. Check what LingQ, Kindle, Anki or iOS call it.
+- Never coin a label.
+- Never write "quiet", "meaning" (say "definition"), "Say it" (say "Produce"), or "line" for a highlight.
+- On a laptop say "click", never "tap".
+
+**Why:**
+- Ane called invented terms "a repeated failing" (6 Dec).
+- Phone words have shown up on laptop in every round since R18.
+
+**From:** familiar words audit, PR 208 (6 Dec); writing voice notes. See `interface-text.md`.
+
+### 2.10 Finished edges
+**Rule:**
+- No stray strips above a band.
+- No sheet handle on a full page.
+- No square band under rounded corners.
+- No clipped label.
+- No tabs running into each other.
+
+Every mockup and build is checked for these on every screen, in all three themes.
+
+**Why:** Rough edges make the app look unfinished. Ane found several on 6 Dec, and "word… : Learni…" was cut off in four rounds in a row.
+
+**From:** Ane (6 Dec); rough edges, PR 261; R18-R20.
+
+---
+
+## 3. Where things go
+
+The placement register in the design synthesis has the full list, including what was tried and failed. These are the rules that come out of it.
+
+### Phone reading screen
+- **The text does not move when a panel opens.** Panels lie over the page. Only if the touched word would be hidden does the text move, once, by the minimum. Ane reported glitchy jumps (2 Dec).
+- **The bottom bar shows "pages left in this chapter".** "% known" is hidden by default and is a setting. Readers did not want it while reading (5 of 9), and two percentages side by side confused them (6-7 Dec).
+- **Previous / Next chapter are real buttons at the end of the chapter,** pinned in place when pressed. As grey text at the top, readers missed them (R16, R17).
+- **Anything at the very top sits below the 24 px band** that iOS blurs on a Home Screen app (PR 184).
+
+### Word panel (phone)
+- **It opens low for each new word:** one line with the word and definition, the level row, then ‹ Close ›. Pull up for the full panel. The tall panel was "cluttered" (Study A, 4 Dec).
+- **Tabs sit at the bottom, above the level row.** At the top they failed twice (2 Dec, 6 Dec).
+- **The level row is colour-only "Aa" samples,** with one line under the row naming the chosen level. Holding a sample shows its name. Ane chose this on purpose (6 Dec). Do not add a name under each sample.
+- **‹ Close › stays in this order.** Arrows mirror for left-handed readers (a setting).
+- **Fix is a tab. Ignore is one button.** Name is offered in the line only when a word looks like a name. Hidden inside the Forms tab, readers could not find them. Beside the level row, Name sat where the thumb lands and Ane said no (4-6 Dec).
+- **Dictionary forms go on a row under the low line** ("Looked up as"). At the end of the line they cut the definition to "hi…" (7 Dec).
+
+### Places (Vocabulary, Practice, Sort, Diary, Settings, Help, Contents)
+- **On a phone, a place is a full page.**
+  - Square corners, no handle.
+  - Desk-tone bars top and bottom, a paper body.
+  - A Close row at the bottom. Inside a place, the bottom row reads "‹ Vocabulary | Close" (Close and frame Study 2, 6 Dec).
+- **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
+- **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
+- **Close from Settings goes back to where you came from,** in one step (3 Dec).
+- **Contents is a plain grouped list:** chapter name left, pages left in grey on the right, the current row filled softly and marked with a thin ink bar. Rows keep their chapter number; a read chapter shows a tick in its place. The exact drawing is owned by the shared-components design ("Design shared components as one piece"). No dotted leaders, no dashes, no length bar on other rows. Dotted leaders came last for all 7 readers (open points P3, locked 7 Dec).
+- **Small actions in Settings are small soft-fill buttons** (32 px), not underlined text and not full-width rows with chevrons, which readers took for "opens a page" (open points P2, locked 7 Dec).
+- **The level row on the Vocabulary word page stays in the bottom bar.** Readers liked it under the headword (5 to 2, it reads in order), but there it sits in the top third of the screen, out of thumb reach (y 102 against 705 pt). Ane kept the bottom (7 Dec).
+
+### Laptop
+- **One column on the right for every place** (Frame A, 6 Dec). The page slides left once when the column needs room. A centred sheet over a dimmed book ranked last. A book page for Settings ranked second.
+- **The word card opens at the word, above it** (below only near the top of the page). It keeps its height while the word is open. Readers' eyes should not leave the word (Ane, 3 Dec).
+- **A click on a word changes its level; right-click opens the definition.** Ane kept this for fast marking (2 Dec). Settings must not say "Click: definition".
+- **(proposed)** Keys are shown next to the buttons they belong to.
+
+---
+
+## 4. Surfaces and frames
+
+**Rule:**
+- **Two surfaces:**
+  - **Desk tone** for bars that stay put.
+  - **Paper** for what scrolls.
+- **Lines:**
+  - Separators only between list rows, inset to the text.
+  - No outlines round controls.
+- **Short groups of rows** sit on rounded paper cards on the desk tone (inset grouped lists).
+- **Long lists** run full width.
+- **Shadows:** one shadow, only for things that float (the laptop card, menus, toasts). No fading shadows.
+- **Bars are solid,** never see-through glass.
+- **Corners nest:** an inner corner is the outer corner less the gap.
+- **The panel frame:** handle, title, hairline, body, last row. It comes in two heights, a sheet or a page.
+
+**Why:**
+- Ane (6 Dec): the mess came from unclear divisions and depth, and fading shadows made it worse.
+- The surfaces study with solid raised bars ranked first (1.83 against 3.83).
+- Thin edges everywhere, and square shading inside curved edges, were "not native, not modern" (iPhone round).
+
+**From:** Vocabulary surfaces (6 Dec); iPhone round, Study 2 mix; close and frame.
+
+**Do not use:**
+- Hard black ruled boxes or frames.
+- Dotted leaders in menus.
+- Boxes that appear where nothing was.
+- Empty boxes.
+
+---
+
+## 5. Colour
+
+The values are in `theme-tokens.css`. These are the meanings.
+
+| Meaning | Token | Light / sepia / dark | Used for | Never for |
+|---|---|---|---|---|
+| Page | `--bg`, `--paper` | warm white / cream / near-black | the book, scrolling bodies | |
+| Desk tone | `--desk` | a step darker than paper | bars that stay put, behind grouped cards | the book page |
+| Ink | `--text` | near-black / brown-black / warm light grey | text, the main button by day, the chosen cell | |
+| Main button | `--primary-fill` | ink by day; muted paper (about `#CFC8B8`) at night | the one main action per screen | more than one button per screen |
+| Soft fill | `--fill` | a faint tint of ink | ordinary buttons, the track of a pick-one row | |
+| Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count | controls |
+| Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark | chosen states, buttons, decoration |
+| Known | `--known` | green | its count only | "correct", buttons, storage |
+| Danger | `--danger` | red | text of a delete action, after a question | fills |
+| Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
+
+**Why:**
+- Colour carries meaning, so a colour used for two things loses both.
+- Blue as links and progress, green as "correct", and teal or violet in storage were all counted as off-palette in the brand round.
+- Yellow beyond Learning was "overdone".
+
+**Night main button (locked 7 Dec, open points P7):** muted paper, about `#CFC8B8`, with ink text (10.1:1). It replaces light paper, which glared, and a warm grey, which read as greyed out.
+
+Before that, light paper at night had been locked in round B (6 Dec). Readers said it glared in four rounds.
+
+Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Level colours must stay readable on a chosen (ink) cell.
+
+---
+
+## 6. Type
+
+**Rule:**
+- **Two faces:**
+  - **Literata** for the language being learned (the book, headwords, sentences from the book) and for page titles.
+  - **The device's own face** for everything you press or that the app says.
+- **Phone sizes, five only:**
+
+  | Size | Use |
+  |---|---|
+  | 28 | title, headword |
+  | 20 | list words, a sentence |
+  | 17 | body, buttons |
+  | 15 | tabs, segmented rows |
+  | 13 | grey second lines |
+
+- **Laptop sizes, five only:** 12, 14, 16, 18, 24.
+- **No other sizes.**
+- **Weights:** 400 and 600. Filled buttons are 600.
+- **Book face per script:** see `design.md`.
+
+**Why:**
+- 16 sizes were in use (brand round inspector), and readers felt the clash on the word page (iPhone round).
+- Literata on everything made controls look like text. The system face on controls is what readers expect of a phone app.
+
+**From:** iPhone round, IN2 and IN3 (6 Dec); consistency build CS15.
+
+**(gap)** About 40 font sizes are still hard-coded outside the tokens. Chinese, Japanese, Korean and Arabic pages fall back to a sans face on some devices and lose the book look.
+
+---
+
+## 7. Controls
+
+### Buttons
+| Kind | Look | Use |
+|---|---|---|
+| Main | Ink fill (muted paper at night), 600 weight, capsule on phone | the one action that moves the reader on; one per screen |
+| Ordinary | Soft fill, no outline, capsule on phone | any other action |
+| Small side action | Soft fill, 32 px high | Undo, and actions beside a heading |
+| Delete | Ordinary, with red text; asks first | removing something for good |
+
+- **Size:**
+  - Height 44 px on touch, 40 px with a mouse.
+  - At least 8 px between separate buttons.
+  - Targets of 44 px or more.
+- **Row ends:** a row that opens something ends in a plain chevron.
+
+**Why:**
+- Five button heights and several button families made screens look like different apps.
+- Ane turned down a blue main button and three main buttons in one bar.
+
+**From:** button round B (6 Dec); iPhone round IN5; PR 271.
+
+### Pick one: the joined row
+**Rule:**
+- A joined row of cells with no gaps means "pick one option". The choice is applied in the background and never takes you out of the menu.
+- Use it for every pick-one choice: levels, colours, line spacing, 6 / 12 / 20, filters, tabs. Use it for nothing else.
+- The chosen cell is filled with ink, with its label in the page colour.
+
+**Why:**
+- A shape that always means the same thing can be read at a glance.
+- The chosen look was tried five ways before this one:
+  - pressed shadow: "too severe"
+  - tint: too faint
+  - outline + tick
+  - raised thumb: "too iPhone gimmicky"
+  - ink fill (Ane's pick, 6 Dec 19:38 Oslo)
+
+**From:** Ane (3 Dec); iPhone round, Ink 3.
+
+### Greyed out
+**Rule:** A greyed-out button keeps its shape and place and drops its fill. Its label is dimmed, but to about 3:1, not further. No dashed edge, and never the live fill at low opacity.
+
+**Why:** Dashed edges read as broken or as a text field (round B, VT14). In the open points test (7 Dec), today's label at 1.8 to 2.4:1 nearly vanished for low-vision readers, and a live fill at 40% was taken for a live button by 5 of 8 readers.
+
+**From:** iPhone round IN7, built in `iphone-controls.css`.
+
+**(gap)** `greyed-out.css` still describes a dashed edge. `iphone-controls.css` overrides it, so the old file should go.
+
+### Close, Back, Undo
+- **Close:**
+  - One Close row at the bottom of each panel.
+  - Inside a place: "‹ Vocabulary | Close", with Back narrower than Close.
+  - × only on things that float.
+  - Swiping down closes to the book. Phone back and Esc go one step at a time.
+- **Undo:**
+  - One look: a 32 px small side action.
+  - It is called "Undo", never "Back".
+  - It sits where it can be pressed without moving the finger far, and never covers the next action.
+
+**Why:** Close had 5 looks in 3 places, and Undo had 5 looks. Readers looked top right for Close and found nothing.
+
+**From:** Close and frame Study 2 (6 Dec); messages round; PR 271.
+
+**(gap)** Undo still has several looks in the app (brand round, 7 Dec).
+
+### Icons
+**Rule:** One icon family, line icons on a 24 px grid with a 1.6 px stroke in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
+
+**Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
+
+**From:** brand round; open points P4 (locked by Ane 7 Dec). Gerd (cataracts) found thin icons fuzzy, and the Sort icon was unclear in every variant.
+
+---
+
+## 8. Words on the page and level controls
+
+- **Word marks** take no room and differ in shape, not only colour: a line, a tint, nothing, dots. Details are in `design.md`.
+- **Any word wearing its level highlight responds to tap and hold the same way everywhere,** including inside panels and form rows. A tap means one thing (Ane's rule, PR 253).
+- **Selection** (a word in focus, or a phrase being chosen):
+  - one soft ink shape hugging the words
+  - round-dot handles
+  - the start word loses its own ring
+  - a guessed name keeps a dashed outline
+
+  **From:** selection Study 3, locked 7 Dec.
+- **Practice progress dots** fill in three steps and grow when a word is missed. Keep them as they are (Ane, 2, 3 and 7 Dec).
+
+---
+
+## 9. Messages and tips
+
+- **Where:** in the place they are about.
+- **How long:** until the next step. No timers.
+- **Errors:** stay until closed.
+- **Asks** wait for a chapter end or 30 minutes.
+- **The chapter-end "This sitting" summary** is shown in full once, then as one line.
+- **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
+
+**From:** messages round A (6 Dec).
+
+---
+
+## 10. Numbers and progress
+
+See `numbers.md` for every count.
+
+**The test for any progress number.** It:
+- shows change in the reader, not activity
+- can be checked
+- informs and does not push
+- compares with the reader's own past
+- is honest
+- appears at a natural end
+- leaves the reader absorbed in the book
+
+**From:** motivation research (7 Dec). Streaks were faked by 8 of 9 readers, and all 8 whose streak broke left.
+
+**Rules:**
+- "Then / today" shows only at the book end.
+- No streaks or minutes.
+- No count of skipped words.
+
+---
+
+## 11. Laptop
+
+**Rule:**
+- The laptop is designed as its own size, not as a stretched phone.
+- Pointer travel is short.
+- Keys work for every place and are written next to their buttons.
+- Wording says "click".
+- Panels share one right-hand column.
+
+**Why:** Phone wording and phone layouts on laptop came up in every round since R18. A phone Settings sheet on laptop looked out of place (R16).
+
+**From:** close and frame, Frame A; desktop column (3 Dec); R18-R20.
+
+---
+
+## 12. Scripts and right-to-left
+
+- **Book text:** each script gets a book face (see `design.md`).
+- **Interface text:** what the app says stays horizontal in vertical books.
+- **Right-to-left books:** the frame follows the book, and the interface's own labels stay as they are.
+- **Examples:** shown in the reader's own language, never in Spanish for everyone. Nearly every R16 and R17 reader hit this.
+- **(gap)** Chinese, Japanese, Korean and Arabic need a book face that is there on every device.
+
+---
+
+## 13. How to make a design
+
+1. **Start from the reader's job,** not from a default layout (Ane's double-diamond method).
+2. **Before drawing, read the design synthesis.** Check its placement register for the screen and its list of turned-down looks. The 7 Dec brand drafts were drawn without it and brought back several failed layouts.
+3. **Draw mockups with the app's own fonts** (bundled Literata and the system face), in all three themes, at phone and laptop sizes.
+4. **Test studies with simulated readers before Ane picks.** After a pick, draw the combined design and test it again for clutter.
+5. **A build must match its mockup in every detail.** Each build ends with a side-by-side screenshot check. After merging, walk the live app.
+6. **Anything Ane does not comment on stays as it is.** Her examples are illustrations, not the scope.
+7. **Overruling a rule here?** Write the new reason under the rule.
+
+---
+
+## 14. Open points
+
+Decided on 7 Dec after the open points test (page "Open points: what readers chose"): greyed-out look, small actions in Settings, Contents, icons and the desk, blue, the night main button, and the word page's level row. They are written into the parts above.
+
+Still to do, each a settled rule that some screens break:
+
+| Gap | What to do |
+|---|---|
+| Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
+| Undo | One look everywhere (part 7). |
+| Text sizes outside the tokens | Move all of them onto the tokens. |
+| Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
+| `greyed-out.css` | Remove its dashed edge. |
+| Title page and chapter end | Give the book a real title page, and make chapter end match the app's sections. |
+| Dark red delete text | "Forget all my words" measures 4.2:1 on its soft fill in dark; raise it to 4.5:1. |
+| Grey labels in Contents | "You are here" and pages measure 4.1 to 4.3:1; raise to 4.5:1. |
