@@ -13,7 +13,8 @@ import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
-import { bookSections, countsAround, wordsAfter, type PilePlace } from '../pile/scan';
+import { bookSections, countsAround, type PilePlace } from '../pile/scan';
+import { levelForms } from '../vocab/level-forms';
 import { reader } from './actions';
 import { blockOf, NOT_TEXT } from '../text/blocks';
 import { tokenizeBlock } from '../text/book-text';
@@ -192,12 +193,9 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
-  // The next page as the round's end shows it comes first, so that the rounds clear the page the reader sees
-  // (Ines, round SF8b: a second round went to one paragraph's colours further on, and her page barely changed).
-  const page = (await nextPageBlocks()).flat().flatMap((piece) => (piece.word === undefined ? [] : [piece.word]));
   const facts: PileFacts = {
     counts: countsAround(sections, place),
-    next: [...page, ...wordsAfter(sections, place)],
+    family: (word) => levelForms.formOf(lang, word),
     early: atTheStart(book, place),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),

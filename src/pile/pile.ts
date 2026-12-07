@@ -14,7 +14,7 @@ export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
   // Its detail names the reader's first level: see tappedDetail.
   { id: 'tapped', name: 'Marked while reading', detail: 'Words you tapped New, still to get a level' },
-  { id: 'before', name: 'Most common in this book', detail: "The book's most used words, then your next page" },
+  { id: 'before', name: 'Most common in this book', detail: 'The words this book uses most, most used first' },
   { id: 'came-back', name: 'Seen most often', detail: 'Seen three times or more in pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
   { id: 'coming-up', name: 'In the next pages', detail: 'Seen most in the next pages' },
@@ -26,8 +26,6 @@ export function tappedDetail(firstLevel: string): string {
   return `Words you tapped ${firstLevel}, still to get a level`;
 }
 
-/** "Before you read" (story SF1): the book's most used words it starts with, before the next page's. */
-export const MOST_USED = 20;
 /** A sort from "Before you read" takes this many words, whatever the reader's 6, 12 or 20 (SF2). */
 export const BEFORE_ROUND = 20;
 
@@ -51,8 +49,11 @@ export interface PileFacts {
   only?: ReadonlySet<string>;
   /** Words a sort has already given a level by hand: "Marked all at once" no longer offers them. */
   sorted?: ReadonlySet<string>;
-  /** The words after the reader's place, in reading order: the rest of this section, then the next (SF1). */
-  next?: readonly string[];
+  /**
+   * The dictionary form a word's level follows ("apareciesen" → "aparecer"): the forms of one word are one card, counted
+   * together, since a level given to one is given to all. Each word is its own when not given.
+   */
+  family?: (word: string) => string;
   /** The reader is at the book's start (its first chapter, or under 5% read): "Before you read" is listed first (SF1). */
   early?: boolean;
   /** The words of this book a tap marked, still waiting for their own level (QM4), in the order they were met. */
@@ -67,54 +68,94 @@ export interface Candidate {
   looked: number;
 }
 
-/** The words a source offers, best first. */
-export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
-  const candidate = (word: string): Candidate => {
-    const c = facts.counts.get(word);
-    return { word, met: c?.met ?? 0, ahead: c?.ahead ?? 0, looked: facts.looked(word) };
-  };
-  const open = (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
-  const unknown = (word: string) => open(word) && facts.level(word) === UNKNOWN;
-  const all = [...facts.counts.keys()];
-  const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+/** The words of one dictionary form, counted together: the form shown for them all, and their summed counts. */
+interface Family {
+  shown: string;
+  counts: Around;
+  looked: number;
+}
+
+/**
+ * The book's words as the pile offers them: one per dictionary form, shown as the form used most in the book among
+ * those the reader can sort here, with every form's counts added up (Ane, 7 Dec: "apareciesen", met once, came before
+ * "aparecer"'s other forms, each counted alone).
+ */
+function familiesOf(facts: PileFacts, open: (word: string) => boolean): Map<string, Family> {
+  const familyOf = facts.family ?? ((word: string) => word);
+  const members = new Map<string, string[]>();
+  for (const word of facts.counts.keys()) {
+    const key = familyOf(word);
+    const known = members.get(key);
+    if (known) known.push(word);
+    else members.set(key, [word]);
+  }
   const used = (w: string) => (facts.counts.get(w)?.met ?? 0) + (facts.counts.get(w)?.ahead ?? 0);
+  const families = new Map<string, Family>();
+  for (const words of members.values()) {
+    const shown = words.filter(open).sort((a, b) => used(b) - used(a) || byWord(a, b))[0];
+    if (shown === undefined) continue;
+    const counts: Around = { met: 0, ahead: 0, soon: 0 };
+    for (const word of words) {
+      const c = facts.counts.get(word)!;
+      counts.met += c.met;
+      counts.ahead += c.ahead;
+      counts.soon += c.soon;
+    }
+    families.set(shown, { shown, counts, looked: Math.max(...words.map((w) => facts.looked(w))) });
+  }
+  return families;
+}
+
+const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The words a source offers, best first: one word per dictionary form. */
+export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
+  const open = (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
+  const families = familiesOf(facts, open);
+  const counts = (word: string): Around => families.get(word)?.counts ?? facts.counts.get(word) ?? { met: 0, ahead: 0, soon: 0 };
+  const looked = (word: string) => families.get(word)?.looked ?? facts.looked(word);
+  const candidate = (word: string): Candidate => {
+    const c = counts(word);
+    return { word, met: c.met, ahead: c.ahead, looked: looked(word) };
+  };
+  const unknown = (word: string) => open(word) && facts.level(word) === UNKNOWN;
+  const all = [...families.keys()];
+  const used = (w: string) => counts(w).met + counts(w).ahead;
+  /** Words named one by one (tapped, marked at once): each dictionary form once, where it first comes. */
+  const oncePerForm = (words: readonly string[]) => {
+    const familyOf = facts.family ?? ((word: string) => word);
+    const seen = new Set<string>();
+    return words.filter((w) => !seen.has(familyOf(w)) && seen.add(familyOf(w)));
+  };
   switch (source) {
     case 'tapped':
-      return [...new Set(facts.tapped ?? [])].filter(open).map(candidate);
-    case 'before': {
-      const most = all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b));
-      // Limited to some words (a chapter's, from its end, SF5): those, most used in the book first.
-      if (facts.only) return most.map(candidate);
-      // The book's 20 most used words are a fixed set: once sorted, the next round goes on to the next page (live round:
-      // four rounds of little words never reached it).
-      const top = all.filter(open).sort((a, b) => used(b) - used(a) || byWord(a, b)).slice(0, MOST_USED);
-      const first = top.filter(unknown);
-      const taken = new Set(first);
-      const page = [...new Set(facts.next ?? [])].filter((w) => !taken.has(w) && facts.counts.has(w) && unknown(w));
-      return [...first, ...page].map(candidate);
-    }
+      return oncePerForm(facts.tapped ?? []).filter(open).map(candidate);
+    case 'before':
+      // Most used first, round after round, until the reader stops (Ane, 7 Dec: the next page's words in reading order,
+      // once the 20 most used were sorted, read as rare words under "Most common"). The next page has its own source.
+      return all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b)).map(candidate);
     case 'came-back':
       return all
         // One sitting's words (SP10) were all met in it: each counts, however few times, and its lookups come first.
-        .filter((w) => unknown(w) && facts.counts.get(w)!.met >= (facts.only ? 1 : CAME_BACK_MIN))
-        .sort((a, b) => (facts.only ? facts.looked(b) - facts.looked(a) : 0) || facts.counts.get(b)!.met - facts.counts.get(a)!.met || byWord(a, b))
+        .filter((w) => unknown(w) && counts(w).met >= (facts.only ? 1 : CAME_BACK_MIN))
+        .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byWord(a, b))
         .map(candidate);
     case 'looked-up':
       return all
-        .filter((w) => unknown(w) && facts.looked(w) >= LOOKED_UP_MIN)
-        .sort((a, b) => facts.looked(b) - facts.looked(a) || facts.counts.get(b)!.met - facts.counts.get(a)!.met || byWord(a, b))
+        .filter((w) => unknown(w) && looked(w) >= LOOKED_UP_MIN)
+        .sort((a, b) => looked(b) - looked(a) || counts(b).met - counts(a).met || byWord(a, b))
         .map(candidate);
     case 'coming-up':
       return all
-        .filter((w) => unknown(w) && facts.counts.get(w)!.soon > 0)
-        .sort((a, b) => facts.counts.get(b)!.soon - facts.counts.get(a)!.soon || byWord(a, b))
+        .filter((w) => unknown(w) && counts(w).soon > 0)
+        .sort((a, b) => counts(b).soon - counts(a).soon || byWord(a, b))
         .map(candidate);
     case 'marked': {
       const KNOWN_NOW: Level = 2;
       // Most met first, as Came back most: the words that matter most to check.
-      return [...new Set(facts.marked)]
+      return oncePerForm([...new Set(facts.marked)])
         .filter((w) => open(w) && facts.level(w) === KNOWN_NOW && !facts.sorted?.has(w))
-        .sort((a, b) => (facts.counts.get(b)?.met ?? 0) - (facts.counts.get(a)?.met ?? 0))
+        .sort((a, b) => counts(b).met - counts(a).met)
         .map(candidate);
     }
   }

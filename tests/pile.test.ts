@@ -83,21 +83,37 @@ describe('the pile (SP3)', () => {
     expect(sourcesWithWords({ ...f, early: true }).map((s) => s.id)).toEqual(['before', 'came-back']);
   });
 
-  it('offers the most used words first, then the next page in reading order, before reading (SF1)', () => {
+  it('offers the most used words first, round after round, never rare words before common ones (SF1, Ane 7 Dec)', () => {
     const counts: Record<string, Partial<Around>> = {};
     for (let i = 0; i < 25; i++) counts[`w${i}`] = { met: 0, ahead: 100 - i };
     counts['página'] = { ahead: 1 };
-    counts['luego'] = { ahead: 1 };
-    const f = facts({ counts, next: ['luego', 'w3', 'página', 'luego', 'w22'], outside: (w) => w === 'w1', level: (w) => (w === 'w2' ? (2 as Level) : UNKNOWN) });
+    counts['luego'] = { ahead: 2 };
+    const f = facts({ counts, outside: (w) => w === 'w1', level: (w) => (w === 'w2' ? (2 as Level) : UNKNOWN) });
     const words = wordsOf('before', f).map((c) => c.word);
-    // w1 is a name; w2 has a level, so 19 of the book's 20 most used are left; then the page's words not among them, in order.
-    expect(words.slice(0, 19)).toEqual(['w0', ...Array.from({ length: 18 }, (_, i) => `w${i + 3}`)]);
-    expect(words.slice(19)).toEqual(['luego', 'página', 'w22']);
-    // Once those are sorted, the next round starts with the next page, not with the next most used words.
+    // w1 is a name; w2 has a level; the rest by how often the book uses them.
+    expect(words).toEqual(['w0', ...Array.from({ length: 22 }, (_, i) => `w${i + 3}`), 'luego', 'página']);
+    // Once the 20 most used are sorted, the next round goes on with the next most used, not the next page's words.
     const sorted = (w: string) => w === 'w0' || /^w([2-9]|1\d|20)$/.test(w);
-    expect(wordsOf('before', { ...f, level: (w) => (sorted(w) ? (2 as Level) : UNKNOWN) }).map((c) => c.word)).toEqual(['luego', 'página', 'w22']);
+    expect(wordsOf('before', { ...f, level: (w) => (sorted(w) ? (2 as Level) : UNKNOWN) }).map((c) => c.word)).toEqual(['w21', 'w22', 'w23', 'w24', 'luego', 'página']);
     // A chapter's words only (SF5): those, most used first.
     expect(wordsOf('before', { ...f, only: new Set(['página', 'w5', 'w9']) }).map((c) => c.word)).toEqual(['w5', 'w9', 'página']);
+  });
+
+  it('counts the forms of one dictionary word together, and offers it once, as its most used form (Ane 7 Dec)', () => {
+    const lemma: Record<string, string> = { apareciesen: 'aparecer', apareció: 'aparecer', aparece: 'aparecer' };
+    const f = facts({
+      counts: { apareciesen: { ahead: 1 }, apareció: { met: 1, ahead: 3 }, aparece: { ahead: 2 }, acera: { ahead: 5 }, gato: { met: 2, ahead: 2, soon: 1 } },
+      family: (w) => lemma[w] ?? w,
+    });
+    const before = wordsOf('before', f);
+    // 1 + 4 + 2 = 7 uses of aparecer: before acera (5) and gato (4), shown as apareció, its most used form.
+    expect(before.map((c) => c.word)).toEqual(['apareció', 'acera', 'gato']);
+    expect(before[0]).toMatchObject({ met: 1, ahead: 6 });
+    // Every source: one card per dictionary word.
+    expect(wordsOf('tapped', { ...f, tapped: ['aparece', 'apareciesen', 'gato'] }).map((c) => c.word)).toEqual(['aparece', 'gato']);
+    expect(wordsOf('coming-up', { ...f, counts: new Map([...f.counts, ['aparece', { met: 0, ahead: 2, soon: 2 }]]) }).map((c) => c.word)).toEqual(['apareció', 'gato']);
+    // Limited to one sitting's words, the form shown is one of them.
+    expect(wordsOf('before', { ...f, only: new Set(['apareciesen']) }).map((c) => c.word)).toEqual(['apareciesen']);
   });
 
   it('says the words are getting harder when 4 of the last 6 answers were Not sure (SF3)', () => {
