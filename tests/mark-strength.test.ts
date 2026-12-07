@@ -41,11 +41,13 @@ afterEach(() => {
 });
 
 describe('stronger marks', () => {
-  it('are strong when the reader chooses them or the device asks for more contrast', () => {
-    expect(marksAreStrong(false, false)).toBe(false);
-    expect(marksAreStrong(true, false)).toBe(true);
-    expect(marksAreStrong(false, true)).toBe(true);
-    expect(marksAreStrong(true, true)).toBe(true);
+  it('follow the reader\'s choice, else the device asking for more contrast or a language without spaces (R16 S2)', () => {
+    expect(marksAreStrong(null, false, 'es')).toBe(false);
+    expect(marksAreStrong(null, true, 'es')).toBe(true);
+    expect(marksAreStrong(null, false, 'ja')).toBe(true);
+    expect(marksAreStrong(true, false, 'es')).toBe(true);
+    // A choice of Off holds even when the device asks: the switch shows what is drawn.
+    expect(marksAreStrong(false, true, 'es')).toBe(false);
   });
 
   it('are off by default and follow the setting on the page', () => {
@@ -85,8 +87,12 @@ describe('stronger marks', () => {
 
   it('follow the device asking for more contrast, and stop following it when stopped', () => {
     const device = fakeDevice(true);
+    chosenStrongerMarks.value = null;
+    language.value = 'es';
     stop = startMarkStrength();
     expect(html.dataset.marks).toBe('strong');
+    // The switch in Settings says On too.
+    expect(strongerMarks.value).toBe(true);
     device.change(false);
     expect(html.dataset.marks).toBeUndefined();
     stop();

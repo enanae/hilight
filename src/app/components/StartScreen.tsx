@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Level, WordLevel } from '../../types';
 import { percentOf } from '../percent';
@@ -37,10 +37,16 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   useEffect(() => {
     if (!hidden && language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
   }, [hidden]);
+  // Back from a book (More books, closing it): the page opens at its top, not where it was left before (R17 S16).
+  const area = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!hidden && area.current) area.current.scrollTop = 0;
+  }, [hidden]);
 
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
   return (
     <div
+      ref={area}
       id="upload-area"
       class={`upload-area${hidden ? ' hidden' : ''}${dragOver ? ' drag-over' : ''}`}
       onDragOver={(e) => {

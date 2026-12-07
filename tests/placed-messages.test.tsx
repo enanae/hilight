@@ -52,6 +52,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/backup.ts': ['showUndo(describeRestore(summary), () => putLevelsBack(before), at)'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/components/vocab/PanelWord.tsx': ["place: 'vocab-row'"],
+      'app/components/settings/BookCard.tsx': ["place: 'setting', key: CARD_KEY"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],
       'app/components/sort/RoundMarkRest.tsx': ['place: "mark-rest"'],

@@ -39,27 +39,35 @@ export function writtenWithoutSpaces(lang: string): boolean {
   return base === 'zh' || base === 'ja';
 }
 
-/** The setting as the reader sees it in Settings: their choice, or the default for the book's language. */
-export const strongerMarks = computed(() => chosenStrongerMarks.value ?? writtenWithoutSpaces(language.value));
+/** Whether the device asks for more contrast (its accessibility setting), followed while the app runs. */
+const deviceWantsMoreContrast = signal(false);
 
-/** Whether the marks are drawn strong: the setting, or the device's ask. */
-export function marksAreStrong(chosen: boolean, deviceWantsMoreContrast: boolean): boolean {
-  return chosen || deviceWantsMoreContrast;
+/**
+ * Whether the marks are drawn strong: the reader's choice when they made one, else on when the device asks for more
+ * contrast or the language is written without spaces. The switch in Settings shows this same value, so it never says
+ * Off while the marks are drawn strong (R16 S2), and turning it off is obeyed.
+ */
+export function marksAreStrong(chosen: boolean | null, deviceAsks: boolean, lang: string): boolean {
+  return chosen ?? (deviceAsks || writtenWithoutSpaces(lang));
 }
+
+/** The setting as the reader sees it in Settings, and as the marks are drawn. */
+export const strongerMarks = computed(() => marksAreStrong(chosenStrongerMarks.value, deviceWantsMoreContrast.value, language.value));
 
 /** Follow the setting and the device; returns a function that stops. */
 export function startMarkStrength(): () => void {
   const query = typeof window.matchMedia === 'function' ? window.matchMedia(MORE_CONTRAST_QUERY) : null;
-  const deviceWantsMoreContrast = signal(query?.matches ?? false);
+  deviceWantsMoreContrast.value = query?.matches ?? false;
   const onChange = (event: MediaQueryListEvent) => (deviceWantsMoreContrast.value = event.matches);
   query?.addEventListener?.('change', onChange);
   const stop = effect(() => {
     const root = document.documentElement;
-    if (marksAreStrong(strongerMarks.value, deviceWantsMoreContrast.value)) root.dataset.marks = 'strong';
+    if (strongerMarks.value) root.dataset.marks = 'strong';
     else delete root.dataset.marks;
   });
   return () => {
     stop();
     query?.removeEventListener?.('change', onChange);
+    deviceWantsMoreContrast.value = false;
   };
 }

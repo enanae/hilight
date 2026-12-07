@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { SIDE_BY_SIDE } from './use-media';
 import { slipCover } from './slip';
 import { assumedLine, createAssumedLine } from './assumed-line';
@@ -744,15 +745,14 @@ async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> 
 /** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
 export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it.';
 
-/** Placeholder text, for the writer: a file chosen as a book could not be read. */
-const COULD_NOT_OPEN = 'Could not open this book. Check that the .epub file is not damaged.';
 
 /** A file chosen after one that could not be read: what was said about that one no longer applies. */
 function dropOpenErrors(): void {
-  for (const toast of toasts.peek()) if (toast.kind === 'error' && (toast.message === COULD_NOT_OPEN || toast.message === UNSAFE_BOOK)) dismissToast(toast);
+  for (const toast of toasts.peek()) if (toast.kind === 'error' && (OPEN_ERRORS.includes(toast.message) || toast.message === UNSAFE_BOOK)) dismissToast(toast);
 }
 
-async function readEpub(file: Blob, failed = COULD_NOT_OPEN, onLocked?: () => void): Promise<Book | null> {
+/** Open `file` as a book; on failure say why (`failed`, when given, says it instead). */
+async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
@@ -762,7 +762,7 @@ async function readEpub(file: Blob, failed = COULD_NOT_OPEN, onLocked?: () => vo
       return null;
     }
     console.error('[hilight] could not open epub:', error);
-    showError(error instanceof UnsafeArchiveError ? UNSAFE_BOOK : failed);
+    showError(error instanceof UnsafeArchiveError ? UNSAFE_BOOK : (failed ?? whyNotOpened(error)));
     return null;
   }
 }
