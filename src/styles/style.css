@@ -860,9 +860,12 @@ input[type='range'] {
 
 /* How far into the entry the reader is: a thin bar along the foot of the current row, inset to its text, ink on a
    soft track (open points P3, variant C). Only on that row: lengths of other rows read as empty bars (RK1). */
+.toc-row:has(> .toc-progress) {
+  padding-bottom: var(--space-4);
+}
 .toc-progress {
   position: absolute;
-  bottom: var(--space-2);
+  bottom: var(--space-3);
   inset-inline: var(--space-6);
   height: 3px;
   border-radius: var(--radius-pill);

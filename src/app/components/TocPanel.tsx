@@ -345,7 +345,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                   )}
                 </span>
                 {pages && (
-                  <small id={`${id}-pages`} class="toc-pages" lang="en">
+                  <small id={`${id}-pages`} class="toc-pages" lang="en" dir="ltr">
                     {pages}
                   </small>
                 )}
