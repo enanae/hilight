@@ -77,7 +77,7 @@ async function select(page, words, mobile = true) {
   // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
   await page.wholeSheet();
   // The sheet is placed in the frame after it opens.
-  await sleep(150);
+  await page.settled({ atLeast: 150 });
 }
 
 async function choose(page, name) {

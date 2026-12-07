@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const footline = (page) =>
   page.evaluate(() => ({
@@ -21,7 +20,7 @@ const footline = (page) =>
 async function contentsNotes(page) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const notes = await page.evaluate(() =>
     Object.fromEntries([...document.querySelectorAll('#toc-panel .toc-link')].map((b) => [b.querySelector('.toc-name').textContent.trim(), [b.querySelector('.toc-note')?.textContent, b.querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ')])),
   );
@@ -68,7 +67,7 @@ export async function phoneEveryNumberAgrees(ctx) {
 
   // A chapter read to its end, page by page, is ticked.
   await page.goToChapter('La casa del río');
-  await sleep(1000);
+  await page.settled({ atLeast: 1000 });
   // Page down a screen at a time, as a reader scrolls, until the chapter's end is on screen.
   for (let i = 0; i < 40; i++) {
     const atEnd = await page.evaluate(() => {
@@ -78,16 +77,16 @@ export async function phoneEveryNumberAgrees(ctx) {
       return s.scrollTop === before;
     });
     if (atEnd) break;
-    await sleep(300);
+    await page.settled({ atLeast: 300 });
   }
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   // RK4, PG2: the chapter end's warm-up says "Next: … You know N% of its text.", the Known level alone.
   const warmUp = await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup p')?.textContent ?? null);
   if (warmUp !== null) assert.match(warmUp, /^Next: El puente. You know \d+% of its text.$/);
   // Going on reads on: the chapter left behind is ticked; "You are here" moves on.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'El puente' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   notes = await contentsNotes(page);
   assert.equal(notes['La casa del río'], 'Read', `the chapter read to its end is ticked (${JSON.stringify(notes)})`);
   assert.match(notes['El puente'], /^You are here/, 'the chapter after it is where you are, not read');
@@ -118,7 +117,7 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
 
   // The known share grew with twelve words at Known, in the bottom bar and the band alike.
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   const after = await footline(page);
   assert.ok(Number(/^(\d+)%/.exec(after.known)[1]) >= Number(known), `known did not fall (${foot.known} → ${after.known})`);
 

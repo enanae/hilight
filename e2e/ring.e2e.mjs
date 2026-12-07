@@ -226,7 +226,7 @@ export async function phoneSwipeScrollsButNotWhileTheRingIsOpen(ctx) {
   await page.waitFor((t) => window.__e2e.scroller().scrollTop > t + 100, { message: 'the page scrolled by the swipe' }, top);
   // The same swipe after a hold: the ring, and the page stays.
   const held = await page.wordRect('casa', 1, { scroll: true });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   top = await scrollTop(page);
   await page.evaluate(() => {
     window.__moves = { all: 0, cancelled: 0 };
@@ -360,7 +360,7 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
   const before = await levelOf(page, 'casa');
   await page.click(at.x, at.y);
   await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: 'a tap moved casa' }, 'casa', before);
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   const ring = await openRing(page, at);
   await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   await lift(page);

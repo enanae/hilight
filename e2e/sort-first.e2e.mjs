@@ -3,7 +3,6 @@
  * that opens a round of "Before you read" straight away, which ends with the reader's next page as it looks now.
  * At the chapter ends of the first book in a language, "Sort the most used first" sorts that chapter's words.
  */
-import { setTimeout as sleep } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
@@ -175,7 +174,7 @@ export async function phoneNewReaderIsNotOfferedToMarkTheChapterKnown(ctx) {
     s.scrollTop = s.scrollHeight;
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end') && window.__e2e.root().querySelector('.hl-end-banner:not([hidden])'), { message: 'the chapter end' });
-  await sleep(600);
+  await page.settled({ atLeast: 600 });
   const offered = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-chapter-end button')].map((b) => b.textContent.trim()));
   assert.ok(!offered.some((b) => /Mark (them|it)|Sort the most used/.test(b)), `no Mark them Known or Sort: ${offered}`);
   await page.close();

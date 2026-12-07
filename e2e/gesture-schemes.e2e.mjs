@@ -140,7 +140,7 @@ export async function phoneTodayTapJustPastAWordChangesNothing(ctx) {
   const page = await openBook(ctx, 'ring');
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.click(casa.right + 1, casa.y);
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no meaning');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level changed');
   await page.close();

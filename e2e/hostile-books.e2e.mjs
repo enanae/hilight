@@ -57,7 +57,7 @@ function takeRefusedBookMarkup(page) {
 export async function noScriptInABookRuns(ctx) {
   const files = await books(ctx);
   const page = await openApp(ctx, DESKTOP, { book: files['scripts.epub'] });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   assert.equal(await pwned(page), null, 'no script ran on opening');
   const html = await page.evaluate(() => window.__e2e.content().innerHTML);
   for (const banned of ['<script', 'onerror', 'onload', 'onclick', 'onmouseover', 'javascript:', '<iframe', '<object', '<embed', '<form', '<meta', '<base']) {
@@ -70,7 +70,7 @@ export async function noScriptInABookRuns(ctx) {
   });
   assert.ok(link, 'the link text is shown');
   await page.click(link.x, link.y);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   assert.equal(await pwned(page), null, 'no script ran after a press on the link');
   assert.ok(new URL(await page.evaluate(() => location.href)).origin === new URL(ctx.appUrl).origin, 'the page stayed on HiLight');
   await stillUsable(page);
@@ -81,7 +81,7 @@ export async function noScriptInABookRuns(ctx) {
 export async function aBookLoadsNothingFromTheWeb(ctx) {
   const files = await books(ctx);
   const page = await openApp(ctx, DESKTOP, { book: files['outside.epub'] });
-  await sleep(1000);
+  await page.settled({ atLeast: 1000 });
   const html = await page.evaluate(() => window.__e2e.content().innerHTML);
   assert.ok(!html.includes('evil.example/pixel') && !html.includes('poster') && !html.includes('<video') && !html.includes('<audio'), 'nothing in the shown book points at the web');
   // Requests to evil.example would fail the test by themselves (run.mjs); this says so plainly.

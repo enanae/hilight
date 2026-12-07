@@ -118,7 +118,7 @@ export async function phoneDictionaryEntryComesFirst(ctx) {
   assert.equal(line, 'in silence, silentlyDictionary', 'the entry, labelled Dictionary');
   await pickLevel(page, 'Unknown');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-top-message')?.textContent.trim(), { message: 'saved' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   const [row] = await stored(page);
   assert.deepEqual(row.definition, { text: 'in silence, silently', from: 'dictionary' });
 }
@@ -147,7 +147,7 @@ export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
   assert.ok(Math.abs(levelsAfter.y - levelsBefore.y) < 1, 'the levels stay under the finger');
   await pickLevel(page, 'Known');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-top-message')?.textContent.trim(), { message: 'saved' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   const [row] = await stored(page);
   assert.deepEqual(row.definition, { text: 'twice', from: 'yours' });
 }
@@ -280,7 +280,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
       break;
     }
     await page.clickButton('Knew it', { within: '.practice', partial: true });
-    await wait(page, 300);
+    await page.settled({ atLeast: 300 });
     if (await page.evaluate(() => !!window.__e2e.button('Next', document.querySelector('.practice')))) await page.clickButton('Next', { within: '.practice' });
   }
   assert.ok(gap, 'a phrase with no definition comes up with a gap');

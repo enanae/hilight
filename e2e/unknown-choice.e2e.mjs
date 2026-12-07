@@ -100,7 +100,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), { message: 'casa\'s popup at Learning' });
   await tapInRow(page, 'Unknown');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '0', { message: 'casa unknown again' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   assert.equal(await page.evaluate(pressedWord), 'casa', 'the popup stays on the word');
   assert.deepEqual((await row(page)).pressed, ['Unknown'], 'the row as before');
   await page.close();

@@ -17,7 +17,7 @@ async function openSheet(ctx) {
   const word = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the sheet with "house"' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   return page;
 }
 
@@ -29,7 +29,7 @@ export async function theBackGestureClosesTheSheet(ctx) {
   // Word by word, the sheet stays open: still one entry.
   for (let i = 0; i < 3; i++) {
     await page.clickButton('Next word', { within: '.hl-popup' });
-    await wait(page, 150);
+    await page.settled({ atLeast: 150 });
   }
   assert.deepEqual(await history(page), open, 'stepping through words adds no history');
 
@@ -43,7 +43,7 @@ export async function aSheetClosedAnotherWayLeavesNoHistory(ctx) {
   const page = await openSheet(ctx);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed by Escape' });
-  await wait(page, 200);
+  await page.settled({ atLeast: 200 });
   assert.equal((await history(page)).own, false, 'the sheet took its entry off again');
   // A step back now leaves the reader where it is: no sheet comes back, no error.
   const word = await page.wordRect('casa', 0, { scroll: true });
@@ -57,7 +57,7 @@ export async function aDragOnTheHeadingIsTheSheetsAlone(ctx) {
   // The Note tab is on the whole panel: a phone's sheet opens low (story LP1).
   await page.wholeSheet();
   await page.clickButton('Note', { within: '.hl-popup' });
-  await wait(page, 300);
+  await page.settled({ atLeast: 300 });
   await page.evaluate(() => {
     window.__moves = [];
     window.addEventListener('touchmove', (event) => window.__moves.push(event.defaultPrevented), { passive: true });

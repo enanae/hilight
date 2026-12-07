@@ -317,7 +317,7 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the sentence sheet' });
     await page.wholeSheet();
     await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
-    await sleep(400);
+    await page.settled({ atLeast: 400 });
     const seen = await page.evaluate(() => {
       const popup = window.__e2e.popup();
       // Shown from the top of the popup to the top of its controls: the question leads the sheet, outside the part that scrolls.
@@ -354,7 +354,7 @@ export async function phoneOutlineFollowsEachLineOfALongSentence(ctx) {
   // S opens the whole sentence as a phrase (the panel's own "Translate the sentence" translates in place).
   await page.key('s');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-phrase-outline svg path'), { message: 'the outline' });
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   const seen = await page.evaluate(() => {
     const root = window.__e2e.root();
     const words = [...root.querySelectorAll('.hl-word.hl-phrase')];

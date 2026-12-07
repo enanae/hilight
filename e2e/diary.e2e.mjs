@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 export const knownDefects = {};
 
 const PHONE = {};
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
@@ -121,7 +120,7 @@ export async function phoneLastTimeAfterALongGap(ctx) {
     const old = { id: 'old', language: 'es', book, title: kept[0]?.title ?? '', start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
     localStorage.setItem('hilight-diary', JSON.stringify([old]));
   });
-  await sleep(200);
+  await page.settled({ atLeast: 200 });
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('.last-time'), { message: 'Last time', timeout: 15_000 });
   const text = await page.evaluate(() => document.querySelector('.last-time').textContent);
@@ -154,7 +153,7 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
   });
   assert.equal(card.words, 3, 'the three words of the sitting');
   assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this session']);
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   await shot(page, 'diary-chapter-end-dark');
   await page.close();
 }
@@ -177,9 +176,9 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   // Scrolled on and back, the same place in the text is not met twice.
   const total = (s) => s.passed.reduce((n, p) => n + p.n, 0);
   await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 1));
-  await sleep(5500);
+  await page.settled({ atLeast: 5500 });
   await page.evaluate(() => window.__e2e.scroller().scrollBy(0, -1));
-  await sleep(5500);
+  await page.settled({ atLeast: 5500 });
   assert.equal(total(await sittingOf()), total(first), 'the same screen does not count again');
 
   // Mark the rest known at the chapter's end leaves a note with its words; Undo takes it back.

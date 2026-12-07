@@ -64,18 +64,18 @@ export async function chapterEndAfterMarkKnown(ctx) {
         const s = window.__e2e.scroller();
         s.scrollTop = s.scrollHeight;
       });
-      await sleep(300);
+      await page.settled({ atLeast: 300 });
     };
     await end();
     await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
     await end();
     const button = await rectIn(page, '.hl-mark-rest-btn');
     await page.click(button.x, button.y);
-    await sleep(500);
+    await page.settled({ atLeast: 500 });
     const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
     await page.click(yes.x, yes.y);
     await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'the card with Undo' });
-    await sleep(1600);
+    await page.settled({ atLeast: 1600 });
     await shot(page, `ma4-chapter-end-${theme}`);
     await page.close();
   }
