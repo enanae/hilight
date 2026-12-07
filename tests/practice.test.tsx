@@ -154,12 +154,13 @@ describe('practice: the start', () => {
     expect(localStorage.getItem('hilight-practice-size')).toBe('12');
     // Why it is fewer, without a count of what is due (R17).
     expect(screen.getByText('This one is shorter: not as many words need practice now.')).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/\bready\b|\bdue\b|waiting/);
+    // "Longest waiting first" names the order (story GT1), not a count of words waiting.
+    expect(document.body.textContent).not.toMatch(/\bready\b|\bdue\b|waiting(?! first)/);
   });
 
   it('says when there are no saved words, and when nothing is due, without a count', async () => {
     await open();
-    expect(screen.getByText('No saved words yet in Spanish.')).toBeTruthy();
+    expect(screen.getByText('Spanish words you mark come here.')).toBeTruthy();
     // A next step where Start will be: without a book open, the language's starter book.
     expect(screen.getByRole('button', { name: 'Start with a book' })).toBeTruthy();
     cleanup();

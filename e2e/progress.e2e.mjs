@@ -4,7 +4,7 @@
  * - PG1: the bottom bar shows the place and ⋯ only, by default; "Show it" in Settings › Page brings back "64% known",
  *   and ⋯ stays where it was.
  * - PG4: Vocabulary says how often the reader looks words up now and when they began the book, and what "% known"
- *   counts with "Sort this book's unknown words"; after a round of Sort the note folds to "What this counts".
+ *   counts with "Sort this book's unknown words" (the box of what it counts went in GT3: the label and key say it).
  * - PG5: the Diary's All books view opens with Over time, one row per month; This book has none.
  * - PG6: on the start page a book not started says how it compares with the book being read, and a long press shows
  *   the numbers.
@@ -126,27 +126,23 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share-line'), { timeout: 30_000, message: 'the share line' });
   const note = await page.evaluate(() => ({
     share: document.querySelector('#vocab-panel .vt-share-line').textContent,
+    began: document.querySelector('#vocab-panel .vt-share-began-label')?.textContent ?? null,
+    key: document.querySelector('#vocab-panel .vt-share-key').textContent,
     lookups: document.querySelector('#vocab-panel .vt-lookups')?.textContent ?? null,
-    box: document.querySelector('#vocab-panel .vt-counts-box')?.textContent ?? null,
+    box: document.querySelector('#vocab-panel .vt-counts-box'),
   }));
-  assert.match(note.share, /^You know \d+% of this book’s text · \d+% when you began it$/);
+  // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
+  assert.match(note.share, /^\d+%of this book’s textyou marked Known$/);
+  assert.match(note.began, /^\d+% when you began$/);
+  assert.equal(note.key, 'KnownAanot marked yet');
+  assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, 1 in every 25\.$/);
-  assert.match(note.box, /^This counts the words you have marked Known, including words marked all at once, so it can be higher or lower than what you know\. Words you don’t mark stay Unknown\.Sort this book’s unknown words$/);
   await shot(page, 'pg4-vocabulary');
 
-  // Sort this book's unknown words: one round, then the note folds.
+  // Sort this book's unknown words opens Sort with this book's words.
   await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Only the unknown words you have met in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
-  await page.evaluate(() => localStorage.setItem('hilight-sorted-once', '1'));
-  await page.reload();
-  await page.waitFor(() => document.querySelector('#footline .footline-row'), { timeout: 15_000, message: 'the book again' });
-  await page.settled({ atLeast: 2500 });
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-what-counts'), { timeout: 30_000, message: 'What this counts' });
-  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vt-counts-box')), null, 'folded');
-  await page.clickButton('What this counts', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('#vocab-panel .vt-counts-box'), { message: 'the note opened in place' });
   await page.close();
 }
 
@@ -227,10 +223,10 @@ export async function desktopProgressFitsTheColumn(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-lookups'), { timeout: 30_000, message: 'the look-up line' });
   const inside = await page.evaluate(() => {
     const panel = document.querySelector('#vocab-panel').getBoundingClientRect();
-    const box = document.querySelector('#vocab-panel .vt-counts-box').getBoundingClientRect();
+    const box = document.querySelector('#vocab-panel .vt-share').getBoundingClientRect();
     return box.left >= panel.left && box.right <= panel.right;
   });
-  assert.ok(inside, 'the note stays inside the column');
+  assert.ok(inside, 'the share block and its note stay inside the column');
   await shot(page, 'desktop-pg4-vocabulary');
   await page.clickButton('Close', { within: '#footline' });
   await page.openPlace('Diary');

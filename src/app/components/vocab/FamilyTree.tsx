@@ -123,7 +123,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
         onCentre={() => setLook(NOTHING)}
       />
-      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Dark circles are words in this book or ones you have marked; pale ones are new to you.</p>}
+      {circles.some((relative) => !isMet(relative.word)) && <CircleKey />}
       <div class="vb-tpanel">
         {look.word !== null ? (
           <RelativeLook
@@ -188,6 +188,22 @@ interface TreeProps {
 }
 
 /** The circles and their branches, drawn at full size and scaled down to fit a narrow panel. */
+/** What the two kinds of circle mean, drawn (story GT6): a dark dot and a pale ring, each with its few words. */
+function CircleKey(): JSX.Element {
+  return (
+    <p class="vb-circle-key">
+      <span>
+        <span class="vb-key-dot" aria-hidden="true" />
+        in this book or marked
+      </span>
+      <span>
+        <span class="vb-key-dot vb-key-ring" aria-hidden="true" />
+        new to you
+      </span>
+    </p>
+  );
+}
+
 function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMore, onCentre }: TreeProps): JSX.Element {
   const frame = useRef<HTMLDivElement>(null);
   const scale = useFitScale(frame);

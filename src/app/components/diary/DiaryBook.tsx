@@ -23,6 +23,7 @@ import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { Icon } from '../Icon';
+import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { UndoMarks } from './UndoMarks';
 import { OverTime } from './OverTime';
@@ -56,12 +57,16 @@ function DiaryList(): JSX.Element {
   const all = sittings.value;
   const list = sittingsOf(all, lang, scope === 'book' && here ? here : undefined);
   const hits = query.trim() ? sittingsWith(all, lang, query) : null;
+  // A diary with no sitting at all is only its drawing, line and button (story GT6): nothing to search or choose yet.
+  if (all.length === 0) {
+    return (
+      <div class="diary">
+        <NothingYet hasBook={!!book} />
+      </div>
+    );
+  }
   return (
     <div class="diary">
-      {/* The frame's title names the diary (round E, CF1). */}
-      <header class="diary-title">
-        <p>Each time you sit down to read, the book keeps a page.</p>
-      </header>
       <PanelTapHint />
       <label class="diary-search">
         <span class="visually-hidden">Find a word in the diary</span>
@@ -87,12 +92,18 @@ function DiaryList(): JSX.Element {
           )}
           {/* All books opens with how often the reader looks words up, month by month (story PG5); not in This book. */}
           {(scope === 'all' || !here) && <OverTime sittings={all} language={lang} />}
-          {list.length === 0 ? <p class="diary-empty">Nothing here yet. Read a while, and the book keeps a page of it here.</p> : <Days sittings={list} showBook={scope === 'all'} />}
+          {list.length === 0 ? <NothingYet hasBook={!!book} /> : <Days sittings={list} showBook={scope === 'all'} />}
           {all.length > 0 && <ClearDiary />}
         </>
       )}
     </div>
   );
+}
+
+/** An empty diary (story GT6): the drawing, one line, and the way back to reading. */
+function NothingYet({ hasBook }: { hasBook: boolean }): JSX.Element {
+  const close = () => (modal.value = null);
+  return <EmptyPage drawing="diary" line="Each time you read, a page goes here." button={{ label: hasBook ? 'Go on reading' : 'Choose a book', onClick: close }} />;
 }
 
 function Days({ sittings: list, showBook }: { sittings: Sitting[]; showBook: boolean }): JSX.Element {

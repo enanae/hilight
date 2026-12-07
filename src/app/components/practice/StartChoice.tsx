@@ -17,14 +17,11 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
-import { languageName, levels } from '../../state';
+import { languageName } from '../../state';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
-import { knownLevelThere } from '../../warm-up';
-import { knownThere } from '../../../practice/ahead';
-import { withMiddleLine } from '../../known-words';
-import { offPath } from '../../level-order';
-import { percentOf, percentText } from '../../percent';
+import { KnownShareBar } from './KnownShareBar';
+import { chapterPlace } from '../../chapter-place';
 
 export type Source = 'ahead' | 'any' | 'phrases';
 
@@ -65,12 +62,12 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
                   labelClass: 'practice-source-name',
                   label: 'Warm up for the next pages',
                   detail: (
-                    <span class="practice-source-detail">
-                      {ahead.title}. {readinessSentence(ahead.scope, percentText(knownLevelThere(ahead.readiness)))}
-                      {percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) &&
-                        withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness))) !== null &&
-                        ` ${withMiddleLine(levels.value, offPath.value, percentText(knownThere(ahead.readiness)))}`}
-                    </span>
+                    <>
+                      <span class="practice-source-where">
+                        {ahead.title} · {whereAhead(ahead.scope)}
+                      </span>
+                      <KnownShareBar readiness={ahead.readiness} />
+                    </>
                   ),
                 },
               ]
@@ -80,7 +77,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
             class: 'practice-source',
             labelClass: 'practice-source-name',
             label: <>Any of my {languageName(lang)} words</>,
-            detail: <span class="practice-source-detail">The ones that have waited longest, from every book.</span>,
+            detail: <span class="practice-source-detail">Longest waiting first</span>,
           },
         ]}
       />
@@ -171,10 +168,11 @@ function useEnterStarts(canStart: boolean, onStart: () => void): void {
 }
 
 /**
- * "Capítulo III: you know 64% of its text." (story PG2), from the warm-up's scope ("in Capítulo III", or "on the next
- * pages", which says "The next pages: you know 64% of their text.").
+ * Where the warm-up's pages are, after the book's title (story GT1): the next chapter's name ("Capítulo III"), or the
+ * rest of the chapter being read as "next 3 pages", counted as Contents counts them.
  */
-export function readinessSentence(scope: string, percent: string): string {
-  if (scope.startsWith('in ')) return `${scope.slice(3).replace(/[.:;,]+$/u, '')}: you know ${percent} of its text.`;
-  return `The next pages: you know ${percent} of their text.`;
+function whereAhead(scope: string): string {
+  if (scope.startsWith('in ')) return scope.slice(3);
+  const left = Math.round(chapterPlace().facts?.pagesLeft ?? 0);
+  return left > 1 ? `next ${formatCount(left)} pages` : left === 1 ? 'next page' : 'next pages';
 }

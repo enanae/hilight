@@ -352,6 +352,32 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+/* The family tree's key (story GT6): a dark dot for a word met, a pale ring for one new to you, in ink. */
+.vb-circle-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) 14px;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.vb-circle-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.vb-key-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.vb-key-ring {
+  box-sizing: border-box;
+  border: 1.75px solid var(--text);
+  background: none;
+  opacity: 0.45;
+}
 
 /* --- The track of a word's sentences in the book (BookTrack.tsx) --- */
 .vb-track {
@@ -878,28 +904,89 @@
   border-radius: 10px;
 }
 .vt-share-line {
-  margin: 10px 0 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--text);
 }
 .vt-share-line b {
-  color: var(--text);
-  font-weight: 700;
+  font: 600 28px / 1 var(--font-ui);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+/* The bar, its "when you began" notch and the label under the notch (story GT3). */
+.vt-share-track {
+  position: relative;
+  margin: 10px 0 0;
+  padding-bottom: 22px;
 }
 .vt-share-bar {
   display: flex;
-  gap: 2px;
-  height: 4px;
-  margin-top: 5px;
-  border-radius: 2px;
+  height: 12px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
+  background: color-mix(in srgb, var(--unknown) 22%, transparent);
 }
 .vt-share-bar > i {
   display: block;
-  flex: 1 1 0;
-  min-width: 2px;
-  background: var(--level-band, var(--level-text));
+  background: var(--known);
+}
+.vt-share-began {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 16px;
+  margin-inline-start: -1px;
+  background: var(--text);
+}
+.vt-share-began-label {
+  position: absolute;
+  top: 18px;
+  translate: -50% 0;
+  font-size: var(--text-sm);
+  color: var(--text);
+  white-space: nowrap;
+}
+[dir='rtl'] .vt-share-began-label {
+  translate: 50% 0;
+}
+.vt-share-began-label[data-edge='start'] {
+  translate: -1px 0;
+}
+.vt-share-began-label[data-edge='end'] {
+  translate: calc(-100% + 1px) 0;
+}
+[dir='rtl'] .vt-share-began-label[data-edge='start'] {
+  translate: 1px 0;
+}
+[dir='rtl'] .vt-share-began-label[data-edge='end'] {
+  translate: calc(100% - 1px) 0;
+}
+.vt-share-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 6px 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.vt-share-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.vt-share-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--known);
+}
+.vt-share-aa {
+  padding: 0 3px;
+  font: 500 var(--text-base) var(--font-book);
 }
 .vt-orders {
   margin-top: 12px;
@@ -1788,21 +1875,4 @@
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
-}
-.vt-counts-box {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  align-self: stretch;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-.vt-counts-box > p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-muted);
 }

@@ -36,17 +36,6 @@ effect(() => void writeStored(SIZE_KEY, String(sortSize.value)));
 /** The sort under way, or the one closed half done; null when there is none. */
 export const sort = signal<Sort | null>(readSort());
 
-/**
- * The reader has finished a round of Sort, from anywhere (story PG4): Vocabulary's note on what "% known" counts then
- * folds to a small "What this counts" button. Kept on this device.
- */
-export const SORTED_ONCE_KEY = 'hilight-sorted-once';
-export const sortedOnce = signal(readStored(SORTED_ONCE_KEY) === '1');
-effect(() => {
-  if (sort.value?.step !== 'end' || sortedOnce.peek()) return;
-  sortedOnce.value = true;
-  writeStored(SORTED_ONCE_KEY, '1');
-});
 effect(() => void writeStored(SORT_KEY, sort.value ? JSON.stringify(sort.value) : ''));
 
 /** Only these words (one sitting's, from the diary, story SP10) while Sort is open; null for every word. */
