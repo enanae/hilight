@@ -41,11 +41,20 @@ describe('what search engines and AI assistants read', () => {
     expect(structuredSummary().description).toBe(description);
   });
 
+  it('keeps the description within the length search engines show (Bing flags under 25 or over 160 characters)', () => {
+    expect(description.length).toBeGreaterThanOrEqual(25);
+    expect(description.length).toBeLessThanOrEqual(160);
+  });
+
   it('shows crawlers that do not run the script the start screen’s text, not only that it needs JavaScript', () => {
     const text = page.querySelector('noscript')?.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(text).toContain('Read books in the language you are learning');
     expect(text).toContain('HiLight remembers your words across every book');
     expect(text).toContain('needs JavaScript');
+  });
+
+  it('gives crawlers that do not run the script a main heading, as the app’s header does', () => {
+    expect(page.querySelector('noscript h1')?.textContent).toBe('HiLight');
   });
 
   it('is a free web app in the structured summary', () => {
