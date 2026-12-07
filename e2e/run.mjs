@@ -16,10 +16,10 @@
  * 77 no Chrome was found (CI can treat it as skipped).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
@@ -402,6 +402,18 @@ async function main() {
 
 // ─── Side by side (--jobs) ─────────────────────────────────────────────
 
+/** Copy a folder as hard links (in no time, with no space), copying for real the files `ownCopy` names. */
+function linkTree(from, to, ownCopy) {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const source = join(from, entry.name);
+    const target = join(to, entry.name);
+    if (entry.isDirectory()) linkTree(source, target, ownCopy);
+    else if (ownCopy(source)) copyFileSync(source, target);
+    else linkSync(source, target);
+  }
+}
+
 /**
  * Deal the test files out to JOBS runs of this script, longest first (by line count, a stand-in for time), and
  * run them at once. Each run gets its own Chrome, server and port, and its own copy of the build: a test may
@@ -425,13 +437,8 @@ async function runSideBySide(tests, runStarted) {
   const children = shares.map((share, i) => {
     const dir = join(ARTIFACTS, `build-${i + 1}`);
     rmSync(dir, { recursive: true, force: true });
-    const linked = spawnSync('cp', ['-al', BUILD, dir]);
-    if (linked.status !== 0) throw new Error(`could not copy the build to ${dir}: ${linked.stderr}`);
-    // Files a test or the run writes get copies of their own, so a write does not reach the other copies.
-    for (const own of ['sw.js', 'e2e-forms']) {
-      rmSync(join(dir, own), { recursive: true, force: true });
-      spawnSync('cp', ['-r', join(BUILD, own), join(dir, own)]);
-    }
+    // Files a test or the run writes (sw.js, e2e-forms/) get copies of their own, so a write does not reach the other copies.
+    linkTree(BUILD, dir, (path) => /^(sw\.js|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--files=${share.files.join(',')}`, ...filters], {
       cwd: ROOT,
