@@ -83,6 +83,7 @@ export async function helpComesBackWhereItWasLeft(ctx) {
     const page = await openSpanish(ctx, size);
     await page.openPlace('Help');
     await page.waitFor(() => document.querySelector('.modal.help-content'), { message: 'Help open' });
+    await page.clickButton('Your words', { within: '.modal.help-content' });
     await page.evaluate(() => window.__e2e.button('Privacy', '.modal.help-content').scrollIntoView({ block: 'center' }));
     const before = await buttonRect(page, 'Privacy', '.modal.help-content');
     await page.clickButton('Privacy', { within: '.modal.help-content' });
