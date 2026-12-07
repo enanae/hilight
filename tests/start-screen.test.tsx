@@ -59,7 +59,7 @@ describe('guessing the language a new reader is learning', () => {
 describe('a new reader', () => {
   it('is told what HiLight does and asked which language they are learning', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Read books in the language you are learning' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Language you are learning: / }).closest('p')?.textContent).toMatch(/^I am learning /);
     expect(screen.queryByRole('heading', { name: 'Keep reading' })).toBeNull();
   });
@@ -109,7 +109,7 @@ describe('a returning reader', () => {
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(Array.from(container.querySelectorAll('.start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
     expect(screen.getByRole('heading', { name: 'Keep reading' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Read books in the language you are learning' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeNull();
   });
 
   it('goes on with the book read last with one tap, and reopens another from its row', () => {
