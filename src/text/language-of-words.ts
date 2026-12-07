@@ -31,9 +31,19 @@ const MIN_SHARE = 0.15;
 /** How many times the runner-up's count the winner's must be, at least: Danish and Norwegian, say, stay untold. */
 const MARGIN = 1.4;
 
+/**
+ * The sample's words as the lists write them: composed (a Vietnamese or Turkish book may store "ủ" or "ç" as a
+ * letter and a separate mark), lower case, and the Turkish İ as i (lower-cased without the language's rules, İ
+ * becomes i and a dot above).
+ */
+function wordsOf(sample: string): string[] {
+  const lower = sample.normalize('NFC').toLowerCase().replace(/i\u0307/g, 'i');
+  return lower.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+}
+
 /** The language of a sample of text by its common words, or null when the sample is short or no language clearly wins. */
 export function languageOfWords(sample: string): string | null {
-  const words = sample.toLowerCase().match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+  const words = wordsOf(sample);
   if (words.length < MIN_WORDS) return null;
   const counts = [...WORDS].map(([language, common]) => ({ language, count: words.filter((word) => common.has(word)).length }));
   counts.sort((a, b) => b.count - a.count);
