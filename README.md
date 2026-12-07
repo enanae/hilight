@@ -9,6 +9,12 @@ Read epub books in the language you are learning, and see how well you know ever
   <img src="docs/readme/dark.png" width="300" alt="The same page in the dark scheme: new words underlined, a learning word highlighted, known words plain." />
 </p>
 
+<p>
+  <img src="docs/readme/start.png" width="200" alt="The start page: pick the language you are learning and open a free starter book." />
+  <img src="docs/readme/sort.png" width="200" alt="Sort words: one word at a time in a sentence from the book, Know it or Not sure." />
+  <img src="docs/readme/practice.png" width="200" alt="A Practice card: the word in its sentence, three definitions to pick from, and its steps Recognise, Remember and Produce." />
+</p>
+
 Underlined: unknown. Highlighted: learning. Plain: known.
 
 Tested with English, Spanish, French, German, Italian, Japanese, Korean, Chinese and Norwegian. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
