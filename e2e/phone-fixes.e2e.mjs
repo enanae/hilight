@@ -321,7 +321,7 @@ export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
   await page.settled({ atLeast: 300 });
   const low = await page.evaluate(() => {
     // Above the footline and anything over the page's foot (the toast that says the phrase was kept).
-    const covers = [...document.querySelectorAll('#footline, .toast, .slip, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
+    const covers = [...document.querySelectorAll('#footline, .toast, .message-line, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
     const foot = Math.min(...covers.map((r) => r.top), innerHeight);
     const words = window.__e2e.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < foot - 4);
     const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];

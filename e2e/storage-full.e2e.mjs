@@ -184,7 +184,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     await page.waitForBook();
 
     const marked = await markWords(page, WORDS);
-    await page.waitFor(() => [...document.querySelectorAll('.slip-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
+    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
     await savePhrase(page);
     await writeNote(page);
     const said = await messages(page);

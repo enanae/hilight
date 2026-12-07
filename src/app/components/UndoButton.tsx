@@ -8,7 +8,7 @@ import { undoLabel } from '../message-words';
 export function UndoButton({ message, label, onUndo, class: extra }: { message: string; label?: string; onUndo: (event: MouseEvent) => void; class?: string }): JSX.Element {
   return (
     <button type="button" class={extra ? `btn btn-secondary btn-small undo-button ${extra}` : 'btn btn-secondary btn-small undo-button'} onClick={onUndo}>
-      {label ?? undoLabel(message)}
+      <span class="btn-label">{label ?? undoLabel(message)}</span>
     </button>
   );
 }

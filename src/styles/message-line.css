@@ -113,14 +113,18 @@
   color: var(--text-muted);
 }
 
+/* The label, not the button, is cut: a clipped button would clip its 44 px finger target (.btn-small::after) too. */
 .message-line .undo-button,
 .message-line .message-line-act {
   flex: none;
   max-width: 50%;
-  overflow: hidden;
   font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.message-line .btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The page's line: full width just above the bottom bar (Toasts.tsx lifts it above a pinned footer). */

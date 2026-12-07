@@ -85,7 +85,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
       {undo && <UndoButton message={text} onUndo={undo} />}
       {action && (
         <button type="button" class="btn btn-secondary btn-small message-line-act" onClick={() => action.run()}>
-          {action.label}
+          <span class="btn-label">{action.label}</span>
         </button>
       )}
     </div>
