@@ -10,7 +10,11 @@
  * localStorage, so they survive reloads.
  */
 import { readStored, writeStored } from '../storage';
+import { signal } from '@preact/signals';
 import { ask, withdraw } from './requests';
+
+/** Bumped when a copy is saved, for the places that say when the last one was. */
+export const copySavedVersion = signal(0);
 
 export const BACKUP_REMINDER_KEY = 'hilight-backup-reminder';
 /** Changes between reminders. */
@@ -29,6 +33,8 @@ interface Tally {
   since?: number;
   /** When the reminder was last shown. */
   remindedAt?: number;
+  /** When a copy was last saved here (story KW5). */
+  savedAt?: number;
 }
 
 const count = (value: unknown): number => (Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : 0);
@@ -43,6 +49,7 @@ function read(): Tally {
       reminded: Math.min(count(parsed?.reminded), changed),
       since: time(parsed?.since),
       remindedAt: time(parsed?.remindedAt),
+      savedAt: time(parsed?.savedAt),
     };
   } catch {
     return { changed: 0, reminded: 0 };
@@ -94,8 +101,14 @@ export function remindIfDue(busy: () => boolean, backUp: () => void): void {
   });
 }
 
+/** When a copy of the words was last saved here (ms), if ever. */
+export function lastCopySaved(): number | undefined {
+  return read().savedAt;
+}
+
 /** A backup was made: the count starts again, and a reminder still on screen goes. */
-export function backupMade(): void {
-  write({ changed: 0, reminded: 0 });
+export function backupMade(now = Date.now()): void {
+  write({ changed: 0, reminded: 0, savedAt: now });
+  copySavedVersion.value++;
   withdraw('backup');
 }

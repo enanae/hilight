@@ -1,0 +1,101 @@
+/* Copies of your words (CopiesPlace.tsx, stories KW3-KW5): a desk place in the Settings look, inset cards on the desk. */
+.frame-page.copies-place > .frame-body.modal-body {
+  background: var(--desk);
+}
+.copies-place .frame-body + .frame-last {
+  border-top: none;
+}
+.copies-place .copies-last,
+.copies-place .copies-none {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+.copies-place .copies-warning {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+.copies-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+}
+.copies .try-hint {
+  margin: 0;
+}
+.copies > .try-hint,
+.copies > .copies-actions {
+  padding-inline: var(--space-2);
+}
+.copies-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.copies-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-lg);
+}
+.copies-row:last-child {
+  border-bottom: none;
+}
+.copies-row dt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.copies-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.copies-changes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.copies-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.copies-change:last-child {
+  border-bottom: none;
+}
+.copies-change-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+.copies-change-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-lg);
+}
+.copies-change-text > .try-hint {
+  font-size: var(--text-sm);
+}
+.copies-undo-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.copies-undo-question > p {
+  color: var(--text);
+  margin: 0;
+}
+.copies-see-all {
+  align-self: flex-start;
+}

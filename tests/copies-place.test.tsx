@@ -1,0 +1,220 @@
+/**
+ * Copies of your words (stories KW3, KW4, KW5): saving and opening copies in a place of their own, what a copy would
+ * do shown before anything changes, and the changes to many words at once with an Undo that lasts.
+ */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CopiesPlace, gapText, whenText } from '../src/app/components/CopiesPlace';
+import { DataPage } from '../src/app/components/settings/DataPage';
+import { copyQuestion } from '../src/app/copies';
+import { language, modal, placedMessage, toasts } from '../src/app/state';
+import { listChanges, forgetChange, recordChange } from '../src/vocab/changes';
+import { vocabulary } from '../src/vocab/vocabulary';
+
+function fileInput(): HTMLInputElement {
+  return document.querySelector('.backup-open-input') as HTMLInputElement;
+}
+
+function choose(contents: string, name = 'b.json'): void {
+  fireEvent.change(fileInput(), {
+    target: {
+      files: [new File([contents], name, { type: 'application/json' })],
+    },
+  });
+}
+
+/** Catches the copy the place downloads: its file name and its text. */
+function catchDownload(): {
+  name: () => string;
+  text: () => Promise<string>;
+  done: () => boolean;
+  restore(): void;
+} {
+  let blob: Blob | null = null;
+  let name = '';
+  URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
+    blob = b as Blob;
+    return 'blob:backup';
+  });
+  URL.revokeObjectURL = vi.fn();
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    name = this.download;
+  });
+  return {
+    name: () => name,
+    text: () => (blob as unknown as Blob).text(),
+    done: () => click.mock.calls.length > 0,
+    restore: () => click.mockRestore(),
+  };
+}
+
+/** What the place says under its buttons: its message, without its Undo. */
+function said(): string | undefined {
+  expect(toasts.value).toEqual([]);
+  return document.querySelector('.data-row-message .placed-message-text')?.textContent ?? undefined;
+}
+
+const copy = (words: unknown[], extra: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    app: 'hilight',
+    backup: 1,
+    created: '',
+    words,
+    settings: {},
+    ...extra,
+  });
+
+beforeEach(async () => {
+  language.value = 'es';
+  await vocabulary.set(
+    'es',
+    vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })),
+  );
+  for (const change of await listChanges()) await forgetChange(change.id);
+  toasts.value = [];
+  placedMessage.value = null;
+  copyQuestion.value = null;
+  modal.value = 'copies';
+});
+
+afterEach(() => cleanup());
+
+describe('Copies of your words', () => {
+  it('is opened from Settings, which keep only a way to it', () => {
+    modal.value = 'settings';
+    render(<DataPage />);
+    expect(screen.queryByRole('button', { name: 'Back up' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Copies of your words' }));
+    expect(modal.value).toBe('copies');
+  });
+
+  it('saves a copy with every language, named by device and day, and says when it was saved', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
+    const download = catchDownload();
+    render(<CopiesPlace />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save a copy' }));
+    await waitFor(() => expect(download.done()).toBe(true));
+    download.restore();
+    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
+    const file = JSON.parse(await download.text()) as {
+      words: { language: string; word: string }[];
+    };
+    expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
+    await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?/));
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Last copy saved \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No words changed since\.$/);
+  });
+
+  it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {
+    const now = Date.now();
+    await vocabulary.set('es', [
+      { word: 'casa', level: 1 },
+      { word: 'perro', level: 2 },
+    ]);
+    render(<CopiesPlace />);
+    choose(
+      copy(
+        [
+          { language: 'es', word: 'gato', level: 2 },
+          { language: 'es', word: 'casa', level: 2, changed: now + 60_000 },
+          {
+            language: 'es',
+            word: 'perro',
+            level: 1,
+            changed: now - 86_400_000,
+          },
+        ],
+        {
+          created: new Date(now - 3 * 86_400_000).toISOString(),
+          device: 'iPad',
+        },
+      ),
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add from this copy' })).toBeTruthy());
+    const rows = [...document.querySelectorAll('.copies-row')].map((r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`);
+    expect(rows).toEqual([
+      expect.stringMatching(/^Saved on an iPad: \w{3} \d{1,2} \w{3}, \d\d:\d\d$/),
+      'Words in it: 3',
+      'Words on this computer: 2',
+      'New words from the copy: 1',
+      'Newer in the copy, take its level: 1',
+      'Changed here since, stay as they are: 1',
+      'Known: 1 → 3',
+    ]);
+    expect(screen.getByText('Saved 3 days before your last change here.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Open a copy' })).toBeTruthy());
+    expect(vocabulary.level('es', 'gato')).toBe(0);
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+  });
+
+  it('adds from a copy, keeps the change in Changes, and its Undo asks with numbers', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    render(<CopiesPlace />);
+    choose(
+      copy([
+        { language: 'es', word: 'gato', level: 2 },
+        { language: 'es', word: 'luna', level: 1 },
+        { language: 'es', word: 'casa', level: 2 },
+      ]),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Add from this copy' }));
+    await waitFor(() => expect(said()).toBe('Added from the copy: 2 words in 1 language. 1 word you changed here since stays as it is.'));
+    expect(vocabulary.level('es', 'gato')).toBe(2);
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(await screen.findByText('Added from a copy')).toBeTruthy();
+    expect(document.querySelector('.copies-change .try-hint')?.textContent).toMatch(/^Today, \d\d:\d\d · Spanish · 2 added$/);
+
+    // The reader changes one of them since: it stays.
+    await vocabulary.set('es', [{ word: 'luna', level: 2 }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Undo 2 words? 1 you changed since stays as it is.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo 1' }));
+    await waitFor(() => expect(vocabulary.level('es', 'gato')).toBe(0));
+    expect(vocabulary.level('es', 'luna')).toBe(2);
+    await waitFor(() => expect(screen.queryByText('Added from a copy')).toBeNull());
+    expect(await listChanges()).toEqual([]);
+  });
+
+  it('lists the newest changes first, three at a time', async () => {
+    for (const word of ['a', 'b', 'c', 'd']) {
+      await vocabulary.set('es', [{ word, level: 2 }]);
+      await recordChange('es', { kind: 'rest-of-chapter', book: 'Marianela' }, [{ word, level: 0 }], () => 2);
+    }
+    render(<CopiesPlace />);
+    await waitFor(() => expect(document.querySelectorAll('.copies-change')).toHaveLength(3));
+    fireEvent.click(screen.getByRole('button', { name: 'See all 4' }));
+    expect(document.querySelectorAll('.copies-change')).toHaveLength(4);
+    expect(document.querySelector('.copies-change')?.textContent).toContain('Rest of a chapter marked Known');
+    expect(document.querySelector('.copies-change')?.textContent).toContain('1 word · Marianela');
+  });
+
+  it('opens an older word list too', async () => {
+    render(<CopiesPlace />);
+    choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add from this copy' }));
+    await waitFor(() => expect(said()).toBe('Imported 2 words.'));
+  });
+
+  it('reports a file that is not a copy', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<CopiesPlace />);
+    choose('not json', 'vocab.json');
+    await waitFor(() => expect(said()).toBe('That file is not a HiLight backup or word list.'));
+  });
+});
+
+describe('dates in Copies', () => {
+  const now = new Date(2026, 11, 7, 12).getTime();
+  it("says when a change was in the reader's words", () => {
+    expect(whenText(new Date(2026, 11, 7, 11, 2).getTime(), now)).toBe('Today, 11:02');
+    expect(whenText(new Date(2026, 11, 6, 9).getTime(), now)).toBe('Yesterday');
+    expect(whenText(new Date(2026, 11, 5, 9).getTime(), now)).toBe('5 Dec');
+  });
+  it('says how long before', () => {
+    const day = 86_400_000;
+    expect(gapText(3 * day)).toBe('3 days');
+    expect(gapText(49 * day)).toBe('7 weeks');
+    expect(gapText(150 * day)).toBe('5 months');
+  });
+});

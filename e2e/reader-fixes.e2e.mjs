@@ -13,7 +13,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { zipStored } from './fixtures/zip.mjs';
-import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -251,13 +251,11 @@ export async function backupSaysWhatItSaved(ctx) {
     const r = await page.wordRect(word, 0);
     await page.click(r.x, r.y);
   }
-  // Back up is on Settings' Data page, beside Open a backup (story DD4).
-  await openSettingsAt(page, 'data');
-  await page.evaluate(() => [...document.querySelectorAll('.modal button')].find((b) => b.textContent.trim() === 'Back up').scrollIntoView({ block: 'center' }));
-  await sleep(300);
-  await page.clickButton('Back up', { within: '.modal' });
+  // Saved in Copies of your words (story KW5).
+  await openCopies(page);
+  await page.clickButton('Save a copy', { within: '.copies-place' });
   // Said under the buttons (round A, MA4), not as a toast.
-  const notice = await page.waitFor(() => document.querySelector('.modal .data-row-message')?.textContent, { message: 'the backup notice' });
+  const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent, { message: 'the backup notice' });
   assert.match(notice, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases and 0 notes\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
@@ -579,11 +577,10 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   const file = join(ctx.tempDir('words'), 'words.json');
   const words = Array.from({ length: 300 }, (_, i) => ({ language: 'es', word: `palabra${String(i).padStart(3, '0')}`, level: 1 + (i % 2) }));
   writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, created: '2026-11-30T00:00:00Z', words, settings: {} }));
-  // Opened from Settings' Data page, where Back up and Open a backup sit (story DD4).
-  await openSettingsAt(page, 'data');
-  await page.setInputFiles('.backup-open-input', [file]);
-  // A restore that changed words says so with Undo beside it.
-  await page.waitFor(() => /Restored 300 words.*Undo/.test(document.querySelector('.modal .data-row-message')?.textContent ?? ''), { message: 'the words imported' });
+  // Opened in Copies of your words (story KW5): what it would do is shown first (KW3).
+  await openCopies(page);
+  const said = await addFromCopy(page, file);
+  assert.match(said, /^Added from the copy: 300 words/);
   await closeSettings(page);
   await sleep(500);
   const start = await page.evaluate(() => window.__dict.count);

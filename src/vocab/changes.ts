@@ -1,0 +1,225 @@
+/**
+ * Changes to many words at once, kept for 30 days so that each can be undone later (story KW4): opening a copy of
+ * the reader's words, forms of a word listed under one word, words marked Known when the reader turned the page, the
+ * rest of a chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen
+ * (R20, L1); this record does not.
+ *
+ * Each record keeps, per word, the level before and after. Undo sets back only the words that still have the level the
+ * change gave them: a word the reader changed since stays as it is. A word set back counts as set by the reader (it
+ * gets today's date), so forms put together later never change it again.
+ *
+ * Kept in its own IndexedDB database, in the same browser storage as the words: it is not a copy, and never called one.
+ */
+import { type DBSchema, type IDBPDatabase } from 'idb';
+import { signal } from '@preact/signals';
+import type { Level } from '../types';
+import { DatabaseBlockedError, DatabaseTimeoutError, open } from './db';
+
+/** How long a change can be undone. */
+export const KEEP_CHANGES_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** What made the change, in the reader's terms. */
+export type ChangeCause =
+  /** A copy of the reader's words was opened here: when it was saved, and on what kind of device. */
+  | { kind: 'copy'; savedAt?: number; device?: string }
+  /** Printed forms now listed under their dictionary form: one word's (`into`, `forms`), or several words'. `kept` says which level stayed. */
+  | {
+      kind: 'forms';
+      into?: string;
+      forms?: string[];
+      kept: 'set' | 'further' | 'both';
+    }
+  /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
+  | { kind: 'read-past'; book?: string }
+  /** The rest of a chapter marked Known from the chapter's end. */
+  | { kind: 'rest-of-chapter'; book?: string }
+  /** Words set back to Unknown from Settings. */
+  | { kind: 'forget'; book?: string };
+
+export interface WordChange {
+  word: string;
+  before: Level;
+  after: Level;
+}
+
+export interface ChangeRecord {
+  id: string;
+  /** When it happened (ms). */
+  at: number;
+  language: string;
+  cause: ChangeCause;
+  words: WordChange[];
+}
+
+/** The level store the undo reads and writes. */
+export interface LevelsHere {
+  load(language: string): Promise<void>;
+  level(language: string, word: string): Level;
+  set(language: string, entries: { word: string; level: Level }[], options?: { exact?: boolean }): Promise<{ word: string; level: Level }[]>;
+}
+
+/** Each stored row's level now, for `after` of recordChange: the rows a change wrote, a form's own row set to none included. */
+export function rowLevels(saved: readonly { word: string; level: Level }[]): (word: string) => Level {
+  const now = new Map(saved.map(({ word, level }) => [word, level]));
+  return (word) => now.get(word) ?? 0;
+}
+
+/** Bumped on every change to the list, for the places that show it. */
+export const changesVersion = signal(0);
+
+interface ChangeSchema extends DBSchema {
+  changes: { key: string; value: ChangeRecord };
+}
+
+let changeDb: Promise<IDBPDatabase<ChangeSchema>> | null = null;
+
+function changes(): Promise<IDBPDatabase<ChangeSchema>> {
+  changeDb ??= open<ChangeSchema>(
+    'hilight-changes',
+    1,
+    (db) => {
+      if (!db.objectStoreNames.contains('changes')) db.createObjectStore('changes', { keyPath: 'id' });
+    },
+    () => (changeDb = null),
+    ['changes'],
+  ).catch((error: unknown) => {
+    if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) changeDb = null;
+    throw error;
+  });
+  return changeDb;
+}
+
+/** Close the connection so the next call reopens it. For tests that replace the database. */
+export async function closeChangeDatabase(): Promise<void> {
+  const pending = changeDb;
+  changeDb = null;
+  (await pending?.catch(() => null))?.close();
+}
+
+let lastId = 0;
+function newId(now: number): string {
+  lastId = Math.max(lastId + 1, now);
+  return String(lastId);
+}
+
+/** One calendar day, in the reader's time zone. */
+function sameDay(a: number, b: number): boolean {
+  return new Date(a).toDateString() === new Date(b).toDateString();
+}
+
+/** Whether a new change of this cause joins the record before it (pages turned in one book on one day are one line). */
+function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: number): boolean {
+  return (
+    record.language === language &&
+    record.cause.kind === 'read-past' &&
+    cause.kind === 'read-past' &&
+    record.cause.book === cause.book &&
+    sameDay(record.at, now)
+  );
+}
+
+/**
+ * Keep a change to many words. `before` is each word's level before it (what vocabulary.set returned), `after` the
+ * level it was given. Words whose level did not change are left out; with none left, nothing is kept. Returns the
+ * record's id (for a toast's Undo, which takes the record away), or null. Never rejects: the change itself is done.
+ */
+export async function recordChange(
+  language: string,
+  cause: ChangeCause,
+  before: readonly { word: string; level: Level }[],
+  after: (word: string) => Level,
+  now = Date.now(),
+): Promise<string | null> {
+  const words = before.map(({ word, level }) => ({ word, before: level, after: after(word) })).filter((w) => w.before !== w.after);
+  if (words.length === 0) return null;
+  try {
+    const db = await changes();
+    const all = await db.getAll('changes');
+    const tx = db.transaction('changes', 'readwrite');
+    for (const old of all) if (now - old.at > KEEP_CHANGES_MS) void tx.store.delete(old.id);
+    const latest = all.filter((r) => now - r.at <= KEEP_CHANGES_MS).sort((a, b) => b.at - a.at)[0];
+    let record: ChangeRecord;
+    if (latest && joins(latest, language, cause, now)) {
+      // A word marked twice keeps the level it had before the first time.
+      const byWord = new Map(latest.words.map((w) => [w.word, w]));
+      for (const w of words)
+        byWord.set(w.word, {
+          word: w.word,
+          before: byWord.get(w.word)?.before ?? w.before,
+          after: w.after,
+        });
+      record = { ...latest, at: now, words: [...byWord.values()] };
+    } else record = { id: newId(now), at: now, language, cause, words };
+    await Promise.all([tx.store.put(record), tx.done]);
+    changesVersion.value++;
+    return record.id;
+  } catch (error) {
+    console.error('[hilight] could not keep the change for a later undo:', error);
+    return null;
+  }
+}
+
+/** The changes of the last 30 days, newest first. */
+export async function listChanges(now = Date.now()): Promise<ChangeRecord[]> {
+  try {
+    const all = await (await changes()).getAll('changes');
+    return all.filter((r) => now - r.at <= KEEP_CHANGES_MS).sort((a, b) => b.at - a.at);
+  } catch {
+    return [];
+  }
+}
+
+/** Take a change off the list (its one-shot Undo was used, or it was undone here). */
+export async function forgetChange(id: string): Promise<void> {
+  try {
+    await (await changes()).delete('changes', id);
+    changesVersion.value++;
+  } catch {
+    // Nothing kept, nothing to take away.
+  }
+}
+
+/** Take words out of a change (their one-shot Undo was used); a change left with none goes. */
+export async function dropWords(id: string | null, words: readonly string[]): Promise<void> {
+  if (!id) return;
+  try {
+    const db = await changes();
+    const record = await db.get('changes', id);
+    if (!record) return;
+    const gone = new Set(words);
+    const left = record.words.filter((w) => !gone.has(w.word));
+    if (left.length === 0) await db.delete('changes', id);
+    else await db.put('changes', { ...record, words: left });
+    changesVersion.value++;
+  } catch {
+    // Nothing kept, nothing to take away.
+  }
+}
+
+export interface UndoPlan {
+  /** Words that still have the level the change gave them: they go back. */
+  back: { word: string; level: Level }[];
+  /** Words the reader changed since: they stay as they are. */
+  stay: number;
+}
+
+/** What undoing a change would do now. */
+export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promise<UndoPlan> {
+  await levels.load(record.language);
+  const back: UndoPlan['back'] = [];
+  let stay = 0;
+  for (const w of record.words) {
+    if (levels.level(record.language, w.word) === w.after) back.push({ word: w.word, level: w.before });
+    else stay++;
+  }
+  return { back, stay };
+}
+
+/** Undo a change: set back the words that still have its level, and take it off the list. Returns how many went back. */
+export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<number> {
+  const { back } = await planUndo(record, levels);
+  // On the very rows the change wrote (a form's own row too); every level set gets today's date, as one the reader set.
+  const changed = back.length > 0 ? await levels.set(record.language, back, { exact: true }) : [];
+  await forgetChange(record.id);
+  return changed.length;
+}

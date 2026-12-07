@@ -12,6 +12,8 @@ import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { KNOWN, UNKNOWN } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
+import { dropWords, recordChange, rowLevels } from '../vocab/changes';
+import { titleOf } from './book-titles';
 import { reader } from './actions';
 import { noteBulkMark } from './diary';
 import { definition, language, levels, showUndo } from './state';
@@ -109,10 +111,15 @@ async function markReadPast(): Promise<void> {
   if (previous.length === 0) return;
   noteBulkMark(lang, words, KNOWN);
   const undo = undoSet(vocabulary, lang, previous);
+  // Kept in Changes too, one line per book and day, where it can be undone for 30 days (story KW4).
+  const book = reader.book.peek();
+  const recorded = recordChange(lang, { kind: 'read-past', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
   const count = words.length === 1 ? '1 word' : `${formatCount(words.length)} words`;
   showUndo(`Marked ${count} ${levels.peek().at(-1)!.name} as you read past them.`, async () => {
     const back = await undo();
     noteBulkMark(lang, words, KNOWN, true);
+    // The line in Changes keeps the day's other pages: only these words leave it.
+    await dropWords(await recorded, previous.map((p) => p.word));
     return back;
   });
 }

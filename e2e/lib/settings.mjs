@@ -34,3 +34,18 @@ export async function closeSettings(page) {
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
 }
+
+/** Open Copies of your words (story KW5) the way a reader does from a book: Settings, Data, then its button. */
+export async function openCopies(page) {
+  await openSettingsAt(page, 'data');
+  await page.clickButton('Copies of your words', { within: '.modal', reveal: true });
+  await page.waitFor(() => document.querySelector('.copies-place .copies-actions'), { message: 'Copies of your words open' });
+}
+
+/** In Copies of your words, open a copy file and add from it (story KW3): what it would do is shown first. */
+export async function addFromCopy(page, file) {
+  await page.setInputFiles('.copies-place .backup-open-input', [file]);
+  await page.waitFor(() => window.__e2e.button('Add from this copy') !== null, { message: 'what the copy would do' });
+  await page.clickButton('Add from this copy', { within: '.copies-place', reveal: true });
+  return page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent ?? null, { message: 'what opening the copy did' });
+}

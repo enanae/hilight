@@ -65,7 +65,7 @@ describe('last lookups in a backup', () => {
     const summary = await restoreBackup(made);
     expect(summary.lookups).toBe(2);
     expect(read()).toEqual({ es: { casa: seen(100) }, ko: { 학교: seen(200, '학교에 갔다.') } });
-    expect(describeRestore(summary)).toBe('Restored 2 lookups.');
+    expect(describeRestore(summary)).toBe('Added from the copy: 2 lookups.');
   });
 
   it('merge word by word: the later lookup stays, other words are kept, other languages are left alone', async () => {
@@ -97,7 +97,7 @@ describe('last lookups in a backup', () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [{ language: 'es', word: 'a', level: 1 }], settings: {} });
     expect(summary).toMatchObject({ words: 1, lookups: 0, practice: 0 });
     expect(read()).toEqual({ es: { casa: seen(1) } });
-    expect(describeRestore(summary)).toBe('Restored 1 word in 1 language.');
+    expect(describeRestore(summary)).toBe('Added from the copy: 1 word in 1 language.');
   });
 });
 
@@ -118,7 +118,7 @@ describe('practice records in a backup', () => {
     const summary = await restoreBackup(made);
     expect(summary.practice).toBe(2);
     expect(read()).toEqual(records);
-    expect(describeRestore(summary)).toBe('Restored 2 practice records.');
+    expect(describeRestore(summary)).toBe('Added from the copy: 2 practice records.');
   });
 
   it('merge: the more recent review of a card wins, whichever side it is on', async () => {
@@ -170,6 +170,6 @@ describe('practice records in a backup', () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '2026-01-01', words: [], phrases: [], settings: { fontSize: 18 } });
     expect(summary).toMatchObject({ practice: 0, lookups: 0, settings: 1 });
     expect(localStorage.getItem(key)).toBeNull();
-    expect(describeRestore(summary)).toBe('Restored your settings.');
+    expect(describeRestore(summary)).toBe('Added from the copy: your settings.');
   });
 });

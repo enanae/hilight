@@ -35,3 +35,23 @@ export function withArticle(kind: DeviceKind): string {
 export function isDeviceKind(value: unknown): value is DeviceKind {
   return typeof value === 'string' && (DEVICE_KINDS as readonly string[]).includes(value);
 }
+
+/** How the reader names this device in a sentence: "this iPhone", "this iPad", "this phone", "this computer". */
+export function deviceHere(kind: DeviceKind = thisDevice()): string {
+  switch (kind) {
+    case 'iPhone':
+    case 'iPad':
+      return `this ${kind}`;
+    case 'Android phone':
+      return 'this phone';
+    case 'Android tablet':
+      return 'this tablet';
+    default:
+      return 'this computer';
+  }
+}
+
+/** Phones and tablets send a saved copy on at once (their share sheet), since a copy left on the same device is not safe. */
+export function sendsCopies(kind: DeviceKind = thisDevice()): boolean {
+  return kind === 'iPhone' || kind === 'iPad' || kind === 'Android phone' || kind === 'Android tablet';
+}

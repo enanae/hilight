@@ -1,0 +1,379 @@
+/**
+ * Copies of your words (stories KW3, KW4, KW5): a desk place, not Settings, which hold choices only. It says when a
+ * copy was last saved and how many words changed since, saves and opens copies, shows what a copy would do before it
+ * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { CopyPreview, LanguagePreview } from '../backup';
+import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { CHANGES_MESSAGE, COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
+import { deviceHere, sendsCopies, withArticle } from '../device-kind';
+import { formatCount } from '../format';
+import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
+import { changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
+import { vocabulary } from '../../vocab/vocabulary';
+import { Modal } from './Modal';
+import { PlacedMessage } from './PlacedMessage';
+import { BookSection } from './settings/parts';
+
+/** Changes shown before "See all". */
+const FIRST_CHANGES = 3;
+
+export function CopiesPlace(): JSX.Element {
+  const question = copyQuestion.value;
+  const close = () => {
+    question?.answer(false);
+    modal.value = null;
+  };
+  return (
+    <Modal
+      title={question ? 'Open this copy?' : 'Copies of your words'}
+      class="copies-place"
+      place="copies"
+      onClose={close}
+      // Looking at a copy is one step in: "‹ Copies" goes back and opens nothing.
+      back={question ? { label: 'Copies', onBack: () => question.answer(false) } : null}
+    >
+      {question ? <CopyQuestion preview={question.preview} answer={question.answer} /> : <CopiesMain />}
+    </Modal>
+  );
+}
+
+// ─── The place ────────────────────────────────────────────────────────
+
+function CopiesMain(): JSX.Element {
+  const input = useRef<HTMLInputElement>(null);
+  void copySavedVersion.value;
+  void vocabularyVersion.value;
+  const open = async (field: HTMLInputElement) => {
+    const file = field.files?.[0];
+    field.value = '';
+    if (file) await openCopyFile(file);
+  };
+  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  return (
+    <div class="book-page-body copies">
+      <BookSection title="Copies">
+        <p class="copies-last">{lastCopyLine()}</p>
+        <div class="copies-actions">
+          <button type="button" class="btn btn-primary" onClick={save}>
+            Save a copy
+          </button>
+          <button type="button" class="btn btn-secondary" onClick={() => input.current?.click()}>
+            Open a copy
+          </button>
+          <input
+            ref={input}
+            type="file"
+            class="backup-open-input"
+            aria-label="Choose a copy of your words to open"
+            accept=".json"
+            hidden
+            onChange={(e) => void open(e.currentTarget)}
+          />
+        </div>
+        <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
+        <p class="try-hint">
+          {`A copy holds your words, phrases, notes and practice. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Save a copy goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
+        </p>
+      </BookSection>
+      <ChangesSection />
+    </div>
+  );
+}
+
+/** "Last copy saved Thu 27 Nov, 21:40. 46 words changed since." */
+function lastCopyLine(): string {
+  const saved = lastCopySaved();
+  if (saved === undefined) return `No copy saved yet. Your words are only on ${deviceHere()}.`;
+  const changed = changesSinceBackup();
+  const since = changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`;
+  return `Last copy saved ${dayAndTime(saved)}. ${since}`;
+}
+
+// ─── Changes (story KW4) ──────────────────────────────────────────────
+
+function ChangesSection(): JSX.Element {
+  const version = changesVersion.value;
+  const [list, setList] = useState<ChangeRecord[] | null>(null);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void listChanges().then((found) => live && setList(found));
+    return () => {
+      live = false;
+    };
+  }, [version]);
+  const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
+  return (
+    <BookSection title="Changes">
+      <p class="try-hint">When many words changed at once. You can undo each one for 30 days.</p>
+      <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
+      {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
+      {shown && shown.length > 0 && (
+        <ul class="copies-changes">
+          {shown.map((record) => (
+            <ChangeRow key={record.id} record={record} />
+          ))}
+        </ul>
+      )}
+      {list && !all && list.length > FIRST_CHANGES && (
+        <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
+          {`See all ${formatCount(list.length)}`}
+        </button>
+      )}
+    </BookSection>
+  );
+}
+
+function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
+  const [plan, setPlan] = useState<UndoPlan | null>(null);
+  const ask = async () => setPlan(await planUndo(record, vocabulary));
+  const undo = async () => {
+    const n = await undoChange(record, vocabulary);
+    sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was set back.' : `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'} back.`);
+  };
+  return (
+    <li class="copies-change">
+      <div class="copies-change-line">
+        <span class="copies-change-text">
+          {changeTitle(record)}
+          <span class="try-hint">{changeDetail(record)}</span>
+        </span>
+        {!plan && (
+          <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
+            Undo
+          </button>
+        )}
+      </div>
+      {plan && (
+        <UndoQuestion
+          plan={plan}
+          total={record.words.length}
+          onCancel={() => setPlan(null)}
+          onUndo={() => void undo()}
+          onForget={() => void forgetChange(record.id)}
+        />
+      )}
+    </li>
+  );
+}
+
+/** Undo asks first, with numbers: "Undo 40 words? 3 you changed since stay as they are." */
+function UndoQuestion({
+  plan,
+  total,
+  onCancel,
+  onUndo,
+  onForget,
+}: {
+  plan: UndoPlan;
+  total: number;
+  onCancel(): void;
+  onUndo(): void;
+  onForget(): void;
+}): JSX.Element {
+  const n = plan.back.length;
+  if (n === 0) {
+    return (
+      <div class="copies-undo-question" role="group">
+        <p>{`You changed ${total === 1 ? 'this word' : `all ${formatCount(total)} words`} since, so Undo would change nothing.`}</p>
+        <span class="copies-actions">
+          <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="button" class="btn btn-secondary btn-small" onClick={onForget}>
+            Take it off the list
+          </button>
+        </span>
+      </div>
+    );
+  }
+  const words = (k: number) => `${formatCount(k)} ${k === 1 ? 'word' : 'words'}`;
+  const stay =
+    plan.stay === 0 ? '' : ` ${formatCount(plan.stay)} you changed since ${plan.stay === 1 ? 'stays' : 'stay'} as ${plan.stay === 1 ? 'it is' : 'they are'}.`;
+  return (
+    <div class="copies-undo-question" role="group">
+      <p>{`Undo ${words(total)}?${stay}`}</p>
+      <span class="copies-actions">
+        <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary btn-small" onClick={onUndo}>
+          {`Undo ${formatCount(n)}`}
+        </button>
+      </span>
+    </div>
+  );
+}
+
+const knownName = (): string => levels.value.at(-1)!.name;
+const levelName = (id: number): string => levels.value.find((l) => l.id === id)?.name ?? 'Known';
+
+/** The line in the reader's words: what changed, not how. */
+export function changeTitle(record: ChangeRecord): string {
+  const n = record.words.length;
+  const words = `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
+  const cause = record.cause;
+  switch (cause.kind) {
+    case 'copy':
+      return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} copy` : 'Added from a copy';
+    case 'forms':
+      if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}`;
+      return `Forms of ${words} now listed under one word each`;
+    case 'read-past':
+      return `${words} marked ${knownName()} when you turned the page`;
+    case 'rest-of-chapter':
+      return `Rest of a chapter marked ${knownName()}`;
+    case 'forget':
+      return `${words} set back to Unknown`;
+  }
+}
+
+/** When, which language, and what else helps to recognise it. */
+export function changeDetail(record: ChangeRecord, now = Date.now()): string {
+  const parts = [whenText(record.at, now), languageName(record.language)];
+  const cause = record.cause;
+  const n = record.words.length;
+  switch (cause.kind) {
+    case 'copy': {
+      const added = record.words.filter((w) => w.before === 0).length;
+      const took = n - added;
+      parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the copy's level` : ''].filter(Boolean).join(', '));
+      if (cause.device) parts.push(`saved on ${withArticle(cause.device as Parameters<typeof withArticle>[0])}`);
+      break;
+    }
+    case 'forms':
+      if (cause.into && n === 1)
+        parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set' : ', the one further along'}`);
+      break;
+    case 'read-past':
+    case 'forget':
+      if (cause.book) parts.push(cause.book);
+      break;
+    case 'rest-of-chapter':
+      parts.push(`${formatCount(n)} ${n === 1 ? 'word' : 'words'}`);
+      if (cause.book) parts.push(cause.book);
+      break;
+  }
+  return parts.filter(Boolean).join(' · ');
+}
+
+function joinAnd(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+// ─── Opening a copy (story KW3) ───────────────────────────────────────
+
+function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: boolean): void }): JSX.Element {
+  const before =
+    preview.savedAt !== undefined && preview.lastChangeHere !== undefined && preview.savedAt < preview.lastChangeHere
+      ? gapText(preview.lastChangeHere - preview.savedAt)
+      : null;
+  return (
+    <div class="book-page-body copies">
+      {preview.languages.length === 0 && <p class="copies-none">This copy holds no words.</p>}
+      {preview.languages.map((lang, i) => (
+        // Said once, in the first copy's card: an older copy is what the reader most needs to see.
+        <LanguageQuestion key={lang.language} preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
+      ))}
+      <p class="try-hint">For each word, the newer change is kept. Notes from both are kept.</p>
+      <div class="copies-actions">
+        <button type="button" class="btn btn-primary" onClick={() => answer(true)}>
+          Add from this copy
+        </button>
+        <button type="button" class="btn btn-secondary" onClick={() => answer(false)}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LanguageQuestion({ preview, lang, note }: { preview: CopyPreview; lang: LanguagePreview; note: string | null }): JSX.Element {
+  const name = languageName(lang.language);
+  const rows: [string, string][] = [];
+  if (preview.device || preview.savedAt !== undefined) {
+    rows.push([preview.device ? `Saved on ${withArticle(preview.device)}` : 'Saved', preview.savedAt !== undefined ? dayAndTime(preview.savedAt) : '']);
+  }
+  rows.push(['Words in it', formatCount(lang.inCopy)], [`Words on ${deviceHere()}`, formatCount(lang.here)]);
+  const plan: [string, string][] = [
+    ['New words from the copy', formatCount(lang.added)],
+    ['Newer in the copy, take its level', formatCount(lang.newer)],
+    ['Changed here since, stay as they are', formatCount(lang.keptHere)],
+    [knownName(), lang.knownBefore === lang.knownAfter ? formatCount(lang.knownBefore) : `${formatCount(lang.knownBefore)} → ${formatCount(lang.knownAfter)}`],
+  ];
+  return (
+    <>
+      <BookSection title={`The copy · ${name}`}>
+        <Rows rows={rows} />
+        {note && <p class="copies-warning">{note}</p>}
+      </BookSection>
+      <BookSection title="If you add from this copy">
+        <Rows rows={plan} />
+      </BookSection>
+    </>
+  );
+}
+
+function Rows({ rows }: { rows: [string, string][] }): JSX.Element {
+  return (
+    <dl class="copies-rows">
+      {rows.map(([name, value]) => (
+        <div class="copies-row" key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// ─── Dates ────────────────────────────────────────────────────────────
+
+/** "Thu 27 Nov, 21:40"; with the year when it is not this year's. */
+export function dayAndTime(at: number, now = Date.now()): string {
+  const date = new Date(at);
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  const day = date.toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(!sameYear && { year: 'numeric' }),
+  });
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${day}, ${time}`;
+}
+
+/** "13 Oct". */
+function shortDay(at: number): string {
+  return new Date(at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+/** "Today, 11:02", "Yesterday", "5 Dec". */
+export function whenText(at: number, now = Date.now()): string {
+  const date = new Date(at);
+  const today = new Date(now);
+  if (date.toDateString() === today.toDateString()) return `Today, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  const yesterday = new Date(now);
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return shortDay(at);
+}
+
+/** "3 days", "7 weeks", "5 months". */
+export function gapText(ms: number): string {
+  const days = Math.round(ms / (24 * 60 * 60 * 1000));
+  if (days < 1) return 'less than a day';
+  if (days < 14) return `${days} ${days === 1 ? 'day' : 'days'}`;
+  if (days < 61) return `${Math.round(days / 7)} weeks`;
+  return `${Math.round(days / 30)} months`;
+}
