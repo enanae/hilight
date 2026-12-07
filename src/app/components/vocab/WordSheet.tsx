@@ -58,7 +58,7 @@ export function WordSheet(props: Props): JSX.Element {
   const [onlyForm, setOnlyForm] = useState<string | null>(null);
   const found = useOccurrences(book, language, splitting, group);
   const occurrences = found?.occurrences ?? null;
-  const tabs: [WordTab, string][] = [['context', 'In context'], ['forms', 'Other forms'], ...(family ? [['family', 'Family'] as [WordTab, string]] : [])];
+  const tabs: [WordTab, string][] = [['context', 'In context'], ['forms', 'Forms'], ...(family ? [['family', 'Family'] as [WordTab, string]] : [])];
 
   // Another word starts on In context, with all its sentences.
   useEffect(() => {

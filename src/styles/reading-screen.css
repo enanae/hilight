@@ -1035,50 +1035,6 @@
   color: var(--text-muted);
 }
 
-/* The bottom band (R5): the tabs, then the levels and ‹ Close ›. */
-.word-panel-tabs {
-  /* Each tab as wide as its name on one line where the row has room (so "Test yourself" does not wrap), the room left shared equally; with very large text, names wrap. */
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, auto);
-  /* The first and last names keep room from the panel's edges: "Fix" flush with the edge read as cut off (rough
-     edges audit, 6 Dec). */
-  padding-inline: var(--space-3);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-.word-panel-tabs > button {
-  min-height: 44px;
-  padding: 4px 2px;
-  border: none;
-  border-top: 2px solid transparent;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-base);
-  line-height: 1.2;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Five tabs on a phone (story FX1): a little smaller, so that Definitions fits its fifth. */
-.word-panel-tabs-five > button {
-  font-size: var(--text-sm);
-}
-/* The tab's name in bold, unseen and with no height: each tab keeps the width it has when picked, so that no tab moves when another is picked. */
-.word-panel-tabs > button::after {
-  content: attr(data-label);
-  content: attr(data-label) / '';
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 600;
-}
-.word-panel-tabs > button[aria-selected='true'] {
-  border-top-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
-}
 .word-panel-band {
   display: flex;
   flex-direction: column;
@@ -1274,10 +1230,6 @@ span.panel-nav-close {
 }
 .hl-popup-side .here-translate-short {
   display: inline;
-}
-.hl-popup-side .word-panel-tabs {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .hl-popup-side .level-band-row {
   flex-direction: column;

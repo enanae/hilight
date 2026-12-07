@@ -126,7 +126,7 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     const here = await panel(page);
     assert.equal(here.heading, 'Sin darse cuenta');
     assert.equal(here.wordClass, 'phrase');
-    assert.deepEqual(here.tabs, ['In context', 'Words', 'Other forms', 'Note']);
+    assert.deepEqual(here.tabs, ['In context', 'Words', 'Forms', 'Note']);
     assert.equal(here.tab, 'In context');
     assert.equal(here.level, null, 'a new phrase opens with no level picked');
     assert.ok(here.close, '‹ Close › under the levels');
@@ -138,7 +138,7 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     assert.deepEqual(words.words, ['Sin', 'darse', 'cuenta'].filter((w) => words.words.includes(w)), 'its words, in order');
     assert.ok(words.words.length >= 2, 'a line per word');
     await shot(page, `phrase-new-words-${theme}`);
-    await tab(page, 'Other forms');
+    await tab(page, 'Forms');
     await page.waitFor(() => !/Looking through/.test(window.__e2e.popup()?.querySelector('.panel-empty-line')?.textContent ?? ''), { message: 'the book looked through', timeout: 15_000 });
     const seen = await panel(page);
     assert.ok(seen.seen.some((s) => /dio cuenta/.test(s)), `"dio cuenta" is another shape (${seen.seen.join(', ')})`);
@@ -181,7 +181,7 @@ export async function phoneLearningPhraseOpensOnRecall(ctx) {
   await page.wholeSheet();
   await page.settled({ atLeast: 300 });
   const again = await panel(page);
-  assert.equal(again.tabs[0], 'Test yourself');
+  assert.equal(again.tabs[0], 'Test');
   assert.ok(again.recall, 'its translation covered');
   await shot(page, 'phrase-recall');
   await page.clickButton('Show translation', { within: '.hl-popup' });
@@ -198,7 +198,7 @@ export async function phoneSameExpressionInAlsoSeenCountsTheShape(ctx) {
   await select(page, await wordsFrom(page, 'Sin', 3));
   await level(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'saved as Learning' });
-  await tab(page, 'Other forms');
+  await tab(page, 'Forms');
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.also-seen-same'), { message: 'the shapes', timeout: 15_000 });
   await page.settled({ atLeast: 300 });
   const before = await page.evaluate(() => {
@@ -234,7 +234,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
     const page = await openChapterThree(ctx, size);
     await select(page, await wordsFrom(page, 'Sin', 3), size.mobile);
     const here = await panel(page);
-    assert.deepEqual(here.tabs, ['In context', 'Words', 'Other forms', 'Note']);
+    assert.deepEqual(here.tabs, ['In context', 'Words', 'Forms', 'Note']);
     assert.equal(here.level, null);
     if (!size.mobile) await shot(page, 'phrase-desktop-here');
     // Press in place: the tabs, the levels and ‹ Close › stay under the finger or pointer from tab to tab.
@@ -244,7 +244,7 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
         return ['.word-panel-tabs', '.level-band', '.panel-nav-close'].map((sel) => p.querySelector(sel).getBoundingClientRect().top);
       });
     const first = await at();
-    for (const name of ['Words', 'Other forms', 'Note', 'In context']) {
+    for (const name of ['Words', 'Forms', 'Note', 'In context']) {
       await tab(page, name);
       await page.settled({ atLeast: 300 });
       const now = await at();
