@@ -64,8 +64,9 @@ export function NoteBox({ stored, printed, line, save: keep }: { stored: string;
   // Whatever was typed is kept when the tab or the panel closes.
   useEffect(() => () => save(latest.current), []);
 
+  // Shown whole: each tab's sheet fits its own content (Ane, 6 Dec), so the field and its line are not cut at the foot.
   return (
-    <div class="note-tab">
+    <div class="note-tab" data-sheet-whole="">
       <textarea
         class="note-tab-field"
         rows={4}

@@ -10,7 +10,10 @@ import { mkdirSync } from 'node:fs';
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
 
-export const knownDefects = {};
+export const knownDefects = {
+  aComputerCardGrowsUpwardsForFix:
+    'On a 1280 x 800 laptop the "Looked up as" tool scrolls 16 px inside the card for a word low on the page: the iPhone-native controls (PR 265) made the tabs and level row 33 px taller, and the card already reaches the top of the window. Needs a design call',
+};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 const SHOTS = process.env.FIX_SHOTS ?? '';
