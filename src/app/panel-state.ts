@@ -1,8 +1,8 @@
 /**
  * What the word panel keeps while it is open (stories R5 and Q11):
  *
- * - the tab picked, which stays picked as the reader steps from word to word
- *   and goes back to the first slot when the panel closes;
+ * - the tab picked, which stays picked while the panel shows the same word and goes back to the first slot for a
+ *   new word or when the panel closes (Ane, 6 Dec);
  * - the message on its top row after a level change ("pescado: Learning", with Undo).
  */
 import { effect, signal } from '@preact/signals';
@@ -72,6 +72,16 @@ effect(() => {
   if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
   clearHeaderNote();
+});
+
+// A new word opens on its first slot too (Ane, 6 Dec: swiping a new word's low panel up showed the Note tab picked
+// on the word before). The tab picked stays only while the panel shows the same word.
+let tabWord: string | null = null;
+effect(() => {
+  const word = definition.value?.word ?? null;
+  if (word === null || word === tabWord) return;
+  tabWord = word;
+  if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
 
 /**

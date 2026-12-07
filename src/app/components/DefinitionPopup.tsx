@@ -1092,8 +1092,7 @@ export function DefinitionPopup() {
   const settleSheet = (asked: SheetHeight | 'closed', from?: { height: number; shift: number }, speed = 0) => {
     const el = element.current;
     if (!surface || !el) return;
-    // The Fix tab's rows and tools need the room (story FX1): a word's panel with Fix picked opens at the large height.
-    const to = asked === 'default' && popup && wordTab.value === 'fix' ? 'large' : asked;
+    const to = asked;
     const start = { ...(from ?? { height: el.getBoundingClientRect().height, shift: 0 }), speed };
     setPose(null);
     if (to === 'closed') {
@@ -1436,11 +1435,22 @@ export function DefinitionPopup() {
     settle();
     if (left && focusInside.current) element.current?.querySelector<HTMLElement>('.hl-note-edit, .hl-note-add, .hl-popup-menu-btn')?.focus({ preventScroll: true });
   }, [noting]);
-  // Fix picked (its tab, or F; story FX1): a phone's sheet grows to its large height, low or not, for the rows and tools.
+  // Fix picked (its tab, or F; story FX1): a phone's low sheet opens to the whole panel, which fits the Fix rows (up to
+  // the grow share, then they scroll). Not to the large height: that left an empty band above the tabs (Ane, 6 Dec).
   const fixPicked = wordTab.value === 'fix';
   useEffect(() => {
-    if (fixPicked && popup && placement?.sheet && sheetHeight !== 'large') settleSheet('large');
+    if (fixPicked && popup && placement?.sheet && sheetHeight === 'low') settleSheet('default');
   }, [fixPicked]);
+  // Each tab's sheet fits its own content (Ane, 6 Dec: a height grown on one tab stayed on the others). The tabs, the
+  // levels and Close sit at the sheet's foot on the bottom of the screen, so they stay under the finger either way.
+  const floorTab = useRef(wordTab.value);
+  useLayoutEffect(() => {
+    if (floorTab.current === wordTab.value) return;
+    floorTab.current = wordTab.value;
+    if (!placement?.sheet) return;
+    restFloor.current = 0;
+    place();
+  }, [wordTab.value]);
   // Escape while the note view is open goes back; captured before the shortcuts (shortcuts.ts), which would close the popup.
   useEffect(() => {
     if (!noting) return;

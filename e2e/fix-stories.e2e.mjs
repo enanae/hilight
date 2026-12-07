@@ -117,6 +117,9 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     await page.clickButton('Close', { within: '#footline' });
 
     await page.openPlace('Vocabulary');
+    // A new reader's words are all not marked yet: listed behind Unknown (R19 Q2).
+    await page.waitFor(() => document.querySelector('.vocab-panel.open .vt-unmarked'), { message: 'the line on words not marked yet' });
+    await page.clickButton('Show them', { within: '#vocab-panel' });
     await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-row').length >= 5, { message: 'the word list' });
     await sleep(500);
     const vocabRows = await page.evaluate(() => {

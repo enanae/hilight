@@ -725,27 +725,10 @@ button.sort-list-row:focus-visible {
   bottom: 0;
   padding-top: var(--space-4);
 }
-/* The levels in rows of three, Not now in the last cell: one joined grid (a pick-one shape). */
-.joined-row.give-levels {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.joined-row.give-levels > button {
-  min-height: 48px;
-  font-size: var(--text-lg);
-  border-inline-start: 1px solid var(--border-control);
-  border-block-start: 1px solid var(--border-control);
-  margin: -1px 0 0 -1px;
-}
-.give-close {
-  min-height: var(--control-h);
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-lg);
-  cursor: pointer;
+/* Not now under the level row, as wide as it. */
+.give-not-now {
+  width: 100%;
+  min-height: var(--target-min, 44px);
 }
 .give-done {
   text-align: center;
@@ -754,9 +737,6 @@ button.sort-list-row:focus-visible {
   margin: 0 0 var(--space-4);
   font: var(--text-xl) / 1.4 var(--font-book);
   color: var(--text);
-}
-.give-close-room {
-  visibility: hidden;
 }
 .give-done-back {
   min-height: 48px;
