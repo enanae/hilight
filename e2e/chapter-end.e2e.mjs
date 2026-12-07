@@ -6,7 +6,7 @@
  *   with Mark them Known, the warm-up for the next chapter when it has words to practise, and a full-width
  *   "Go on to <next chapter>". Mark them Known asks in the same card, its answers where the button was.
  * - The book ends with "The end of <title>", how much of it the reader knew at its first opening and now, the
- *   words marked while reading it, its Learning words to practise, and what next: More books opens the start page.
+ *   words marked while reading it, its Learning words to practise, and Choose your next book opens the start page.
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
@@ -100,7 +100,8 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unknown\.$/);
   // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known']);
+  // The first chapter end opens its words without a press; the button under them closes them again (SP5).
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known', 'Hide what you marked']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -220,7 +221,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   await page.close();
 }
 
-/** The last chapter's end: the end of the book, Finished in the footline, and More books opens the start page. */
+/** The last chapter's end: the end of the book, Finished in the footline, and Choose your next book opens the start page. */
 export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   const page = await openSpanish(ctx, PHONE);
   // A new book: its start is kept once its words are read.
@@ -248,64 +249,78 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
     await page.settled({ atLeast: 500 });
   }
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
-  await shot(page, 'book-end');
-  // PG7: the book first, then its first page then and today; "How the words were marked" opens below the dumbbell.
-  const top = await page.evaluate(() => {
-    const e = window.__e2e.root().querySelector('.hl-book-end');
+  // SP5, step 1: "Fin", the ornament, "End of <title>", the two sentences, the days read; the band under them.
+  const calm = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const e = root.querySelector('.hl-book-end');
     return {
-      days: e.querySelector('.hl-end-days')?.textContent ?? null,
+      fin: e.querySelector('.hl-end-fin')?.textContent ?? null,
+      title: e.querySelector('.hl-end-title').textContent,
+      known: e.querySelector('.hl-book-known').textContent,
+      days: e.querySelector('.hl-end-lead .hl-end-days')?.textContent ?? null,
+      open: e.querySelector('.hl-end-open') !== null,
+      band: [...e.querySelectorAll('.hl-end-band button')].map((b) => b.textContent),
+      covers: e.querySelectorAll('.hl-end-cover').length,
+      goOn: root.querySelector('.hl-banner-row-end:not([hidden])') !== null,
+    };
+  });
+  await shot(page, 'book-end');
+  assert.equal(calm.fin, 'Fin');
+  assert.equal(calm.title, 'End of El reloj de la montaña');
+  assert.match(calm.known, /^When you started, you knew \d+% of the words in this book\. Today you know \d+%\.$/);
+  assert.match(calm.days, /^You read it on one day, \d+ \w+\.$/);
+  assert.equal(calm.open, false, 'the words wait behind See what you marked: the first chapter end showed them already');
+  assert.deepEqual(calm.band, ['See what you marked', 'Choose your next book']);
+  assert.equal(calm.covers, 0, 'no cover tiles');
+  assert.equal(calm.goOn, false, 'no Go on at the end of the book');
+  // Step 2: the days, the first page then and today, How the words were marked, the Learning words to practise.
+  const toggleTop = (await rectOf(page, '.hl-end-toggle')).y;
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-open'), { message: 'step 2 open' });
+  await page.settled({ atLeast: 300 });
+  const pressed = await rectOf(page, '.hl-end-toggle');
+  assert.ok(Math.abs(pressed.y - toggleTop) <= 2, `Hide what you marked stays under the finger (${toggleTop} -> ${pressed.y})`);
+  const top = await page.evaluate(() => {
+    const e = window.__e2e.root().querySelector('.hl-book-end .hl-end-open');
+    return {
+      toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
       heads: [...e.querySelectorAll('.hl-first-page-head')].map((h) => h.textContent),
       key: e.querySelector('.hl-first-page-key')?.textContent ?? null,
       order: [...e.children].map((c) => c.className),
+      practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
     };
   });
-  assert.match(top.days, /^You read it on one day, \d+ \w+\.$/);
+  assert.equal(top.toggle, 'Hide what you marked');
   assert.deepEqual(top.heads.map((h) => h.replace(/\d+ \w+$/, 'D')), ['Then, D', 'Today']);
   assert.equal(top.key, 'Underlined: words you had not marked yet. Tinted: Learning.');
   const at = (name) => top.order.findIndex((c) => c.includes(name));
-  assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-book-known'), `days, first page, dumbbell (${top.order})`);
+  assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-how-marked'), `days, first page, how marked (${top.order})`);
+  assert.match(top.practise, /^2 words from this book are Learning\.Practise them$/);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
   await page.settled({ atLeast: 300 });
   await shot(page, 'book-end-top');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked-open').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
+  // Words marked all at once are said apart, not as read (live round, 4 Dec).
+  const how = await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked').textContent);
+  assert.match(how, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
   await page.settled({ atLeast: 200 });
   await shot(page, 'book-end-marked');
   await scrollToEnd(page);
   await page.settled({ atLeast: 500 });
-  const end = await page.evaluate(() => {
-    const root = window.__e2e.root();
-    const e = root.querySelector('.hl-book-end');
-    return {
-      title: e.querySelector('.hl-end-title').textContent,
-      known: e.querySelector('.hl-book-known').textContent,
-      practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
-      next: [...e.querySelectorAll('.hl-end-cover')].map((b) => b.textContent),
-      goOn: root.querySelector('.hl-banner-row-end:not([hidden])') !== null,
-      footline: document.querySelector('#footline .footline-place')?.textContent ?? null,
-    };
-  });
-  assert.equal(end.title, 'The end of El reloj de la montaña');
-  assert.match(end.known, /^\d+% at the start\d+% now/);
-  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-first-page') !== null), 'the first page stays');
-  // Words marked all at once are said apart, not as read (live round, 4 Dec).
-  assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
-  assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);
-  assert.deepEqual(end.next, ['More booksHome']);
-  assert.equal(end.goOn, false, 'no Go on at the end of the book');
-  assert.equal(end.footline, 'Finished');
-  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-cover')].at(-1).click());
+  assert.equal(await page.evaluate(() => document.querySelector('#footline .footline-place')?.textContent ?? null), 'Finished');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-next-book').click());
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
   await page.close();
 }
 
 /**
  * The end of Gutenberg's Ratón Pérez (the Spanish starter book until December 2026), opened from Contents at its notes (the live walk, 3 Dec): the empty listing
- * left in the notes is not drawn as an empty box, and "Words you knew" draws its point on a whole track.
+ * left in the notes is not drawn as an empty box, and the book end says in a sentence how much of it is known.
  */
-export async function desktopBookEndHasATrackAndNoEmptyBox(ctx) {
+export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -313,14 +328,65 @@ export async function desktopBookEndHasATrackAndNoEmptyBox(ctx) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());
-  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the notes and the end of the book' });
+  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the notes and the end of the book' });
   await scrollToEnd(page);
   const shown = await page.evaluate(() => {
     const root = window.__e2e.root();
     const boxes = [...root.querySelectorAll('pre')].filter((p) => p.textContent.trim() === '' && p.getBoundingClientRect().height > 0).length;
-    const dumbbell = root.querySelector('.hl-dumbbell');
-    const track = getComputedStyle(dumbbell, '::before');
-    return { boxes, track: track.content !== 'none' && parseFloat(track.width) >= dumbbell.getBoundingClientRect().width - 1 };
+    return { boxes, known: root.querySelector('.hl-book-known').textContent };
   });
-  assert.deepEqual(shown, { boxes: 0, track: true });
+  assert.equal(shown.boxes, 0);
+  // Plain sentences in place of the track (SP5): how much is known today, and at the start when that differs.
+  assert.match(shown.known, /(^|\. )(You|Today you) know \d+%( of the words in this book)?\.$/);
+}
+
+/**
+ * SP5: the first chapter end opens with its words; later ones start calm, with "See what you marked" above Go on. Pressed,
+ * the words and offers open in place above it, and the button, now "Hide what you marked", stays under the finger.
+ */
+export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
+  // An earlier chapter end was seen open (this book's only other one is its end): as after the first chapter.
+  await page.evaluate(() => localStorage.setItem('hilight-chapter-end-seen', 'an earlier chapter'));
+  await page.reload();
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
+  await page.settled({ atLeast: 500 });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle'), { message: 'the chapter end' });
+  await page.settled({ atLeast: 300 });
+  const calm = await page.evaluate(() => {
+    const end = window.__e2e.root().querySelector('.hl-chapter-end');
+    return {
+      open: end.querySelector('.hl-end-open') !== null,
+      sub: end.querySelector('.hl-end-sub')?.textContent ?? null,
+      buttons: [...end.querySelectorAll('button')].map((b) => b.textContent.trim()),
+    };
+  });
+  await shot(page, 'chapter-end-calm');
+  assert.equal(calm.open, false, 'a later chapter end starts calm');
+  assert.equal(calm.sub, '1 new word this sitting');
+  // The first chapter has none before it: no Previous chapter.
+  assert.deepEqual(calm.buttons, ['See what you marked']);
+  const before = await rectOf(page, '.hl-end-toggle');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
+  await page.settled({ atLeast: 300 });
+  const after = await rectOf(page, '.hl-end-toggle');
+  assert.ok(Math.abs(after.y - before.y) <= 2, `Hide what you marked is where See what you marked was (${before.y} -> ${after.y})`);
+  const open = await page.evaluate(() => ({
+    toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
+    rows: [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => w.textContent),
+  }));
+  await shot(page, 'chapter-end-open');
+  assert.equal(open.toggle, 'Hide what you marked');
+  assert.deepEqual(open.rows, ['casa']);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2 closed' });
+  await page.settled({ atLeast: 300 });
+  const closed = await rectOf(page, '.hl-end-toggle');
+  assert.ok(Math.abs(closed.y - before.y) <= 2, `See what you marked stays under the finger (${before.y} -> ${closed.y})`);
+  await page.close();
 }

@@ -221,10 +221,12 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   assert.match(await page.evaluate(inBook), /Know most of them\? Check the ones the book uses most, then mark the rest\./);
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
   // One main button at the chapter end (round B, S1): Go on to … under it (R18, Q4); Sort and Warm up are ordinary buttons.
-  const mains = () => [...window.__e2e.root().querySelectorAll('.hl-chapter-end:not(.hl-part-end) .hl-end-primary')].filter((b) => b.getClientRects().length > 0).map((b) => b.textContent.trim());
+  // At the book's end, Choose your next book in the band takes Go on's place (SP5).
+  const mains = () => [...window.__e2e.root().querySelectorAll('.hl-chapter-end:not(.hl-part-end) .hl-end-primary:not(.hl-end-next-book)')].filter((b) => b.getClientRects().length > 0).map((b) => b.textContent.trim());
   assert.deepEqual(await page.evaluate(mains), [], 'no main button in the chapter end\'s cards');
   const goOnLooksMain = () => {
-    const go = window.__e2e.root().querySelector('.hl-end-banner');
+    // At the book's end the band's Choose your next book stands in Go on's place (SP5).
+    const go = window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden]), .hl-end-next-book');
     return getComputedStyle(go).backgroundColor !== getComputedStyle(window.__e2e.root().querySelector('.hl-sort-first-btn')).backgroundColor;
   };
   assert.ok(await page.evaluate(goOnLooksMain), 'Go on looks like the main button');

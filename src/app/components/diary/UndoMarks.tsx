@@ -24,10 +24,13 @@ const LOOKS = {
 export function UndoMarks({
   sitting,
   look = 'app',
+  label = 'Undo the marks from this session',
   onAsking,
 }: {
   sitting: Sitting;
   look?: keyof typeof LOOKS;
+  /** The button's words: the chapter end names how many words it takes back ("Undo 3 words"). */
+  label?: string;
   /** Told whether the question is open (a hook, called on every render): the chapter end's other main buttons give way. */
   onAsking?(asking: boolean): void;
 }): JSX.Element | null {
@@ -42,7 +45,7 @@ export function UndoMarks({
   if (!asking) {
     return (
       <button type="button" class={`${c.button} diary-undo`} onClick={() => setAsking(true)}>
-        Undo the marks from this session
+        {label}
       </button>
     );
   }
