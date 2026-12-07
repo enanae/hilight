@@ -24,6 +24,7 @@ import { InkPill } from '../InkPill';
 import { PracticeStart } from './PracticeStart';
 import { BookChoice, BookSection, BookSwitch } from './parts';
 import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
+import { readPastKnown } from '../../read-past';
 
 /** Stories LP6 and LP7: whether a phone's low sheet shows the definition at once, and which end › and ‹ take. */
 const DEFINITION_OPTIONS: { value: DefinitionShown; label: string }[] = [
@@ -49,6 +50,14 @@ export function StudyPage(): JSX.Element {
         <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
         <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
+      </BookSection>
+      <BookSection title="While you read">
+        <BookSwitch
+          label="Words I read past become Known"
+          hint="Words you scroll or page past without tapping them. You can undo each page."
+          checked={readPastKnown.value}
+          onChange={(on) => (readPastKnown.value = on)}
+        />
       </BookSection>
       <BookSection title="Test yourself">
         <BookSwitch

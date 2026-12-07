@@ -65,7 +65,8 @@ describe('a message in the place it is about (round A, MA4)', () => {
     const callers = Object.entries(sources)
       .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/state.ts'))
       .map(([path]) => path.replace('../src/', ''));
-    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx']);
+    // Words read past (R19 Q4) are marked on the page itself, with no card or row of their own: a toast.
+    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx', 'app/read-past.ts']);
     expect(callers.filter((file) => !known.has(file))).toEqual([]);
   });
 });
