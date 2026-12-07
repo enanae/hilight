@@ -415,6 +415,10 @@ textarea {
 .contents-group > .contents-heading {
   padding-inline: var(--space-6);
 }
+/* The keyboard's ring inside the row: drawn outside, the next row's paper covered its lower edge on a laptop. */
+.contents-group > .contents-line:focus-visible {
+  outline-offset: -2px;
+}
 .book-page-body.contents {
   background: var(--desk);
 }
