@@ -45,15 +45,3 @@ export function textProgress(lengths: readonly number[], sectionIndex: number, f
   if (total === 0) return null;
   return Math.min(1, (before + fraction * (lengths[sectionIndex] ?? 0)) / total);
 }
-
-/**
- * The sections a reader counts as the book's parts: those that hold text, so
- * that a cover or a picture page before chapter 1 is not "part 1". All
- * sections while the lengths are unknown, or when none holds text.
- */
-export function textSections(lengths: readonly number[] | null, sectionCount: number): number[] {
-  const all = Array.from({ length: sectionCount }, (_, i) => i);
-  if (!lengths || lengths.length !== sectionCount) return all;
-  const withText = all.filter((i) => (lengths[i] ?? 0) > 0);
-  return withText.length > 0 ? withText : all;
-}
