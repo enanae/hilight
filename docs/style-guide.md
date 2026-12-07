@@ -49,7 +49,7 @@ Related files:
 
 ## 2. Principles
 
-These ten came back in round after round. Most bad layouts in the record broke one of them.
+The first ten came back in round after round, and most bad layouts in the record broke one of them. The eleventh is Ane's rule for how to make parts consistent.
 
 ### 2.1 Nothing moves under the finger
 **Rule:**
@@ -198,6 +198,22 @@ Every mockup and build is checked for these on every screen, in all three themes
 
 **From:** Ane (6 Dec); rough edges, PR 261; R18-R20.
 
+### 2.11 Cohesion never costs craft
+**Rule:**
+- Making parts consistent means one frame: the same spacing, surfaces, buttons and places. It never means stripping the designed details that show care. A plain, generic control is not "more consistent"; it is just less designed. Keep those details, and add them where a screen has none.
+- A control shows what it does rather than naming it:
+  - line spacing is drawn as lines, not "Tight / Normal / Loose"
+  - text size is a scale from a small A to a big A, not "A− A+"
+  - a theme is a tiny page in that theme
+  - a level is an "Aa" sample or a word wearing its mark, not its name alone
+  - a sound has a play button beside it
+  - a step in practice is its circle (quarter, half, full)
+- Words and numbers stay as the label beside the picture, not in place of it.
+
+**Why:** Drawing the shared parts as one family (7 Dec), the first combined design swapped today's drawn line-spacing pictures and size scale for words and A− / A+. Ane: "it looks nicer and like we put more care into the design with the visual details". A check then found nine more places where unifying had flattened a picture (Help's level key, the Vocabulary level filter, the level samples in Settings, the word page's mark and play button, the practice step circle, the setup samples, the Data drawing, reading progress on the shelf).
+
+**From:** Ane, 7 Dec 12:47 UTC; shared components craft check (project folder `shared-parts/mix/craft-audit.md`).
+
 ---
 
 ## 3. Where things go
@@ -223,18 +239,36 @@ The placement register in the design synthesis has the full list, including what
   - Square corners, no handle.
   - Desk-tone bars top and bottom, a paper body.
   - A Close row at the bottom. Inside a place, the bottom row reads "‹ Vocabulary | Close" (Close and frame Study 2, 6 Dec).
+- **The bottom band is one tight block** (shared components, 7 Dec): the tabs or the one main button, then the Close row, 8 px apart. Nothing else sits inside the band, and it never changes height. An empty slot left between the tabs and Close looked "a bit ugly" (Ane, 7 Dec), so the message line sits above the band, not in it (part 9).
 - **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
 - **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
 - **Close from Settings goes back to where you came from,** in one step (3 Dec).
 - **Contents is a plain grouped list:** chapter name left, pages left in grey on the right, the current row filled softly and marked with a thin ink bar. Rows keep their chapter number; a read chapter shows a tick in its place. The exact drawing is owned by the shared-components design ("Design shared components as one piece"). No dotted leaders, no dashes, no length bar on other rows. Dotted leaders came last for all 7 readers (open points P3, locked 7 Dec).
-- **Small actions in Settings are small soft-fill buttons** (32 px), not underlined text and not full-width rows with chevrons, which readers took for "opens a page" (open points P2, locked 7 Dec).
+- **Small actions in Settings are small soft-fill buttons** (32 px), not underlined text and not full-width rows with chevrons, which readers took for "opens a page" (open points P2, locked 7 Dec). Examples: "Back up your words", "Bring back a backup".
+- **Forgetting words lives in one place:** Settings › Data, alone in the last card, with a line saying what stays ("Removes every level you gave. Your books stay."). Not in Vocabulary's ⋯ menu, where three readers feared hitting it next to Export (shared components combined check, 7 Dec; the Vocabulary round already sent Forget to Settings on 6 Dec).
 - **The level row on the Vocabulary word page stays in the bottom bar.** Readers liked it under the headword (5 to 2, it reads in order), but there it sits in the top third of the screen, out of thumb reach (y 102 against 705 pt). Ane kept the bottom (7 Dec).
+
+### Book pages: title page, chapter end, book end
+**Rule** (shared components, 7 Dec):
+- **Every book opens on a real title page:** the title centred in Literata, the publisher under it, the ornament drawn as a picture (never the ❦ character, which falls back to a random font), and "Start reading" as the main button at the bottom.
+- **The one-time setup** ("How much Spanish do you know?", "A tap on a word") is its own page before the book opens, never a box inside the book. Each choice shows a sample line of what it does.
+- **The chapter end has two steps.**
+  - Step 1 is calm: the ornament, "End of ¡Me gusta leer!", one line "3 new words this sitting". A pinned band holds "See what you marked" (one full-width soft button) above the main button "Go on to Contando animales". "Previous chapter" sits apart from them, never as a soft pair with another button.
+  - Step 2 opens in place: this sitting's words as Vocabulary rows (word and definition) with "Undo 3 words", then the offer ("20 words in this chapter are still unknown") with "Sort the most used first" and "Mark them Known" stacked, with a clear gap before Go on. The button now reads "Hide what you marked" and has not moved.
+  - The first time, step 2 shows without a press; after that it waits behind the button (part 9: the summary is shown in full once).
+  - "Marked 20 Known" takes the place of the pressed button, with its own Undo. Only one Undo shows at a time.
+  - On laptop the two offers are stacked too, never side by side.
+- **The book end** is plain sentences: "Fin", then "When you started, you knew 12% of the words in this book. Today you know 41%." No number tiles.
+
+**Why:** Readers ranked the two-step chapter end first (1.63, against 5.00 for today's boxed cards). Today's chapter end mixes an uppercase label, two beige boxes and buttons in three sizes (brand inspector). Two buttons side by side were near misses in every round. Big percentage tiles at the book end were called "a dashboard".
+
+**From:** shared components round, part 5 (7 Dec); brand round INSPECT-3, -4, -28.
 
 ### Laptop
 - **One column on the right for every place** (Frame A, 6 Dec). The page slides left once when the column needs room. A centred sheet over a dimmed book ranked last. A book page for Settings ranked second.
 - **The word card opens at the word, above it** (below only near the top of the page). It keeps its height while the word is open. Readers' eyes should not leave the word (Ane, 3 Dec).
 - **A click on a word changes its level; right-click opens the definition.** Ane kept this for fast marking (2 Dec). Settings must not say "Click: definition".
-- **(proposed)** Keys are shown next to the buttons they belong to.
+- **Keys are shown next to the buttons and menu rows they belong to** (shared components, 7 Dec): V Vocabulary, P Practice, S Sort, D Diary, C Contents, T Text, comma Settings, ? Help, Esc one step back.
 
 ---
 
@@ -355,8 +389,10 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 ### Pick one: the joined row
 **Rule:**
 - A joined row of cells with no gaps means "pick one option". The choice is applied in the background and never takes you out of the menu.
-- Use it for every pick-one choice: levels, colours, line spacing, 6 / 12 / 20, filters, tabs. Use it for nothing else.
-- The chosen cell is filled with ink, with its label in the page colour.
+- Use it for every pick-one choice: levels, colours, line spacing, 6 / 12 / 20, filters. Use it for nothing else, and **not for tabs** that switch between parts of a place (they have their own look, below).
+- A choice that changes in place sits on its card as a joined row of fixed height, so nothing below it moves. A choice of several things at once (practice steps) is a list of rows with a tick, never iPhone switches (the raised thumb was "too iPhone gimmicky").
+- Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples with their counts.
+- The chosen cell is filled with ink, with its label in the page colour. **At night** the chosen cell is a dimmer warm grey (`#bdb8ae`, dark label), so the main button (muted paper) stays the one light shape on a screen. Readers in dark took light chosen cells for main buttons and called them glare (shared components combined check, 7 Dec).
 
 **Why:**
 - A shape that always means the same thing can be read at a glance.
@@ -385,15 +421,61 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   - × only on things that float.
   - Swiping down closes to the book. Phone back and Esc go one step at a time.
 - **Undo:**
-  - One look: a 32 px small side action.
+  - One look: a 32 px small side action, named with what it undoes: "Undo hermana", "Undo 164 words", "Undo 3 words".
   - It is called "Undo", never "Back".
-  - It sits where it can be pressed without moving the finger far, and never covers the next action.
+  - It sits at the thumb end of the message line (part 9). With the left-handed setting the line mirrors.
+  - When there is nothing to undo it is gone, not greyed out. Readers pressed a greyed Undo and read it as broken (4 of 8).
+  - Never beside Next or Close, and only one Undo on screen at a time.
+  - Pressing it again takes back the step before.
 
 **Why:** Close had 5 looks in 3 places, and Undo had 5 looks. Readers looked top right for Close and found nothing.
 
 **From:** Close and frame Study 2 (6 Dec); messages round; PR 271.
 
-**(gap)** Undo still has several looks in the app (brand round, 7 Dec).
+**(gap)** Undo still has several looks in the app (brand round, 7 Dec). The shared components build replaces them.
+
+### Tabs: parts of a place
+**Rule** (shared components, 7 Dec):
+- Tabs switch between parts of a place (Settings, Help, the word page and the word panel). They are plain words in the bottom band, at the top level only: never tabs inside tabs.
+- Each word has an equal share of the band to press. The chosen tab is the word in ink, weight 600, with a 3 × 28 px rounded ink bar **above** the word. The other words are a readable grey, checked in sepia.
+- The bar sits above the word so it cannot read as an underlined link or as the lilac Unknown underline.
+- An inner page hides the tabs and shows "‹ Settings | Close" (Back narrower than Close). On laptop, Esc goes back one step.
+- Vocabulary's Words / Phrases switch takes the same tab look, still in its title row.
+- Word page and word panel tabs: In context / Test yourself / Other forms / Fix, above the level row.
+
+**Why:** Today's tabs are joined rows, so one Settings screen had three joined rows meaning two different things (INSPECT-8), and 4 of 8 readers mixed Words / Phrases up with the level filter below it. Text tabs ranked first (1.88). Today's filled tabs were turned down by 8 of 8. Tabs inside tabs cut content off square (INSPECT-7).
+
+**From:** shared components round, part 2 (7 Dec).
+
+### Title row and headings
+**Rule:**
+- Every place has the same title row: 56 px high, the title in Literata 20, with only the place's own switch (Vocabulary) or ⋯ beside it.
+- An optional grey line under the title names the book or says "For all books". Never a count, never the part's name.
+- Section headings are 13 px grey, sentence case. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
+
+**From:** shared components round, part 2 (7 Dec); INSPECT-29.
+
+### Rows and grouped sections
+**Rule:**
+- Short groups of rows sit on rounded paper cards (12 px) on the desk tone; a long list (Vocabulary, Contents) runs full width.
+- A row: label on the left, current value in grey on the right, shown as a picture where one fits (part 2.11). A › appears only when the row opens a page.
+- Rows are 50 px; hairlines between rows are inset to the text (16 px, or 54 px after an icon).
+- No dotted leaders, no Literata sentences or pills for interface text, no stats.
+
+**Why:** Inset grouped rows ranked first (1.50, 5 of 8 first places). Readers could not tell ⌄ "changes here" from › "opens a page", so changes in place became joined rows on the card.
+
+**From:** shared components round, part 3 (7 Dec).
+
+### Menus
+**Rule:**
+- One floating list shape for every menu: 48 px rows, groups split by an 8 px band, 14 px corners, the one shadow.
+- **A menu of places** (the tools menu) grows up from the bottom bar's ⋯, and ⋯ turns into Close in the same spot. Vocabulary and Practice sit nearest the thumb, Help at the far end. Each row is an icon, then the word. It mirrors to the left with the left-handed setting. On laptop each row shows its key.
+- **A menu of actions** on one thing (Vocabulary's ⋯: Choose several, Export your words) puts the word first and the icon after. Its ⋯ sits away from Close.
+- No drawn desk objects. The start page is the home: the "Hi" mark, "I am learning Spanish", "Go on reading" naming the book, Your books as rows with real covers and a thin reading-progress line, "Open an epub", Vocabulary and Practice as rows. No version number.
+
+**Why:** The list growing from ⋯ ranked first (1.88). The desk was turned down by 8 of 8 readers. An always-on bar of places on the reading page was turned down by 3.
+
+**From:** shared components round, part 4 (7 Dec); open points P4.
 
 ### Icons
 **Rule:** One icon family, line icons on a 24 px grid with a 1.6 px stroke in the text colour, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
@@ -427,8 +509,13 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **Asks** wait for a chapter end or 30 minutes.
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
 - **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
+- **The message line** (shared components, 7 Dec) is the one place a message shows:
+  - On a book page it is the page's own bottom line (where "2 pages left" is). In the low word panel it takes the place of the line under the level row ("Learning · You are learning it"), so nothing is added and ‹ Close › does not move.
+  - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height. When there is no message, nothing is drawn.
+  - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end.
+  - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
-**From:** messages round A (6 Dec).
+**From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today.
 
 ---
 
@@ -500,10 +587,11 @@ Still to do, each a settled rule that some screens break:
 | Gap | What to do |
 |---|---|
 | Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
-| Undo | One look everywhere (part 7). |
+| Undo | One look everywhere (part 7): the shared components build. |
+| Two tabs called "Fix" | The word page and Settings both have a Fix tab. Two readers noticed. Ane to decide whether Settings' tab takes another plain word. |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | `greyed-out.css` | Remove its dashed edge. |
-| Title page and chapter end | Give the book a real title page, and make chapter end match the app's sections. |
+| Title page and chapter end | Drawn and chosen (part 3, Book pages); the shared components build makes them. |
 | Dark red delete text | "Forget all my words" measures 4.2:1 on its soft fill in dark; raise it to 4.5:1. |
 | Grey labels in Contents | "You are here" and pages measure 4.1 to 4.3:1; raise to 4.5:1. |
