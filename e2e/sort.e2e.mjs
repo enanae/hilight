@@ -150,6 +150,34 @@ export async function desktopSortOpensBesideTheBook(ctx) {
   }
 }
 
+/** On a computer Sort opens 640 px wide, and its edge drags it narrower (to 480 px) or wider (to 960 px, the book keeping 360). */
+export async function desktopSortHasAModestWidthAndItsEdgeDrags(ctx) {
+  const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSort(page);
+  await page.settled({ atLeast: 300 });
+  const width = () => page.evaluate(() => Math.round(document.querySelector('#practice-column').getBoundingClientRect().width));
+  assert.equal(await width(), 640, 'Sort opens 40rem wide');
+  const drag = async (dx) => {
+    const { x, y } = await page.evaluate(() => window.__e2e.rect(document.querySelector('#practice-column .panel-resizer')));
+    await page.mouse('mouseMoved', x, y);
+    await page.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
+    for (let i = 1; i <= 8; i++) await page.mouse('mouseMoved', x + (dx * i) / 8, y, { button: 'left', buttons: 1 });
+    await page.mouse('mouseReleased', x + dx, y, { button: 'left', buttons: 0, clickCount: 1 });
+    await page.settled({ atLeast: 300 });
+  };
+  await drag(100);
+  assert.equal(await width(), 540, 'dragged narrower than its own width');
+  await drag(1000);
+  assert.equal(await width(), 480, 'no narrower than 30rem');
+  await drag(-1000);
+  assert.equal(await width(), 960, 'no wider than 60rem');
+  await page.close();
+}
+
 /** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked known in one go" (SP9). */
 export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   const page = await openSpanish(ctx);

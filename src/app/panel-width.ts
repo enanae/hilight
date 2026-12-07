@@ -17,10 +17,26 @@ export const BOOK_ROOM_REM = 22.5;
 /** One press of an arrow key on the edge. */
 export const KEY_STEP_PX = 16;
 
-/** The narrowest and widest the panel may be, in pixels, for a window of that width and a rem of that size. */
-export function widthBounds(viewportPx: number, remPx: number, ownPx = DEFAULT_WIDTH_REM * remPx): { min: number; max: number } {
-  const min = ownPx;
-  const max = Math.max(min, Math.min(MAX_WIDTH_REM * remPx, viewportPx - BOOK_ROOM_REM * remPx));
+/** How far a place's edge may be dragged, in rem, where its own width is not the narrowest. */
+export interface WidthLimits {
+  min: number;
+  max: number;
+}
+
+/**
+ * Places whose edge drags both ways from their own width. Sort shows its list (12.5rem) beside the card: at 30rem the
+ * card keeps 17.5rem; at 60rem the panel is as wide as Vocabulary with a word open beside its list.
+ */
+export const PLACE_LIMITS_REM: Readonly<Record<string, WidthLimits>> = { sort: { min: 30, max: 60 } };
+
+/**
+ * The narrowest and widest the panel may be, in pixels, for a window of that width and a rem of that size. Without
+ * limits the panel's own width is the narrowest; the book always keeps BOOK_ROOM_REM.
+ */
+export function widthBounds(viewportPx: number, remPx: number, ownPx = DEFAULT_WIDTH_REM * remPx, limits?: WidthLimits): { min: number; max: number } {
+  const min = limits ? limits.min * remPx : ownPx;
+  const widest = (limits?.max ?? MAX_WIDTH_REM) * remPx;
+  const max = Math.max(min, Math.min(widest, viewportPx - BOOK_ROOM_REM * remPx));
   return { min, max };
 }
 

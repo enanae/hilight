@@ -68,6 +68,16 @@ export function tipFor(way: LongWay, how: TipWay): Tip {
   return how === 'mouse' || how === 'click-for-meaning' ? KEYBOARD : ARROWS;
 }
 
+/**
+ * Every gesture tip in the reader's way, for Help's Tips card: what a tap (or click) on a word does, a phrase, a
+ * phrase's ends, and the next new word.
+ */
+export function gestureTips(how: TipWay): Tip[] {
+  const mouse = how === 'mouse' || how === 'click-for-meaning';
+  const first: Tip = { event: 'meaning', text: firstGestureLine(how), demo: mouse ? 'click' : 'tap' };
+  return [first, PHRASE[how], DRAG_ENDS, tipFor('next-word-by-tap', how)];
+}
+
 /** The line in the box above page one (MA8): what a tap (or a click) on a word does, in the reader's way. */
 export function firstGestureLine(how: TipWay): string {
   const first = firstLevelName();

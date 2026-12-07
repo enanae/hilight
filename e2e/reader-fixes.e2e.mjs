@@ -164,12 +164,14 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.key('Escape');
   await page.key('?');
   await page.waitFor(() => document.querySelector('dialog.modal[open].help-content'), { message: 'help' });
-  await page.clickButton('4. The menu', { within: 'dialog.modal[open]' });
+  await page.clickButton('The reading screen', { within: 'dialog.modal[open]' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .help-map-note'), { message: 'the map' });
+  await page.evaluate(() => document.querySelector('dialog.modal[open] .help-pin-4').click());
   const menu = await page.evaluate(() => document.querySelector('dialog.modal[open] .help-map-note').textContent);
   assert.match(menu, /opens the menu: Vocabulary, Practice/, 'Help says where Practice is: in the menu');
-  // Below the fold of a phone's screen: pressed as the keyboard would.
-  await page.evaluate(() => [...document.querySelectorAll('dialog.modal[open] .help-fold')].find((b) => b.textContent.includes('Keys on a laptop')).click());
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keyboard'), { message: 'the keys' });
+  await page.evaluate(() => document.querySelector('dialog.modal[open] .frame-back').click());
+  await page.clickButton('Keys', { within: 'dialog.modal[open]' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keys'), { message: 'the keys' });
   const help = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
   assert.match(help, /Practise your saved words/, 'Help lists the key');
 }
@@ -591,11 +593,16 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // A visit: the book's words listed, then scrolled to the end.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
+  // The book's words are not marked yet: they wait behind "Show them" (R19 Q2), which lists them.
+  await page.clickButton('Show them', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-list li'), { message: 'the book\'s words listed' });
   await page.settled({ atLeast: 3000 });
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;
   for (let i = 0; i < 20; i++) {
     await page.evaluate(() => document.querySelector('.vocab-scroll').scrollBy(0, 400));
-    await page.settled({ atLeast: 150 });
+    // A quick scroll: a fixed pace, shorter than a row's dwell before its lookup (ROW_DWELL_MS). Waiting for the page
+    // to settle here let every row passed dwell long enough to be looked up.
+    await sleep(150);
   }
   await page.settled({ atLeast: 3000 });
   const visit = (await page.evaluate(() => window.__dict.count)) - start;

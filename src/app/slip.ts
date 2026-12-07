@@ -24,6 +24,9 @@ export const slipCovered = computed(
 /** A toast that is not an error waits. */
 export const toastsAside = slipCovered;
 
+/** The slip's lines since the message line (shared parts SP1): a toast's or a message with a button, and a tip's. */
+const SLIP_LINES = '.toast-area > .message-line, .slip-tip';
+
 /**
  * How far the slip (a tip or a toast) covers the bottom of the page's scroller now, in px; 0 when nothing is there,
  * and in vertical text, whose page turns run sideways (story RT10: a page turn then keeps the covered lines).
@@ -32,7 +35,7 @@ export function slipCover(scroller: HTMLElement): number {
   if (scroller.dataset.writing?.startsWith('vertical')) return 0;
   const area = scroller.getBoundingClientRect();
   let top = area.bottom;
-  for (const slip of document.querySelectorAll('.slip')) {
+  for (const slip of document.querySelectorAll(SLIP_LINES)) {
     const r = slip.getBoundingClientRect();
     if (r.height > 0 && r.top < area.bottom && r.bottom > area.top && r.left < area.right && r.right > area.left) top = Math.min(top, r.top);
   }
