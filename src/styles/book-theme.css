@@ -346,13 +346,16 @@
   .hl-banner:hover {
     color: var(--text);
   }
+  /* The main button keeps its page-coloured label: .hl-banner:hover above would turn it ink on ink. */
   .hl-banner.hl-end-banner:hover {
     border-color: var(--primary-fill-hover);
     background: var(--primary-fill-hover);
+    color: var(--on-primary);
   }
   :has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     background: var(--control) linear-gradient(var(--surface-hover), var(--surface-hover));
+    color: var(--text);
   }
 }
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
