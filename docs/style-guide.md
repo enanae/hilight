@@ -424,7 +424,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **Undo:**
   - One look: a 32 px small side action, named with what it undoes: "Undo hermana", "Undo 164 words", "Undo 3 words".
   - It is called "Undo", never "Back".
-  - It sits at the thumb end of the message line (part 9). With the left-handed setting the line mirrors.
+  - It sits at the thumb end of the message line (part 9), which sits above the bar it belongs to, so Undo never takes the place of another control. With the left-handed setting the line mirrors, and so do ‹ ›.
   - When there is nothing to undo it is gone, not greyed out. Readers pressed a greyed Undo and read it as broken (4 of 8).
   - Never beside Next or Close, and only one Undo on screen at a time.
   - Pressing it again takes back the step before.
@@ -510,10 +510,13 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - **Asks** wait for a chapter end or 30 minutes.
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
 - **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
-- **The message line** (shared components, 7 Dec) is the one place a message shows:
-  - On a book page it is the page's own bottom line (where "2 pages left" is). In the low word panel it takes the place of the line under the level row ("Learning · You are learning it"), so nothing is added and ‹ Close › does not move.
-  - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height. When there is no message, nothing is drawn.
+- **The message line** (shared components, 7 Dec) is the one place a message shows. **It always sits just above the bar, panel or band it belongs to, never inside it:**
+  - On the reading page it sits just above the bottom line, over the end of the page text. The bottom line ("2 pages left in this chapter") and its ⋯ never change, hide or move.
+  - Over the low word panel it sits just above the panel's top edge. The panel's own rows (word and definition, level row, the line naming the level, ‹ Close ›) never change, so the chosen level is always named.
+  - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height.
+  - When there is no message, nothing is drawn.
   - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end.
+  - Why above and not inside: inside the bottom line, Undo took the exact spot of ⋯, so reaching for the menu would undo 164 marks; inside the panel it pushed out the level's name (synthesis check, 7 Dec).
   - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
 **From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today.
