@@ -142,7 +142,7 @@ describe('what the pages say after the simulated readers (S10)', () => {
     requestSettingsPlace({ page: 'privacy' });
     render(<SettingsBook />);
     const page = dialog().textContent ?? '';
-    expect(page).toContain('Sends the dictionary the new words on the page you are reading, a few at a time');
+    expect(page).toContain('Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time');
     // jsdom has no Network Information API: it can't tell Wi-Fi apart.
     expect(page).toContain('so “on Wi-Fi” works like “always”');
     expect(page).toContain('Sentences and phrases you translate are translated on this computer where it can.');

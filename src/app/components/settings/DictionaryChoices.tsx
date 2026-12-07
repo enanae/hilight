@@ -1,7 +1,7 @@
 /**
  * The two settings that send words out, as ink pills: where words are looked
  * up, and when they are fetched ahead. Both the Language sentence (Fix) and
- * "Goes out" (Data) show them; they read and write the same settings, so a
+ * the Wiktionary card of what leaves the device (Data) show them; they read and write the same settings, so a
  * change on one page shows on the other.
  */
 import { signal } from '@preact/signals';
@@ -31,12 +31,13 @@ export function usesOwnDictionary(lang: string): boolean {
   return getDictionarySetting(lang) !== null || ownChosen.value[lang] === true;
 }
 
-export function DictionaryPill({ name }: { name?: string }): JSX.Element {
+export function DictionaryPill({ name, shown }: { name?: string; shown?: string }): JSX.Element {
   const lang = language.value;
   const own = usesOwnDictionary(lang);
   return (
     <InkPill
       name={name ?? 'Dictionary'}
+      shown={shown}
       question="Where do lookups come from?"
       options={DICTIONARY_OPTIONS}
       value={own ? 'own' : 'wiktionary'}

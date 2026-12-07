@@ -12,7 +12,7 @@ import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
 import { HomeScreenHelp } from './HomeScreenMove';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
-import { WhereDataGoes } from './settings/DataPage';
+import { WhereDataGoes } from './settings/WhereDataGoes';
 import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
 import { startTipsAgain, tipsOn, turnTipsOff } from '../tips';
