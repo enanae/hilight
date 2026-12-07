@@ -58,17 +58,25 @@ const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8'
 
 // ─── Reading the browser suite's output ───────────────────────────────
 
-/** Each test's result line ("FAIL   lookups:fetchAhead…  4.2 s") and, for a failure, the first line of its message below it. */
+/** How many lines of a failure's message the report keeps (a press-sweep failure lists each button that moved). */
+const MESSAGE_LINES = 6;
+
+/** Each test's result line ("FAIL   lookups:fetchAhead…  4.2 s") and, for a failure, the indented message lines below it. */
 function parseResults(log) {
   const lines = log.split('\n');
   const results = [];
   lines.forEach((line, i) => {
     const match = line.match(/^(PASS|FAIL|KNOWN|FIXED\?)\s+(\S+)/);
     if (!match) return;
-    const message = /^\s{7}\S/.test(lines[i + 1] ?? '') ? lines[i + 1].trim() : '';
-    results.push({ status: match[1], id: match[2], message });
+    results.push({ status: match[1], id: match[2], message: messageBelow(lines, i + 1) });
   });
   return results;
+}
+
+function messageBelow(lines, start) {
+  const message = [];
+  for (let i = start; i < lines.length && /^\s{7}\S/.test(lines[i]) && message.length < MESSAGE_LINES; i++) message.push(lines[i].trim());
+  return message.join(' / ');
 }
 
 /** The "Measurements:" block at the end of a run (timings, memory), as name and value. */
@@ -97,19 +105,29 @@ function mergedPullRequests(since) {
     const [hash, subject] = entry.split('\t');
     const number = subject.match(/^Merge pull request #(\d+)/)?.[1] ?? subject.match(/\(#(\d+)\)$/)?.[1];
     if (!number) return [];
-    const title = subject.startsWith('Merge pull request') ? git('log', '-1', '--format=%b', hash).split('\n')[0] : subject;
+    const title = subject.startsWith('Merge pull request') ? git('log', '-1', '--format=%b', hash).split('\n')[0] : subject.replace(/\s*\(#\d+\)$/, '');
     const files = git('diff', '--name-only', `${hash}^1`, hash).split('\n').filter(Boolean);
     return [{ number: Number(number), title, files }];
   });
 }
 
-/** The pull requests that most likely broke a test: those that changed its file, else those that changed the app. */
+/** A pull request that changed more test files than this rewrote tests in bulk, which says little about any one failure. */
+const SWEEPING_TEST_FILES = 15;
+/** Suspects listed per failure, newest first. */
+const MOST_SUSPECTS = 3;
+
+const testFilesChanged = (pr) => pr.files.filter((f) => f.endsWith('.e2e.mjs')).length;
+
+/**
+ * The pull requests that most likely broke a test, newest first: those that changed its file (leaving out sweeping
+ * changes to many test files), else those that changed the app.
+ */
 function suspectsFor(testId, pullRequests) {
   const testFile = `e2e/${testId.split(':')[0]}.e2e.mjs`;
-  const changedTest = pullRequests.filter((pr) => pr.files.includes(testFile));
-  if (changedTest.length > 0) return { how: 'changed this test', pullRequests: changedTest };
+  const changedTest = pullRequests.filter((pr) => pr.files.includes(testFile) && testFilesChanged(pr) <= SWEEPING_TEST_FILES);
+  if (changedTest.length > 0) return { how: 'changed this test', pullRequests: changedTest.slice(0, MOST_SUSPECTS) };
   const changedApp = pullRequests.filter((pr) => pr.files.some((f) => /^(src|public|index\.html)/.test(f)));
-  return { how: 'changed the app', pullRequests: changedApp };
+  return { how: 'changed the app', pullRequests: changedApp.slice(0, MOST_SUSPECTS) };
 }
 
 function classify(results, previous, pullRequests) {
@@ -125,6 +143,7 @@ function classify(results, previous, pullRequests) {
 
 // ─── Writing the report ───────────────────────────────────────────────
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const prList = (prs) => (prs.length === 0 ? 'none found' : prs.map((pr) => `#${pr.number} ${pr.title}`).join('; '));
 
 function markdownReport(report) {
@@ -132,8 +151,8 @@ function markdownReport(report) {
   const lines = [
     `# Nightly test run ${started.slice(0, 10)}`,
     '',
-    `Commit ${commit.slice(0, 7)} on main, ${minutes} minutes. ${counts.PASS} passed, ${counts.FAIL} failed, ${counts.KNOWN} known defects.`,
-    `Pull requests since the last run: ${prList(pullRequests)}.`,
+    `Commit ${commit.slice(0, 7)}, ${minutes} minutes. ${counts.PASS} passed, ${counts.FAIL} failed, ${plural(counts.KNOWN, 'known defect')}.`,
+    `Pull requests since the last run (${pullRequests.length}): ${prList(pullRequests)}.`,
     '',
     '## Steps',
     ...steps.map((s) => `- ${s.name}: ${s.code === 0 ? 'passed' : `exit code ${s.code}`} (log: ${s.log})`),
