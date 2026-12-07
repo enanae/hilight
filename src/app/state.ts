@@ -647,6 +647,8 @@ export interface Toast {
   /** A notice's second, smaller line. */
   detail?: string;
   undo?: () => Promise<unknown>;
+  /** The level of the word an undo is about, for its "Aa" mark, when the message does not name it. */
+  level?: Level;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -753,6 +755,11 @@ export function showUndo(message: string, undo: () => Promise<unknown>, at?: { p
   if (undoTarget.current) undoTarget.current(message, undo);
   else if (at) sayInPlace(at.place, at.key, message, undo);
   else showToast({ kind: 'undo', message, undo });
+}
+
+/** Offer to undo an answer about one word, whose level the message does not name ("leer: Knew it"). */
+export function showWordUndo(message: string, undo: () => Promise<unknown>, level: Level): void {
+  showToast({ kind: 'undo', message, undo, level });
 }
 
 /** Drop the undo toast, for when another book or language makes it meaningless. */

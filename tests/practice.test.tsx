@@ -314,18 +314,22 @@ describe('practice: three steps', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     await open();
     await start();
-    const backButton = () => screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement;
-    // Nothing to take back on the first card: there, but disabled, so the buttons beside it never move.
-    expect(backButton().disabled).toBe(true);
+    const undoButtons = () => screen.queryAllByRole('button', { name: /^Undo/ });
+    // Nothing to take back on the first card: no Undo at all, not a greyed-out one (SP1).
+    expect(undoButtons()).toHaveLength(0);
     await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
     expect(records('es').casa?.step).toBe(2);
     expect(currentWord()).toBe('perro');
-    await act(() => void fireEvent.click(backButton()));
+    // The message line above the answers names the word; its Undo is the only one, and not in the answer band.
+    expect(document.querySelector('.message-line-text')?.textContent).toBe('casa: Knew it');
+    expect(undoButtons().map((b) => b.textContent)).toEqual(['Undo casa']);
+    expect(undoButtons()[0]!.closest('.practice-actions')).toBeNull();
+    await act(() => void fireEvent.click(undoButtons()[0]!));
     expect(currentWord()).toBe('casa');
     expect(records('es').casa).toEqual({ box: 1, due: NOW, step: 1, level: 1 });
     expect(dots()[0]).toBe('now:1');
-    expect(backButton().disabled).toBe(true);
+    expect(undoButtons()).toHaveLength(0);
   });
 
   it('Back from the end screen, and Backspace; a word never practised has no record again', async () => {

@@ -417,13 +417,12 @@ textarea {
 .toc-list > .toc-entry:is(:first-child, :last-child) { overflow: hidden; }
 
 /* --- Undo: one look everywhere (R18 Q6): a small filled capsule, 32 px drawn (44 px to the finger where the button
-   has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages, Sort and
-   Practice. --- */
+   has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages and Sort.
+   --- */
 .undo-button,
 .placed-message-undo,
 .sort-undo,
-.sort-undo-lap,
-.practice-back {
+.sort-undo-lap {
   height: 32px;
   min-height: 32px;
   padding: 0 var(--space-5);
@@ -504,7 +503,6 @@ textarea {
 /* --- Undo, one look: the chapter end's "Undo the marks from this session" joins the small capsule, and Practice's
    and Sort's Undo keep its size and weight in every state. --- */
 .hl-end-button.diary-undo.diary-undo,
-.practice-back.practice-back,
 .sort-undo.sort-undo,
 .sort-undo-lap.sort-undo-lap {
   justify-self: start;
@@ -590,11 +588,6 @@ textarea {
 .toc-list > .toc-entry.here > .toc-row.toc-row {
   background: var(--fill);
   box-shadow: none;
-}
-/* Practice's Undo is drawn 32 px high, 4 px less than before: its finger area grows by 2 px above and below, so the
-   bar still takes a finger anywhere along it (native-touch). */
-.practice-content .practice-actions > .practice-back.practice-back::after {
-  inset: calc(-1 * var(--space-4) - 7px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - 6px - env(safe-area-inset-bottom, 0px));
 }
 
 /* --- A link on a line of its own wears the soft button look (open points P5, Ane 7 Dec): ink, no underline. A link

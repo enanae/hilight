@@ -238,6 +238,7 @@ function ToastLine({ toast }: { toast: Toast }) {
       class={`${toast.kind}-toast`}
       text={toast.message}
       detail={toast.detail}
+      level={toast.level}
       {...(toast.kind === 'undo' && { undo: () => undo(toast) })}
       onClose={gone}
       rest={swipeAway(gone)}

@@ -5,6 +5,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { levels } from '../state';
+import type { Level } from '../../types';
 import { levelInMessage, wordAndState } from '../message-words';
 import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
@@ -23,6 +24,8 @@ export interface MessageLineProps {
   text: string;
   detail?: string;
   kind: MessageKind;
+  /** The level of the word the message is about, when its words do not name it. */
+  level?: Level | undefined;
   /** The tip's own drawing, for a tip. */
   tipMark?: ComponentChildren;
   undo?: (event: MouseEvent) => void;
@@ -36,10 +39,10 @@ export interface MessageLineProps {
 }
 
 /** The small mark before the words: the level's "Aa" for a word, the tip's drawing, or an ink "!" for an error. */
-function KindMark({ kind, text, tipMark }: Pick<MessageLineProps, 'kind' | 'text' | 'tipMark'>): JSX.Element | null {
+function KindMark({ kind, text, level: given, tipMark }: Pick<MessageLineProps, 'kind' | 'text' | 'level' | 'tipMark'>): JSX.Element | null {
   if (kind === 'error') return <Icon name="alert" size={20} class="message-line-mark message-line-alert" />;
   if (kind === 'tip') return <span class="message-line-mark message-line-tip">{tipMark}</span>;
-  const level = levelInMessage(text, levels.value);
+  const level = given ?? levelInMessage(text, levels.value);
   if (level === null) return null;
   return (
     <LevelMark level={level} class="message-line-mark message-line-sample">
@@ -73,7 +76,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>
-      <KindMark kind={kind} text={text} tipMark={props.tipMark} />
+      <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />
       <Words text={text} detail={props.detail} />
       {undo && <UndoButton message={text} onUndo={undo} />}
       {action && (

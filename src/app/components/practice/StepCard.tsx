@@ -30,7 +30,6 @@ import { SourceLabel } from '../word-panel/PhraseDefinition';
 import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
 import { ReasonLine } from './ReasonLine';
-import { BackButton } from './BackButton';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
 
@@ -49,8 +48,6 @@ export function useCardKeys(handle: (key: string) => boolean): void {
       if (target?.closest('input, select, textarea')) return;
       // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
       if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
-      // Back keeps its own Space and Enter too: they take the last answer back.
-      if ((event.key === ' ' || event.key === 'Enter') && target?.closest('.practice-back')) return;
       if (handle(event.key)) event.preventDefault();
     };
     document.addEventListener('keydown', onKey);
@@ -62,7 +59,6 @@ export function useCardKeys(handle: (key: string) => boolean): void {
 function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
   return (
     <div class="practice-actions">
-      <BackButton />
       <button type="button" class="btn-secondary practice-missed" onClick={() => onAnswer(false)}>
         Did not know <kbd>1</kbd>
         <Icon name="chevron-right" class="btn-arrow" />
@@ -139,8 +135,7 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
       </div>
       <ReasonLine reason={picked === null ? 'Pick a definition first' : null} />
       <div class="practice-actions">
-        <BackButton />
-        <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
+          <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
@@ -219,8 +214,7 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
       </div>
       {missed ? (
         <div class="practice-actions">
-          <BackButton />
-          <button ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(false)}>
+              <button ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(false)}>
             Next <kbd>Enter</kbd>
           </button>
         </div>
@@ -262,8 +256,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <p class="practice-note">Could not reach the dictionary.</p>
         </div>
         <div class="practice-actions">
-          <BackButton />
-          <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
+              <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
             Try again
           </button>
           <button type="button" class="btn-primary practice-skip" onClick={props.onSkip}>

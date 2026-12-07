@@ -34,7 +34,7 @@ const sheet = (page) =>
       back: rect(popup.querySelector('[aria-label="Previous word"]')),
       next: rect(popup.querySelector('[aria-label="Next word"]')),
       close: rect(popup.querySelector('.panel-nav-close')),
-      state: popup.querySelector('.word-panel-state')?.textContent ?? null,
+      state: popup.querySelector('.panel-message-line')?.textContent ?? null,
     };
   });
 
@@ -176,16 +176,19 @@ export async function whenITapCoversEveryDefinition(ctx) {
   assert.ok(shown.low, 'a tap on Show definition does not open the whole panel');
 }
 
-/** Round A (MA1): the message and Undo sit on the top row, so the panel keeps its height and place. */
+/** SP1: the message and Undo sit in the line just above the panel, so the panel keeps its height and every row its place. */
 export async function aMarkKeepsTheSheetsHeight(ctx) {
   const page = await openCasa(ctx);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state'), { message: 'the state line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
   await wait(page, 300);
   const after = await sheet(page);
-  assert.match(after.state, /Undo/);
+  assert.match(after.state, /Undo casa/);
   samePlace(before.levels, after.levels, 'the levels');
+  samePlace(before.close, after.close, 'Close');
+  const edges = await page.evaluate(() => ({ line: window.__e2e.popup().querySelector('.panel-message-line').getBoundingClientRect().bottom, panel: window.__e2e.popup().getBoundingClientRect().top }));
+  near(edges.line, edges.panel, 'the message line sits just above the panel, not inside it');
   samePlace(before.next, after.next, '›');
   near(before.bottom, after.bottom, 'the bottom edge');
   near(before.top, after.top, 'the top edge');
@@ -316,7 +319,7 @@ export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
   await selectPhrase(page, 'Marta', 3);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state'), { message: 'the state line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
   await wait(page, 300);
   const after = await sheet(page);
   assert.ok(after.low, 'still low');

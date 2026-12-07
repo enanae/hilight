@@ -50,9 +50,8 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });
 
-  // Undo on the first card: an ordinary button, greyed out (no fill, dimmed).
-  const undo = await page.evaluate(looks, '.practice-back');
-  assert.deepEqual(undo, { disabled: true, dimmed: true, fill: 'rgba(0, 0, 0, 0)', primary: false }, 'Undo with nothing to take back is greyed out');
+  // Nothing to take back on the first card: no Undo at all, not a greyed-out one (SP1).
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-button')), null, 'no Undo with nothing to take back');
 
   if (kind === 'recognise') {
     assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), 'Pick a definition first', 'the reason line says why Next waits');
@@ -89,7 +88,8 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
 
   // The end: Close is the main button, Undo the small ordinary one; Close took the focus after a tap, with no ring.
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Close'], 'Close is the one main button at the end');
-  assert.equal((await page.evaluate(looks, '.practice-back')).primary, false, 'Undo is not a main button at the end');
+  assert.equal((await page.evaluate(looks, '.undo-button')).primary, false, 'Undo is not a main button at the end');
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-button').closest('.practice-actions, .frame-last')), null, 'Undo is never in the band beside Close');
   const ring = () => {
     const el = document.activeElement;
     const s = getComputedStyle(el);

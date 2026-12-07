@@ -24,7 +24,6 @@ import { offPath } from '../../level-order';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
-import { BackButton } from './BackButton';
 import { ReadinessBar } from './ReadinessBar';
 import { frameCloseIsMain } from '../frame/frame-place';
 
@@ -125,10 +124,9 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   return (
     <>
       <div ref={end} class="practice-end">
-        {/* "‹ Undo" beside the result, away from Close in the last row (round E, CF9). */}
+        {/* The last answer's Undo is in the message line above the band (SP1), not beside the result. */}
         <div class="practice-end-head">
           <h3 class="practice-end-title">{title}</h3>
-          <BackButton small />
         </div>
         <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
           {summary}
