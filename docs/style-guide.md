@@ -43,7 +43,7 @@ Related files:
 
 **Retired metaphors:**
 - **The Settings "book":** its contents page, coloured tab lines, book-face headings and dotted leaders. Readers called it "another app" in R19 and in the brand round.
-- **The desk (proposed):** drawn desk objects and the tile grid. The wording already says "menu". Readers see the tiles as phone widgets.
+- **The desk:** drawn desk objects. The wording already says "menu", and readers saw the tiles as phone widgets. Tools and the start page keep their tiles, with one line-icon family (open points P4: 6 of 7 readers first; locked by Ane 7 Dec).
 
 ---
 
@@ -226,6 +226,9 @@ The placement register in the design synthesis has the full list, including what
 - **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
 - **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
 - **Close from Settings goes back to where you came from,** in one step (3 Dec).
+- **Contents is a plain grouped list:** chapter name left, pages left in grey on the right, the current row filled softly with a thin progress bar under it. No dotted leaders, no dashes, no length bar on other rows. Dotted leaders came last for all 7 readers (open points P3, locked 7 Dec).
+- **Small actions in Settings are small soft-fill buttons** (32 px), not underlined text and not full-width rows with chevrons, which readers took for "opens a page" (open points P2, locked 7 Dec).
+- **The level row on the Vocabulary word page stays in the bottom bar.** Readers liked it under the headword (5 to 2, it reads in order), but there it sits in the top third of the screen, out of thumb reach (y 102 against 705 pt). Ane kept the bottom (7 Dec).
 
 ### Laptop
 - **One column on the right for every place** (Frame A, 6 Dec). The page slides left once when the column needs room. A centred sheet over a dimmed book ranked last. A book page for Settings ranked second.
@@ -275,23 +278,22 @@ The values are in `theme-tokens.css`. These are the meanings.
 | Page | `--bg`, `--paper` | warm white / cream / near-black | the book, scrolling bodies | |
 | Desk tone | `--desk` | a step darker than paper | bars that stay put, behind grouped cards | the book page |
 | Ink | `--text` | near-black / brown-black / warm light grey | text, the main button by day, the chosen cell | |
-| Main button | `--primary-fill` | ink by day; light paper at night | the one main action per screen | more than one button per screen |
+| Main button | `--primary-fill` | ink by day; muted paper (about `#CFC8B8`) at night | the one main action per screen | more than one button per screen |
 | Soft fill | `--fill` | a faint tint of ink | ordinary buttons, the track of a pick-one row | |
 | Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count | controls |
 | Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark | chosen states, buttons, decoration |
 | Known | `--known` | green | its count only | "correct", buttons, storage |
 | Danger | `--danger` | red | text of a delete action, after a question | fills |
-| Accent | `--accent` | ink blue | **(proposed)** the keyboard focus ring only | links, progress, pins, icons |
+| Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
 
 **Why:**
 - Colour carries meaning, so a colour used for two things loses both.
 - Blue as links and progress, green as "correct", and teal or violet in storage were all counted as off-palette in the brand round.
 - Yellow beyond Learning was "overdone".
 
-**(gap) Night main button:**
-- **What was locked:** light paper at night (round B, 6 Dec).
-- **What readers say:** cream and paper slabs glare in dark. This came up in four rounds, the last on 7 Dec.
-- **Recommendation:** keep the locked look until Ane rules. Then test a warm grey fill against it.
+**Night main button (locked 7 Dec, open points P7):** muted paper, about `#CFC8B8`, with ink text (10.1:1). It replaces light paper, which glared, and a warm grey, which read as greyed out.
+
+Before that, light paper at night had been locked in round B (6 Dec). Readers said it glared in four rounds.
 
 Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Level colours must stay readable on a chosen (ink) cell.
 
@@ -333,7 +335,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 ### Buttons
 | Kind | Look | Use |
 |---|---|---|
-| Main | Ink fill (light paper at night), 600 weight, capsule on phone | the one action that moves the reader on; one per screen |
+| Main | Ink fill (muted paper at night), 600 weight, capsule on phone | the one action that moves the reader on; one per screen |
 | Ordinary | Soft fill, no outline, capsule on phone | any other action |
 | Small side action | Soft fill, 32 px high | Undo, and actions beside a heading |
 | Delete | Ordinary, with red text; asks first | removing something for good |
@@ -368,9 +370,9 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **From:** Ane (3 Dec); iPhone round, Ink 3.
 
 ### Greyed out
-**Rule:** A greyed-out button keeps its shape and place, drops its fill and dims its label. No dashed edge.
+**Rule:** A greyed-out button keeps its shape and place and drops its fill. Its label is dimmed, but to about 3:1, not further. No dashed edge, and never the live fill at low opacity.
 
-**Why:** Dashed edges read as broken or as a text field (round B interviews, VT14).
+**Why:** Dashed edges read as broken or as a text field (round B, VT14). In the open points test (7 Dec), today's label at 1.8 to 2.4:1 nearly vanished for low-vision readers, and a live fill at 40% was taken for a live button by 5 of 8 readers.
 
 **From:** iPhone round IN7, built in `iphone-controls.css`.
 
@@ -394,11 +396,11 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **(gap)** Undo still has several looks in the app (brand round, 7 Dec).
 
 ### Icons
-**Rule:** One icon family, line icons drawn in the text colour, the same stroke everywhere. No emoji.
+**Rule:** One icon family, line icons drawn in the text colour, the same stroke everywhere, in today's tiles. Strokes heavy enough for low vision. No emoji. No chevrons on things that cannot be pressed.
 
 **Why:** The tools menu mixes drawn desk objects and line icons. Readers noticed the mix, and did not read the drawn objects as a desk.
 
-**From:** brand round. **(proposed)**
+**From:** brand round; open points P4 (locked by Ane 7 Dec). Gerd (cataracts) found thin icons fuzzy, and the Sort icon was unclear in every variant.
 
 ---
 
@@ -491,17 +493,17 @@ See `numbers.md` for every count.
 
 ## 14. Open points
 
-Each has a recommendation. Each waits on Ane's word, or on a fix in the app.
+Decided on 7 Dec after the open points test (page "Open points: what readers chose"): greyed-out look, small actions in Settings, Contents, icons and the desk, blue, the night main button, and the word page's level row. They are written into the parts above.
 
-| Point | Recommendation |
+Still to do, each a settled rule that some screens break:
+
+| Gap | What to do |
 |---|---|
-| The desk metaphor | Retire it. One line-icon family for the tools; the start page in the app layer's look. |
-| Accent blue | Use it only for the keyboard focus ring. |
-| The night main button | Keep light paper until tested against a warm grey. Readers report glare. |
-| Contents page styling | No dotted leaders there either. A plain list with "You are here". |
-| Settings | Retire the "Settings book". The same grouped sections as Vocabulary, no underlined actions. |
+| Settings | Retire the "Settings book" look: the same grouped sections as Vocabulary. |
 | Undo | One look everywhere (part 7). |
 | Text sizes outside the tokens | Move all of them onto the tokens. |
 | Book faces for Chinese, Japanese, Korean and Arabic | Find faces that are there on every device. |
 | `greyed-out.css` | Remove its dashed edge. |
 | Title page and chapter end | Give the book a real title page, and make chapter end match the app's sections. |
+| Dark red delete text | "Forget all my words" measures 4.2:1 on its soft fill in dark; raise it to 4.5:1. |
+| Grey labels in Contents | "You are here" and pages measure 4.1 to 4.3:1; raise to 4.5:1. |
