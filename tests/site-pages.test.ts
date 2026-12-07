@@ -1,0 +1,51 @@
+/**
+ * The static site pages (Features, Compare, Help, Privacy), written by tools/site-pages/build.mjs into public/:
+ * each one is found by search engines (in the sitemap, linked from index.html's noscript text), says what it is in
+ * its own title and description, and links to the others and to the app.
+ */
+import { describe, expect, it, vi } from 'vitest';
+
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+
+const SITE = 'https://enanae.github.io/hilight/';
+const PAGES = ['features', 'compare', 'help', 'privacy'];
+
+function read(path: string): string {
+  return new TextDecoder().decode(readFileSync(path));
+}
+
+function parse(path: string): Document {
+  return new DOMParser().parseFromString(read(path), 'text/html');
+}
+
+describe.each(PAGES)('the %s page', (slug) => {
+  const page = parse(`public/${slug}/index.html`);
+  const content = (selector: string) => page.querySelector(selector)?.getAttribute('content') ?? '';
+
+  it('is in the sitemap and linked from the app page for crawlers', () => {
+    expect(read('public/sitemap.xml')).toContain(`<loc>${SITE}${slug}/</loc>`);
+    expect(parse('index.html').querySelector(`noscript a[href="${slug}/"]`)).not.toBeNull();
+  });
+
+  it('names its own address and has a heading, a title and a description that fit in search results', () => {
+    expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE}${slug}/`);
+    expect(content('meta[property="og:url"]')).toBe(`${SITE}${slug}/`);
+    expect(page.querySelectorAll('h1')).toHaveLength(1);
+    expect(page.title.length).toBeGreaterThan(10);
+    expect(content('meta[name="description"]').length).toBeGreaterThan(50);
+    expect(content('meta[name="description"]').length).toBeLessThanOrEqual(160);
+  });
+
+  it('links to the app and to every other page', () => {
+    const links = [...page.querySelectorAll('header a')].map((a) => a.getAttribute('href'));
+    expect(links).toContain('../');
+    for (const other of PAGES) expect(links).toContain(`../${other}/`);
+  });
+});
+
+describe('the Help page', () => {
+  it('lists the keyboard shortcuts the app has', () => {
+    const help = read('public/help/index.html');
+    for (const label of ['Space', 'Esc', '<kbd>R</kbd>', '<kbd>?</kbd>']) expect(help).toContain(label);
+  });
+});
