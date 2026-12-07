@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeBackup, restoreBackup } from '../src/app/backup';
-import { StatusChoice } from '../src/app/components/StatusChoice';
+import { LevelBand } from '../src/app/components/word-panel/LevelBand';
 import { MarksTab } from '../src/app/components/settings/MarksTab';
 import { levels, placedMessage, toasts } from '../src/app/state';
 import { removeReaderLevel, restoreLevel } from '../src/app/word-levels';
@@ -156,22 +156,22 @@ describe('the interface with the reader\'s levels', () => {
     levels.value = FOUR;
   });
 
-  it('the status control shows every level by name, in order, in its mark, the current one boxed', () => {
+  it('the level row names every level, in order, in its mark, the current one pressed', () => {
     const choose = vi.fn();
-    render(<StatusChoice class="x" label="Word level" current={5} onChoose={choose} />);
+    render(<LevelBand label="Word level" keys={false} current={5} onChoose={choose} />);
     const buttons = screen.getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
     expect(buttons.map((b) => b.querySelector('.level-mark')?.getAttribute('data-level'))).toEqual(['0', '1', '3', '2']);
     // 5 is not configured: shown as 3.
-    expect(buttons[2]!.getAttribute('aria-current')).toBe('true');
+    expect(buttons[2]!.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(buttons[2]!);
     expect(choose).toHaveBeenCalledWith(3);
   });
 
   it('a renamed level appears by its new name', () => {
     levels.value = FOUR.map((l) => (l.id === 1 ? { ...l, name: 'Nouns' } : l));
-    render(<StatusChoice class="x" current={0} onChoose={() => {}} />);
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Unknown', 'Nouns', 'Useful nouns', 'Known']);
+    render(<LevelBand label="Word level" keys={false} current={0} onChoose={() => {}} />);
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Unknown', 'Nouns', 'Useful nouns', 'Known']);
   });
 
   describe('Settings → Try on your book → Marks', () => {
