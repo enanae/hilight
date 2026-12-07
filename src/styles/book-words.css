@@ -113,9 +113,9 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-/* A word "Read there" in the vocabulary panel led to (reader.ts, revealWord): the same outline in the accent, fading. */
+/* A word "Read there" in the vocabulary panel led to (reader.ts, revealWord): the same outline in ink, fading. */
 .hl-word.hl-found {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
   animation: hl-found-fade 2.4s ease-in forwards;
@@ -123,7 +123,7 @@
 @keyframes hl-found-fade {
   0%,
   60% {
-    outline-color: var(--accent);
+    outline-color: var(--text);
   }
   100% {
     outline-color: transparent;
@@ -164,16 +164,16 @@
   }
 }
 
-/* The word a tip on the page suggests trying (TipLine.tsx, tips.ts): a ring in the accent that swells and
+/* The word a tip on the page suggests trying (TipLine.tsx, tips.ts): a ring in ink that swells and
    settles (round 6 mockup 1A), a glow rather than the solid box of a word chosen (fix story S14). Readers who
    asked for less motion get it still. */
 .hl-word.hl-tip-word {
   border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--text);
   animation: hl-tip-word 1.6s ease-in-out infinite;
 }
 @keyframes hl-tip-word {
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 25%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hl-word.hl-tip-word {

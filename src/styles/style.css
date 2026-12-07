@@ -262,8 +262,8 @@ input[type='range'] {
 
 /* While a file is held over the screen. */
 .upload-area.drag-over {
-  background: var(--accent-tint);
-  outline: 2px dashed var(--accent);
+  background: var(--fill);
+  outline: 2px dashed var(--text-muted);
   outline-offset: calc(-1 * var(--space-5));
 }
 
@@ -311,19 +311,19 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
-.upload-gutenberg a {
-  color: var(--accent);
+.upload-gutenberg a:not(.link-button) {
+  color: var(--link);
   text-decoration: underline;
   transition: color var(--dur-fast);
 }
 
-.upload-gutenberg a:hover {
-  color: var(--unknown);
+.upload-gutenberg a:not(.link-button):hover {
+  color: var(--text-muted);
 }
 
 /* On a touch screen each link is 44 px tall to a finger, drawn as before: padding taken back by a negative margin. */
 @media (pointer: coarse), (max-width: 600px) {
-  .upload-gutenberg a {
+  .upload-gutenberg a:not(.link-button) {
     display: inline-block;
     padding-block: 14px;
     margin-block: -14px;
@@ -341,7 +341,7 @@ input[type='range'] {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -545,7 +545,7 @@ input[type='range'] {
 
 .ref-drag-handle:hover,
 .ref-drag-handle.dragging {
-  background: var(--accent);
+  background: var(--text-muted);
 }
 
 .ref-pane {
@@ -617,11 +617,11 @@ input[type='range'] {
   color: var(--text);
 }
 
-/* The accent only while a file is held over it. */
+/* Ink only while a file is held over it. */
 .ref-drop-zone.drag-over {
-  border-color: var(--accent);
-  background: var(--accent-tint);
-  color: var(--accent);
+  border-color: var(--text);
+  background: var(--fill);
+  color: var(--text);
 }
 
 .ref-pdf {
@@ -816,10 +816,10 @@ input[type='range'] {
 .toc-entry.now > .toc-row {
   margin-inline: calc(-1 * var(--space-6));
   padding-inline: var(--space-6);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--text);
 }
 .toc-panel[dir='rtl'] .toc-entry.now > .toc-row {
-  box-shadow: inset -3px 0 0 var(--accent);
+  box-shadow: inset -3px 0 0 var(--text);
 }
 
 /* Back to my place, full width at the top of the column, in the same spot after every jump. */
@@ -1018,7 +1018,7 @@ input[type='range'] {
 
 .input-full:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
 }
 
 .input-full::placeholder {
@@ -1291,7 +1291,7 @@ label.setting-label {
    A row of joined options for picking one is .joined-row (joined-row.css).
    40 px high, 44 px on a touch screen and at phone width; 8 px corners;
    14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
-   lay a tint over the button's own fill. Greyed out: greyed-out.css, no hover.
+   lay a tint over the button's own fill. Greyed out: iphone-controls.css, no hover.
    A quiet toggle that is on (aria-pressed or aria-expanded) takes the
    selected fill. Focus is the global ring (:focus-visible, above). */
 .btn,
@@ -1667,7 +1667,8 @@ kbd,
   background: linear-gradient(90deg, var(--known) 70%, var(--learning-bg) 70% 82%, var(--unknown) 82%);
 }
 
-/* A pin: a numbered dot, in a button the finger's size. The chosen one in the accent. */
+/* A pin: a numbered dot, in a button the finger's size. The chosen one is filled with ink, the others softly
+   (open points P5: blue is the focus ring only). */
 .help-pin {
   position: absolute;
   display: grid;
@@ -1685,13 +1686,13 @@ kbd,
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--fill-strong);
+  color: var(--text);
   font: 600 var(--text-sm) / 24px var(--font-ui);
   text-align: center;
 }
 .help-pin[aria-pressed='true'] > span {
-  background: var(--accent);
+  background: var(--text);
   color: var(--bg);
 }
 /* Each pin sits just outside the drawn screen, level with what it names, so that it covers none of it. */
@@ -2149,7 +2150,7 @@ kbd,
 
 .hl-marking-line {
   height: 2px;
-  background: var(--accent);
+  background: var(--text);
   transform-origin: left center;
 }
 
@@ -2172,7 +2173,7 @@ kbd,
   width: 1.75rem;
   height: 1.75rem;
   border: 3px solid var(--border);
-  border-top-color: var(--accent);
+  border-top-color: var(--text);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -2675,7 +2676,7 @@ kbd,
 }
 /* A small action that is not a button, anywhere in the app (the popup, the phrase's sheet, Settings, practice): the
    text colour, 14 px, underlined in the control colour, as tall as a button. A link to another page inside a
-   sentence is the accent instead, at the sentence's size. Inline in running text it keeps the text's height. */
+   sentence is ink and underlined, at the sentence's size. Inline in running text it keeps the text's height. */
 .popup-link {
   display: inline-flex;
   align-items: center;
@@ -2754,7 +2755,7 @@ kbd,
 }
 .hl-note-input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
 }
 .hl-note-input:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -3019,15 +3020,15 @@ kbd,
   background: var(--border);
 }
 .word-fix-gap:focus-visible {
-  background: var(--accent-tint);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .word-fix-gap:hover {
-    background: var(--accent-tint);
+    background: var(--fill);
   }
 }
 .word-fix-gap[aria-pressed='true']::after {
-  background: var(--accent);
+  background: var(--text);
   width: 0.1875rem;
 }
 /* The field and Save; Save goes under the field when the row is too narrow. */
@@ -3050,7 +3051,7 @@ kbd,
 }
 .word-fix-input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--focus-ring);
 }
 /* "12 names set aside" and "Find names in this book", under the vocabulary panel's count line */
 .vocab-names-row {
@@ -3326,7 +3327,7 @@ kbd,
 }
 .tip-demo-span,
 .tip-demo-menu {
-  fill: var(--accent);
+  fill: var(--text);
   opacity: 0;
 }
 .tip-demo-menu {
@@ -3419,7 +3420,7 @@ kbd,
 }
 @keyframes tip-click {
   0%, 30% { fill: var(--text-muted); }
-  35%, 70% { fill: var(--accent); }
+  35%, 70% { fill: var(--text); }
   80%, 100% { fill: var(--text-muted); }
 }
 @keyframes tip-drag {

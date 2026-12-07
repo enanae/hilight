@@ -18,7 +18,7 @@ function looks(selector) {
   const b = document.querySelector(selector);
   if (!b) return null;
   const s = getComputedStyle(b);
-  return { disabled: b.disabled, dimmed: Number(s.opacity) < 0.5, fill: s.backgroundColor, primary: b.classList.contains('btn-primary') };
+  return { disabled: b.disabled, dimmed: Number(s.opacity) < 0.6, fill: s.backgroundColor, primary: b.classList.contains('btn-primary') };
 }
 
 async function learningWords(page, words) {

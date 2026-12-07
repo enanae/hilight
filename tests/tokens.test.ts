@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { contrastRatio } from '../src/levels/marks';
+import { contrastRatio, parseColour } from '../src/levels/marks';
 
 /**
  * The contrast promised at the top of theme-tokens.css, checked in each colour
@@ -25,6 +25,18 @@ function expectContrast(scheme: string, token: (name: string) => string, fg: str
   expect({ scheme, fg, bg, enough: ratio !== null && ratio >= minimum }).toEqual({ scheme, fg, bg, enough: true });
 }
 
+
+/** `fg` laid over `bg` at `alpha`, as a hex colour (a soft fill, or a dimmed label). */
+function blend(fg: string, alpha: number, bg: string): string {
+  const [f, b] = [parseColour(fg)!, parseColour(bg)!];
+  return `#${f.map((c, i) => Math.round(c * alpha + b[i]! * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** The alpha of an rgba() token. */
+function alphaOf(value: string): number {
+  return Number(/,\s*([\d.]+)\)$/.exec(value)?.[1] ?? 1);
+}
+
 describe('the colour tokens', () => {
   for (const scheme of SCHEMES) {
     const token = tokensOf(scheme);
@@ -41,10 +53,26 @@ describe('the colour tokens', () => {
       for (const bg of ['--bg', '--surface', '--control']) expectContrast(scheme, token, '--primary-fill', bg, 4.5);
     });
 
-    it(`draw the main button as ink by day and light paper at night in ${scheme} (round B)`, () => {
-      const night = { fill: '#fbfaf7', text: '#1f1d1a' };
+    it(`draw the main button as ink by day and muted paper at night in ${scheme} (round B, open points P7)`, () => {
+      const night = { fill: '#cfc8b8', text: '#1f1d1a' };
       const day = { fill: token('--text'), text: token('--bg') };
       expect({ fill: token('--primary-fill'), text: token('--on-primary') }).toEqual(scheme === 'dark' ? night : day);
+    });
+
+    it(`keep delete text 4.5:1 on a soft-fill button over every surface in ${scheme} (open points P2)`, () => {
+      const fill = token('--fill');
+      for (const bg of ['--bg', '--surface', '--desk', '--paper']) {
+        const ratio = contrastRatio(token('--danger'), blend(fill, alphaOf(fill), token(bg)))!;
+        expect({ scheme, bg, enough: ratio >= 4.5 }).toEqual({ scheme, bg, enough: true });
+      }
+    });
+
+    it(`dim a greyed-out label to about 3:1, no further, in ${scheme} (open points P1)`, () => {
+      const opacity = Number(token('--greyed-opacity'));
+      for (const bg of ['--bg', '--surface', '--paper']) {
+        const ratio = contrastRatio(blend(token('--text'), opacity, token(bg)), token(bg))!;
+        expect({ scheme, bg, about3: ratio >= 2.9 && ratio < 3.6 }).toEqual({ scheme, bg, about3: true });
+      }
     });
 
     it(`keep control edges and the focus ring visible in ${scheme}`, () => {

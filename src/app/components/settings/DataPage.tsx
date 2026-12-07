@@ -403,7 +403,7 @@ function Sources(): JSX.Element | null {
         </p>
       ))}
       <p class="try-hint">
-        <a href={`${import.meta.env.BASE_URL}forms/${manifest.notice}`} target="_blank" rel="noopener noreferrer">
+        <a class="btn-secondary btn-small link-button" href={`${import.meta.env.BASE_URL}forms/${manifest.notice}`} target="_blank" rel="noopener noreferrer">
           Full notice
         </a>
       </p>

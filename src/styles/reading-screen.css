@@ -1993,11 +1993,11 @@ span.panel-nav-close {
   background: var(--border);
 }
 .fix-gap:focus-visible {
-  background: var(--accent-tint);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .fix-gap:hover {
-    background: var(--accent-tint);
+    background: var(--fill);
   }
 }
 .fix-gap[aria-pressed='true']::after {
@@ -2005,7 +2005,7 @@ span.panel-nav-close {
   bottom: 0;
   width: 3px;
   margin-left: -1.5px;
-  background: var(--accent);
+  background: var(--text);
 }
 /* The text around the word as it will be, the cuts marked. */
 .fix-preview {
@@ -2023,7 +2023,7 @@ span.panel-nav-close {
 }
 .fix-preview-cut {
   padding: 0 2px;
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 .fix-preview-says {

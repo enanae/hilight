@@ -41,7 +41,7 @@
   outline: none;
 }
 .diary-search:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 .diary-scope {
@@ -298,7 +298,7 @@
   flex: none;
 }
 
-/* Over time (story PG5): one row per month, a bar in the accent colour and the number, the books under it. */
+/* Over time (story PG5): one row per month, a bar in grey and the number, the books under it. */
 .diary-over-time > .diary-day-head {
   margin-top: var(--space-4);
 }
@@ -337,7 +337,7 @@
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--text-muted);
 }
 .diary-month-value {
   min-width: 2.5ch;
