@@ -204,15 +204,18 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       legend: c.querySelector('.hl-end-legend').textContent,
       sizes: [...c.querySelectorAll('.hl-warmup-sizes button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
       go: c.querySelector('.hl-warmup-go').textContent,
-      bar: c.querySelectorAll('.hl-end-bar i').length,
+      bar: c.querySelectorAll('.known-share-bar i').length,
+      key: [...c.querySelectorAll('.known-share-key li')].map((li) => li.textContent),
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
-  assert.match(card.text, /^Next: El puente. You know \d+% of its text.$/);
+  assert.equal(card.text, 'Next: El puente');
+  // One bar and its key in totals, never a difference (GT1).
+  assert.match(card.key[0], /^\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
-  assert.equal(card.bar, 3);
+  assert.equal(card.bar, 2);
   await shot(page, 'chapter-end-warm-up');
   // The diary's "This session" card may come first; Mark the rest comes before the warm-up.
   const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));

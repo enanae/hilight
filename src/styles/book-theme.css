@@ -592,11 +592,6 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* "With your Learning words: 82%" under "Known in Capítulo III: 64%" (RK4). */
-.hl-end-card > .hl-end-second {
-  margin-top: calc(-1 * var(--space-2));
-  color: var(--text-muted);
-}
 /* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */
 .hl-sort-first-hint {
   font-size: 0.8125rem !important;
@@ -661,20 +656,12 @@
   border-bottom: 0;
   border-left: 1px solid var(--border);
 }
-/* What the next chapter holds: known, learning and unknown, in the colours of the footline's bar. */
-.hl-end-bar {
-  display: flex;
-  height: 8px;
-  margin: var(--space-3) 0 var(--space-2);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--selected);
+/* "Next: El puente" above the bar (GT1). */
+.hl-warmup-next {
+  margin: 0;
 }
-.hl-end-bar i {
-  display: block;
-  flex: 0 0 0;
-  height: 100%;
-  background: var(--level-band, var(--level-text));
+.hl-warmup .known-share {
+  margin-bottom: var(--space-5);
 }
 .hl-warmup-sizes {
   margin: var(--space-4) 0;
