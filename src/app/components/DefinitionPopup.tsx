@@ -481,14 +481,19 @@ function sheetBody(): number {
 
 /** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
 export const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
+/**
+ * The value of SHEET_WHOLE_ATTRIBUTE on a part that is shown whole up to the room there is, past SHEET_GROW_SHARE:
+ * a question whose buttons must not be cut (the phrase sheet's download question).
+ */
+export const SHEET_WHOLE_TO_ROOM = 'to-room';
 
 /**
  * The sheet's height that shows the body down to the lower edge of its part
  * marked SHEET_WHOLE_ATTRIBUTE, given the height of the parts that do not
  * scroll (`fixed`, the body's padding included); 0 when nothing is marked.
  */
-function wholeHeight(inner: HTMLElement, fixed: number): number {
-  const part = inner.querySelector<HTMLElement>(`[${SHEET_WHOLE_ATTRIBUTE}]`);
+function wholeHeight(inner: HTMLElement, fixed: number, value?: string): number {
+  const part = inner.querySelector<HTMLElement>(value === undefined ? `[${SHEET_WHOLE_ATTRIBUTE}]` : `[${SHEET_WHOLE_ATTRIBUTE}="${value}"]`);
   if (!part) return 0;
   const style = getComputedStyle(inner);
   const top = inner.getBoundingClientRect().top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
@@ -733,6 +738,8 @@ export function DefinitionPopup() {
       let usual = fixed - stateHeight(el) - headExtra + sheetBody();
       // Here is shown whole (a word not found, with its actions and the sentence): the sheet grows to it, up to SHEET_GROW_SHARE.
       if (asPanel) usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growShare() * (area.bottom - area.top), room.bottom - room.top - GAP));
+      // A question with buttons that must not be cut grows the sheet past SHEET_GROW_SHARE, up to the room there is.
+      if (asPanel) usual = Math.max(usual, Math.min(wholeHeight(inner, fixed, SHEET_WHOLE_TO_ROOM), room.bottom - room.top - GAP));
       // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
       // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
       const note = popup ? noteRoom(inner) : null;
