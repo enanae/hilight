@@ -22,7 +22,8 @@ export const knownDefects = {
   phoneWordPanelButtonsStay: 'The low word panel grows 36 px for its state line after a mark and shrinks again: design round A',
 };
 
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 
 /** Every visible, enabled button in the given container (document or the reader's shadow root), with a name and where it is. */
 function buttonsIn(page, within) {
@@ -88,11 +89,11 @@ async function sweep(page, { open, within, isOpen, late = false }) {
     pressed.add(next.name);
     await mark(page, within, next);
     await page.click(next.x + next.w / 2, next.y + next.h / 2);
-    await settle();
+    await settle(page);
     const soon = await findAgain(page);
     if (soon && (Math.abs(soon.x - next.x) > TOLERANCE || Math.abs(soon.y - next.y) > TOLERANCE)) moved.push(`${next.name}: moved ${soon.x - next.x}, ${soon.y - next.y}`);
     if (late && soon && round < 6) {
-      await settle(LATE_MS);
+      await settle(page, LATE_MS);
       const after = await findAgain(page);
       if (after && (Math.abs(after.x - soon.x) > TOLERANCE || Math.abs(after.y - soon.y) > TOLERANCE)) moved.push(`${next.name}: moved ${after.x - soon.x}, ${after.y - soon.y} a few seconds after the press`);
     }
@@ -121,7 +122,7 @@ export async function phoneWordPanelButtonsStay(ctx) {
       const rect = await page.wordRect('casa', 0, { scroll: true });
       await page.longPress(rect.x, rect.y);
       await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
-      await settle(600);
+      await settle(page, 600);
     },
     late: true,
   });
@@ -135,7 +136,7 @@ export async function phoneSettingsButtonsStay(ctx) {
     isOpen: () => page.evaluate(() => document.querySelector('dialog.settings-book[open]') !== null),
     open: async () => {
       await page.openPlace('Settings');
-      await settle(600);
+      await settle(page, 600);
     },
   });
   report('Settings', result);
@@ -148,7 +149,7 @@ export async function phoneVocabularyButtonsStay(ctx) {
     isOpen: () => page.evaluate(() => document.querySelector('#vocab-panel.open') !== null),
     open: async () => {
       await page.openPlace('Vocabulary');
-      await settle(600);
+      await settle(page, 600);
     },
   });
   report('Vocabulary', result);
@@ -161,9 +162,9 @@ export async function phonePracticeButtonsStay(ctx) {
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => window.__e2e.popup(), { message: `the panel of "${word}"` });
     await page.clickButton('Learning', { within: '.hl-popup', partial: true });
-    await settle(300);
+    await settle(page, 300);
     await page.key('Escape');
-    await settle(300);
+    await settle(page, 300);
     // The note for beginners comes after a few lookups and may cover the next word.
     if (await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Got it'))) await page.clickButton('Got it');
   }
@@ -172,7 +173,7 @@ export async function phonePracticeButtonsStay(ctx) {
     isOpen: () => page.evaluate(() => document.querySelector('dialog.modal[open]') !== null),
     open: async () => {
       await page.openPlace('Practice');
-      await settle(600);
+      await settle(page, 600);
     },
   });
   report('Practice', result);
@@ -185,7 +186,7 @@ export async function desktopSettingsButtonsStay(ctx) {
     isOpen: () => page.evaluate(() => document.querySelector('dialog.settings-book[open]') !== null),
     open: async () => {
       await page.openPlace('Settings');
-      await settle(600);
+      await settle(page, 600);
     },
   });
   report('Settings, laptop', result);

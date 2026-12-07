@@ -13,7 +13,8 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 
 export const knownDefects = {};
 
-const settle = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
 async function openBook(ctx, path, size) {
   const page = await ctx.newPage(size);
@@ -50,7 +51,7 @@ async function pressChapterButton(page, selector, times, step) {
     await page.click(before.x + before.width / 2, before.y + before.height / 2);
     await page.waitFor((n) => !window.__e2e.busy() && Number(window.__e2e.root().querySelector('h2')?.textContent.match(/\d+/)?.[0]) === n, { message: `chapter ${from + step}` }, from + step);
     // Past the reader's hold of a restored place and any late layout.
-    await settle();
+    await settle(page);
     reached.push(await chapterShown(page));
     const after = await bannerAt(page, selector);
     // Previous is hidden in the first chapter and Next in the last; their room is kept, so the other button stays.
@@ -65,7 +66,7 @@ async function scrollToEnd(page) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await settle();
+  await settle(page);
 }
 
 async function chapterButtons(ctx, size) {
@@ -97,7 +98,7 @@ export async function nextBelowTheTextOpensAtTheStartAndKeepsTheRowUnderAShortCh
   const before = await bannerAt(page, '.hl-end-banner');
   await page.click(before.x + before.width / 2, before.y + before.height / 2);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.root().querySelector('h2')?.textContent.includes('2'), { message: 'chapter 2' });
-  await settle();
+  await settle(page);
   assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), 0, 'chapter 2 opens at its start');
   const range = await page.evaluate(() => window.__e2e.scroller().scrollHeight - window.__e2e.scroller().clientHeight);
   assert.equal(range, 0, 'chapter 2 is shorter than the screen (the fixture)');
@@ -129,7 +130,7 @@ export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, { width: 1000, height: 640, mobile: false });
   await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().classList.contains('hl-popup-sheet'), { message: 'the card' });
-  await settle(500);
+  await settle(page, 500);
   const press = async (name, within) => {
     const before = await page.buttonCenter(name, { within, partial: true });
     assert.ok(before, `${name} in the card`);
@@ -139,7 +140,7 @@ export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
       const span = window.__e2e.root().querySelector('.hl-word.hl-pressed');
       return span && window.__e2e.words().indexOf(span) !== i && window.__e2e.popup();
     }, { message: `${name} moved on from word ${from.index}` }, from.index);
-    await settle(400);
+    await settle(page, 400);
     const after = await page.buttonCenter(name, { within, partial: true });
     const now = await cardAndWord(page);
     return { moved: { x: after.x - before.x, y: after.y - before.y }, now };
@@ -170,14 +171,14 @@ async function panelTogglesStay(ctx, size) {
     assert.ok(before, 'the footline\'s ⋯');
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(`${sel}.open`), { message: `${name} opens its panel` }, panel);
-    await settle(500);
+    await settle(page, 500);
     const after = await page.buttonCenter('Close', { within: '#footline' });
     assert.ok(after && Math.abs(after.y - before.y) < 1, `Close is on the line where ⋯ was, with ${name} open`);
     const hit = await page.evaluate((x, y) => document.elementFromPoint(x, y)?.closest('button')?.id, after.x, after.y);
     assert.equal(hit, 'btn-desk', `the panel leaves the footline's Close uncovered`);
     await page.click(after.x, after.y);
     await page.waitFor((sel) => !document.querySelector(`${sel}.open`), { message: `Close closes ${name}` }, panel);
-    await settle(500);
+    await settle(page, 500);
   }
 }
 

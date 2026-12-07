@@ -18,7 +18,7 @@
  *   they never run a shortcut.
  */
 import assert from 'node:assert/strict';
-import { DESKTOP, PHONE, active, anyOpen, clearAll, define, firstVisibleIndex, openApp, pressedIndex, sleep, snap, tabTo } from './edge-lib.mjs';
+import { DESKTOP, PHONE, active, anyOpen, clearAll, define, firstVisibleIndex, openApp, pressedIndex, snap, tabTo } from './edge-lib.mjs';
 
 export const knownDefects = {};
 
@@ -75,7 +75,8 @@ const SURFACES = {
 /** A click on the page's left margin, outside every surface: the desk, the Text sheet and the side panels lie on the right. */
 const clickPageMargin = (page) => page.click(10, 350);
 
-const settle = () => sleep(350);
+/** After a step: the time the old fixed sleep gave, and on until nothing moves (Page.settled). */
+const settle = (page) => page.settled({ atLeast: 350 });
 
 async function closeBy(page, surface, route) {
   const s = SURFACES[surface];
@@ -87,14 +88,14 @@ async function closeBy(page, surface, route) {
     if (surface === 'help' || surface === 'settings') await page.click(5, 350);
     else await clickPageMargin(page);
   }
-  await settle();
+  await settle(page);
 }
 
 /** Tab pressed at once after a surface closed: where did it go. */
 async function tabAfter(page) {
   const expected = await firstVisibleIndex(page);
   await page.key('Tab');
-  await settle();
+  await settle(page);
   const s = await snap(page);
   return { s, expected };
 }
@@ -117,7 +118,7 @@ export async function everySurfaceClosesByEachRouteAndTabStartsTheWords(ctx) {
       await clearAll(page);
       await surface.open(page);
       await page.waitFor((sel) => document.querySelector(sel) !== null, {}, name === 'more' ? '#desk' : name === 'text' ? '#text-sheet.open' : name === 'contents' ? '#toc-panel.open' : name === 'vocabulary' ? '#vocab-panel.open' : 'dialog[open]');
-      await settle();
+      await settle(page);
       if (!surface.isOpen(await snap(page))) problems.push(`${label}: did not open`);
       await closeBy(page, name, route);
       const closed = await snap(page);
@@ -144,10 +145,10 @@ export async function shortcutKeysOpenAndCloseSurfacesAndTabStartsTheWords(ctx) 
       const label = `${key} closed by ${route}`;
       await clearAll(page);
       await page.key(key);
-      await settle();
+      await settle(page);
       if (!open(await snap(page))) problems.push(`${label}: ${key} did not open it`);
       await page.key(route === 'escape' ? 'Escape' : key);
-      await settle();
+      await settle(page);
       const closed = await snap(page);
       if (open(closed)) problems.push(`${label}: still open`);
       const { s, expected } = await tabAfter(page);
@@ -167,7 +168,7 @@ export async function keysWhileHelpIsOpenDoNothingBehindIt(ctx) {
   const before = await scroll();
   const counts = await page.counts();
   for (const key of ['t', 'v', 'n', 'p', 's', 'i', 'a', 'f', 'r', 'k', 'w', '1', '2', '3', 'ArrowRight', 'ArrowDown']) await page.key(key);
-  await settle();
+  await settle(page);
   const after = await snap(page);
   assert.equal(after.dialog, 'Help', 'Help is still the only surface');
   assert.ok(!after.toc && !after.vocab && !after.popup && !after.refOpen, `nothing else opened: ${JSON.stringify(after)}`);
@@ -216,7 +217,7 @@ export async function deskClosesOnAClickInTheText(ctx) {
   const levelsBefore = await page.evaluate(() => window.__e2e.levelsOf('casa'));
   const word = await page.wordRect('casa', 1, { scroll: true });
   await page.click(word.x, word.y);
-  await settle();
+  await settle(page);
   assert.ok(!(await snap(page)).menu, 'a click on a word closed the desk');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('casa')), levelsBefore, 'and did not change the word');
 }
@@ -228,12 +229,12 @@ export async function letterShortcutsCloseTheDesk(ctx) {
   await page.waitFor(() => document.querySelector('#desk'), { message: 'menu open' });
   await page.key('t');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T opened the contents' });
-  await settle();
+  await settle(page);
   const s = await snap(page);
   assert.ok(s.toc);
   assert.ok(!s.menu, 'the desk closed when the contents panel opened');
   await page.key('?');
-  await settle();
+  await settle(page);
   assert.ok(!(await snap(page)).menu, 'and it is not open behind the Help dialog either');
 }
 
@@ -243,11 +244,11 @@ export async function tabWithTheTextSheetOpenClosesItFirst(ctx) {
   await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'sheet open' });
   await page.key('Tab');
-  await settle();
+  await settle(page);
   const s = await snap(page);
   assert.ok(!s.text && !s.popup, `the sheet closed and no word mode started (${JSON.stringify(s)})`);
   await page.key('Tab');
-  await settle();
+  await settle(page);
   const second = await snap(page);
   assert.ok(second.popup && !second.text, 'a second Tab starts the words');
 }
@@ -259,12 +260,12 @@ export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
   for (const button of ['Text', 'Menu']) {
     if (button === 'Text') await page.openPlace('Text');
     else await page.openDesk();
-    await settle();
+    await settle(page);
     assert.ok(await page.evaluate(() => document.querySelector('#text-sheet.open, #desk') !== null), `${button} open`);
     // A word below the sheet's card.
     const word = await page.wordRect('cenaron', 0, { scroll: true });
     await page.click(word.x, word.y);
-    await settle();
+    await settle(page);
     const s = await snap(page);
     assert.ok(!s.text && !s.menu, `${button}: closed`);
     assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('cenaron')), before, `${button}: the word kept its level`);
@@ -272,7 +273,7 @@ export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
   // Nothing open: the same click changes the level.
   const word = await page.wordRect('cenaron', 0, { scroll: true });
   await page.click(word.x, word.y);
-  await settle();
+  await settle(page);
   assert.notDeepEqual(await page.evaluate(() => window.__e2e.levelsOf('cenaron')), before, 'with nothing open a click changes the level');
 }
 
@@ -300,10 +301,10 @@ export async function sidePanelsDoNotCloseOnAClickOutside(ctx) {
   const page = await openApp(ctx);
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel')));
   await page.click(Math.max(10, rect.left / 2), 350);
-  await settle();
+  await settle(page);
   const s = await snap(page);
   assert.ok(s.vocab, 'the panel stays open after a click on the page beside it');
 }
@@ -316,7 +317,7 @@ export async function practiceClosedAfterMouseUseThenTabStartsTheWords(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'practice closed' });
-  await settle();
+  await settle(page);
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
 }
@@ -328,7 +329,7 @@ export async function practiceClosedAfterShortcutKeyThenTabStartsTheWords(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'L opened practice' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Escape closed practice' });
-  await settle();
+  await settle(page);
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
 }
@@ -345,7 +346,7 @@ export async function practiceClosedAfterTabbingToTheDeskThenTabStartsTheWords(c
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice open' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'practice closed' });
-  await settle();
+  await settle(page);
   assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus is on ${s.focus})`);
@@ -359,16 +360,16 @@ export async function secondEscapeOnTheFootlineReturnsToTheText(ctx) {
   await page.waitFor(() => document.querySelector('#desk'), { message: 'desk open' });
   await page.key(' ');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel open' });
-  await sleep(400);
+  await page.settled({ atLeast: 400 });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
-  await settle();
+  await settle(page);
   assert.equal(await active(page), '#btn-desk');
   await page.key('Escape');
-  await settle();
+  await settle(page);
   assert.notEqual(await active(page), '#btn-desk', 'a second Escape took focus off the button');
   await page.key('Tab');
-  await settle();
+  await settle(page);
   assert.ok((await snap(page)).popup, 'Tab starts the words');
 }
 
@@ -377,7 +378,7 @@ export async function lettersTypedInTheSearchFieldDoNotRunShortcuts(ctx) {
   const page = await openApp(ctx);
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   await page.evaluate(() => document.querySelector('.vocab-search').focus());
   const counts = await page.counts();
   const typed = 'ktvfrw?n p1 ';
@@ -426,12 +427,12 @@ export async function popupThenPanelButton(ctx) {
   await define(page, 'casa');
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel open' });
-  await settle();
+  await settle(page);
   const s = await snap(page);
   // Either the popup went (a click outside it) or it stays on its word: never a popup with no word in focus.
   assert.ok(!s.popup || s.pressed >= 0, `a popup with no word in focus: ${JSON.stringify(s)}`);
   await page.key('Escape');
-  await settle();
+  await settle(page);
   const t = await snap(page);
   assert.ok(!t.popup, 'the popup is gone after Escape');
 }
@@ -441,18 +442,18 @@ export async function longPressThroughAnOpenPanel(ctx) {
   const page = await openApp(ctx);
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-  await sleep(500);
+  await page.settled({ atLeast: 500 });
   await define(page, 'casa');
   let s = await snap(page);
   assert.ok(s.vocab && s.popup, 'both are open');
   await page.key('2');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: '2 marked the word' });
   await page.key('Escape');
-  await settle();
+  await settle(page);
   s = await snap(page);
   assert.ok(s.vocab && !s.popup, 'the first Escape closes the popup only');
   await page.key('Escape');
-  await settle();
+  await settle(page);
   assert.ok(!(await snap(page)).vocab, 'the second closes the panel');
 }
 
@@ -463,7 +464,7 @@ export async function panelKeysWithAPopupOpenDoNothing(ctx) {
   const index = await pressedIndex(page);
   const counts = await page.counts();
   for (const key of ['t', 'v', '?', 'f', 'k', 'w', 'r']) await page.key(key);
-  await settle();
+  await settle(page);
   const s = await snap(page);
   assert.ok(s.popup && s.pressed === index, 'the popup is on its word');
   assert.ok(!s.toc && !s.vocab && !s.dialog && !s.focusMode && !s.refOpen && s.bookOpen, `nothing else changed: ${JSON.stringify(s)}`);
@@ -477,7 +478,7 @@ export async function phoneSheetAndPanel(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
-  await settle();
+  await settle(page);
   const rect = await page.wordRect('casa', 1, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'sheet' });

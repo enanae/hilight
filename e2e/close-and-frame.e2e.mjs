@@ -12,7 +12,8 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 
 export const knownDefects = {};
 
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 
 /** The places on the desk and what each one shows when open. */
 const PLACES = [
@@ -31,7 +32,7 @@ async function openBook(ctx, size) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await settle(300);
+  await settle(page, 300);
   return page;
 }
 
@@ -74,18 +75,18 @@ async function eachPlaceClosesWhereTheMenuWas(ctx, size, label) {
   const spot = await menuSpot(page);
   await page.click(spot.x, spot.y);
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
-  await settle();
+  await settle(page);
   if ((await buttonAt(page, spot)) !== 'Close') problems.push(`the desk: ${await buttonAt(page, spot)} where ⋯ was`);
   await page.click(spot.x, spot.y);
   await page.waitFor(() => !document.querySelector('#desk'), { message: 'the desk closed from the same spot' });
-  await settle();
+  await settle(page);
 
   for (const [name, shown] of PLACES) {
     await page.click(spot.x, spot.y);
     await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
     await page.clickButton(name, { within: '#desk' });
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
-    await settle(600);
+    await settle(page, 600);
     const at = await buttonAt(page, spot);
     if (at !== 'Close') problems.push(`${name}: "${at}" where ⋯ was`);
     const closes = await visibleCloses(page);
@@ -93,7 +94,7 @@ async function eachPlaceClosesWhereTheMenuWas(ctx, size, label) {
     // A second press in the same spot closes it.
     await page.click(spot.x, spot.y);
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed by a press where ⋯ was` }, shown);
-    await settle(500);
+    await settle(page, 500);
   }
   assert.deepEqual(problems, [], `${label}: one Close, where ⋯ was, for the desk and every place`);
   await page.close();
@@ -114,7 +115,7 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
   for (const [name, shown] of PLACES.filter(([n]) => n !== 'Text')) {
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
-    await settle(600);
+    await settle(page, 600);
     const box = await page.evaluate((sel) => {
       const el = document.querySelector(sel);
       const r = el.getBoundingClientRect();
@@ -128,7 +129,7 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
     if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(box.width - 340) > 2) problems.push(`${name} is ${box.width} px wide, not 340`);
     await page.clickButton('Close', { within: '#footline' });
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed` }, shown);
-    await settle(400);
+    await settle(page, 400);
   }
   assert.deepEqual(problems, [], 'every place in the one column');
   await page.close();
@@ -145,11 +146,11 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-unmarked'), { message: 'the line on words not marked yet' });
   await page.clickButton('Show them', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
-  await settle(500);
+  await settle(page, 500);
   // A tap on a row opens its word (story VT4).
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
-  await settle(400);
+  await settle(page, 400);
   // The word's sheet ends with "‹ | Back to list | ›" (story VT6); its middle button is the widest.
   const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => ({ text: b.textContent.trim(), width: Math.round(b.getBoundingClientRect().width) })));
   assert.equal(row.length, 3, `the word's last row (${JSON.stringify(row)})`);
@@ -158,10 +159,10 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
 
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('#vocab-panel.open:not(.showing-entry)'), { message: 'back: the list again, the panel open' });
-  await settle(300);
+  await settle(page, 300);
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'back again: the book' });
-  await settle(300);
+  await settle(page, 300);
   assert.equal((await historyNow(page)).depth, 0, 'no entry of the app left on top');
   assert.ok(await page.evaluate(() => window.__e2e.words().length > 0), 'still in HiLight, on the book');
 
@@ -172,17 +173,17 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.waitFor(() => window.__e2e.button('Settings', document.querySelector('.settings-book .frame-last')), { message: '"‹ Settings" one step in' });
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('.settings-book[open] .contents-line'), { message: 'back: the contents page' });
-  await settle(300);
+  await settle(page, 300);
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => !document.querySelector('.settings-book[open]'), { message: 'back again: the book' });
-  await settle(300);
+  await settle(page, 300);
   // Closed by Close, a place leaves no history behind (as phone-back.e2e checks for the word panel).
   await page.openPlace('Help');
   await page.waitFor(() => document.querySelector('.help-content[open]'), { message: 'Help' });
-  await settle(300);
+  await settle(page, 300);
   await page.clickButton('Close', { within: '.help-content' });
   await page.waitFor(() => !document.querySelector('.help-content[open]'), { message: 'Help closed' });
-  await settle(400);
+  await settle(page, 400);
   assert.equal((await historyNow(page)).depth, 0, 'Close took its entry off');
   assert.equal((await historyNow(page)).length, start.length + 1, 'the history holds one spare entry at most, from the first opening');
   await page.close();
@@ -209,7 +210,7 @@ export async function phoneSwipeDownClosesEverySurface(ctx) {
   for (const [name, shown] of PLACES.filter(([n]) => n !== 'Sort')) {
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
-    await settle(600);
+    await settle(page, 600);
     const handle = await page.evaluate((sel) => {
       // A sheet is swiped from its handle; a full page, which has none (rough edges audit), from its title row.
       const handle = document.querySelector(`${sel} .frame-handle`);
@@ -225,7 +226,7 @@ export async function phoneSwipeDownClosesEverySurface(ctx) {
     await page.touch('touchStart', [handle]);
     for (let i = 1; i <= 10; i++) {
       await page.touch('touchMove', [{ x: handle.x, y: handle.y + 16 * i }]);
-      await settle(16);
+      await settle(page, 16);
     }
     await page.touch('touchEnd', []);
     const closed = await page
@@ -235,7 +236,7 @@ export async function phoneSwipeDownClosesEverySurface(ctx) {
       problems.push(`${name} stayed open after a swipe down`);
       await page.key('Escape');
     }
-    await settle(500);
+    await settle(page, 500);
   }
   assert.deepEqual(problems, [], 'a swipe down closes every surface');
   await page.close();

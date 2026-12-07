@@ -18,7 +18,8 @@ const WIDEST = 768;
 
 export const knownDefects = {};
 
-const settle = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
+/** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
+const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
 async function openPanel(ctx, size = DESKTOP) {
   const page = await ctx.newPage(size);
@@ -28,7 +29,7 @@ async function openPanel(ctx, size = DESKTOP) {
   await page.waitForBook();
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await settle(500);
+  await settle(page, 500);
   return page;
 }
 
@@ -43,7 +44,7 @@ async function dragEdge(page, dx) {
   const steps = 8;
   for (let i = 1; i <= steps; i++) await page.mouse('mouseMoved', x + (dx * i) / steps, y, { button: 'left', buttons: 1 });
   await page.mouse('mouseReleased', x + dx, y, { button: 'left', buttons: 0, clickCount: 1 });
-  await settle();
+  await settle(page);
 }
 
 export async function desktopDraggingTheEdgeWidensThePanelOverTheBook(ctx) {
@@ -68,7 +69,7 @@ export async function desktopTheWidthIsKeptAcrossAReload(ctx) {
   await page.waitForBook();
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
-  await settle(500);
+  await settle(page, 500);
   assert.equal(await panelWidth(page), OWN_WIDTH + 160, 'the panel opens at the width it was given');
   // A double click goes back to the panel's own width, and that is kept too.
   const { x, y } = await edge(page);
@@ -76,7 +77,7 @@ export async function desktopTheWidthIsKeptAcrossAReload(ctx) {
   await page.mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 });
   await page.mouse('mousePressed', x, y, { button: 'left', clickCount: 2 });
   await page.mouse('mouseReleased', x, y, { button: 'left', clickCount: 2 });
-  await settle();
+  await settle(page);
   assert.equal(await panelWidth(page), OWN_WIDTH, 'a double click: its own width');
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-vocab-width')), '', 'nothing kept');
 }
@@ -94,13 +95,13 @@ export async function desktopTheArrowKeysMoveTheEdge(ctx) {
   await page.evaluate(() => document.querySelector('#vocab-panel .panel-resizer').focus());
   await page.key('ArrowLeft');
   await page.key('ArrowLeft');
-  await settle();
+  await settle(page);
   assert.equal(await panelWidth(page), OWN_WIDTH + 32, 'Left widens by 16 px a press');
   await page.key('ArrowRight');
-  await settle();
+  await settle(page);
   assert.equal(await panelWidth(page), OWN_WIDTH + 16, 'Right narrows');
   await page.key('Home');
-  await settle();
+  await settle(page);
   assert.equal(await panelWidth(page), OWN_WIDTH, 'Home: its own width');
 }
 
@@ -112,7 +113,7 @@ export async function desktopCloseStaysUnderThePointerWithAWidePanel(ctx) {
   assert.equal(hit, 'btn-desk', 'the wide panel leaves the footline uncovered');
   await page.click(before.x, before.y);
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Close closes the panel' });
-  await settle(500);
+  await settle(page, 500);
   const after = await page.buttonCenter('Menu', { within: '#footline' });
   assert.ok(Math.abs(after.y - before.y) < 1, `⋯ is on the line where Close was (${after.y} and ${before.y})`);
   await page.openPlace('Vocabulary');
