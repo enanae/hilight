@@ -383,44 +383,6 @@ input[type='range'] {
   display: flex;
 }
 
-.overflow-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: var(--space-2);
-  min-width: 11.25rem;
-  /* The menu card (rule B6, ink-pill.css): the same card as an ink pill's menu. */
-  background: var(--control);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-menu);
-  z-index: var(--z-menu);
-  padding: var(--space-2);
-  font-size: var(--text-lg);
-}
-
-.overflow-menu.open {
-  display: block;
-  /* Given a height by fit-in-view.ts where the window is shorter than the menu. */
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* The toolbar's "Aa": the letters in the book's typeface, in the 20 px place of an icon. */
-.text-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  font-family: var(--font-book);
-  font-size: 1.0625rem;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
 /* Its sheet: a small card under the button, as the More menu is, with no backdrop, so the page shows every change.
    On a phone a sheet at the bottom of the screen (Responsive, below). */
 .text-sheet {
@@ -445,19 +407,6 @@ input[type='range'] {
   /* Given a height by fit-in-view.ts where the window is shorter than the sheet. */
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-/* A menu row, as on the menu card: the width of the menu, 44 px, its name at the start, at 8 px inside the menu's
-   12 px, concentric with its 4 px padding. A long name wraps. Two classes, to win over the shared button rule below. */
-.overflow-menu .overflow-item {
-  display: flex;
-  width: 100%;
-  min-height: var(--target-min);
-  padding: 0 var(--space-4);
-  justify-content: flex-start;
-  border-radius: var(--radius);
-  font-size: inherit;
-  text-align: start;
 }
 
 /* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
@@ -1025,92 +974,6 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
-/* A setting: its name on the left, its control on the right, a muted line under them. */
-.setting-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--space-5);
-  row-gap: var(--space-1);
-  min-height: var(--target-min);
-}
-
-.setting-row > :not(.setting-label, .setting-label-line, .switch, .settings-stepper, .settings-select) {
-  grid-column: 1 / -1;
-}
-
-/* The control goes under its name: the colour scheme, the dictionary's address. */
-.setting-stacked {
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--space-4);
-}
-
-.setting-stacked > * {
-  grid-column: 1 / -1;
-}
-
-.setting-label {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--text);
-}
-
-label.setting-label {
-  cursor: pointer;
-}
-
-.setting-label-line {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.setting-hint,
-.setting-detail {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-/* A switch row: the hint or state line sits under the name, the switch beside both. */
-.setting-switch > .switch {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.setting-switch > .setting-hint {
-  grid-column: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-4);
-  font-variant-numeric: tabular-nums;
-}
-
-.setting-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-}
-
-.setting-actions:empty {
-  display: none;
-}
-
-.setting-actions > button {
-  min-height: var(--control-h);
-}
-
-/* The size, memory and start-up time of a word analyser: quieter than its state. */
-.setting-switch > .setting-detail {
-  grid-column: 1;
-  margin-top: var(--space-2);
-}
-
 /* The switch, as the settings mockups draw it: a 52 by 32 px track, filled
    with the control-border grey when off and with ink when on, and a round
    26 px thumb, white when off and the page's colour when on. */
@@ -1169,60 +1032,6 @@ label.setting-label {
   outline-offset: 2px;
 }
 
-.settings-select {
-  min-width: 8.75rem;
-  max-width: 100%;
-  min-height: var(--control-h);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
-
-/* "A−", the size, "A+". */
-.settings-stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.settings-stepper > button {
-  min-width: var(--target-min);
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  font-family: var(--font-book);
-  font-size: var(--text-base);
-  color: var(--text);
-}
-
-.settings-stepper > .settings-stepper-larger {
-  font-size: var(--text-xl);
-}
-
-.settings-stepper-value {
-  min-width: 2.5em;
-  text-align: center;
-  font-size: var(--text-base);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.font-preview {
-  padding: var(--space-5) var(--space-6);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
-}
-
-.setting-text-size > .font-preview {
-  margin-top: var(--space-4);
-}
-
 /* "Saved", for a moment, beside the dictionary field that was changed. */
 .settings-saved {
   font-size: var(--text-sm);
@@ -1236,13 +1045,6 @@ label.setting-label {
 }
 
 /* A finger gets 44 px for every control in Settings. */
-@media (max-width: 600px) {
-  .settings-select,
-  .settings-stepper > button,
-  .setting-actions > button {
-    min-height: var(--target-min);
-  }
-}
 
 /* A finger gets 44 px for the vocabulary panel's search field and for Contents' links (its pills reach 44 px with their
    press area, ink-pill.css). The sheet's segments are 61 px, Settings' own 44 (above). */
@@ -1297,14 +1099,12 @@ label.setting-label {
 .btn,
 .btn-primary,
 .btn-secondary,
-.btn-quiet,
 .btn-danger,
 .vb-show-more,
 .hl-popup-retry,
 .undo-btn,
 .toolbar-btn,
 .icon-btn,
-.overflow-item,
 .toast-close,
 .hl-popup-close {
   display: inline-flex;
@@ -1332,14 +1132,12 @@ label.setting-label {
   .btn,
   .btn-primary,
   .btn-secondary,
-  .btn-quiet,
   .btn-danger,
   .vb-show-more,
   .hl-popup-retry,
   .undo-btn,
   .toolbar-btn,
   .icon-btn,
-  .overflow-item,
   .toast-close,
   .hl-popup-close {
     min-height: var(--target-min);
@@ -1376,16 +1174,13 @@ label.setting-label {
   background-color: var(--control);
 }
 
-.btn-danger,
-.overflow-danger {
+.btn-danger {
   color: var(--danger);
 }
 
 /* Quiet: no fill, no border, regular weight. */
-.btn-quiet,
 .toolbar-btn,
 .icon-btn,
-.overflow-item,
 .toast-close,
 .hl-popup-close {
   font-weight: 400;
@@ -1572,16 +1367,6 @@ kbd,
   .help-content :is(.modal-header, .modal-body, .modal-closebar) {
     padding-inline: max(var(--space-8), calc((100% - 37.5rem) / 2));
   }
-}
-
-/* Close at the bottom of a page, within a thumb's reach (pattern A6): one paper button across the page. */
-.modal-closebar {
-  flex: none;
-  padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border);
-}
-.modal-closebar .btn {
-  width: 100%;
 }
 
 .help-content .modal-header h2 {
@@ -2432,25 +2217,10 @@ kbd,
   flex: none;
   align-self: flex-start;
 }
-.hl-popup-menu.overflow-menu {
-  position: absolute;
-  top: 100%;
-  right: -2.5rem;
-  width: max-content;
-  min-width: 15rem;
-  max-width: min(18.75rem, calc(100vw - 2rem));
-  z-index: 3;
-}
 .hl-popup-menu.hl-popup-menu-up {
   top: auto;
   bottom: 100%;
   margin: 0 0 var(--space-2);
-}
-.hl-popup-menu .overflow-item {
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--target-min);
-  padding: 0 var(--space-5);
 }
 .hl-popup-menu-label {
   flex: 1;
@@ -2672,41 +2442,6 @@ kbd,
   margin-top: var(--space-3);
   color: var(--text-muted);
   font-size: var(--text-sm);
-}
-/* A small action that is not a button, anywhere in the app (the popup, the phrase's sheet, Settings, practice): the
-   text colour, 14 px, underlined in the control colour, as tall as a button. A link to another page inside a
-   sentence is the accent instead, at the sentence's size. Inline in running text it keeps the text's height. */
-.popup-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  text-align: start;
-  text-decoration: underline;
-  text-decoration-color: var(--border-control);
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) {
-  .popup-link:hover {
-    text-decoration-color: currentColor;
-  }
-}
-.popup-link:active {
-  background-color: var(--surface-hover);
-}
-/* A link on its own line lines its text up with the text above it. */
-.hl-popup-body > .popup-link {
-  margin-left: calc(-1 * var(--space-4));
 }
 /* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
    the note with "Edit note", or the field with Save and Cancel, all small buttons. */
@@ -3238,22 +2973,6 @@ kbd,
   color: var(--text-muted);
   font-style: italic;
 }
-
-.vb-phrase-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  min-height: var(--target-min);
-  padding: var(--space-3) calc(var(--space-4) + 0.5rem);
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
 .vb-phrase-head {
   display: flex;
   justify-content: space-between;
@@ -3266,22 +2985,6 @@ kbd,
 }
 .vb-phrase-translation {
   color: var(--text);
-}
-.vb-phrase-sentence {
-  color: var(--text-muted);
-  font-size: var(--text-base);
-  overflow-wrap: anywhere;
-}
-/* Another shape kept with the phrase: under its sentence, set in from the row's text. */
-.vb-phrase-variant {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-inline-start: var(--space-4);
-  border-inline-start: 2px dotted var(--border);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
 /* A tip for a new reader (TipLine.tsx, tips.ts): one line between the text and the bottom bar, or in
@@ -3576,13 +3279,6 @@ kbd,
   container-type: inline-size;
 }
 @container (max-width: 17rem) {
-  .setting-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .setting-row > .switch,
-  .setting-row > .settings-stepper {
-    justify-self: start;
-  }
   .vocab-header {
     flex-wrap: wrap;
     height: auto;
