@@ -1,8 +1,9 @@
 /**
- * The settings book's contents page (story S1): "Settings", then one group per
- * part under a small heading with its tab's colour line, and one line per
- * setting group: its name, a dotted leader, and what it is set to now (for
- * names in a book, how many the search found).
+ * The settings book's contents page (story S1): one inset card per part under
+ * a small heading, and one row per setting group: its name, then at the right
+ * what it is set to now (for names in a book, how many the search found) and a
+ * chevron, as phone settings show them (R19 Q3: no dotted leaders or colour
+ * dashes).
  * Tapping a line turns to that page (and tab, inside Try on).
  */
 import { Icon } from '../Icon';
@@ -60,7 +61,6 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
           {lines[part].map(([name, value, place]) => (
             <button key={name} type="button" class="contents-line" onClick={() => onGo(place)}>
               <span class="contents-name">{name}</span>
-              <span class="contents-leader" aria-hidden="true" />
               <span class="contents-value">{value}</span>
               <Icon name="chevron-right" class="row-go" />
             </button>

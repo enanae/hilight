@@ -87,14 +87,6 @@
   font-weight: 600;
   color: var(--text);
 }
-.book-folio {
-  margin: 0;
-  padding: var(--space-4) 0 var(--space-6);
-  text-align: center;
-  font-family: var(--font-book);
-  font-size: var(--text-sm);
-  color: var(--text-muted) !important;
-}
 .book-page-next {
   animation: book-turn-next 0.18s ease-out;
 }
@@ -156,12 +148,6 @@
   color: var(--text);
   font-weight: 600;
 }
-.book-tab-line {
-  width: 1rem;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--part);
-}
 .book-tab:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
@@ -191,13 +177,6 @@
   text-transform: uppercase;
   color: var(--text-muted) !important;
 }
-.contents-heading::before {
-  content: '';
-  width: 1rem;
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--part);
-}
 .contents-line {
   display: flex;
   align-items: baseline;
@@ -217,11 +196,6 @@
   flex-shrink: 1;
   font-family: var(--font-book);
   font-size: var(--text-xl);
-}
-.contents-leader {
-  flex: 1 1 1rem;
-  min-width: 1rem;
-  border-bottom: 1px dotted var(--border-control);
 }
 /* The value stays whole (Safari walk, 6 Dec: "Skips known · g…"); the name wraps instead, as a book's contents do. */
 .contents-value {
@@ -1133,4 +1107,90 @@
 /* Settings → Taps (QM2): the finger's question, then the mouse's squares. */
 .try-tab > .tap-question {
   margin: 0 0 var(--space-7);
+}
+
+/* === The ink look (R19 Q3): Settings drawn as the rest of the app ===
+   Every page on the desk tone; each section's rows in one inset card of the page's paper under its book-face heading;
+   the contents page's rows with the value at the right and a chevron, in the interface face; one tab bar, the
+   segmented ink row of the word panel's tabs, for the pages and for Try on's tabs alike; no page numbers. */
+.frame-page.settings-book > .frame-body.modal-body {
+  background: var(--desk);
+}
+/* Desk to desk: no line between the pages and the tabs, nor the tabs and Close. */
+.frame-page.settings-book > .book-tabs,
+.frame-page.settings-book > .frame-body + .frame-last {
+  border-top: none;
+}
+.book-section {
+  gap: var(--space-3);
+}
+.book-section > .book-section-title {
+  padding-inline: var(--space-2);
+}
+.book-section-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.contents-line {
+  align-items: center;
+}
+.contents-name {
+  font-family: inherit;
+  font-size: var(--text-lg);
+}
+.contents-value {
+  margin-inline-start: auto;
+}
+.book-tabs {
+  display: block;
+  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  background: var(--desk);
+  border-top: none;
+}
+.book-tabs-track,
+.try-tabs {
+  display: flex;
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background: var(--fill);
+}
+.book-tabs-track > .book-tab,
+.try-tabs > .try-tab-button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: calc(var(--target-min, 44px) - 2 * var(--track-inset));
+  margin: 0;
+  padding: 2px 4px;
+  border: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+.book-tabs-track > .book-tab[aria-current='page'],
+.try-tabs > .try-tab-button[aria-selected='true'] {
+  border: none;
+  background: var(--chosen-fill);
+  color: var(--on-chosen);
+  font-weight: 600;
+}
+.try-pinned {
+  background: var(--desk);
+}
+.try-pinned > .try-tabs {
+  margin-top: var(--space-4);
+}
+.try-on > #try-panel > .try-tab {
+  margin: var(--space-4) var(--book-gutter) var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }

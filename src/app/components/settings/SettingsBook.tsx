@@ -1,8 +1,7 @@
 /**
  * Settings as a book (story S1): a contents page and four parts, turned
- * between with five tabs along the bottom edge (Contents, Try on, Study, Fix,
- * Data), each with its part's colour line; the open page's tab is the page's
- * own paper and joined to it. A sideways swipe on a page turns to the next or
+ * between with five tabs along the bottom edge (Overview, Try on, Study, Fix,
+ * Data), drawn since R19 Q3 as one segmented ink row like every other tab row. A sideways swipe on a page turns to the next or
  * previous one, except on the book card, a level's handle, a field or an open
  * menu. The frame's title names the open part, "Settings" on the contents
  * page; on a part, "‹ Settings" beside Close goes back to the contents page
@@ -64,9 +63,6 @@ export function SettingsBook(): JSX.Element {
         {page === 'study' && <StudyPage />}
         {page === 'fix' && <FixPage />}
         {page === 'data' && <DataPage />}
-        <p class="book-folio" aria-hidden="true">
-          {SETTINGS_PAGES.indexOf(page) + 1}
-        </p>
       </div>
       <LevelRing />
     </Modal>
@@ -77,12 +73,14 @@ export function SettingsBook(): JSX.Element {
 function BookTabs({ page, onGo }: { page: SettingsPage; onGo(page: SettingsPage): void }): JSX.Element {
   return (
     <nav class="book-tabs" aria-label="Settings pages">
-      {SETTINGS_PAGES.map((name) => (
-        <button key={name} type="button" class="book-tab" data-part={name} aria-current={page === name ? 'page' : undefined} onClick={() => onGo(name)}>
-          <span class="book-tab-line" aria-hidden="true" />
-          {TAB_NAMES[name]}
-        </button>
-      ))}
+      {/* One tab bar in the ink look (R19 Q3): a segmented row, the open page's tab filled. */}
+      <div class="book-tabs-track">
+        {SETTINGS_PAGES.map((name) => (
+          <button key={name} type="button" class="book-tab" data-part={name} aria-current={page === name ? 'page' : undefined} onClick={() => onGo(name)}>
+            {TAB_NAMES[name]}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
