@@ -35,17 +35,16 @@ describe('what search engines and AI assistants read', () => {
     expect(attribute('meta[property="og:image"]', 'content').startsWith(address)).toBe(true);
   });
 
-  it('gives one description, the start screen’s own words', () => {
-    expect(description).toContain('Read books in the language you are learning.');
+  it('gives one description, in the words people search with', () => {
+    for (const words of ['epub', 'language you are learning', 'Free', 'no account']) expect(description).toContain(words);
     expect(attribute('meta[property="og:description"]', 'content')).toBe(description);
     expect(structuredSummary().description).toBe(description);
   });
 
-  it('shows crawlers that do not run the script what HiLight is, not only that it needs JavaScript', () => {
-    const fallback = new DOMParser().parseFromString(page.querySelector('noscript')?.textContent ?? '', 'text/html');
-    const text = fallback.body.textContent?.replace(/\s+/g, ' ') ?? '';
+  it('shows crawlers that do not run the script the start screen’s text, not only that it needs JavaScript', () => {
+    const text = page.querySelector('noscript')?.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(text).toContain('Read books in the language you are learning');
-    expect(text).toContain(description.replace('Read books in the language you are learning. ', ''));
+    expect(text).toContain('HiLight remembers your words across every book');
     expect(text).toContain('needs JavaScript');
   });
 

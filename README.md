@@ -1,6 +1,14 @@
-# hilight
+# HiLight
 
-Free, open-source epub vocabulary builder. Open an epub, and every word is highlighted. Click words to mark them as **learning** or **known**; your vocabulary is saved in your browser, per language. Like LingQ, but free and self-hosted.
+A small personal project for reading epub books in the language you are learning. Every word shows how well you know it, and a tap shows its definition. It is free and open source, with no account: your words stay on your device.
+
+**[Open HiLight](https://enanae.github.io/hilight/)**. It runs in the browser on a phone, tablet or computer, can be added to the home screen, and works offline once opened.
+
+It is my own little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), a free browser extension inspired by [LingQ](https://www.lingq.com/). It works in 21 languages (English, Spanish, French, German, Italian, Portuguese, Korean, Japanese, Chinese, Arabic, Russian, Hindi, Thai, Vietnamese, Turkish, Polish, Dutch, Swedish, Norwegian, Danish and Finnish), with a free starter book for 15 of them.
+
+This is one person's project, so expect bugs and things to change. If something breaks or you have an idea, [open an issue](https://github.com/enanae/hilight/issues) or say hello in [Discussions](https://github.com/enanae/hilight/discussions).
+
+The rest of this page is for developers.
 
 ## Features
 
