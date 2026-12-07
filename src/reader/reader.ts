@@ -14,7 +14,7 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
-import { markableUnasked } from './unasked';
+import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
@@ -658,9 +658,18 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** What markableUnasked needs to know about the shown section. */
   function unaskedContext() {
     const lower = new Map<string, boolean>();
+    const inside = new Map<string, boolean>();
     return {
       language,
       ordinary: ordinaryWord,
+      capitalInsideSentence(word: string) {
+        let seen = inside.get(word);
+        if (seen === undefined) {
+          seen = (spansByWord.get(word) ?? []).some((span) => /^\p{Lu}/u.test(span.textContent ?? '') && insideSentence(span));
+          inside.set(word, seen);
+        }
+        return seen;
+      },
       seenInLowerCase(word: string) {
         let seen = lower.get(word);
         if (seen === undefined) {

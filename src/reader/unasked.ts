@@ -4,8 +4,9 @@
  * root 6: what counts as a word for these is decided here once, so that the count shown is the count marked).
  *
  * Left out, besides names, grammar words and skipped text (isVocabularySpan):
- * - a word that looks like a name in this chapter: printed with a capital letter wherever it appears, in a language
- *   whose capitals can show a name, and not an ordinary word of the language (Luis, Buby, Affmo);
+ * - a word that looks like a name in this chapter: printed with a capital letter wherever it appears, at least once
+ *   inside a sentence (a capital at a sentence's start says nothing), in a language whose capitals can show a name,
+ *   and not an ordinary word of the language (Luis, Buby, the I of Buby I);
  * - a piece of a word glued to a picture: a book that prints a chapter's first letter as a picture leaves the rest of
  *   the word ("ntre" of "Entre") as text of its own.
  */
@@ -16,6 +17,8 @@ export interface UnaskedContext {
   language: string;
   /** Whether the word (a span's data-word) is printed in lower case somewhere in the chapter. */
   seenInLowerCase(word: string): boolean;
+  /** Whether the word is printed with a capital inside a sentence somewhere in the chapter (see insideSentence). */
+  capitalInsideSentence(word: string): boolean;
   /** Whether a printed word is an ordinary word of the language (common, in the table of forms, or with a definition). */
   ordinary(language: string, printed: string): boolean;
 }
@@ -28,10 +31,26 @@ export function markableUnasked(span: HTMLElement, context: UnaskedContext): boo
   return !looksLikeName(span, word, context);
 }
 
-function looksLikeName(span: HTMLElement, word: string, { language, seenInLowerCase, ordinary }: UnaskedContext): boolean {
+function looksLikeName(span: HTMLElement, word: string, { language, seenInLowerCase, capitalInsideSentence, ordinary }: UnaskedContext): boolean {
   const printed = span.textContent ?? '';
   if (!capitalsShowNames(language) || !startsWithCapital(printed)) return false;
-  return !seenInLowerCase(word) && !ordinary(language, printed);
+  return !seenInLowerCase(word) && capitalInsideSentence(word) && !ordinary(language, printed);
+}
+
+const BLOCKS = 'p, li, dd, dt, td, th, blockquote, h1, h2, h3, h4, h5, h6, figcaption, pre';
+
+/**
+ * Whether the word of this span stands inside a sentence: some text of its paragraph comes before it, and that text
+ * does not end a sentence (a full stop, question or exclamation mark, opening quotes and dashes passed over).
+ */
+export function insideSentence(span: HTMLElement): boolean {
+  const block = span.closest(BLOCKS) ?? span.parentElement;
+  if (!block) return false;
+  const range = span.ownerDocument.createRange();
+  range.setStart(block, 0);
+  range.setEndBefore(span);
+  const before = range.toString().replace(/[\s"'“”‘’«»„‹›¿¡(\[—–-]+$/u, '');
+  return before !== '' && !/[.!?…]$/u.test(before);
 }
 
 const PICTURES = new Set(['IMG', 'SVG', 'PICTURE', 'IMAGE']);

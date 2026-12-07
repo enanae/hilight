@@ -27,6 +27,8 @@ async function turnOnce(page) {
       .words()
       .filter((s) => { const r = s.getBoundingClientRect(); return r.top >= box.top && r.bottom <= box.top + box.height * 0.6; })
       .filter((s) => (s.dataset.level ?? '0') === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.skip === undefined)
+      // A word with a capital may be a name, which is never marked on its own (R20 L12): only the others are sure.
+      .filter((s) => !/^\p{Lu}/u.test(s.textContent))
       .map((s) => s.dataset.word);
   });
   assert.ok(first.length >= 5, `unknown words on the first screen (${first.length})`);

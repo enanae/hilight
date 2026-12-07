@@ -256,16 +256,24 @@ function notePhrases(lang: string, ids: readonly string[]): void {
 export async function undoSittingMarks(id: string): Promise<number> {
   const sitting = sittings.peek().find((s) => s.id === id);
   if (!sitting) return 0;
-  const back = marksOf(sitting).filter((m) => vocabulary.level(sitting.language, m.word) === m.to);
+  // Each mark is set back on the word its level belongs to now: a form marked before its dictionary word was known
+  // (tenner, now under tann) keeps no level of its own, so setting the form back changed nothing (R20, Gwen).
+  const lang = sitting.language;
+  const back = new Map<string, Level>();
+  for (const m of marksOf(sitting)) {
+    const key = vocabulary.levelWord(lang, m.word);
+    if (vocabulary.level(lang, key) === m.to && !back.has(key)) back.set(key, m.from);
+  }
+  let changed = 0;
   undoing = true;
   try {
-    if (back.length > 0) await vocabulary.set(sitting.language, back.map((m) => ({ word: m.word, level: m.from })), { exact: true });
+    if (back.size > 0) changed = (await vocabulary.set(lang, [...back].map(([word, level]) => ({ word, level })), { exact: true })).length;
   } finally {
     undoing = false;
   }
   const latest = sittings.peek().find((s) => s.id === id);
   if (latest) replace(withoutMarks(latest, new Set(marksOf(sitting).map((m) => m.word))));
-  return back.length;
+  return changed;
 }
 
 /** Forget every sitting. */

@@ -62,3 +62,60 @@ export async function phoneMoreBooksOpensTheStartPageAtItsTop(ctx) {
   assert.ok(where.every((w) => w.endsWith(':0')), `the start page at its top: ${where.join(', ')}`);
   await page.close();
 }
+
+/**
+ * R20 (Lucía): on a laptop the end of a practice session could not be scrolled. Its list was a scroller of its own
+ * inside the panel's scroller, and an inner scroller that keeps its bounce (native-touch.css) stops the wheel from
+ * reaching the outer one when the inner one has nothing to scroll. One scroller per panel now: the panel's.
+ */
+export async function laptopPracticeEndScrolls(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 480, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['casa', 'hablaba', 'río', 'tardes', 'taller', 'relojes', 'vecinos', 'pueblo']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 6 words', { within: '.practice' });
+  for (let i = 0; i < 40; i++) {
+    const state = await page.waitFor(
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? '.practice-next' : document.querySelector('.practice-choice:not(:disabled)') ? '.practice-choice' : document.querySelector('.practice-knew') ? '.practice-knew' : null),
+      { timeout: 10_000, message: 'a card or the end' },
+    );
+    if (state === 'end') break;
+    const rect = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), state);
+    await page.click(rect.x, rect.y);
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  await page.waitFor(() => document.querySelector('.practice-end-rows > li:last-child'), { message: "the session's end" });
+  const where = () => {
+    const last = document.querySelector('.practice-end-rows > li:last-child').getBoundingClientRect();
+    const row = document.querySelector('.practice-end-rows > li').getBoundingClientRect();
+    return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(row.y + row.height / 2), height: innerHeight };
+  };
+  const before = await page.evaluate(where);
+  assert.ok(before.lastBottom > before.height, `the list is longer than the window here (${before.lastBottom} > ${before.height})`);
+  await shot(page, 'practice-end-before');
+  for (let i = 0; i < 5; i++) {
+    await page.mouse('mouseWheel', before.x, before.y, { deltaX: 0, deltaY: 300 });
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const after = await page.evaluate(where);
+  await shot(page, 'practice-end-after');
+  assert.ok(after.lastBottom < before.lastBottom - 100, `the wheel scrolls the end's list (last row from ${before.lastBottom} to ${after.lastBottom})`);
+  // One scroller, and no scroll bar across (a rough edge).
+  const boxes = await page.evaluate(() =>
+    ['.practice-content > .modal-body', '.practice-end'].map((s) => {
+      const el = document.querySelector(s);
+      const edge = el.getBoundingClientRect().left + el.clientWidth;
+      const wide = [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > edge + 1).map((c) => c.className).slice(0, 6);
+      return { s, across: el.scrollWidth - el.clientWidth, down: el.scrollHeight - el.clientHeight, wide };
+    }),
+  );
+  for (const box of boxes) assert.ok(box.across <= 0, `${box.s} does not scroll across (${box.across} px wider than it: ${box.wide})`);
+  assert.equal(boxes.filter((box) => box.down > 0).length, 1, `one box scrolls down: ${JSON.stringify(boxes)}`);
+}

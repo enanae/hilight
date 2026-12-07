@@ -903,7 +903,9 @@ export function VocabPanel(): JSX.Element {
         {filter !== 'all' && (
           <p class="vt-showing">
             <span>
+              {/* The list opened from a book holds that book's words only: the count says so (R20, updater-2: 572 here, 602 on the start page). */}
               Showing only <b>{levelNameOf(filter)}</b> · {formatCount(shownCount)} {unitOf(shownCount, showingPhrases)}
+              {bookMode && !showingPhrases ? ' in this book' : ''}
             </span>
             <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter('all'))}>
               Show all
