@@ -39,6 +39,7 @@ import { reportStorageProblem } from '../storage';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
+import { forgetChange, recordChange, rowLevels } from '../vocab/changes';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { analyserBookText } from '../text/analysers/index';
@@ -348,7 +349,18 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
       : `Forms of ${formatCount(n)} words had different levels. Each word now has ${which}.`;
   // In Practice, on that word's card (MA4), not over the round.
   const onCard = untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined;
-  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))), onCard);
+  const undo = undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier })));
+  // Kept in Changes too, where it can be undone for 30 days (story KW4).
+  const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
+  const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
+  const levelOf = new Map(merged.map((m) => [m.word, m.level]));
+  const recorded = recordChange(lang, cause, merged.map(({ word, earlier }) => ({ word, level: earlier })), (word) => levelOf.get(word) ?? 0);
+  showUndo(message, async () => {
+    const back = await undo();
+    const id = await recorded;
+    if (id) await forgetChange(id);
+    return back;
+  }, onCard);
 });
 // The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
 // it is about the page left behind, and would cover the bottom of the place's own buttons.
@@ -1218,12 +1230,17 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
   const marked = previous.map((p) => p.word);
   noteBulkMark(lang, marked, KNOWN);
   const undo = undoSet(vocabulary, lang, previous);
+  // Kept in Changes too, where it can be undone for 30 days (story KW4).
+  const book = reader.book.value;
+  const recorded = recordChange(lang, { kind: 'rest-of-chapter', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
   // In the card that asked (MA4); from the keyboard's K, with no card, as a toast.
   showUndo(
     `Marked ${words} ${levels.value.at(-1)!.name}${keptNote}.`,
     async () => {
       const back = await undo();
       noteBulkMark(lang, marked, KNOWN, true);
+      const id = await recorded;
+      if (id) await forgetChange(id);
       return back;
     },
     at,

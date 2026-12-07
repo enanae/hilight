@@ -23,6 +23,7 @@ const closeFrame = () => (modal.value = null);
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading diary', onClose: closeFrame } });
+const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: 'Copies of your words', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
@@ -33,7 +34,7 @@ const PracticeView = lazyComponent(() => import('./components/PracticeView').the
 function closePanel(which: 'toc' | 'vocab'): void {
   if (panel.value === which) panel.value = null;
 }
-function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort'): void {
+function closeModal(which: NonNullable<typeof modal.value>): void {
   if (modal.value === which) modal.value = null;
 }
 
@@ -114,6 +115,7 @@ export function App() {
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
+      {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
       <DefinitionPopup />
       <Toasts />
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of

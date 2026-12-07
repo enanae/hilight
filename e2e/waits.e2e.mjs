@@ -34,7 +34,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { LARGE_WORDS, SPANISH_CHAPTER_ONE } from './fixtures/books.mjs';
 import { zipStored } from './fixtures/zip.mjs';
-import { openSettingsAt } from './lib/settings.mjs';
+import { openCopies, openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -788,26 +788,26 @@ export async function phone9Restore(ctx) {
   const page = await open(ctx, PHONE);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  // Opened from Settings' Data page, beside Back up (story DD4).
-  await openSettingsAt(page, 'data');
+  // Opened in Copies of your words (story KW5), which shows what the copy would do first (KW3): timed until it does.
+  await openCopies(page);
   await throttle(page, true);
   const r = await measureAction(
     page,
     {
       event: 'change',
-      // A restore says so under Back up and Restore, with Undo when it changed words (round A, MA4: .data-row-message).
-      done: fn(() => /restored|added|words|Restored/i.test(document.querySelector('.data-row-message, .undo-toast, .notice-toast, .error-toast')?.textContent ?? '')),
-      frame: fn(() => document.querySelector('.data-row-message, .undo-toast, .notice-toast, .error-toast') !== null),
+      done: fn(() => [...document.querySelectorAll('.copies-place button')].some((b) => b.textContent.trim() === 'Add from this copy') || document.querySelector('.data-row-message') !== null),
+      frame: fn(() => document.querySelector('.copies-rows, .data-row-message') !== null),
       tracked: [
         { name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) },
-        { name: 'page', get: fn(() => document.querySelector('dialog[open] .book-page')) },
+        { name: 'preview', get: fn(() => document.querySelector('.copies-rows')) },
       ],
       limit: 60_000,
     },
-    () => page.setInputFiles('.backup-open-input', [file]),
+    () => page.setInputFiles('.copies-place .backup-open-input', [file]),
   );
-  const notice = await page.evaluate(() => document.querySelector('.data-row-message, .undo-toast, .notice-toast, .error-toast')?.textContent ?? null);
-  const got = record(ctx, PHONE, '9 restore a ~2,000-word word list (JSON array of rows) from the Data page', r, { extra: { notice } });
+  await page.clickButton('Add from this copy', { within: '.copies-place', reveal: true });
+  const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent ?? null, { message: 'what opening the copy did', timeout: 60_000 });
+  const got = record(ctx, PHONE, '9 show what a ~2,000-word word list (JSON array of rows) would do, in Copies of your words', r, { extra: { notice } });
   ctx.measure('phone 9 restore | notice shown', notice ?? 'none', '');
   sane('restore', got);
 }

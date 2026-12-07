@@ -49,7 +49,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/word-levels.ts': ["place: 'level-list'"],
       'app/give-back-levels.ts': ["place: 'what-changed'"],
       'app/analysers.ts': ["place: 'setting'"],
-      'app/backup.ts': ['showUndo(describeRestore(summary), () => putLevelsBack(before), at)'],
+      'app/backup.ts': ['showUndo(describeRestore(summary), async () => {', '}, at);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/components/vocab/PanelWord.tsx': ["place: 'vocab-row'"],
       'app/components/settings/BookCard.tsx': ["place: 'setting', key: CARD_KEY"],

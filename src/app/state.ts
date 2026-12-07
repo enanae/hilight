@@ -478,7 +478,7 @@ export const textLengthStore: TextLengthStore = {
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | null>(null);
 export const referenceOpen = signal(false);
 /**
  * One step back inside the open dialog place (a Settings page to its contents, a sitting to the Diary), while there is
@@ -683,7 +683,7 @@ export function stepTaken(when: number = now()): void {
  * the chapter end's Mark the rest card, a row of Your books, the level list in Settings, a word's row in Vocabulary,
  * the What changed card, a word's Practice card, a choice in Settings, Settings → Data.
  */
-export type MessagePlace = 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections';
+export type MessagePlace = 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections' | 'copies';
 
 /** A message in its place: which place, which row or item there (`key`), what it says, and Undo when there is one. */
 export interface PlacedMessage {

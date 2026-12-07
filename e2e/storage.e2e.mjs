@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 
 async function openSpanish(ctx) {
   const page = await ctx.newPage();
@@ -78,11 +78,9 @@ export async function backupAndImport(ctx) {
 
   const downloads = ctx.tempDir('downloads');
   await page.allowDownloads(downloads);
-  // Back up and Open a backup are on Settings' Data page (story DD4).
-  await openSettingsAt(page, 'data');
-  await page.evaluate(() => document.querySelector('.backup-open-input').closest('.data-row').scrollIntoView({ block: 'center' }));
-  await sleep(300);
-  await page.clickButton('Back up', { within: '.modal' });
+  // Copies are saved and opened in Copies of your words (story KW5), reached from Settings' Data page.
+  await openCopies(page);
+  await page.clickButton('Save a copy', { within: '.copies-place' });
   let file = null;
   for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));
@@ -103,11 +101,9 @@ export async function backupAndImport(ctx) {
   // The place in the book was stored again as the page unloaded, so this device counts as one that read before
   // (what-changed.ts) and shows "Where things moved" once, over the footline.
   if (await page.evaluate(() => window.__e2e.button('Back to the book') !== null)) await page.clickButton('Back to the book');
-  await openSettingsAt(page, 'data');
-  await page.setInputFiles('.backup-open-input', [join(downloads, file)]);
-  // A restore that changed words says so with Undo beside it.
-  // Said under the buttons (round A, MA4).
-  const notice = await page.waitFor(() => document.querySelector('.modal .data-row-message')?.textContent ?? null, { message: 'a notice after importing' });
+  await openCopies(page);
+  // What the copy would do is shown first (story KW3); then said under the buttons (round A, MA4).
+  const notice = await addFromCopy(page, join(downloads, file));
   assert.doesNotMatch(notice, /could not|not a backup/i, `the import succeeded: "${notice}"`);
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: `"casa" learning again after the import (notice: ${notice})` });
 }

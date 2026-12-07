@@ -26,7 +26,7 @@ vi.mock('../src/app/actions', () => ({
 
 vi.mock('../src/app/backup', () => ({
   downloadBackup: vi.fn(async () => {}),
-  restoreBackupFile: vi.fn(async () => {}),
+  restoreBackupFile: vi.fn(async () => true),
 }));
 
 vi.mock('../src/app/home-screen', async (original) => ({
@@ -64,7 +64,10 @@ describe('the Home Screen app on an iPhone, with nothing saved (story O6)', () =
 
     const older = { ...book, id: 'old', openedAt: 1 };
     const latest = { ...book, id: 'new', title: 'Marianela', openedAt: 5 };
-    vi.mocked(restoreBackupFile).mockImplementation(async () => void (await addShelfBooks([older, latest].map((b) => ({ ...b, bytes: new ArrayBuffer(1) })))));
+    vi.mocked(restoreBackupFile).mockImplementation(async () => {
+      await addShelfBooks([older, latest].map((b) => ({ ...b, bytes: new ArrayBuffer(1) })));
+      return true;
+    });
     const file = new File(['{}'], 'hilight-backup.json');
     const input = container.querySelector<HTMLInputElement>('.home-screen-welcome input[type="file"]')!;
     Object.defineProperty(input, 'files', { value: [file] });

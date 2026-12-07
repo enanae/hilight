@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -128,14 +128,12 @@ async function closePopup(page) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 
-/** Save a backup from Settings' Data page; returns the parsed file. */
+/** Save a copy from Copies of your words; returns the parsed file. */
 async function backUp(page, ctx) {
   const downloads = ctx.tempDir('downloads');
   await page.allowDownloads(downloads);
-  await openSettingsAt(page, 'data');
-  await page.evaluate(() => document.querySelector('.backup-open-input').closest('.data-row').scrollIntoView({ block: 'center' }));
-  await sleep(300);
-  await page.clickButton('Back up', { within: '.modal' });
+  await openCopies(page);
+  await page.clickButton('Save a copy', { within: '.copies-place' });
   let file = null;
   for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));

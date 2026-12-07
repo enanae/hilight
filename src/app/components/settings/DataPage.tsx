@@ -11,7 +11,7 @@ import { PlacedMessage } from '../PlacedMessage';
 import { percentText } from '../../percent';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { analyserFor } from '../../../text/analysers/index';
 import { modelBase } from '../../../translate/model-base';
 import { removeTranslationData, translationDataOnDevice } from '../../../translate/translator';
@@ -26,6 +26,9 @@ import { openBookWords } from '../../book-words';
 import { showUndo, vocabularyVersion } from '../../state';
 import { formatCount } from '../../format';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
+import { titleOf } from '../../book-titles';
+import { openCopies } from '../../copies';
 import { UNKNOWN, type Level } from '../../../types';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, SmallAction } from './parts';
@@ -447,36 +450,20 @@ function GoesOutDetails(): JSX.Element {
 
 /** The use record's switch; once it holds counts, a copy of it as a file, and deleting it after one question. No counts are shown here. */
 /**
- * The backup: one file with the reader's words, levels and books, which is
- * also how they move to another device or to the Home Screen app (story Q8:
- * a reader with two devices should not think their words are lost).
+ * Copies of the words are saved and opened in their own place (story KW5), not here: Settings hold choices only.
  */
-/** What Back up and Open a backup did, or why they could not, is said under them (MA4, MA7). */
-const BACKUP_ROW = { place: 'data', key: 'backup' } as const;
-
 function BackupRow(): JSX.Element {
-  const input = useRef<HTMLInputElement>(null);
-  const open = async (field: HTMLInputElement) => {
-    const file = field.files?.[0];
-    if (!file) return;
-    await import('../../backup').then((m) => m.restoreBackupFile(file, undefined, BACKUP_ROW));
-    field.value = '';
-  };
   return (
     <div class="ink-sentence data-rows">
       <div class="data-row">
         <span class="data-row-text">
-          Backup file
-          <span class="try-hint">Your words and levels in one file, saved by you and never uploaded. It is also how you move them to another device or to the Home Screen app: open it there with Open a backup.</span>
+          Save or open a copy of your words
+          <span class="try-hint">Also where changes to many words at once can be undone.</span>
         </span>
-        {/* Making a backup and opening one, side by side (story DD4). */}
         <span class="data-row-actions">
-          <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup({}, BACKUP_ROW))}>Back up</SmallAction>
-          <SmallAction onClick={() => input.current?.click()}>Open a backup</SmallAction>
+          <SmallAction onClick={openCopies}>Copies of your words</SmallAction>
         </span>
-        <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or saved word list to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       </div>
-      <PlacedMessage place="data" itemKey={BACKUP_ROW.key} class="data-row-message" />
     </div>
   );
 }
@@ -502,7 +489,17 @@ function ForgetRow(): JSX.Element {
       .map((w) => ({ word: w.word, level: UNKNOWN as Level }));
     const previous = await vocabulary.set(lang, entries);
     const n = previous.length;
-    if (n > 0) showUndo(`Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} back to Unknown`, undoSet(vocabulary, lang, previous), FORGET_ROW);
+    if (n === 0) return;
+    // Kept in Changes too, where it can be undone for 30 days (story KW4).
+    const book = inBook ? reader.book.value : null;
+    const recorded = recordChange(lang, { kind: 'forget', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
+    const undo = undoSet(vocabulary, lang, previous);
+    showUndo(`Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} back to Unknown`, async () => {
+      const back = await undo();
+      const id = await recorded;
+      if (id) await forgetChange(id);
+      return back;
+    }, FORGET_ROW);
   };
   return (
     <div class="ink-sentence data-rows">

@@ -15,7 +15,8 @@ import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { planImport, type WordsHere } from '../vocab/newer-wins';
-import { thisDevice, type DeviceKind } from './device-kind';
+import { deviceHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
+import { forgetChange, recordChange } from '../vocab/changes';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
@@ -742,12 +743,12 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
   const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
-  if (parts.length === 0) return `Nothing new to restore from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
+  if (parts.length === 0) return `Nothing new to add from this copy.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
   const reload = summary.reload || summary.language !== undefined;
-  const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : '';
-  return `Restored ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
+  const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
+  return `Added from the copy: ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
 }
 
 /**
@@ -790,29 +791,153 @@ function failure(message: string, at?: MessageAt): void {
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
 export async function downloadBackup(options: BackupOptions = {}, at?: MessageAt): Promise<void> {
   try {
-    const backup = await sealBackup(await makeBackup(options));
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    const file = backupFileName(options.withBooks === true, thisDevice(), new Date());
-    link.href = url;
-    link.download = file;
-    link.click();
-    URL.revokeObjectURL(url);
+    const { backup, file } = await copyFile(options);
+    download(file);
     backupMade();
-    notice(describeBackup(backup, file), at);
+    notice(describeBackup(backup, file.name), at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure('Could not create the backup file.', at);
   }
 }
 
+async function copyFile(options: BackupOptions): Promise<{ backup: Backup; file: File }> {
+  const backup = await sealBackup(await makeBackup(options));
+  const name = backupFileName(options.withBooks === true, thisDevice(), new Date());
+  return { backup, file: new File([JSON.stringify(backup)], name, { type: 'application/json' }) };
+}
+
+function download(file: File): void {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Save a copy of the words (story KW5). On a phone or tablet it goes straight on to the share sheet, since a copy left
+ * in the same phone's Downloads is not safe; where the browser cannot send files, and on a computer, it downloads.
+ */
+export async function saveCopy(at?: MessageAt): Promise<void> {
+  let made: { backup: Backup; file: File };
+  try {
+    made = await copyFile({});
+  } catch (error) {
+    console.error('[vocab] backup failed:', error);
+    failure('Could not save a copy.', at);
+    return;
+  }
+  const { backup, file } = made;
+  if (sendsCopies() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: file.name });
+      backupMade();
+      notice(`Sent. ${describeBackup(backup, file.name)}`, at);
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        notice(`Nothing was sent. Your words are still only on ${deviceHere()}.`, at);
+        return;
+      }
+      // Sending failed: the copy is downloaded instead.
+    }
+  }
+  download(file);
+  backupMade();
+  notice(describeBackup(backup, file.name), at);
+}
+
+/** What a copy holds for one language, and what opening it would do here (story KW3). */
+export interface LanguagePreview {
+  language: string;
+  /** Words with a level in the copy. */
+  inCopy: number;
+  /** Words with a level on this device. */
+  here: number;
+  /** Words this device has no level for: added. */
+  added: number;
+  /** Words whose change in the copy is newer: they take its level. */
+  newer: number;
+  /** Words changed later here (or undated in the copy): they stay as they are. */
+  keptHere: number;
+  /** Known words here before and after. */
+  knownBefore: number;
+  knownAfter: number;
+}
+
+/** What a copy is and what opening it would do, shown before anything changes (story KW3). */
+export interface CopyPreview {
+  /** When it was saved (ms), from the file. */
+  savedAt?: number;
+  /** The kind of device it was saved on, from the file. */
+  device?: DeviceKind;
+  /** An older word list holds words only. */
+  kind: 'backup' | 'words';
+  languages: LanguagePreview[];
+  /** The latest change of a level here, in the copy's languages (ms). */
+  lastChangeHere?: number;
+}
+
+/** The reader's answer to a preview: open it, or not. */
+export type AskToOpen = (preview: CopyPreview) => Promise<boolean>;
+
+function wordRowsOf(data: unknown): VocabRow[] {
+  const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
+  return inKnownLanguage(rows).filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
+}
+
+/** Plan a parsed copy against this device's words, changing nothing. */
+export async function previewCopy(data: unknown, now = Date.now()): Promise<CopyPreview> {
+  const rows = wordRowsOf(data);
+  const byLanguage = new Map<string, VocabRow[]>();
+  for (const row of rows) {
+    const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
+    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+  }
+  const known = levels.peek().at(-1)!.id;
+  const languages: LanguagePreview[] = [];
+  let lastChangeHere: number | undefined;
+  for (const [language, languageRows] of byLanguage) {
+    await vocabulary.load(language);
+    const here = wordsHere(language);
+    const plan = planImport(language, languageRows, here, now);
+    const saved = vocabulary.saved(language).filter((w) => w.level !== 0);
+    for (const { word } of saved) {
+      const at = vocabulary.changedAt(language, word);
+      if (at !== undefined && at > (lastChangeHere ?? 0)) lastChangeHere = at;
+    }
+    const knownBefore = saved.filter((w) => w.level === known).length;
+    let knownAfter = knownBefore;
+    for (const row of plan.rows) {
+      const was = here.level(row.word);
+      if (was === known && row.level !== known) knownAfter--;
+      else if (was !== known && row.level === known) knownAfter++;
+    }
+    languages.push({ language, inCopy: new Set(languageRows.map((r) => here.key(r.word))).size, here: saved.length, added: plan.added, newer: plan.newer, keptHere: plan.keptHere, knownBefore, knownAfter });
+  }
+  const created = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
+  const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
+  return {
+    kind: Array.isArray(data) ? 'words' : 'backup',
+    languages,
+    ...(Number.isFinite(created) && { savedAt: created }),
+    ...(device && { device }),
+    ...(lastChangeHere !== undefined && { lastChangeHere }),
+  };
+}
+
 /**
  * Restore the backup or word list the reader chose, and say what it brought
- * back, or why it could not. Where no book is open, `switchLanguage` (the
- * app's own) switches to the language the file chose at once, so that no
- * reload is needed for it.
+ * back, or why it could not. With `ask`, what it would do is shown first and
+ * nothing changes unless the reader opens it (story KW3). Where no book is
+ * open, `switchLanguage` (the app's own) switches to the language the file
+ * chose at once, so that no reload is needed for it. Each language's changed
+ * words are kept in Changes, where they can be undone for 30 days (KW4).
+ * Returns whether the copy was opened.
  */
-export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>, at?: MessageAt): Promise<void> {
+export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>, at?: MessageAt, ask?: AskToOpen): Promise<boolean> {
   try {
     let data: unknown;
     try {
@@ -821,6 +946,9 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       throw new BackupError(NOT_A_BACKUP);
     }
     if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
+    if (!Array.isArray(data) && (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number')) throw new BackupError(NOT_A_BACKUP);
+    const preview = ask ? await previewCopy(data) : null;
+    if (ask && preview && !(await ask(preview))) return false;
     const before = await levelsBefore(data);
     let summary: RestoreSummary;
     try {
@@ -834,15 +962,33 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       await switchLanguage(summary.language);
       delete summary.language;
     }
+    const changed = levelsChangedSince(before);
     // The undo puts word levels back; with none changed there is nothing for it to do.
-    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before), at);
-    else notice(describeRestore(summary), at);
+    if (changed.length > 0) {
+      const savedAt = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
+      const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
+      const cause = { kind: 'copy' as const, ...(Number.isFinite(savedAt) && { savedAt }), ...(device && { device }) };
+      const ids = await Promise.all(
+        changed.map(({ language, previous }) => {
+          const now = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
+          return recordChange(language, cause, previous, (word) => now.get(word) ?? 0);
+        }),
+      );
+      // In Copies of your words, the line in Changes carries its Undo: one Undo, not two side by side.
+      if (ask) notice(describeRestore(summary), at);
+      else showUndo(describeRestore(summary), async () => {
+        await putLevelsBack(before);
+        for (const id of ids) if (id) await forgetChange(id);
+      }, at);
+    } else notice(describeRestore(summary), at);
+    return true;
   } catch (error) {
     if (error instanceof BackupError) failure(error.message, at);
     else {
       console.error('[vocab] import failed:', error);
       failure('Could not restore that file. Nothing in your vocabulary was changed.', at);
     }
+    return false;
   }
 }
 
