@@ -163,6 +163,7 @@ const CATALOG = [
   ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
   ['aa-sheet', 'aa-sheet', BOTH, "The Text sheet open from the desk: text size, colour scheme, line spacing, the page behind it."],
   ['aa-sheet-changed', 'aa-sheet-changed', BOTH, 'The same after two steps larger and Sepia: the page behind changed while the sheet is open.'],
+  ['start-returning', 'start-returning', BOTH, 'The start page of a reader with a book: Your books, Vocabulary and Practice, Go on reading (SP4).'],
   ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
@@ -1269,12 +1270,17 @@ const SCENES = [
   },
   {
     name: 'start-links',
-    keys: ['start-links', 'start-vocab', 'start-practice'],
+    keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice'],
     async run(page, ctx) {
       if (ctx.current !== null) {
         // The start page is behind the shelf's "More books" now (no Close book on the desk).
         await page.moreBooks();
         ctx.current = null;
+        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Go on reading' });
+        await pause(page, 300);
+        await ctx.capture('start-returning');
+      } else {
+        ctx.skip('start-returning', 'no book was opened before');
       }
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
       await page.evaluate(() => document.querySelector('.upload-links').scrollIntoView({ block: 'center' }));

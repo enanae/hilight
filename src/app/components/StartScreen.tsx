@@ -1,6 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { displayLevel, type LevelConfig } from '../../levels/config';
-import type { Level, WordLevel } from '../../types';
 import { percentOf } from '../percent';
 import { shelfReadText } from '../shelf';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
@@ -25,7 +23,7 @@ import { openCopies, openCopyFile } from '../copies';
 import { deviceHere } from '../device-kind';
 import { InkPill } from './InkPill';
 import { Icon } from './Icon';
-import { LevelMark, levelWord } from './LevelMark';
+import { LevelMark } from './LevelMark';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -233,79 +231,69 @@ function FreeBooks({ language: lang }: { language: string }) {
  * recent books; and another book to start.
  */
 function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
-  const [current, ...shown] = books;
+  const [current] = books;
   if (!current) return null;
   useLanguageLoaded();
-  // A book just removed keeps a row where it was, saying so with Undo, until the reader's next step (MA4). The book
-  // that was read last is the first row of Your books then.
+  // A book just removed keeps a row where it was, saying so with Undo, until the reader's next step (MA4).
   const removed = removedFromShelf.value;
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
-  const others: Array<ShelfBook | RemovedRow> = [...shown];
-  if (removedRow) others.splice(Math.min(Math.max(removedRow.index - 1, 0), others.length), 0, { removed: removedRow.book });
+  const rows: Array<ShelfBook | RemovedRow> = [...books];
+  if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
-      <CurrentBook book={current} />
-      <div class="start-pair">
-        <PracticeTile />
-        <WordsTile />
-      </div>
+      <LanguageQuestion />
+      <section class="start-group start-recent" aria-labelledby="start-recent-title">
+        <h2 id="start-recent-title" class="start-group-title">
+          Your books
+        </h2>
+        <ul class="start-group-card start-recent-list">
+          {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}
+          <li>
+            <button type="button" class="start-row upload-browse" onClick={onBrowse}>
+              <Icon name="add-square" size={22} />
+              <span class="start-row-label">Open an epub</span>
+            </button>
+          </li>
+        </ul>
+        {comparedRows(rows) && <ComparisonNote />}
+      </section>
+      <nav class="start-group-card" aria-label="Your words">
+        <button type="button" class="start-row" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
+          <Icon name="vocabulary" size={22} />
+          <span class="start-row-label">Vocabulary</span>
+          <Icon name="chevron-right" class="row-go" />
+        </button>
+        <button type="button" class="start-row" onClick={() => (modal.value = 'practice')}>
+          <Icon name="practice" size={22} />
+          <span class="start-row-label">Practice</span>
+          <Icon name="chevron-right" class="row-go" />
+        </button>
+      </nav>
       <CopiesLine />
-      {others.length > 0 && (
-        <section class="start-tile start-recent" aria-labelledby="start-recent-title">
-          <h2 id="start-recent-title" class="start-label">
-            Your books
-          </h2>
-          <ul class="start-recent-list">
-            {others.map((row) =>
-              'removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />,
-            )}
-          </ul>
-          {comparedRows(others) && <ComparisonNote />}
-        </section>
-      )}
-      <AnotherBook books={books} onBrowse={onBrowse} />
+      <AnotherBook books={books} />
       <HomeScreenNote />
+      <GoOnReading book={current} />
     </div>
   );
 }
 
-/** The book read last: its cover, how far the reader is, and Continue. */
-function CurrentBook({ book }: { book: ShelfBook }) {
+/** The book read last, at the foot of the screen where the thumb is: its cover, where the reader is, and Go on reading. */
+function GoOnReading({ book }: { book: ShelfBook }) {
   return (
-    <section class="start-tile start-book start-current" aria-labelledby="start-current-title">
-      <BookCover title={book.title} author={book.author} language={book.language} size="medium" />
-      <div class="start-current-text">
-        <h2 id="start-current-title" class="start-label">
-          Keep reading
-        </h2>
-        <p class="start-book-name start-book-title" lang={book.language}>
-          {book.title}
-        </p>
-        <p class="start-book-meta">
-          {book.author ? <bdi lang={book.language}>{book.author}</bdi> : null}
-          {book.author ? ' · ' : null}
-          {languageName(book.language)}
-        </p>
-        <Progress book={book} />
+    <section class="start-group-card start-current" aria-labelledby="start-current-title">
+      <div class="start-current-book">
+        <BookCover title={book.title} author={book.author} language={book.language} size="small" />
+        <div class="start-current-text">
+          <h2 id="start-current-title" class="start-book-name start-book-title" lang={book.language}>
+            {book.title}
+          </h2>
+          <p class="start-book-meta">{placeKnown(book) ? `${languageName(book.language)} · ${howFar(book)}` : languageName(book.language)}</p>
+        </div>
       </div>
       <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
-        Continue
+        Go on reading
       </button>
-      <RemoveButton book={book} />
     </section>
-  );
-}
-
-/** "15% read" and a bar, for a book whose place in it is known; the same share the footline gives. */
-function Progress({ book }: { book: ShelfBook }) {
-  if (!placeKnown(book)) return null;
-  return (
-    <div class="start-progress">
-      <span class="start-progress-bar" aria-hidden="true">
-        <span style={{ width: `${percentOf(shelfProgress(book))}%` }} />
-      </span>
-      <span class="start-progress-text">{howFar(book)}</span>
-    </div>
   );
 }
 
@@ -343,6 +331,11 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {howFar(book)}
             {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
+          {placeKnown(book) && (
+            <span class="start-progress-bar" aria-hidden="true">
+              <span style={{ width: `${percentOf(shelfProgress(book))}%` }} />
+            </span>
+          )}
           <ComparisonLine compared={compared} shown={shown} />
         </span>
       </button>
@@ -402,58 +395,6 @@ function useLanguageLoaded(): void {
   }, [lang]);
 }
 
-/** Practice, with no count of cards waiting (practice design rule 2, no guilt pile); the tile opens it. */
-function PracticeTile() {
-  return (
-    <button type="button" class="start-tile start-stat" onClick={() => (modal.value = 'practice')}>
-      <span class="start-label">Practice</span>
-      <span class="start-tile-text">A few minutes with your saved words</span>
-    </button>
-  );
-}
-
-/**
- * How many words the reader has saved at each level, counted as Vocabulary counts its rows (RK5): each word once,
- * its forms under its dictionary form, at the level it shows.
- */
-function savedWordsByLevel(lang: string, config: LevelConfig, saved: readonly WordLevel[]): Map<Level, number> {
-  const levelOf = new Map<string, Level>();
-  for (const w of saved) {
-    const key = vocabulary.levelWord(lang, w.word);
-    if (!levelOf.has(key)) levelOf.set(key, displayLevel(config, vocabulary.level(lang, key)));
-  }
-  const tally = new Map<Level, number>();
-  for (const level of levelOf.values()) tally.set(level, (tally.get(level) ?? 0) + 1);
-  return tally;
-}
-
-/** How many words the reader has saved at each level in their language; the tile opens Vocabulary. */
-function WordsTile() {
-  const lang = language.value;
-  const config = levels.value;
-  vocabularyVersion.value;
-  const saved = vocabulary.saved(lang);
-  const shown = config.filter((level) => level.id !== UNKNOWN);
-  const byLevel = savedWordsByLevel(lang, config, saved);
-  return (
-    <button type="button" class="start-tile start-stat start-words" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
-      <span class="start-label">Words in {languageName(lang)}</span>
-      {saved.length === 0 ? (
-        <span class="start-tile-text">No saved words yet.</span>
-      ) : (
-        <span class="start-words-rows">
-          {shown.map((level) => (
-            <span key={level.id} class="start-words-row">
-              <span class="start-words-count">{formatCount(byLevel.get(level.id) ?? 0)}</span>
-              <LevelMark level={level.id}>{levelWord(config, level.id)}</LevelMark>
-            </span>
-          ))}
-        </span>
-      )}
-    </button>
-  );
-}
-
 /**
  * When a copy of the words was last saved, where the reader already looks (story KW6): "Last copy saved 9 days ago. 46
  * words changed since." It opens Copies of your words. No coloured dot: readers took one for a level's colour.
@@ -506,8 +447,8 @@ function StarterCompared({ starter }: { starter: StarterBook }) {
   );
 }
 
-/** For a returning reader: the language, the starter book when it is not on the shelf yet, their own file and a free library. */
-function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
+/** For a returning reader: the starter book when it is not on the shelf yet, and a free library. */
+function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
   const lang = language.value;
   const starter = starterBook(lang);
   const showStarter = starter && !books.some((book) => book.name === starter.file);
@@ -516,21 +457,16 @@ function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrows
       <h2 id="start-find-title" class="start-label">
         Start another book
       </h2>
-      <LanguageQuestion />
       {showStarter && <StarterCompared starter={starter} />}
-      {/* Continue is this screen's one main button (round B, S1): a new book is an ordinary one. */}
-      <div class="start-another-actions">
-        {showStarter && (
+      {/* Go on reading is this screen's one main button (round B, S1): a new book is an ordinary one. */}
+      {showStarter && (
+        <div class="start-another-actions">
           <button type="button" class="btn-secondary" onClick={() => void openStarterBook(starter)}>
             Start with this book
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
-        )}
-        <button type="button" class="btn-secondary upload-browse" onClick={onBrowse}>
-          Open an epub
-          <Icon name="chevron-right" class="btn-arrow" />
-        </button>
-      </div>
+        </div>
+      )}
       <FreeBooks language={lang} />
     </section>
   );
