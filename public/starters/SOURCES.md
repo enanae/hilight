@@ -23,7 +23,7 @@ Only stories under CC BY 3.0 or CC BY 4.0 are in the book; the eleven under CC B
 
 Gutenberg has no Korean book, so ko.epub is built by HiLight (`node tools/starters/korean-book.mjs <folder>`) from Korean Wikisource: twelve fairy tales by 방정환 (Bang Jeong-hwan, died 1931), first published in the children's magazine 《어린이》 between 1923 and 1930. The tales are public domain in Korea (life plus 70 years), in the United States (they were already public domain in Korea in 1996, so their US copyright was never restored) and in the EU. The text is Wikisource's transcription in modern spelling; Wikisource's edits are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the book carries that licence and credits [위키문헌](https://ko.wikisource.org/wiki/저자:방정환) on its last page, in Korean.
 
-No starter book yet for Russian, Arabic, Hindi, Thai, Vietnamese or Turkish. Those readers get the link to Project Gutenberg's list and their own file.
+No starter book yet for Thai: Global Storybooks has no Thai stories. Thai readers get the link to Project Gutenberg's list and their own file.
 
 ## Chinese
 
@@ -45,3 +45,17 @@ Until December 2026 these starters were Gutenberg books: in the spelling of thei
 | sv.epub | Berättelser från Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/sv/) |
 
 As in the Norwegian book, only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 10 in Dutch), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. Gutenberg's Ratón Pérez is kept in `tests/fixtures/raton-perez.epub` for the tests that need its pictures and notes.
+
+## Arabic, Hindi, Russian, Turkish and Vietnamese
+
+These languages had no starter book until December 2026. Each is now built by HiLight in the same way (`node tools/starters/storybooks-book.mjs <language> <folder>`), from the same African Storybook stories in that language's translation on a Global Storybooks site:
+
+| File | Title | Site |
+|---|---|---|
+| ar.epub | قصص من أفريقيا | [Storybooks Arabic](https://global-asp.github.io/storybooks-arabic/stories/ar/) (fully vowelled) |
+| hi.epub | अफ़्रीका की कहानियाँ | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/hi/) |
+| ru.epub | Истории из Африки | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/ru/) (17 stories, levels 1 to 5: the site has 27 Russian stories, ten of them under CC BY-NC) |
+| tr.epub | Global Storybooks'tan Hikâyeler | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/tr/) |
+| vi.epub | Truyện từ Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/vi/) |
+
+Only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 17 in Russian; the ones under CC BY-NC 3.0 are left out), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. The Arabic, Hindi and Russian books give their title and African Storybook's name on the title page in their own script, as the Chinese book does, so that no English words are read as unknown ones. The Arabic book's pages are marked right to left (`dir="rtl"`, and the spine's `page-progression-direction="rtl"`). The text is the sites' own, typing slips included.

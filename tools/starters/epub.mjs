@@ -7,11 +7,17 @@ import { strToU8, zipSync } from 'fflate';
 
 export const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** A page of the book, in the book's language. */
+/** Languages written from right to left: their pages say so, so that every reader lays them out that way. */
+const RIGHT_TO_LEFT = ['ar', 'fa', 'he', 'ur'];
+
+const rightToLeft = (language) => RIGHT_TO_LEFT.includes(language.split('-')[0]);
+
+/** A page of the book, in the book's language and its direction. */
 export function page(title, body, language) {
+  const direction = rightToLeft(language) ? ' dir="rtl"' : '';
   return `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${language}" xml:lang="${language}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${language}" xml:lang="${language}"${direction}>
 <head><meta charset="utf-8"/><title>${escape(title)}</title><link rel="stylesheet" href="style.css"/></head>
 <body>
 ${body}
@@ -49,7 +55,7 @@ export function writeEpub(book, parts) {
 <item id="css" href="style.css" media-type="text/css"/>
 ${all.map((p) => `<item id="${p.id}" href="${p.file}" media-type="application/xhtml+xml"/>`).join('\n')}
 </manifest>
-<spine>
+<spine${rightToLeft(book.language) ? ' page-progression-direction="rtl"' : ''}>
 ${all.map((p) => `<itemref idref="${p.id}"/>`).join('\n')}
 </spine>
 </package>

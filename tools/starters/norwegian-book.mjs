@@ -41,12 +41,12 @@ const LICENCES = {
 
 const decode = (html) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-/** The colophon's headings as the sites write them: in English, or in Danish on Børnebøger for Danmark. */
+/** The colophon's headings as the sites write them: in English, in Danish on Børnebøger for Danmark, or in Arabic on Storybooks Arabic. */
 const HEADINGS = {
-  'Written by': 'Written by|Skrevet af',
-  'Translated by': 'Translated by|Oversat af',
-  Level: 'Level|Niveau',
-  Source: 'Source|Kilde',
+  'Written by': 'Written by|Skrevet af|كُتِب بواسطة',
+  'Translated by': 'Translated by|Oversat af|بترجمة',
+  Level: 'Level|Niveau|مستوى',
+  Source: 'Source|Kilde|المصدر',
 };
 
 /** The text after a colophon heading such as "Written by:", or ''. */
@@ -67,7 +67,7 @@ export function readStory(id, html) {
     level: colophon(html, 'Level').replace(/\D/g, ''),
     writer: colophon(html, 'Written by'),
     translator: colophon(html, 'Translated by'),
-    source: html.match(/colophon-heading">(?:Source|Kilde):<\/span> <a href="([^"]*)"/)?.[1] ?? '',
+    source: html.match(new RegExp(`colophon-heading">(?:${HEADINGS.Source}):</span> <a href="([^"]*)"`))?.[1] ?? '',
     licence,
     licenceUrl,
     pages: [...html.matchAll(/-txt def"><h3>([\s\S]*?)<\/h3>/g)].map((match) => decode(match[1])).filter(Boolean),
