@@ -1,6 +1,6 @@
 import { cleanup, render, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { pageSaid, resetSaid, saidAlready, say } from '../src/app/announce';
+import { pageSaid, resetSaid, say } from '../src/app/announce';
 import { LiveRegion } from '../src/app/components/LiveRegion';
 import { translationSaid, type State } from '../src/app/components/PhraseTranslation';
 
@@ -18,12 +18,6 @@ describe("the page's live region (audit findings 2 and 7)", () => {
     expect(pageSaid.value).toBe('casa: Known ');
     say('casa: Known', 13_000);
     expect(pageSaid.value).toBe('casa: Known');
-    // An undo offer the popup's region said is not said again when it moves to a toast.
-    saidAlready('Name removed');
-    say('Name removed', 20_000);
-    expect(pageSaid.value).toBe('casa: Known');
-    say('Name removed', 25_000);
-    expect(pageSaid.value).toBe('Name removed');
   });
 
   it('is drawn empty and takes its text only after it has been in the page a moment, then swaps text in place', async () => {

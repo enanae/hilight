@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearBook,
   closeDatabases,
-  deleteLemma,
   getDefinition,
   getLemmas,
   loadBook,
@@ -197,11 +196,9 @@ describe('importRows', () => {
 });
 
 describe('caches', () => {
-  it('stores lemmas, including "no entry" as null, and deletes one', async () => {
+  it('stores lemmas, including "no entry" as null', async () => {
     await putLemmas('es', new Map([['corriendo', 'correr'], ['xyz', null]]));
     expect(await getLemmas('es')).toEqual(new Map([['corriendo', 'correr'], ['xyz', null]]));
-    await deleteLemma('es', 'xyz');
-    expect(Array.from(await getLemmas('es'))).toEqual([['corriendo', 'correr']]);
     expect((await getLemmas('fr')).size).toBe(0);
   });
 

@@ -233,16 +233,6 @@ export function sittingsWith(all: readonly Sitting[], language: string, query: s
   });
 }
 
-/** The first sitting the word was met in, and how many other days it was met on. */
-export function firstMet(all: readonly Sitting[], language: string, word: string): { sitting: Sitting; otherDays: number } | null {
-  const met = all.filter((s) => s.language === language && s.words.some((w) => w.word === word));
-  if (met.length === 0) return null;
-  const first = met.reduce((a, b) => (b.start < a.start ? b : a));
-  const days = new Set(met.map((s) => dayOf(s.start)));
-  days.delete(dayOf(first.start));
-  return { sitting: first, otherDays: days.size };
-}
-
 /** The book's last sitting before now, when it ended more than LONG_GAP_MS ago. */
 export function longAgo(all: readonly Sitting[], book: string, now: number): Sitting | null {
   const last = [...all].reverse().find((s) => s.book === book);

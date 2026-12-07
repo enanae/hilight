@@ -183,11 +183,6 @@ export function syllableFacts(data: FamilyData, key: string): { sound: string; h
   return { sound, hanja, meaning: data.kind === 'syllables' ? data.hanja[hanja]?.[1] : undefined };
 }
 
-/** A prefix's or suffix's short meaning, when the file has it. */
-export function affixMeaning(data: FamilyData, affix: string): string | undefined {
-  return data.kind === 'roots' ? data.affixes[affix] : undefined;
-}
-
 /**
  * The word cut where the shared part is, to set that part in bold: [before,
  * shared, after], or null when the word does not hold it.

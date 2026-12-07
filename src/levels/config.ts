@@ -100,11 +100,6 @@ export function isDefaultLevels(levels: LevelConfig): boolean {
   return JSON.stringify(levels) === JSON.stringify(DEFAULT_LEVELS);
 }
 
-/** The configured levels, in order, as id and name: for anything that picks words by level. */
-export function configuredLevels(levels: LevelConfig): { id: Level; name: string }[] {
-  return levels.map(({ id, name }) => ({ id, name }));
-}
-
 /**
  * The level a stored id is shown as: itself when configured; else the
  * nearest configured reader-defined level with a lower id (ids grow in the

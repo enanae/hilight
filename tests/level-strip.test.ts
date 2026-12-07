@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cellAt, cellCentre, layoutStrip, stripRows, STRIP_CELL_HEIGHT_PX, STRIP_CELL_MAX_WIDTH_PX, STRIP_GAP_PX, STRIP_MARGIN_PX, STRIP_REACH_PX } from '../src/levels/strip';
+import { cellAt, cellPlace, layoutStrip, stripRows, STRIP_CELL_HEIGHT_PX, STRIP_CELL_MAX_WIDTH_PX, STRIP_GAP_PX, STRIP_MARGIN_PX, STRIP_REACH_PX } from '../src/levels/strip';
+import type { StripLayout } from '../src/levels/strip';
+
+/** The middle of cell `index` on screen. */
+function cellCentre(layout: StripLayout, index: number): { x: number; y: number } {
+  const { box, rows } = layout;
+  const { row, column, cells } = cellPlace(rows, index);
+  return { x: box.left + ((column + 0.5) * (box.right - box.left)) / cells, y: box.top + (row + 0.5) * STRIP_CELL_HEIGHT_PX };
+}
 
 /** A 375 × 812 phone's reading area, between the toolbar and the bottom bar. */
 const area = { left: 0, top: 56, right: 375, bottom: 776 };
