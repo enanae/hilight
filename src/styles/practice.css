@@ -603,6 +603,15 @@
     white-space: nowrap;
   }
 }
+/* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
+   tight block"): no line between them, Next and Close 8 px apart, and the home bar's room left to Close's row. The
+   one line stays where the paper ends, over the bar (Ane, 7 Dec: two lines around Next looked unfinished). */
+.practice-content:has(> .frame-last) {
+  --practice-bar-foot: var(--space-2);
+}
+.practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
+  padding-bottom: var(--practice-bar-foot);
+}
 /* Why the main button is greyed out (round B, S4), on the line above the bar. The line keeps its room when there is
    nothing to say, so the bar never moves. */
 .practice-reason {
@@ -622,7 +631,8 @@
 .practice-content .practice-actions > button::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--space-4) - 1px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - env(safe-area-inset-bottom, 0px));
+  inset: calc(-1 * var(--space-4) - 1px) calc(-0.5 * var(--space-4) - 1px)
+    calc(-1 * var(--practice-bar-foot, calc(var(--space-5) + env(safe-area-inset-bottom, 0px))));
 }
 
 .practice-answer-room .practice-defs {
