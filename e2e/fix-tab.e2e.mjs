@@ -124,6 +124,42 @@ export async function theLowLineOffersTheOtherDictionaryForm(ctx) {
   await shot(page, 'phone-6-low-offer-picked');
 }
 
+/**
+ * The two forms sit on a row of their own under the line (Ane, 7 Dec): the definition keeps the whole line, even on a
+ * 320 px phone, the row is drawn whole, and stepping on to a word without forms leaves Next where it was.
+ */
+export async function theFormsLeaveTheDefinitionTheWholeLine(ctx) {
+  const page = await openBook(ctx, { width: 320, height: 690 });
+  await openWord(page, 'era');
+  const layout = () =>
+    page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const box = (el) => (el ? el.getBoundingClientRect().toJSON() : null);
+      const gloss = popup.querySelector('.word-panel-low-gloss');
+      return {
+        word: box(popup.querySelector('.word-panel-low-word')),
+        gloss: box(gloss),
+        cut: gloss ? gloss.scrollWidth > gloss.clientWidth + 1 : null,
+        line: box(popup.querySelector('.word-panel-low')),
+        forms: box(popup.querySelector('.word-panel-low-forms')),
+        formsLine: box(popup.querySelector('.word-panel-low-forms-line')),
+        next: box(popup.querySelector('[aria-label="Next word"]')),
+      };
+    });
+  const before = await layout();
+  assert.ok(before.forms, 'era offers its two forms');
+  assert.ok(before.forms.top >= before.word.bottom, 'the forms are under the word, not beside it');
+  assert.ok(!before.cut || before.gloss.right - before.gloss.left > (before.line.right - before.line.left) * 0.5, `the definition is whole or has more than half the line: ${JSON.stringify(before)}`);
+  assert.ok(before.forms.bottom <= before.formsLine.bottom + 0.5 && before.forms.bottom <= before.line.bottom + 0.5, 'the row is drawn whole, not clipped');
+  await shot(page, 'phone-7-forms-under-320');
+  await page.click(before.next.x + before.next.width / 2, before.next.y + before.next.height / 2);
+  await page.waitFor(() => !/\bera\b/.test(window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? 'era'), { message: 'the next word' });
+  await wait(page, 500);
+  const after = await layout();
+  assert.equal(after.forms, null, 'the next word offers no forms');
+  assert.deepEqual([after.next.x, after.next.y], [before.next.x, before.next.y], 'Next stays under the finger');
+}
+
 export async function fOpensTheFixTabOnAComputer(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await openWord(page, 'casa');

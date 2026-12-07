@@ -55,8 +55,10 @@ export function LowLine(props: {
   const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name, forms = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
+  // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
+  const formsShown = !(name && name.kind !== 'word') && forms !== null;
   return (
-    <div class="word-panel-low" onClick={onOpen}>
+    <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} onClick={onOpen}>
       <div class="word-panel-low-row">
         {/* It names the sheet, as the heading of the full panel does. */}
         <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
@@ -91,21 +93,30 @@ export function LowLine(props: {
         )}
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
-      {name && name.kind !== 'word' ? <NameButton name={name} /> : forms && <FormsChoice forms={forms} lang={lang} />}
+      {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
     </div>
   );
 }
 
-/** The two dictionary forms at the line's right end (FX5): its own presses, which do not open the full panel. */
+/**
+ * The two dictionary forms on a row under the line (FX5), named by "Looked up as" where the phone has room for it: their
+ * own presses, which do not open the full panel. The row comes first, so that on a narrow phone the label is the one
+ * that wraps out of sight (reading-screen.css).
+ */
 function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
   return (
-    // Placeholder text, for the writer.
-    <div class="joined-row word-panel-low-forms" role="group" aria-label="Looked up as, here" lang={lang} onClick={(event) => event.stopPropagation()}>
-      {forms.offered.map((form) => (
-        <button key={form} type="button" aria-pressed={form === forms.current} onClick={() => form !== forms.current && forms.onPick(form)}>
-          <span class="cell-label">{form}</span>
-        </button>
-      ))}
+    <div class="word-panel-low-forms-line" onClick={(event) => event.stopPropagation()}>
+      {/* Placeholder text, for the writer. */}
+      <div class="joined-row word-panel-low-forms" role="group" aria-label="Looked up as, here" lang={lang}>
+        {forms.offered.map((form) => (
+          <button key={form} type="button" aria-pressed={form === forms.current} onClick={() => form !== forms.current && forms.onPick(form)}>
+            <span class="cell-label">{form}</span>
+          </button>
+        ))}
+      </div>
+      <span class="word-panel-low-forms-label" aria-hidden="true">
+        Looked up as
+      </span>
     </div>
   );
 }

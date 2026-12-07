@@ -2052,10 +2052,41 @@ span.panel-nav-close {
   margin: 0;
   color: var(--text-muted);
 }
-/* The low line's two dictionary forms (story FX5), at its right end where Name sits for a name. */
+/* The low line's two dictionary forms (story FX5), on a row of their own under the word and its definition, so that
+   the definition keeps the whole line (Ane, 7 Dec: the forms at the line's end cut it to "hi…"). The sheet grows
+   upwards by the row; the levels and ‹ Close › stay where they are. */
+.word-panel-low-with-forms {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+.word-panel-low-with-forms > .word-panel-low-row {
+  flex: none;
+}
+/* "Looked up as", then the row. Drawn right to left from the row's end so that, when both do not fit on the phone, the
+   label wraps onto a second line that the fixed height hides, and the row stands alone. */
+.word-panel-low-forms-line {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 10px;
+  /* The row's own height (a pick-one row is one control high), which a wrapped label falls below. */
+  height: var(--control-h);
+  overflow: hidden;
+  cursor: default;
+}
+.word-panel-low-forms-label {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: var(--control-h);
+  white-space: nowrap;
+}
 .word-panel-low-forms {
   flex: none;
-  margin-inline-start: 10px;
 }
 .word-panel-low-forms > button {
   min-height: 34px;
