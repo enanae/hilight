@@ -19,6 +19,9 @@ import { LANGUAGES, language, learningLanguage, sampleWords, languageName, level
 import { BookCover } from './BookCover';
 import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
+import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
+import { openCopies, openCopyFile } from '../copies';
+import { deviceHere } from '../device-kind';
 import { InkPill } from './InkPill';
 import { Icon } from './Icon';
 import { LevelMark, levelWord } from './LevelMark';
@@ -126,7 +129,40 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
+      <BringWordsBack />
     </>
+  );
+}
+
+/**
+ * A way back from an empty start (story KW7): on a first visit, or after the browser's data was cleared, the reader who
+ * saved a copy can bring their words back beside starting fresh. The last line answers the belief most new readers
+ * held, that their words were kept in an account.
+ */
+function BringWordsBack() {
+  const input = useRef<HTMLInputElement>(null);
+  const open = async (field: HTMLInputElement) => {
+    const file = field.files?.[0];
+    field.value = '';
+    if (file) await openCopyFile(file, changeLanguage);
+  };
+  return (
+    <section class="start-tile start-own start-back" aria-labelledby="start-back-title">
+      <div>
+        <h2 id="start-back-title" class="start-tile-title">
+          Used HiLight before?
+        </h2>
+        <p class="start-tile-text">Your words are kept on each device separately. If you saved a copy, bring them back here.</p>
+      </div>
+      <button type="button" class="btn-secondary upload-browse" onClick={() => input.current?.click()}>
+        Bring my words back
+        <Icon name="chevron-right" class="btn-arrow" />
+      </button>
+      <input ref={input} type="file" class="backup-open-input" aria-label="Choose a copy of your words" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
+      <p class="start-tile-text start-back-note">
+        Your words stay on this device only. HiLight has no account. Closing tabs does not clear them; clearing the browser’s website data does.
+      </p>
+    </section>
   );
 }
 
@@ -212,6 +248,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
         <PracticeTile />
         <WordsTile />
       </div>
+      <CopiesLine />
       {others.length > 0 && (
         <section class="start-tile start-recent" aria-labelledby="start-recent-title">
           <h2 id="start-recent-title" class="start-label">
@@ -414,6 +451,37 @@ function WordsTile() {
       )}
     </button>
   );
+}
+
+/**
+ * When a copy of the words was last saved, where the reader already looks (story KW6): "Last copy saved 9 days ago. 46
+ * words changed since." It opens Copies of your words. No coloured dot: readers took one for a level's colour.
+ */
+function CopiesLine() {
+  void vocabularyVersion.value;
+  void copySavedVersion.value;
+  const saved = lastCopySaved();
+  const changed = changesSinceBackup();
+  const text =
+    saved === undefined
+      ? `No copy saved yet. Your words are only on ${deviceHere()}.`
+      : `Last copy saved ${daysAgo(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
+  return (
+    <button type="button" class="start-tile start-stat start-copies" onClick={openCopies}>
+      <span class="start-label">Copies of your words</span>
+      <span class="start-tile-text">{text}</span>
+    </button>
+  );
+}
+
+/** "today", "yesterday", "9 days ago". */
+export function daysAgo(at: number, now = Date.now()): string {
+  const day = (t: number) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  };
+  const days = Math.max(0, Math.round(day(now) - day(at)));
+  return days === 0 ? 'today' : days === 1 ? 'yesterday' : `${formatCount(days)} days ago`;
 }
 
 /** The free book of the language, not opened yet: its cover, and how it compares with the book being read (PG6). */

@@ -209,6 +209,14 @@
   margin-top: 0;
 }
 
+/* A way back from an empty start (KW7): its note on where words are kept goes under the button, the whole width. */
+.start-back > .start-back-note {
+  flex-basis: 100%;
+  margin-top: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 /* --- Returning reader --- */
 .start-current {
   position: relative;
@@ -320,6 +328,12 @@
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+/* When a copy of the words was last saved (KW6): the whole width under Practice and the words, a tile like them. */
+.start-copies {
+  width: 100%;
+  text-align: start;
 }
 
 /* The other recent books: a row each, the whole row opens the book. */
