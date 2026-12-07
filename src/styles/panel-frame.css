@@ -189,13 +189,13 @@
   overscroll-behavior: contain;
 }
 /* Two widths in the column (R19 Q6): tools about 340 px; pages you read (Settings, Help, the Diary) about 480 px
-   (CF11). Sort, which shows its list beside the card, takes the width Vocabulary takes with a word open beside its
-   list (vocab-panel.css), keeping 360 px of the book in view. */
+   (CF11). Sort, which shows its list beside the card, starts at 640 px, room for the 200 px list and a card, keeping
+   360 px of the book in view; its edge drags it between 480 and 960 px (panel-width.ts, PLACE_LIMITS_REM). */
 .modal.frame-column:is(.settings-book, .help-content) {
   --frame-w: 30rem;
 }
 .modal.frame-column.sort-column {
-  width: min(60rem, 100vw - 22.5rem);
+  width: min(40rem, 100vw - 22.5rem);
 }
 
 /* With no book open on a computer (the start page) a place is the same column, from the top, with its own Close row. */
@@ -212,7 +212,7 @@
     --frame-w: 30rem;
   }
   .modal.frame-modal.sort-column {
-    width: min(60rem, 100vw - 22.5rem);
+    width: min(40rem, 100vw - 22.5rem);
   }
   .modal.frame-modal > .frame-handle {
     display: none;
