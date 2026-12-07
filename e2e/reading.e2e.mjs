@@ -267,14 +267,14 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
 
   // Mark known is on the K key (and at the foot of the vocabulary panel), no longer in the toolbar.
   await page.key('k');
-  const toast = await page.waitFor(() => document.querySelector('.undo-toast .toast-message')?.textContent ?? null, { message: 'the undo toast' });
+  const toast = await page.waitFor(() => document.querySelector('.undo-toast .message-line-text')?.textContent ?? null, { message: 'the undo toast' });
   const after = await snapshot();
   assert.match(toast, /^Marked \d+ words? Known/, `the toast says how many words were marked: "${toast}"`);
   assert.match(toast, /, 1 learning kept\.$/, `the toast says the learning word was kept: "${toast}"`);
   assert.deepEqual(after.two, { sombrero: '1', abrigo: '2', bronce: '2' }, 'chapter 2: unknown words known, the learning word kept');
   assert.deepEqual(after.three, Object.fromEntries(ONLY_IN_CHAPTER_THREE.map((w) => [w, '0'])), 'chapter 3, in the same file, untouched');
 
-  await page.clickButton('Undo', { within: '.toast-area' });
+  await page.clickButton('Undo', { within: '.toast-area', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('abrigo')[0] === '0', { message: 'Undo applied' });
   assert.deepEqual(await snapshot(), before, 'Undo restores every level');
 }

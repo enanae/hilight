@@ -48,7 +48,8 @@ async function fixList(span: HTMLElement) {
 }
 
 /** The popup's state line. */
-const stateLine = () => document.querySelector('.word-panel-state');
+/** The message line just above the panel (SP1): what was just done, and its Undo. */
+const panelLine = () => document.querySelector('.panel-message-line');
 
 beforeEach(() => {
   localStorage.clear();
@@ -77,10 +78,10 @@ describe('The Fix tab', () => {
     // One undo offer: in the popup's state line, not in a toast as well.
     expect(popupUndo.value?.message).toBe('骆闻: one word');
     expect(toasts.value).toEqual([]);
-    expect(stateLine()?.textContent).toBe('骆闻: one wordUndo');
+    expect(panelLine()?.textContent).toBe('骆闻: one wordUndo 骆闻');
     // The tool closed: the word is shown again with its levels and moves.
     expect(popup.queryByRole('button', { name: 'Split' })).toBeNull();
-    fireEvent.click(popup.getByRole('button', { name: 'Undo' }));
+    fireEvent.click(popup.getByRole('button', { name: 'Undo 骆闻' }));
     expect(corrections.value.zh).toBeUndefined();
     expect(popupUndo.value).toBeNull();
     expect(toasts.value).toEqual([]);

@@ -133,7 +133,7 @@ async function define(page, word, nth = 0) {
 const stateLine = (page) =>
   page.evaluate(() => {
     const popup = window.__e2e.popup();
-    return (popup?.querySelector('.hl-popup-like') ?? popup?.querySelector('.hl-popup-state, .word-panel-state'))?.textContent ?? null;
+    return (popup?.querySelector('.hl-popup-like') ?? popup?.querySelector('.hl-popup-state, .panel-message-line'))?.textContent ?? null;
   });
 
 export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
@@ -211,7 +211,7 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   // The pair dar + cuenta is not suggested again: both occurrences go.
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length === 0, { message: 'the suggestion gone' });
   assert.equal(await stateLine(page), 'Not suggested here againUndo');
-  await page.clickButton('Undo', { within: '.hl-popup' });
+  await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'the suggestion back after Undo' });
   await page.key('Escape');
   await page.reload();

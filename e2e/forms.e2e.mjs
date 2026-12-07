@@ -215,7 +215,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known' });
   await stays('the popup stays on era after marking it Known');
-  await page.clickButton('Undo', { within: '.hl-popup' });
+  await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '0'), { message: 'the mark undone' });
   await stays('the popup stays on era after the undo');
   // Known again; then era is its own word again, and following ser, now Known, keeps the popup too.

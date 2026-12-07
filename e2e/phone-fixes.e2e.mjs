@@ -324,7 +324,7 @@ export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
   await page.settled({ atLeast: 300 });
   const low = await page.evaluate(() => {
     // Above the footline and anything over the page's foot (the toast that says the phrase was kept).
-    const covers = [...document.querySelectorAll('#footline, .toast, .slip, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
+    const covers = [...document.querySelectorAll('#footline, .toast, .message-line, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
     const foot = Math.min(...covers.map((r) => r.top), innerHeight);
     const words = window.__e2e.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < foot - 4);
     const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
@@ -492,7 +492,7 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         await select(page, await wordsFrom(page, 'Sin', 3));
         assertRoom(await sheetRoom(page), `${label}, new phrase`);
         await choose(page, 'Learning');
-        await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'saved' });
+        await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'saved' });
         await page.settled({ atLeast: 200 });
         assertRoom(await sheetRoom(page), `${label}, saved phrase`);
         await page.tapOutsidePopup();
@@ -533,7 +533,7 @@ export async function screenshotsForTheOwner(ctx) {
           await select(page, await wordsFrom(page, 'Sin', 3));
           await shot(page, `${tag}-03-phrase-new`);
           await choose(page, 'Learning');
-          await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'saved' });
+          await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'saved' });
           await shot(page, `${tag}-06-phrase-saved`);
           await page.tapOutsidePopup();
           await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });

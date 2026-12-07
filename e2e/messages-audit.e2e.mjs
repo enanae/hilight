@@ -36,7 +36,7 @@ const rectIn = (page, selector) =>
     return el ? window.__e2e.rect(el) : null;
   }, selector);
 
-/** MA1: the panel's top row after a mark, phone and desktop. */
+/** SP1: the message line just above the panel after a mark, phone and desktop. */
 export async function topRowAfterAMark(ctx) {
   for (const [size, label] of [
     [PHONE, 'phone'],
@@ -49,9 +49,9 @@ export async function topRowAfterAMark(ctx) {
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the panel' });
       await shot(page, `ma1-${label}-${theme}-before`);
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-state .word-panel-undo'), { message: 'Undo on the top row' });
-      const row = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-state').textContent);
-      assert.match(row, /^casa: Learning\s*Undo$/);
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .undo-button'), { message: 'Undo in the message line' });
+      const row = await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line').textContent);
+      assert.match(row, /^Aacasa: Learning\s*Undo casa$/);
       await shot(page, `ma1-${label}-${theme}-after`);
       await page.close();
     }

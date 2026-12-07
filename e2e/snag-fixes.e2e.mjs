@@ -39,7 +39,7 @@ export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   const level = (w) => page.evaluate((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level, w);
   assert.equal(await level(target.word), '1', 'the word is Learning');
   await shot(page, 'try-taps-said');
-  await page.clickButton('Undo', { within: '.book-card-said' });
+  await page.clickButton('Undo', { within: '.book-card-said', partial: true });
   await page.waitFor((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level === '0', { message: 'Undo puts the word back' }, target.word);
   await page.close();
 }

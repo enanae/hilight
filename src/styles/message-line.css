@@ -1,0 +1,161 @@
+/* === The message line (style guide part 9, shared parts SP1) ===
+   One 44 px line just above the bar, panel or band it is about, never inside it, on the paper of the page it lies
+   over. From the far end: × in a small soft circle, the kind's mark, the words, then the named Undo (or another
+   action) at the thumb end. The left-handed setting turns it round. */
+.message-line {
+  pointer-events: auto;
+  /* Swiped sideways, a message goes (swipe-away.ts); up and down still scroll. */
+  touch-action: pan-y;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.3;
+}
+
+.message-line-left-hand {
+  flex-direction: row-reverse;
+}
+
+.message-line-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -8px -2px;
+  /* A finger's 44 px around the drawn 28 px circle. */
+  padding: 0;
+  border: 8px solid transparent;
+  border-radius: 50%;
+  background: var(--fill) padding-box;
+  box-sizing: content-box;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.message-line-mark {
+  flex: none;
+}
+
+/* The level's "Aa" sample, as the level row draws it. */
+.message-line-sample {
+  padding: 1px 4px;
+  font-family: var(--font-book);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.message-line-alert {
+  color: var(--text);
+}
+
+.message-line-tip svg.tip-demo {
+  display: block;
+  width: 30px;
+  height: 20px;
+}
+
+.message-line-tip .tip-demo-key {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.message-line-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* "hermana: Learning" stays on one line: the word gives way first, never the state. */
+.message-line-text-word {
+  display: flex;
+  white-space: nowrap;
+}
+
+.message-line-text-word > .message-line-word {
+  flex: 0 1000 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-line-state {
+  flex: none;
+}
+
+.message-line-left-hand .message-line-text-word {
+  justify-content: flex-end;
+}
+
+.message-line-left-hand .message-line-text {
+  text-align: end;
+}
+
+/* The word the message is about, as it is printed in the book. */
+.message-line-word {
+  font-family: var(--font-book);
+  font-weight: 600;
+}
+
+.message-line-detail {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* The label, not the button, is cut: a clipped button would clip its 44 px finger target (.btn-small::after) too. */
+.message-line .undo-button,
+.message-line .message-line-act {
+  flex: none;
+  max-width: 50%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.message-line .btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The page's line: full width just above the bottom bar (Toasts.tsx lifts it above a pinned footer). */
+.toast-area.slip-area {
+  left: 0;
+  right: 0;
+  bottom: max(var(--bar-height, 0px), var(--footer-lift, 0px));
+  gap: 0;
+}
+
+/* In a place: just above its bottom band, across the place's width. */
+.toast-area:not(.slip-area) {
+  gap: 0;
+}
+
+.toast-area:not(.slip-area) > .message-line {
+  max-width: 32.5rem;
+  background: var(--surface);
+}
+
+/* The word panel's line: just above the panel's top edge, across its width; the panel's rows never move for it. */
+.panel-message-line {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+}
+
+/* Beside a word on a wider screen the card has a border: the line sits clear of it. */
+.hl-popup:not(.hl-popup-sheet) > .panel-message-line {
+  bottom: calc(100% + 4px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popup);
+}

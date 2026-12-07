@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, type HeaderNote } from '../../panel-state';
-import { Icon } from '../Icon';
+import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
 
 /** Whether this browser can read a word aloud. */
@@ -40,62 +40,50 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
 }
 
 /**
- * A message split where the word it is about ends: "comer césped: one word" is "comer césped" and ": one word". Only
- * the word is cut short when the row is narrow, never what happened to it (story MA2).
+ * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
+ * height whatever it says, so the panel never changes height. Messages are not drawn here: they sit in the message
+ * line just above the panel (PanelMessage, shared parts SP1).
  */
-export function messageParts(text: string): { word: string; rest: string } {
-  const at = text.indexOf(': ');
-  return at > 0 ? { word: text.slice(0, at), rest: text.slice(at) } : { word: '', rest: text };
+export function PanelTopRow({ edge }: { edge: string | null }) {
+  return (
+    <div class={edge ? 'word-panel-state' : 'word-panel-state word-panel-state-empty'}>
+      <span class="word-panel-top-message" title={edge ?? undefined}>
+        {edge && <span class="word-panel-top-rest">{edge}</span>}
+      </span>
+    </div>
+  );
+}
+
+/** Focus on a button that goes with the message moves to the panel, not to the page. */
+function keepFocusInPanel(event: MouseEvent): void {
+  const button = event.currentTarget as HTMLElement;
+  if (document.activeElement === button) button.closest<HTMLElement>('.hl-popup')?.focus({ preventScroll: true });
 }
 
 /**
- * The panel's top row (story MA1): the message (else the chapter's edge) at its left, the grab handle (drawn by the panel, under the row) in
- * the middle, Undo at its right. The row lets drags through to the handle everywhere but on Undo.
+ * What was just done in the panel ("hermana: Learning", an action's undo), in the message line just above the
+ * panel's top edge (style guide part 9): the panel's own rows never move for it.
  */
-export function PanelTopRow({ edge }: { edge: string | null }) {
-  // The last mark's Undo first: at a chapter's end the word just marked can still be put right.
+export function PanelMessage() {
   const message = panelNote();
-  const note: HeaderNote | null = message ?? (edge ? { text: edge } : null);
-  const parts = note ? messageParts(note.text) : null;
+  if (!message) return null;
+  const { undo } = message;
   return (
-    <div class={note ? 'word-panel-state' : 'word-panel-state word-panel-state-empty'}>
-      <span class="word-panel-top-message" title={note?.text}>
-        {parts?.word && <b class="word-panel-top-word">{parts.word}</b>}
-        {parts && <span class="word-panel-top-rest">{parts.rest}</span>}
-      </span>
-      <span class="word-panel-top-end">
-        {note?.undo && (
-          <button
-            type="button"
-            class="word-panel-undo"
-            onClick={(event) => {
-              // The button goes with the message: focus on it moves to the panel, not to the page.
-              const panel = event.currentTarget.closest<HTMLElement>('.hl-popup');
-              if (document.activeElement === event.currentTarget) panel?.focus({ preventScroll: true });
-              note.undo?.();
-            }}
-          >
-            Undo
-          </button>
-        )}
-        {/* Every message can be closed (R18, Q6): the chapter's edge is no message and has none. */}
-        {message && (
-          <button
-            type="button"
-            class="word-panel-dismiss"
-            aria-label="Dismiss"
-            title="Dismiss"
-            onClick={(event) => {
-              const panel = event.currentTarget.closest<HTMLElement>('.hl-popup');
-              if (document.activeElement === event.currentTarget) panel?.focus({ preventScroll: true });
-              message.dismiss();
-            }}
-          >
-            <Icon name="close" size={18} />
-          </button>
-        )}
-      </span>
-    </div>
+    <MessageLine
+      kind="word"
+      class="panel-message-line"
+      text={message.text}
+      {...(undo && {
+        undo: (event: MouseEvent) => {
+          keepFocusInPanel(event);
+          undo();
+        },
+      })}
+      onClose={(event) => {
+        keepFocusInPanel(event);
+        message.dismiss();
+      }}
+    />
   );
 }
 

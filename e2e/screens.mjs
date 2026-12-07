@@ -574,10 +574,10 @@ const SCENES = [
         await settle(page);
         await ctx.capture('panel-low', { note: `"${word}"` });
         await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
-        await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
+        await page.waitFor(() => document.querySelector('.hl-popup .panel-message-line .undo-button'), { message: 'the level message on the top row' });
         await settle(page);
         await ctx.capture('panel-low-marked', { note: `"${word}" marked Learning, the panel moved on` });
-        await page.clickButton('Undo', { within: '.hl-popup' });
+        await page.clickButton('Undo', { within: '.hl-popup', partial: true });
         await closePopup(page);
       } else ctx.skip('panel-low-marked', 'the low panel is on a phone only');
       await openPopup(page, word);
@@ -590,7 +590,7 @@ const SCENES = [
       }
       await page.clickButton('In context', { within: '.hl-popup' });
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
-      await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state .word-panel-undo'), { message: 'the level message on the top row' });
+      await page.waitFor(() => document.querySelector('.hl-popup .panel-message-line .undo-button'), { message: 'the level message on the top row' });
       await settle(page);
       await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);
@@ -829,9 +829,9 @@ const SCENES = [
       }
       // Mark known is the K key and the vocabulary panel's foot; there is no toolbar.
       await page.key('k');
-      await page.waitFor(() => document.querySelector('.undo-toast .toast-message'), { message: 'the undo toast' });
+      await page.waitFor(() => document.querySelector('.undo-toast .message-line-text'), { message: 'the undo toast' });
       await ctx.capture('toast-undo');
-      await page.clickButton('Undo', { within: '.toast-area' });
+      await page.clickButton('Undo', { within: '.toast-area', partial: true });
       await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast)'), { message: 'the undo toast gone' });
       // Marking a chapter known changes some hundred words: past 200 since the last backup, the reminder comes.
       if (await page.evaluate(() => document.querySelector('.action-toast') !== null)) {

@@ -54,7 +54,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   assert.match(await text(page), new RegExp(`${first}: Know it`), 'the top line names the last answer');
 
   // Undo goes back to the first word.
-  await page.clickButton('Undo');
+  await page.clickButton('Undo', { partial: true });
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
   for (const name of ['Know it', 'Not sure', 'Ignore', 'Ignore', 'Know it', 'Not sure']) await page.clickButton(name);
 
@@ -78,13 +78,13 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   await shot(page, 'sort-card');
   // Undo on the first card goes back to the check, where nothing is saved yet.
-  await page.clickButton('Undo');
+  await page.clickButton('Undo', { partial: true });
   await onScreen(page, ['Review before saving', 'Save, then sort 2'], 'the check again');
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card again');
   await page.clickButton('Learning');
   await onScreen(page, [': Learning'], 'the second card, with the last choice named');
-  await page.clickButton('Undo');
+  await page.clickButton('Undo', { partial: true });
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes(': Learning'), { message: 'the first card again' });
   // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
   const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);

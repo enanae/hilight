@@ -6,7 +6,7 @@ import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '
 import type { ActionToast, Toast } from '../state';
 import { answer, overdueRequest, putAway, type Request } from '../requests';
 import { closeTip } from '../tips';
-import { Icon } from './Icon';
+import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
 import { swipeAway } from './swipe-away';
 import { pageSaid, say } from '../announce';
@@ -26,15 +26,6 @@ function keepKeys(): void {
 function close(toast: Toast): void {
   keepKeys();
   dismissToast(toast);
-}
-
-/** × on every toast. */
-function CloseButton({ onClose, class: className = 'slip-close' }: { onClose: () => void; class?: string }) {
-  return (
-    <button type="button" class={className} aria-label="Dismiss" onClick={onClose}>
-      <Icon name="close" size={20} />
-    </button>
-  );
 }
 
 function undo(toast: Toast): void {
@@ -59,7 +50,7 @@ function pinnedFooters(): Element[] {
   return found;
 }
 /** The space kept between a toast and the footer it sits above. */
-const FOOTER_GAP = 12;
+const FOOTER_GAP = 0;
 
 /**
  * How far from the bottom of the window the stack must sit to clear a pinned footer under it: the distance from
@@ -205,18 +196,17 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       <>
         <LiveRegion id="live-region" text={pageSaid.value} />
         <div ref={area} class="toast-area slip-area">
-          {inSlip && <ToastSlip key={inSlip} toast={inSlip} />}
+          {inSlip && <ToastLine key={inSlip} toast={inSlip} />}
           {actionInSlip && (
-            <div class="slip slip-toast undo-toast action-toast" {...swipeAway(() => dismissAction(actionInSlip))}>
-              <p class="slip-text toast-message">
-                {actionInSlip.message}
-                {actionInSlip.detail && <small class="slip-detail">{actionInSlip.detail}</small>}
-              </p>
-              <button type="button" class="slip-act" onClick={() => actionInSlip.act()}>
-                {actionInSlip.label}
-              </button>
-              <CloseButton onClose={() => dismissAction(actionInSlip)} />
-            </div>
+            <MessageLine
+              kind="notice"
+              class="action-toast"
+              text={actionInSlip.message}
+              detail={actionInSlip.detail}
+              action={{ label: actionInSlip.label, run: () => actionInSlip.act() }}
+              onClose={() => dismissAction(actionInSlip)}
+              rest={swipeAway(() => dismissAction(actionInSlip))}
+            />
           )}
         </div>
       </>
@@ -225,73 +215,34 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
 
   return (
     <div ref={area} class="toast-area">
-      {all.map((toast) =>
-        toast.kind === 'error' ? (
-          <div key={toast} class="error-toast" role="alert" {...swipeAway(() => close(toast))}>
-            <Icon name="alert" class="toast-icon" />
-            <span class="toast-message">{toast.message}</span>
-            <CloseButton class="toast-close" onClose={() => close(toast)} />
-          </div>
-        ) : toast.kind === 'notice' ? (
-          <div key={toast} class="notice-toast" {...swipeAway(() => close(toast))}>
-            <span class="toast-message">
-              {toast.message}
-              {toast.detail && <small class="slip-detail">{toast.detail}</small>}
-            </span>
-            <CloseButton class="toast-close" onClose={() => close(toast)} />
-          </div>
-        ) : (
-          // The message alone is said (by the page's live region), without the names of the buttons beside it.
-          <div key={toast} class="undo-toast" {...swipeAway(() => close(toast))}>
-            <span class="toast-message" title={toast.message}>
-              {toast.message}
-            </span>
-            <button type="button" class="undo-btn" onClick={() => undo(toast)}>
-              Undo
-            </button>
-            <CloseButton class="toast-close" onClose={() => close(toast)} />
-          </div>
-        ),
-      )}
+      {all.map((toast) => (
+        <ToastLine key={toast} toast={toast} />
+      ))}
     </div>
   );
 }
 
+/** What kind of line a toast is: an undo is about a word (or many), a notice about the app, an error about a failure. */
+const KIND_OF: Record<Toast['kind'], MessageKind> = { undo: 'word', notice: 'notice', error: 'error' };
+
 /**
- * One toast in the page's slip: its text, Undo as a real button for an undo, and × on every one. Each also goes with a
- * swipe sideways, and an undo or a notice with the reader's next step (MA9).
+ * One toast as the message line: its words, the named Undo for an undo, and × on every one. Each also goes with a
+ * swipe sideways, and an undo or a notice with the reader's next step (MA9). The message alone is said (by the page's
+ * live region), without the names of the buttons beside it.
  */
-function ToastSlip({ toast }: { toast: Toast }) {
+function ToastLine({ toast }: { toast: Toast }) {
   const gone = () => close(toast);
-  if (toast.kind === 'error') {
-    return (
-      <div class="slip slip-toast error-toast" role="alert" {...swipeAway(gone)}>
-        <Icon name="alert" class="toast-icon" />
-        <p class="slip-text toast-message">{toast.message}</p>
-        <CloseButton onClose={gone} />
-      </div>
-    );
-  }
-  if (toast.kind === 'notice') {
-    return (
-      <div class="slip slip-toast notice-toast" {...swipeAway(gone)}>
-        <p class="slip-text toast-message">
-          {toast.message}
-          {toast.detail && <small class="slip-detail">{toast.detail}</small>}
-        </p>
-        <CloseButton onClose={gone} />
-      </div>
-    );
-  }
   return (
-    // The message alone is said (by the page's live region), without the name of the button beside it.
-    <div class="slip slip-toast undo-toast" {...swipeAway(gone)}>
-      <p class="slip-text toast-message">{toast.message}</p>
-      <button type="button" class="slip-act undo-btn" onClick={() => undo(toast)}>
-        Undo
-      </button>
-      <CloseButton onClose={gone} />
-    </div>
+    <MessageLine
+      kind={KIND_OF[toast.kind]}
+      class={`${toast.kind}-toast`}
+      text={toast.message}
+      detail={toast.detail}
+      level={toast.level}
+      {...(toast.kind === 'undo' && { undo: () => undo(toast) })}
+      onClose={gone}
+      rest={swipeAway(gone)}
+    />
   );
 }
 

@@ -203,7 +203,7 @@ describe('the toasts', () => {
     expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
     // One slip at a time (story Q10): the undo comes once the error has gone.
     act(() => void (toasts.value = toasts.value.filter((toast) => toast.kind !== 'error')));
-    const undo = screen.getByRole('button', { name: 'Undo' });
+    const undo = screen.getByRole('button', { name: 'Undo 3 words' });
     expect(undo.closest('[aria-live]')).toBeNull();
   });
 });

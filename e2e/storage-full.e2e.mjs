@@ -48,7 +48,7 @@ async function setQuota(page, origin, bytes) {
   await page.session.send('Storage.overrideQuotaForOrigin', bytes === null ? { origin } : { origin, quotaSize: bytes });
 }
 
-const messages = (page) => page.evaluate(() => [...document.querySelectorAll('.toast-message, .slip-text')].map((m) => m.textContent));
+const messages = (page) => page.evaluate(() => [...document.querySelectorAll('.message-line-text, .slip-text')].map((m) => m.textContent));
 
 async function pageForward(page) {
   const box = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
@@ -187,7 +187,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     await page.waitForBook();
 
     const marked = await markWords(page, WORDS);
-    await page.waitFor(() => [...document.querySelectorAll('.slip-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
+    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
     await savePhrase(page);
     await writeNote(page);
     const said = await messages(page);
@@ -209,7 +209,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     await emptyLocalStorage(page);
     await setQuota(page, ctx.origin, null);
     await markWords(page, 1);
-    await page.waitFor(() => [...document.querySelectorAll('.toast-message')].some((m) => /There is room again/.test(m.textContent)), {
+    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /There is room again/.test(m.textContent)), {
       message: 'the reader is told everything is saved again',
     });
     const after = await storedNow(page);

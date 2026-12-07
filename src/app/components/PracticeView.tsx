@@ -32,14 +32,13 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
-import { language, languageName, levels, modal, practiceSource, vocabularyVersion } from '../state';
+import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
 import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpEmptyReason, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { StartChoice, type Source } from './practice/StartChoice';
-import { PracticeBack } from './practice/BackButton';
 import { PhraseCard, WordCard } from './practice/StepCard';
 import { NothingSaved } from './practice/NothingSaved';
 import { definitionOf, definitionText } from '../../phrases/definition';
@@ -70,6 +69,8 @@ interface Run {
 /** A step of the session that Back can take back: the run before it, and the record its answer replaced. */
 interface Undo {
   run: Run;
+  /** What the message line says about the answer ("leer: Knew it"), and the item's level for its mark. */
+  said: { message: string; level: Level };
   record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
 }
 
@@ -278,12 +279,19 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record });
+    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record, said: saidOf(item, correct ? 'Knew it' : 'Did not know') });
   }
 
   function skip(): void {
-    if (!run || !session) return;
-    moveOn({ ...run, session: skipCard(session) }, { run, record: null });
+    if (!run || !session || item === undefined) return;
+    moveOn({ ...run, session: skipCard(session) }, { run, record: null, said: saidOf(item, 'Skipped') });
+  }
+
+  /** The message line's words about an answer to `item`: "leer: Knew it", with the item's level for its mark. */
+  function saidOf(item: string, outcome: string): Undo['said'] {
+    const id = phraseIdOf(item);
+    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : item;
+    return { message: `${text}: ${outcome}`, level: levelOfItem(item) };
   }
 
   /** Back: the session as it was before the last answer or skip, and the record that answer replaced. */
@@ -333,8 +341,19 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
   }, [running]);
 
-  // Backspace takes the last answer back, as the Back button does.
+  // The last answer's Undo sits in the message line above the answer band (SP1), never in the band beside Next: one
+  // Undo at a time, naming the word. Pressing it takes that answer back, and the line then offers the one before.
   const canGoBack = run !== null && undos.length > 0;
+  const backNow = useRef(back);
+  backNow.current = back;
+  const lastUndo = canGoBack ? undos.at(-1) : undefined;
+  useEffect(() => {
+    if (lastUndo) showWordUndo(lastUndo.said.message, async () => backNow.current(), lastUndo.said.level);
+    else dismissUndo();
+  }, [lastUndo]);
+  useEffect(() => dismissUndo, []);
+
+  // Backspace takes the last answer back, as the message line's Undo does.
   useEffect(() => {
     if (!canGoBack) return;
     const onKey = (event: KeyboardEvent) => {
@@ -508,7 +527,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   return (
     <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
-        <PracticeBack.Provider value={canGoBack ? back : null}>{body}</PracticeBack.Provider>
+        {body}
       </div>
     </PracticeFrame>
   );

@@ -58,7 +58,7 @@ export async function recentBookCanBeRemoved(ctx) {
   const removed = await page.evaluate(() => document.querySelector('.start-removed-book')?.textContent);
   assert.match(removed ?? '', /El reloj de la montaña.*Removed.*Undo/);
   assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
-  await page.clickButton('Undo', { within: '.start-removed-book' });
+  await page.clickButton('Undo', { within: '.start-removed-book', partial: true });
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 2 && !document.querySelector('.start-removed-book'), { message: 'the book back after Undo' });
   await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
   await page.waitFor(() => document.querySelectorAll('.start-book:not(.start-removed-book)').length === 1, { message: 'one recent book left again' });

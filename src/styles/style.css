@@ -3,6 +3,7 @@
 @import './tap-question.css';
 @import './ink-pill.css';
 @import './native-touch.css';
+@import './message-line.css';
 
 /* === Reset & Base === */
 *, *::before, *::after {
@@ -1111,10 +1112,8 @@ input[type='range'] {
 .btn-danger,
 .vb-show-more,
 .hl-popup-retry,
-.undo-btn,
 .toolbar-btn,
 .icon-btn,
-.toast-close,
 .hl-popup-close {
   display: inline-flex;
   align-items: center;
@@ -1144,10 +1143,8 @@ input[type='range'] {
   .btn-danger,
   .vb-show-more,
   .hl-popup-retry,
-  .undo-btn,
   .toolbar-btn,
   .icon-btn,
-  .toast-close,
   .hl-popup-close {
     min-height: var(--target-min);
   }
@@ -1177,7 +1174,6 @@ input[type='range'] {
 .btn-secondary,
 .vb-show-more,
 .hl-popup-retry,
-.undo-btn,
 .btn-danger {
   border-color: var(--border-button);
   background-color: var(--control);
@@ -1190,19 +1186,18 @@ input[type='range'] {
 /* Quiet: no fill, no border, regular weight. */
 .toolbar-btn,
 .icon-btn,
-.toast-close,
 .hl-popup-close {
   font-weight: 400;
 }
 
 /* Hover and press: a tint over the fill, whatever the fill is. */
 @media (hover: hover) {
-  :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry, .undo-btn,
-      .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):hover:not(:disabled, .btn-primary) {
+  :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
+      .toolbar-btn, .icon-btn, .overflow-item, .hl-popup-close):hover:not(:disabled, .btn-primary) {
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 
-  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+  :is(.btn-secondary, .vb-show-more, .hl-popup-retry):hover:not(:disabled) {
     border-color: var(--border-control);
   }
 
@@ -1215,8 +1210,8 @@ input[type='range'] {
   }
 }
 
-:is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry, .undo-btn,
-    .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):active:not(:disabled, .btn-primary) {
+:is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
+    .toolbar-btn, .icon-btn, .overflow-item, .hl-popup-close):active:not(:disabled, .btn-primary) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
@@ -1227,20 +1222,20 @@ input[type='range'] {
 /* On a raised surface (the popup, a toast) a secondary button keeps that
    surface, lightened or darkened by the hover tint, with the control border:
    a darker or a white fill would read as a hole or vanish. */
-:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn) {
+.hl-popup :is(.btn-secondary, .hl-popup-retry) {
   border: 1px solid var(--border-control);
   background-color: var(--surface-raised);
   background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
 }
 
 @media (hover: hover) {
-  :is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+  .hl-popup :is(.btn-secondary, .hl-popup-retry):hover:not(:disabled) {
     background-color: var(--surface-raised);
     background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
   }
 }
 
-:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):active:not(:disabled) {
+.hl-popup :is(.btn-secondary, .hl-popup-retry):active:not(:disabled) {
   background-color: var(--surface-raised);
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
@@ -1283,7 +1278,6 @@ input[type='range'] {
 
 /* Buttons that hold only an icon are square. */
 .icon-btn,
-.toast-close,
 .hl-popup-close,
 .modal-header .toolbar-btn,
 .toc-header .toolbar-btn,
@@ -1294,7 +1288,6 @@ input[type='range'] {
 
 @media (pointer: coarse), (max-width: 600px) {
   .icon-btn,
-  .toast-close,
   .hl-popup-close,
   .modal-header .toolbar-btn,
   .toc-header .toolbar-btn,
@@ -1994,96 +1987,6 @@ kbd,
   pointer-events: none;
 }
 
-/* Every toast, the error, the notice, the undo toast and the action toast: one floating surface. */
-.error-toast,
-.undo-toast,
-.notice-toast {
-  pointer-events: auto;
-  /* Swiped sideways, a toast goes (swipe-away.ts); up and down still scroll. */
-  touch-action: pan-y;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  max-width: min(100%, 32.5rem);
-  min-height: 3rem;
-  padding: var(--space-2) var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-toast);
-  color: var(--text);
-  font-size: var(--text-base);
-  line-height: 1.45;
-  animation: toast-in var(--dur-panel) ease-out;
-}
-
-/* An error: a bar of the danger colour at the start, drawn inside the
-   border so the toast's corners cut it, and the alert icon in it. */
-.error-toast {
-  padding-inline-start: var(--space-6);
-  box-shadow: inset 4px 0 var(--danger), var(--shadow-toast);
-}
-
-[dir='rtl'] .error-toast {
-  box-shadow: inset -4px 0 var(--danger), var(--shadow-toast);
-}
-
-.error-toast .toast-icon {
-  color: var(--danger);
-}
-
-/* With buttons at the end, the close button sits near the edge. */
-.undo-toast,
-.toast-area > .error-toast {
-  padding-inline-end: var(--space-2);
-}
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* The message takes the width and wraps; it is never cut. The buttons stay at the right. */
-.toast-message {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* Undo (or the action toast's button) and the cross are quiet buttons: the action is bold text, with no border or fill until pointed at. */
-.undo-toast .undo-btn,
-.undo-toast .toast-close {
-  flex-shrink: 0;
-}
-
-.undo-toast .undo-btn {
-  padding: 0 var(--space-5);
-  border-color: transparent;
-  background-color: transparent;
-  background-image: none;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .undo-toast .undo-btn:hover:not(:disabled) {
-    border-color: transparent;
-    background-color: transparent;
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
-  }
-}
-
-.undo-toast .undo-btn:active:not(:disabled) {
-  border-color: transparent;
-  background-color: transparent;
-  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
-}
-
-.undo-btn {
-  white-space: nowrap;
-}
-
 /* === Definition Popup === */
 /* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by DefinitionPopup.tsx, which
    sets its width and height. Three parts: the header (the word, the "⋯" menu; the close button in the corner), the
@@ -2643,13 +2546,6 @@ kbd,
   /* Hide reference pane on mobile */
   .ref-drag-handle, .ref-pane {
     display: none !important;
-  }
-
-  /* A toast takes the whole width between its margins. */
-  .error-toast,
-  .undo-toast,
-  .notice-toast {
-    width: 100%;
   }
 
   .help-keys {

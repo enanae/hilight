@@ -95,7 +95,7 @@ export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   await shot(page, 'phone-3-outline-tool');
   await page.clickButton('Split', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.words('ca').length > 0, { message: 'casa cut into ca and sa' });
-  await page.clickButton('Undo', { within: '.hl-popup' });
+  await page.clickButton('Undo', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.words('casa').length > 0, { message: 'the undo puts casa back' });
 }
 
