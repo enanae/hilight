@@ -12,6 +12,8 @@ import { Toasts } from './Toasts';
 
 interface ModalProps {
   title: string;
+  /** The grey line under the title (title row, style guide part 7): the book it is about, or "For all books". */
+  subtitle?: string;
   /** Extra class for the frame. */
   class?: string;
   /** Opened by the app (a book opening), not from a control: Close starts without a focus ring, whatever had focus before. */
@@ -48,7 +50,7 @@ interface ModalProps {
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -115,9 +117,12 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
       {!column && <FrameHandle />}
       <div class="modal-header frame-head">
         {column && back && <FrameBackButton back={back} class="frame-head-back" />}
-        <h2 id={titleId} class="frame-title" tabIndex={-1} onBlur={showFocus}>
-          {title}
-        </h2>
+        <div class="frame-titles">
+          <h2 id={titleId} class="frame-title" tabIndex={-1} onBlur={showFocus}>
+            {title}
+          </h2>
+          {subtitle && <p class="frame-subtitle">{subtitle}</p>}
+        </div>
       </div>
       <div class="modal-body frame-body" ref={bodyRef}>
         {children}

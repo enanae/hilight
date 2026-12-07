@@ -1,31 +1,51 @@
 /**
- * Opening the settings book (src/app/components/settings/) the way a reader
- * does: the toolbar's More menu, then Settings, then a page's tab along the
- * bottom edge and, inside "Try on your book", one of its tabs.
+ * Opening Settings (src/app/components/settings/) the way a reader does: the toolbar's More menu, then Settings,
+ * then a tab in its bottom band (Reading, Study, Edits, Data) and, for a page one step in, its row.
+ *
+ * Older names still work: 'contents' is Reading, 'fix' is Edits, and 'try' with a tab is the page that tab became
+ * ('page' and 'taps' → Text, where the book card is; 'marks' → Levels; 'sound' → Reading).
  */
 
-const PAGE_TABS = { contents: 'Overview', try: 'Try on', study: 'Study', fix: 'Fix', data: 'Data' };
-const TRY_TABS = { page: 'Text', marks: 'Levels', taps: 'Taps', sound: 'Sound' };
+const TABS = { reading: 'Reading', study: 'Study', edits: 'Edits', data: 'Data' };
+/** The pages one step in: the tab they are under and the start of the row that opens them. */
+const INNER = { text: ['reading', /^Text/], levels: ['reading', /^Levels and how they look/], privacy: ['data', /^Words you look up go to/] };
+const OLD = { contents: 'reading', fix: 'edits' };
+const TRY = { page: 'text', marks: 'levels', taps: 'text', sound: 'reading' };
 
-/** Open Settings from the reader's More menu, at `page` (and `tab` inside Try on). */
-export async function openSettingsAt(page, at = 'contents', tab = null) {
+function placeOf(at, tab) {
+  if (at === 'try') return TRY[tab ?? 'page'];
+  return OLD[at] ?? at;
+}
+
+/** Open Settings from the reader's More menu, at `at` (see above). */
+export async function openSettingsAt(page, at = 'reading', tab = null) {
   await page.openDesk();
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the More menu open' });
   await page.clickButton('Settings', { within: '#desk' });
-  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
+  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
   await turnSettingsTo(page, at, tab);
 }
 
-/** In the open settings book, turn to `at` (and `tab` inside Try on). */
+/** In open Settings, go to `at`: a tab, or a page one step in from its tab. */
 export async function turnSettingsTo(page, at, tab = null) {
-  if (at !== 'contents') {
-    await page.clickButton(PAGE_TABS[at], { within: '.book-tabs' });
-    await page.waitFor((name) => document.querySelector(`.book-page[data-page="${name}"]`), { message: `the ${at} page` }, at);
+  const to = placeOf(at, tab);
+  const [tabName, row] = INNER[to] ?? [to, null];
+  if (await page.evaluate(() => document.querySelector('.book-tabs') === null)) {
+    // One step in: Escape goes back to the tabs, as "‹ Settings" does.
+    await page.key('Escape');
+    await page.waitFor(() => document.querySelector('.book-tabs'), { message: 'back to the tabs' });
   }
-  if (tab) {
-    // On a short screen the tabs can sit below the fold of the page: scrolled to first, as a reader would.
-    await page.clickButton(TRY_TABS[tab], { within: '.try-tabs', reveal: true });
-    await page.waitFor((name) => document.querySelector(`#try-tab-${name}[aria-selected="true"]`), { message: `the ${tab} tab` }, tab);
+  await page.clickButton(TABS[tabName], { within: '.book-tabs' });
+  await page.waitFor((name) => document.querySelector(`.book-page[data-page="${name}"]`), { message: `the ${tabName} tab` }, tabName);
+  if (row) {
+    const index = await page.evaluate((source) => {
+      const re = new RegExp(source);
+      return [...document.querySelectorAll('.modal .settings-row-page')].findIndex((b) => re.test(b.textContent.trim()));
+    }, row.source);
+    await page.evaluate((i) => document.querySelectorAll('.modal .settings-row-page')[i].scrollIntoView({ block: 'center' }), index);
+    const rect = await page.evaluate((i) => window.__e2e.rect(document.querySelectorAll('.modal .settings-row-page')[i]), index);
+    await page.click(rect.x, rect.y);
+    await page.waitFor((name) => document.querySelector(`.book-page[data-page="${name}"]`), { message: `the ${to} page` }, to);
   }
 }
 

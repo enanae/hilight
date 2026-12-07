@@ -1,38 +1,49 @@
 /**
- * The settings book's pages (components/settings/): a contents page and four
- * parts, turned between with the tabs along its bottom edge. Settings opens on
- * the contents page, unless whatever opens it asks for a page first (Practice
- * asks for How you study, a word's the Fix tab for When something looks
- * wrong). This module holds no app state, so that state.ts can import it.
+ * Where Settings is (components/settings/): four tabs along its bottom band, Reading, Study, Edits and Data, and a few
+ * inner pages one step in from a tab (the Text page, the levels, what goes out). An inner page hides the tabs and
+ * shows "‹ Settings | Close" (shared parts SP2, SP3). Settings opens on Reading, unless whatever opens it asks for
+ * a page first (Practice asks for Study, a word's Fix tab for Edits). This module holds no app state, so that
+ * state.ts can import it.
  */
 
-export const SETTINGS_PAGES = ['contents', 'try', 'study', 'fix', 'data'] as const;
-export type SettingsPage = (typeof SETTINGS_PAGES)[number];
+export const SETTINGS_TABS = ['reading', 'study', 'edits', 'data'] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
-/** The tabs under the book card on "Try on your book". */
-export const TRY_TABS = ['page', 'marks', 'taps', 'sound'] as const;
-export type TryTab = (typeof TRY_TABS)[number];
+/** The pages one step in from a tab, and the tab each belongs to. */
+export const INNER_PAGES = { text: 'reading', levels: 'reading', privacy: 'data' } as const satisfies Record<string, SettingsTab>;
+export type InnerPage = keyof typeof INNER_PAGES;
+
+export type SettingsPage = SettingsTab | InnerPage;
 
 export interface SettingsPlace {
   page: SettingsPage;
-  tab?: TryTab;
+}
+
+/** Whether `page` is one of the tabs (else an inner page, one step in). */
+export function isTab(page: SettingsPage): page is SettingsTab {
+  return (SETTINGS_TABS as readonly string[]).includes(page);
+}
+
+/** The tab a page is under: itself for a tab. */
+export function tabOf(page: SettingsPage): SettingsTab {
+  return isTab(page) ? page : INNER_PAGES[page];
 }
 
 let requested: SettingsPlace | null = null;
 
-/** The next opening of Settings shows this page (and tab) instead of the contents. */
+/** The next opening of Settings shows this page instead of Reading. */
 export function requestSettingsPlace(place: SettingsPlace): void {
   requested = place;
 }
 
-/** Where Settings opens now: the place asked for, once, else the contents page. */
+/** Where Settings opens now: the place asked for, once, else Reading. */
 export function takeSettingsPlace(): SettingsPlace {
-  const place = requested ?? { page: 'contents' };
+  const place = requested ?? { page: 'reading' };
   requested = null;
   return place;
 }
 
-/** The page after (+1) or before (-1) `page`, or null at either end. */
-export function turnedPage(page: SettingsPage, by: 1 | -1): SettingsPage | null {
-  return SETTINGS_PAGES[SETTINGS_PAGES.indexOf(page) + by] ?? null;
+/** The tab after (+1) or before (-1) `tab`, or null at either end. */
+export function turnedTab(tab: SettingsTab, by: 1 | -1): SettingsTab | null {
+  return SETTINGS_TABS[SETTINGS_TABS.indexOf(tab) + by] ?? null;
 }

@@ -82,12 +82,10 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
   assert.equal(hidden.known, null, 'no "% known" by default');
   await shot(page, 'pg1-reading');
 
-  // Settings › Try on › Page: the new pick-one row, Hide it on the page chosen.
+  // Settings › Text: the new pick-one row, Hide it on the page chosen.
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .book-tabs, .settings-book'), { message: 'Settings' });
-  await page.evaluate(() => [...document.querySelectorAll('.modal button, .modal [role="tab"]')].find((b) => /Try on/.test(b.textContent))?.click());
-  await page.settled({ atLeast: 300 });
-  await page.evaluate(() => [...document.querySelectorAll('.modal button, .modal [role="tab"]')].find((b) => b.textContent.trim() === 'Page')?.click());
+  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Text/.test(b.textContent))?.click());
   await page.waitFor(() => document.querySelector('.bottom-bar-known'), { message: 'How much you know, while reading' });
   const row = await page.evaluate(() => {
     const field = document.querySelector('.bottom-bar-known').closest('.try-field');

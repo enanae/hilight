@@ -169,13 +169,13 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   assert.equal((await historyNow(page)).depth, 0, 'no entry of the app left on top');
   assert.ok(await page.evaluate(() => window.__e2e.words().length > 0), 'still in HiLight, on the book');
 
-  // Settings: a part, then its contents page, then the book.
+  // Settings: a page one step in, then its tab, then the book.
   await page.openPlace('Settings');
-  await page.waitFor(() => document.querySelector('.settings-book[open] .contents-line'), { message: 'Settings' });
-  await page.evaluate(() => document.querySelector('.settings-book .contents-line').click());
+  await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'Settings' });
+  await page.evaluate(() => document.querySelector('.settings-book .settings-row-page').click());
   await page.waitFor(() => window.__e2e.button('Settings', document.querySelector('.settings-book .frame-last')), { message: '"‹ Settings" one step in' });
   await page.evaluate(() => window.history.back());
-  await page.waitFor(() => document.querySelector('.settings-book[open] .contents-line'), { message: 'back: the contents page' });
+  await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'back: the tabs' });
   await settle(page, 300);
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => !document.querySelector('.settings-book[open]'), { message: 'back again: the book' });
@@ -192,15 +192,15 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.close();
 }
 
-/** Escape goes one step at a time too, on a computer: a Settings part to its contents page, then the book (CF8). */
+/** Escape goes one step at a time too, on a computer: a page one step in to its tab, then the book (CF8). */
 export async function laptopEscapeGoesOneStepAtATime(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await page.openPlace('Settings');
-  await page.waitFor(() => document.querySelector('.settings-book[open] .contents-line'), { message: 'Settings' });
+  await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'Settings' });
   await page.clickButton('Text', { within: '.settings-book', partial: true });
   await page.waitFor(() => document.querySelector('.settings-book .frame-head-back'), { message: '"‹ Settings" opens the title row in the column' });
   await page.key('Escape');
-  await page.waitFor(() => document.querySelector('.settings-book[open] .contents-line'), { message: 'Escape: the contents page' });
+  await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'Escape: the tabs' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.settings-book[open]'), { message: 'Escape again: the book' });
   await page.close();

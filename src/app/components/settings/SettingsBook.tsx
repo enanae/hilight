@@ -1,87 +1,79 @@
 /**
- * Settings as a book (story S1): a contents page and four parts, turned
- * between with five tabs along the bottom edge (Overview, Try on, Study, Fix,
- * Data), drawn since R19 Q3 as one segmented ink row like every other tab row. A sideways swipe on a page turns to the next or
- * previous one, except on the book card, a level's handle, a field or an open
- * menu. The frame's title names the open part, "Settings" on the contents
- * page; on a part, "‹ Settings" beside Close goes back to the contents page
- * (round E). On a computer with a book open it is the column beside the book.
+ * Settings (shared parts SP2, SP3): four tabs in the bottom band, Reading, Study, Edits and Data, each a page of
+ * grouped rows on cards. A row that opens a page (Text, Levels and how they look, what leaves the device) goes one
+ * step in: the tabs give way to "‹ Settings | Close", and Escape or the phone's back come out again. A sideways swipe
+ * on a tab's page turns to the next or previous tab, except on the book card, a level's handle, a field or an open
+ * menu. On a computer with a book open it is the column beside the book.
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { SETTINGS_PAGES, takeSettingsPlace, turnedPage, type SettingsPage, type SettingsPlace, type TryTab } from '../../settings-book';
+import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
 import { closeSettings } from '../../state';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
-import { ContentsPage, PART_NAMES } from './ContentsPage';
-import { DataPage } from './DataPage';
+import { PlaceTabs, type PlaceTab } from '../PlaceTabs';
+import { DataPage, PrivacyPage } from './DataPage';
 import { FixPage } from './FixPage';
+import { ReadingPage } from './ReadingPage';
 import { StudyPage } from './StudyPage';
 import { TryOnPage } from './TryOnPage';
 
-const TAB_NAMES: Record<SettingsPage, string> = { contents: 'Overview', try: 'Try on', study: 'Study', fix: 'Fix', data: 'Data' };
+const TABS: readonly PlaceTab<SettingsTab>[] = [
+  { id: 'reading', label: 'Reading', icon: 'tab-reading' },
+  { id: 'study', label: 'Study', icon: 'tab-study' },
+  { id: 'edits', label: 'Edits', icon: 'tab-edits' },
+  { id: 'data', label: 'Data', icon: 'copies' },
+];
+
+/** The title of each inner page; the tabs' pages are all "Settings". */
+const INNER_TITLES = { text: 'Text', levels: 'Levels and how they look', privacy: 'What leaves this device' } as const;
+
 /** A finger that moves this far sideways, and twice as far sideways as up or down, turns the page. */
 const SWIPE_PX = 60;
 /** Where a sideways swipe is the element's own (a slide on the book card, a drag, typing). */
 const OWN_SWIPES = '.book-card, .level-handle, input, textarea, select, .ink-menu, .level-ring';
 
 export function SettingsBook(): JSX.Element {
-  const [place, setPlace] = useState<SettingsPlace & { tab: TryTab; turn: 1 | -1 | 0 }>(() => {
-    const opened = takeSettingsPlace();
-    return { page: opened.page, tab: opened.tab ?? 'page', turn: 0 };
-  });
+  const [place, setPlace] = useState<{ page: SettingsPage; turn: 1 | -1 | 0 }>(() => ({ page: takeSettingsPlace().page, turn: 0 }));
   const body = useRef<HTMLDivElement>(null);
   const page = place.page;
+  const tab = tabOf(page);
 
-  function go(to: SettingsPlace): void {
-    const turn = Math.sign(SETTINGS_PAGES.indexOf(to.page) - SETTINGS_PAGES.indexOf(page)) as 1 | -1 | 0;
-    setPlace({ page: to.page, tab: to.tab ?? place.tab, turn });
+  function go(to: SettingsPage): void {
+    const turn = isTab(to) && isTab(page) ? (Math.sign(TABS.findIndex((t) => t.id === to) - TABS.findIndex((t) => t.id === page)) as 1 | -1 | 0) : 0;
+    setPlace({ page: to, turn });
   }
 
-  // A page, and each tab of Try on, opens at its top. The pinned book card and tabs sit at the top either way, so the
-  // tab just pressed stays under the finger.
-  useLayoutEffect(() => body.current?.scrollTo?.({ top: 0 }), [page, place.tab]);
+  // Each page opens at its top, so the tab just pressed stays under the finger.
+  useLayoutEffect(() => body.current?.scrollTo?.({ top: 0 }), [page]);
   useSwipeToTurn(body, (by) => {
-    const to = turnedPage(page, by);
-    if (to) go({ page: to });
+    const to = isTab(page) ? turnedTab(page, by) : null;
+    if (to) go(to);
   });
 
   return (
     <Modal
-      title={page === 'contents' ? 'Settings' : PART_NAMES[page]}
+      title={isTab(page) ? 'Settings' : INNER_TITLES[page]}
+      subtitle="For all books"
       class="settings-book"
       place="settings"
-      // A part is one step in: "‹ Settings" goes back to the contents page (round E, CF3).
-      back={page === 'contents' ? null : { label: 'Settings', onBack: () => go({ page: 'contents' }) }}
+      // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3).
+      back={isTab(page) ? null : { label: 'Settings', onBack: () => go(tab) }}
       bodyRef={body}
       onClose={closeSettings}
-      footer={<BookTabs page={page} onGo={(to) => go({ page: to })} />}
+      footer={isTab(page) ? <PlaceTabs tabs={TABS} chosen={tab} onPick={go} label="Settings pages" class="book-tabs" /> : null}
     >
       <div key={page} class={'book-page' + (place.turn === 1 ? ' book-page-next' : place.turn === -1 ? ' book-page-back' : '')} data-page={page}>
-        {page === 'contents' && <ContentsPage onGo={go} />}
-        {page === 'try' && <TryOnPage tab={place.tab} onTab={(tab) => setPlace({ ...place, tab, turn: 0 })} />}
+        {page === 'reading' && <ReadingPage onGo={go} />}
+        {page === 'text' && <TryOnPage tab="page" />}
+        {page === 'levels' && <TryOnPage tab="marks" />}
         {page === 'study' && <StudyPage />}
-        {page === 'fix' && <FixPage />}
-        {page === 'data' && <DataPage />}
+        {page === 'edits' && <FixPage />}
+        {page === 'data' && <DataPage onGo={go} />}
+        {page === 'privacy' && <PrivacyPage />}
       </div>
       <LevelRing />
     </Modal>
-  );
-}
-
-/** The five tabs along the bottom edge; they never move, whatever page is open. */
-function BookTabs({ page, onGo }: { page: SettingsPage; onGo(page: SettingsPage): void }): JSX.Element {
-  return (
-    <nav class="book-tabs" aria-label="Settings pages">
-      {/* One tab bar in the ink look (R19 Q3): a segmented row, the open page's tab filled. */}
-      <div class="book-tabs-track">
-        {SETTINGS_PAGES.map((name) => (
-          <button key={name} type="button" class="book-tab" data-part={name} aria-current={page === name ? 'page' : undefined} onClick={() => onGo(name)}>
-            {TAB_NAMES[name]}
-          </button>
-        ))}
-      </div>
-    </nav>
   );
 }
 

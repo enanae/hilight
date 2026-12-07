@@ -111,9 +111,9 @@ export async function aReloadKeepsTheLevelsOfWordsThatAreTheirOwnForm(ctx) {
   }
 }
 
-/** On Settings' Data page, get a download that is not on the device, or remove one that is (answering its question). */
+/** On Settings › Data › What leaves this device, get a download that is not on the device, or remove one that is (answering its question). */
 async function flip(page, name) {
-  await openSettingsAt(page, 'data');
+  await openSettingsAt(page, 'privacy');
   const action = await page.waitFor(
     (n) => {
       const b = window.__e2e.button(`Get ${n}`, '.modal') ?? window.__e2e.button(`Remove ${n}`, '.modal');

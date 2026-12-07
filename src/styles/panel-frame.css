@@ -49,7 +49,7 @@
   align-items: center;
   gap: var(--space-4);
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: 56px;
   flex-shrink: 0;
   margin: 0;
   padding: 0 var(--space-5) 0 var(--space-6);
@@ -57,13 +57,30 @@
   color: var(--text);
   touch-action: none;
 }
+/* The title row (style guide part 7): the title in Literata 20, an optional grey line under it naming the book or
+   saying "For all books". */
+.frame-titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
 .frame .frame-title,
 .frame-sheet .frame-title {
-  flex: 1;
   min-width: 0;
   margin: 0;
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
+  font: 600 20px / 1.2 var(--font-book);
   color: var(--text);
+}
+.frame-subtitle {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  color: var(--ink2, var(--text-muted));
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .frame .frame-title:focus-visible[data-quiet-focus] {
   outline: none;
@@ -441,8 +458,12 @@
   border-top: 1px solid var(--border-control);
 }
 /* Under the paper, above Close: the settings book's tabs and a diary sitting's ‹ and ›. */
-.frame-page > .book-tabs,
 .frame-page > .diary-nav {
+  border-top: 1px solid var(--border-control);
+  background: var(--desk);
+}
+/* Tabs in the bottom band: on the desk, the band tight under them (shared parts SP2). */
+.frame-page > .place-tabs {
   border-top: 1px solid var(--border-control);
   background: var(--desk);
 }

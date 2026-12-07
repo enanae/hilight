@@ -35,7 +35,7 @@ export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   });
   // Taps set to "Marks it": a tap on an unknown word makes it Learning.
   await page.click(target.x, target.y);
-  await page.waitFor(() => /is now Learning/.test(document.querySelector('.book-card-said')?.textContent ?? ''), { message: 'the change said on the card' });
+  await page.waitFor(() => /: Learning/.test(document.querySelector('.book-card-said')?.textContent ?? ''), { message: 'the change said on the card' });
   const level = (w) => page.evaluate((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level, w);
   assert.equal(await level(target.word), '1', 'the word is Learning');
   await shot(page, 'try-taps-said');

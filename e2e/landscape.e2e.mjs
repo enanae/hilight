@@ -95,10 +95,10 @@ export async function tryOnPageControlsCanBeReachedSideways(ctx) {
   const page = await sidewaysBook(ctx, SIDEWAYS);
   await openSettingsAt(page, 'try', 'page');
   await shot(page, 'sideways-02-try-on-page');
-  const controls = await page.evaluate(() => document.querySelectorAll('#try-panel button, #try-panel input').length);
+  const controls = await page.evaluate(() => document.querySelectorAll('.try-panel button, .try-panel input').length);
   assert.ok(controls > 0, `the Page tab has controls (${controls})`);
   const unreachable = await page.evaluate(() => {
-    const panel = document.querySelector("#try-panel");
+    const panel = document.querySelector(".try-panel");
     const out = [];
     for (const el of panel.querySelectorAll('button, input')) {
       if (el.getClientRects().length === 0 || el.type === 'hidden') continue;

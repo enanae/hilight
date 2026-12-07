@@ -85,7 +85,7 @@ const cutShort = (page, within) =>
     const roots = [...document.querySelectorAll(sel)].filter((r) => r.getBoundingClientRect().height > 0);
     for (const root of roots) {
       const box = root.getBoundingClientRect();
-      for (const el of root.querySelectorAll('button, [role="tab"], label, a, h2, h3, .frame-title, .book-tab, .vt-word-step-name')) {
+      for (const el of root.querySelectorAll('button, [role="tab"], label, a, h2, h3, .frame-title, .place-tab, .vt-word-step-name')) {
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0 || el.closest('[hidden], [inert]')) continue;
         // In a list that scrolls sideways (the shelf of books) a box at the edge is only scrolled past.

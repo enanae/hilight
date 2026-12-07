@@ -513,7 +513,7 @@ export function openSettingsAt(place: SettingsPlace, returnTo: SettingsReturn | 
 
 /** What HiLight sends and keeps, in one place: Settings at the Data page (story DD8). */
 export function openDataPage(returnTo: SettingsReturn | null = null): void {
-  openSettingsAt({ page: 'data' }, returnTo);
+  openSettingsAt({ page: 'privacy' }, returnTo);
 }
 
 // Settings closed some other way (another dialog opened over it): the next opening is an ordinary one.

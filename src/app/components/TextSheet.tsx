@@ -127,5 +127,5 @@ function DirectionChoice(): JSX.Element | null {
  * the sheet again. */
 function openPageSettings(): void {
   textSheetOpen.value = false;
-  openSettingsAt({ page: 'try', tab: 'page' }, 'text-sheet');
+  openSettingsAt({ page: 'text' }, 'text-sheet');
 }

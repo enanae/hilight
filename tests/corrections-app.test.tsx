@@ -250,9 +250,9 @@ describe('Word corrections in Settings', () => {
     const { modal } = await import('../src/app/state');
     openCorrectionSettings();
     expect(modal.value).toBe('settings');
-    expect(takeSettingsPlace()).toEqual({ page: 'fix' });
+    expect(takeSettingsPlace()).toEqual({ page: 'edits' });
     // Asked once: the next opening shows the contents again.
-    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
+    expect(takeSettingsPlace()).toEqual({ page: 'reading' });
     modal.value = null;
   });
 

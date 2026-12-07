@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
-import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
+import { openCopies, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -119,7 +119,7 @@ const CATALOG = [
   ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word, opened from its row."],
   ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with only Learning shown.'],
   ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: the top bar and the level row stay put.'],
-  ['settings', 'settings', BOTH, 'Settings, each page of the book (and each tab of Try on your book) from its top to its end, one capture per screenful.'],
+  ['settings', 'settings', BOTH, 'Settings, each tab and each page one step in, from its top to its end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese language pack, on opening the Japanese book.'],
   ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
@@ -767,10 +767,10 @@ const SCENES = [
       await ctx.ensureBook('es');
       await openMenuItem(page, 'Settings');
       await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
-      // Each page of the book (and each tab of Try on your book), from its top to its end.
+      // Each tab, and each page one step in, from its top to its end.
       let part = 1;
-      for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
-        await turnSettingsTo(page, at, tab ?? null);
+      for (const at of ['reading', 'text', 'levels', 'study', 'edits', 'data', 'privacy']) {
+        await turnSettingsTo(page, at);
         await page.evaluate(() => document.querySelector('.modal .modal-body')?.scrollTo(0, 0));
         await pause(page, 200);
         part = await captureScrolled(page, ctx, 'settings', part);
@@ -840,8 +840,8 @@ const SCENES = [
       } else ctx.skip('toast-backup', 'fewer than 200 words were changed in this run');
 
       // A file that is not a book has its own screen now (story O4); an error toast comes from a backup that is not one.
-      await openSettingsAt(page, 'data');
-      await page.setInputFiles('.backup-open-input', [ctx.notAnEpub]);
+      await openCopies(page);
+      await page.setInputFiles('.copies-place .backup-open-input', [ctx.notAnEpub]);
       await page.waitFor(() => document.querySelector('.error-toast'), { message: 'the error toast' });
       await ctx.capture('toast-error');
       // An error stays until it is closed (CS22).

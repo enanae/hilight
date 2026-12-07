@@ -5,7 +5,7 @@ import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { WordListQuestion } from '../src/app/components/WordListQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { DataPage } from '../src/app/components/settings/DataPage';
+import { PrivacyPage as DataPage } from '../src/app/components/settings/DataPage';
 import { Toasts } from '../src/app/components/Toasts';
 import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, chineseVariant, definition, language, modal, toasts } from '../src/app/state';
 import { chineseScript } from '../src/text/chinese-script';

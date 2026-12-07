@@ -15,7 +15,7 @@ export const knownDefects = {};
 
 const storedRecord = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-use-record') ?? 'null'));
 
-const openSettings = (page) => openSettingsAt(page, 'data');
+const openSettings = (page) => openSettingsAt(page, 'privacy');
 
 async function closeSettings(page) {
   await page.escapeOut({ message: 'Settings closed' });

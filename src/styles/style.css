@@ -4,6 +4,7 @@
 @import './ink-pill.css';
 @import './native-touch.css';
 @import './message-line.css';
+@import './place-tabs.css';
 
 /* === Reset & Base === */
 *, *::before, *::after {
