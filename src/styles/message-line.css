@@ -170,3 +170,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-popup);
 }
+
+/* A card under its word: the line stands under the card, so it never lies over the word's line (Ane, 7 Dec). */
+.hl-popup.word-panel-message-below:not(.hl-popup-sheet) > .panel-message-line {
+  bottom: auto;
+  top: calc(100% + 4px);
+}

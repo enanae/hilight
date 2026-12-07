@@ -28,7 +28,7 @@ import { LevelMark } from './LevelMark';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
-import { PanelHead, PanelMessage, PanelTopRow } from './word-panel/PanelHead';
+import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
@@ -59,6 +59,8 @@ import { useBackCloses } from '../back-closes';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
+/** The space between a card and the message line on its edge (message-line.css). */
+const MESSAGE_GAP = 4;
 /** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
 const TAP_SLOP = 10;
 /** Below this window width the popup is a sheet at the bottom of the screen. */
@@ -795,7 +797,8 @@ export function DefinitionPopup() {
     // The low sheet's height as last drawn (LP1); until it has been drawn once, it is placed clear once drawn.
     const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
     if (!drawn && guess <= 0) return;
-    const sheetTop = drawn ? drawn.top : room.bottom - guess;
+    // The message line just above the sheet ("fin: Known", Undo) covers the page too: the word is kept clear of it.
+    const sheetTop = (drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
     const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
     if (wanted === 0) return;
@@ -816,6 +819,8 @@ export function DefinitionPopup() {
     // glide of a few hundred milliseconds reads as lag.
     scroller.scrollBy({ top: delta, behavior: 'auto' });
   };
+  /** The height of the message line standing on the sheet's top edge, 0 when there is none. */
+  const messageLineHeight = (): number => element.current?.querySelector<HTMLElement>(':scope > .panel-message-line')?.getBoundingClientRect().height ?? 0;
   /** Beside a pinned card the word is never under it: only a word above or below the room is scrolled into it. */
   const revealPinned = () => {
     const scroller = liveScroller();
@@ -888,6 +893,25 @@ export function DefinitionPopup() {
   }, [surface === null]);
   useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
+  // A message appearing above the sheet (a level just set, with its Undo) must not cover the word: the text moves
+  // once, by the least that shows it, only when it would (Ane, 7 Dec).
+  const messageShown = !noting && panelMessageShown();
+  useLayoutEffect(() => {
+    if (messageShown) reveal();
+  }, [messageShown]);
+  // A card under its word on a wider screen: the message line above it would lie over the word's line (Ane, 7 Dec),
+  // so it stands under the card instead, where there is room for it.
+  const [messageBelow, setMessageBelow] = useState(false);
+  useLayoutEffect(() => {
+    const el = element.current;
+    const word = liveRect();
+    const line = el?.querySelector<HTMLElement>(':scope > .panel-message-line');
+    if (!messageShown || !el || !word || !line || !placement || placement.sheet || placement.side) return setMessageBelow(false);
+    const card = el.getBoundingClientRect();
+    const room = roomBetweenBars(visibleArea());
+    const under = card.top >= word.bottom - 1;
+    setMessageBelow(under && card.bottom + MESSAGE_GAP + line.getBoundingClientRect().height <= room.bottom);
+  }, [messageShown, placement, surface?.anchor]);
   // A card's height just before the reader switches tabs (or shows a covered definition) is held from then on, so
   // that what was pressed stays under the pointer.
   const lastCard = useRef<{ anchor: DOMRect; view: string; height: number; fromWord: number } | null>(null);
@@ -1589,7 +1613,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
