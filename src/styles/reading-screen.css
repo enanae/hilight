@@ -1652,7 +1652,7 @@ span.panel-nav-close {
 .word-panel-low-phrase-text > .word-panel-low-show {
   align-self: flex-start;
 }
-/* A tip over the low sheet's levels (a phrase's "Drag a dot…") keeps the sheet's gutter (walk of 6 Dec: its drawing
+/* A tip over the low sheet's levels (a phrase's "Drag either end…") keeps the sheet's gutter (walk of 6 Dec: its drawing
    stood at the screen's edge). */
 .word-panel-controls-low > .tip-in-sheet {
   padding: 0 var(--panel-gutter);

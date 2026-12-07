@@ -1,18 +1,19 @@
 /**
  * Two handles on the text, at the start and the end of the words in focus (a
- * word whose popup is open, or a phrase whose sheet is), as a phone shows
- * when text is selected (selection story SL2): a thin ink bar at each end of
- * the fill, as tall as the line, with a round knob, above the line at the
- * start and below it at the end. In vertical text the bars lie across the
- * line and the knobs sit beside it (SL7). Dragging a knob moves that end
- * from word to word (launch plan B5 and B10); what that means is the
- * caller's (src/app/end-handles.ts). The handles are drawn over the text, in
- * an overlay that scrolls with it (as the selection's fill, outline.ts).
+ * word whose popup is open, or a phrase whose sheet is): at each end of the
+ * fill a bar as tall as the line, with a knob above the line at the start and
+ * below it at the end. In vertical text the bars lie across the line and the
+ * knobs sit beside it (SL7). Dragging an end moves it from word to word
+ * (launch plan B5 and B10); what that means is the caller's
+ * (src/app/end-handles.ts). The handles are laid out over the text, in an
+ * overlay that scrolls with it (as the selection's fill, outline.ts).
  *
- * The handles take no press themselves. A knob is small, and a finger's
- * target round it would cover the words of the line next to it; so a press
- * is the handle's when it comes down on the knob, or near it (endHandleAt)
- * on no word. Such a press, and the moves and the click that follow it, never
+ * The handles are not drawn (Ane, 7 Dec 2026: no ink bars or dots on the
+ * selection): they only mark where the fill's two ends are, which a press can
+ * take. The handles take no press themselves either. A finger's target round
+ * an end would cover the words of the line next to it; so a press is the
+ * handle's when it comes down on the knob, or near the end of the fill
+ * (endHandleAt) on no word. Such a press, and the moves and the click that follow it, never
  * reach the reader's gestures (gestures.ts). The handles are hidden from the
  * accessibility tree; the keyboard has the + − row of "Adjust the ends" in
  * the sheet's menu.
@@ -35,7 +36,7 @@ const OVERLAY_CLASS = 'hl-end-handles';
 const HANDLE_CLASS = 'hl-end-handle';
 /** How far the fill of a word or a phrase stands off its text across the line (outline.ts). */
 const OUTLINE_PAD_PX = 3;
-/** A press this close to a knob's middle takes the handle when it is on no word: the knob is 13 px, with a little room. */
+/** A press this close to an end of the fill (its bar and knob) takes the handle when it is on no word. */
 const KNOB_REACH_PX = 12;
 /** On a word, only a press on the knob itself takes it (13 px, and a pixel round it): the knob reaches a little over the line beside. */
 const KNOB_ON_WORD_PX = 8;
@@ -76,10 +77,10 @@ export function hideEndHandles(): void {
 }
 
 /**
- * The handle a press at (x, y) takes, or null: the nearest whose knob is
- * within KNOB_REACH_PX; for a finger or a pen, also within FINGER_REACH_PX
- * when the press is on no word. A press on a word is the word's unless it is
- * on the knob itself (KNOB_ON_WORD_PX).
+ * The handle a press at (x, y) takes, or null: the nearest whose end of the
+ * fill (the bar along the line's edge and the knob past it) is within
+ * KNOB_REACH_PX; for a finger or a pen, within FINGER_REACH_PX. A press on a
+ * word is the word's unless it is on the knob itself (KNOB_ON_WORD_PX).
  */
 export function endHandleAt(x: number, y: number, pointer: string): PhraseEnd | null {
   if (!shown) return null;
@@ -88,12 +89,31 @@ export function endHandleAt(x: number, y: number, pointer: string): PhraseEnd | 
   for (const end of ['start', 'end'] as const) {
     const knob = shown.knobs[end].getBoundingClientRect();
     if (knob.width === 0) continue;
-    const distance = Math.hypot(x - (knob.left + knob.width / 2), y - (knob.top + knob.height / 2));
+    const centre = { x: knob.left + knob.width / 2, y: knob.top + knob.height / 2 };
+    const toKnob = Math.hypot(x - centre.x, y - centre.y);
+    const distance = Math.min(toKnob, distanceToBar(x, y, centre, shown.knobs[end].parentElement!.getBoundingClientRect()));
     if (distance > reach || (best && best.distance <= distance)) continue;
-    if (distance > KNOB_ON_WORD_PX && wordAt(shown.content, x, y)) continue;
+    if (toKnob > KNOB_ON_WORD_PX && wordAt(shown.content, x, y)) continue;
     best = { end, distance };
   }
   return best?.end ?? null;
+}
+
+/**
+ * How far (x, y) is from an end's bar: the line from the knob's middle to the
+ * far end of the bar (the handle's box, 0 wide across a line, or 0 tall
+ * across a vertical one).
+ */
+function distanceToBar(x: number, y: number, knob: { x: number; y: number }, bar: DOMRect): number {
+  const vertical = bar.height === 0;
+  const far = vertical
+    ? { x: Math.abs(knob.x - bar.left) > Math.abs(knob.x - bar.right) ? bar.left : bar.right, y: bar.top }
+    : { x: bar.left, y: Math.abs(knob.y - bar.top) > Math.abs(knob.y - bar.bottom) ? bar.top : bar.bottom };
+  const dx = far.x - knob.x;
+  const dy = far.y - knob.y;
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((x - knob.x) * dx + (y - knob.y) * dy) / length));
+  return Math.hypot(x - (knob.x + t * dx), y - (knob.y + t * dy));
 }
 
 /** The word under a point of the content, or null. */
