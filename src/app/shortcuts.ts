@@ -52,7 +52,7 @@ function forwardArrow(): string {
 export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
-    help: 'Previous page / open the first word on screen (next page when there is none)', needsClosedPanels: true, needsBook: true, repeats: true,
+    help: 'Previous page / select the first word on the page (or the next page, if it has no words)', needsClosedPanels: true, needsBook: true, repeats: true,
     // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
     run: (e) => {
       if (e.key !== forwardArrow()) return reader.pageBack();
@@ -69,7 +69,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: to the book’s name and the bottom bar)', needsClosedPanels: true, needsBook: true,
+    help: 'Select the first word on the page, then move between words with the arrow keys (Shift+Tab: go to the buttons)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
@@ -92,7 +92,7 @@ export const SHORTCUTS: Shortcut[] = [
     get label() {
       return `Shift+${levelDigits()}`;
     },
-    help: 'Mark word, then go to the next word',
+    help: 'Mark the word, then go to the next word',
     run: () => {},
   },
   {
@@ -122,18 +122,18 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'I',
-    help: 'Ignore, such as a name (then the next word)',
+    help: 'Ignore the word (for example a name), then go to the next word',
     run: () => {},
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'F',
-    help: 'Fix where the word starts and ends, which dictionary word it is looked up as, and more',
+    help: 'Fix the word: change where it starts and ends, or which word it is looked up as',
     run: () => {},
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'A',
     get help() {
-      return `Include or skip ${lowerName(levels.value.at(-1)!)} words`;
+      return `Choose whether the next word skips ${lowerName(levels.value.at(-1)!)} words`;
     },
     run: () => {},
   },
@@ -168,7 +168,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
-    help: 'Toggle reference pane', letter: true, needsBook: true,
+    help: 'Open or close a second book or PDF beside this one', letter: true, needsBook: true,
     run: () => {
       referenceOpen.value = !referenceOpen.value;
     },

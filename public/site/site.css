@@ -133,11 +133,9 @@ kbd { font: 600 14px/1 -apple-system, 'Inter', system-ui, sans-serif; background
 .device ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .device li { display: inline-flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 12px; padding: 8px 12px; font-size: 15px; }
 .device .stays { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--ink2); margin-top: 6px; }
-.edge { text-align: center; color: var(--ink2); font-size: 15px; margin: 18px 0; }
-.services { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.service { background: var(--card); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; align-items: start; }
+.services { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.service { background: var(--card); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
 .service.maybe { background: transparent; border: 1.5px dashed var(--border); }
-.service .dir { font-size: 20px; line-height: 1.2; color: var(--ink2); grid-row: span 2; text-align: center; }
 .service h3 { font-size: 16px; font-weight: 600; }
 .service h3 span { font-weight: 400; color: var(--muted); font-size: 14px; }
 .service p { font-size: 15px; color: var(--ink2); }

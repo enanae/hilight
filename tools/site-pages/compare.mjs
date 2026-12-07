@@ -23,9 +23,9 @@ export function comparePage({ icon, contactFoot }) {
 <div class="line">
   ${node('Language learning app · since 2007', `<a href="${LINGQ}">LingQ</a>`, 'Import texts and track every word until you know it.')}
   ${arrow}
-  ${node('Free browser extension', `<a href="${VOCAB_TRACKER}">Vocab Tracker</a>`, 'Free Chrome extension that does the same on any web page.')}
+  ${node('Free browser extension', `<a href="${VOCAB_TRACKER}">Vocab Tracker</a>`, 'A free Chrome extension that does the same on any website.')}
   ${arrow}
-  ${node('Free web app · this site', 'HiLight', 'Does the same for EPUB books, with flashcards and definitions.', true)}
+  ${node('Free web app · this site', 'HiLight', 'Does the same for EPUB books, with definitions and flashcards.', true)}
 </div>
 
 <h2>HiLight vs LingQ, Readlang and Vocab Tracker</h2>
@@ -45,7 +45,7 @@ export function comparePage({ icon, contactFoot }) {
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>
 
 <div class="pick">
-  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read EPUB books</li><li>want it free, with no account and no limits</li><li>read on one device</li></ul></div>
+  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read EPUB books</li><li>want it free, with no account and no limits</li><li>read on one device only</li></ul></div>
   <div class="card"><h3>${icon('search')}Choose another app if you…</h3><ul><li>read web articles or watch videos</li><li>need sync across devices</li><li>want full texts read aloud</li></ul></div>
 </div>
 ${contactFoot('Switching from one of these and missing a feature? Send a feature request.', false)}

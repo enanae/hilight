@@ -493,15 +493,15 @@ describe('the keys in help and in the popup', () => {
     const rows = SHORTCUTS.filter((s) => s.section === 'In a definition').map((s) => [s.label, s.help]);
     expect(rows).toEqual([
       ['1 / 2 / 3', 'Mark word as unknown / learning / known'],
-      ['Shift+1 / 2 / 3', 'Mark word, then go to the next word'],
+      ['Shift+1 / 2 / 3', 'Mark the word, then go to the next word'],
       ['Space', 'Mark with the same level as last time, then go to the next word'],
       ['← → / N / P', 'Next / previous word'],
       ['↑ ↓', 'Word on the line below / above'],
       ['Shift+← →', 'Add the next / previous word, to translate a phrase'],
       ['S', 'Select the whole sentence'],
-      ['I', 'Ignore, such as a name (then the next word)'],
-      ['F', 'Fix where the word starts and ends, which dictionary word it is looked up as, and more'],
-      ['A', 'Include or skip known words'],
+      ['I', 'Ignore the word (for example a name), then go to the next word'],
+      ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],
+      ['A', 'Choose whether the next word skips known words'],
       ['Esc', 'Close the definition'],
     ]);
   });
