@@ -2,14 +2,12 @@
  * Makes docs/readme/social-preview.png (1280 × 640), the picture GitHub shows for the repository when its link is
  * shared (Settings > General > Social preview; GitHub offers no API for it, so it is uploaded by hand).
  * Left: the icon, the name and one line in the app's own marks. Right: two phone pictures from tools/readme-media.mjs
- * (a word's definition open, light; the same page, dark), so run that first.
+ * (a Japanese word's definition card, marked Learning, light; the top of a Practice card, dark), so run that first.
  *
  * Run: node tools/social-preview.mjs  (needs ffmpeg)
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -20,9 +18,6 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const README = join(ROOT, 'docs/readme');
 const dataUri = (path, type) => `data:${type};base64,${readFileSync(path).toString('base64')}`;
 
-// The light phone: the marking GIF at the moment the second word's definition is open.
-const cardFrame = join(mkdtempSync(join(tmpdir(), 'hilight-preview-')), 'card.png');
-execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', '3.2', '-i', join(README, 'marking.gif'), '-frames:v', '1', cardFrame]);
 
 const literata = dataUri(require.resolve('@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2'), 'font/woff2');
 const html = `<!DOCTYPE html><html><head><style>
@@ -40,7 +35,8 @@ const html = `<!DOCTYPE html><html><head><style>
   .phones { position: relative; width: 640px; height: 640px; }
   .phone { position: absolute; width: 268px; border-radius: 26px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
   .front { left: 36px; top: 76px; }
-  .back { left: 330px; top: 40px; border: 1.5px solid #34343a; }
+  /* Only the top of the Practice card: the word, its sentence and the three choices. */
+  .back { left: 330px; top: 56px; height: 300px; object-fit: cover; object-position: top; border: 1.5px solid #34343a; }
 </style></head><body>
   <div class="words">
     <img class="icon" src="${dataUri(join(ROOT, 'public/icon.svg'), 'image/svg+xml')}" alt="" />
@@ -49,8 +45,8 @@ const html = `<!DOCTYPE html><html><head><style>
     <p class="small">Free · no account · works offline</p>
   </div>
   <div class="phones">
-    <img class="phone back" src="${dataUri(join(README, 'dark.png'), 'image/png')}" alt="" />
-    <img class="phone front" src="${dataUri(cardFrame, 'image/png')}" alt="" />
+    <img class="phone back" src="${dataUri(join(README, 'practice-dark.png'), 'image/png')}" alt="" />
+    <img class="phone front" src="${dataUri(join(README, 'card.png'), 'image/png')}" alt="" />
   </div>
 </body></html>`;
 
