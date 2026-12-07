@@ -55,7 +55,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
     { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to Home.` },
     word,
     { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, Page, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. Each of them has Close at its foot. The Diary keeps a page for each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort. Each of them has Close at its foot. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
 
@@ -165,7 +165,7 @@ function WordLooks(): JSX.Element {
           <LevelMark level={LEARNING}>{phrase}</LevelMark>
         </span>
         <span>
-          <b>A saved phrase</b>: one mark under all its words, in the phrase's level
+          <b>A saved phrase</b>: one underline under the whole phrase, in its level colour
         </span>
       </li>
       <li>
@@ -175,7 +175,7 @@ function WordLooks(): JSX.Element {
           </span>
         </span>
         <span>
-          <b>The phrase in another shape</b>: dots in its level's colour, lower down
+          <b>Another form of a saved phrase</b>: a dotted underline in the phrase's level colour
         </span>
       </li>
     </ul>

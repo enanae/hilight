@@ -38,7 +38,7 @@ export function DictionaryPill({ name, shown }: { name?: string; shown?: string 
     <InkPill
       name={name ?? 'Dictionary'}
       shown={shown}
-      question="Where do lookups come from?"
+      question="Which dictionary should HiLight use?"
       options={DICTIONARY_OPTIONS}
       value={own ? 'own' : 'wiktionary'}
       onChange={(choice) => {
@@ -62,8 +62,8 @@ const FETCH_OPTIONS: { value: FetchAheadValue; label: string }[] = [
 export function FetchAheadPill(): JSX.Element {
   return (
     <InkPill
-      name="Fetch words before reading"
-      question="When are words looked up ahead of time?"
+      name="Download definitions ahead"
+      question="When should HiLight download definitions ahead?"
       options={FETCH_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}

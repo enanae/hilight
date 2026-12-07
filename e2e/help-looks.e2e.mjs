@@ -44,7 +44,7 @@ export async function phoneHelpListsEveryLookInTheBooksLanguage(ctx) {
   const looks = await helpLooks(ctx, PHONE, ctx.books.spanish, 'phone-es');
   assert.deepEqual(
     looks.map((l) => l.name),
-    ['Unknown', 'Learning', 'Known', 'Ignored', 'A saved phrase', 'The phrase in another shape'],
+    ['Unknown', 'Learning', 'Known', 'Ignored', 'A saved phrase', 'Another form of a saved phrase'],
   );
   assert.ok(looks.every((l) => l.lang === 'es'), 'the samples are words of the book\'s language');
   assert.equal(looks[0].sample, 'zorro');

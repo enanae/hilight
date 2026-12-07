@@ -104,7 +104,7 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   }
 
   // The end: the next page as it looks now, and the box saying the words are getting harder.
-  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page now', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
+  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
   assert.ok(!/\d+\s?%/.test(await sortText(page)), 'no percentages');
@@ -315,7 +315,7 @@ export async function desktopRoundEndWithKeys(ctx) {
     await page.key('2');
     await page.waitFor((w) => (document.querySelector('.sort-word')?.textContent ?? null) !== w, { message: 'the next card' }, word);
   }
-  await onScreen(page, ['Your next page now', 'Sort 20 more'], 'the round end');
+  await onScreen(page, ['Your next page', 'Sort 20 more'], 'the round end');
   const [list, preview] = await page.evaluate(() => ['.sort-end-rows', '.sort-next-page'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1));
   assert.ok(preview > list, 'the next page under the list');
   await shot(page, 'sf6-desktop-end');
@@ -344,7 +344,7 @@ async function roundEndIn(ctx, book, name) {
   }
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Save'), { message: 'the check' });
   await page.clickButton('Save', { partial: true });
-  await onScreen(page, ['Your next page now'], 'the round end');
+  await onScreen(page, ['Your next page'], 'the round end');
   const look = await page.evaluate(() => {
     const p = document.querySelector('.sort-next-page');
     return { dir: getComputedStyle(p).direction, writing: getComputedStyle(p).writingMode };

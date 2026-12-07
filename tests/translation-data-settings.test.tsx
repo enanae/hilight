@@ -61,7 +61,7 @@ describe('Settings → Data, translation data', () => {
 
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
     fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences for now' }));
-    await waitFor(() => expect(row().textContent).toContain('Comes when you translate'));
+    await waitFor(() => expect(row().textContent).toContain('Downloads the first time you translate'));
     expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false);
     expect(caches.stores.has('other')).toBe(true);
     expect(onDevice.removeOnDeviceData).toHaveBeenCalledOnce();
@@ -71,7 +71,7 @@ describe('Settings → Data, translation data', () => {
   it('says it comes when a sentence is translated, when nothing is stored but this build can download', async () => {
     vi.stubGlobal('caches', fakeCaches([]).api);
     render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('Comes when you translate'));
+    await waitFor(() => expect(row().textContent).toContain('Downloads the first time you translate'));
   });
 
   it('is not listed without a model address and nothing stored, and still offers removal when something is stored', async () => {

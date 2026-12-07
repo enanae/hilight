@@ -10,7 +10,7 @@ import { phrase } from '../../phrases/selection';
 const CHANGES = [
   { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind ⋯ in the bar at the bottom.' },
   { picture: 'Name ▾', text: 'Tap the book’s name at the top to switch book.' },
-  { picture: '‹ Close ›', text: 'Word by word is gone as a mode: any word you open has the arrows.' },
+  { picture: '‹ Close ›', text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
 /** The line for a reader who saw "64% known" in the bottom bar before story PG1. */

@@ -20,5 +20,5 @@ export function NothingSaved({ lang, onClose }: Props): JSX.Element {
     : starter
       ? { label: 'Start with a book', onClick: () => (onClose(), void openStarterBook(starter)) }
       : null;
-  return <EmptyPage drawing="practice" line={`${languageName(lang)} words you mark come here.`} button={button} />;
+  return <EmptyPage drawing="practice" line={`${languageName(lang)} words you mark will show up here.`} button={button} />;
 }

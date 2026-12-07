@@ -33,7 +33,7 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
   const vertical = reader.vertical.value;
   return (
     <>
-      <p class="sort-label sort-next-label">Your next page now</p>
+      <p class="sort-label sort-next-label">Your next page</p>
       <div class={`sort-next-page book-lang${vertical ? ' sort-next-vertical' : ''}`} lang={lang} dir={reader.rtl.value ? 'rtl' : 'ltr'}>
       {blocks.map((block, i) => (
         <p key={i}>
@@ -69,5 +69,5 @@ export function unmarkedLine(blocks: readonly PageSegment[][], lang: string): st
   if (left.size === 0) return 'Every word in these lines has a level now.';
   const line = left.size === 1 ? '1 word in these lines is still unknown.' : `${formatCount(left.size)} words in these lines are still unknown.`;
   // Few enough left: said once it is so, as the readers asked (Priya, study E1); not as an order to stop.
-  return left.size <= FEW_LEFT ? `${line} Few enough to meet in the story.` : line;
+  return left.size <= FEW_LEFT ? `${line} Few enough to learn as you read.` : line;
 }
