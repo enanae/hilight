@@ -1582,15 +1582,9 @@
   min-height: 44px;
   padding: 0;
 }
-.vt-fold-choose {
-  min-height: 44px;
-}
+
 /* Choosing several words (VT8): a tick box on each row, the count with All shown and Cancel above the list, and
    "Give them a level…" where the level filter was. */
-.vt-choose {
-  flex: none;
-  min-height: 44px;
-}
 .vt-choose-bar {
   display: flex;
   align-items: center;

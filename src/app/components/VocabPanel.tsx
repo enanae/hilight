@@ -33,6 +33,7 @@ import { offPath, shownLevels } from '../level-order';
 import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
+import { ActionMenu, type MenuAction } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
@@ -817,6 +818,11 @@ export function VocabPanel(): JSX.Element {
   const listed = [...(showingPhrases ? phraseLevelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
+  const menuActions: MenuAction[] = [
+    // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
+    ...(showingPhrases ? [] : [{ label: 'Choose several', icon: 'check' as const, run: () => startChoosing() }]),
+    { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
+  ];
   const topParts = (
     <>
       <div class="vocab-header frame-head vt-bar">
@@ -826,11 +832,7 @@ export function VocabPanel(): JSX.Element {
         {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
         {inScroll && (
           <span ref={shortcuts} class="vt-shortcuts" style={{ opacity: 0, visibility: 'hidden' }} inert={covered}>
-            {!showingPhrases && (
-              <button type="button" class="btn btn-secondary btn-small vt-fold-choose" onClick={() => startChoosing()}>
-                Choose
-              </button>
-            )}
+            <ActionMenu name="More" actions={menuActions} class="vt-fold-more" />
             <button
               type="button"
               class="btn btn-secondary btn-small vt-search-shortcut"
@@ -892,12 +894,8 @@ export function VocabPanel(): JSX.Element {
               </button>
             )}
           </div>
-          {/* Choose (VT8): tick several words, then give them one level or ignore them, with one Undo. */}
-          {!showingPhrases && (
-            <button type="button" class="btn btn-secondary vt-choose" onClick={startChoosing}>
-              Choose
-            </button>
-          )}
+          {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
+          <ActionMenu name="More" actions={menuActions} class="vt-more" />
         </div>
         {!inScroll && shareLine}
         {!search && (

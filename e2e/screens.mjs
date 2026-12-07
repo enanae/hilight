@@ -115,6 +115,7 @@ const CATALOG = [
   ['contents', 'contents', BOTH, 'The contents panel.'],
   ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
   ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
+  ['vocab-menu', 'vocab-menu', BOTH, 'The vocabulary panel with its ⋯ menu open (SP4).'],
   ['vocab-frequent', 'vocab-frequent', BOTH, 'The vocabulary panel in Most frequent: how often each word comes up, Known left out.'],
   ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word, opened from its row."],
   ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with only Learning shown.'],
@@ -717,13 +718,17 @@ const SCENES = [
   },
   {
     name: 'vocab',
-    keys: ['vocab-list', 'vocab-frequent', 'vocab-filter', 'vocab-detail', 'vocab-bottom'],
+    keys: ['vocab-list', 'vocab-menu', 'vocab-frequent', 'vocab-filter', 'vocab-detail', 'vocab-bottom'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
+      await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
+      await pause(page, 200);
+      await ctx.capture('vocab-menu');
+      await page.key('Escape');
       await page.clickButton('Most frequent', { within: '#vocab-panel .vt-orders' });
       await pause(page, 300);
       await ctx.capture('vocab-frequent');
