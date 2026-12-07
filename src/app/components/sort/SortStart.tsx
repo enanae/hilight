@@ -11,6 +11,7 @@ import { roundSize, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort,
 import { sortOnlyNote, sortSitting, sortSize } from '../../sort';
 import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
+import { EmptyPage } from '../EmptyPage';
 import { Key } from './sort-parts';
 
 interface Props {
@@ -44,13 +45,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
       {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
       {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
       {!source ? (
-        <>
-          <p class="sort-note">Nothing to sort here yet. Words you pass without marking come here once you have seen them a few times.</p>
-          <button type="button" class="btn-secondary sort-wide" onClick={onBack}>
-            Back to the book
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        </>
+        <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Go on reading', onClick: onBack }} />
       ) : (
         <>
           <p class="sort-label" id="sort-which">

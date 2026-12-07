@@ -3406,3 +3406,30 @@ kbd,
   align-items: flex-start;
 }
 
+
+/* A page with nothing on it yet (EmptyPage.tsx, grey-text story GT6): a drawing, one line in ink at body size, one
+   button. */
+.empty-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+.empty-page-drawing {
+  color: var(--ink2, var(--text));
+}
+.empty-page-learning {
+  fill: var(--learning-bg);
+  stroke: none;
+}
+.empty-page-unknown {
+  stroke: var(--unknown-line);
+}
+.modal-body .empty-page-line,
+.empty-page-line {
+  margin: var(--space-5) 0 var(--space-6);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  color: var(--text);
+}

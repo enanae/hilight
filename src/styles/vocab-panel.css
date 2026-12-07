@@ -352,6 +352,32 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+/* The family tree's key (story GT6): a dark dot for a word met, a pale ring for one new to you, in ink. */
+.vb-circle-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) 14px;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.vb-circle-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.vb-key-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.vb-key-ring {
+  box-sizing: border-box;
+  border: 1.75px solid var(--text);
+  background: none;
+  opacity: 0.45;
+}
 
 /* --- The track of a word's sentences in the book (BookTrack.tsx) --- */
 .vb-track {
