@@ -26,6 +26,17 @@
  *   /shot, /zoom?x=&y=&w=&h=, /task?n=&note=, /say?text=, /done
  * For the experimenter: /state (saved words and phrases), /info (the setup), /eval?js= (an expression in the page).
  *   --reduced-motion and --more-contrast ask the browser to report those accessibility wishes.
+ *
+ * Life over time (round R20): a reader can start with months of use already on the device, at a later date.
+ *   --storage <file>   start from a saved browser state (localStorage and IndexedDB), made by
+ *                      e2e/seed-reader-state.mjs from a backup file, so the reader has their words, books and practice
+ *   --date <ISO date>  the device's clock starts at that date and runs on from there
+ * And for the experimenter, between a reader's sessions:
+ *   /later?days=       the app is closed, that many days pass on the clock, and it is opened again
+ *   /network?on=0|1    the signal is lost (0) or comes back (1), mid-session
+ *   /savestate?path=   save this browser's state to a file, for a second device or a later run
+ *   /wipe              everything the site stored is gone (Safari's 7-day rule, a cleared browser), and it opens again
+ * A file the app saves (a backup) lands in <out>/downloads/, where /upload can choose it later.
  */
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -68,13 +79,13 @@ function options() {
   };
   const setup = value('--setup', 'iphone-15');
   if (!SETUPS[setup]) throw new Error(`unknown setup ${setup}: one of ${Object.keys(SETUPS).join(', ')}`);
-  return { app: value('--app'), port: Number(value('--port', '9401')), out: value('--out'), setup, language: value('--language', 'es'), theme: value('--theme', 'light'), reducedMotion: args.includes('--reduced-motion'), moreContrast: args.includes('--more-contrast') };
+  return { app: value('--app'), port: Number(value('--port', '9401')), out: value('--out'), setup, language: value('--language', 'es'), theme: value('--theme', 'light'), reducedMotion: args.includes('--reduced-motion'), moreContrast: args.includes('--more-contrast'), storage: value('--storage'), date: value('--date') };
 }
 
-function contextOptions({ setup, language, theme, reducedMotion, moreContrast }) {
+function contextOptions({ setup, language, theme, reducedMotion, moreContrast, storage }) {
   const { device, standalone, engine, ...custom } = SETUPS[setup];
   const base = device ? { ...devices[device], ...custom } : custom;
-  return { ...base, deviceScaleFactor: 1, locale: 'en-GB', colorScheme: theme === 'dark' ? 'dark' : 'light', extraHTTPHeaders: { 'Accept-Language': `en-GB,${language};q=0.9` }, standalone, reducedMotion: reducedMotion ? 'reduce' : 'no-preference', contrast: moreContrast ? 'more' : 'no-preference' };
+  return { ...base, ...(storage ? { storageState: storage } : {}), deviceScaleFactor: 1, locale: 'en-GB', colorScheme: theme === 'dark' ? 'dark' : 'light', extraHTTPHeaders: { 'Accept-Language': `en-GB,${language};q=0.9` }, standalone, reducedMotion: reducedMotion ? 'reduce' : 'no-preference', contrast: moreContrast ? 'more' : 'no-preference' };
 }
 
 /** A stand-in for Wiktionary's definition API: every word has one short made-up meaning. */
@@ -85,12 +96,16 @@ function dictionaryAnswer(url, language) {
   return { status: 200, body: { [language]: [entry] } };
 }
 
+/** Whether the device has a signal (see /network): the stand-in dictionary answers only when it has. */
+const signal = { on: true };
+
 async function routeNetwork(context, { app, language }) {
   const origin = new URL(app).origin;
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
     if (url.hostname.endsWith('wiktionary.org')) {
+      if (!signal.on) return route.abort('internetdisconnected');
       const { status, body } = dictionaryAnswer(url, language);
       return route.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
     }
@@ -196,8 +211,10 @@ async function openApp(browser, opts) {
 }
 
 /** A new tab on the app; `cdp` (for held and moved fingers) only in Chromium, the one engine that needs it. */
-async function newTab(ctx, app, engine) {
+async function newTab(ctx, app, engine, downloads) {
   const page = await ctx.newPage();
+  // A saved file goes where the reader's Files app would keep it.
+  page.on('download', (download) => void download.saveAs(join(downloads, download.suggestedFilename())).catch(() => {}));
   await page.goto(app, { waitUntil: 'load' });
   return { page, cdp: engine === 'chromium' ? await ctx.newCDPSession(page) : null };
 }
@@ -206,10 +223,18 @@ async function main() {
   const opts = options();
   mkdirSync(opts.out, { recursive: true });
   const logFile = join(opts.out, 'actions.jsonl');
+  const downloads = join(opts.out, 'downloads');
+  mkdirSync(downloads, { recursive: true });
   const engine = SETUPS[opts.setup].engine ?? 'chromium';
   const browser = await playwright[engine].launch();
   const { ctx, touch } = await openApp(browser, opts);
-  let { page, cdp } = await newTab(ctx, opts.app, engine);
+  // The clock starts at --date and runs on (timers are not paused).
+  let clockInstalled = false;
+  if (opts.date) {
+    await ctx.clock.install({ time: new Date(opts.date) });
+    clockInstalled = true;
+  }
+  let { page, cdp } = await newTab(ctx, opts.app, engine, downloads);
   let input = pointer(page, cdp, touch);
   let shots = 0;
   let task = 0;
@@ -248,11 +273,48 @@ async function main() {
 
   async function reopen() {
     await page.close();
-    ({ page, cdp } = await newTab(ctx, opts.app, engine));
+    ({ page, cdp } = await newTab(ctx, opts.app, engine, downloads));
     input = pointer(page, cdp, touch);
   }
 
+  /** Closed, `days` pass, opened again: the clock moves on from the app's own "now" while the app is shut. */
+  async function later(q) {
+    const now = await page.evaluate(() => Date.now());
+    await page.close();
+    const then = new Date(now + Number(q.days ?? 1) * 24 * 60 * 60 * 1000);
+    if (clockInstalled) await ctx.clock.setSystemTime(then);
+    else {
+      await ctx.clock.install({ time: then });
+      clockInstalled = true;
+    }
+    ({ page, cdp } = await newTab(ctx, opts.app, engine, downloads));
+    input = pointer(page, cdp, touch);
+  }
+
+  /** Everything the site stored is cleared, as Safari does after seven days without a visit, then the app opens again. */
+  async function wipe() {
+    await page.evaluate(async () => {
+      localStorage.clear();
+      sessionStorage.clear();
+      for (const db of await indexedDB.databases()) indexedDB.deleteDatabase(db.name);
+      for (const key of await caches.keys()) await caches.delete(key);
+      for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) await r.unregister();
+    });
+    await page.close();
+    await ctx.clearCookies();
+    ({ page, cdp } = await newTab(ctx, opts.app, engine, downloads));
+    input = pointer(page, cdp, touch);
+  }
+
+  async function network(q) {
+    signal.on = Number(q.on) === 1;
+    await ctx.setOffline(!signal.on);
+  }
+
   const actions = {
+    later,
+    network,
+    wipe,
     tap: (q) => (touch ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y)),
     hold: (q) => press(q, q.ms ?? 700),
     slide: (q) => slide(q, 0),
@@ -302,6 +364,11 @@ async function main() {
         return answer(200, 'noted');
       }
       if (name === 'state') return answer(200, await readState(page));
+      if (name === 'savestate') {
+        await ctx.storageState({ path: String(q.path), indexedDB: true });
+        return answer(200, `saved ${q.path}`);
+      }
+      if (name === 'clock') return answer(200, await page.evaluate(() => new Date().toString()));
       if (name === 'eval') return answer(200, await page.evaluate(String(q.js)));
       if (name === 'info') return answer(200, { setup: opts.setup, language: opts.language, theme: opts.theme, touch, screen: viewport() });
       if (name === 'done') {
