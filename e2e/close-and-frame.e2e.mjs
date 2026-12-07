@@ -22,8 +22,8 @@ const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 const PLACES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
-  ['Diary', '.diary-content[open]'],
-  ['Copies', '.copies-place[open]'],
+  ['History', '.diary-content[open]'],
+  ['Backup', '.copies-place[open]'],
   ['Contents', '#toc-panel.open'],
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],

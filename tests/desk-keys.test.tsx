@@ -10,11 +10,11 @@ const key = (k: string, shiftKey = false) => ({ key: k, shiftKey, ctrlKey: false
 afterEach(cleanup);
 
 describe('keys on the open desk (RT7)', () => {
-  it('the arrows move between the seven places, a row of four at a time up and down, going round', () => {
-    expect(deskKeyTarget(key('ArrowRight'), 0, 7, false)).toBe(1);
-    expect(deskKeyTarget(key('ArrowLeft'), 0, 7, false)).toBe(6);
-    expect(deskKeyTarget(key('ArrowDown'), 1, 7, false)).toBe(5);
-    expect(deskKeyTarget(key('ArrowUp'), 1, 7, false)).toBe(4);
+  it('the arrows move along the list that grows up from ⋯ (SP4): up to the next place, down back, going round', () => {
+    expect(deskKeyTarget(key('ArrowUp'), 0, 7, false)).toBe(1);
+    expect(deskKeyTarget(key('ArrowDown'), 0, 7, false)).toBe(6);
+    expect(deskKeyTarget(key('ArrowUp'), 6, 7, false)).toBe(0);
+    expect(deskKeyTarget(key('ArrowRight'), 1, 7, false)).toBeNull();
     expect(deskKeyTarget(key('Home'), 4, 7, false)).toBe(0);
     expect(deskKeyTarget(key('End'), 1, 7, false)).toBe(6);
   });
@@ -29,13 +29,13 @@ describe('keys on the open desk (RT7)', () => {
 
   it('from elsewhere (the desk opened with the mouse) Tab or an arrow takes the first place', () => {
     expect(deskKeyTarget(key('Tab'), -1, 6, false)).toBe(0);
-    expect(deskKeyTarget(key('ArrowLeft'), -1, 6, false)).toBe(0);
+    expect(deskKeyTarget(key('ArrowUp'), -1, 6, false)).toBe(0);
   });
 
   it('leaves other keys alone', () => {
     expect(deskKeyTarget(key('Enter'), 0, 6, false)).toBeNull();
     expect(deskKeyTarget(key('a'), 0, 6, false)).toBeNull();
-    expect(deskKeyTarget({ ...key('ArrowRight'), ctrlKey: true }, 0, 6, false)).toBeNull();
+    expect(deskKeyTarget({ ...key('ArrowUp'), ctrlKey: true }, 0, 6, false)).toBeNull();
   });
 });
 

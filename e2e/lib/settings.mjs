@@ -21,6 +21,8 @@ function placeOf(at, tab) {
 export async function openSettingsAt(page, at = 'reading', tab = null) {
   await page.openDesk();
   await page.waitFor(() => document.querySelector('#desk'), { message: 'the More menu open' });
+  // In a short window the menu scrolls: Settings, near its far end, is brought into view first.
+  await page.evaluate(() => window.__e2e.button('Settings', '#desk')?.scrollIntoView({ block: 'nearest' }));
   await page.clickButton('Settings', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
   await turnSettingsTo(page, at, tab);

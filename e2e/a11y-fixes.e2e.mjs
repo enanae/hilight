@@ -343,8 +343,8 @@ export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
   // 320 × 200: a phone's width at 400 % zoom.
   const page = await withBook(ctx, { width: 320, height: 200, mobile: false });
   await page.openDesk();
-  // The desk's places scroll between its handle and its Close row (round E's frame).
-  const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const p = m.querySelector('.desk-places'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, scrolls: p.scrollHeight > p.clientHeight && getComputedStyle(p).overflowY === 'auto' }; });
+  // The tools menu scrolls inside the room above the footline (SP4).
+  const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, scrolls: m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto' }; });
   assert.ok(menu.top >= -1 && menu.bottom <= 200 + 1 && menu.scrolls, `the desk stays on screen and its places scroll (${JSON.stringify(menu)})`);
   await page.key('Escape');
   await page.settled({ atLeast: 200 });

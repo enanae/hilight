@@ -56,9 +56,9 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Diary', 'Copies', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Text', 'Contents', 'Sort', 'History', 'Backup', 'Settings', 'Help']);
   await shot(page, 'diary-desk');
-  await page.clickButton('Diary', { within: '#desk' });
+  await page.clickButton('History', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
   const list = await page.evaluate(() => ({
     title: document.querySelector('.diary-content .frame-title')?.textContent,
@@ -97,7 +97,7 @@ export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
   const page = await openSpanish(ctx);
   const word = await lookUpAndMark(page, 'Known', 0);
   await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.some((x) => x.from !== undefined)), { message: 'the mark on the sitting' });
-  await page.openPlace('Diary');
+  await page.openPlace('History');
   await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
   await page.waitFor(() => document.querySelector('.diary-undo'), { message: 'Undo the marks' });
