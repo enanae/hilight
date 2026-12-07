@@ -41,7 +41,8 @@
 }
 @media (hover: hover) {
   .ink-pill:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 
@@ -104,7 +105,8 @@
 }
 @media (hover: hover) {
   .ink-menu-option:hover {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 

@@ -1,0 +1,55 @@
+/* === Hover with a mouse: one look for the whole app (Ane, 7 Dec) ===
+   Only where the pointer can hover, so a tapped button on a phone never keeps it.
+   - Under the pointer a control takes the soft ink wash --surface-hover-strong (the 4 % tint it had was too faint
+     to see on the paper). Rules lay it as a gradient of --hover-wash over the control's own fill.
+   - Every hover fades in over --dur-hover (the 0.15 s of the other fades), the same everywhere. Nothing moves, grows or lifts: a button stays
+     exactly under the pointer (style guide 2.2).
+   - A word in the book takes the same wash, so the reader sees which word a click will mark.
+   Loaded last, in the app (main.tsx) and in the book's shadow root (section-view.ts). */
+
+/* Registered so that the wash itself can fade: a gradient cannot, its colour can. Only the document registers
+   it; the book's shadow root uses the same registration. */
+@property --hover-wash {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root,
+:host {
+  --dur-hover: var(--dur-fast);
+}
+
+@media (hover: hover) {
+  /* The fade. :where keeps this weaker than any control's own transition, which then lists the wash itself. */
+  :where(button, a, [role='button'], [role='tab'], label, summary, select, .hl-word, .desk-place, .shelf-tile .book-cover) {
+    transition-property: background-color, border-color, color, --hover-wash;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: ease-out;
+  }
+
+  /* The controls that had no hover. */
+  :is(.message-line-close, .hl-assumed-close, .hl-message-close):hover {
+    background-color: var(--fill-strong);
+  }
+  /* Rows that open a page, and tabs other than the current one. By role and shape rather than one screen's
+     classes, so they keep working when a screen is redrawn. */
+  :is(.contents-line, [role='tab']:not([aria-selected='true']), .book-tab:not([aria-current='page'])):hover,
+  .hl-assumed-change.hl-assumed-change:hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+
+  /* A word in the book. The level's own mark is drawn as background images, which sit above this colour. */
+  #hilight-book .hl-word:hover {
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-hover-strong);
+  }
+}
+
+/* The global reduced-motion rule (style.css) does not reach into the book's shadow root. */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, [role='button'], label, .hl-word) {
+    transition-duration: 0s;
+  }
+}

@@ -48,7 +48,7 @@
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
-  transition: background-color var(--dur-fast);
+  transition: background-color var(--dur-fast), --hover-wash var(--dur-fast);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -78,7 +78,8 @@
 
 @media (hover: hover) {
   .joined-row > :is(button, label):hover:not(:disabled) {
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 

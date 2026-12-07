@@ -1068,7 +1068,8 @@
 @media (hover: hover) {
   .data-sources > summary:hover {
     border-color: var(--border-control);
-    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 .data-sources > summary:active {

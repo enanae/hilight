@@ -31,6 +31,6 @@
 }
 @media (hover: hover) {
   .panel-tap-hint-close:hover {
-    background: var(--surface-hover);
+    background: var(--surface-hover-strong);
   }
 }

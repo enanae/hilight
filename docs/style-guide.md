@@ -573,10 +573,11 @@ See `numbers.md` for every count.
 - Keys work for every place and are written next to their buttons.
 - Wording says "click".
 - Panels share one right-hand column.
+- **Hover, with a mouse only** (`src/styles/hover.css`): whatever can be clicked takes a soft ink wash (`--surface-hover-strong`) under the pointer, a word in the book included, so the reader sees which word a click will mark. It fades in over `--dur-fast`, the same everywhere. Nothing moves, grows or lifts (2.1). A new control's hover sets `--hover-wash` and lays `linear-gradient(var(--hover-wash), var(--hover-wash))` over its own fill; a control with its own `transition` lists `--hover-wash` in it. The browser tests cannot see hover (their Chrome reports `hover: none`): check it with Playwright.
 
 **Why:** Phone wording and phone layouts on laptop came up in every round since R18. A phone Settings sheet on laptop looked out of place (R16).
 
-**From:** close and frame, Frame A; desktop column (3 Dec); R18-R20.
+**From:** close and frame, Frame A; desktop column (3 Dec); R18-R20; hover (Ane, 7 Dec: the 4 % tint read as no hover at all).
 
 ---
 
