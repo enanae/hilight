@@ -755,9 +755,10 @@ export function describeRestore(summary: RestoreSummary): string {
  * "HiLight words, iPhone, 7 Dec 2026.json": the date and the kind of device, so that copies from two devices are told
  * apart in a folder, and never a person's name (story KW8).
  */
-export function backupFileName(withBooks: boolean, device: DeviceKind, at: Date): string {
+export function backupFileName(device: DeviceKind, at: Date): string {
   const day = at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  return `HiLight ${withBooks ? 'words and books' : 'words'}, ${device}, ${day}.json`;
+  // Every copy saved from Copies of your words holds the books too: one name for all of them.
+  return `HiLight words, ${device}, ${day}.json`;
 }
 
 /**
@@ -789,7 +790,7 @@ function failure(message: string, at?: MessageAt): void {
 }
 
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
-export async function downloadBackup(options: BackupOptions = {}, at?: MessageAt): Promise<void> {
+export async function downloadBackup(options: BackupOptions = { withBooks: true }, at?: MessageAt): Promise<void> {
   try {
     const { backup, file } = await copyFile(options);
     download(file);
@@ -803,7 +804,7 @@ export async function downloadBackup(options: BackupOptions = {}, at?: MessageAt
 
 async function copyFile(options: BackupOptions): Promise<{ backup: Backup; file: File }> {
   const backup = await sealBackup(await makeBackup(options));
-  const name = backupFileName(options.withBooks === true, thisDevice(), new Date());
+  const name = backupFileName(thisDevice(), new Date());
   return { backup, file: new File([JSON.stringify(backup)], name, { type: 'application/json' }) };
 }
 
@@ -823,7 +824,8 @@ function download(file: File): void {
 export async function saveCopy(at?: MessageAt): Promise<void> {
   let made: { backup: Backup; file: File };
   try {
-    made = await copyFile({});
+    // With the books, so that a cleared browser gets its shelf and reading places back too (step 1 walk, Gwen).
+    made = await copyFile({ withBooks: true });
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure('Could not save a copy.', at);
@@ -834,7 +836,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
     try {
       await navigator.share({ files: [file], title: file.name });
       backupMade();
-      notice(`Sent. ${describeBackup(backup, file.name)}`, at);
+      notice(`Sent. ${withSize(describeBackup(backup, file.name), file.size)}`, at);
       return;
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
@@ -846,7 +848,18 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
   }
   download(file);
   backupMade();
-  notice(describeBackup(backup, file.name), at);
+  notice(withSize(describeBackup(backup, file.name), file.size), at);
+}
+
+/** "… holds 25 words, 1 phrase, 2 notes and 6 books (4.2 MB)." */
+function withSize(said: string, bytes: number): string {
+  return `${said.replace(/\.$/, '')} (${fileSize(bytes)}).`;
+}
+
+/** "4.2 MB", "380 KB": how big a copy is, since one with books can be too big for some email. */
+export function fileSize(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1000))} KB`;
 }
 
 /** What a copy holds for one language, and what opening it would do here (story KW3). */
