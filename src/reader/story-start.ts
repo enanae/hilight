@@ -21,8 +21,8 @@ const ENGLISH = new Set([
 /** The share of a sentence's words that are English ones above, from which it is taken for English. */
 const ENGLISH_SHARE = 0.08;
 
-/** The end of a sentence somewhere in a text. */
-const SENTENCE_END = /[.!?…](?=$|[\s"'»”’)\]])|[。！？]/u;
+/** The end of a sentence somewhere in a text: also the Arabic question mark and the Devanagari full stop (danda). */
+const SENTENCE_END = /[.!?…؟](?=$|[\s"'»”’)\]])|[。！？।]/u;
 
 /** Lines a list has at least, and the characters a line of a list has on average at most. */
 const MIN_LIST_LINES = 4;
@@ -142,8 +142,9 @@ function hasSentence(root: Element): boolean {
   );
 }
 
+/** Words in lowercase, or in Arabic or Devanagari, which have no capitals: a name or a title in capitals is not counted. */
 function lowercaseWords(sentence: string): number {
-  return sentence.match(/(?<![\p{L}\p{M}])\p{Ll}[\p{Ll}\p{M}'’-]*(?![\p{L}\p{M}])/gu)?.length ?? 0;
+  return sentence.match(/(?<![\p{L}\p{M}])(?:\p{Ll}[\p{Ll}\p{M}'’-]*|(?=[\p{Script=Arabic}\p{Script=Devanagari}])\p{Lo}[\p{Lo}\p{M}]*)(?![\p{L}\p{M}])/gu)?.length ?? 0;
 }
 
 /** Where a section of real text starts: at its beginning, unless front matter comes first, then at the heading over its first sentence. */
