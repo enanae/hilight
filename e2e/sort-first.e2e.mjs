@@ -186,7 +186,7 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
   await startReading(page);
   await page.openPlace('Sort');
-  await onScreen(page, ['Most common in this book', "The book's most used words, then your next page"], 'the source');
+  await onScreen(page, ['Most common in this book', 'The words this book uses most, most used first'], 'the source');
   const first = await page.evaluate(() => document.querySelector('.sort-sources button')?.innerText ?? '');
   assert.match(first, /Most common in this book/, 'listed first');
   await page.clickButton('Most common in this book', { partial: true });
@@ -355,4 +355,43 @@ async function roundEndIn(ctx, book, name) {
 export async function phoneNextPageFollowsTheBooksDirection(ctx) {
   assert.deepEqual(await roundEndIn(ctx, ctx.books.japanese, 'japanese'), { dir: 'ltr', writing: 'vertical-rl' }, 'vertical Japanese runs in columns');
   assert.deepEqual(await roundEndIn(ctx, ctx.books.arabic, 'arabic'), { dir: 'rtl', writing: 'horizontal-tb' }, 'Arabic runs right to left');
+}
+
+/**
+ * "Most common in this book" goes on by use (Ane, 7 Dec): a second round is not the next page's words in reading order.
+ * The laptop list keeps a long word whole, its "Not seen yet" moving under it instead ("apareciese / n").
+ */
+export async function desktopMostCommonGoesOnByUseAndKeepsWordsWhole(ctx) {
+  for (const theme of ['light', 'sepia', 'dark']) {
+    const page = await openRaton(ctx, { size: DESKTOP, theme });
+    await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
+    await pressInLead(page, 'I know some');
+    await onScreen(page, ['Know it'], 'the first word');
+    const listWords = () => page.evaluate(() => [...document.querySelectorAll('.sort-list .sort-list-word')].map((w) => w.textContent));
+    const first = await listWords();
+    for (let i = 0; i < first.length; i++) {
+      const word = await cardWord(page);
+      await page.key('ArrowRight');
+      await page.waitFor((w) => (document.querySelector('.sort-list li.now .sort-list-word')?.textContent ?? null) !== w, { message: `the word after ${word}` }, word);
+    }
+    await onScreen(page, ['Review before saving'], 'the check');
+    await page.key('Enter');
+    await onScreen(page, ['Sort 20 more'], 'the round end');
+    await page.clickButton('Sort 20 more', { partial: true });
+    await onScreen(page, ['Know it'], 'the second round');
+    const second = await listWords();
+    assert.equal(second.length, 20, 'a second round of 20');
+    assert.ok(second.every((w) => !first.includes(w)), 'none of the first round again');
+    // A long word in a row of the list: whole on its line, what was said under it.
+    const whole = await page.evaluate(() => {
+      const word = document.querySelector('.sort-list li:not(.now) .sort-list-word');
+      word.textContent = 'apareciesen';
+      const range = document.createRange();
+      range.selectNodeContents(word);
+      return range.getClientRects().length;
+    });
+    assert.equal(whole, 1, 'apareciesen kept on one line');
+    await shot(page, `most-common-desktop-${theme}-second-round`);
+    await page.close();
+  }
 }
