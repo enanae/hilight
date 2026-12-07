@@ -21,6 +21,7 @@ import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type Sli
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { textBoxAt, textOffsetOf } from './text-place';
+import { isRightToLeft } from '../text/script';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -333,6 +334,15 @@ function tocSize(items: TocItem[]): number {
  * fewer entries than a fifth of the sections means the sections are not
  * chapters (a scanned book with one section per printed page, for example).
  */
+/**
+ * Runs the text right to left when the book's language is written so. Many Arabic books set no direction of their
+ * own (the browser would then lay them out left to right); a section's own dir="ltr" or dir="rtl" still wins.
+ */
+function setDefaultDirection(content: HTMLElement, language: string): void {
+  if (isRightToLeft(language)) content.dir = 'rtl';
+  else content.removeAttribute('dir');
+}
+
 export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
@@ -632,6 +642,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
+      setDefaultDirection(view.content, language);
       if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       view.show(shown.section);
@@ -1641,6 +1652,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       stopMarking();
       const { content } = mounted.view;
       content.lang = language;
+      setDefaultDirection(content, language);
+      const first = content.firstElementChild;
+      rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
       unwrapChunks(content);
       unwrapWords(content);
       markWords();

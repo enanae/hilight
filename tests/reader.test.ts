@@ -315,6 +315,38 @@ describe('right-to-left sections', () => {
   });
 });
 
+describe('a right-to-left language with no direction in the book', () => {
+  const NO_DIR = [
+    { html: '<p>كان الولد يجلس في الحديقة</p>', blocks: ['كان الولد يجلس في الحديقة'] },
+    { html: '<div dir="ltr"><p>Hello</p></div>', blocks: ['Hello'] },
+  ];
+
+  beforeEach(() => {
+    // jsdom does not compute direction: the nearest dir attribute, as the browser inherits it.
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (el) => ({ direction: el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr' }) as CSSStyleDeclaration,
+    );
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('runs an Arabic book right to left, and a section that says left to right as it says', async () => {
+    const { book } = fakeBook(NO_DIR);
+    await reader.open(book, 'ar');
+    expect(content().dir).toBe('rtl');
+    expect(reader.rtl.value).toBe(true);
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    expect(reader.rtl.value).toBe(false);
+  });
+
+  it('leaves the direction to the book in a left-to-right language, also after the language changes', async () => {
+    const { book } = fakeBook(NO_DIR);
+    await reader.open(book, 'ar');
+    reader.setLanguage('en');
+    expect(content().hasAttribute('dir')).toBe(false);
+    expect(reader.rtl.value).toBe(false);
+  });
+});
+
 describe('words and levels', () => {
   it('a tap cycles the word and the vocabulary change repaints and recounts', async () => {
     const { book } = fakeBook();
