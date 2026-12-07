@@ -1194,3 +1194,9 @@
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
+/* "Overview" is the longest page name: each tab takes room by its name, so the chosen one never runs to its fill's
+   edge on a 375 px phone. */
+.book-tabs-track > .book-tab {
+  flex: 1 1 auto;
+  padding-inline: var(--space-4);
+}
