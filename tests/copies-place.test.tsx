@@ -138,7 +138,7 @@ describe('Copies of your words', () => {
       'Words on this computer: 2',
       'New words from the copy: 1',
       'Newer in the copy, take its level: 1',
-      'Changed here since, stay as they are: 1',
+      'Changed here after the copy was saved, stay as they are: 1',
       'Known: 1 → 3',
     ]);
     expect(screen.getByText('Saved 3 days before your last change here.')).toBeTruthy();
@@ -187,6 +187,18 @@ describe('Copies of your words', () => {
     expect(document.querySelectorAll('.copies-change')).toHaveLength(4);
     expect(document.querySelector('.copies-change')?.textContent).toContain('Rest of a chapter marked Known');
     expect(document.querySelector('.copies-change')?.textContent).toContain('1 word · Marianela');
+  });
+
+  it('makes keeping the words the main answer when nothing in the copy is newer', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'casa', level: 2, changed: Date.now() - 86_400_000 }]));
+    expect(await screen.findByText('Nothing in this copy is newer than your words here.')).toBeTruthy();
+    const main = document.querySelector('.copies-actions .btn-primary')!;
+    expect(main.textContent).toBe('Keep my words as they are');
+    fireEvent.click(main);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Open a copy' })).toBeTruthy());
+    expect(vocabulary.level('es', 'casa')).toBe(1);
   });
 
   it('opens an older word list too', async () => {
