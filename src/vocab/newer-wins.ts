@@ -23,6 +23,15 @@ export interface WordsHere {
   key(word: string): string;
 }
 
+/** A word with another level in the copy than here: both sides, and which one the newer-change rule keeps (KW10). */
+export interface Clash {
+  word: string;
+  copy: { level: StoredLevel; changed?: number };
+  here: { level: Level; changed?: number };
+  /** The side kept unless the reader picks the other. */
+  kept: 'copy' | 'here';
+}
+
 export interface ImportPlan {
   /** The rows to write: each under the word its level belongs to, with the copy's date. */
   rows: VocabRow[];
@@ -34,6 +43,8 @@ export interface ImportPlan {
   keptHere: number;
   /** Words with the same level in both. */
   same: number;
+  /** Every word with another level in both (newer + keptHere of them), each with both sides. */
+  clashes: Clash[];
 }
 
 /** The plan for one language's rows of a copy. */
@@ -46,7 +57,7 @@ export function planImport(language: string, rows: readonly VocabRow[], here: Wo
     const seen = byKey.get(key);
     if (!seen || (changed !== undefined && (seen.changed === undefined || changed > seen.changed))) byKey.set(key, { level: row.level, changed });
   }
-  const plan: ImportPlan = { rows: [], added: 0, newer: 0, keptHere: 0, same: 0 };
+  const plan: ImportPlan = { rows: [], added: 0, newer: 0, keptHere: 0, same: 0, clashes: [] };
   for (const [word, { level, changed }] of byKey) {
     const hereLevel = here.level(word);
     const row: VocabRow = changed === undefined ? { language, word, level } : { language, word, level, changed };
@@ -57,12 +68,85 @@ export function planImport(language: string, rows: readonly VocabRow[], here: Wo
       plan.same++;
     } else {
       const hereChanged = here.changedAt(word);
-      if (changed !== undefined && (hereChanged === undefined || changed > hereChanged)) {
+      const copyNewer = changed !== undefined && (hereChanged === undefined || changed > hereChanged);
+      plan.clashes.push({
+        word,
+        copy: changed === undefined ? { level } : { level, changed },
+        here: hereChanged === undefined ? { level: hereLevel } : { level: hereLevel, changed: hereChanged },
+        kept: copyNewer ? 'copy' : 'here',
+      });
+      if (copyNewer) {
         plan.newer++;
         plan.rows.push(row);
       } else plan.keptHere++;
     }
   }
+  return plan;
+}
+
+/** The reader's picks in the list of words with another level: word to the side they chose. */
+export type Picks = ReadonlyMap<string, 'copy' | 'here'>;
+
+/** The plan with the reader's picks applied: a word they kept here is not written, one they took from the copy is. */
+export function withPicks(language: string, plan: ImportPlan, picks: Picks): ImportPlan {
+  if (picks.size === 0) return plan;
+  const rows = plan.rows.filter((row) => !(picks.get(row.word) === 'here'));
+  let { newer, keptHere } = plan;
+  for (const clash of plan.clashes) {
+    const pick = picks.get(clash.word);
+    if (pick === undefined || pick === clash.kept) continue;
+    if (pick === 'here') {
+      newer--;
+      keptHere++;
+    } else {
+      newer++;
+      keptHere--;
+      // Dated now: the reader chose it today, so the next copy carries the choice as the newer change.
+      rows.push({ language, word: clash.word, level: clash.copy.level });
+    }
+  }
+  return { ...plan, rows, newer, keptHere };
+}
+
+/**
+ * Replacing this device's words of a language with a copy's (story KW9): every word in the copy takes its level there,
+ * with its date there; every word here that the copy does not hold is removed. `saved` are this device's saved words.
+ */
+export interface ReplacePlan {
+  /** Levels to store exactly as given (0 removes the word), with the copy's dates. */
+  entries: { word: string; level: Level; changed?: number }[];
+  /** Words in both with another level. */
+  changeLevel: number;
+  /** Words only in the copy. */
+  added: number;
+  /** Words only here: removed. */
+  removed: number;
+}
+
+export function planReplace(rows: readonly VocabRow[], here: WordsHere, saved: readonly { word: string; level: Level }[], now: number): ReplacePlan {
+  const byKey = new Map<string, { level: StoredLevel; changed: number | undefined }>();
+  for (const row of rows) {
+    const key = here.key(row.word);
+    const changed = trusted(row.changed, now);
+    const seen = byKey.get(key);
+    if (!seen || (changed !== undefined && (seen.changed === undefined || changed > seen.changed))) byKey.set(key, { level: row.level, changed });
+  }
+  const plan: ReplacePlan = { entries: [], changeLevel: 0, added: 0, removed: 0 };
+  for (const [word, { level, changed }] of byKey) {
+    const hereLevel = here.level(word);
+    if (hereLevel === level) continue;
+    if (hereLevel === 0) plan.added++;
+    else plan.changeLevel++;
+    plan.entries.push(changed === undefined ? { word, level } : { word, level, changed });
+  }
+  const removed = new Set<string>();
+  for (const { word, level } of saved) {
+    const key = here.key(word);
+    if (level === 0 || byKey.has(key)) continue;
+    removed.add(key);
+    plan.entries.push({ word, level: 0 });
+  }
+  plan.removed = removed.size;
   return plan;
 }
 

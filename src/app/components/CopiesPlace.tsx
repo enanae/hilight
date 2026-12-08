@@ -3,9 +3,14 @@
  * copy was last saved and how many words changed since, saves and opens copies, shows what a copy would do before it
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
-import type { JSX } from 'preact';
+import { Fragment, type JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { CopyPreview, LanguagePreview } from '../backup';
+import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
+import type { Clash } from '../../vocab/newer-wins';
+import { levelOrder } from '../../vocab/vocabulary';
+import { PickOne } from './PickOne';
+import { levelName as nameOfLevel } from './LevelMark';
+import type { Level } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { CHANGES_MESSAGE, COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../device-kind';
@@ -25,7 +30,7 @@ const FIRST_CHANGES = 3;
 export function CopiesPlace(): JSX.Element {
   const question = copyQuestion.value;
   const close = () => {
-    question?.answer(false);
+    question?.answer(null);
     modal.value = null;
   };
   return (
@@ -35,7 +40,7 @@ export function CopiesPlace(): JSX.Element {
       place="copies"
       onClose={close}
       // Looking at a copy is one step in: "‹ Copies" goes back and opens nothing.
-      back={question ? { label: 'Backup', onBack: () => question.answer(false) } : null}
+      back={question ? { label: 'Backup', onBack: () => question.answer(null) } : null}
     >
       {question ? <CopyQuestion preview={question.preview} answer={question.answer} /> : <CopiesMain />}
     </Modal>
@@ -248,7 +253,8 @@ function UndoQuestion({
 }
 
 const knownName = (): string => levels.value.at(-1)!.name;
-const levelName = (id: number): string => levels.value.find((l) => l.id === id)?.name ?? 'Known';
+/** A level's name as the reader set it, for any stored id (one the levels leave out has the level it is shown at). */
+const levelName = (id: Level): string => nameOfLevel(levels.value, id);
 
 /** The line in the reader's words: what changed, not how. */
 export function changeTitle(record: ChangeRecord): string {
@@ -257,6 +263,7 @@ export function changeTitle(record: ChangeRecord): string {
   const cause = record.cause;
   switch (cause.kind) {
     case 'copy':
+      if (cause.replace) return `Words replaced with the ${cause.savedAt !== undefined ? `${shortDay(cause.savedAt)} ` : ''}backup`;
       return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} backup` : 'Added from a backup';
     case 'forms':
       if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}`;
@@ -279,7 +286,9 @@ export function changeDetail(record: ChangeRecord, now = Date.now()): string {
     case 'copy': {
       const added = record.words.filter((w) => w.before === 0).length;
       const took = n - added;
-      parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the backup's level` : ''].filter(Boolean).join(', '));
+      const removed = record.words.filter((w) => w.after === 0).length;
+      if (cause.replace) parts.push(`${formatCount(n - removed)} took the backup's level${removed > 0 ? `, ${formatCount(removed)} removed` : ''}`);
+      else parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the backup's level` : ''].filter(Boolean).join(', '));
       if (cause.device) parts.push(`saved on ${withArticle(cause.device as Parameters<typeof withArticle>[0])}`);
       break;
     }
@@ -306,41 +315,192 @@ function joinAnd(items: readonly string[]): string {
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────
 
-function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: boolean): void }): JSX.Element {
+/** The list of words with another level is shown up to this many words in a language (KW10); over it, the newer change is kept for all. */
+export const MOST_CLASHES = 20;
+
+type LanguagePicks = ReadonlyMap<string, ReadonlyMap<string, 'copy' | 'here'>>;
+
+function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: CopyAnswer | null): void }): JSX.Element {
+  const [picks, setPicks] = useState<LanguagePicks>(new Map());
+  // Replace asks first (KW9): which language, when the backup holds several, then the numbers.
+  const [replacing, setReplacing] = useState<string | 'which' | null>(null);
   const before =
     preview.savedAt !== undefined && preview.lastChangeHere !== undefined && preview.savedAt < preview.lastChangeHere
       ? gapText(preview.lastChangeHere - preview.savedAt)
       : null;
-  const nothingNewer = preview.languages.length > 0 && preview.languages.every((l) => l.added === 0 && l.newer === 0);
+  const shown = preview.languages.map((lang) => withLanguagePicks(lang, picks.get(lang.language)));
+  const nothingNewer = shown.length > 0 && shown.every((l) => l.added === 0 && l.newer === 0);
+  const add = () => answer({ kind: 'add', picks });
+  const pick = (language: string, word: string, side: 'copy' | 'here') => {
+    const next = new Map(picks);
+    next.set(language, new Map(picks.get(language)).set(word, side));
+    setPicks(next);
+  };
+  if (replacing === 'which') return <WhichLanguage preview={preview} onPick={setReplacing} onCancel={() => setReplacing(null)} />;
+  if (replacing !== null) {
+    const lang = preview.languages.find((l) => l.language === replacing)!;
+    return <ReplaceQuestion preview={preview} lang={lang} onKeep={() => answer(null)} onReplace={() => answer({ kind: 'replace', language: replacing })} />;
+  }
+  const replace = () => setReplacing(preview.languages.length === 1 ? preview.languages[0]!.language : 'which');
   return (
     <div class="book-page-body copies">
       {preview.languages.length === 0 && <p class="copies-none">This backup holds no words.</p>}
-      {preview.languages.map((lang, i) => (
-        // Said once, in the first copy's card: an older copy is what the reader most needs to see.
-        <LanguageQuestion key={lang.language} preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
+      {shown.map((lang, i) => (
+        <Fragment key={lang.language}>
+          {/* Said once, in the first language's card: an older backup is what the reader most needs to see. */}
+          <LanguageQuestion preview={preview} lang={lang} note={i === 0 && before ? `Saved ${before} before your last change here.` : null} />
+          {lang.clashes.length > 0 && lang.clashes.length <= MOST_CLASHES && (
+            <Clashes lang={lang} picks={picks.get(lang.language)} onPick={(word, side) => pick(lang.language, word, side)} />
+          )}
+        </Fragment>
       ))}
       {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this backup is newer than your words here.</p>}
       <p class="try-hint">The newer change wins; notes from both stay</p>
-      {/* A copy with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
+      {/* A backup with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
         {nothingNewer ? (
           <>
-            <button type="button" class="btn btn-primary" onClick={() => answer(false)}>
+            <button type="button" class="btn btn-primary" onClick={() => answer(null)}>
               Keep my words as they are
             </button>
-            <button type="button" class="btn btn-secondary" onClick={() => answer(true)}>
+            <button type="button" class="btn btn-secondary" onClick={add}>
               Add from this backup
             </button>
           </>
         ) : (
-          <>
-            <button type="button" class="btn btn-primary" onClick={() => answer(true)}>
-              Add from this backup
+          <button type="button" class="btn btn-primary" onClick={add}>
+            Add from this backup
+          </button>
+        )}
+        {preview.languages.length > 0 && (
+          <button type="button" class="btn btn-secondary" onClick={replace}>
+            Replace my words with this backup…
+          </button>
+        )}
+        {!nothingNewer && (
+          <button type="button" class="btn btn-secondary" onClick={() => answer(null)}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A language's counts with the reader's picks in its list of words with another level. */
+export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<string, 'copy' | 'here'> | undefined): LanguagePreview {
+  if (!picks || picks.size === 0) return lang;
+  const known = levels.value.at(-1)!.id;
+  let { newer, keptHere, knownAfter } = lang;
+  for (const clash of lang.clashes) {
+    const side = picks.get(clash.word);
+    if (side === undefined || side === clash.kept) continue;
+    const from = side === 'here' ? clash.copy.level : clash.here.level;
+    const to = side === 'here' ? clash.here.level : clash.copy.level;
+    if (side === 'here') {
+      newer--;
+      keptHere++;
+    } else {
+      newer++;
+      keptHere--;
+    }
+    if (from === known && to !== known) knownAfter--;
+    else if (from !== known && to === known) knownAfter++;
+  }
+  return { ...lang, newer, keptHere, knownAfter };
+}
+
+/** Up to 20 words with another level in the backup: both sides, the newer one picked; a tap picks the other (KW10). */
+function Clashes({ lang, picks, onPick }: { lang: LanguagePreview; picks: ReadonlyMap<string, 'copy' | 'here'> | undefined; onPick(word: string, side: 'copy' | 'here'): void }): JSX.Element {
+  const n = lang.clashes.length;
+  // Words that would go down a level come first: those are the ones a reader most needs to see.
+  const goesDown = (c: Clash) => (c.kept === 'copy' && levelOrder(c.copy.level) < levelOrder(c.here.level) ? 0 : 1);
+  const clashes = [...lang.clashes].sort((a, b) => goesDown(a) - goesDown(b));
+  const takes = lang.newer;
+  return (
+    <BookSection title={`${formatCount(n)} ${n === 1 ? 'word has' : 'words have'} another level in the backup · ${languageName(lang.language)}`}>
+      <p class="try-hint">The newer change is picked. Tap the other to keep it instead.</p>
+      <ul class="copies-clashes" lang={lang.language}>
+        {clashes.map((clash) => (
+          <li key={clash.word} class="copies-clash">
+            <span class="copies-clash-word">{clash.word}</span>
+            <PickOne
+              label={clash.word}
+              value={picks?.get(clash.word) ?? clash.kept}
+              onChange={(side) => onPick(clash.word, side)}
+              options={[
+                { value: 'copy' as const, label: levelName(clash.copy.level), detail: <span class="cell-detail">{sideDetail('In the backup', clash.copy.changed)}</span> },
+                { value: 'here' as const, label: levelName(clash.here.level), detail: <span class="cell-detail">{sideDetail(`On ${deviceHere()}`, clash.here.changed)}</span> },
+              ]}
+            />
+          </li>
+        ))}
+      </ul>
+      <p class="copies-clash-total">
+        {takes === 0 ? 'No word takes the backup’s level.' : `${formatCount(takes)} ${takes === 1 ? 'word takes' : 'words take'} the backup’s level, as counted above.`}
+      </p>
+    </BookSection>
+  );
+}
+
+function sideDetail(where: string, changed: number | undefined): string {
+  return changed === undefined ? where : `${where}, ${shortDay(changed)}`;
+}
+
+/** A backup with several languages: which one to replace (KW9). A backup never touches another language's words. */
+function WhichLanguage({ preview, onPick, onCancel }: { preview: CopyPreview; onPick(language: string): void; onCancel(): void }): JSX.Element {
+  return (
+    <div class="book-page-body copies">
+      <BookSection title="Which language’s words?">
+        <p class="try-hint">Only that language’s words are replaced. The others stay as they are.</p>
+        <div class="copies-actions">
+          {preview.languages.map((lang) => (
+            <button key={lang.language} type="button" class="btn btn-secondary" onClick={() => onPick(lang.language)}>
+              {languageName(lang.language)}
             </button>
-            <button type="button" class="btn btn-secondary" onClick={() => answer(false)}>
-              Cancel
-            </button>
-          </>
+          ))}
+        </div>
+      </BookSection>
+      <div class="copies-actions">
+        <button type="button" class="btn btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Replace asks with numbers and the language; keeping the words as they are is the main answer (KW9). */
+function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPreview; lang: LanguagePreview; onKeep(): void; onReplace(): void }): JSX.Element {
+  const name = languageName(lang.language);
+  const day = preview.savedAt !== undefined ? shortDay(preview.savedAt) : null;
+  const { changeLevel, added, removed, knownAfter } = lang.replace;
+  const count = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
+  const facts = [
+    changeLevel > 0 && `${count(changeLevel, 'word changes', 'words change')} level.`,
+    added > 0 && `${count(added, 'word', 'words')} from the backup ${added === 1 ? 'is' : 'are'} added.`,
+    removed > 0 && `${count(removed, 'word', 'words')} you added since ${removed === 1 ? 'is' : 'are'} removed.`,
+    lang.knownBefore !== knownAfter && `${knownName()}: ${formatCount(lang.knownBefore)} → ${formatCount(knownAfter)}.`,
+  ].filter(Boolean);
+  const others = preview.languages.filter((l) => l.language !== lang.language).map((l) => languageName(l.language));
+  const nothing = changeLevel === 0 && added === 0 && removed === 0;
+  return (
+    <div class="book-page-body copies">
+      <BookSection title={`Replace your ${name} words with the backup${day ? ` from ${day}` : ''}?`}>
+        <p class="copies-replace-facts">{nothing ? `Your ${name} words already match this backup.` : facts.join(' ')}</p>
+        <p class="try-hint">
+          Your words as they are now are kept first, so Undo under Changes brings them back.
+          {others.length > 0 && ` Your ${joinAnd(others)} words are not touched.`}
+        </p>
+      </BookSection>
+      <div class="copies-actions">
+        <button type="button" class="btn btn-primary" onClick={onKeep}>
+          Keep my words as they are
+        </button>
+        {!nothing && (
+          <button type="button" class="btn btn-secondary" onClick={onReplace}>
+            {day ? `Replace with ${day}` : 'Replace my words'}
+          </button>
         )}
       </div>
     </div>
