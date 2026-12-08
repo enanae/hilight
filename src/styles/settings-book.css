@@ -1528,6 +1528,16 @@ button.settings-row {
   flex: 1 0 196px;
 }
 
+/* A page row's name wraps beside a value that keeps its size (the levels' samples): on a phone "Levels and how they
+   look" ran on under its "Aa" samples (R21 hana-14, priya-15, inspect-12). */
+.settings-row-page > .settings-row-label {
+  padding-block: 8px;
+  white-space: normal;
+}
+.settings-row-page > .settings-row-value:has(> .settings-level-samples) {
+  flex: none;
+}
+
 /* The levels as the level row draws them: "Aa" in each level's mark. */
 .settings-level-samples {
   display: inline-flex;

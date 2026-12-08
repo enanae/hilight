@@ -280,6 +280,12 @@ textarea {
   border-color: transparent;
   background-color: var(--fill);
 }
+/* On the ink of a main button (Save, Start reading) the chip takes the button's own text colour on a light wash of
+   it: the page's ink on the page's fill was black on black there (R21 daniel-6, inspect-12). */
+.btn-primary .key-chip {
+  background-color: color-mix(in srgb, currentColor 18%, transparent);
+  color: inherit;
+}
 
 /* --- A link on a line of its own wears the soft button look (open points P5, Ane 7 Dec): ink, no underline. A link
    inside a sentence stays ink and underlined (--link). --- */

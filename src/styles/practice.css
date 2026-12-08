@@ -450,8 +450,10 @@
 }
 .step-ladder-steps {
   display: grid;
-  /* Equal columns, but none narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px. */
-  grid-template-columns: repeat(4, minmax(min-content, 1fr));
+  /* None narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px; a column with longer
+     words takes more of the width, so a word breaks only where four columns cannot hold it whole (R21 priya-13:
+     "tranmarc / róleza" in a column a third empty beside an empty Recognise). */
+  grid-template-columns: repeat(4, auto);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -665,6 +667,15 @@
 /* 4 px over the bar's line, inside the column's 16 px gap. */
 .practice-content .practice-reason + .practice-actions {
   margin-top: calc(var(--space-2) - var(--space-6));
+}
+/* While the message line sits just above the band (Toasts.tsx, data-message-above), the page keeps the line's height
+   free at its end, so its last lines scroll clear of the line instead of lying under it (style guide part 9; R21
+   priya-6: the sentence's last line was hidden under "Knew it / Undo"). The band itself stays where it is. */
+.practice-content :has(+ [data-message-above]) {
+  margin-bottom: var(--message-room, 44px);
+}
+.practice-content .practice-reason:has(+ [data-message-above]) {
+  margin-bottom: calc(var(--message-room, 44px) + var(--space-6) - var(--space-2));
 }
 /* Each answer takes the finger over the whole bar: up to its top line, down to its foot, and half the gap to the next
    answer on either side, so that no press on the bar falls between buttons. The buttons look as before. */
