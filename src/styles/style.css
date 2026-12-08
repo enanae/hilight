@@ -714,34 +714,25 @@ input[type='range'] {
   list-style: none;
 }
 
-/* A contents page (open points P3): a rule between entries, the name in the book face with "You are here" under it
-   where it applies, and the pages in grey at the end. */
+/* A contents page (open points P3): the name in the book face with "You are here" under it where it applies, and the
+   pages in grey at the end. The text is set in from the card's edge, as Settings' rows; a sub-chapter's start is set
+   in further by its depth (TocPanel.tsx). */
 .toc-row {
+  position: relative;
   display: flex;
   align-items: stretch;
-  border-top: 1px solid var(--border);
-}
-.toc-list > .toc-entry:first-child > .toc-row {
-  border-top: none;
+  padding-inline: var(--space-6);
 }
 
-/* The entry the reader is in, the chosen row (B10): shaded from edge to edge of the page, with an ink edge at its
-   start. */
+/* The entry the reader is in, the chosen row (B10): shaded across the card, with no ink edge. The soft fill, not the
+   stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
 .toc-entry.here > .toc-row {
-  margin-inline: calc(-1 * var(--space-6));
-  padding-inline: var(--space-6);
-  background: var(--selected);
-  box-shadow: inset 3px 0 0 var(--text);
-}
-.toc-panel[dir='rtl'] .toc-entry.here > .toc-row {
-  box-shadow: inset -3px 0 0 var(--text);
+  background: var(--fill);
 }
 
 /* Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry looked at gets a blue edge at its
    start, without the shading of the reader's place. */
 .toc-entry.now > .toc-row {
-  margin-inline: calc(-1 * var(--space-6));
-  padding-inline: var(--space-6);
   box-shadow: inset 3px 0 0 var(--text);
 }
 .toc-panel[dir='rtl'] .toc-entry.now > .toc-row {
@@ -755,7 +746,7 @@ input[type='range'] {
 
 /* The hairline between rows, in Vocabulary, Contents and Settings' contents page. */
 .vocab-panel .vb-list > .vb-row + .vb-row::before,
-.toc-list > .toc-entry + .toc-entry > .toc-row::before,
+.toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before,
 .contents-group > .contents-line + .contents-line::before {
   position: absolute;
   top: 0;
@@ -768,7 +759,7 @@ input[type='range'] {
 }
 @media (min-resolution: 2dppx) {
   .vocab-panel .vb-list > .vb-row + .vb-row::before,
-  .toc-list > .toc-entry + .toc-entry > .toc-row::before,
+  .toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before,
   .contents-group > .contents-line + .contents-line::before {
     transform: scaleY(0.5);
     transform-origin: top;
@@ -787,14 +778,6 @@ input[type='range'] {
   border-end-start-radius: var(--radius-lg);
   border-end-end-radius: var(--radius-lg);
 }
-.toc-list > .toc-entry > .toc-row,
-.toc-list > .toc-entry.here > .toc-row {
-  margin-inline: 0;
-  position: relative;
-  /* The text set in from the card's edge, as Settings' rows (open points P3: the padding was lost with the mark). */
-  padding-inline: var(--space-6);
-  border-top: none;
-}
 .toc-list > .toc-entry:is(:first-child, :last-child) {
   overflow: hidden;
 }
@@ -802,11 +785,6 @@ input[type='range'] {
    the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
 .toc-panel > .toc-list {
   padding-top: var(--space-6);
-}
-/* The soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
-.toc-list > .toc-entry.here > .toc-row.toc-row {
-  background: var(--fill);
-  box-shadow: none;
 }
 
 /* Back to my place, full width at the top of the column, in the same spot after every jump. */
