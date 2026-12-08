@@ -1768,10 +1768,23 @@ p.help-card-text {
   background: var(--paper);
 }
 
-/* "In practice, Learning words start at": four equal cells that fit one row on a phone, so a press (bold) moves
-   nothing. */
+/* "In practice, Learning words start at": the four steps in one row of equal cells, so a press (bold) moves nothing,
+   and Left out under them across the whole width (story CH7: five cells don't fit one row on a 375 px phone). Still
+   one joined track: pick one. */
+.level-practice > .joined-row {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .level-practice > .joined-row > button {
   padding-inline: var(--space-1);
   font-size: var(--text-sm);
   white-space: nowrap;
+}
+.level-practice > .joined-row > button:last-child {
+  grid-column: 1 / -1;
+}
+/* Left out's divider runs along its top, as in a joined column, not down its left edge. */
+.level-practice > .joined-row > button:last-child:not([aria-pressed='true']):not([aria-pressed='true'] + *) {
+  background-position: center top;
+  background-size: calc(100% - 2 * var(--space-5)) 1px;
 }

@@ -3307,3 +3307,31 @@ kbd,
   align-items: center;
   color: var(--text);
 }
+
+/*
+ * A definition read off the sentence translation (FromSentence.tsx): ink at the size of the definition it stands in
+ * for, the icon in front of it in the muted colour, and one short muted label under it. In the low word panel's one
+ * line the icon alone says where it came from.
+ */
+.from-sentence {
+  display: block;
+}
+.from-sentence-short {
+  display: inline;
+}
+.from-sentence-text {
+  color: var(--text);
+}
+.from-sentence-icon {
+  color: var(--text-muted);
+  vertical-align: -0.15em;
+  margin-inline-end: 0.35em;
+}
+.from-sentence-label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+  font-weight: 400;
+}

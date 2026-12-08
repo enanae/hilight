@@ -9,6 +9,8 @@
  * for other languages the words are compared as they are, in lower case.
  */
 
+import { MOST_WORDS } from './word-by-translation';
+
 /** English words that say nothing about which meaning fits. */
 const FILLER = new Set(
   'a an the to of in on at by for with from as or and but not no be is it its this that these those one someone something sb sth etc'.split(' '),
@@ -84,4 +86,63 @@ export function senseFittingTranslation(meanings: readonly string[], translation
     }
   });
   return best;
+}
+
+/**
+ * Word classes whose words often turn into no word of their own in a translation: they mark how other words relate
+ * (的, の, 了, -님, a case ending), count (三頭: 頭) or point (the). As Wiktionary names its sections.
+ */
+const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner']);
+
+/** A sense as the dictionary gives it: its definition and the word class of the section it is in ('' when unknown). */
+export interface SenseLine {
+  text: string;
+  partOfSpeech: string;
+}
+
+/** The translation of a word's sentence, and the words the word itself turned into. */
+export interface SentenceTranslations {
+  whole: string;
+  /**
+   * The word's own words in the translation: by the engine's word alignment, else the words a translation without
+   * the word lacks. [] when it turned into no word of its own; null when this device cannot tell.
+   */
+  own: string[] | null;
+  /** The language the translation is in. */
+  to: string;
+}
+
+/**
+ * The sense that fits the word in its sentence, read off the translation; -1 when none does.
+ * 1. The word's own words in the translation choose: húmedo is "damp", era is "was" (ser, "to be").
+ * 2. A word that turned into no word of its own (or only into "the", "of") does a grammar job: its first grammar
+ *    sense (的 in 美味的野草: the particle, not the adjective "bright; clear").
+ * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
+ */
+export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations): number {
+  if (senses.length === 0) return -1;
+  const { whole, own, to } = translations;
+  const meanings = senses.map((sense) => sense.text);
+  const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
+  if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
+    const fit = senseFittingTranslation(meanings, own.join(' '), to);
+    if (fit >= 0) return fit;
+  }
+  if (telling && telling.length === 0) return senses.findIndex(grammarSense);
+  // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
+  return own === null ? senseFittingTranslation(meanings, whole, to) : -1;
+}
+
+/**
+ * A sense that says what a word does rather than what it means: one in a grammar word class, or one that gives no
+ * English word, only a description in brackets (CC-CEDICT's "(used before a verb to indicate an action in progress)").
+ */
+function grammarSense(sense: SenseLine): boolean {
+  return GRAMMAR_CLASSES.has(sense.partOfSpeech.toLowerCase()) || /^\([^()]*\)$/.test(sense.text.trim());
+}
+
+/** The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when unknown. */
+export function ownWords(translations: SentenceTranslations | null): string | null {
+  const own = translations?.own;
+  return own && own.length > 0 && own.length <= MOST_WORDS ? own.join(' ') : null;
 }

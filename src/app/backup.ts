@@ -42,7 +42,7 @@ import {
 } from './backup-records';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
-import { chosenStartSteps, cleanStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
+import { chosenStartSteps, cleanStartSteps, storedStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
@@ -454,8 +454,9 @@ const SETTINGS: Setting[] = [
     key: START_STEPS_KEY,
     format: 'json',
     clean: (v) => {
+      // Kept as stored, each step under its code (steps.ts, storedStep).
       const steps = cleanStartSteps(v);
-      return Object.keys(steps).length > 0 ? steps : undefined;
+      return Object.keys(steps).length > 0 ? storedStartSteps(steps) : undefined;
     },
     apply: (v) => {
       chosenStartSteps.value = cleanStartSteps(v);

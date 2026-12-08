@@ -15,6 +15,12 @@ The format (read by src/forms/paradigms.ts):
 A cell with two forms keeps the first. Forms with a space or a hyphen are left out. Nothing is made up: a cell
 Wiktionary does not fill stays empty, apart from an adjective that is the same for both genders, whose feminine
 singular is the word itself.
+
+Korean (ko): verbs and adjectives take the forms of the first table on their page (the forms without the honorific
+-시-, which a second table holds), each cell by its speech level and sentence type. Korean nouns do not change; they
+take particles, which Wiktionary does not list per noun. A noun's row holds the noun with its common particles, each
+picked by the one rule every grammar gives: after a final consonant 은, 이, 을, 과, 으로 (but 로 after ㄹ), else 는,
+가, 를, 와, 로.
 """
 import gzip, json, sys, unicodedata
 
@@ -33,6 +39,45 @@ def noun_gender(d):
 def tense(cell, tags, skip=()):
     return [(f'{cell}.{p}', tags | ptags, set(skip)) for p, ptags in PERSONS]
 
+def ko_levels(cell, tags):
+    """The four speech levels of a Korean sentence type: plain (한다), casual (해), polite (해요), formal polite (합니다)."""
+    return [(f'{cell}.plain', {'formal'} | tags, {'polite'}), (f'{cell}.casual', {'informal'} | tags, {'polite'}),
+            (f'{cell}.polite', {'informal', 'polite'} | tags, set()), (f'{cell}.formal', {'formal', 'polite'} | tags, set())]
+
+KO_VERB = ([('dict', None, None)] + ko_levels('st.now', {'indicative', 'non-past'}) + ko_levels('st.past', {'indicative', 'past'}) + ko_levels('st.will', {'assertive'}) +
+           ko_levels('q.now', {'interrogative', 'non-past'}) + ko_levels('q.past', {'interrogative', 'past'}) +
+           ko_levels('cmd', {'imperative'}) + ko_levels('lets', {'hortative'}) +
+           [('and', {'conjunctive'}, set()), ('so', {'causative', 'informal'}, {'polite'}), ('because', {'causative', 'formal', 'polite'}, set()),
+            ('but', {'contrastive', 'formal'}, set()), ('while', {'contrastive', 'informal'}, {'polite'}), ('if', {'conditional', 'formal'}, set()),
+            ('must', {'conditional', 'informal'}, set()), ('to', {'motive-form'}, set()),
+            ('mod.now', {'determiner', 'present'}, set()), ('mod.past', {'determiner', 'past'}, set()), ('mod.will', {'determiner', 'future'}, set()),
+            ('noun', {'noun-from-verb', 'informal'}, {'past'})])
+
+KO_PARTICLES = [('topic', '은', '는'), ('subject', '이', '가'), ('object', '을', '를'), ('of', '의', '의'), ('at', '에', '에'),
+                ('in', '에서', '에서'), ('toward', '으로', '로'), ('with', '과', '와'), ('also', '도', '도'), ('only', '만', '만'),
+                ('to', '에게', '에게')]
+
+def ko_final(word):
+    """The final consonant of a Hangul word's last syllable: 0 for none, 8 for ㄹ; -1 when it does not end in Hangul."""
+    code = ord(word[-1]) - 0xAC00
+    return code % 28 if 0 <= code < 11172 else -1
+
+def ko_noun(word):
+    final = ko_final(word)
+    if final < 0: return None
+    return [word + (after_vowel if final == 0 or (cell == 'toward' and final == 8) else after_consonant) for cell, after_consonant, after_vowel in KO_PARTICLES]
+
+def first_table(forms):
+    """A Korean page's first table of forms: those before the second table begins (the honorific forms)."""
+    kept, tables = [], 0
+    for f in forms:
+        if 'inflection-template' in f.get('tags', []):
+            tables += 1
+            if tables > 1: break
+            continue
+        kept.append(f)
+    return kept
+
 LANGS = {
     'es': {
         'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.pret', {'indicative', 'preterite'}) +
@@ -45,6 +90,10 @@ LANGS = {
                  ('inf', {'infinitive'}, set()), ('ger', {'gerund'}, set()), ('part', {'participle', 'past'}, {'feminine', 'plural'})],
         'noun': [('sg', None, None), ('pl', {'plural'}, {'feminine'}), ('f.sg', {'feminine'}, {'plural', 'diminutive', 'augmentative'}), ('f.pl', {'feminine', 'plural'}, set())],
         'adj': [('m.sg', None, None), ('f.sg', {'feminine'}, {'plural', 'superlative', 'comparative', 'diminutive'}), ('m.pl', {'masculine', 'plural'}, set()), ('f.pl', {'feminine', 'plural'}, set())],
+    },
+    'ko': {
+        'verb': KO_VERB,
+        'noun': [(cell, None, None) for cell, *_ in KO_PARTICLES],
     },
 }
 
@@ -66,10 +115,18 @@ def main():
         try: d = json.loads(line)
         except ValueError: continue
         kind = d.get('pos')
+        if lang == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
         if kind not in kinds or not d.get('word'): continue
         word = norm(d['word'])
         if ' ' in word or '-' in word: continue
-        forms = [(norm(f['form']), set(f.get('tags', []))) for f in d.get('forms', []) if f.get('form') and f.get('tags')]
+        if lang == 'ko' and kind == 'noun':
+            senses = d.get('senses', [])
+            if not senses or all('form-of' in (x.get('tags') or []) or x.get('form_of') for x in senses): continue
+            cells = ko_noun(word)
+            if cells and (word, kind) not in entries: entries[(word, kind)] = (cells, None)
+            continue
+        raw = first_table(d.get('forms', [])) if lang == 'ko' else d.get('forms', [])
+        forms = [(norm(f['form']), set(f.get('tags', []))) for f in raw if f.get('form') and f.get('tags')]
         forms = [(f, t) for f, t in forms if ' ' not in f and '-' not in f and f != '-' and not (t & SKIP_ALWAYS)]
         if not forms: continue
         cells = []

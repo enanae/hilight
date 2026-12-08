@@ -21,7 +21,7 @@ export function PracticeLevelsHelp(): JSX.Element {
   return (
     <div class="help-touch help-practice-levels">
       <h3>How practice uses your levels</h3>
-      <p>Practice has three steps: Recognise (pick the definition from three), Remember (recall the definition), and Produce (recall the word from its definition). Your levels set the step a word starts on.</p>
+      <p>Practice has four steps: Recognise (pick the definition from three), Remember (recall the definition), Choose (pick the word that fits the sentence from three), and Produce (recall the word from its definition). Your levels set the step a word starts on.</p>
       <div class="help-levels-drawing" style={{ '--columns': config.length }} role="table" aria-label="The step each level starts on">
         <div role="row" class="help-levels-row">
           {config.map((level) => (

@@ -22,10 +22,12 @@
 .running-head::after {
   content: '';
   position: absolute;
-  top: 100%;
+  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
+  top: calc(100% + var(--shelf-h, 0px));
   width: var(--layer-radius);
   height: var(--layer-radius);
   pointer-events: none;
+  transition: top var(--dur-panel, 0.2s) ease;
 }
 .running-head::before {
   left: 0;
@@ -60,16 +62,30 @@
   white-space: nowrap;
 }
 
-/* The shelf slides down over the page from under the name. */
+/* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
+   it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
 .shelf {
   position: absolute;
   top: 100%;
   inset-inline: 0;
   max-height: calc(100dvh - var(--hl-head-h));
   overflow-y: auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-menu);
+  background: var(--desk);
+}
+/* Only while the shelf is open: a transform makes the page a frame for what is fixed inside it, which the page turn
+   and the word's sheet measure against. */
+.reader-content-area {
+  transition: transform var(--dur-panel, 0.2s) ease;
+}
+.running-head.shelf-open ~ .reader-content-area {
+  transform: translateY(var(--shelf-h, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-content-area,
+  .running-head::before,
+  .running-head::after {
+    transition: none;
+  }
 }
 
 .shelf[hidden] {
@@ -1720,6 +1736,80 @@
 }
 .word-panel-low-fact {
   color: var(--text-muted);
+}
+/* The dictionary form after the word, as a dictionary prints it: in ink and in the book's face (WP4). */
+.word-panel-low-base {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+/* The reading over the word, as furigana or pinyin are printed: in ink and large enough to read (WP4). */
+.word-panel-low-word rt,
+.word-panel-low-base rt {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  ruby-position: over;
+}
+.word-panel-low:has(rt) {
+  padding-top: 8px;
+}
+/* The definition takes up to two lines, then ends with three dots (WP5): the sheet grows upwards for it. */
+.word-panel-low-sheet .word-panel-low-row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  /* As tall as a button, so that Show definition fits without the line growing (LP2). */
+  min-height: var(--target-min);
+  align-content: center;
+}
+.word-panel-low-sheet .word-panel-low-gloss {
+  flex: 1 1 12rem;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
+.word-panel-low:has(.word-panel-low-actions-wrap) {
+  flex-wrap: wrap;
+}
+.word-panel-low-actions-wrap {
+  flex: 1 0 100%;
+  cursor: auto;
+}
+.word-panel-low-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0 4px;
+  white-space: nowrap;
+}
+.word-panel-low-actions > .panel-button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+.word-panel-low-actions > .word-panel-low-listen {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-actions > .word-panel-low-listen svg {
+  width: 18px;
+  height: 18px;
+}
+/* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
+.word-panel-low-actions > .word-panel-low-fix {
+  margin-inline-start: 4px;
+}
+@media (max-width: 340px) {
+  .word-panel-low-actions > .panel-button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+.word-panel-low-translation {
+  padding: 2px 0 6px;
 }
 .word-panel-low-show {
   flex: none;

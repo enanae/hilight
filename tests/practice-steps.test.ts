@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { chapterAhead, knewLately, knownThere, readiness, restAhead, scanAhead, sliceWords, wordCount, PAGE_WORDS, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, threeChoices } from '../src/practice/choices';
-import { REMEMBER, RECOGNISE, SAY_IT, spreadSteps, startSteps, stepAfter, stepChangeText, stepNow, suggestion } from '../src/practice/steps';
+import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
 
 const levels = (n: number): LevelConfig => [
@@ -13,56 +13,78 @@ const levels = (n: number): LevelConfig => [
 ];
 
 describe('steps', () => {
-  it('spreads one to four levels over the three steps', () => {
+  it('spreads one to four levels over the four steps', () => {
     expect(spreadSteps(1)).toEqual([RECOGNISE]);
     expect(spreadSteps(2)).toEqual([RECOGNISE, REMEMBER]);
-    expect(spreadSteps(3)).toEqual([RECOGNISE, REMEMBER, SAY_IT]);
-    expect(spreadSteps(4)).toEqual([RECOGNISE, REMEMBER, REMEMBER, SAY_IT]);
+    expect(spreadSteps(3)).toEqual([RECOGNISE, CHOOSE, PRODUCE]);
+    expect(spreadSteps(4)).toEqual([RECOGNISE, REMEMBER, CHOOSE, PRODUCE]);
+  });
+
+  it('stores Produce under the code it had before Choose came, and Choose under a new one', () => {
+    expect(storedStep(PRODUCE)).toBe(2);
+    expect(storedStep(CHOOSE)).toBe(3);
+    expect(storedStep(2)).toBe(PRODUCE);
+    expect(storedStep(REMEMBER)).toBe(REMEMBER);
+    expect(readStartStep(2)).toBe(PRODUCE);
+    expect(readStartStep('off')).toBe('off');
+    expect(readStartStep(7)).toBeUndefined();
+    expect(writeStartStep(CHOOSE)).toBe(3);
   });
 
   it('takes the reader\'s own starting steps over the spread', () => {
     expect([...startSteps(levels(3), { '3': 'off' }).entries()]).toEqual([
       [1, RECOGNISE],
       [3, 'off'],
-      [4, SAY_IT],
+      [4, PRODUCE],
     ]);
   });
 
   it('keeps a word\'s own step while it stays at its level, else its level\'s', () => {
-    expect(stepNow({ step: SAY_IT, level: 1 }, 1, RECOGNISE)).toBe(SAY_IT);
-    expect(stepNow({ step: SAY_IT, level: 1 }, 3, REMEMBER)).toBe(REMEMBER);
+    expect(stepNow({ step: PRODUCE, level: 1 }, 1, RECOGNISE)).toBe(PRODUCE);
+    expect(stepNow({ step: PRODUCE, level: 1 }, 3, REMEMBER)).toBe(REMEMBER);
     expect(stepNow(undefined, 1, REMEMBER)).toBe(REMEMBER);
   });
 
-  it('moves one step up or down, and passes Say it', () => {
+  it('moves one step up or down, and passes Produce', () => {
     expect(stepAfter(RECOGNISE, true)).toEqual({ step: REMEMBER, passed: false });
     expect(stepAfter(RECOGNISE, false)).toEqual({ step: RECOGNISE, passed: false });
-    expect(stepAfter(SAY_IT, false)).toEqual({ step: REMEMBER, passed: false });
-    expect(stepAfter(SAY_IT, true)).toEqual({ step: SAY_IT, passed: true });
-    expect(stepChangeText(RECOGNISE, true)).toBe('moved from Recognise to Remember');
-    expect(stepChangeText(REMEMBER, false)).toBe('back to Recognise');
-    expect(stepChangeText(SAY_IT, true)).toBe('passed Produce');
+    expect(stepAfter(REMEMBER, true)).toEqual({ step: CHOOSE, passed: false });
+    expect(stepAfter(CHOOSE, true)).toEqual({ step: PRODUCE, passed: false });
+    expect(stepAfter(PRODUCE, false)).toEqual({ step: CHOOSE, passed: false });
+    expect(stepAfter(PRODUCE, true)).toEqual({ step: PRODUCE, passed: true });
+    expect(missedText(REMEMBER)).toBe('back to Remember');
+    expect(missedText(RECOGNISE)).toBe('stays at Recognise');
+  });
+
+  it('goes from Remember straight to Produce, both ways, on a path without Choose', () => {
+    expect(stepAfter(REMEMBER, true, WITHOUT_CHOOSE)).toEqual({ step: PRODUCE, passed: false });
+    expect(stepAfter(PRODUCE, false, WITHOUT_CHOOSE)).toEqual({ step: REMEMBER, passed: false });
+    // A word whose level starts at Choose counts as at Produce there.
+    expect(stepAfter(CHOOSE, true, WITHOUT_CHOOSE)).toEqual({ step: PRODUCE, passed: true });
+    expect(stepAfter(CHOOSE, false, WITHOUT_CHOOSE)).toEqual({ step: REMEMBER, passed: false });
   });
 
   it('suggests one level up once a word climbs into its step, and Known once it passes Say it', () => {
     const config = levels(3);
     const starts = startSteps(config, {});
-    expect(suggestion(config, starts, 1, REMEMBER, false)).toEqual({ to: 3 });
-    expect(suggestion(config, starts, 3, SAY_IT, false)).toEqual({ to: 4 });
+    expect(suggestion(config, starts, 1, REMEMBER, false)).toBeNull();
+    expect(suggestion(config, starts, 1, CHOOSE, false)).toEqual({ to: 3 });
+    expect(suggestion(config, starts, 3, PRODUCE, false)).toEqual({ to: 4 });
     // Past Say it, Known is offered even with a practised level above (fix story FS1).
-    expect(suggestion(config, starts, 3, SAY_IT, true)).toEqual({ to: KNOWN });
-    expect(suggestion(config, starts, 4, SAY_IT, true)).toEqual({ to: KNOWN });
-    expect(suggestion(config, starts, 4, SAY_IT, false)).toBeNull();
+    expect(suggestion(config, starts, 3, PRODUCE, true)).toEqual({ to: KNOWN });
+    expect(suggestion(config, starts, 4, PRODUCE, true)).toEqual({ to: KNOWN });
+    expect(suggestion(config, starts, 4, PRODUCE, false)).toBeNull();
     // Climbing back to its own level's step after a miss suggests nothing.
     expect(suggestion(config, starts, 3, REMEMBER, false)).toBeNull();
-    // Four levels: the two that share Remember are one level apart, never skipped.
+    // Four levels, one on each step: one level up at a time, never skipped.
     const four = levels(4);
     const fourStarts = startSteps(four, {});
-    expect(suggestion(four, fourStarts, 3, SAY_IT, false)).toEqual({ to: 4 });
+    expect(suggestion(four, fourStarts, 3, CHOOSE, false)).toEqual({ to: 4 });
+    expect(suggestion(four, fourStarts, 4, PRODUCE, false)).toEqual({ to: 5 });
     // A level not practised is passed over.
-    expect(suggestion(config, startSteps(config, { '3': 'off' }), 1, SAY_IT, false)).toEqual({ to: 4 });
+    expect(suggestion(config, startSteps(config, { '3': 'off' }), 1, PRODUCE, false)).toEqual({ to: 4 });
     // One level: Known after Say it.
-    expect(suggestion(DEFAULT_LEVELS, startSteps(DEFAULT_LEVELS, {}), 1, SAY_IT, true)).toEqual({ to: KNOWN });
+    expect(suggestion(DEFAULT_LEVELS, startSteps(DEFAULT_LEVELS, {}), 1, PRODUCE, true)).toEqual({ to: KNOWN });
   });
 });
 

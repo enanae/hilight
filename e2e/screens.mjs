@@ -40,6 +40,7 @@ import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
 import { openCopies, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
+import { BOTH, CATALOG, catalogFileName } from './screens-catalog.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -98,106 +99,6 @@ const SIZES = {
 };
 /** The set of scenes a size runs: phone or desktop. */
 const family = (size) => SIZES[size].like ?? size;
-const BOTH = ['phone', 'desktop'];
-
-/**
- * Every capture, in order; the number in the file name is the position here, so a
- * state has the same number at both sizes and in every run.
- * [key, file stem, sizes, what it shows]
- */
-const CATALOG = [
-  ['upload', 'upload', BOTH, 'The start screen with no book open.'],
-  ['reading-top', 'reading-top', BOTH, 'A chapter of running prose at its top, with the chapter banner; about a third of the words on screen known, a few learning.'],
-  ['reading-mid', 'reading-mid', BOTH, 'The same chapter further down, mid-chapter, with the same mix of statuses.'],
-  ['popup-senses', 'popup-senses', BOTH, 'The definition popup for a word with several senses.'],
-  ['popup-inflected', 'popup-inflected', BOTH, 'The popup for an inflected form, showing its dictionary form.'],
-  ['popup-name', 'popup-name', BOTH, 'The popup for a word with no entry: "No definition found" and "This is a name".'],
-  ['popup-fix', 'popup-fix', BOTH, 'The same popup with "Fix this word" opened.'],
-  ['desk', 'desk', BOTH, "The desk open over the page, from the footline's ⋯."],
-  ['shelf', 'shelf', BOTH, "The shelf open under the book's name."],
-  ['tip-slip', 'tip-slip', BOTH, 'The first tip in the slip above the footline, its word pulsing in the page (round 6, 1A).'],
-  ['what-changed', 'what-changed', BOTH, 'The one card a reader from the old screen sees, once (round 6, 1G).'],
-  ['contents', 'contents', BOTH, 'The contents panel.'],
-  ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
-  ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
-  ['vocab-menu', 'vocab-menu', BOTH, 'The vocabulary panel with its ⋯ menu open (SP4).'],
-  ['vocab-frequent', 'vocab-frequent', BOTH, 'The vocabulary panel in Most frequent: how often each word comes up, Known left out.'],
-  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word, opened from its row."],
-  ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with only Learning shown.'],
-  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: the top bar and the level row stay put.'],
-  ['settings', 'settings', BOTH, 'Settings, each tab and each page one step in, from its top to its end, one capture per screenful.'],
-  ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
-  ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese language pack, on opening the Japanese book.'],
-  ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
-  ['review-marked', 'review-marked', BOTH, 'The word-by-word mode after 2 (desktop) or the Learning button (phone): the word marked, the definition still on it.'],
-  ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known" (the K key).'],
-  ['toast-backup', 'toast-backup', BOTH, 'The backup reminder, after 200 words were changed since the last backup.'],
-  ['toast-notice', 'toast-notice', BOTH, 'A notice: the word-by-word mode moved into the next chapter.'],
-  ['toast-error', 'toast-error', BOTH, 'An error: a file that is not an epub was chosen.'],
-  ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
-  ['ja-vertical', 'ja-vertical', BOTH, 'Japanese with vertical text on.'],
-  ['ja-vertical-popup', 'ja-vertical-popup', BOTH, 'A definition popup in vertical text.'],
-  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the footline while the word data downloads.'],
-  ['zh-reading', 'zh-reading', BOTH, 'Chinese reading, with the word data in use.'],
-  ['zh-popup', 'zh-popup', BOTH, "A Chinese popup with pinyin and the local dictionary's lines."],
-  ['ar-reading', 'ar-reading', BOTH, 'Arabic reading, right to left.'],
-  ['ar-contents', 'ar-contents', BOTH, 'The contents panel of the Arabic book.'],
-  ['reference-empty', 'reference-empty', ['desktop'], 'The reference pane open beside the book, no file in it.'],
-  ['reference-book', 'reference-book', ['desktop'], 'The reference pane with an epub open in it.'],
-  ['footline-320', 'footline-320', ['phone'], 'Reading at 320 × 640, to see the footline at its narrowest.'],
-  ['focus-footline', 'focus-footline', ['desktop'], 'The footline focused from the keyboard (focus ring).'],
-  ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
-  ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
-  ['levels-settings', 'levels-settings', BOTH, 'Settings → Try on your book → Marks with the default levels.'],
-  ['levels-settings-four', 'levels-settings-four', BOTH, 'Marks with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
-  ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
-  ['levels-popup', 'levels-popup', BOTH, 'The popup\'s status control with four levels.'],
-  ['levels-review', 'levels-review', BOTH, 'The word-by-word mode with four levels: the level buttons and the counts.'],
-  ['levels-vocab', 'levels-vocab', BOTH, 'The vocabulary panel\'s filters with four levels (chips).'],
-  ['levels-six-reading', 'levels-six-reading', BOTH, 'Reading with six levels (the most): underline, tint, coloured text in several colours.'],
-  ['levels-six-review', 'levels-six-review', BOTH, 'The word-by-word mode with six levels: the level buttons and the counts on one screen.'],
-  ['levels-six-settings', 'levels-six-settings', BOTH, 'Marks with six levels.'],
-  ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
-  ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
-  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa", "hablaba" and "era" saved as learning.'],
-  ['practice-front', 'practice-front', BOTH, 'Practice: a card at Recognise, three meanings to pick from.'],
-  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a meaning picked.'],
-  ['practice-remember', 'practice-remember', BOTH, 'Practice: a card at Remember, the meaning hidden until a tap.'],
-  ['practice-remember-shown', 'practice-remember-shown', BOTH, 'Practice: the same card with its meaning shown.'],
-  ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card at Say it, the meaning above the sentence with the word blanked.'],
-  ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
-  ['aa-sheet', 'aa-sheet', BOTH, "The Text sheet open from the desk: text size, colour scheme, line spacing, the page behind it."],
-  ['aa-sheet-changed', 'aa-sheet-changed', BOTH, 'The same after two steps larger and Sepia: the page behind changed while the sheet is open.'],
-  ['start-returning', 'start-returning', BOTH, 'The start page of a reader with a book: Your books, Vocabulary and Practice, Go on reading (SP4).'],
-  ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
-  ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
-  ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
-  ['popup-keys', 'popup-keys', BOTH, 'The word-by-word mode at the last word of chapter 1 after N: the line saying the chapter ends, and on desktop the key hint.'],
-  ['panel-here', 'panel-here', BOTH, 'The word panel on Here: the meaning, the few words of the sentence, Translate the sentence, the tabs, the levels and ‹ Close ›.'],
-  ['panel-recall', 'panel-recall', BOTH, 'Story R7: a Learning word met again opens on Recall: a few words from where it was met before, and Show definition.'],
-  ['panel-recall-shown', 'panel-recall-shown', BOTH, 'The same after Show definition: the first tab shows Here.'],
-  ['panel-meanings', 'panel-meanings', BOTH, 'The word panel on Meanings: the meaning Here shows marked "here".'],
-  ['panel-forms', 'panel-forms', BOTH, 'The word panel on Forms: what form this is, and the forms wearing their marks.'],
-  ['panel-note', 'panel-note', BOTH, 'The word panel on Note: the empty field.'],
-  ['panel-marked', 'panel-marked', BOTH, "The word panel just after a level change: the word and its new level, and Undo, on the panel's top row (MA1)."],
-  ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
-  ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
-  ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
-  ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
-  ['panel-low', 'panel-low', ['phone'], 'Story LP1: the low word sheet a phone opens with: one line (the word, its dictionary form, the definition), the levels and ‹ Close ›.'],
-  ['panel-low-marked', 'panel-low-marked', ['phone'], "Story MA1: the low sheet after a mark has moved it on: the word just marked and Undo on the top row, the sheet's height unchanged."],
-  ['layers-reading', 'layers-reading', ['desktop'], 'Layers: the page with nothing open.'],
-  ['layers-menu', 'layers-menu', ['desktop'], 'Layers: the menu open from the footline.'],
-  ['layers-text', 'layers-text', ['desktop'], 'Layers: Text open.'],
-  ['layers-contents', 'layers-contents', ['desktop'], 'Layers: Contents open.'],
-  ['layers-sort', 'layers-sort', ['desktop'], 'Layers: Sort open.'],
-  ['layers-vocab', 'layers-vocab', ['desktop'], 'Layers: Vocabulary open on its list.'],
-  ['layers-vocab-word', 'layers-vocab-word', ['desktop'], 'Layers: a word opened from the Vocabulary list.'],
-  ['layers-settings', 'layers-settings', ['desktop'], 'Layers: Settings open.'],
-  ['layers-settings-inner', 'layers-settings-inner', ['desktop'], 'Layers: one step into Settings (Text).'],
-  ['layers-practice', 'layers-practice', ['desktop'], 'Layers: Practice open.'],
-  ['layers-word', 'layers-word', ['desktop'], 'Layers: the word card at a word.'],
-];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
 // ─── Build and serve (as run.mjs does) ─────────────────────────────────
@@ -1601,11 +1502,7 @@ function sceneWanted(scene, only) {
   );
 }
 
-function fileName(key, part) {
-  const i = CATALOG_INDEX.get(key);
-  if (i === undefined) throw new Error(`no catalog entry ${key}`);
-  return `${pad(i)}-${CATALOG[i][1]}${part ? `-${part}` : ''}.png`;
-}
+const fileName = catalogFileName;
 
 function writeIndex(options, results, timing, liveRequests) {
   const bookLine = (lang, name) => `- ${name}: ${options.books[lang] ? `\`${basename(options.books[lang])}\`` : lang === 'zh' ? 'none (the test books have no Chinese book)' : 'the generated test book'}`;
@@ -1645,6 +1542,8 @@ function writeIndex(options, results, timing, liveRequests) {
   const sizeOnly = CATALOG.filter(([, , sizes]) => sizes.length === 1);
   lines.push('', 'Captured at one size only, by design: ' + sizeOnly.map(([key, , sizes]) => `\`${fileName(key).replace('.png', '')}\` (${sizes[0]})`).join(', ') + '.', '');
   writeFileSync(join(options.out, 'index.md'), lines.join('\n'));
+  // The same, for tools/screen-library.mjs: which state each file shows, and which states were skipped and why.
+  writeFileSync(join(options.out, 'results.json'), JSON.stringify({ theme: options.theme ?? 'light', results }, null, 1));
 }
 
 async function main() {

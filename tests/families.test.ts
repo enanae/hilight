@@ -55,6 +55,22 @@ describe('a Korean word\'s family, sharing a syllable', () => {
     expect(syllablesOf(KOREAN, '하다')).toEqual([]);
   });
 
+  it('gives a native word, which has no Hanja, the words built from it, and a word built from it that family', () => {
+    const data = {
+      ...KOREAN,
+      words: { ...KOREAN.words, 구름: { g: 'cloud' }, 먹구름: { g: 'dark clouds' }, 비구름: { g: 'rain cloud' } },
+      native: { families: { 구름: ['먹구름', '비구름'] }, roots: { 먹구름: '구름', 비구름: '구름' } },
+    };
+    const own = familyOf(data, '구름')!;
+    expect(own.kind).toBe('roots');
+    expect(own.relatives.map((r) => r.word)).toEqual(['먹구름', '비구름']);
+    expect(own.shared).toBe('구름');
+    expect(own.about).toEqual({ root: '구름' });
+    expect(familyOf(data, '먹구름')!.relatives.map((r) => r.word)).toEqual(['구름', '비구름']);
+    // A Sino-Korean word keeps its syllable family.
+    expect(familyOf(data, '학생')!.key).toBe('학學');
+  });
+
   it('reads a syllable key', () => {
     expect(syllableFacts(KOREAN, '학學')).toEqual({ sound: '학', hanja: '學', meaning: 'to learn' });
   });

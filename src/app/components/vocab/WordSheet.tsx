@@ -25,6 +25,8 @@ import { reader } from '../../actions';
 import { showError } from '../../state';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
+import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -71,7 +73,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} note={props.note} onOpenWord={props.onOpenWord} />}
+      head={<WordHead group={group} language={language} note={props.note} met={occurrences?.[0] ?? null} onOpenWord={props.onOpenWord} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -110,11 +112,16 @@ export function WordSheet(props: Props): JSX.Element {
 }
 
 /** The word in its mark, "to have · verb" on the line under it, its history drawn under that, and the reader's note. */
-function WordHead({ group, language, note, onOpenWord }: { group: WordGroup; language: string; note: string | null; onOpenWord(word: string): void }): JSX.Element {
+function WordHead(props: { group: WordGroup; language: string; note: string | null; met: Occurrence | null; onOpenWord(word: string): void }): JSX.Element {
+  const { group, language, note, met, onOpenWord } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
   const result = useLookup(language, group.key, attempt);
+  // No dictionary entry: the word read off the translation of the first sentence it was met in.
+  const notFound = result !== null && !result.ok && result.reason === 'not-found';
+  const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
+  const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   const definition = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
   return (
     <div class="vt-word-head">
@@ -132,6 +139,8 @@ function WordHead({ group, language, note, onOpenWord }: { group: WordGroup; lan
               {definition[0]}
               {definition[1] && <span class="vt-word-pos"> · {definition[1]}</span>}
             </>
+          ) : fromSentence ? (
+            <FromSentence text={fromSentence} />
           ) : (
             <span class="vb-quiet">
               {result.ok
@@ -452,7 +461,31 @@ function FormsTab({
         <FormTable key={i} table={table} titled={drawn.length > 1} language={language} onPickForm={onPickForm} />
       ))}
       {nounLine && <NounLine table={nounLine} language={language} onPickForm={onPickForm} />}
+      <OutsideTheTable forms={[...times.keys()].filter((form) => !cells.some((c) => c.form === form))} times={times} language={language} onPickForm={onPickForm} />
     </div>
+  );
+}
+
+/**
+ * Forms seen in this book that the table has no cell for (Korean 구름에게로, a noun with two particles): listed under the
+ * tables, so that no form the reader met goes missing from the tab.
+ */
+function OutsideTheTable({ forms, times, language, onPickForm }: { forms: string[]; times: ReadonlyMap<string, number>; language: string; onPickForm(form: string): void }): JSX.Element | null {
+  if (forms.length === 0) return null;
+  const sorted = [...forms].sort((a, b) => times.get(b)! - times.get(a)! || a.localeCompare(b));
+  return (
+    <section class="vt-tense">
+      <h4 class="vt-tense-head">
+        <span>Also in this book</span>
+      </h4>
+      <ul class="vt-plain-forms book-lang" lang={language}>
+        {sorted.map((form) => (
+          <li key={form}>
+            <FormCell form={form} met language={language} onPickForm={onPickForm} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -546,8 +579,9 @@ function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; 
       {always.length === 0 && moodRow}
       {cards.map((card) => (
         <section key={card.title} class="vt-tense">
-          {/* A tense is named ("Present · 4 seen"); a lone noun or adjective grid needs no name (VT17). */}
-          {(!card.grid || titled) && (
+          {/* A tense is named ("Present · 4 seen"); a lone noun or adjective grid needs no name (VT17), but a grid among
+              other cards does (Korean Commands among the joining forms). */}
+          {(!card.grid || titled || cards.length > 1) && (
             <h4 class="vt-tense-head">
               <span>{card.title}</span>
               {card.seen > 0 && (
@@ -583,7 +617,8 @@ function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; 
 function FormGrid({ grid, language, onPickForm }: { grid: LaidGrid; language: string; onPickForm(form: string): void }): JSX.Element {
   const heads = grid.columns.some((c) => c !== '');
   return (
-    <table class="vt-tense-table vt-form-grid">
+    // Three columns (Korean now / past / will) leave each form less room: a narrower label column and smaller forms.
+    <table class={'vt-tense-table vt-form-grid' + (grid.columns.length >= 3 ? ' vt-form-grid-wide' : '')}>
       {heads && (
         <thead>
           <tr>

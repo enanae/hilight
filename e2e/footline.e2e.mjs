@@ -59,12 +59,23 @@ export async function footlineAndDeskOnAPhone(ctx) {
   await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
   await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed' });
 
-  // The book's name opens the shelf, over the page.
+  // The book's name opens the shelf, which pushes the page down whole instead of covering it (Ane, 8 Dec): the
+  // first word moves down by the shelf's height and keeps its line, and no book lies over the page.
   await page.click(before.head.left + (before.head.right - before.head.left) / 2, (before.head.top + before.head.bottom) / 2);
   await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile.current'), { message: 'the shelf with this book' });
-  assert.deepEqual((await layout(page)).first, before.first, 'the text stays where it was under the shelf');
+  await page.waitFor(() => document.getAnimations().length === 0, { message: 'the page moved down' });
+  const pushed = await page.evaluate(() => ({
+    shelf: document.querySelector('#shelf').getBoundingClientRect().toJSON(),
+    page: document.querySelector('#reader-content-area').getBoundingClientRect().toJSON(),
+  }));
+  const under = (await layout(page)).first;
+  assert.ok(pushed.page.top >= pushed.shelf.bottom - 0.5, `the page starts under the shelf (${JSON.stringify(pushed)})`);
+  assert.ok(Math.abs(under.top - before.first.top - pushed.shelf.height) < 1, `the text moves down by the shelf's height (${before.first.top} to ${under.top})`);
+  assert.equal(under.left, before.first.left, 'and keeps its line');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#shelf[hidden]'), { message: 'the shelf folded' });
+  await page.waitFor(() => document.getAnimations().length === 0, { message: 'the page moved back' });
+  assert.deepEqual((await layout(page)).first, before.first, 'the text goes back where it was');
 
   // A long press opens the definition sheet at the foot of the screen, over the footline.
   const rect = await page.wordRect('casa', 0, { scroll: true });

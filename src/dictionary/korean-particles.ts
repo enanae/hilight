@@ -100,7 +100,8 @@ function withoutAttachedNoun(word: string): string[] {
 
 /**
  * Other forms of a Korean word, likeliest first: the word without its particle (연못가에서 → 연못가), then without
- * an attached noun as well (→ 연못), for the dictionary entry when the longer form has none.
+ * an attached noun as well (→ 연못), for the dictionary entry when the longer form has none. A suffix such as the
+ * polite 님 is the analyser's to find (Token.head).
  */
 export function koreanForms(word: string): string[] {
   const stems = withoutParticle(word);

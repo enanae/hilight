@@ -18,6 +18,7 @@ import { retryDefinition } from '../../actions';
 import { wordTab } from '../../panel-state';
 import { language, languageName } from '../../state';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { meaningParts, type Sense } from './senses';
 import type { SentenceWindow } from './sentence-window';
@@ -137,8 +138,7 @@ function Meaning({ word, result, sense, waiting, machine }: { word: string; resu
     <div class="here-meaning here-failed">
       {machine ? (
         <div class="here-sense here-machine">
-          {machine}
-          <span class="here-explanation">Machine translation, from the sentence. No dictionary entry for “{word}”.</span>
+          <FromSentence text={machine} />
         </div>
       ) : (
         <p class="here-note">No definition found for “{word}”</p>

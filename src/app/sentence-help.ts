@@ -1,0 +1,109 @@
+/**
+ * The word's sentence, translated, helping its definition on every screen that shows one (the word panel, Sort,
+ * Practice and the Vocabulary word page) and in every language:
+ * - when the dictionary has several senses, the one that fits the word's part of the translation comes first
+ *   (sense-fit.ts);
+ * - when the dictionary has none, the word's part of the translation stands in for a definition, marked as coming
+ *   from the sentence translation (FromSentence.tsx).
+ *
+ * The word's part of the translation comes from the on-device engine's own word alignment (translateWord), trusted
+ * only when marking the word left the translation as it was. Otherwise, and with the browser's own translator, which
+ * keeps no alignment, it is read off a second translation without the word.
+ *
+ * Sentences are translated only where this device can without a download or a question, so nothing here asks the
+ * reader anything or sends the text anywhere.
+ */
+import { useEffect } from 'preact/hooks';
+import { tokenize, wordKey } from '../text/tokenizer';
+import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport } from '../translate/translator';
+import type { Definition, DictionaryEntry } from '../types';
+import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
+import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
+
+/** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */
+export interface WordInSentence {
+  sentence: string;
+  before: string;
+  word: string;
+  after: string;
+}
+
+/** The sentence cut at the first word whose key `matches`; null when no word of it does. */
+export function splitAtWord(sentence: string, lang: string, matches: (key: string) => boolean): WordInSentence | null {
+  const tokens = tokenize(sentence, lang);
+  const at = tokens.findIndex((token) => token.isWord && matches(wordKey(token, lang)));
+  if (at < 0) return null;
+  const text = (from: number, to?: number) =>
+    tokens
+      .slice(from, to)
+      .map((token) => token.text)
+      .join('');
+  return { sentence, before: text(0, at), word: tokens[at]!.text, after: text(at + 1) };
+}
+
+/**
+ * The sentence's translation and the word's part of it, once this device has made them; null until then, or where it
+ * cannot translate without a download or a question. Re-renders when they arrive.
+ */
+export function useSentenceTranslations(around: WordInSentence | null, from: string): SentenceTranslations | null {
+  const to = targetLanguage(from);
+  const key = around ? `${around.before}\u0000${around.word}\u0000${around.after}` : null;
+  useEffect(() => {
+    if (!around) return;
+    let live = true;
+    void (async () => {
+      if ((await translationSupport(from, to)) !== 'ready' || !live) return;
+      const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
+      if (live && !trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [key, from, to]);
+  return knownSentenceTranslations(around, from);
+}
+
+const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();
+
+/** Whether the engine's alignment can be read: marking the word left the translation as it was. */
+function trusted(word: { sentence: string } | null | undefined, whole: string): boolean {
+  return !!word && same(word.sentence, whole);
+}
+
+/** The sentence's translation and the word's part of it, as far as this page has them, translating nothing; reads translationsVersion. */
+export function knownSentenceTranslations(around: WordInSentence | null, from: string): SentenceTranslations | null {
+  if (!around) return null;
+  const to = targetLanguage(from);
+  const whole = knownTranslation(around.sentence, from, to);
+  if (whole === null) return null;
+  const word = knownWordTranslation(around.before, around.word, around.after, from, to);
+  if (trusted(word, whole)) return { whole, own: word!.words, to };
+  const without = knownTranslation(sentenceWithout(around.before, around.after), from, to);
+  const added = without === null ? null : wordsAdded(whole, without);
+  return { whole, own: added && added.length <= MOST_WORDS ? added : null, to };
+}
+
+/** The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be. */
+export function wordFromSentence(translations: SentenceTranslations | null): string | null {
+  return ownWords(translations);
+}
+
+/**
+ * The entry with the sense its sentence's translation fits moved first; the entry itself when none fits. The word's own
+ * senses and its dictionary form's are weighed together: "era" in "la letra era elegante" is "was", so ser's "to be"
+ * comes first, before the noun "era, age"; the other senses of ser stay under ser.
+ */
+export function entryFittingSentence(entry: DictionaryEntry, translations: SentenceTranslations | null): DictionaryEntry {
+  if (!translations) return entry;
+  const own = entry.definitions.filter((d) => !d.formOf);
+  const lemma = (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf);
+  const senses = [...own, ...lemma];
+  if (senses.length < 2) return entry;
+  const fitted = fittingSense(senses, translations);
+  if (fitted <= 0 || (own.length === 0 && fitted === 0)) return entry;
+  const first = senses[fitted]!;
+  const firstOf = (list: Definition[]) => [first, ...list.filter((d) => d !== first)];
+  if (fitted < own.length) return { ...entry, definitions: firstOf(entry.definitions) };
+  if (own.length === 0) return { ...entry, lemmaDefinitions: firstOf(entry.lemmaDefinitions ?? []) };
+  return { ...entry, definitions: [first, ...entry.definitions], lemmaDefinitions: (entry.lemmaDefinitions ?? []).filter((d) => d !== first) };
+}

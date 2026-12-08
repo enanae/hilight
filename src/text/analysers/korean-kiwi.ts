@@ -37,7 +37,7 @@ import { normalizeWord } from '../tokenizer';
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
-import { koreanLemma, type Morpheme } from './korean';
+import { koreanHead, koreanLemma, type Morpheme } from './korean';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
 import { ownBuffer, PreparedAnalyser, readyForBook, startAnalyserWorker, type PiecesBackend, type Segment } from './prepared';
 
@@ -144,6 +144,8 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): Token {
   const { joined, parts } = joinCompounds(joinHeadwords(readable(morphemes)));
   const lemma = koreanLemma(joined) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
+  const head = koreanHead(joined);
+  if (head) token.head = normalizeWord(head, 'ko');
   // Parts only for a word saved as the compound itself, not one that goes on with 하다 or 되다.
   if (parts && normalizeWord(parts.join(''), 'ko') === token.lemma) token.parts = parts;
   return token;
