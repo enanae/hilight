@@ -18,7 +18,7 @@ async function openBook(ctx, settings = {}) {
   await page.goto(ctx.appUrl);
   await page.evaluate((s) => {
     for (const [key, value] of Object.entries(s)) localStorage.setItem(key, value);
-  }, { 'hilight-word-mode-move-on': 'off', ...settings });
+  }, { 'hilight-word-mode-move-on': 'off', 'hilight-test-learning-words': 'on', ...settings });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -105,7 +105,7 @@ export async function phoneLearningWordOpensOnRecallAndShowUncovers(ctx) {
 }
 
 export async function phoneCoverSwitchedOffOpensLearningWordsOnHere(ctx) {
-  const page = await openBook(ctx, { 'hilight-cover-learning': 'off' });
+  const page = await openBook(ctx, { 'hilight-test-learning-words': 'off' });
   await define(page, 'casa');
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
