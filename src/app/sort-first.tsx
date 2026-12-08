@@ -12,7 +12,8 @@ import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { readingStarted, sortBeforeReading } from './sort';
-import { languageName, modal } from './state';
+import { languageName, modal, wordSplitting } from './state';
+import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
 import { shelf } from './shelf';
 import { Modal } from './components/Modal';
@@ -60,8 +61,6 @@ export const sortFirstOffered = signal(false);
 export interface BeforeYouStart {
   lang: string;
   asksTap: boolean;
-  /** A few words from the book's first lines, for the sample under each answer. */
-  sample: string[];
   answer(knowsSome: boolean | null): void;
 }
 export const beforeYouStart = signal<BeforeYouStart | null>(null);
@@ -98,17 +97,10 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   // On a device with no touch screen a tap does nothing: the row is left out (QM7, R18).
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch();
   if (asksTap) keepTapChoice();
-  // From the first lines of running text, not a chapter's heading.
-  // Optional: a test's reader may have no page to read words from.
-  const sample = (reader.wordsOnScreen?.() ?? [])
-    .filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'))
-    .slice(0, 3)
-    .map((word) => word.span.textContent ?? '');
   return new Promise((resolve) => {
     beforeYouStart.value = {
       lang,
       asksTap,
-      sample,
       answer(knowsSome) {
         beforeYouStart.value = null;
         if (modal.peek() === 'before') modal.value = null;
@@ -123,6 +115,15 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   });
 }
 
+/** A few words from the book's first lines on screen, not a chapter's heading, for the sample under each answer. */
+function sampleWords(): string[] {
+  // Optional: a test's reader may have no page to read words from.
+  return (reader.wordsOnScreen?.() ?? [])
+    .filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'))
+    .slice(0, 3)
+    .map((word) => word.span.textContent ?? '');
+}
+
 /**
  * The setup page (SP5, drawing 02): "Before you start" over the book, never inside it. Two pick-one rows on cards, each
  * with what it does drawn or said in one line, and "Open the book". Nothing is chosen for the reader: Open the book
@@ -134,11 +135,15 @@ export function BeforeYouStartPage(): JSX.Element | null {
   if (!asked) return null;
   const name = languageName(asked.lang);
   const marks = !tapGivesMeaning(gestureScheme.value);
-  const [first, ...rest] = asked.sample;
+  // Read at each drawing: a word list that arrives while the page is up (Thai, Vietnamese) splits the book's words again.
+  void wordSplitting.value;
+  const sample = sampleWords();
+  const [first, ...rest] = sample;
+  const space = writtenWithoutSpaces(asked.lang) ? '' : ' ';
   const words = (underlined: (i: number) => boolean) =>
-    asked.sample.map((word, i) => (
+    sample.map((word, i) => (
       <span key={i}>
-        {i > 0 && ' '}
+        {i > 0 && space}
         {underlined(i) ? <span class="before-sample-unknown">{word}</span> : word}
       </span>
     ));
