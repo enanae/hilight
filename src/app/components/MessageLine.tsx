@@ -8,6 +8,7 @@ import { language, levels } from '../state';
 import { reader } from '../actions';
 import { levelSample } from '../../levels/sample';
 import type { Level } from '../../types';
+import type { LevelChange } from '../state';
 import { levelInMessage, wordAndState } from '../message-words';
 import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
@@ -28,6 +29,8 @@ export interface MessageLineProps {
   kind: MessageKind;
   /** The level of the word the message is about, when its words do not name it. */
   level?: Level | undefined;
+  /** Many words moved between two levels: drawn as their "Aa" samples, before → after, in place of the words (GR6). */
+  change?: LevelChange | undefined;
   /** The tip's own drawing, for a tip. */
   tipMark?: ComponentChildren;
   undo?: (event: MouseEvent) => void;
@@ -75,9 +78,31 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
   );
 }
 
+/**
+ * A change of many words drawn, not told (guidelines round GR6, style guide part 9): the "Aa" of the level they left, an
+ * arrow, and the "Aa" of the level they took, as the level row draws them. The message's words are still read out.
+ */
+function ChangeDrawn({ text, change }: { text: string; change: LevelChange }): JSX.Element {
+  const sample = levelSample(language.value);
+  return (
+    <>
+      <span class="message-line-mark message-line-change-drawn" aria-hidden="true">
+        <LevelMark level={change.from} class="message-line-sample book-lang" lang={language.value}>
+          {sample}
+        </LevelMark>
+        <Icon name="arrow-right" size={18} class="message-line-arrow" />
+        <LevelMark level={change.to} class="message-line-sample book-lang" lang={language.value}>
+          {sample}
+        </LevelMark>
+      </span>
+      <p class="message-line-text visually-hidden">{text}</p>
+    </>
+  );
+}
+
 export function MessageLine(props: MessageLineProps): JSX.Element {
-  const { text, kind, undo, action, onClose } = props;
-  const mark = <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
+  const { text, kind, undo, action, onClose, change } = props;
+  const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
   const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', reader.vertical?.value === true && 'message-line-vertical', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...props.rest}>
@@ -86,7 +111,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
       </button>
       {/* Beside "hermana: Learning" the sample sits on the words' own baseline, inside their line. */}
       {!wordAndState(text) && mark}
-      <Words text={text} detail={props.detail} mark={wordAndState(text) ? mark : null} />
+      {change ? <ChangeDrawn text={text} change={change} /> : <Words text={text} detail={props.detail} mark={wordAndState(text) ? mark : null} />}
       {undo && <UndoButton message={text} onUndo={undo} />}
       {action && (
         <button type="button" class="btn btn-secondary btn-small message-line-act" onClick={() => action.run()}>

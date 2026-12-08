@@ -192,7 +192,7 @@ export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx)
   assert.equal(await page.evaluate(() => document.querySelectorAll('.vocab-aside-list li').length), 1, 'one word left');
 }
 
-/** The sorting pile shows a name with its capital, on its card and in the line about the last answer. */
+/** The sorting pile shows a name with its capital, on its card and on Undo, which names the last answer (GR3). */
 export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   const page = await openNames(ctx);
   await page.openPlace('Sort');
@@ -205,8 +205,11 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
     seen.push(word);
     await page.key('x');
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: `the card after ${word}` }, word);
-    const line = await page.evaluate(() => document.querySelector('.sort-top')?.innerText ?? document.querySelector('.sort')?.innerText.split('\n')[0] ?? '');
-    if (/^[A-ZÁÉÍÓÚÑ]/.test(word)) assert.match(line, new RegExp(`${word}: Ignored`), `the line names ${word} as written`);
+    const line = await page.evaluate(() => document.querySelector('.sort-undo')?.title ?? '');
+    if (/^[A-ZÁÉÍÓÚÑ]/.test(word)) {
+      assert.match(line, new RegExp(`${word}: Ignored`), `Undo's title names ${word} as written`);
+      assert.ok(await page.evaluate((w) => document.querySelector('.sort-undo')?.textContent.startsWith(`Undo ${w.slice(0, 9)}`), word), `Undo names ${word} with its capital`);
+    }
     if (seen.length < 20) {
       const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.sort-dots i')].map((d) => Math.round(d.getBoundingClientRect().top + d.getBoundingClientRect().height / 2))).size);
       assert.equal(rows, 1, `the dots stay on one row beside "${line}"`);

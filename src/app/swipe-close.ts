@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed, springFrames } from './drag-motion';
+import { PULLED_UP } from './pull-up';
 
 /** How far down a finger moves to close. */
 export const SWIPE_PX = 90;
@@ -103,7 +104,12 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     if (!ended?.following) return;
     const touch = event.changedTouches?.[0];
     const speed = touch ? ended.speed.at(touch.clientY, event.timeStamp) : 0;
-    if (event.type !== 'touchcancel' && swipeCloses(ended.down, speed)) leave(ended.down, speed);
+    const closes = event.type !== 'touchcancel' && swipeCloses(ended.down, speed);
+    // A low sheet pulled all the way up (pull-up.ts) comes back down to its own height first, as on an iPhone.
+    if (closes && root.classList.contains(PULLED_UP)) {
+      root.classList.remove(PULLED_UP);
+      rest();
+    } else if (closes) leave(ended.down, speed);
     else springBack(ended.down, speed);
   }
 

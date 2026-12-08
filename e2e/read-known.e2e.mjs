@@ -25,7 +25,7 @@ async function contentsNotes(page) {
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
   await page.settled({ atLeast: 300 });
   const notes = await page.evaluate(() =>
-    Object.fromEntries([...document.querySelectorAll('#toc-panel .toc-link')].map((b) => [b.querySelector('.toc-name').textContent.trim(), [b.querySelector('.toc-note')?.textContent, b.querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ')])),
+    Object.fromEntries([...document.querySelectorAll('#toc-panel .toc-link')].map((b) => [b.querySelector('.toc-name').textContent.trim(), [b.querySelector('.toc-number-read')?.textContent, b.querySelector('.toc-note')?.textContent, b.querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ')])),
   );
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed' });

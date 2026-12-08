@@ -24,15 +24,17 @@ describe('markChapterKnown', () => {
     mark.mockResolvedValue({ previous: Array.from({ length: 1338 }, (_, i) => ({ word: `w${i}`, level: 0 as const })), kept: 0, count: 1338 });
     await markChapterKnown();
     expect(message()).toBe('Marked 1,338 words Known.');
+    // Drawn as Unknown → Known in the message line.
+    expect(toasts.value.find((t) => t.kind === 'undo')?.change).toEqual({ from: 0, to: 2 });
   });
 
-  it('says how many learning words it left alone', async () => {
+  it('leaves the learning words it kept out of the message: the page shows them in their mark (GR6)', async () => {
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2, count: 2 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 2 words Known, 2 learning kept.');
+    expect(message()).toBe('Marked 2 words Known.');
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1, count: 1 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1 word Known, 1 learning kept.');
+    expect(message()).toBe('Marked 1 word Known.');
   });
 
   it('undoes only the words not changed since', async () => {

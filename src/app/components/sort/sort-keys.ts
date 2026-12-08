@@ -25,7 +25,8 @@ export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (target?.closest('input, select, textarea')) return false;
   const key = keyName(event);
   if ((key === 'Enter' || key === 'Space') && target?.closest('button')) return false;
-  const button = buttonFor(root, key);
+  // The frame around the sort holds its Undo and Ignore on a phone (FrameSlot); the sort itself, anywhere else.
+  const button = buttonFor(root, key) ?? buttonFor(root.closest('.frame') ?? root, key);
   if (!button) return false;
   event.preventDefault();
   event.stopPropagation();

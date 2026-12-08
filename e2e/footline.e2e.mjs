@@ -41,7 +41,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Text', 'Contents', 'Sort', 'History', 'Backup', 'Settings', 'Help']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
   const open = await layout(page);
   const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
   assert.ok(desk.bottom <= foot && foot - desk.bottom < 12 && desk.top >= 0, `the menu rises from just above the footline (${JSON.stringify(desk)}, footline at ${foot})`);

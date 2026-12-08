@@ -688,6 +688,12 @@ export interface WordContext {
 
 // ─── Toasts ──────────────────────────────────────────────────────────
 
+/** Many words moved from one level to another ("Marked 162 words Known"): from Unknown to Known, say. */
+export interface LevelChange {
+  from: Level;
+  to: Level;
+}
+
 export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
@@ -696,6 +702,8 @@ export interface Toast {
   undo?: () => Promise<unknown>;
   /** The level of the word an undo is about, for its "Aa" mark, when the message does not name it. */
   level?: Level;
+  /** Many words moved from one level to another: drawn as the two "Aa" samples, before → after, in place of the words. */
+  change?: LevelChange;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -798,10 +806,10 @@ export const undoTarget: { current: ((message: string, undo: () => Promise<unkno
  * Offer to undo an action: in the panel's top row while an action of the panel runs (undoTarget), in the action's own
  * place when it has one (`at`, story MA4), else as a toast.
  */
-export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }): void {
+export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }, change?: LevelChange): void {
   if (undoTarget.current) undoTarget.current(message, undo);
   else if (at) sayInPlace(at.place, at.key, message, undo);
-  else showToast({ kind: 'undo', message, undo });
+  else showToast({ kind: 'undo', message, undo, ...(change && { change }) });
 }
 
 /** Offer to undo an answer about one word, whose level the message does not name ("leer: Knew it"). */

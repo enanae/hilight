@@ -809,13 +809,115 @@ button.sort-list-row:focus-visible {
 .give-done-back {
   min-height: 48px;
 }
-/* Hidden for "Most common in this book", but its room is kept (R19: the Sort button moved 80 px). */
-.sort-how-many[hidden] {
-  display: block;
-  visibility: hidden;
-}
 
 /* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
 .sort-round-end .vt-share {
   margin-bottom: var(--space-6);
+}
+
+/* === Sort as a low sheet over the page (guidelines round GR2, GR3) ===
+   On a phone Sort lies over the book, as tall as what it holds: the title on the desk tone, the card and the answers
+   on the paper sheet under it (layer look A). The word is a real flashcard raised from the sheet, the next card's
+   edge under it; no rules. Undo sits at the end of the title row, Ignore beside Close. */
+/* The page above is dimmed a little while a card is up, so the card is what the eye finds (v3-sort-card). */
+.modal.frame-low.practice-content:has(.sort-pass)::backdrop {
+  background: rgb(30 25 15 / 0.1);
+}
+:root[data-theme='dark'] .modal.frame-low.practice-content:has(.sort-pass)::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+.frame-head .sort-undo {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* Ignore (and Not a word) beside Close: the same soft capsule, sized to its word. */
+.frame-last .sort-side {
+  flex: none;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.frame-last:has(.sort-side) > .frame-close {
+  flex: 1 1 0;
+}
+
+/* The flashcard: in the flow, as tall as its word, strip and sentence; the next card is drawn under it, its lower
+   edge showing. While dragged, the answer it heads for sits half above its top corner, ink on a soft fill. */
+.sort-pass .sort-stack {
+  flex: none;
+  min-height: 0;
+  margin-bottom: var(--space-5);
+}
+.sort-pass .sort-card {
+  position: relative;
+  inset: auto;
+  padding: var(--space-6) var(--space-6) var(--space-6);
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.08), 0 4px 14px rgb(40 30 10 / 0.08);
+  /* The card is only as tall as what it holds: every move on it is the card's, so a swipe that drifts up or down is
+     never taken by the sheet's scroll (Ane, 8 Dec). */
+  touch-action: none;
+}
+.sort-pass .sort-card.under {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateY(10px) scale(0.95);
+  opacity: 0.6;
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.08);
+}
+.sort-pass .sort-card.under > * {
+  visibility: hidden;
+}
+.sort-pass .sort-swipe-label {
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px 4px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(var(--fill-strong), var(--fill-strong)), var(--paper);
+  color: var(--text);
+  font: 600 var(--text-base) var(--font-ui);
+  translate: 0 -50%;
+  box-shadow: 0 1px 3px rgb(40 30 10 / 0.12);
+}
+.sort-pass .sort-swipe-yes {
+  left: auto;
+  right: var(--space-5);
+  color: var(--text);
+}
+.sort-pass .sort-swipe-no {
+  right: auto;
+  left: var(--space-5);
+  padding: 4px 12px 4px 10px;
+  color: var(--text);
+}
+.sort-pass .sort-word {
+  margin-bottom: var(--space-3);
+}
+.sort-pass .sort-sentence {
+  margin-bottom: 0;
+}
+/* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
+.frame-low.pulled-up .sort-pass {
+  flex: 1 1 auto;
+}
+.frame-low.pulled-up .sort-pass .sort-stack {
+  display: flex;
+  flex: 1 1 auto;
+}
+.frame-low.pulled-up .sort-pass .sort-card:not(.under) {
+  flex: 1 1 auto;
+  justify-content: center;
 }

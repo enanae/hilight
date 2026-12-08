@@ -269,7 +269,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Start page | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. |
 | Reading screen | A book open: the book's name at the top, the page, and the bottom bar. |
 | Bottom bar | The row under the book: pages left in the chapter and the Menu button. |
-| Menu | The grid of places that opens from the Menu button: Vocabulary, Practice, Text, Contents, Sort, History, Backup, Settings, Help. |
+| Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort, Text, Contents, History, Backups, Settings, Help. |
 | Word panel | What opens when you tap a word in the book. On a laptop it sits beside the word. Its tabs are Context (Test on a Learning word), Define, Forms, Note and Fix, above the level row and ‹ Close ›. |
 | Low word panel | How the word panel opens on a phone: one line with the word and its definition, the level row and ‹ Close ›. Pull it up for the full word panel. |
 | Phrase panel | The word panel for a phrase you selected by sliding across words. Its tabs are Context, Words, Forms and Note. It also opens low on a phone. |
@@ -289,7 +289,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Text sheet | Text size, colour scheme and line spacing, opened from Text. |
 | Contents | The book's chapters. |
 | History | Your reading log: where you read and the words you saw. |
-| Backup | Backing up or restoring your words. |
+| Backups | Backing up or restoring your words. |
 | Settings | Choices only, in tabs. |
 | Help | Help with reading, gestures and keys. |
 

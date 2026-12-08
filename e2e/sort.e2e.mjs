@@ -51,7 +51,8 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Know it');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word at once' }, first);
   assert.deepEqual(await centre(page, 'Know it'), before, 'the pressed button stays where it was');
-  assert.match(await text(page), new RegExp(`${first}: Know it`), 'the top line names the last answer');
+  // Undo, at the end of the title row, names the word it takes back (GR3).
+  assert.equal(await page.evaluate(() => document.querySelector('.frame-head .sort-undo')?.textContent.replace(/Z$/, '').trim()), `Undo ${first}`, 'Undo names the last word');
 
   // Undo goes back to the first word.
   await page.clickButton('Undo', { partial: true });
@@ -83,9 +84,9 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card again');
   await page.clickButton('Learning');
-  await onScreen(page, [': Learning'], 'the second card, with the last choice named');
+  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card, its Undo named with the last word' });
   await page.clickButton('Undo', { partial: true });
-  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes(': Learning'), { message: 'the first card again' });
+  await page.waitFor(() => (document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? '') === 'Undo', { message: 'the first card again' });
   // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
   const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
   await page.clickButton('Learning');
@@ -290,7 +291,7 @@ export async function desktopSortWithKeys(ctx) {
   assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate the sentence'), 'no button of its own');
   await shot(page, 'sort-desktop-keys-definition');
   await page.key('2');
-  await onScreen(page, [': Learning'], 'the second card after 2');
+  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card after 2' });
   await shot(page, 'sort-desktop-keys-card');
   await page.key('3');
   await onScreen(page, ['6 words sorted'], 'the end');
@@ -314,10 +315,36 @@ export async function phoneSortCardSwipes(ctx) {
   await onScreen(page, ['Know it'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', 200);
-  await onScreen(page, [`${first}: Know it`], 'a swipe right is Know it');
+  // The last answer is Undo's tooltip ("de: Know it"); the button itself reads "Undo de" (GR3).
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe right is Know it' }, first);
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', -200);
-  await onScreen(page, [`${second}: Not sure`], 'a swipe left is Not sure');
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
+  await page.close();
+}
+
+/**
+ * A swipe right that drifts down moves the card, not the sheet (Ane, 8 Dec: swiping right for Know it scrolled instead).
+ * The finger goes 200 px right and 110 px down; the card follows it, and the sheet's own scroll stays where it was.
+ */
+export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  const scrolled = () => page.evaluate(() => [...document.querySelectorAll('dialog.practice-content, dialog.practice-content *')].reduce((sum, e) => sum + e.scrollTop, 0));
+  const before = await scrolled();
+  const r = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under)')));
+  await page.touch('touchStart', [{ x: r.x - 60, y: r.y - 20 }]);
+  for (let i = 1; i <= 8; i++) {
+    await page.touch('touchMove', [{ x: r.x - 60 + (200 * i) / 8, y: r.y - 20 + (110 * i) / 8 }]);
+    if (i === 4) assert.ok(await page.evaluate(() => document.querySelector('.sort-card:not(.under)').classList.contains('dragging')), 'the card follows the finger');
+  }
+  await page.touch('touchEnd', []);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'the drifting swipe is Know it' }, first);
+  assert.equal(await scrolled(), before, 'the sheet did not scroll');
   await page.close();
 }
 
@@ -365,13 +392,14 @@ export async function phoneNotAWordInJapanese(ctx) {
   await page.openBook(ctx.books.japanese);
   await openSort(page);
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
-  await onScreen(page, ['Not a word'], 'Not a word in the side row');
+  // Beside Ignore and Close in the bottom band (GR3).
+  await page.waitFor(() => document.querySelector('.frame-last')?.innerText.includes('Not a word'), { message: 'Not a word beside Close' });
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Not a word');
   await onScreen(page, [`${word} looks like part of a longer word`, `Remove ${word} from this sort`], 'the sheet');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Remove ${word} from this sort`);
-  await onScreen(page, [`${word}: Not a word`], 'the piece taken out, under its own name');
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not a word`, { message: 'the piece taken out, under its own name' }, word);
   await page.close();
 }

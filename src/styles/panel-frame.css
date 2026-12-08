@@ -482,15 +482,9 @@
     border-radius: 0;
     box-shadow: none;
   }
-  /* The band above the app (the Home Screen app's --top-blur) shows the page's own background: the desk tone while
-     Contents is open, as for Vocabulary (vocab-panel.css). */
-  html:has(#toc-panel.open),
-  html:has(#toc-panel.open) body {
-    background: var(--desk);
-  }
   /* A full page opened over the book (Settings, Help, History, Backups, Practice, Vocabulary) opens pulled up, with its
      handle at the top: a swipe down from it closes the place (guidelines round, placement rule). Contents, a low
-     sheet of its own, keeps its own rule. */
+     sheet of its own, keeps its own rule (frame-low, below). */
   .toc-panel.frame-page > .frame-handle {
     display: none;
   }
@@ -504,4 +498,61 @@
 .reader-area.open ~ .toc-panel:not(.open),
 .vocab-panel:not(.open) {
   box-shadow: none;
+}
+
+/* --- Low sheets over the page (guidelines round, GR1 and GR2): things opened while reading that hold a few rows ---
+   On a phone, Contents and Sort rise from the bottom only as high as what they hold, with a handle, and the page
+   stays in view above them (BEFORE/DURING/AFTER, Ane 8 Dec). A long list stops short of the book's name and scrolls
+   inside. On a computer they stay the column beside the book. */
+@media (max-width: 600px), (max-height: 500px) {
+  .reader-area.open ~ .toc-panel.frame.frame-low,
+  .reader-area.open ~ .toc-panel.frame.frame-low[dir='rtl'],
+  .toc-panel.frame.frame-low,
+  .modal.frame-modal.frame-page.frame-low {
+    inset: auto 0 0 0;
+    height: auto;
+    max-height: calc(100% - var(--frame-top));
+    padding-top: 0;
+    border: solid var(--border);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
+  }
+  .frame-page.frame-low > .frame-handle {
+    display: flex;
+    background: var(--desk);
+  }
+  /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
+  .frame-page.frame-low:not(.vocab-panel) > .frame-head {
+    min-height: 44px;
+    padding-top: 0;
+    border-bottom: 0;
+  }
+  /* The list takes what it needs, up to the room there is, and scrolls inside. */
+  .toc-panel.frame-low > .toc-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding-top: var(--space-2);
+  }
+  .modal.frame-low > .frame-body {
+    flex: 0 1 auto;
+  }
+}
+
+/* A place's own controls in its frame (FrameSlot.tsx): laid out as if they stood in the row itself. */
+.frame-slot,
+.frame-slot-marker {
+  display: contents;
+}
+
+/* Pulled all the way up (pull-up.ts): the full height under the book's name, the handle kept to pull it back down. */
+@media (max-width: 600px), (max-height: 500px) {
+  .reader-area.open ~ .toc-panel.frame.frame-low.pulled-up,
+  .toc-panel.frame.frame-low.pulled-up,
+  .modal.frame-modal.frame-page.frame-low.pulled-up {
+    top: var(--frame-top);
+  }
+  .modal.frame-low.pulled-up > .frame-body {
+    flex: 1 1 auto;
+  }
 }

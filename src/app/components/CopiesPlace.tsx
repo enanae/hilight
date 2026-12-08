@@ -40,8 +40,8 @@ export function CopiesPlace(): JSX.Element {
       class="copies-place"
       place="copies"
       onClose={close}
-      // Looking at a copy is one step in: "‹ Copies" goes back and opens nothing.
-      back={question ? { label: 'Backup', onBack: () => question.answer(null) } : null}
+      // Looking at a copy is one step in: "‹ Backups" goes back and opens nothing.
+      back={question ? { label: 'Backups', onBack: () => question.answer(null) } : null}
     >
       {question ? <CopyQuestion preview={question.preview} answer={question.answer} /> : <CopiesMain />}
     </Modal>
