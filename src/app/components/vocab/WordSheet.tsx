@@ -25,6 +25,8 @@ import { reader } from '../../actions';
 import { showError } from '../../state';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
+import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -71,7 +73,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} note={props.note} onOpenWord={props.onOpenWord} />}
+      head={<WordHead group={group} language={language} note={props.note} met={occurrences?.[0] ?? null} onOpenWord={props.onOpenWord} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -110,11 +112,16 @@ export function WordSheet(props: Props): JSX.Element {
 }
 
 /** The word in its mark, "to have · verb" on the line under it, its history drawn under that, and the reader's note. */
-function WordHead({ group, language, note, onOpenWord }: { group: WordGroup; language: string; note: string | null; onOpenWord(word: string): void }): JSX.Element {
+function WordHead(props: { group: WordGroup; language: string; note: string | null; met: Occurrence | null; onOpenWord(word: string): void }): JSX.Element {
+  const { group, language, note, met, onOpenWord } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
   const result = useLookup(language, group.key, attempt);
+  // No dictionary entry: the word read off the translation of the first sentence it was met in.
+  const notFound = result !== null && !result.ok && result.reason === 'not-found';
+  const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
+  const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   const definition = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
   return (
     <div class="vt-word-head">
@@ -132,6 +139,8 @@ function WordHead({ group, language, note, onOpenWord }: { group: WordGroup; lan
               {definition[0]}
               {definition[1] && <span class="vt-word-pos"> · {definition[1]}</span>}
             </>
+          ) : fromSentence ? (
+            <FromSentence text={fromSentence} />
           ) : (
             <span class="vb-quiet">
               {result.ok

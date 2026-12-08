@@ -9,6 +9,8 @@
  * for other languages the words are compared as they are, in lower case.
  */
 
+import { MOST_WORDS, wordsAdded } from './word-by-translation';
+
 /** English words that say nothing about which meaning fits. */
 const FILLER = new Set(
   'a an the to of in on at by for with from as or and but not no be is it its this that these those one someone something sb sth etc'.split(' '),
@@ -84,4 +86,46 @@ export function senseFittingTranslation(meanings: readonly string[], translation
     }
   });
   return best;
+}
+
+/**
+ * A meaning that describes what a word does in the grammar rather than what it names: 的 "genitive case marker",
+ * Japanese の "possessive particle", "used after a verb to …".
+ */
+const GRAMMAR_MEANING =
+  /\b(?:particle|marker|suffix|prefix|nominali[sz]er|possessive|genitive|attributive|auxiliary|classifier|measure word|used (?:to|after|before|in|as|for|with|between|at|when)|indicat(?:es|ing))\b/i;
+
+/** Whether a meaning describes a word's grammar job (a particle, a marker) rather than a thing or an act. */
+export function grammarMeaning(meaning: string): boolean {
+  return GRAMMAR_MEANING.test(meaning);
+}
+
+/** The translations of a word's sentence: with the word, and, when this device made it, without the word. */
+export interface SentenceTranslations {
+  whole: string;
+  without: string | null;
+  /** The language both are in. */
+  to: string;
+}
+
+/**
+ * The meaning that fits the word in its sentence, read off the sentence's translation; -1 when none does.
+ * 1. The words the word itself adds to the translation ("Nadaban en el estanque" against "Nadaban en el": "pond").
+ * 2. Else the whole translation, as before (F1).
+ * 3. Else, when taking the word out adds or loses no telling word, the word does a grammar job: its first meaning
+ *    that says so (的 in 美味的野草, "genitive case marker", not "bright; clear").
+ */
+export function fittingSense(meanings: readonly string[], translations: SentenceTranslations): number {
+  if (meanings.length === 0) return -1;
+  const { whole, without, to } = translations;
+  const added = without === null ? null : wordsAdded(whole, without);
+  if (added && added.length > 0 && added.length <= MOST_WORDS) {
+    const own = senseFittingTranslation(meanings, added.join(' '), to);
+    if (own >= 0) return own;
+  }
+  const inWhole = senseFittingTranslation(meanings, whole, to);
+  if (inWhole >= 0) return inWhole;
+  const english = to === 'en';
+  const nothingAdded = added !== null && added.every((w) => english && FILLER.has(w.toLowerCase()));
+  return nothingAdded ? meanings.findIndex(grammarMeaning) : -1;
 }

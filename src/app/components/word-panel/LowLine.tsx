@@ -4,6 +4,7 @@
  * A covered definition (Recall, or "Show the definition: When I tap") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
@@ -11,6 +12,7 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
 import { PickOne } from '../PickOne';
 import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
@@ -215,12 +217,13 @@ function NameButton({ name }: { name: LowName }) {
 }
 
 /** The definition, or what stands in its place. Placeholder text, for the writer. */
-function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string {
+function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string | JSX.Element {
   if (sense) return meaningParts(sense.text).gloss;
   if (!result) return 'Looking up…';
   if (!result.ok && result.reason === 'offline') return 'Could not reach the dictionary';
   if (!result.ok && result.reason === 'timeout') return 'The dictionary took too long';
-  return machine ?? 'No definition found';
+  // Read off the sentence translation: one line has room for its icon only, which says where it came from.
+  return machine ? <FromSentence text={machine} short /> : 'No definition found';
 }
 
 /**
