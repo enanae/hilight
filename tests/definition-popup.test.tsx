@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
+import { tabKeyTarget } from '../src/app/components/PlaceTabs';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, handleTap, heightBeside, fullPageHeight, GAP } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';

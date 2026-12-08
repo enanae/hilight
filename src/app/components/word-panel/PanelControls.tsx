@@ -13,7 +13,7 @@ import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
 import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
-import { TAB_ICONS, TabFace } from '../PlaceTabs';
+import { TAB_ICONS, TabFace, tabKeyTarget } from '../PlaceTabs';
 import { reader } from '../../actions';
 import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
@@ -158,15 +158,6 @@ function focusNoteField(tabs: HTMLElement): boolean {
   const field = tabs.closest('.hl-popup')?.querySelector<HTMLTextAreaElement>('.note-tab-field');
   field?.focus({ preventScroll: true });
   return field !== null && field !== undefined;
-}
-
-/** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */
-export function tabKeyTarget(key: string, at: number, count: number): number | null {
-  if (key === 'ArrowRight') return (at + 1) % count;
-  if (key === 'ArrowLeft') return (at - 1 + count) % count;
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
-  return null;
 }
 
 /**

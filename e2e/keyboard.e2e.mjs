@@ -42,7 +42,12 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Escape closed the contents' });
-  assert.equal(await activeId(page), 'btn-desk', 'focus is back on the footline');
+  // A place of the menu closed: focus is back on the text, so that Space turns the page (readers finding 9).
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), 'focus is back on the text');
+  const top = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.key(' ');
+  await page.waitFor((t) => window.__e2e.scroller().scrollTop > t, { message: 'Space turned the page' }, top);
+  assert.equal(await page.evaluate(() => document.querySelector('#desk')), null, 'Space did not open the menu');
 
   await page.key('t');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: '"t" opened the contents' });
@@ -153,7 +158,7 @@ export async function keyboardDialogFocus(ctx) {
   await page.waitFor(() => document.querySelector('dialog') === null, { message: 'Escape closed Settings' });
   assert.equal(await activeId(page), 'btn-settings', 'focus is back on the Settings button');
 
-  // Opened from a place on the desk, which closes: focus goes back to the footline.
+  // Opened from a place on the desk, which closes: focus goes back to the text.
   await page.openBook(ctx.books.spanish);
   reached = false;
   for (let i = 0; i < 25 && !reached; i++) {
@@ -174,7 +179,7 @@ export async function keyboardDialogFocus(ctx) {
   assert.ok(await inDialog(), 'focus is inside the dialog');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('dialog') === null, { message: 'Escape closed Settings' });
-  assert.equal(await activeId(page), 'btn-desk', `focus is back on the footline (${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))})`);
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), `focus is back on the text (${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))})`);
 }
 
 /** The page behind a modal dialog is inert, so a toast that appears while Settings is open is shown inside the dialog, where it can be reached. */
