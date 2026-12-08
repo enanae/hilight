@@ -45,6 +45,7 @@ import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { forgetChange, recordChange, rowLevels } from '../vocab/changes';
 import { moveRecords } from '../practice/store';
+import { characterParts } from '../text/character-parts';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
@@ -1200,9 +1201,11 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   definition.value = popup;
   lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, ...printedAs }).then(async (result) => {
     if (definition.value !== popup) return;
-    // A compound without an entry of its own: its parts usually have one.
-    if (!result.ok && result.reason === 'not-found' && popup.parts) {
-      const looked = await Promise.all(popup.parts.map((part) => lookupWord(lang, part, { fresh, signal })));
+    // A compound without an entry of its own: its parts usually have one. A Japanese or Chinese word written only in
+    // characters is made of them (暮方: 暮 + 方, 洛中: 洛 + 中), each with an entry of its own (first-page check).
+    const parts = popup.parts ?? characterParts(lang, popup.word);
+    if (!result.ok && result.reason === 'not-found' && parts) {
+      const looked = await Promise.all(parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;
       const partEntries = looked.flatMap((part) => (part.ok ? [part.entry] : []));
       definition.value = { ...popup, result, partEntries };
