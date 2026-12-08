@@ -6,13 +6,20 @@
  *
  * A round of "Before you read" (stories SF2, SF3) ends with the reader's next page as it looks now, with "Sort 20 more"
  * above "Start reading" in the thumb's reach; when the last answers were mostly Not sure, a box first says the words are
- * getting harder. The words and Undo this sort follow the page (on a computer, the page follows the words). On a
+ * getting harder. The words and Undo this sort follow the page, on a phone and a computer alike. On a
  * computer Enter presses the ink button, Start reading, as it presses Save on the check; Space, which goes on elsewhere in Sort, is Sort 20 more (study F1).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { HARDER, shownWord, skipName, type Outcome, type Sort } from '../../../pile/pile';
-import { vocabularyVersion } from '../../state';
+import { levels, vocabularyVersion } from '../../state';
+import { bookCoverage, knownShare } from '../../../vocab/coverage';
+import { openBookWords } from '../../book-words';
+import { offPath } from '../../level-order';
+import { percentText } from '../../percent';
+import { KnownTextShare } from '../vocab/KnownTextShare';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { Icon } from '../Icon';
 import { NextPage } from './NextPage';
@@ -38,7 +45,6 @@ interface Props {
   /** A round of "Before you read" (SF2): its end shows the next page, and Start reading. */
   round?: {
     harder: boolean;
-    wide: boolean;
     onStartReading(): void;
     /** A round from a chapter's end (study R3): its Mark the rest card, and Go on to the next chapter when there is one. */
     atEnd?: { where: RoundAtEnd; goOn: string | null; onGoOn(): void } | null;
@@ -117,7 +123,7 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
   );
 
   if (round) {
-    const page = <NextPage lang={sort.language} />;
+    const page = <NextPage lang={sort.language} wasUnknown={tookFromUnknown(sort)} />;
     const atEnd = round.atEnd ?? null;
     // Before the list of words, so that a computer does not put it under twenty rows (Mateus, study R3).
     const rest = atEnd && <RoundMarkRest atEnd={atEnd.where} onAsking={setRestAsking} onMarked={() => setRestMarked(true)} />;
@@ -135,19 +141,12 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
               </p>
             </div>
           )}
-          {round.wide ? (
-            <>
-              {rest}
-              {rows}
-              {page}
-            </>
-          ) : (
-            <>
-              {page}
-              {rest}
-              {rows}
-            </>
-          )}
+          {/* What the round did to the book, then the page: first on a computer too, so that they show without
+              scrolling (Ane, 8 Dec: they were under twenty rows). */}
+          <RoundShare sort={sort} />
+          {page}
+          {rest}
+          {rows}
           {undoAll}
         </div>
         <div class="sort-band sort-round-band">
@@ -195,6 +194,42 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
       {undoAll}
     </div>
   );
+}
+
+/**
+ * How much of the book's text the reader has marked Known now, with a notch where it was before this round (Ane, 8 Dec:
+ * "how many words in this book do I know now"), counted as Vocabulary counts it, by how often each word comes up.
+ */
+function RoundShare({ sort }: { sort: Sort }): JSX.Element | null {
+  const config = levels.value;
+  void vocabularyVersion.value;
+  const words = openBookWords();
+  if (!words) return null;
+  const lang = sort.language;
+  const was = new Map(sort.items.flatMap(({ word }) => (sort.before[word] ? [[vocabulary.levelWord(lang, word), sort.before[word]!.level] as const] : [])));
+  const levelNow = (word: string) => vocabulary.level(lang, word);
+  const now = bookCoverage(words, levelNow, config, offPath.value);
+  if (now.total === 0) return null;
+  const then = bookCoverage(words, (word) => was.get(vocabulary.levelWord(lang, word)) ?? levelNow(word), config, offPath.value);
+  const known = knownShare(now);
+  const before = knownShare(then);
+  return <KnownTextShare known={known} before={percentText(before) === percentText(known) ? null : { share: before, when: 'before this round' }} />;
+}
+
+/**
+ * Whether a word of the page was Unknown before this round and is one of the round's words: by its dictionary form, so
+ * that "mira" on the page counts when the round sorted "mirar".
+ */
+function tookFromUnknown(sort: Sort): (word: string) => boolean {
+  const forms = new Set(
+    sort.items
+      .filter(({ word }) => {
+        const was = sort.before[word];
+        return was !== undefined && was.level === UNKNOWN && !was.name && !was.skip;
+      })
+      .map(({ word }) => vocabulary.levelWord(sort.language, word)),
+  );
+  return (word) => forms.has(vocabulary.levelWord(sort.language, word));
 }
 
 /** The word as it is now: wearing its level and answering as on the page, or dotted when ignored. */

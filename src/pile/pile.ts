@@ -206,7 +206,10 @@ export interface SortItem extends Candidate {
   /** Where it is met in the book, 0 to 1, for the strip; and where the reader is. */
   places: number[];
   readTo: number | null;
-  /** The word as the book writes it when that differs from its key: a name keeps its capital (Walter, not walter). */
+  /**
+   * The card's heading when it differs from the key: a name keeps its capital (Walter, not walter), and a form whose
+   * dictionary form is known is headed with that form (miró: mirar), since the level is saved there.
+   */
   shown?: string;
 }
 
