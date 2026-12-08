@@ -316,7 +316,7 @@
   justify-content: space-between;
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
+  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
   margin: 0 auto;
   padding: 0 var(--book-pad);
 }
