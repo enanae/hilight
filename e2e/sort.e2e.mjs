@@ -51,7 +51,8 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Know it');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word at once' }, first);
   assert.deepEqual(await centre(page, 'Know it'), before, 'the pressed button stays where it was');
-  assert.match(await text(page), new RegExp(`${first}: Know it`), 'the top line names the last answer');
+  // Undo, at the end of the title row, names the word it takes back (GR3).
+  assert.equal(await page.evaluate(() => document.querySelector('.frame-head .sort-undo')?.textContent.replace(/Z$/, '').trim()), `Undo ${first}`, 'Undo names the last word');
 
   // Undo goes back to the first word.
   await page.clickButton('Undo', { partial: true });
@@ -83,9 +84,9 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card again');
   await page.clickButton('Learning');
-  await onScreen(page, [': Learning'], 'the second card, with the last choice named');
+  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card, its Undo named with the last word' });
   await page.clickButton('Undo', { partial: true });
-  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes(': Learning'), { message: 'the first card again' });
+  await page.waitFor(() => (document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? '') === 'Undo', { message: 'the first card again' });
   // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
   const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
   await page.clickButton('Learning');
@@ -287,7 +288,7 @@ export async function desktopSortWithKeys(ctx) {
   assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate the sentence'), 'no button of its own');
   await shot(page, 'sort-desktop-keys-definition');
   await page.key('2');
-  await onScreen(page, [': Learning'], 'the second card after 2');
+  await page.waitFor(() => /^Undo \S/.test(document.querySelector('.sort-undo')?.firstChild?.textContent.trim() ?? ''), { message: 'the second card after 2' });
   await shot(page, 'sort-desktop-keys-card');
   await page.key('3');
   await onScreen(page, ['6 words sorted'], 'the end');
@@ -311,10 +312,11 @@ export async function phoneSortCardSwipes(ctx) {
   await onScreen(page, ['Know it'], 'the first card');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', 200);
-  await onScreen(page, [`${first}: Know it`], 'a swipe right is Know it');
+  // The last answer is Undo's tooltip ("de: Know it"); the button itself reads "Undo de" (GR3).
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe right is Know it' }, first);
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', -200);
-  await onScreen(page, [`${second}: Not sure`], 'a swipe left is Not sure');
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
   await page.close();
 }
 

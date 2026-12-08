@@ -922,10 +922,6 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
-/* A read entry: dimmed. */
-.toc-entry.read > .toc-row .toc-name {
-  color: var(--text-muted);
-}
 
 /* At the row's end, in grey (open points P3): the entry's pages, the pages left where the reader is, or "Read". */
 .toc-pages {
@@ -3301,5 +3297,20 @@ kbd,
   margin: var(--space-5) 0 var(--space-6);
   font-size: var(--text-xl);
   line-height: 1.4;
+  color: var(--text);
+}
+
+/* Contents (GR1): before each chapter's name its number, in grey; a chapter read to its end shows an ink tick there. */
+.toc-number {
+  flex: none;
+  min-width: 1.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc-number-read {
+  display: inline-flex;
+  align-items: center;
   color: var(--text);
 }

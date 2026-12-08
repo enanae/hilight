@@ -32,51 +32,68 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
   const size = roundSize(source?.id ?? 'came-back', sortSize.value);
   const take = source ? Math.min(size, source.words.length) : 0;
   return (
-    <div class="sort-start">
-      {draft && (
-        <div class="sort-box">
-          <p>{carryLine(draft)}</p>
-          <button type="button" class="btn-primary sort-wide" onClick={onCarryOn}>
-            Carry on
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        </div>
-      )}
-      {draft && source && <h3 class="sort-heading">Or start a new sort</h3>}
-      {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
-      {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
-      {!source ? (
-        <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Continue reading', onClick: onBack }} />
-      ) : (
-        <>
-          <p class="sort-label" id="sort-which">
-            Which words
-          </p>
-          <PickOne
-            labelledBy="sort-which"
-            column
-            class="sort-sources"
-            value={source.id}
-            onChange={onChoose}
-            options={sources.map(({ id }) => {
-              const about = SOURCES.find((s) => s.id === id)!;
-              const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
-              return { value: id, label: id === 'tapped' ? `Marked ${firstLevelName()}` : about.name, labelClass: 'sort-source-name', detail: <span class="sort-source-detail">{detail}</span> };
-            })}
-          />
-          {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden but keeps its
-              room, so the Sort button below stays under the finger from one choice to the other (R19). */}
-          <div class="sort-how-many" hidden={source.id === 'before'} inert={source.id === 'before'}>
-            <p class="sort-label" id="sort-how-many">
-              How many
-            </p>
-            <PickOne labelledBy="sort-how-many" class="sort-sizes" value={SESSION_SIZES.find((n) => n === size) ?? null} onChange={(n) => (sortSize.value = n)} options={SESSION_SIZES.map((n) => ({ value: n, label: n }))} />
+    <>
+      <div class="sort-body sort-start">
+        {draft && (
+          <div class="sort-box">
+            <p>{carryLine(draft)}</p>
+            <button type="button" class="btn-primary sort-wide" onClick={onCarryOn}>
+              Carry on
+              <Icon name="chevron-right" class="btn-arrow" />
+            </button>
           </div>
-          {take < size ? (
-            <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>
-          ) : (
-            <div class="sort-hint-room" />
-          )}
+        )}
+        {draft && source && <h3 class="sort-heading">Or start a new sort</h3>}
+        {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
+        {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
+        {!source ? (
+          <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Continue reading', onClick: onBack }} />
+        ) : (
+          <>
+            <p class="sort-label" id="sort-which">
+              Which words
+            </p>
+            <PickOne
+              labelledBy="sort-which"
+              column
+              class="sort-sources"
+              value={source.id}
+              onChange={onChoose}
+              options={sources.map(({ id }) => {
+                const about = SOURCES.find((s) => s.id === id)!;
+                const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
+                return {
+                  value: id,
+                  label: id === 'tapped' ? `Marked ${firstLevelName()}` : about.name,
+                  labelClass: 'sort-source-name',
+                  detail: <span class="sort-source-detail">{detail}</span>,
+                };
+              })}
+            />
+            {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden. The Sort button
+              is in the bottom band, so it stays under the finger from one choice to the other (R19, GR2). */}
+            <div class="sort-how-many" hidden={source.id === 'before'} inert={source.id === 'before'}>
+              <p class="sort-label" id="sort-how-many">
+                How many
+              </p>
+              <PickOne
+                labelledBy="sort-how-many"
+                class="sort-sizes"
+                value={SESSION_SIZES.find((n) => n === size) ?? null}
+                onChange={(n) => (sortSize.value = n)}
+                options={SESSION_SIZES.map((n) => ({ value: n, label: n }))}
+              />
+            </div>
+            {take < size ? (
+              <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>
+            ) : (
+              <div class="sort-hint-room" />
+            )}
+          </>
+        )}
+      </div>
+      {source && (
+        <div class="sort-band">
           <button
             type="button"
             class={`${draft ? 'btn-secondary' : 'btn-primary'} sort-wide sort-begin`}
@@ -88,9 +105,9 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             <Key>Enter</Key>
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
-        </>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 

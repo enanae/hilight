@@ -45,13 +45,16 @@ interface LastRowProps {
   onCloseBlur?(): void;
   /** Close is the screen's one way on (a practice's end with nothing else to do): the main button's look (round B). */
   closeIsMain?: boolean;
+  /** Room before Close for the place's own small action (Sort's Ignore, GR3), filled by a FrameSlot. */
+  withSlot?: boolean;
 }
 
 /** The last row: one full-width Close, or "‹ <place>" and Close side by side one step inside (CF2, CF3). */
-export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false }: LastRowProps): JSX.Element {
+export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false }: LastRowProps): JSX.Element {
   return (
     <div class={back ? 'frame-last frame-last-split' : 'frame-last'}>
       {back && <FrameBackButton back={back} />}
+      {withSlot && <div class="frame-slot" data-slot="last-start" />}
       <button ref={closeRef} type="button" class={closeIsMain ? 'btn btn-primary frame-close' : 'btn btn-secondary frame-close'} aria-label={closeName} onClick={onClose} onBlur={onCloseBlur}>
         Close
       </button>

@@ -5,6 +5,7 @@ import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
+import { usePullUp } from '../pull-up';
 import { columnPlace, frameCloseIsMain, opensInColumn } from './frame/frame-place';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
 import { PanelResizer } from './PanelResizer';
@@ -30,6 +31,8 @@ interface ModalProps {
   columnId?: string;
   /** The place's name, under which a width dragged in the column is kept (Frame A); none: no edge to drag. */
   place?: string;
+  /** Room at the title row's end and before Close for the place's own controls, filled by FrameSlot (Sort, GR3). */
+  slots?: boolean;
 }
 
 /**
@@ -50,13 +53,15 @@ interface ModalProps {
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place, slots = false }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [column] = useState(opensInColumn);
   // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
   useSwipeDownToClose(dialog, onClose);
+  // A low sheet (Sort) can be pulled up to the full height, for focus.
+  usePullUp(dialog, slots);
   // The phone's back: one history entry for the place, one more for a step inside it (CF8).
   useBackCloses(true, onClose);
   useBackCloses(back !== null, () => back?.onBack());
@@ -123,12 +128,13 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
           </h2>
           {subtitle && <p class="frame-subtitle">{subtitle}</p>}
         </div>
+        {slots && <div class="frame-slot" data-slot="head-end" />}
       </div>
       <div class="modal-body frame-body" ref={bodyRef}>
         {children}
       </div>
       {footer}
-      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} />}
+      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} />}
       {!column && <Toasts place="dialog" />}
       {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
       {column && place && <PanelResizer panel={dialog} place={place} />}

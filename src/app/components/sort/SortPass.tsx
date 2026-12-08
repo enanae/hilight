@@ -1,7 +1,9 @@
 /**
- * The first pass (story SP4): one word at a time on a card with its sentence, the next card showing under it. Swipe
- * right or press Know it; swipe left or press Not sure. A name and Not for me are in the row below, 14 px away. The
- * top line shows the last answer and Undo. The next word comes at once, and the pressed button stays where it was.
+ * The first pass (story SP4, GR3): one word at a time on a flashcard only as tall as what it holds, the next card's
+ * edge showing under it. Swipe right or press Know it; swipe left or press Not sure: while dragged the card tilts and
+ * the answer it is heading for shows on its top corner, so it needs no instruction. On a phone Ignore sits beside Close
+ * in the bottom band and Undo, named with the last word, at the end of the title row. The next word comes at once, and
+ * the pressed button stays where it was.
  */
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
@@ -12,6 +14,7 @@ import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { useSwipe } from './use-swipe';
 import { useSteadyHeight } from './use-steady-height';
+import { FrameSlot } from '../frame/FrameSlot';
 
 const ANSWER_NAMES: Record<Answer, string> = {
   know: 'Know it',
@@ -19,9 +22,6 @@ const ANSWER_NAMES: Record<Answer, string> = {
   name: 'A name',
   skip: 'Ignore',
 };
-
-/** Whether a finger is the likely pointer: the first card then says which way to swipe. */
-const touchFirst = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
 interface Props {
   sort: Sort;
@@ -57,7 +57,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
     <>
       <div ref={body} class="sort-body sort-pass">
         <TopLine
-          label={sort.at === 0 && touchFirst() ? 'Swipe right if you know it' : ''}
+          label=""
           count={sort.items.length}
           done={sort.at}
           last={last}
@@ -83,20 +83,23 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
           </button>
         </div>
         <div class="sort-answers sort-answers-side">
-          <button type="button" class="btn-secondary btn-small" data-key="x" aria-keyshortcuts="X" onClick={() => onAnswer('skip')}>
-            Ignore
-            <Key>X</Key>
-          </button>
+          {/* Beside Close on a phone (GR3), in the thumb's reach; under the answers in the column on a computer. */}
+          <FrameSlot name="last-start">
+            <button type="button" class="btn btn-secondary sort-side" data-key="x" aria-keyshortcuts="X" onClick={() => onAnswer('skip')}>
+              Ignore
+              <Key>X</Key>
+            </button>
+            {notAWord && (
+              <button type="button" class="btn btn-secondary sort-side" aria-expanded={open !== null} onClick={ask}>
+                Not a word
+              </button>
+            )}
+          </FrameSlot>
           {/* On a computer the top line gives way to the list, and Undo joins the answers, as the laptop study draws it. */}
           <button type="button" class="btn-secondary btn-small sort-undo-lap" disabled={sort.at === 0} onClick={onUndo}>
             Undo
             <Key>Z</Key>
           </button>
-          {notAWord && (
-            <button type="button" class="btn-secondary btn-small" aria-expanded={open !== null} onClick={ask}>
-              Not a word
-            </button>
-          )}
         </div>
       </div>
     </>
@@ -144,10 +147,13 @@ function PassCard({
     <div ref={cardRef} class={under ? 'sort-card under' : 'sort-card'} aria-hidden={under || undefined}>
       {!under && (
         <>
+          {/* The answer the card is heading for, on the corner it moves towards, in the words and arrow of its button. */}
           <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
             Know it
+            <Icon name="chevron-right" size={16} />
           </span>
           <span class="sort-swipe-label sort-swipe-no" aria-hidden="true">
+            <Icon name="chevron-left" size={16} />
             Not sure
           </span>
         </>

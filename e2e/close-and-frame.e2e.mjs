@@ -23,7 +23,7 @@ const PLACES = [
   ['Vocabulary', '#vocab-panel.open'],
   ['Practice', '.practice-content[open]'],
   ['History', '.diary-content[open]'],
-  ['Backup', '.copies-place[open]'],
+  ['Backups', '.copies-place[open]'],
   ['Contents', '#toc-panel.open'],
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],

@@ -29,8 +29,7 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { loadVietnameseWords } from '../text/vietnamese-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
-import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import { KNOWN, type Book, type DictionaryEntry, type Level } from '../types';
+import { KNOWN, UNKNOWN, type Book, type DictionaryEntry, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
@@ -1275,11 +1274,10 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
     clearTimeout(working);
     for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
   }
-  const { previous, kept, count } = result;
+  const { previous, count } = result;
   if (previous.length === 0) return 0;
   // The words as the card counted them ("Mark 27 words"), not every row that changed (a word's other forms too).
   const words = count === 1 ? '1 word' : `${formatCount(count)} words`;
-  const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;
   // The note lets the words be looked over later in Sort (story SP1); Undo takes it back with the marks.
   const marked = previous.map((p) => p.word);
   noteBulkMark(lang, marked, KNOWN);
@@ -1287,9 +1285,10 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
   // Kept in Changes too, where it can be undone for 30 days (story KW4).
   const book = reader.book.value;
   const recorded = recordChange(lang, { kind: 'rest-of-chapter', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
-  // In the card that asked (MA4); from the keyboard's K, with no card, as a toast.
+  // In the card that asked (MA4); from the keyboard's K, with no card, as a toast, drawn as Unknown → Known (GR6). The
+  // words left at the reader's own levels are not counted: the page shows them in their mark.
   showUndo(
-    `Marked ${words} ${levels.value.at(-1)!.name}${keptNote}.`,
+    `Marked ${words} ${levels.value.at(-1)!.name}.`,
     async () => {
       const back = await undo();
       noteBulkMark(lang, marked, KNOWN, true);
@@ -1298,14 +1297,8 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
       return back;
     },
     at,
+    { from: UNKNOWN, to: KNOWN },
   );
   return count;
 }
 
-/** The kept words in the undo toast: "3 learning kept" with the default levels, the one level's name in its place, a general phrase for several levels. */
-function keptText(count: string, config: LevelConfig): string {
-  const middle = readerLevels(config);
-  if (middle.length === 1) return `${count} ${lowerName(middle[0]!)} kept`;
-  // Placeholder text, for the writer's review.
-  return `${count} kept at your levels`;
-}

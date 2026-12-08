@@ -185,3 +185,18 @@
 .message-line-vertical.message-line-left-hand .message-line-close {
   order: -1;
 }
+
+/* Many words moved between levels (GR6): underlined "Aa" → plain "Aa", at the line's start, Undo at its thumb end. */
+.message-line-change-drawn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+}
+.message-line-arrow {
+  flex: none;
+  color: var(--ink2);
+}
+.message-line-change-drawn .message-line-sample {
+  font-size: var(--text-lg);
+}

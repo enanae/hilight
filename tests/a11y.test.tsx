@@ -166,7 +166,7 @@ describe('the footline and the desk', () => {
     expect(row.getAttribute('aria-expanded')).toBe('true');
     expect(row.getAttribute('aria-controls')).toBe('desk');
     expect(screen.getByRole('navigation', { name: 'Menu' })).toBeTruthy();
-    for (const name of ['Vocabulary', 'Practice', 'Backup', 'Contents', 'Text', 'Settings', 'Help', 'Sort']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    for (const name of ['Vocabulary', 'Practice', 'Backups', 'Contents', 'Text', 'Settings', 'Help', 'Sort']) expect(screen.getByRole('button', { name })).toBeTruthy();
     expect(document.querySelectorAll('#desk svg[aria-hidden="true"]').length).toBe(9);
   });
 
