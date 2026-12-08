@@ -5,7 +5,12 @@
    the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
 
    A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
-   The chosen cell is filled with ink, with no tick (iphone-controls.css, "Ink 3", Ane 6 Dec).
+
+   Drawn as an iPhone segmented control (round "iPhone-native", locked 6 Dec, IN4 and IN9): a soft grey track with
+   no outline; the chosen cell filled with ink (--chosen-fill) with its label in the page's colour, and no tick
+   (Ane, 6 Dec: "Ink 3"; a raised white thumb was "too iPhone gimmicky"). The cell sits --track-inset inside the
+   track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
+   neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
 
    Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
    same row. */
@@ -13,6 +18,11 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
   overflow: hidden;
 }
 
@@ -27,12 +37,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  /* Inside the row's 1 px border. */
-  min-height: calc(var(--control-h) - 2px);
+  /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
+  min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;
   padding: var(--space-2) var(--space-4);
   border: none;
-  border-radius: 0;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
   background-color: transparent;
   color: var(--text);
   font: inherit;
@@ -45,9 +55,10 @@
   transition: background-color var(--dur-fast), --hover-wash var(--dur-fast);
   -webkit-tap-highlight-color: transparent;
 }
-
-.joined-row > :is(button, label) + :is(button, label) {
-  border-inline-start: 1px solid var(--border-control);
+@media (pointer: coarse), (max-width: 600px) {
+  .joined-row > :is(button, label) {
+    min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  }
 }
 
 .joined-row.joined-column > :is(button, label) {
@@ -56,9 +67,18 @@
   text-align: start;
 }
 
-.joined-row.joined-column > :is(button, label) + :is(button, label) {
-  border-inline-start: none;
-  border-block-start: 1px solid var(--border-control);
+/* A divider between two cells that are not chosen: a short line in the middle of the edge between them. */
+.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: center top;
+  background-size: calc(100% - 2 * var(--space-5)) 1px;
+  background-repeat: no-repeat;
 }
 
 /* The radio button covers its cell: a click anywhere on it chooses it. */
@@ -70,36 +90,63 @@
   cursor: pointer;
 }
 
+/* The chosen cell: filled with ink, above its neighbours. */
+.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
+  z-index: 1;
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
+.joined-row > :is(button[aria-pressed='true'], .current) .level-mark {
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+}
+/* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
+.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
+  color: var(--on-chosen);
+  opacity: 0.8;
+}
+
+/* Press: the cell darkens a little under the finger. */
+.joined-row > :is(button, label):active:not(:disabled) {
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-size: 100% 100%;
+}
 @media (hover: hover) {
   .joined-row > :is(button, label):hover:not(:disabled) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-size: 100% 100%;
   }
 }
 
-.joined-row > :is(button, label):active:not(:disabled) {
-  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
-}
-
-.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) {
-  /* Above the next cell, so the outline is not covered by its neighbour's edge. */
-  z-index: 1;
-  box-shadow: var(--chosen-outline);
-  color: var(--text);
+.joined-row.icon-cells > :is(button, label)::after {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 6px;
+  font-size: var(--text-sm);
   font-weight: 700;
+  line-height: 1.25;
+}
+/* The chosen cell of a row of level samples does not show the level's name when held (iphone-controls.css). */
+.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
+  content: none;
 }
 
 /* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */
 
-/* Focus is drawn inside the cell, inside the chosen outline, so the row's edge stays whole. */
+/* Focus is drawn inside the cell, inside the track. On an ink cell the ring takes the page colour, which stands
+   out against the ink as its label does. */
 .joined-row > button:focus-visible,
 .joined-row > label:has(> input:focus-visible) {
   outline: 2px solid var(--focus-ring);
-  outline-offset: -5px;
+  outline-offset: -3px;
 }
-
-@media (pointer: coarse), (max-width: 600px) {
-  .joined-row > :is(button, label) {
-    min-height: calc(var(--target-min) - 2px);
-  }
+.joined-row > :is(button[aria-pressed='true'], button.active, .current):focus-visible,
+.joined-row > label:has(> input:checked:focus-visible) {
+  outline-color: var(--on-chosen);
 }
