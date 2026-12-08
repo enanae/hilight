@@ -153,7 +153,7 @@ async function selectPhrase(page, phrase) {
 }
 
 async function checkLanguage(ctx, lang, dictionary, out) {
-  const target = Number(process.env.FIRST_PAGE_WORDS ?? 200);
+  const target = Number(process.env.FIRST_PAGE_WORDS ?? 230);
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
   page.answerOutside(dictionary.answerer());
   await page.goto(ctx.appUrl);
@@ -190,6 +190,10 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       printedSeen.add(printed);
       const before = page.requests.filter((u) => u.includes('wiktionary')).length;
       const started = Date.now();
+      if (process.env.FIRST_PAGE_SPANS_ONLY) {
+        words.push({ n: words.length + 1, chapter, index: i, printed: s.text, key: s.key, sentence: s.sentence });
+        continue;
+      }
       const opened = await openWord(page, i);
       const record = { n: words.length + 1, chapter, chapterTitle, index: i, printed: s.text, key: s.key, sentence: s.sentence };
       if (!opened) record.error = 'the panel did not open';
@@ -205,7 +209,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     }
     // Phrases on this chapter's page.
     const text = spans.map((s) => s.text).join(' ');
-    for (const phrase of [...phrasesWanted]) {
+    for (const phrase of process.env.FIRST_PAGE_SPANS_ONLY ? [] : [...phrasesWanted]) {
       const flat = phrase.replace(/\s+/g, '');
       if (!spans.map((s) => s.text).join('').includes(flat) && !text.includes(phrase)) continue;
       phrasesWanted.delete(phrase);
@@ -228,15 +232,20 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       phrases.push(record);
     }
     if (keys.size >= target) break;
+    // The top "Next chapter" is scrolled out of view by now: any of the chapter's Next chapter controls will do.
+    const firstWord = spans[0]?.text + spans.length;
     const next = await page.evaluate(() => {
-      const b = window.__e2e.button('Next chapter', document, true);
+      const sel = 'button, a, [role="button"]';
+      const all = [...(window.__e2e.root()?.querySelectorAll(sel) ?? []), ...document.querySelectorAll(sel)];
+      const b = all.find((el) => /Next chapter/.test(el.getAttribute('aria-label') ?? el.textContent ?? ''));
       if (!b) return false;
+      b.scrollIntoView({ block: 'center' });
       b.click();
       return true;
     });
     if (!next) break;
     chapter++;
-    await page.waitForBook({ timeout: 30_000 });
+    await page.waitFor((was) => { const w = window.__e2e.words(); return w.length > 0 && w[0].textContent + w.length !== was && !window.__e2e.busy(); }, { timeout: 30_000, message: 'the next chapter' }, firstWord);
     await page.settled({ atLeast: 600 });
     await dictionary.quiet(500);
   }
