@@ -645,7 +645,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
   function applyPages(): void {
-    if (!mounted || !vertical.value) {
+    // Pages are measured from the laid-out text: none while the page is hidden (or in jsdom); the next section's
+    // layout starts them.
+    if (!mounted || !vertical.value || !laidOut()) {
       pages?.stop();
       pages = null;
       return;
@@ -1457,7 +1459,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
       const onScreenChange = () => pages?.measure();
       pagedScreen?.addEventListener?.('change', onScreenChange);
-      const stopPagedScreen = () => pagedScreen?.removeEventListener?.('change', onScreenChange);
+      // A section shown while the reading screen was hidden gets its pages once the screen shows.
+      const shownAgain = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+        if (pages || !vertical.value) return;
+        applyPages();
+        (pages as VerticalPages | null)?.measure();
+      });
+      shownAgain?.observe(scroller);
+      const stopPagedScreen = () => {
+        pagedScreen?.removeEventListener?.('change', onScreenChange);
+        shownAgain?.disconnect();
+      };
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),
