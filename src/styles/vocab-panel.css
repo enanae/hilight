@@ -2050,3 +2050,34 @@
   margin: var(--space-2) 0 0;
   padding-top: 0;
 }
+
+/* An Arabic family's root over the tree (stories WF4-WF5): its letters spaced apart in the book's face, and under them
+   the root's plainest word with its meaning. Plain text, centred over the tree: one root is not a pick-one row. */
+.vb-root {
+  margin: 0 0 var(--space-2);
+  text-align: center;
+}
+.vb-root-letters {
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.3;
+  word-spacing: 0.6em;
+}
+.vb-root-as {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vb-root-as .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+/* Arabic letters join: the root's letters differ from the rest by colour only, as a change of weight would break the
+   word into separate letters on some systems. So the root's letters are dark even in a circle drawn pale. */
+.vb-family:lang(ar) .panel-word b {
+  font-weight: inherit;
+  color: var(--text);
+}
