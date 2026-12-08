@@ -25,6 +25,8 @@ export interface SentenceWindow {
   after: string;
   /** The whole sentence, for translating it. */
   sentence: string;
+  /** The word's class in this sentence, where the language's analyser gave one (Token.wordClass, the page's data-class). */
+  wordClass?: string;
 }
 
 /**
@@ -134,5 +136,7 @@ export function sentenceParts(span: HTMLElement, language: string): SentenceWind
   const last = found.spans.indexOf(pieces[pieces.length - 1] ?? span);
   if (first < 0 || last < first) return null;
   const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
-  return windowOver(found.text, words, first, last, Number.MAX_SAFE_INTEGER);
+  const parts = windowOver(found.text, words, first, last, Number.MAX_SAFE_INTEGER);
+  const wordClass = pieces.find((piece) => piece.dataset.class)?.dataset.class;
+  return parts && wordClass ? { ...parts, wordClass } : parts;
 }

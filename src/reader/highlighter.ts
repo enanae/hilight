@@ -19,7 +19,7 @@ const SKIPPED = `${NOT_TEXT}, .hl-word`;
  * per piece, all with the same data-word; the pieces after the first carry
  * data-cont. When the analyser gave a reading, a short definition or a form
  * to look the word up under, the first piece carries it in data-reading,
- * data-gloss or data-lookup, a verb or particle saved under the verb they make together (see
+ * data-gloss or data-lookup, its class in the sentence in data-class (Token.wordClass), a verb or particle saved under the verb they make together (see
  * text/particle-verbs.ts) the two as printed in data-joined, and a compound's parts in data-parts, separated
  * by spaces. Every piece of a name (see Token.isName) carries data-name, every
  * piece of a grammar word (Token.isGrammar) data-grammar, every piece of a word put aside with Not for me
@@ -72,6 +72,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
           if (token.gloss) span.dataset.gloss = token.gloss;
           if (token.senses) span.dataset.senses = token.senses.join('\n');
           if (token.lookup) span.dataset.lookup = token.lookup;
+          if (token.wordClass) span.dataset.class = token.wordClass;
           if (token.joined) span.dataset.joined = token.joined;
           if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
         }

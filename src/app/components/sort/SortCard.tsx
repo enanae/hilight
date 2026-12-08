@@ -58,13 +58,14 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
  */
 function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
   const [shown, setShown] = useState(false);
-  // The sentence's translation picks the sense that fits it, and stands in when the dictionary has nothing.
+  // The word's class in the sentence and the sentence's translation pick the sense that fits it; the translation stands
+  // in when the dictionary has nothing.
   const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
   return (
     <>
       <WordHead item={item}>
-        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} /> : <Cover kind="definition" />}
+        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} wordClass={around?.wordClass} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
       {item.sentence &&
@@ -96,8 +97,8 @@ function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
  * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
  * where the Vocabulary word page and the word panel put a definition.
  */
-function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null }): JSX.Element {
-  const { word, heading, lang, translations } = props;
+function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null; wordClass?: string }): JSX.Element {
+  const { word, heading, lang, translations, wordClass } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
@@ -113,7 +114,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok ? (
-        <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations)} hide={[]} heading={heading} />
+        <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations, wordClass)} hide={[]} heading={heading} />
       ) : result.reason === 'not-found' ? (
         <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (

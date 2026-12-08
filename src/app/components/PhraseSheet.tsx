@@ -728,8 +728,8 @@ function printedOf(span: HTMLElement): string {
  * word's part of the sentence translation when the dictionary has none, why there is none, or a placeholder while it
  * is looked up.
  */
-function lineDefinition(line: Line | null, translations: SentenceTranslations | null): ComponentChildren {
-  const shown = (line?.gloss ? glossFitting(line.gloss, translations) : null) ?? (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations)) : null);
+function lineDefinition(line: Line | null, translations: SentenceTranslations | null, wordClass?: string): ComponentChildren {
+  const shown = (line?.gloss ? glossFitting(line.gloss, translations) : null) ?? (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations, wordClass)) : null);
   if (shown) return shown;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
   const fromSentence = line.missing ? wordFromSentence(translations) : null;
@@ -752,7 +752,8 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
   // The dictionary form: the analyser's saved form (Japanese 食べる for 食べた), else the entry's lemma.
   const lemma = normalizeWord(printed, lang) !== word ? word : (line?.entry?.lemma ?? null);
   const showLemma = lemma !== null && lemma.toLowerCase() !== printed.toLowerCase();
-  const translations = useSentenceTranslations(sentenceParts(span, lang), lang);
+  const around = sentenceParts(span, lang);
+  const translations = useSentenceTranslations(around, lang);
   return (
     <button type="button" class="phrase-word" onClick={() => viewPhraseWord(span, defineWord)}>
       <span class="phrase-word-head" lang={lang} dir="auto">
@@ -765,7 +766,7 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
             {lemma}:{' '}
           </span>
         )}
-        {lineDefinition(line, translations)}
+        {lineDefinition(line, translations, around?.wordClass)}
       </span>
     </button>
   );

@@ -33,6 +33,12 @@ export interface Token {
    * Korean 해님 (해 + the polite 님) is 해. Looked up when the word has no entry of its own.
    */
   head?: string;
+  /**
+   * The word's class in its sentence, as the analyser read it and as Wiktionary names its sections ('Noun', 'Verb',
+   * 'Particle'...): of a word's senses, those of this class fit it here (Korean 이 before a noun is the determiner
+   * "this", not the noun "tooth"). Only from analysers that tag words: Korean and Japanese.
+   */
+  wordClass?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
   /** A verb or particle saved under the verb they make together (see particle-verbs.ts): the two as printed ("fängt … an"). */

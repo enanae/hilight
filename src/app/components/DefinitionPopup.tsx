@@ -1045,16 +1045,16 @@ function wordMarks(word: string): boolean {
 }
 
 /**
- * The word's meanings and the one Here shows (F1): the reader's own pick; else the one the sentence's translation
- * fits, once the sentence is translated on this device (sense-fit.ts); else the dictionary's first.
+ * The word's meanings and the one Here shows (F1): the reader's own pick; else the one that fits the word in its
+ * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
+ * (sense-fit.ts); else the dictionary's first.
  */
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
   const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
-  const translations = picked === null && senses.length > 1 ? knownSentenceTranslations(around, lang) : null;
-  const fitted = translations ? fittingSense(senses, translations) : -1;
+  const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
   if (fitted >= 0) return { senses, here: fitted };
   return { senses, here: hereIndex(senses, picked) };
 }

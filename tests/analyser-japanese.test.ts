@@ -249,6 +249,6 @@ describe('japaneseTokens', () => {
 
   it('uses the surface as the lemma when the dictionary form is *', () => {
     const [token] = japaneseTokens('ABC', [piece('ABC', 0, ['名詞', '一般', '*', '*', '*', '*', '*', '*'])]);
-    expect(token).toEqual({ text: 'ABC', isWord: true, lemma: 'abc' });
+    expect(token).toEqual({ text: 'ABC', isWord: true, lemma: 'abc', wordClass: 'Noun' });
   });
 });
