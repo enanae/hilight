@@ -45,6 +45,7 @@ import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
+import { backupNotes, backupTimes } from './backup-settings';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
@@ -621,6 +622,8 @@ function readSetting({ key, format }: Setting): unknown {
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
   const settings: Record<string, unknown> = {};
   for (const setting of SETTINGS) {
+    // The reading log's times stay on this device when the reader chose so (story KW15).
+    if (setting.name === 'diary' && !backupTimes.peek()) continue;
     const value = setting.clean(readSetting(setting));
     if (value !== undefined) settings[setting.name] = value;
   }
@@ -642,14 +645,16 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => notes.load(code)));
   for (const code of codes) noteRows.push(...notes.exportRows(code));
+  // Notes stay on this device when the reader chose so (story KW15): word notes, and the notes on phrases.
+  const withNotes = backupNotes.peek();
   return {
     app: 'hilight',
     backup: 1,
     created: new Date().toISOString(),
     device: thisDevice(),
     words,
-    phrases: phraseRows,
-    notes: noteRows,
+    phrases: withNotes ? phraseRows : phraseRows.map(({ note: _note, ...row }) => row),
+    notes: withNotes ? noteRows : [],
     lookups: storedLookups(),
     practice: storedPractice(),
     phrasePractice: storedPhrasePractice(),
