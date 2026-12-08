@@ -22,7 +22,9 @@ import { chapterText, type ChapterName } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
-import { showError } from '../../state';
+import { showError, wordSplitting } from '../../state';
+import { readingOf } from '../../../text/word-reading';
+import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
@@ -131,6 +133,9 @@ function WordHead(props: { group: WordGroup; language: string; note: string | nu
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
   const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   const definition = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
+  // Read again when the language's analyser starts or changes, which is when a reading can first be given.
+  void wordSplitting.value;
+  const reading = readingOf(group.key, language);
   return (
     <div class="vt-word-head">
       <div class="vt-word-title">
@@ -138,6 +143,11 @@ function WordHead(props: { group: WordGroup; language: string; note: string | nu
           <PanelWord word={group.key} level={level}>
             {shownForm(language, group.key)}
           </PanelWord>
+          {reading && (
+            <span class="vt-word-reading">
+              <Reading text={reading} />
+            </span>
+          )}
         </h3>
         <p class="vt-word-def vb-entry-meaning">
           {result === null ? (

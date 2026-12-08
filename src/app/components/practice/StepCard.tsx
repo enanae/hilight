@@ -21,6 +21,7 @@
 import { PlacedMessage } from '../PlacedMessage';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
+import { readingOf } from '../../../text/word-reading';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
@@ -39,7 +40,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from './ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
-import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
 
 interface Answers {
   onAnswer(correct: boolean): void;
