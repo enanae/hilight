@@ -126,7 +126,7 @@ describe('lookupWord through the search', () => {
       },
     });
     expect(String(searches()[0]?.[0])).toContain(encodeURIComponent('incategory:"Russian lemmas"').replace(/%20/g, '+'));
-    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:4', expect.objectContaining({ word: 'маленький', via: 'search' }));
+    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:5', expect.objectContaining({ word: 'маленький', via: 'search' }));
   });
 
   it('rejects a page that does not list the form', async () => {

@@ -698,14 +698,14 @@ describe('lookupWord', () => {
     const result = await lookupWord('es', 'libro');
     expect(result).toMatchObject({ ok: true, entry: { word: 'libro' } });
     expect(fetchMock).toHaveBeenCalledWith(wiktionaryUrl('libro'), expect.anything());
-    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:4', expect.objectContaining({ word: 'libro' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:5', expect.objectContaining({ word: 'libro' }));
   });
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinition).mockResolvedValue(entry);
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:4');
+    expect(getDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:5');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -810,7 +810,7 @@ describe('lookupWord on the whole page', () => {
     });
     const result = await lookupWord('es', 'a');
     expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
-    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:4', expect.objectContaining({ word: 'a' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:5', expect.objectContaining({ word: 'a' }));
   });
 
   it('does not read the page when the definition answer has the language', async () => {
@@ -885,7 +885,7 @@ describe('lookupWord with fallback forms', () => {
       'الكتاب',
       'كتاب',
     ]);
-    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:4', expect.objectContaining({ word: 'كتاب' }));
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:5', expect.objectContaining({ word: 'كتاب' }));
   });
 
   it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
@@ -932,7 +932,7 @@ describe('lookupWord with fallback forms', () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinition).mockResolvedValue(entry);
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary:4');
+    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary:5');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -956,7 +956,7 @@ describe('lookupWord in German and Korean', () => {
       sections: () => jsonResponse(MISSING_PAGE),
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:4', expect.objectContaining({ word: '돈' }));
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:5', expect.objectContaining({ word: '돈' }));
   });
 });
 
@@ -1003,7 +1003,7 @@ describe('compounds without an entry', () => {
     });
     // The word, its 2 base forms, and at most 12 parts.
     expect(requested('rest').length).toBeLessThanOrEqual(15);
-    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:4', expect.objectContaining({ word: 'akademi' }));
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:5', expect.objectContaining({ word: 'akademi' }));
 
     fetchMock.mockClear();
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
@@ -1043,7 +1043,7 @@ describe('lookupWord through a "see" pointer', () => {
     });
     const result = await lookupWord('zh', '电话');
     expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:4', expect.objectContaining({ word: '電話' }));
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:5', expect.objectContaining({ word: '電話' }));
   });
 
   it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {
@@ -1268,5 +1268,31 @@ describe('Korean compounds', () => {
   it('leaves a two-syllable word whole', () => {
     expect(read('풍덩')).toEqual([]);
     expect(read('도끼를')).toEqual([]);
+  });
+});
+
+describe('labels, headings and references are not definitions (first-page check, 8 Dec)', () => {
+  const read = (definitions: string[], partOfSpeech = 'Preposition') => entryFrom(sectionsFor({ ru: [{ partOfSpeech, language: 'Russian', definitions: definitions.map((definition) => ({ definition })) }] }, 'ru'), 'на');
+
+  it('keeps the senses under a "[with accusative]" heading, not the heading', () => {
+    const heading =
+      '<span about="#mwt1">[</span><i about="#mwt1">with</i><span about="#mwt1"> </span><span class="object-usage-tag" about="#mwt1"><a href="/wiki/Appendix:Glossary#accusative_case">accusative</a></span><span about="#mwt1">]</span> <ol><li><a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a></li></ol>';
+    expect(read([heading, '<a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a>'])?.definitions.map((d) => d.text)).toEqual(['onto, on']);
+  });
+
+  it('keeps a label apart from the definition it stands before', () => {
+    const he =
+      '<span class="usage-label-sense"><span class="ib-brac">(</span><span class="ib-content">chiefly Mandarin, originally gender-neutral</span><span class="ib-brac">)</span></span> <a href="/wiki/he">he</a>; <a href="/wiki/him">him</a>';
+    expect(read([he], 'Pronoun')?.definitions[0]).toMatchObject({ text: 'he; him', labels: ['chiefly Mandarin, originally gender-neutral'] });
+  });
+
+  it('keeps a description in place of a gloss, but not one that heads nested senses, and no references', () => {
+    const pas = '<span class="use-with-mention" about="#mwt3">The most common adverb of negation, typically translating as <a href="/wiki/not">not</a></span>';
+    const heading = '<span class="use-with-mention" about="#mwt4">referring to physical place</span> <ol><li><a href="/wiki/there">there</a></li></ol>';
+    const reference = '<span class="mw-cite-backlink"><a href="#cite_ref-1"><span class="mw-linkback-text">↑</span></a></span> <span class="mw-reference-text">1868, A. Brachet, An etymological dictionary</span>';
+    expect(read([pas, heading, '<a href="/wiki/there">there</a>', reference], 'Adverb')?.definitions.map((d) => d.text)).toEqual([
+      'The most common adverb of negation, typically translating as not',
+      'there',
+    ]);
   });
 });
