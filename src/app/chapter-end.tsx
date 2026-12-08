@@ -309,7 +309,7 @@ function keepAt(element: HTMLElement, top: number): void {
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
-  const n = sitting.words.length;
+  const n = markedWords(sitting).length;
   return (
     <p class="hl-end-sub">
       <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
@@ -366,7 +366,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   });
   if (!sitting || !inFullHere(sitting, section)) return null;
-  const n = sitting.words.length;
+  const n = markedWords(sitting).length;
   const { rows, known } = splitKnown(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
@@ -415,8 +415,19 @@ function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
   const config = levels.value;
   const rows: string[] = [];
   const known: string[] = [];
-  for (const { word } of sitting.words) (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  for (const word of markedWords(sitting)) {
+    (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  }
   return { rows, known };
+}
+
+/**
+ * The words marked in the sitting, each once. A word marked before its dictionary form was known (schwester, later
+ * Schwester) is one word, listed under the form that holds its level now (word panel check, 8 Dec: German nouns were
+ * listed and counted twice).
+ */
+function markedWords(sitting: Sitting): string[] {
+  return [...new Set(sitting.words.map(({ word }) => vocabulary.levelWord(sitting.language, word)))];
 }
 
 /** One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. */

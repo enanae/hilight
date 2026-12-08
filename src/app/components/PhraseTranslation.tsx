@@ -233,7 +233,8 @@ export function PhraseTranslation({
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">
           {/* Placeholder text, for the writer. */}
-          Downloading {languageName(from)} to {languageName(to)} translation:{' '}
+          {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}
+          {compact ? 'Downloading the translation: ' : `Downloading ${languageName(from)} to ${languageName(to)} translation: `}
           {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : percentText(state.progress)}
         </p>
       )}

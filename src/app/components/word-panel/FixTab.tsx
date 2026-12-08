@@ -271,7 +271,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
   const [typed, setTyped] = useState('');
   const inputId = useId();
   const at = where === 'here' ? ([context.previous?.printed ?? '', context.next?.printed ?? ''] as const) : undefined;
-  const use = (form: string) => act(() => setDictionaryForm(lang, printed, form, { itself: form === plain, at }));
+  const use = (form: string) => act(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at }));
   return (
     <div class="fix-tool">
       <div class="fix-part">
