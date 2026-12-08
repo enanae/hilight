@@ -168,6 +168,19 @@ export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
   return joinsVerb ? `${base}${next.surface}다` : base;
 }
 
+/**
+ * The noun under a noun-forming suffix that koreanLemma keeps on it: 해 for 해님 (해 + 님), 선생 for 선생님. The learner's
+ * dictionary lists some such words whole and not others, so this is looked up when the whole has no entry (see
+ * Token.head). Undefined when the word has no such suffix, or goes on as a verb.
+ */
+export function koreanHead(parts: readonly Morpheme[]): string | undefined {
+  const lemma = koreanLemma(parts);
+  const at = parts.findIndex((part, i) => part.tag === 'XSN' && i > 0 && NOUN_LIKE.has(parts[i - 1]!.tag));
+  if (!lemma || at < 0 || lemma.endsWith('다')) return undefined;
+  const suffixes = parts.slice(at).filter((part) => part.tag === 'XSN' && !PRODUCTIVE_SUFFIXES.has(part.surface)).map((part) => part.surface).join('');
+  return suffixes && lemma.endsWith(suffixes) && lemma.length > suffixes.length ? lemma.slice(0, -suffixes.length) : undefined;
+}
+
 /** A piece's tag, or for a fused piece the tag of its first part. */
 function headTag(piece: LinderaPiece): string {
   return tagOf(piece).split('+')[0]!;
@@ -289,6 +302,8 @@ function runToken(text: string, printed: readonly LinderaPiece[]): Token {
   const lemma = misread ?? chopped?.lemma ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   if (chopped?.parts) token.parts = chopped.parts;
+  const head = misread || chopped ? undefined : koreanHead(pieces.flatMap(morphemes));
+  if (head) token.head = normalizeWord(head, 'ko');
   return token;
 }
 

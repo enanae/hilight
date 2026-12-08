@@ -99,23 +99,11 @@ function withoutAttachedNoun(word: string): string[] {
 }
 
 /**
- * The polite suffix 님, which Korean writes onto a noun to speak of it with respect: 해님 "the sun" (said to it in a
- * tale), 달님, 별님. The dictionary lists the common ones with a person (선생님) but seldom the rest, so the noun
- * without it is looked up when the whole has no entry. At least one syllable is left: 해님 → 해.
- */
-const POLITE_SUFFIX = '님';
-
-function withoutPoliteSuffix(word: string): string[] {
-  return word.endsWith(POLITE_SUFFIX) && [...word].length > 1 ? [word.slice(0, -POLITE_SUFFIX.length)] : [];
-}
-
-/**
  * Other forms of a Korean word, likeliest first: the word without its particle (연못가에서 → 연못가), then without
- * an attached noun as well (→ 연못), then without the polite suffix 님 (해님께 → 해님 → 해), for the dictionary entry
- * when the longer form has none.
+ * an attached noun as well (→ 연못), for the dictionary entry when the longer form has none. A suffix such as the
+ * polite 님 is the analyser's to find (Token.head).
  */
 export function koreanForms(word: string): string[] {
   const stems = withoutParticle(word);
-  const whole = [word, ...stems];
-  return [...stems, ...whole.flatMap(withoutAttachedNoun), ...whole.flatMap(withoutPoliteSuffix)];
+  return [...stems, ...[word, ...stems].flatMap(withoutAttachedNoun)];
 }

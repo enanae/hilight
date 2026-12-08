@@ -3,6 +3,7 @@
  * form found in the text: per language, most likely first.
  */
 import { ARABIC_MARKS } from '../text/word-key';
+import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
 
 const MIN_ARABIC_LETTERS = 2;
@@ -303,6 +304,8 @@ export function fallbackLimit(language: string): number {
 }
 
 export function fallbackForms(language: string, word: string): string[] {
-  const forms = FORMS[language]?.(word) ?? [];
+  // The analyser's own reading of the word comes first: it knows 해님 is 해 + 님, where a list of endings guesses.
+  const head = analysedHead(word, language);
+  const forms = [...(head ? [head] : []), ...(FORMS[language]?.(word) ?? [])];
   return [...new Set(forms)].filter((form) => form !== word);
 }

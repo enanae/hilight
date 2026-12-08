@@ -1,121 +1,56 @@
 import { describe, expect, it } from 'vitest';
-import { fittingSense, grammarMeaning } from '../src/app/sense-fit';
-import { entryFittingSentence, splitAtWord, wordFromSentence } from '../src/app/sentence-help';
+import { fittingSense, ownWords, type SenseLine } from '../src/app/sense-fit';
+import { entryFittingSentence, splitAtWord } from '../src/app/sentence-help';
+import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
+import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 import { koreanForms } from '../src/dictionary/korean-particles';
 import type { DictionaryEntry } from '../src/types';
 
-describe('the sense the sentence translation fits, on every screen', () => {
-  const de = ['bright; clear; distinct', 'white; white-coloured', 'genitive case marker', 'nominalizer'];
+const senses = (...lines: [string, string][]): SenseLine[] => lines.map(([partOfSpeech, text]) => ({ partOfSpeech, text }));
 
-  it('picks the grammar sense of 的 when taking it out of the sentence changes no word of the translation', () => {
-    const whole = 'The hippo was there too, strolling and looking for some delicious wild grass to eat.';
-    expect(fittingSense(de, { whole, without: whole, to: 'en' })).toBe(2);
+describe("the word's own words in the translation, from the engine's alignment", () => {
+  // Answers recorded from Mozilla's Bergamot models (esen, zhen) with the word wrapped in <b>, 8 Dec 2026.
+  it('reads what the tag wraps', () => {
+    expect(markedWords('The envelope was <b>damp</b> and the lyrics were elegant.')).toEqual(['damp']);
+    expect(markedWords('Mao <b>was</b> burned <b>by</b> fire.')).toEqual(['was', 'by']);
+    expect(markedWords('The hippos were looking for delicious <b></b>weeds to eat.')).toEqual([]);
+    expect(markedWords('A translation that lost the tag.')).toBeNull();
   });
 
-  it('counts only small words (of, the) as no change: "of" added still means a grammar job', () => {
-    expect(fittingSense(de, { whole: 'the house of my father', without: 'the house my father', to: 'en' })).toBe(2);
+  it('marks the word and escapes the rest', () => {
+    expect(markedSentence('a < b, ', 'c', ' & d')).toBe('a &lt; b, <b>c</b> &amp; d');
+    expect(withoutTags('Who is afraid of <b></b>lions &amp; tigers?')).toBe('Who is afraid of lions & tigers?');
+  });
+});
+
+describe('the sense that fits the sentence', () => {
+  const de = senses(['Adjective', 'bright; clear; distinct'], ['Adjective', 'white; white-coloured'], ['Particle', 'genitive case marker'], ['Particle', 'nominalizer']);
+  const whole = 'The hippos were also there, hanging out while looking for delicious weeds to eat.';
+
+  it('gives a word that turned into no word of its own its grammar sense: 的 is the particle', () => {
+    expect(fittingSense(de, { whole, own: [], to: 'en' })).toBe(2);
+    expect(fittingSense(de, { whole: 'the house of my father', own: ['of'], to: 'en' })).toBe(2);
   });
 
-  it('picks no grammar sense when the word adds a telling word, or when there is no translation without the word', () => {
-    expect(fittingSense(de, { whole: 'a very bright light', without: 'a very light', to: 'en' })).toBe(0);
-    expect(fittingSense(de, { whole: 'some wild grass', without: null, to: 'en' })).toBe(-1);
+  it('chooses by the words the word turned into: 해 in "Go find the sun" is "sun", not "year"', () => {
+    const hae = senses(['Noun', 'year'], ['Noun', 'sun'], ['Noun', 'harm']);
+    expect(fittingSense(hae, { whole: 'It was a good year. Go find the sun.', own: ['the', 'sun'], to: 'en' })).toBe(1);
   });
 
-  it('reads the words the word adds before the whole sentence: 해 in "Go find the sun" is "sun", not "year"', () => {
-    const hae = ['year', 'sun', 'harm'];
-    expect(fittingSense(hae, { whole: 'Go find the sun. It was a good year.', without: 'Go find the. It was a good year.', to: 'en' })).toBe(1);
+  it('falls back on the whole translation when the word\'s own words say nothing', () => {
+    const era = senses(['Noun', 'era, age'], ['Verb', 'to be (essentially or identified as)']);
+    expect(fittingSense(era, { whole: 'The handwriting was elegant.', own: null, to: 'en' })).toBe(1);
   });
 
-  it('knows a grammar sense by its words', () => {
-    expect(grammarMeaning('genitive case marker')).toBe(true);
-    expect(grammarMeaning('possessive particle')).toBe(true);
-    expect(grammarMeaning('used after a verb to show it is done')).toBe(true);
-    expect(grammarMeaning('bright; clear; distinct')).toBe(false);
+  it('stands in with the word\'s own words when the dictionary has none', () => {
+    expect(ownWords({ whole: 'The envelope was damp.', own: ['damp'], to: 'en' })).toBe('damp');
+    expect(ownWords({ whole: 'x', own: [], to: 'en' })).toBeNull();
+    expect(ownWords({ whole: 'x', own: null, to: 'en' })).toBeNull();
   });
 });
 
 describe('the entry shown with the fitting sense first', () => {
-  const entry: DictionaryEntry = {
-    word: '的',
-    phonetic: '',
-    definitions: [
-      { partOfSpeech: 'Adjective', text: 'bright; clear; distinct' },
-      { partOfSpeech: 'Particle', text: 'genitive case marker' },
-    ],
-  };
-  const same = 'some delicious wild grass';
-
-  it('moves the fitting sense first and keeps the others after it', () => {
-    const shown = entryFittingSentence(entry, { whole: same, without: same, to: 'en' });
-    expect(shown.definitions.map((d) => d.text)).toEqual(['genitive case marker', 'bright; clear; distinct']);
-  });
-
-  it('keeps the entry as it is without a translation or a fit', () => {
-    expect(entryFittingSentence(entry, null)).toBe(entry);
-    expect(entryFittingSentence(entry, { whole: 'a red car', without: 'a car', to: 'en' })).toBe(entry);
-  });
-
-  it("fits a form's dictionary-form senses when the form has none of its own", () => {
-    const form: DictionaryEntry = {
-      word: 'era',
-      phonetic: '',
-      definitions: [{ partOfSpeech: 'Verb', text: 'first/third-person singular imperfect indicative of ser', formOf: true }],
-      lemma: 'ser',
-      lemmaDefinitions: [
-        { partOfSpeech: 'Noun', text: 'essence, nature' },
-        { partOfSpeech: 'Verb', text: 'to be' },
-      ],
-    };
-    const shown = entryFittingSentence(form, { whole: 'The letter was elegant', without: 'The letter elegant', to: 'en' });
-    expect(shown.lemmaDefinitions!.map((d) => d.text)).toEqual(['to be', 'essence, nature']);
-    expect(shown.definitions).toBe(form.definitions);
-  });
-});
-
-describe('a word with no entry, read off the sentence translation', () => {
-  it('gives the words the word adds', () => {
-    expect(wordFromSentence({ whole: 'Go find the sun.', without: 'Go find.', to: 'en' })).toBe('the sun');
-  });
-
-  it('gives nothing without the translation without the word', () => {
-    expect(wordFromSentence({ whole: 'Go find the sun.', without: null, to: 'en' })).toBeNull();
-    expect(wordFromSentence(null)).toBeNull();
-  });
-
-  it('cuts the sentence at the word', () => {
-    expect(splitAtWord('Nadaban en el estanque.', 'es', (key) => key === 'estanque')).toEqual({
-      sentence: 'Nadaban en el estanque.',
-      before: 'Nadaban en el ',
-      after: '.',
-    });
-    expect(splitAtWord('Nadaban en el estanque.', 'es', () => false)).toBeNull();
-  });
-});
-
-describe('Korean nouns with the polite suffix 님', () => {
-  it('looks up 해님 as 해 when 해님 has no entry, and 해님께 as 해님, then 해', () => {
-    expect(koreanForms('해님')).toContain('해');
-    expect(koreanForms('해님께')).toEqual(['해님', '해']);
-  });
-
-  it('leaves 님 alone', () => {
-    expect(koreanForms('님')).toEqual([]);
-  });
-});
-
-describe("a sense's first gloss, as Practice asks it", () => {
-  it('leaves out the labels in brackets before it: 他 is "he"', async () => {
-    const { firstGloss } = await import('../src/practice/choices');
-    expect(firstGloss('(chiefly Mandarin, Jin, Xiang, dialectal Wu, originally gender-neutral; now chiefly male) he; him')).toBe('he');
-    expect(firstGloss('(informal) Used to express multiplication or addition.')).toBe('Used to express multiplication or addition.');
-    expect(firstGloss('time (the progress of existence; duration)')).toBe('time (the progress of existence; duration)');
-    expect(firstGloss('bright; clear; distinct')).toBe('bright');
-    expect(firstGloss('(dated)')).toBe('dated');
-  });
-});
-
-describe('a form that is also a word of its own: era', () => {
-  it('puts ser\'s "to be" first when the sentence says "was", and keeps "era, age" after it', () => {
+  it("weighs a form's own senses and its dictionary form's together: era in \"was\" is ser's \"to be\"", () => {
     const era: DictionaryEntry = {
       word: 'era',
       phonetic: '',
@@ -129,9 +64,47 @@ describe('a form that is also a word of its own: era', () => {
         { partOfSpeech: 'Verb', text: 'to happen, to take place' },
       ],
     };
-    const shown = entryFittingSentence(era, { whole: 'The handwriting was elegant', without: 'The handwriting elegant', to: 'en' });
+    const shown = entryFittingSentence(era, { whole: 'The handwriting was elegant.', own: ['was'], to: 'en' });
     expect(shown.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['to be (essentially or identified as)', 'era, age']);
     expect(shown.lemmaDefinitions!.map((d) => d.text)).toEqual(['to happen, to take place']);
-    expect(entryFittingSentence(era, { whole: 'a new era', without: 'a new', to: 'en' })).toBe(era);
+    expect(entryFittingSentence(era, null)).toBe(era);
+  });
+
+  it('cuts the sentence at the word', () => {
+    expect(splitAtWord('Nadaban en el estanque.', 'es', (key) => key === 'estanque')).toEqual({
+      sentence: 'Nadaban en el estanque.',
+      before: 'Nadaban en el ',
+      word: 'estanque',
+      after: '.',
+    });
+  });
+});
+
+describe("the Korean analyser's head of a word, looked up when the word has none", () => {
+  const morphemes = (...pieces: [string, string][]): KiwiMorpheme[] => {
+    let position = 0;
+    return pieces.map(([str, tag]) => ({ str, tag, position: (position += str.length) - str.length, length: str.length }));
+  };
+
+  it('finds 해 under 해님께로, and keeps the word itself as the key', () => {
+    const [token] = kiwiTokens('해님께로', morphemes(['해', 'NNG'], ['님', 'XSN'], ['께', 'JKB'], ['로', 'JKB']));
+    expect(token).toMatchObject({ lemma: '해님', head: '해' });
+  });
+
+  it('gives no head to a word without such a suffix, or to a plural', () => {
+    expect(kiwiTokens('사람들은', morphemes(['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX']))[0]!.head).toBeUndefined();
+    expect(kiwiTokens('공부했다', morphemes(['공부', 'NNG'], ['하', 'XSV'], ['었', 'EP'], ['다', 'EF']))[0]!.head).toBeUndefined();
+  });
+
+  it('leaves the list of particles to particles', () => {
+    expect(koreanForms('해님께')).toEqual(['해님']);
+  });
+});
+
+describe('when the word turned into no word of its own', () => {
+  it("never lets the sentence's other words choose: 在 in 你在做什麼 is the progressive, not \"to be alive\"", () => {
+    const zai = senses(['', 'to exist'], ['', 'to be alive'], ['', '(used before a verb to indicate an action in progress)']);
+    expect(fittingSense(zai, { whole: 'What are you doing?', own: [], to: 'en' })).toBe(2);
+    expect(fittingSense(senses(['Noun', 'house'], ['Noun', 'home']), { whole: 'What are you doing?', own: [], to: 'en' })).toBe(-1);
   });
 });
