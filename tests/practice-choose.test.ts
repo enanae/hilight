@@ -11,7 +11,7 @@ beforeAll(async () => {
 
 /** The tables of the sample; a printed form's dictionary form from a small list, as the app's form store gives it. */
 const LEMMAS: Record<string, string> = { hablaba: 'hablar', vivía: 'vivir', miraba: 'mirar', comía: 'comer', era: 'ser', hallaba: 'hallar', llegaba: 'llegar', casas: 'casa', ventanas: 'ventana', cartas: 'carta', libros: 'libro' };
-const tables: FormTables = { of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed };
+const tables: FormTables = { of: (w) => table.of(w), formOf: (printed) => LEMMAS[printed] ?? printed, gendered: true };
 
 function sources(own: string[], book: string[] = [], definitions: Record<string, string> = {}): ChooseSources {
   return { own, book, definitionOf: (w) => definitions[w] ?? null };
@@ -75,9 +75,10 @@ describe('Choose options in languages whose words don\'t change form', () => {
 });
 
 describe('where Choose is on the path', () => {
-  it('is on in Spanish, Chinese, Vietnamese and Thai, off elsewhere until a form table comes', () => {
+  it('is on in the languages with form tables and in Chinese, Vietnamese and Thai, off elsewhere until a form table comes', () => {
     expect(['es', 'zh', 'zh-Hant', 'vi', 'th'].map(choosesIn)).toEqual([true, true, true, true, true]);
-    expect(['fr', 'de', 'ja', 'nb'].map(choosesIn)).toEqual([false, false, false, false]);
+    expect(['fr', 'it', 'pt-BR', 'de', 'nl', 'sv', 'da', 'en', 'ru', 'pl', 'fi', 'hi'].every(choosesIn)).toBe(true);
+    expect(['ja', 'nb', 'ko', 'ar', 'tr'].map(choosesIn)).toEqual([false, false, false, false, false]);
   });
 
   it('counts one or two letters apart in long words as look-alikes, not short different words', () => {
@@ -85,5 +86,44 @@ describe('where Choose is on the path', () => {
     expect(lookAlike('casa', 'cosa')).toBe(true);
     expect(lookAlike('era', 'iba')).toBe(false);
     expect(pickFair('a', null, [{ word: 'bbbb', definition: null }, { word: 'cccc', definition: null }])).toEqual(['bbbb', 'cccc']);
+  });
+});
+
+describe('Choose options from the form tables of story CH8', () => {
+  let read: (language: string) => ParadigmTable;
+  beforeAll(async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+    const { gunzipSync } = await vi.importActual<{ gunzipSync(bytes: Uint8Array): Uint8Array }>('node:zlib');
+    read = (language) => parseParadigms(new TextDecoder().decode(gunzipSync(readFileSync(`public/forms/paradigms.${language}.txt.gz`))));
+  });
+  /** Tables whose printed words follow the one dictionary word that has them, as the app does where no lemma is known. */
+  const tablesOf = (table: ParadigmTable, gendered: boolean): FormTables => ({
+    of: (w) => table.of(w),
+    formOf: (printed) => {
+      const lemmas = table.lemmasOf(printed);
+      return lemmas.length === 1 ? lemmas[0]! : printed;
+    },
+    gendered,
+  });
+
+  it('puts French verbs saved as printed into the answer\'s form', () => {
+    const french = tablesOf(read('fr'), true);
+    expect(formOptions('parlait', 'parlait', french, sources(['finissait', 'aimer']), 'x')?.sort()).toEqual(['aimait', 'finissait']);
+  });
+
+  it('keeps German nouns to the answer\'s gender, capital and all', () => {
+    const german = tablesOf(read('de'), true);
+    // Haus is neuter: Kind and Buch fit, Frau does not.
+    expect(formOptions('Häuser', 'Haus', german, sources(['Frau', 'Kind', 'Buch']), 'x', 'noun')?.sort()).toEqual(['Bücher', 'Kinder']);
+  });
+
+  it('takes any English noun, as English nouns have no gender', () => {
+    const english = tablesOf(read('en'), false);
+    expect(formOptions('cats', 'cat', english, sources(['dog', 'house']), 'x', 'noun')?.sort()).toEqual(['dogs', 'houses']);
+  });
+
+  it('puts Russian verbs into the answer\'s person, without stress marks', () => {
+    const russian = tablesOf(read('ru'), true);
+    expect(formOptions('говорю', 'говорить', russian, sources(['читать', 'знать']), 'x', 'verb')?.sort()).toEqual(['знаю', 'читаю']);
   });
 });

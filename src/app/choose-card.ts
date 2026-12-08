@@ -4,9 +4,9 @@
  * than two fair options; the card then skips Choose for this showing and goes to Produce.
  */
 import { cachedEntry, peekDefinition, sourceOf } from '../dictionary/definition-memory';
-import { loadParadigms, type ParadigmKind } from '../forms/paradigms';
+import { loadParadigms, type ParadigmKind, type ParadigmTable } from '../forms/paradigms';
 import { shortMeaning } from '../practice/choices';
-import { FORM_TABLE_CHOOSE, formOptions, unchangingOptions, type ChooseSources } from '../practice/choose';
+import { FORM_TABLE_CHOOSE, formOptions, GENDERLESS, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { DictionaryEntry } from '../types';
 import { levelForms } from '../vocab/level-forms';
@@ -56,11 +56,23 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   if (FORM_TABLE_CHOOSE.has(base)) {
     const [tables] = await Promise.all([loadParadigms(base), levelForms.load(language)]);
     if (!tables) return null;
-    others = formOptions(answer, word, { of: (w) => tables.of(w), formOf: (printed) => levelForms.formOf(language, printed) }, sources, word, kindOf(needs.entry));
+    const tablesOf: FormTables = { of: (w) => tables.of(w), formOf: (printed) => dictionaryForm(language, printed, tables), gendered: !GENDERLESS.has(base) };
+    others = formOptions(answer, word, tablesOf, sources, word, kindOf(needs.entry));
   } else {
     others = unchangingOptions(answer, language, sources, word, (w) => entryOf(w)?.definitions[0]?.partOfSpeech || null);
   }
   return others && !needs.signal.aborted ? { sentence, answer, others } : null;
+}
+
+/**
+ * The dictionary form a printed word's level follows; where this device knows none (a language whose levels have no
+ * table of forms to follow, as French), the one word whose form table holds it, when only one does ("parlait": parler).
+ */
+function dictionaryForm(language: string, printed: string, tables: ParadigmTable): string {
+  const followed = levelForms.formOf(language, printed);
+  if (followed !== printed) return followed;
+  const lemmas = tables.lemmasOf(printed);
+  return lemmas.length === 1 ? lemmas[0]! : printed;
 }
 
 /** The word class of an entry's first line, as the form tables name it. */

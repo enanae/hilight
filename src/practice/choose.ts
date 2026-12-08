@@ -2,11 +2,12 @@
  * The two other words of a Choose card (stories CH3 and CH4): words in the language being learned, in the same form
  * as the answer, so that only the meaning tells them apart.
  *
- * - In a language with form tables (Spanish), the answer's form is found in its dictionary form's table: the cells
+ * - In a language with form tables (Spanish, French, German, Russian and the others of FORM_TABLE_CHOOSE), the answer's form is found in its dictionary form's table: the cells
  *   whose form is the word as printed ("hablaba": first and third person singular imperfect). Another word fits when
  *   its own table has one form for all of those cells, so that the form is right whichever reading is meant. The
  *   reader's own saved words come first; then words of the same book that are that form exactly as printed there.
- *   Nouns must have the answer's gender, so that "la ___" gives nothing away.
+ *   Nouns must have the answer's gender, so that "la ___" gives nothing away (in a language whose nouns
+ *   have none, English and Finnish, any noun will do).
  * - In a language whose words don't change form (Chinese, Vietnamese, Thai), options only need the answer's word
  *   class, and in Chinese its number of characters.
  *
@@ -16,8 +17,8 @@
  */
 import type { Paradigm, ParadigmKind } from '../forms/paradigms';
 
-/** Languages whose Choose options come from form tables. */
-export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es']);
+/** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
+export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'en', 'ru', 'pl', 'fi', 'hi']);
 /** Languages whose words don't change form: options need only the same word class. */
 export const UNCHANGING_CHOOSE: ReadonlySet<string> = new Set(['zh', 'vi', 'th']);
 
@@ -41,7 +42,12 @@ export interface ChooseSources {
 export interface FormTables {
   of(word: string): readonly Paradigm[];
   formOf(printed: string): string;
+  /** Whether the language's nouns have a gender that the sentence can give away (not English or Finnish). */
+  gendered: boolean;
 }
+
+/** Languages whose nouns have no gender: any noun can stand in for another. */
+export const GENDERLESS: ReadonlySet<string> = new Set(['en', 'fi']);
 
 /** The answer's form: its word class, the cells it fills, and a noun's gender. */
 interface AnswerForm {
@@ -61,13 +67,15 @@ export function formOptions(answer: string, word: string, tables: FormTables, so
   const lemmas = unique([word, tables.formOf(printed)]);
   const form = lemmas.map((lemma) => answerForm(printed, tables.of(lemma), kind)).find((found) => found !== null);
   if (!form) return null;
-  const own = inSeedOrder(sources.own, seed).flatMap((lemma): Candidate[] => {
-    const option = lemmas.includes(lemma) ? null : formIn(tables.of(lemma), form);
+  const own = inSeedOrder(sources.own, seed).flatMap((saved): Candidate[] => {
+    // A saved word is its dictionary form where levels follow those, else the word as printed (French "parlait").
+    const lemma = tables.formOf(saved);
+    const option = lemmas.includes(lemma) ? null : formIn(tables.of(lemma), form, tables.gendered);
     return option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
   });
   const book = inSeedOrder(sources.book, seed).flatMap((option): Candidate[] => {
     const lemma = tables.formOf(option);
-    return !lemmas.includes(lemma) && formIn(tables.of(lemma), form) === option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
+    return !lemmas.includes(lemma) && formIn(tables.of(lemma), form, tables.gendered) === option ? [{ word: option, definition: sources.definitionOf(lemma) }] : [];
   });
   const others = pickFair(printed, sources.definitionOf(word), [...own, ...book]);
   return others && others.map((option) => matchCase(option, answer));
@@ -105,9 +113,9 @@ function answerForm(printed: string, paradigms: readonly Paradigm[], kind?: Para
 }
 
 /** The one form a word's table has in every cell of `form`, of its kind and gender; null when it has none or several. */
-function formIn(paradigms: readonly Paradigm[], form: AnswerForm): string | null {
+function formIn(paradigms: readonly Paradigm[], form: AnswerForm, gendered: boolean): string | null {
   for (const p of paradigms) {
-    if (p.kind !== form.kind || (form.kind === 'noun' && (form.gender === undefined || p.gender !== form.gender))) continue;
+    if (p.kind !== form.kind || (form.kind === 'noun' && gendered && (form.gender === undefined || p.gender !== form.gender))) continue;
     const forms = unique(form.cells.map((cell) => p.cells.get(cell) ?? ''));
     if (forms.length === 1 && forms[0] !== '') return forms[0]!.toLowerCase();
   }

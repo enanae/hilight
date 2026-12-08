@@ -8,8 +8,13 @@ import { gunzipText } from './download';
 
 export type ParadigmKind = 'verb' | 'noun' | 'adj';
 
-/** A noun's gender, for its article ("el / los"): masculine, feminine, or either ("el / la estudiante"). */
-export type NounGender = 'm' | 'f' | 'mf';
+/**
+ * A noun's gender, for its article ("el / los") and so that a Choose option never has another one: masculine,
+ * feminine, neuter, common (Swedish, Danish and Dutch en/de words), or either of two ("el / la estudiante").
+ */
+export type NounGender = 'm' | 'f' | 'n' | 'c' | 'mf' | 'mn';
+
+const GENDERS: ReadonlySet<string> = new Set<NounGender>(['m', 'f', 'n', 'c', 'mf', 'mn']);
 
 /** One word's table: each cell's form, by the cell's name ("ind.pres.1s", "pl"); a cell with no form is absent. */
 export interface Paradigm {
@@ -20,18 +25,31 @@ export interface Paradigm {
   gender?: NounGender;
 }
 
-/** The languages with a table file (public/forms/paradigms.<language>.txt.gz). */
-export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko']);
+/** The languages with a table file (public/forms/paradigms.<language>.txt.gz), by primary language subtag. */
+export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'en', 'ru', 'pl', 'fi', 'hi']);
+
+/** The table file a language tag reads (pt-BR reads pt's), or null when it has none. */
+export function paradigmLanguage(language: string): string | null {
+  const base = language.toLowerCase().split(/[-_]/)[0] ?? '';
+  return PARADIGM_LANGUAGES.has(base) ? base : null;
+}
 
 export interface ParadigmTable {
-  /** The tables of a dictionary word, one per kind it has (casa is a noun and a verb). */
+  /**
+   * The tables of a dictionary word, one per kind it has (casa is a noun and a verb). A word asked for in lower case
+   * finds one the file spells with a capital (German haus finds Haus), as word keys are lower case.
+   */
   of(word: string): Paradigm[];
+  /** The dictionary words whose tables hold `form` in some cell, in lower case or as spelled (index built on first use). */
+  lemmasOf(form: string): string[];
 }
 
 /** Read a table file (the format is described in tools/build-paradigms.py). Lines are decoded when asked for. */
 export function parseParadigms(text: string): ParadigmTable {
   const cellsOf = new Map<string, string[]>();
   const lines = new Map<string, string[]>();
+  // Words the file spells with a capital, by their lower case (German Haus).
+  const capitalised = new Map<string, string>();
   for (const line of text.split('\n')) {
     if (line === '' || line.startsWith('#')) continue;
     if (line.startsWith('@')) {
@@ -45,27 +63,52 @@ export function parseParadigms(text: string): ParadigmTable {
     const list = lines.get(word);
     if (list) list.push(line);
     else lines.set(word, [line]);
+    const lower = word.toLowerCase();
+    if (lower !== word && !capitalised.has(lower)) capitalised.set(lower, word);
   }
-  return {
+  const linesOf = (word: string) => lines.get(word) ?? lines.get(capitalised.get(word) ?? '') ?? [];
+  let lemmas: Map<string, string[]> | null = null;
+  const table: ParadigmTable = {
     of(word) {
-      return (lines.get(word) ?? []).flatMap((line) => {
-        const [, kind, forms, gender] = line.split('\t');
+      return linesOf(word).flatMap((line) => {
+        const [spelled = word, kind, forms, gender] = line.split('\t');
         const names = kind ? cellsOf.get(kind) : undefined;
         if (!names || !forms || !isKind(kind)) return [];
         const cells = new Map<string, string>();
         forms.split(' ').forEach((code, i) => {
-          const form = decode(code, word);
+          const form = decode(code, spelled);
           const name = names[i];
           if (form !== null && name) cells.set(name, form);
         });
-        return [{ word, kind, cells, ...(isGender(gender) && { gender }) }];
+        return [{ word: spelled, kind, cells, ...(isGender(gender) && { gender }) }];
       });
     },
+    lemmasOf(form) {
+      lemmas ??= indexForms(lines.keys(), table);
+      return lemmas.get(form.toLowerCase()) ?? [];
+    },
   };
+  return table;
+}
+
+/** Every form of every word, in lower case, to the dictionary words that have it. */
+function indexForms(words: Iterable<string>, table: ParadigmTable): Map<string, string[]> {
+  const index = new Map<string, string[]>();
+  for (const word of words) {
+    for (const paradigm of table.of(word)) {
+      for (const form of new Set(paradigm.cells.values())) {
+        const key = form.toLowerCase();
+        const list = index.get(key);
+        if (!list) index.set(key, [word]);
+        else if (!list.includes(word)) list.push(word);
+      }
+    }
+  }
+  return index;
 }
 
 function isGender(gender: string | undefined): gender is NounGender {
-  return gender === 'm' || gender === 'f' || gender === 'mf';
+  return gender !== undefined && GENDERS.has(gender);
 }
 
 function isKind(kind: string | undefined): kind is ParadigmKind {
@@ -84,8 +127,9 @@ function decode(code: string, word: string): string | null {
 const loads = new Map<string, Promise<ParadigmTable | null>>();
 
 /** The language's tables, fetched once; null when it has none or the file could not be fetched (tried again next time). */
-export function loadParadigms(language: string, fetcher: typeof fetch = (url) => fetch(url)): Promise<ParadigmTable | null> {
-  if (!PARADIGM_LANGUAGES.has(language)) return Promise.resolve(null);
+export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetch(url)): Promise<ParadigmTable | null> {
+  const language = paradigmLanguage(tag);
+  if (!language) return Promise.resolve(null);
   let pending = loads.get(language);
   if (!pending) {
     const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';

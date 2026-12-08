@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """
-Builds the labelled form tables of Other forms (story VT15): per dictionary word, its forms in the cells of the
-table learners know from grammar books, from Wiktionary's own tables through the Wiktextract export (kaikki.org),
-into public/forms/paradigms.<language>.txt.gz.
+Builds the labelled form tables of Other forms (story VT15) and of Practice's Choose step (stories CH3, CH8): per
+dictionary word, its forms in the cells of the table learners know from grammar books, from Wiktionary's own tables
+through the Wiktextract export (kaikki.org), into public/forms/paradigms.<language>.txt.gz.
 
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | python3 tools/build-paradigms.py es
+
+The languages: es, fr, it, pt, de, nl, sv, da, en, ru, pl, fi, hi and ko (see LANGS below).
 
 The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
     @<kind> <cell> <cell> ...          the cells of each kind of table, in order
     <word>\t<kind>\t<form> <form> ...   one form per cell; "-" for none, "=" for the word itself, else the number of
                                          letters kept from the word followed by the rest ("4go" from tener is "tengo");
-                                         a noun may add \t<gender>: m, f or mf (for its article, "el / los")
-A cell with two forms keeps the first. Forms with a space or a hyphen are left out. Nothing is made up: a cell
-Wiktionary does not fill stays empty, apart from an adjective that is the same for both genders, whose feminine
-singular is the word itself.
+                                         a noun may add \t<gender>: m, f, n, c (common), mf, or mn
+A cell with two forms keeps the first. Forms with a space or a hyphen are left out, and so are forms Wiktionary marks
+as rare, dated, archaic, dialectal or nonstandard. Nothing is made up: a cell Wiktionary does not fill stays empty,
+apart from an adjective that is the same for both genders, whose feminine singular is the word itself.
+
+Spellings are written as the app's word keys write them (src/text/word-key.ts): lower case, apart from German, whose
+nouns keep their capital (Haus); Russian without its stress marks.
 
 Korean (ko): verbs and adjectives take the forms of the first table on their page (the forms without the honorific
 -시-, which a second table holds), each cell by its speech level and sentence type. Korean nouns do not change; they
@@ -22,50 +27,301 @@ take particles, which Wiktionary does not list per noun. A noun's row holds the 
 picked by the one rule every grammar gives: after a final consonant 은, 이, 을, 과, 으로 (but 로 after ㄹ), else 는,
 가, 를, 와, 로.
 """
-import gzip, json, sys, unicodedata
+import gzip, json, re, sys, unicodedata
+
+# Forms with any of these tags are never taken: not the standard form a reader meets in a modern book.
+SKIP_ALWAYS = {'vos-form', 'negative', 'combined-form', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard', 'misspelling',
+               'alternative', 'dialectal', 'poetic', 'Middle', 'Urdu', 'Flanders', 'colloquial', 'romanization', 'canonical',
+               'table-tags', 'inflection-template', 'class', 'multiword-construction'}
+# Tags that are a reading of the table, not part of the form: taken off before matching.
+DROP_TAGS = {'error-unrecognized-form'}
+# Letters that only a pronunciation writes (an IPA line slipped into a table: French "paʁl").
+IPA_ONLY = set('ʁʀəɛɔʃʒŋɑɲʎɥɡˈˌːɪʊʏɐɨɾʂʐɕʑ')
+
+
+class Cell:
+    """One cell of a table: its name, the tags its form must carry (None: the word itself; a list: the first set
+    that finds a form), tags it must not carry, and which of the forms that fit to take (Polish tables lose the
+    person of the first and second person, so their order tells them apart)."""
+
+    def __init__(self, name, need, skip=(), nth=0):
+        self.name = name
+        self.needs = None if need is None else ([set(n) for n in need] if isinstance(need, list) else [set(need)])
+        self.skip = set(skip)
+        self.nth = nth
+
+    def find(self, word, forms):
+        if self.needs is None: return word
+        for need in self.needs:
+            found = [f for f, t in forms if need <= t and not (t & self.skip)]
+            if len(found) > self.nth: return found[self.nth]
+        return None
+
+
+def word_cell(name):
+    return Cell(name, None)
+
 
 PERSONS = [('1s', {'first-person', 'singular'}), ('2s', {'second-person', 'singular'}), ('3s', {'third-person', 'singular'}),
            ('1p', {'first-person', 'plural'}), ('2p', {'second-person', 'plural'}), ('3p', {'third-person', 'plural'})]
-SKIP_ALWAYS = {'vos-form', 'negative', 'combined-form', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard', 'misspelling', 'alternative'}
 
-def noun_gender(d):
-    """m, f or mf from the noun's head template ({{es-noun|m}}, {{es-noun|mfbysense}}); None when it gives none."""
-    for h in d.get('head_templates', []):
-        g = (h.get('args') or {}).get('1', '').split('-')[0]
-        if g.startswith('mf'): return 'mf'
-        if g in ('m', 'f'): return g
-    return None
 
-def tense(cell, tags, skip=()):
-    return [(f'{cell}.{p}', tags | ptags, set(skip)) for p, ptags in PERSONS]
+def tense(cell, tags, skip=(), persons=PERSONS):
+    return [Cell(f'{cell}.{p}', tags | ptags, skip) for p, ptags in persons]
+
+
+def grid(prefix, rows, columns, tags=frozenset(), skip=()):
+    """Cells named <prefix>.<row>.<column>, each needing its row's and its column's tags."""
+    return [Cell(f'{prefix}.{r}.{c}', set(tags) | rt | ct, skip) for r, rt in rows for c, ct in columns]
+
+
+# ---- Spanish, French, Italian, Portuguese ---------------------------------------------------------------------------
+
+ROMANCE_NOUN = [word_cell('sg'), Cell('pl', {'plural'}, {'feminine'}), Cell('f.sg', {'feminine'}, {'plural', 'diminutive', 'augmentative'}),
+                Cell('f.pl', {'feminine', 'plural'})]
+ROMANCE_ADJ = [word_cell('m.sg'), Cell('f.sg', {'feminine'}, {'plural', 'superlative', 'comparative', 'diminutive'}),
+               Cell('m.pl', [{'masculine', 'plural'}, {'plural'}], {'feminine'}), Cell('f.pl', {'feminine', 'plural'})]
+
+ES = {
+    'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.pret', {'indicative', 'preterite'}) +
+            tense('ind.impf', {'indicative', 'imperfect'}) + tense('ind.fut', {'indicative', 'future'}) +
+            tense('ind.cond', {'conditional'}) + tense('sub.pres', {'subjunctive', 'present'}) +
+            tense('sub.impf', {'subjunctive', 'imperfect'}, {'imperfect-se'}) +
+            [Cell('imp.2s', {'imperative', 'second-person', 'singular'}, {'formal'}), Cell('imp.3s', {'imperative', 'third-person', 'singular'}),
+             Cell('imp.1p', {'imperative', 'first-person', 'plural'}), Cell('imp.2p', {'imperative', 'second-person', 'plural'}, {'formal'}),
+             Cell('imp.3p', {'imperative', 'third-person', 'plural'}),
+             Cell('inf', {'infinitive'}), Cell('ger', {'gerund'}), Cell('part', {'participle', 'past'}, {'feminine', 'plural'})],
+    'noun': [word_cell('sg'), Cell('pl', {'plural'}, {'feminine'}), Cell('f.sg', {'feminine'}, {'plural', 'diminutive', 'augmentative'}), Cell('f.pl', {'feminine', 'plural'})],
+    'adj': [word_cell('m.sg'), Cell('f.sg', {'feminine'}, {'plural', 'superlative', 'comparative', 'diminutive'}), Cell('m.pl', {'masculine', 'plural'}), Cell('f.pl', {'feminine', 'plural'})],
+}
+
+FR = {
+    'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.impf', {'indicative', 'imperfect'}) +
+            tense('ind.past', {'indicative', 'historic', 'past'}) + tense('ind.fut', {'indicative', 'future'}) +
+            tense('ind.cond', {'conditional'}) + tense('sub.pres', {'subjunctive', 'present'}) + tense('sub.impf', {'subjunctive', 'imperfect'}) +
+            [Cell('imp.2s', {'imperative', 'second-person', 'singular'}), Cell('imp.1p', {'imperative', 'first-person', 'plural'}),
+             Cell('imp.2p', {'imperative', 'second-person', 'plural'}),
+             Cell('inf', {'infinitive'}), Cell('ger', {'participle', 'present'}), Cell('part', {'participle', 'past'}, {'feminine', 'plural'})],
+    'noun': ROMANCE_NOUN,
+    'adj': ROMANCE_ADJ,
+}
+
+IT = {
+    'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.impf', {'indicative', 'imperfect'}) +
+            tense('ind.past', {'indicative', 'historic', 'past'}) + tense('ind.fut', {'indicative', 'future'}) +
+            tense('ind.cond', {'conditional'}) + tense('sub.pres', {'subjunctive', 'present'}) + tense('sub.impf', {'subjunctive', 'imperfect'}) +
+            [Cell('imp.2s', {'imperative', 'second-person', 'singular'}, {'third-person'}), Cell('imp.3s', {'imperative', 'third-person', 'singular'}),
+             Cell('imp.1p', {'imperative', 'first-person', 'plural'}), Cell('imp.2p', {'imperative', 'second-person', 'plural'}, {'third-person'}),
+             Cell('imp.3p', {'imperative', 'third-person', 'plural'}),
+             Cell('inf', {'infinitive'}), Cell('ger', {'gerund'}), Cell('part', {'participle', 'past'}, {'feminine', 'plural'})],
+    'noun': ROMANCE_NOUN,
+    'adj': ROMANCE_ADJ,
+}
+
+PT = {
+    'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.pret', {'indicative', 'preterite'}) +
+            tense('ind.impf', {'indicative', 'imperfect'}) + tense('ind.plup', {'indicative', 'pluperfect'}) +
+            tense('ind.fut', {'indicative', 'future'}) + tense('ind.cond', {'conditional'}) +
+            tense('sub.pres', {'subjunctive', 'present'}) + tense('sub.impf', {'subjunctive', 'imperfect'}) + tense('sub.fut', {'subjunctive', 'future'}) +
+            [Cell('imp.2s', {'imperative', 'second-person', 'singular'}, {'negative'}), Cell('imp.3s', {'imperative', 'third-person', 'singular'}),
+             Cell('imp.1p', {'imperative', 'first-person', 'plural'}), Cell('imp.2p', {'imperative', 'second-person', 'plural'}),
+             Cell('imp.3p', {'imperative', 'third-person', 'plural'}),
+             Cell('inf', {'impersonal', 'infinitive'}), Cell('ger', {'gerund'}), Cell('part', {'participle', 'past'}, {'feminine', 'plural'})],
+    'noun': ROMANCE_NOUN,
+    'adj': ROMANCE_ADJ,
+}
+
+# ---- German, Dutch, Swedish, Danish, English ------------------------------------------------------------------------
+
+DE_CASES = [('nom', {'nominative'}), ('acc', {'accusative'}), ('dat', {'dative'}), ('gen', {'genitive'})]
+DE_GENDERS = [('m', {'masculine', 'singular'}), ('f', {'feminine', 'singular'}), ('n', {'neuter', 'singular'}), ('pl', {'plural'})]
+DE = {
+    'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.pret', {'indicative', 'preterite'}) +
+            tense('sub1', {'subjunctive-i'}) + tense('sub2', {'subjunctive-ii'}) +
+            [Cell('imp.2s', {'imperative', 'second-person', 'singular'}), Cell('imp.2p', {'imperative', 'second-person', 'plural'}),
+             Cell('inf', {'infinitive'}), Cell('part1', {'participle', 'present'}), Cell('part2', {'participle', 'past'})],
+    'noun': [Cell(f'{c}.{n}', ct | nt) for c, ct in DE_CASES for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
+    'adj': [word_cell('pred'), Cell('comp', {'comparative'}, {'nominative', 'genitive', 'dative', 'accusative'}),
+            Cell('sup', {'superlative'}, {'nominative', 'genitive', 'dative', 'accusative'})] +
+           grid('strong', DE_CASES, DE_GENDERS, {'strong'}, {'comparative', 'superlative'}) +
+           grid('weak', DE_CASES, DE_GENDERS, {'weak'}, {'comparative', 'superlative'}) +
+           grid('mixed', DE_CASES, DE_GENDERS, {'mixed'}, {'comparative', 'superlative', 'negative'}),
+}
+
+NL_SKIP = {'subjunctive', 'formal', 'main-clause'}
+NL = {
+    'verb': [Cell('inf', {'infinitive'}, {'gerund'}),
+             Cell('pres.1s', {'first-person', 'present', 'singular'}, NL_SKIP), Cell('pres.2s', {'second-person', 'present', 'singular'}, NL_SKIP),
+             Cell('pres.3s', {'third-person', 'present', 'singular'}, NL_SKIP), Cell('pres.pl', {'plural', 'present'}, NL_SKIP | {'imperative'}),
+             Cell('past.sg', {'first-person', 'past', 'singular'}, NL_SKIP), Cell('past.pl', {'past', 'plural'}, NL_SKIP | {'participle'}),
+             Cell('imp', {'imperative', 'singular'}, NL_SKIP), Cell('part.pres', {'participle', 'present'}), Cell('part.past', {'participle', 'past'}, NL_SKIP)],
+    'noun': [word_cell('sg'), Cell('pl', {'plural'}, {'diminutive'}), Cell('dim', {'diminutive'}, {'plural'})],
+    'adj': [word_cell('base'), Cell('infl', {'definite', 'positive'}), Cell('part', {'partitive', 'positive'}),
+            Cell('comp', {'comparative'}, {'definite', 'partitive', 'indefinite', 'adverbial'}), Cell('sup', {'superlative'}, {'definite', 'partitive', 'indefinite', 'adverbial'})],
+}
+
+SV = {
+    'verb': [Cell('inf', {'active', 'infinitive'}), Cell('pres', {'active', 'indicative', 'present'}, {'plural'}), Cell('past', {'active', 'indicative', 'past'}, {'plural'}),
+             Cell('sup', {'active', 'supine'}), Cell('imp', {'active', 'imperative'}, {'plural'}),
+             Cell('pass.inf', {'passive', 'infinitive'}), Cell('pass.pres', {'passive', 'indicative', 'present'}, {'plural'}),
+             Cell('pass.past', {'passive', 'indicative', 'past'}, {'plural'}), Cell('pass.sup', {'passive', 'supine'}),
+             Cell('part.pres', {'participle', 'present'}), Cell('part.past', {'participle', 'past'}, {'present', 'neuter', 'plural', 'definite'})],
+    'noun': [word_cell('indef.sg'), Cell('def.sg', {'definite', 'nominative', 'singular'}), Cell('indef.pl', {'indefinite', 'nominative', 'plural'}),
+             Cell('def.pl', {'definite', 'nominative', 'plural'})],
+    'adj': [word_cell('base'), Cell('neut', {'indefinite', 'neuter', 'singular', 'positive'}), Cell('pl', {'indefinite', 'plural', 'positive'}, {'masculine'}),
+            Cell('def', {'definite', 'positive'}, {'masculine'}), Cell('comp', {'comparative'}, {'neuter', 'plural', 'definite', 'masculine'}),
+            Cell('sup', {'superlative'}, {'neuter', 'plural', 'definite', 'masculine'}), Cell('sup.def', {'definite', 'superlative'}, {'masculine'})],
+}
+
+DA = {
+    'verb': [Cell('inf', {'active', 'infinitive'}), Cell('pres', {'active', 'present'}), Cell('past', {'active', 'past'}),
+             Cell('imp', {'active', 'imperative'}), Cell('part.past', [{'participle', 'past'}, {'perfect'}], {'present'}), Cell('part.pres', {'participle', 'present'}),
+             Cell('pass.inf', {'passive', 'infinitive'}), Cell('pass.pres', {'passive', 'present'}), Cell('pass.past', {'passive', 'past'})],
+    'noun': [word_cell('indef.sg'), Cell('def.sg', {'definite', 'singular'}, {'genitive'}), Cell('indef.pl', {'indefinite', 'plural'}, {'genitive'}),
+             Cell('def.pl', {'definite', 'plural'}, {'genitive'})],
+    'adj': [word_cell('base'), Cell('neut', {'neuter'}, {'comparative', 'superlative'}), Cell('def', {'attributive', 'plural'}, {'comparative', 'superlative'}),
+            Cell('comp', {'comparative'}), Cell('sup', {'superlative'}, {'attributive'}), Cell('sup.def', {'attributive', 'superlative'})],
+}
+
+EN = {
+    'verb': [word_cell('inf'), Cell('3s', {'present', 'singular', 'third-person'}), Cell('ing', {'participle', 'present'}),
+             Cell('past', {'past'}, {'participle'}), Cell('part', {'participle', 'past'})],
+    'noun': [word_cell('sg'), Cell('pl', {'plural'})],
+    'adj': [word_cell('base'), Cell('comp', {'comparative'}), Cell('sup', {'superlative'})],
+}
+
+# ---- Russian, Polish -------------------------------------------------------------------------------------------------
+
+RU_CASES = [('nom', {'nominative'}), ('gen', {'genitive'}), ('dat', {'dative'}), ('acc', {'accusative'}), ('ins', {'instrumental'}), ('prep', {'prepositional'})]
+RU = {
+    'verb': [Cell('inf', {'infinitive'})] + tense('pres', {'present'}) + tense('fut', {'future'}) +
+            [Cell('past.m', {'masculine', 'past', 'singular'}), Cell('past.f', {'feminine', 'past', 'singular'}), Cell('past.n', {'neuter', 'past', 'singular'}),
+             Cell('past.pl', {'past', 'plural'}), Cell('imp.sg', {'imperative', 'singular'}), Cell('imp.pl', {'imperative', 'plural'}),
+             Cell('part.act.pres', {'active', 'participle', 'present'}), Cell('part.act.past', {'active', 'participle', 'past'}),
+             Cell('part.pass.pres', {'passive', 'participle', 'present'}), Cell('part.pass.past', {'passive', 'participle', 'past'}),
+             Cell('adv.pres', {'adverbial', 'participle', 'present'}), Cell('adv.past', {'adverbial', 'participle', 'past'})],
+    'noun': [Cell(f'{c}.{n}', ct | nt, {'partitive', 'locative'}) for c, ct in RU_CASES for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
+    'adj': [Cell(f'{c}.{g}', ct | gt, skip) for c, ct in RU_CASES for g, gt, skip in
+            [('m', {'masculine'}, {'animate', 'short-form'}), ('n', {'neuter'}, {'short-form'}), ('f', {'feminine'}, {'short-form'}), ('pl', {'plural'}, {'animate', 'short-form'})]] +
+           [Cell('acc.m.anim', {'accusative', 'animate', 'masculine'}), Cell('acc.pl.anim', {'accusative', 'animate', 'plural'})] +
+           [Cell(f'short.{g}', {'short-form'} | gt) for g, gt in [('m', {'masculine'}), ('n', {'neuter'}), ('f', {'feminine'}), ('pl', {'plural'})]] +
+           [Cell('comp', {'comparative'})],
+}
+
+PL_CASES = RU_CASES[:4] + [('ins', {'instrumental'}), ('loc', {'locative'}), ('voc', {'vocative'})]
+PL_SKIP = {'impersonal'}
+PL_CASE_TAGS = {'genitive', 'dative', 'accusative', 'instrumental', 'locative', 'vocative', 'comparative', 'superlative'}
+
+
+def pl_present(cell, tag):
+    """Polish tables lose the person of the first and second person: in each number, the first form is the first person."""
+    return [Cell(f'{cell}.1s', {tag, 'singular'}, PL_SKIP | {'third-person'}, 0), Cell(f'{cell}.2s', {tag, 'singular'}, PL_SKIP | {'third-person'}, 1),
+            Cell(f'{cell}.3s', {tag, 'singular', 'third-person'}, PL_SKIP), Cell(f'{cell}.1p', {tag, 'plural'}, PL_SKIP | {'third-person'}, 0),
+            Cell(f'{cell}.2p', {tag, 'plural'}, PL_SKIP | {'third-person'}, 1), Cell(f'{cell}.3p', {tag, 'plural', 'third-person'}, PL_SKIP)]
+
+
+def pl_past():
+    cells = []
+    for g, gt in [('m', {'masculine', 'singular'}), ('f', {'feminine', 'singular'}), ('n', {'neuter', 'singular'}), ('v', {'virile', 'plural'}), ('nv', {'nonvirile', 'plural'})]:
+        for i, p in enumerate(('1', '2')):
+            cells.append(Cell(f'past.{p}{g}', {'past'} | gt, {'third-person', 'future', 'conditional', 'impersonal'}, i))
+        cells.append(Cell(f'past.3{g}', {'past', 'third-person'} | gt, {'future', 'conditional'}))
+    return cells
+
+
+PL = {
+    'verb': [Cell('inf', {'infinitive'})] + pl_present('pres', 'present') + pl_present('fut', 'future') + pl_past() +
+            [Cell('imp.2s', {'imperative', 'singular'}, {'first-person', 'third-person'}), Cell('imp.1p', {'imperative', 'plural'}, {'third-person'}, 0),
+             Cell('imp.2p', {'imperative', 'plural'}, {'third-person'}, 1),
+             Cell('part.act', {'active', 'adjectival', 'participle'}), Cell('part.pass', {'passive', 'adjectival', 'participle'}),
+             Cell('adv.pres', {'contemporary', 'participle'}), Cell('adv.past', {'anterior', 'participle'}),
+             Cell('noun', {'noun-from-verb'})],
+    'noun': [Cell(f'{c}.{n}', ct | nt) for c, ct in PL_CASES for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
+    # The nominative row of a Polish adjective's table carries no case: it is the forms with none.
+    'adj': [Cell(f'{c}.{g}', [ct | gt] + ([gt] if c == 'nom' else []), skip | (PL_CASE_TAGS if c == 'nom' else set())) for c, ct in PL_CASES[:6] for g, gt, skip in
+            [('m', {'masculine', 'singular'}, {'animate'}), ('f', {'feminine', 'singular'}, set()), ('n', {'neuter', 'singular'}, set()),
+             ('v', {'virile', 'plural'}, set()), ('nv', {'plural'}, {'virile'})]] +
+           [Cell('acc.m.anim', {'accusative', 'animate', 'masculine', 'singular'}), Cell('comp', {'comparative'}), Cell('sup', {'superlative'})],
+}
+
+# ---- Hindi -----------------------------------------------------------------------------------------------------------
+
+HI_MF = [('m.sg', {'masculine', 'singular'}), ('m.pl', {'masculine', 'plural'}), ('f.sg', {'feminine', 'singular'}), ('f.pl', {'feminine', 'plural'})]
+HI = {
+    'verb': [Cell('inf', {'infinitive'}, {'oblique', 'feminine', 'plural'}), Cell('inf.obl', {'infinitive', 'oblique'}), Cell('stem', {'stem'}),
+             Cell('conj', {'conjunctive'})] +
+            [Cell(f'hab.{g}', {'habitual'} | gt, {'oblique', 'adjectival', 'counterfactual'}) for g, gt in HI_MF] +
+            [Cell(f'perf.{g}', {'perfective'} | gt, {'oblique', 'adjectival', 'counterfactual', 'agentive'}) for g, gt in HI_MF] +
+            [Cell(f'fut.{p}.{g}', {'future', 'indicative'} | pt | gt, sk) for p, pt, sk in
+             [('1s', {'first-person', 'singular'}, set()), ('3s', {'third-person', 'singular'}, set()), ('2p', {'second-person', 'plural'}, {'formal'}),
+              ('3p', {'third-person', 'plural'}, {'formal'})] for g, gt in [('m', {'masculine'}), ('f', {'feminine'})]] +
+            [Cell('sub.1s', {'subjunctive', 'first-person', 'singular'}), Cell('sub.3s', {'subjunctive', 'third-person', 'singular'}),
+             Cell('sub.2p', {'subjunctive', 'second-person', 'plural'}, {'formal'}), Cell('sub.3p', {'subjunctive', 'third-person', 'plural'})] +
+            [Cell('imp.intimate', {'imperative', 'present', 'second-person', 'singular'}), Cell('imp.familiar', {'imperative', 'present', 'second-person', 'plural'}, {'formal'}),
+             Cell('imp.polite', {'imperative', 'present', 'formal'})],
+    'noun': [Cell(f'{c}.{n}', ct | nt) for c, ct in [('dir', {'direct'}), ('obl', {'oblique'}), ('voc', {'vocative'})] for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
+    'adj': [Cell(f'{c}.{g}', ct | gt) for c, ct in [('dir', {'direct'}), ('obl', {'oblique'})] for g, gt in HI_MF],
+}
+
+# ---- Finnish ---------------------------------------------------------------------------------------------------------
+
+# The instructive, abessive and comitative are left out: rare in books, and they make the file twice as large.
+FI_CASES = [('nom', {'nominative'}), ('gen', {'genitive'}), ('part', {'partitive'}), ('ine', {'inessive'}), ('ela', {'elative'}),
+            ('ill', {'illative'}), ('ade', {'adessive'}), ('abl', {'ablative'}), ('all', {'allative'}), ('ess', {'essive'}),
+            ('tra', {'translative'})]
+FI_NOUN = [Cell(f'{c}.{n}', ct | nt, {'possessive', 'first-person', 'second-person', 'third-person', 'accusative'}) for c, ct in FI_CASES for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]]
+FI_PERSON_SKIP = {'negative', 'connegative', 'passive', 'perfect', 'pluperfect'}
+FI = {
+    'verb': tense('pres', {'indicative', 'present'}, FI_PERSON_SKIP) + tense('past', {'indicative', 'past'}, FI_PERSON_SKIP) +
+            tense('cond', {'conditional', 'present'}, FI_PERSON_SKIP) +
+            [Cell('pres.pass', {'indicative', 'present', 'passive'}, {'connegative', 'negative', 'perfect'}),
+             Cell('past.pass', {'indicative', 'past', 'passive'}, {'connegative', 'negative', 'pluperfect'}),
+             Cell('imp.2s', {'imperative', 'second-person', 'singular'}, FI_PERSON_SKIP), Cell('imp.2p', {'imperative', 'second-person', 'plural'}, FI_PERSON_SKIP),
+             Cell('inf1', {'infinitive', 'infinitive-i'}, {'long'}),
+             # The export reads the past participles' row wrongly (tagged as a long first infinitive): active first, then passive.
+             Cell('part.pres', {'participle', 'present', 'active'}), Cell('part.past', {'infinitive-i-long', 'past'}, (), 0),
+             Cell('part.pass.pres', {'participle', 'present', 'passive'}), Cell('part.pass.past', {'infinitive-i-long', 'past'}, (), 1)],
+    'noun': FI_NOUN,
+    'adj': FI_NOUN,
+}
+
+# ---- Korean ----------------------------------------------------------------------------------------------------------
+
 
 def ko_levels(cell, tags):
     """The four speech levels of a Korean sentence type: plain (한다), casual (해), polite (해요), formal polite (합니다)."""
-    return [(f'{cell}.plain', {'formal'} | tags, {'polite'}), (f'{cell}.casual', {'informal'} | tags, {'polite'}),
-            (f'{cell}.polite', {'informal', 'polite'} | tags, set()), (f'{cell}.formal', {'formal', 'polite'} | tags, set())]
+    return [Cell(f'{cell}.plain', {'formal'} | tags, {'polite'}), Cell(f'{cell}.casual', {'informal'} | tags, {'polite'}),
+            Cell(f'{cell}.polite', {'informal', 'polite'} | tags), Cell(f'{cell}.formal', {'formal', 'polite'} | tags)]
 
-KO_VERB = ([('dict', None, None)] + ko_levels('st.now', {'indicative', 'non-past'}) + ko_levels('st.past', {'indicative', 'past'}) + ko_levels('st.will', {'assertive'}) +
-           ko_levels('q.now', {'interrogative', 'non-past'}) + ko_levels('q.past', {'interrogative', 'past'}) +
-           ko_levels('cmd', {'imperative'}) + ko_levels('lets', {'hortative'}) +
-           [('and', {'conjunctive'}, set()), ('so', {'causative', 'informal'}, {'polite'}), ('because', {'causative', 'formal', 'polite'}, set()),
-            ('but', {'contrastive', 'formal'}, set()), ('while', {'contrastive', 'informal'}, {'polite'}), ('if', {'conditional', 'formal'}, set()),
-            ('must', {'conditional', 'informal'}, set()), ('to', {'motive-form'}, set()),
-            ('mod.now', {'determiner', 'present'}, set()), ('mod.past', {'determiner', 'past'}, set()), ('mod.will', {'determiner', 'future'}, set()),
-            ('noun', {'noun-from-verb', 'informal'}, {'past'})])
 
 KO_PARTICLES = [('topic', '은', '는'), ('subject', '이', '가'), ('object', '을', '를'), ('of', '의', '의'), ('at', '에', '에'),
                 ('in', '에서', '에서'), ('toward', '으로', '로'), ('with', '과', '와'), ('also', '도', '도'), ('only', '만', '만'),
                 ('to', '에게', '에게')]
+
+KO = {
+    'verb': [word_cell('dict')] + ko_levels('st.now', {'indicative', 'non-past'}) + ko_levels('st.past', {'indicative', 'past'}) +
+            ko_levels('st.will', {'assertive'}) + ko_levels('q.now', {'interrogative', 'non-past'}) + ko_levels('q.past', {'interrogative', 'past'}) +
+            ko_levels('cmd', {'imperative'}) + ko_levels('lets', {'hortative'}) +
+            [Cell('and', {'conjunctive'}), Cell('so', {'causative', 'informal'}, {'polite'}), Cell('because', {'causative', 'formal', 'polite'}),
+             Cell('but', {'contrastive', 'formal'}), Cell('while', {'contrastive', 'informal'}, {'polite'}), Cell('if', {'conditional', 'formal'}),
+             Cell('must', {'conditional', 'informal'}), Cell('to', {'motive-form'}),
+             Cell('mod.now', {'determiner', 'present'}), Cell('mod.past', {'determiner', 'past'}), Cell('mod.will', {'determiner', 'future'}),
+             Cell('noun', {'noun-from-verb', 'informal'}, {'past'})],
+    'noun': [word_cell(cell) for cell, *_ in KO_PARTICLES],
+}
+
 
 def ko_final(word):
     """The final consonant of a Hangul word's last syllable: 0 for none, 8 for ㄹ; -1 when it does not end in Hangul."""
     code = ord(word[-1]) - 0xAC00
     return code % 28 if 0 <= code < 11172 else -1
 
+
 def ko_noun(word):
     final = ko_final(word)
     if final < 0: return None
     return [word + (after_vowel if final == 0 or (cell == 'toward' and final == 8) else after_consonant) for cell, after_consonant, after_vowel in KO_PARTICLES]
+
 
 def first_table(forms):
     """A Korean page's first table of forms: those before the second table begins (the honorific forms)."""
@@ -78,27 +334,116 @@ def first_table(forms):
         kept.append(f)
     return kept
 
+
+# ---- Languages -------------------------------------------------------------------------------------------------------
+
+class Lang:
+    """A language's tables, and how many cells a verb must fill to be kept (a page with only its head line is not a table)."""
+
+    def __init__(self, kinds, min_verb=12, keep_case=False, strip_marks='', gender=None, stress_marked=False, min_senses=1):
+        self.kinds = kinds
+        self.min_senses = min_senses
+        self.stress_marked = stress_marked
+        self.min_verb = min_verb
+        self.keep_case = keep_case
+        self.strip = re.compile(f'[{strip_marks}]') if strip_marks else None
+        self.gender = gender
+
+
+def romance_gender(d):
+    """m, f or mf from the noun's head template ({{es-noun|m}}, {{es-noun|mfbysense}}); None when it gives none."""
+    for h in d.get('head_templates', []):
+        g = ((h.get('args') or {}).get('1') or '').split('-')[0].split(',')[0]
+        if g.startswith('mf'): return 'mf'
+        if g in ('m', 'f'): return g
+    return None
+
+
+SENSE_GENDERS = {'masculine': 'm', 'feminine': 'f', 'neuter': 'n', 'common': 'c'}
+
+
+def gender_from(d, head_codes, joined=None):
+    """A noun's gender: from its senses' tags where they give one, else from the head template's first argument
+    (m, f, n, c; Polish m-in, German m,(e)s), else from the head line ("кни́га • (kníga) f inan")."""
+    found = set()
+    for s in d.get('senses', []):
+        found |= {SENSE_GENDERS[t] for t in s.get('tags', []) if t in SENSE_GENDERS}
+    if not found:
+        for h in d.get('head_templates', []):
+            args = h.get('args') or {}
+            for key in ('g', '1'):
+                code = re.split(r'[-,]', args.get(key) or '')[0]
+                if code in head_codes: found |= set(head_codes[code])
+            if found: break
+            m = re.search(r'\)\s+(m|f|n|c)(?:\s+(?:or|and|,)\s+(m|f|n))?(?:\s|$)', h.get('expansion') or '')
+            if m: found |= {g for g in m.groups() if g}
+    if not found: return None
+    if joined: found = {joined.get(g, g) for g in found}
+    if len(found) == 1: return found.pop()
+    if found == {'m', 'f'}: return 'mf'
+    if found == {'m', 'n'}: return 'mn'
+    return None
+
+
+GENDER_CODES = {'m': 'm', 'f': 'f', 'n': 'n', 'c': 'c', 'mf': ('m', 'f')}
+
 LANGS = {
-    'es': {
-        'verb': tense('ind.pres', {'indicative', 'present'}) + tense('ind.pret', {'indicative', 'preterite'}) +
-                tense('ind.impf', {'indicative', 'imperfect'}) + tense('ind.fut', {'indicative', 'future'}) +
-                tense('ind.cond', {'conditional'}) + tense('sub.pres', {'subjunctive', 'present'}) +
-                tense('sub.impf', {'subjunctive', 'imperfect'}, {'imperfect-se'}) +
-                [('imp.2s', {'imperative', 'second-person', 'singular'}, {'formal'}), ('imp.3s', {'imperative', 'third-person', 'singular'}, set()),
-                 ('imp.1p', {'imperative', 'first-person', 'plural'}, set()), ('imp.2p', {'imperative', 'second-person', 'plural'}, {'formal'}),
-                 ('imp.3p', {'imperative', 'third-person', 'plural'}, set()),
-                 ('inf', {'infinitive'}, set()), ('ger', {'gerund'}, set()), ('part', {'participle', 'past'}, {'feminine', 'plural'})],
-        'noun': [('sg', None, None), ('pl', {'plural'}, {'feminine'}), ('f.sg', {'feminine'}, {'plural', 'diminutive', 'augmentative'}), ('f.pl', {'feminine', 'plural'}, set())],
-        'adj': [('m.sg', None, None), ('f.sg', {'feminine'}, {'plural', 'superlative', 'comparative', 'diminutive'}), ('m.pl', {'masculine', 'plural'}, set()), ('f.pl', {'feminine', 'plural'}, set())],
-    },
-    'ko': {
-        'verb': KO_VERB,
-        'noun': [(cell, None, None) for cell, *_ in KO_PARTICLES],
-    },
+    'es': Lang(ES, gender=romance_gender),
+    'fr': Lang(FR, gender=romance_gender),
+    'it': Lang(IT, gender=romance_gender, stress_marked=True),
+    'pt': Lang(PT, gender=romance_gender),
+    'de': Lang(DE, keep_case=True, gender=lambda d: gender_from(d, GENDER_CODES)),
+    # Dutch: masculine and feminine nouns both take "de", so for the table they are one gender, common.
+    'nl': Lang(NL, min_verb=6, gender=lambda d: gender_from(d, GENDER_CODES, {'m': 'c', 'f': 'c'})),
+    'sv': Lang(SV, min_verb=5, gender=lambda d: gender_from(d, GENDER_CODES)),
+    'da': Lang(DA, min_verb=4, gender=lambda d: gender_from(d, GENDER_CODES)),
+    # English: Wiktionary has a page for almost every noun, so only words with two senses or more are kept (1.3 MB otherwise).
+    'en': Lang(EN, min_verb=3, min_senses=2),
+    'ru': Lang(RU, strip_marks='̀́', gender=lambda d: gender_from(d, GENDER_CODES)),
+    'pl': Lang(PL, gender=lambda d: gender_from(d, GENDER_CODES)),
+    # Finnish: compounds give Wiktionary over 120,000 nouns; those with one sense are left out (5 MB otherwise).
+    'fi': Lang(FI, min_senses=2),
+    'hi': Lang(HI, min_verb=8, gender=lambda d: gender_from(d, GENDER_CODES)),
+    'ko': Lang(KO),
 }
 
-def norm(text):
-    return unicodedata.normalize('NFC', text).lower()
+LETTERS = re.compile(r"^[\ẁ-ͯऀ-ॿ']+$")
+
+
+def normaliser(lang):
+    def norm(text):
+        text = unicodedata.normalize('NFC', text)
+        if not lang.keep_case: text = text.lower()
+        if lang.strip: text = unicodedata.normalize('NFC', lang.strip.sub('', unicodedata.normalize('NFD', text)))
+        return text.replace('’', "'")
+    return norm
+
+
+def bare(text):
+    return ''.join(c for c in unicodedata.normalize('NFD', text) if not unicodedata.combining(c))
+
+
+def written(f):
+    """The form as books write it: Wiktionary's tables mark the stress (Italian pàrlo, Russian говорю́), and the page
+    they link to is named as the word is written (parlo, говорю), so that name is taken when it differs only in marks."""
+    form = f['form']
+    links = f.get('links') or []
+    if len(links) == 1:
+        page = links[0][1].split('#')[0]
+        if page != form and bare(page).lower() == bare(form).lower(): return page
+    return form
+
+
+def with_article_off(form, tags):
+    """German tables print the weak and mixed adjective with its article (der große, am größten): the adjective alone."""
+    if ' ' in form and ('includes-article' in tags or (form.startswith('am ') and 'superlative' in tags)):
+        return form.split(' ')[-1]
+    return form
+
+
+def usable(form):
+    return form and ' ' not in form and '-' not in form and LETTERS.match(form) and not (set(form) & IPA_ONLY) and not any(c.isdigit() for c in form)
+
 
 def encode(form, word):
     if form is None: return '-'
@@ -107,51 +452,66 @@ def encode(form, word):
     while keep < min(len(form), len(word)) and form[keep] == word[keep]: keep += 1
     return f'{keep}{form[keep:]}' if keep else f'0{form}'
 
+
+def only_form_of(d):
+    senses = d.get('senses', [])
+    return not senses or all('form-of' in (x.get('tags') or []) or x.get('form_of') for x in senses)
+
+
+def main_kinds(entries, senses, min_senses):
+    """The tables worth showing: a word's kind with at least a third as many senses as its main kind (English "big" is
+    an adjective; its verb, "bigged", is left out), and at least `min_senses` senses."""
+    most = {}
+    for (word, _), n in senses.items(): most[word] = max(most.get(word, 0), n)
+    return {key: value for key, value in entries.items() if senses[key] >= min_senses and senses[key] * 3 >= most[key[0]]}
+
+
 def main():
-    lang = sys.argv[1]
-    kinds = LANGS[lang]
-    entries = {}
+    code = sys.argv[1]
+    lang = LANGS[code]
+    kinds = lang.kinds
+    norm = normaliser(lang)
+    entries, senses = {}, {}
     for line in sys.stdin:
         try: d = json.loads(line)
         except ValueError: continue
         kind = d.get('pos')
-        if lang == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
+        if code == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
         if kind not in kinds or not d.get('word'): continue
         word = norm(d['word'])
         if ' ' in word or '-' in word: continue
-        if lang == 'ko' and kind == 'noun':
-            senses = d.get('senses', [])
-            if not senses or all('form-of' in (x.get('tags') or []) or x.get('form_of') for x in senses): continue
+        if code == 'ko' and kind == 'noun':
+            if only_form_of(d): continue
             cells = ko_noun(word)
             if cells and (word, kind) not in entries: entries[(word, kind)] = (cells, None)
             continue
-        raw = first_table(d.get('forms', [])) if lang == 'ko' else d.get('forms', [])
-        forms = [(norm(f['form']), set(f.get('tags', []))) for f in raw if f.get('form') and f.get('tags')]
-        forms = [(f, t) for f, t in forms if ' ' not in f and '-' not in f and f != '-' and not (t & SKIP_ALWAYS)]
+        if code not in ('es', 'ko') and only_form_of(d): continue  # Spanish and Korean keep the pages that are forms of another word (드리다)
+        raw = first_table(d.get('forms', [])) if code == 'ko' else d.get('forms', [])
+        forms = [(norm(with_article_off(written(f) if lang.stress_marked else f['form'], f['tags'])), set(f['tags']) - DROP_TAGS, set(f['tags']))
+                 for f in raw if f.get('form') and f.get('tags')]
+        forms = [(f, t) for f, t, all_tags in forms if usable(f) and f != '-' and not (all_tags & SKIP_ALWAYS)]
         if not forms: continue
-        cells = []
-        for cell, need, skip in kinds[kind]:
-            if need is None:
-                cells.append(word)
-                continue
-            found = next((f for f, t in forms if need <= t and not (t & skip)), None)
-            cells.append(found)
-        if kind == 'adj':
-            names = [c for c, *_ in kinds[kind]]
+        cells = [cell.find(word, forms) for cell in kinds[kind]]
+        names = [cell.name for cell in kinds[kind]]
+        if kind == 'adj' and 'f.sg' in names:
             m, f = cells[names.index('m.pl')], cells[names.index('f.pl')]
             if cells[names.index('f.sg')] is None and m is not None and m == f: cells[names.index('f.sg')] = word
-        filled = sum(1 for c in cells[1:] if c is not None) if kind != 'verb' else sum(1 for c in cells if c is not None)
-        if filled == 0 or (kind == 'verb' and filled < 12): continue
+        filled = sum(1 for c in cells if c is not None) if kind == 'verb' else sum(1 for c, cell in zip(cells, kinds[kind]) if c is not None and cell.needs is not None)
+        if filled == 0 or (kind == 'verb' and filled < lang.min_verb): continue
         key = (word, kind)
-        if key not in entries: entries[key] = (cells, noun_gender(d) if kind == 'noun' else None)
-    out = [f'#hilight-paradigms 1 {lang}'] + [f'@{k} ' + ' '.join(c for c, *_ in v) for k, v in kinds.items()]
+        senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
+        if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
+    if code not in ('es', 'ko'): entries = main_kinds(entries, senses, lang.min_senses)
+    out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]
     for (word, kind), (cells, gender) in sorted(entries.items()):
         out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))
     data = ('\n'.join(out) + '\n').encode()
-    with open(f'public/forms/paradigms.{lang}.txt.gz', 'wb') as fh:
+    with open(f'public/forms/paradigms.{code}.txt.gz', 'wb') as fh:
         fh.write(gzip.compress(data, 9, mtime=0))
     counts = {}
     for _, kind in entries: counts[kind] = counts.get(kind, 0) + 1
-    print(lang, counts, len(data), 'bytes raw', file=sys.stderr)
+    print(code, counts, len(data), 'bytes raw', file=sys.stderr)
 
-main()
+
+if __name__ == '__main__':
+    main()
