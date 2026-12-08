@@ -32,6 +32,8 @@ vi.mock('../src/app/actions', async () => {
     pressedSentenceRect: () => null,
     pressedWordSpan: () => null,
     pressedWordScroller: () => null,
+    openCardInVocabulary: vi.fn(),
+    closeLeavingRing: vi.fn(),
   };
 });
 

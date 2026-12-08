@@ -15,7 +15,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { closeLeavingRing, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
+import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
@@ -1028,6 +1028,7 @@ export function DefinitionPopup() {
               say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
               lang={language.value}
               wordClass={headClass(popup, result)}
+              onOpenVocabulary={placement && !placement.sheet ? openCardInVocabulary : undefined}
             />
           }
           corner={handle}
