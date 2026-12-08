@@ -9,7 +9,8 @@ Licence: Creative Commons Attribution-ShareAlike 4.0 International
 Changes: only single words were kept; for each word, the words built from it (read from the structured
 etymology and the lists of derived and related terms), the first meaning cut short, the first step of the
 etymology, the parts the word is built from, and for Korean the Hanja of each word and the reading and
-meaning of each character; the relatives were ranked by how often other entries point to them; stress marks
+meaning of each character, and for native Korean words (which have no Hanja) the words their entry lists as
+derived from them or whose etymology names them as a part; the relatives were ranked by how often other entries point to them; stress marks
 were taken out of Russian words; words whose every meaning Wiktionary tags as a slur, offensive or derogatory
 were left out, and so were vulgar words; names of people and places, letters, contractions, spellings and
 inflected forms of other words, and Italian and Portuguese verbs with a pronoun attached were left out; a

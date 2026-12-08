@@ -21,7 +21,7 @@ export interface Paradigm {
 }
 
 /** The languages with a table file (public/forms/paradigms.<language>.txt.gz). */
-export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es']);
+export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko']);
 
 export interface ParadigmTable {
   /** The tables of a dictionary word, one per kind it has (casa is a noun and a verb). */

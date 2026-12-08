@@ -17,7 +17,12 @@ export type HistoryAnswer =
   /** Not reachable now: offline, slow or busy. Nothing is shown, and the next opening asks again. */
   | { kind: 'failed' };
 
-const STORAGE_KEY = 'hilight-word-histories';
+/**
+ * Version 2 reads a history told as dates of first record as steps (Korean native words, 8 Dec 2026); histories kept
+ * under the first key were read without them, so they are dropped and fetched again.
+ */
+const STORAGE_KEY = 'hilight-word-histories-2';
+const OLD_KEYS = ['hilight-word-histories'];
 /** Histories kept on the device, newest last. About 300 bytes each, so about 150 KB at most. */
 const KEEP = 500;
 
@@ -27,6 +32,7 @@ const keyOf = (language: string, word: string) => `${language}\n${word}`;
 
 function readKept(): Kept {
   try {
+    for (const old of OLD_KEYS) localStorage.removeItem(old);
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === 'object' ? (parsed as Kept) : {};

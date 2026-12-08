@@ -104,8 +104,100 @@ const PERSON_ROWS = (prefix: string): CardSpec['rows'] => [
   [`${prefix}.3p`, 'ellos, ellas, ustedes', 'ellos'],
 ];
 
+/** Korean speech levels, as rows: plain (한다, books and diaries), casual (해), polite (해요), formal (합니다). */
+const KOREAN_LEVELS = ['plain', 'casual', 'polite', 'formal'] as const;
+
+/** A Korean grid: a row per speech level, a column per tense or kind of sentence. */
+function koreanGrid(title: string, columns: readonly (readonly [cell: string, head: string])[]): CardSpec {
+  return gridCard(title, {
+    columns: columns.map(([, head]) => head),
+    rows: KOREAN_LEVELS.map((level) => [level, columns.map(([cell]) => `${cell}.${level}`)] as const),
+  });
+}
+
+/** Korean (8 Dec 2026): verbs and adjectives by speech level and kind of sentence; nouns with their particles. */
+const KOREAN: Partial<Record<Paradigm['kind'], readonly { name: string; cards: readonly CardSpec[] }[]>> = {
+  verb: [
+    {
+      name: 'Statements',
+      cards: [
+        koreanGrid('Statements', [
+          ['st.now', 'now'],
+          ['st.past', 'past'],
+          ['st.will', 'will'],
+        ]),
+      ],
+    },
+    {
+      name: 'Questions',
+      cards: [
+        koreanGrid('Questions', [
+          ['q.now', 'now'],
+          ['q.past', 'past'],
+        ]),
+      ],
+    },
+    {
+      name: 'Other forms',
+      cards: [
+        { title: 'Dictionary form', rows: [['dict', 'as in a dictionary', 'dictionary']] },
+        koreanGrid('Commands', [
+          ['cmd', 'do it'],
+          ['lets', 'let’s'],
+        ]),
+        {
+          title: 'Joining two parts of a sentence',
+          rows: [
+            ['and', 'and', 'and'],
+            ['so', 'and so, and then', 'so'],
+            ['because', 'because', 'because'],
+            ['but', 'but', 'but'],
+            ['while', 'and, but', 'while'],
+            ['if', 'if', 'if'],
+            ['must', 'only if', 'only if'],
+            ['to', 'in order to', 'to'],
+          ],
+        },
+        {
+          title: 'Before a noun',
+          rows: [
+            ['mod.now', 'now', 'now'],
+            ['mod.past', 'past', 'past'],
+            ['mod.will', 'will', 'will'],
+          ],
+        },
+        { title: 'As a noun', rows: [['noun', 'the doing of it', 'noun']] },
+      ],
+    },
+  ],
+  noun: [
+    {
+      name: 'Forms',
+      cards: [
+        {
+          title: 'With particles',
+          rows: [
+            ['topic', 'as for', 'topic'],
+            ['subject', 'subject', 'subject'],
+            ['object', 'object', 'object'],
+            ['of', 'of', 'of'],
+            ['at', 'at, to', 'at'],
+            ['in', 'in, from', 'in'],
+            ['toward', 'toward, by', 'toward'],
+            ['with', 'and, with', 'with'],
+            ['also', 'also', 'also'],
+            ['only', 'only', 'only'],
+            ['to', 'to (someone)', 'to'],
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 /** Per language and kind of word, the groups of cards. */
 const LAYOUTS: Record<string, Partial<Record<Paradigm['kind'], readonly { name: string; cards: readonly CardSpec[] }[]>>> = {
+  ko: KOREAN,
   es: {
     verb: [
       {
