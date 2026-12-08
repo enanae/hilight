@@ -268,3 +268,80 @@ export async function shiftTabFromThePageSkipsTheLinksInTheText(ctx) {
   await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
   await page.close();
 }
+
+/** The element with focus, through the book's shadow root: its name as read out (aria-hidden parts left out), or BODY. */
+const deepFocus = (page) =>
+  page.evaluate(() => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    if (!el || el === document.body) return 'BODY';
+    if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+    return copy.textContent.replace(/\s+/g, ' ').trim();
+  });
+
+/**
+ * The buttons at a chapter's end and at the book's end are reached with Tab (readers finding 1). With words on
+ * screen, Tab still opens the first of them; Tab past the definition's last control goes on to the end's buttons,
+ * Tab and Shift+Tab go along them, Tab after the last goes on to the footline, and Enter presses one.
+ */
+export async function keyboardReachesTheChapterAndBookEnd(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 500 });
+  const toEnd = async () => {
+    await page.evaluate(() => {
+      const s = window.__e2e.scroller();
+      s.scrollTop = s.scrollHeight;
+    });
+    await page.settled({ atLeast: 300 });
+    await page.evaluate(() => document.activeElement?.blur());
+  };
+  /** Tab until focus is on a button named `name`; the names passed, in order. */
+  const tabTo = async (name, { shift = false, limit = 40 } = {}) => {
+    const passed = [];
+    for (let i = 0; i < limit; i++) {
+      await page.key('Tab', { shift });
+      const now = await deepFocus(page);
+      passed.push(now);
+      if (now === name) return passed;
+    }
+    assert.fail(`Tab never reached "${name}": ${JSON.stringify(passed)}`);
+  };
+
+  // The first chapter's end, under the last lines: Tab opens the first word on screen, as ever.
+  await toEnd();
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup(), { message: 'with words on screen, Tab opened the first of them' });
+  // Past the definition, the end's buttons in order, then the footline.
+  await tabTo('Sort the most used first');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'the definition closed on the way');
+  const footline = await page.evaluate(() => {
+    const b = document.querySelector('#btn-desk');
+    return (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim();
+  });
+  const along = await tabTo(footline);
+  assert.deepEqual(along, ['Mark them Known', 'Hide what you marked', 'Go on to El puente', footline]);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-desk', 'after the end, Tab goes on to the footline');
+  // Shift+Tab goes back along the end.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup(), { message: 'Tab opened a word again' });
+  await tabTo('Go on to El puente');
+  await tabTo('Hide what you marked', { shift: true });
+  // Enter on "Go on to …" opens the next chapter.
+  await page.key('Tab');
+  await page.key('Enter');
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline')?.textContent.includes('El puente'), { message: 'Enter on Go on to opened the next chapter' });
+
+  // The book's end: "Choose your next book" is reached the same way, and Enter on it opens the start page.
+  await page.goToChapter('La montaña');
+  await toEnd();
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup(), { message: 'Tab opened a word at the book end' });
+  await tabTo('Choose your next book');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'Enter on Choose your next book opened the start page' });
+}

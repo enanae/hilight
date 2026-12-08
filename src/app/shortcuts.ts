@@ -9,7 +9,7 @@ import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { startWordMode } from './word-mode';
+import { startWordMode, stopAtKnown } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
@@ -73,6 +73,8 @@ export const SHORTCUTS: Shortcut[] = [
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
+      // Past the last word on screen, the buttons at the chapter's end are next.
+      if (e.key === 'Tab' && tabToChapterEnd()) return e.preventDefault();
       // With no word to stop at (a cover), Tab moves focus as usual.
       if (startWordMode() || e.key !== 'Tab') e.preventDefault();
     },
@@ -195,6 +197,44 @@ export const SHORTCUTS: Shortcut[] = [
   },
 ];
 
+/**
+ * What has the key. A key pressed inside the book's shadow root (the buttons at a chapter's end) reaches the document
+ * at the root's host; this is the element inside.
+ */
+function deepTarget(event: KeyboardEvent): EventTarget | null {
+  return event.composedPath()[0] ?? event.target;
+}
+
+/**
+ * Tab from the page while the end of the chapter or book is in view and no word to stop at is on screen: its first
+ * button takes focus. Returns whether it did. Words on screen come first: Tab opens the first of them, and Tab from
+ * its definition's last control comes here (tabInsidePopup).
+ */
+function tabToChapterEnd(): boolean {
+  const first = reader.endControls(true)[0];
+  if (!first || reader.firstStop(stopAtKnown.value)?.onScreen) return false;
+  first.focus({ preventScroll: true });
+  return true;
+}
+
+/**
+ * Tab and Shift+Tab on a button at the chapter's end: along the end's buttons; Tab after the last goes on
+ * to the footline, as does Shift+Tab before the first (as from the text). The buttons are out of the browser's Tab
+ * order (reader.ts, endControls), so the order is kept here. Returns whether the key was taken.
+ */
+function tabAlongChapterEnd(event: KeyboardEvent): boolean {
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || !reader.book.value) return false;
+  const controls = reader.endControls();
+  const at = controls.indexOf(deepTarget(event) as HTMLElement);
+  if (at < 0) return false;
+  const to = controls[at + (event.shiftKey ? -1 : 1)] ?? document.getElementById('btn-desk');
+  if (!to) return false;
+  event.preventDefault();
+  // A button below the screen (the end grew when Hide was pressed, or the definition closed) is scrolled to.
+  to.focus();
+  return true;
+}
+
 function isTextEntry(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
@@ -236,9 +276,11 @@ const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
  * A button or link focused from the keyboard. One focused by a click keeps
  * focus too, but the reader is not working it with keys: Space still pages.
  */
-function isKeyboardControl(target: EventTarget | null): boolean {
-  if (!(target instanceof Element) || !focusedByKeyboard(target)) return false;
-  return target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
+function isKeyboardControl(event: KeyboardEvent): boolean {
+  if (!(event.target instanceof Element) || !focusedByKeyboard(event.target)) return false;
+  // Focus inside the book's shadow root is seen at its host (input-modality.ts): the control is the element inside.
+  const control = deepTarget(event);
+  return control instanceof Element && control.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
 }
 
 /** A control on the desk, the shelf or the Text sheet: its first place takes focus when the desk opens from the keyboard. */
@@ -319,7 +361,11 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
     last.focus();
   } else if (!event.shiftKey && target === last) {
     event.preventDefault();
-    first.focus();
+    // Past the definition, on to the chapter's end when it is in view (its buttons come after the words); else round.
+    const end = reader.endControls(true)[0];
+    if (!end) return first.focus();
+    closePopup();
+    end.focus({ preventScroll: true });
   }
 }
 
@@ -378,9 +424,9 @@ export function handleKeydown(event: KeyboardEvent): void {
     return;
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
-  if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event.target) || isToolbarButton(event.target))) (event.target as HTMLElement).blur();
-  if (tabAmongBars(event) || pressesBarButton(event)) return;
-  if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event.target) || isLightSurfaceControl(event.target))) return;
+  if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event) || isToolbarButton(event.target))) (deepTarget(event) as HTMLElement).blur();
+  if (tabAlongChapterEnd(event) || tabAmongBars(event) || pressesBarButton(event)) return;
+  if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;
   const hasBook = reader.book.value !== null;
