@@ -10,6 +10,7 @@ import { peekLookup, printedForLookup } from '../../dictionary/cached-lookup';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
 import type { DictionaryEntry, LookupResult } from '../../types';
+import { KNOWN } from '../../types';
 import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -58,6 +59,7 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
+import { useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -1149,6 +1151,8 @@ function WordPanelBody(props: {
   const lowSense = low ? (senses[here] ?? null) : null;
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null);
+  // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
+  const parts = useWordParts(lang, low && result?.ok && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1172,6 +1176,7 @@ function WordPanelBody(props: {
         name={forms ? null : name}
         forms={forms}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
+        parts={parts}
       />
     );
   }

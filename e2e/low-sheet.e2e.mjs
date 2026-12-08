@@ -410,3 +410,40 @@ export async function thePageShowsEverySentenceAndItsTabs(ctx) {
   await page.click(family.x, family.y);
   await page.waitFor(() => /casar/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the family tree of casa' });
 }
+
+export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
+  // Word parts round (WP1, combined check K1): the parts the family file gives, with their meanings, as plain text.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'house', p: ['ca', 'sa'] }, ca: { g: 'pocket' }, sa: { g: 'lamp, light' } },
+    families: {},
+    roots: {},
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-parts') !== null, { message: 'the parts row' });
+  const row = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const box = (el) => el.getBoundingClientRect();
+    const parts = popup.querySelector('.word-panel-low-parts');
+    return {
+      text: parts.textContent.replace(/\s+/g, ' ').trim(),
+      buttons: parts.querySelectorAll('button').length,
+      partsTop: box(parts).top,
+      partsBottom: box(parts).bottom,
+      lineBottom: box(popup.querySelector('.word-panel-low-row')).bottom,
+      actionsTop: box(popup.querySelector('.word-panel-low-actions')).top,
+      oneLine: parts.scrollWidth <= parts.clientWidth + 1 && box(parts).height < 30,
+    };
+  });
+  assert.match(row.text, /ca\s*pocket\s*\+\s*sa\s*lamp/, 'each part with its meaning, joined by +');
+  assert.equal(row.buttons, 0, 'plain text, not buttons');
+  assert.ok(row.partsTop >= row.lineBottom - 1 && row.partsBottom <= row.actionsTop + 1, 'between the line and Listen, Translate the sentence and Fix');
+  assert.ok(row.oneLine, 'on one line');
+  await page.screenshot('/tmp/low-sheet-parts-row.png');
+}

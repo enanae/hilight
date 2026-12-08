@@ -1,11 +1,12 @@
 /**
  * The head facts of the word in the low word panel (story WP4): its article, its German plural and its Korean hanja,
- * read from its Wiktionary page once and kept on the device. Asked for only for a noun in a language that shows one
+ * read from its Wiktionary page once and kept on the device. The hanja shows only to a reader who reads them (WP2). Asked for only for a noun in a language that shows one
  * of them, after its definition has arrived, so that the line never waits for them.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { ARTICLE_LANGUAGES, articleFor, factsFor, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
+import { showsHanja } from '../../state';
 
 export interface ShownHeadFacts {
   article: string | null;
@@ -64,5 +65,6 @@ export function useHeadFacts(language: string, page: string | null, partOfSpeech
     });
     return () => stop.abort();
   }, [language, page, partOfSpeech, asked]);
-  return facts;
+  // Hanja only for a reader who said they read them (WP2): to others they are characters they cannot read.
+  return showsHanja.value === true || facts.hanja === null ? facts : { ...facts, hanja: null };
 }
