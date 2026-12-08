@@ -124,3 +124,70 @@ export async function laptopPracticeEndScrolls(ctx) {
   for (const box of boxes) assert.ok(box.across <= 0, `${box.s} does not scroll across (${box.across} px wider than it: ${box.wide})`);
   assert.equal(boxes.filter((box) => box.down > 0).length, 1, `one box scrolls down: ${JSON.stringify(boxes)}`);
 }
+
+/** The word panel's Note tab (an icon tab; the low panel shows the tabs once pulled up). */
+async function openNoteTab(page) {
+  if (!(await page.evaluate(() => document.querySelector('.hl-popup [role="tab"]')))) await page.wholeSheet();
+  await page.waitFor(() => document.querySelector('.hl-popup [role="tab"][data-label^="Note"]'), { message: 'the Note tab' });
+  await page.evaluate(() => document.querySelector('.hl-popup [role="tab"][data-label^="Note"]').click());
+}
+
+/** R17 S11: the first letters typed into a word's Note tab are kept, typed as soon as the field shows. */
+export async function phoneNoteKeepsTheFirstTyping(ctx) {
+  const page = await openTestBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel', timeout: 10_000 });
+  await openNoteTab(page);
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  // Straight away, as a reader does: a tap into the field and the keys.
+  await page.evaluate(() => document.querySelector('.hl-popup .note-tab-field').focus());
+  for (const key of 'hogar') await page.session.send('Input.insertText', { text: key });
+  await page.settled({ atLeast: 800 });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .note-tab-field').value), 'hogar', 'every letter typed is in the field');
+  await page.key('Escape');
+  await page.settled({ atLeast: 400 });
+  const again = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(again.x, again.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel again', timeout: 10_000 });
+  await openNoteTab(page);
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value === 'hogar', { message: 'the note kept' });
+  await page.close();
+}
+
+/** R16 V4: a long note or a long word never runs past the edge of the word's page in Vocabulary. */
+export async function phoneLongEntryStaysInsideVocabulary(ctx) {
+  const page = await openTestBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band [aria-label="Learning"]'), { message: 'the word panel', timeout: 10_000 });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-label="Learning"]').click());
+  await page.settled({ atLeast: 400 });
+  await openNoteTab(page);
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.evaluate(() => {
+    const field = document.querySelector('.hl-popup .note-tab-field');
+    field.value = 'https://example.org/a-very-long-address-without-any-spaces-at-all-that-goes-on-and-on-and-on-forever ' + 'Donaudampfschifffahrtsgesellschaftskapitänswitwe'.repeat(2);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.settled({ atLeast: 700 });
+  await page.key('Escape');
+  await page.settled({ atLeast: 400 });
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="casa"]'), { message: 'casa in the list' });
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row[data-key="casa"]')));
+  await page.click(row.x + 60, row.y);
+  await page.settled({ atLeast: 600 });
+  await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: "casa's page" });
+  await page.settled({ atLeast: 600 });
+  await shot(page, 'vocab-long-note');
+  const over = await page.evaluate(() => {
+    const panel = document.querySelector('#vocab-panel').getBoundingClientRect();
+    return [...document.querySelectorAll('#vocab-panel *')]
+      .filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().right > panel.right + 1 && !e.closest('[hidden]'))
+      .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${Math.round(e.getBoundingClientRect().right - panel.right)}px`)
+      .slice(0, 8);
+  });
+  assert.deepEqual(over, [], 'nothing runs past the panel edge');
+  await page.close();
+}
