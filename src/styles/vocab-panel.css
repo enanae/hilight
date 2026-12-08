@@ -185,7 +185,6 @@
 
 .vb-list {
   list-style: none;
-  margin: 0;
   padding: 0;
 }
 
@@ -1015,9 +1014,6 @@
   justify-content: space-between;
   align-items: center;
   margin: 0;
-  padding: 14px 18px 6px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
   font: 400 13px / 1.4 var(--font-ui);
   color: var(--text-muted);
 }
@@ -1868,4 +1864,24 @@
 /* Who marked the words (KW12): a pick-one row of its own, apart from the order row above it. */
 .vt-marked-by {
   margin-top: var(--gap-buttons);
+}
+
+/* Lists: rounded inset groups (iPhone round, style.css). The list scrolls on the desk tone; each day is a card. */
+.vocab-panel > .vocab-scroll.vt-paper {
+  background: var(--desk);
+}
+.vocab-panel .vt-day-head {
+  padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
+  border-bottom: none;
+  background: var(--desk);
+}
+.vocab-panel .vb-list {
+  margin: 0 var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.vocab-panel .vb-list > .vb-row {
+  position: relative;
+  border-bottom: none;
 }

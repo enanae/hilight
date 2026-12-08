@@ -707,6 +707,7 @@ input[type='range'] {
   overflow-y: auto;
   flex: 1;
   padding: 0 var(--space-6) var(--space-4);
+  background: var(--desk);
 }
 
 .toc-list ul {
@@ -745,6 +746,67 @@ input[type='range'] {
 }
 .toc-panel[dir='rtl'] .toc-entry.now > .toc-row {
   box-shadow: inset -3px 0 0 var(--text);
+}
+
+/* --- Lists: rounded inset groups (Ane, 6 Dec: "I really liked the design of these edges") ---
+   A list is a card of the page's paper with 12 px corners, inset 16 px from the edges, on the desk tone. Its heading
+   (a day, a part) stands above the card, outside it, in small grey type. Between rows a thin line that starts where
+   the row's text starts. */
+
+/* The hairline between rows, in Vocabulary, Contents and Settings' contents page. */
+.vocab-panel .vb-list > .vb-row + .vb-row::before,
+.toc-list > .toc-entry + .toc-entry > .toc-row::before,
+.contents-group > .contents-line + .contents-line::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-6);
+  height: 1px;
+  background: var(--separator);
+  content: '';
+  pointer-events: none;
+}
+@media (min-resolution: 2dppx) {
+  .vocab-panel .vb-list > .vb-row + .vb-row::before,
+  .toc-list > .toc-entry + .toc-entry > .toc-row::before,
+  .contents-group > .contents-line + .contents-line::before {
+    transform: scaleY(0.5);
+    transform-origin: top;
+  }
+}
+
+/* Contents: the chapters are one card. */
+.toc-list > .toc-entry {
+  background: var(--paper);
+}
+.toc-list > .toc-entry:first-child {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:last-child {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry > .toc-row,
+.toc-list > .toc-entry.here > .toc-row {
+  margin-inline: 0;
+  position: relative;
+  /* The text set in from the card's edge, as Settings' rows (open points P3: the padding was lost with the mark). */
+  padding-inline: var(--space-6);
+  border-top: none;
+}
+.toc-list > .toc-entry:is(:first-child, :last-child) {
+  overflow: hidden;
+}
+/* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
+   the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
+.toc-panel > .toc-list {
+  padding-top: var(--space-6);
+}
+/* The soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
+.toc-list > .toc-entry.here > .toc-row.toc-row {
+  background: var(--fill);
+  box-shadow: none;
 }
 
 /* Back to my place, full width at the top of the column, in the same spot after every jump. */
