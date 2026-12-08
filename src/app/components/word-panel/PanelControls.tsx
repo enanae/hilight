@@ -31,7 +31,7 @@ export function hasForms(lang: string): boolean {
 }
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, firstTab, low = false }: { word: string; marks: boolean; firstTab: string; low?: boolean }) {
+export function PanelControls({ word, marks, firstTab, low = false, onBackToBook }: { word: string; marks: boolean; firstTab: string; low?: boolean; onBackToBook?: (() => void) | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
@@ -45,6 +45,7 @@ export function PanelControls({ word, marks, firstTab, low = false }: { word: st
       ignore={WORD_IGNORE}
       // Unknown puts a word back as it was, a correction: the panel stays on it.
       onChoose={(chosen) => markWith(chosen, moveAfterMark.value && chosen !== UNKNOWN, 'button')}
+      onBackToBook={onBackToBook}
     />
   );
 }
@@ -67,8 +68,10 @@ export function PanelBand(props: {
   ignore?: BandIgnore;
   /** The slot of each tab, where it is not the usual order (a Chinese word has no Forms). */
   slots?: readonly WordTab[] | undefined;
+  /** On the page a phone's low word panel grew into (WP7): one button, Back to the book, in ‹ Close ›'s place. */
+  onBackToBook?: (() => void) | undefined;
 }) {
-  const { tabs, level, marks, label, onChoose, before, ignore, slots } = props;
+  const { tabs, level, marks, label, onChoose, before, ignore, slots, onBackToBook } = props;
   return (
     <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
@@ -79,7 +82,7 @@ export function PanelBand(props: {
         </div>
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
-        <PanelNav />
+        <PanelNav onBackToBook={onBackToBook} />
       </div>
     </div>
   );
@@ -141,9 +144,20 @@ export function tabKeyTarget(key: string, at: number, count: number): number | n
  * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
-export function PanelNav() {
+export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
   const step = panelStepBack.value;
+  // The page a low word panel grew into (WP7, WP9): it shrinks back to the low panel on the same word, from the place
+  // where Close was, so that the thumb finds it without moving.
+  if (!step && onBackToBook) {
+    return (
+      <div class="hl-popup-moves panel-nav panel-nav-book" role="group" aria-label="Back to the book">
+        <button type="button" class="panel-nav-close panel-nav-to-book" onClick={onBackToBook}>
+          Back to the book
+        </button>
+      </div>
+    );
+  }
   // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
   if (step) {
     return (

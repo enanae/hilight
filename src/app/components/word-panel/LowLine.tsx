@@ -142,7 +142,7 @@ export function LowLine(props: {
 /**
  * Listen, Translate the sentence and Fix under the line (WP2): the three things readers said they would miss while
  * reading, now that the low word panel is the whole word panel. Each is its own press, which does not open the page.
- * Translate the sentence shows the translation under the row; pressed again, it hides it.
+ * Translate the sentence shows the translation above the row, which stays put; pressed again, it hides it.
  */
 function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   const [translating, setTranslating] = useState(false);
@@ -151,6 +151,12 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   useEffect(onResize, [translating]);
   return (
     <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
+      {/* Above the row, so that the sheet grows upwards for it and the buttons stay under the finger (press in place). */}
+      {translating && sentence !== null && (
+        <div class="word-panel-low-translation">
+          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
+        </div>
+      )}
       <div class="word-panel-low-actions">
         <button type="button" class="panel-button word-panel-low-listen" aria-label="Listen" title="Listen" onClick={() => speak(say, lang)}>
           <Icon name="play" />
@@ -164,11 +170,6 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
           Fix
         </button>
       </div>
-      {translating && sentence !== null && (
-        <div class="word-panel-low-translation">
-          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
-        </div>
-      )}
     </div>
   );
 }

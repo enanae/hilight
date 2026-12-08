@@ -114,35 +114,37 @@ describe('the sheet at its two heights', () => {
   });
 });
 
-describe("a word's sheet on a phone, low or whole (story LP3)", () => {
-  const release = (from: 'low' | 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 700 });
+describe("a word's sheet on a phone, low or the page it grows into (stories LP3, WP7)", () => {
+  const release = (from: 'low' | 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 700, page: true });
 
-  it('goes to the nearest of its three heights when released slowly', () => {
+  it('goes to the nearer of its two heights when released slowly', () => {
     expect(release('low', 300)).toBe('low');
-    expect(release('low', 330)).toBe('default');
-    expect(release('default', 310)).toBe('low');
-    expect(release('default', 580)).toBe('large');
+    expect(release('low', 460)).toBe('large');
+    expect(release('large', 430)).toBe('low');
+    expect(release('large', 580)).toBe('large');
   });
 
   it('closes only when less than two thirds of the low height is left', () => {
-    expect(release('default', 140)).toBe('low');
+    expect(release('large', 140)).toBe('low');
     expect(release('low', 130)).toBe('closed');
   });
 
-  it('goes one height on a flick: down from the whole panel to low, and from low it closes', () => {
-    expect(release('low', 210, -0.8)).toBe('default');
-    expect(release('default', 420, 0.8)).toBe('low');
+  it('goes one height on a flick: down from the page to low, and from low it closes', () => {
+    expect(release('low', 210, -0.8)).toBe('large');
+    expect(release('large', 650, 0.8)).toBe('low');
     expect(release('low', 190, 0.8)).toBe('closed');
-    expect(release('large', 650, 0.8)).toBe('default');
   });
 
-  it("has a handle that switches between low and the whole panel, and arrow keys that step through the heights", () => {
-    expect(handleTap('low', true)).toBe('default');
-    expect(handleTap('default', true)).toBe('low');
-    expect(handleTap('large', true)).toBe('default');
+  it('has a handle that switches between low and the page, and arrow keys that step between them', () => {
+    expect(handleTap('low', true, true)).toBe('large');
+    expect(handleTap('large', true, true)).toBe('low');
+    expect(handleTap('default', true, true)).toBe('low');
     expect(handleTap('default', false)).toBe('large');
+    expect(heightBeside('low', 1, true, true)).toBe('large');
+    expect(heightBeside('low', -1, true, true)).toBe('low');
+    // A phrase's low sheet keeps its three heights.
+    expect(handleTap('low', true)).toBe('default');
     expect(heightBeside('low', 1, true)).toBe('default');
-    expect(heightBeside('low', -1, true)).toBe('low');
     expect(heightBeside('default', -1, false)).toBe('default');
     expect(heightBeside('default', 1, false)).toBe('large');
   });

@@ -37,6 +37,8 @@ const sheet = (page) =>
       back: rect(popup.querySelector('[aria-label="Previous word"]')),
       next: rect(popup.querySelector('[aria-label="Next word"]')),
       close: rect(popup.querySelector('.panel-nav-close')),
+      toBook: rect(popup.querySelector('.panel-nav-to-book')),
+      word: popup.querySelector('#popup-name, .word-panel-low-word, .hl-popup-word')?.textContent ?? null,
       state: popup.querySelector('.panel-message-line')?.textContent ?? null,
     };
   });
@@ -95,55 +97,61 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
 }
 
 export async function theLevelsAndCloseSitWhereTheyDoInTheWholePanel(ctx) {
+  // Word panel round (WP7): the low panel grows into the page; the levels stay put and Back to the book takes Close's place.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await page.click(low.lineBox.x, low.lineBox.y);
   await wait(page, 700);
   const full = await sheet(page);
-  assert.equal(full.low, false, 'a tap on the line opens the whole panel');
+  assert.equal(full.low, false, 'a tap on the line opens the page');
   assert.ok(full.tabs, 'with its tabs');
   assert.ok(full.height > low.height + 100, `taller (${low.height} → ${full.height})`);
   samePlace(low.levels, full.levels, 'the levels');
-  samePlace(low.back, full.back, '‹');
-  samePlace(low.next, full.next, '›');
-  samePlace(low.close, full.close, 'Close');
+  assert.ok(full.toBook, 'Back to the book');
+  assert.ok(Math.abs(full.toBook.y - low.close.y) <= 1, `Back to the book where Close was (${low.close.y} → ${full.toBook.y})`);
+  assert.equal(full.back, null, 'no ‹ on the page');
 }
 
-export async function aDragUpGivesTheWholePanelAndDownGoesBackLowThenCloses(ctx) {
+export async function aDragUpGivesThePageAndDownGoesBackLowThenCloses(ctx) {
+  // Word panel round (WP7): a drag up grows the low panel into the page; down goes low again, then closes.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await drag(page, low.handle.x, low.handle.y, -200);
   const full = await sheet(page);
-  assert.equal(full.low, false, 'dragged up, the whole panel');
+  assert.equal(full.low, false, 'dragged up, the page');
   samePlace(low.levels, full.levels, 'the levels after the drag');
   await drag(page, full.handle.x, full.handle.y, full.height - low.height);
   const back = await sheet(page);
-  assert.ok(back.low, 'dragged down from the whole panel, low again');
+  assert.ok(back.low, 'dragged down from the page, low again');
   samePlace(low.levels, back.levels, 'the levels back low');
   await drag(page, back.handle.x, back.handle.y, back.height * 0.8);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'dragged down from low, the sheet closes' });
 }
 
 export async function eachWordOpensLow(ctx) {
-  // Ane, 4 Dec: Next takes the panel back low, rather than leaving it over half the screen.
+  // Ane, 4 Dec: Next takes the panel back low. Since the word panel round (WP9), Back to the book shrinks the page back
+  // to the low panel on the same word, and the next word opens low from there.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await page.click(low.lineBox.x, low.lineBox.y);
   await wait(page, 700);
-  assert.equal((await sheet(page)).low, false, 'a tap on the line opens the whole panel');
+  const full = await sheet(page);
+  assert.equal(full.low, false, 'a tap on the line opens the page');
+  await page.click(full.toBook.x, full.toBook.y);
+  await wait(page, 700);
+  const back = await sheet(page);
+  assert.ok(back.low, 'Back to the book: low again');
+  assert.equal(back.line, low.line, 'on the same word');
+  near(back.levels.y, low.levels.y, 'the levels are where they were');
   await page.click(low.next.x, low.next.y);
   await wait(page, 500);
   const next = await sheet(page);
   assert.ok(next.low, 'the next word opens low');
   near(next.levels.y, low.levels.y, 'the levels are where they were');
-  await page.click(next.lineBox.x, next.lineBox.y);
-  await wait(page, 700);
   await page.click(low.back.x, low.back.y);
   await wait(page, 500);
   assert.ok((await sheet(page)).low, 'the previous word opens low too');
   // Closed and a word tapped again: low.
-  await page.click(next.lineBox.x, next.lineBox.y);
-  await wait(page, 700);
   await page.click(low.close.x, low.close.y);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   await tapWord(page, 'casa', 1);

@@ -221,10 +221,14 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await page.settled({ atLeast: 300 });
       const after = await measure();
       await shot(page, `phone-02-sheet-loaded-short-${theme}`);
+      // Next word is on the low word panel: Back to the book (in Close's place, measured as `close`) takes the page
+      // low on the same word (WP9).
+      await page.clickButton('Back to the book', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'the low word panel' });
       await page.clickButton('Next word', { within: '.hl-popup' });
       await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
-      // The next word opens low (Ane, 4 Dec); its whole panel is measured.
+      // The next word opens low (Ane, 4 Dec); its page is measured.
       await page.wholeSheet();
       await page.settled({ atLeast: 300 });
       const next = await measure();
@@ -512,7 +516,10 @@ export async function arabicIsAlignedAndDirected(ctx) {
   // The header holds the word at its own width, before ▶ (the locked panel): the whole word shows.
   assert.ok(head.gapRight >= -0.5 && head.gapLeft >= -0.5, `the whole headword shows (${JSON.stringify(head)})`);
   await shot(page, 'phone-10-arabic-popup');
-  // (A tap between two words looks for left-to-right neighbours: the close button instead.)
+  // (A tap between two words looks for left-to-right neighbours: the close button instead.) The page has no Close
+  // (WP7): Back to the book takes it low, where Close is.
+  await page.clickButton('Back to the book', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'the low word panel' });
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // The phrase panel's word lines, in its Words tab.

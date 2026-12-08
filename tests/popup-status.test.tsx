@@ -103,7 +103,7 @@ describe("the sheet's handle", () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 
-  it('is a button that switches a word\'s sheet between low and the whole panel on a tap, and through its heights with the arrow keys', () => {
+  it('is a button that switches a word\'s sheet between low and the page it grows into, on a tap and with the arrow keys (WP7)', () => {
     const popup = open();
     const handle = within(popup).getByRole('button', { name: 'Expand definition' });
     // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1).
@@ -114,17 +114,18 @@ describe("the sheet's handle", () => {
     act(() => void fireEvent.click(handle));
     expect(handle.getAttribute('aria-expanded')).toBe('true');
     expect(popup.querySelector('.word-panel-low')).toBeNull();
-    // At the default height a word's sheet has a height of its own, not its content's (jsdom measures nothing: the body's room alone, 184 px).
-    const rest = popup.style.height;
-    expect(rest).toBe('184px');
+    // The page stops 8 px under the word's line: the test's word ends 120 px down a 768 px window.
+    const page = popup.style.height;
+    expect(page).toBe('640px');
+    expect(within(popup).getByRole('button', { name: 'Back to the book' })).toBeTruthy();
 
-    act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
-    // jsdom's window is 768 px high: up to 90 % of it, 691 px, and 8 px less than the room, 760 px.
-    expect(popup.style.height).toBe(`${0.9 * 768}px`);
-    act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
-    expect(popup.style.height).toBe(rest);
     act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
     expect(handle.getAttribute('aria-expanded')).toBe('false');
+    expect(popup.querySelector('.word-panel-low')).not.toBeNull();
+    act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
+    expect(popup.style.height).toBe(page);
+    // Back to the book shrinks it back to the low panel on the same word.
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Back to the book' })));
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
     // The arrow keys did not close the popup; Escape still does.
     expect(definition.value).not.toBeNull();
