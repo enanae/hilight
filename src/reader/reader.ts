@@ -320,6 +320,10 @@ const FOUND_MS = 2400;
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
+/** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
+const FIRST_SHOWN_CHARS = 10_000;
+/** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in Safari). */
+const PUT_BACK_CHARS = 15_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
 const PAINT_AT_ONCE = 2000;
 /** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
@@ -422,6 +426,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let releasePlace: (() => void) | null = null;
   /** The last measure of charsPerScreen. */
   let measuredCharsPerScreen: number | null = null;
+  /** Done when every block of the shown section is in the layout (see putBackHeld). */
+  let puttingBack: Promise<void> = Promise.resolve();
 
   /**
    * After a place is restored by its fraction (a reload, an update), keep the
@@ -654,7 +660,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       setDefaultDirection(view.content, language);
       if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
-      view.show(shown.section);
+      // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
+      const holds = shown.arrival === 'top' && shown.section.html.length > LONG_SECTION_CHARS && laidOut();
+      view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
+      // Set before the marking starts, which counts the words once every block is back (see markWords).
+      puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
       const atOnce = marksAtOnce();
@@ -673,6 +683,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       }
     }
     updateProgress();
+  }
+
+  /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
+  async function putBackHeld(token: number): Promise<void> {
+    let more = true;
+    while (more) {
+      await drawFrame();
+      if (token !== navigation || !mounted) return;
+      // Where far paragraphs are laid out late (laysOutLate), the rest costs little to lay out: all of it at once.
+      more = mounted.view.putBack(laysOutLate() ? Infinity : PUT_BACK_CHARS);
+    }
   }
 
   /** What markableUnasked needs to know about the shown section. */
@@ -786,7 +807,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       chunkBlock(made, patterns);
     };
-    const [from, to] = runsOnScreen(runs);
+    const [from, near] = runsOnScreen(runs);
+    // Runs in held blocks have no place on the page yet: they are marked with the rest.
+    const to = Math.min(near, firstHeld(runs));
     for (let i = from; i < to; i++) mark(runs[i]!);
     const rest = [...runs.slice(to), ...runs.slice(0, from)];
     if (rest.length === 0) {
@@ -810,7 +833,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       },
     });
     markJob = job;
-    void job.done.then((completed) => {
+    void job.done.then(async (completed) => {
+      // Counted once the whole section is laid out: the pages left are measured on it.
+      await puttingBack;
       if (markJob !== job) return;
       markJob = null;
       if (completed) marked();
@@ -830,6 +855,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function settle(): void {
     const job = markJob;
     if (job) {
+      while (mounted?.view.putBack(Infinity));
       markJob = null;
       job.finish();
       marked();
@@ -840,6 +866,20 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       paint.finish();
       countWords();
     }
+  }
+
+  /** The index of the first run inside a held block (they all come after the shown ones), or runs.length. */
+  function firstHeld(runs: TextRun[]): number {
+    const view = mounted?.view;
+    if (!view?.holds(runs[runs.length - 1]?.nodes[0])) return runs.length;
+    let low = 0;
+    let high = runs.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (view.holds(runs[middle]!.nodes[0])) high = middle;
+      else low = middle + 1;
+    }
+    return low;
   }
 
   /** A section of ordinary length, or one on a page not laid out, is marked at once: finding what is on screen would cost a layout of its own. */
@@ -927,7 +967,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Resolves when the shown section is marked and painted. */
   async function whenMarked(): Promise<void> {
-    for (let job = markJob ?? paintJob; job; job = markJob ?? paintJob) await job.done;
+    for (let job = markJob ?? paintJob; job; job = markJob ?? paintJob) {
+      await job.done;
+      // A finished marking job is dropped once the held blocks are back (see markWords).
+      await puttingBack;
+    }
   }
 
   function updateProgress(): void {

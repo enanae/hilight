@@ -179,6 +179,9 @@ export async function largeSectionShowsInSlices(ctx) {
   // finished the marking in one piece at its first note, a gap of 1.6 to 2.4 s; it is about 0.4 to 0.5 s since.
   assert.ok(seen.maxGap < 1000, `frames kept coming (longest gap ${Math.round(seen.maxGap)} ms)`);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  // The first screens are drawn before the rest is laid out; by the end of the marking every paragraph is.
+  const unlaid = await page.evaluate(() => [...window.__e2e.content().querySelectorAll('p')].filter((p) => p.getClientRects().length === 0).length);
+  assert.equal(unlaid, 0, `every paragraph is laid out once the section is marked (${unlaid} are not)`);
 
   // Half-way down, then a reload: the same place, though the section is marked screen first.
   await page.evaluate(() => {
