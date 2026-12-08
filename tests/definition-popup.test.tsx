@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
-import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, revealScroll, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
+import { largeSheetHeight, placeCard, placeSheet, placeSide, revealScroll, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
