@@ -1719,6 +1719,28 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
+.word-panel-low-line {
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--gap-buttons, 8px);
+}
+.word-panel-low-line > .word-panel-low-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
+.word-panel-low-open {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-open svg {
+  width: 18px;
+  height: 18px;
+}
 .word-panel-low-row {
   display: flex;
   align-items: baseline;
