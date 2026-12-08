@@ -35,13 +35,15 @@ export function useCardSentence(word: string, lang: string, find: FindSentence):
 
 /**
  * The sentence with the word (in any form that shows its level) in its level's mark, as on the page, answering
- * tap and hold as there (design rule 8); or blanked out while it is the answer.
+ * tap and hold as there (design rule 8); or blanked out while it is the answer. `printed`: the one form that is the
+ * answer, as printed (Choose), in place of every form of the word.
  */
-export function CardSentence({ text, word, lang, level, blank }: { text: string; word: string; lang: string; level: Level; blank: boolean }) {
+export function CardSentence({ text, word, lang, level, blank, printed }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string }) {
+  const isAnswer = (token: ReturnType<typeof tokenize>[number]) => token.isWord && (printed !== undefined ? token.text === printed : standsFor(wordKey(token, lang), word, lang));
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {tokenize(text, lang).map((token, i) =>
-        token.isWord && standsFor(wordKey(token, lang), word, lang) ? (
+        isAnswer(token) ? (
           blank ? (
             <span key={i} class="practice-blank" aria-label="missing word">
               ___

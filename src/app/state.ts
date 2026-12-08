@@ -526,6 +526,11 @@ export const panel = signal<'toc' | 'vocab' | null>(null);
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);
 /**
+ * A practice card is asking for the word itself (Choose before a pick, Produce before the word shows): on a laptop the
+ * book beside Practice is blurred meanwhile, so that the word's highlight on the page doesn't give the answer away (F1).
+ */
+export const practiceAnswerHidden = signal(false);
+/**
  * One step back inside the open dialog place (a Settings page to its contents, a sitting to the Diary), while there is
  * one: Escape and the phone's back take it before closing the place (round E, story CF8).
  */

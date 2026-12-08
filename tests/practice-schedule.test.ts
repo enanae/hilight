@@ -46,7 +46,8 @@ describe('answer', () => {
 
   it('keeps a step and the level it was given at, and validates them', () => {
     expect(isRecord({ box: 1, due: 0, step: 2, level: 3 })).toBe(true);
-    expect(isRecord({ box: 1, due: 0, step: 3 })).toBe(false);
+    expect(isRecord({ box: 1, due: 0, step: 3 })).toBe(true);
+    expect(isRecord({ box: 1, due: 0, step: 4 })).toBe(false);
     expect(isRecord({ box: 1, due: 0, level: 1.5 })).toBe(false);
     expect(LAST_BOX).toBe(5);
   });

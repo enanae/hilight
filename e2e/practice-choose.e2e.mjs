@@ -1,0 +1,158 @@
+/**
+ * The Choose step (stories CH1 to CH6, F1, F3) with the real Spanish form tables: three Learning verbs saved from
+ * the book, hablar set at Choose and the others not due, so the session is one Choose card for "hablaba". The card
+ * offers the reader's own verbs in the same form (vivía, miraba); a wrong pick is struck through and the right word
+ * drops into the sentence with the tick; on a laptop the book beside Practice is blurred until a word is picked.
+ *
+ * E2E_SHOTS=<dir> also writes screenshots of each screen there, for the side-by-side audit with the mockups;
+ * E2E_THEME=sepia|dark takes them in that colour scheme.
+ */
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { openSettingsAt } from './lib/settings.mjs';
+
+/** Written for the settings tests started with before 7 Dec 2026 (a tap changes the level), as practice.e2e.mjs. */
+export const startsWithOldSettings = true;
+
+export const knownDefects = {};
+
+const shotsDir = process.env.E2E_SHOTS ?? null;
+const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${process.env.E2E_THEME ? `${process.env.E2E_THEME}-` : ''}${name}.png`)) : Promise.resolve());
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Open the Spanish book, save hablaba, vivía and miraba as Learning, and set hablar at Choose (the others not due). */
+async function oneChooseCard(page, ctx) {
+  await page.goto(ctx.appUrl);
+  if (process.env.E2E_THEME) {
+    await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
+    await page.reload();
+  }
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['hablaba', 'vivía', 'miraba']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    assert.ok(rect, `"${word}" is in the chapter`);
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
+  }
+  await page.evaluate((day) => {
+    // Choose is stored under code 3 (src/practice/steps.ts, storedStep).
+    const later = { box: 3, due: Date.now() + 10 * day, step: 0, level: 1 };
+    localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar: { box: 1, due: 0, step: 3, level: 1 }, vivir: later, mirar: later } }));
+  }, DAY);
+  await page.evaluate(() => document.querySelector('#btn-practice')?.click());
+  if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 1 word', { within: '.practice' });
+  return page.waitFor(() => {
+    const buttons = [...document.querySelectorAll('.practice-choice')];
+    return buttons.length === 3 ? buttons.map((b) => b.querySelector('.practice-choice-text').textContent) : null;
+  }, { timeout: 15_000, message: 'a Choose card with three words' });
+}
+
+const sentence = (page) => page.evaluate(() => document.querySelector('.practice-sentence')?.textContent ?? null);
+
+export async function chooseOnAPhone(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  const options = await oneChooseCard(page, ctx);
+  assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-meaning').textContent), 'to speak');
+  assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-reason')?.textContent), 'Choose a word first');
+  await shot(page, 'phone-1a-front');
+
+  // A wrong pick: struck through, at full strength (F3); the right word gets the tick and drops into the sentence.
+  const wrong = options.find((o) => o !== 'hablaba');
+  await page.clickButton(wrong, { within: '.practice-choices', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
+  const looks = await page.evaluate(() => {
+    const wrongButton = document.querySelector('.practice-choice.wrong');
+    const style = getComputedStyle(wrongButton);
+    return { line: style.textDecorationLine, opacity: style.opacity, right: document.querySelector('.practice-choice.right').textContent };
+  });
+  assert.equal(looks.line, 'line-through');
+  assert.equal(looks.opacity, '1', 'a wrong pick is not greyed out');
+  assert.match(looks.right, /hablaba ✓/);
+  assert.equal(await sentence(page), 'Su hermano Tomás hablaba poco.');
+  await shot(page, 'phone-3b-wrong');
+
+  // A miss moves the word one step down, to Remember (stored code 1), and the word comes back later in the session.
+  await page.key('Enter');
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-practice')).es.hablar.step === 1, { message: 'hablar back at Remember' });
+}
+
+export async function chooseOnALaptop(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, formTables: 'real' });
+  await oneChooseCard(page, ctx);
+  const blurred = () => page.evaluate(() => getComputedStyle(document.querySelector('.epub-scroller')).filter);
+  // F1: the book beside Practice doesn't show the answer while the card asks for it.
+  assert.match(await page.waitFor(async () => {
+    const filter = getComputedStyle(document.querySelector('.epub-scroller')).filter;
+    return filter.includes('blur') ? filter : null;
+  }, { message: 'the book blurred' }), /blur/);
+  await shot(page, 'laptop-1a-front');
+  const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
+  await page.key(String(right));
+  await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
+  assert.doesNotMatch(await blurred(), /blur/, 'the book is clear again once the word is picked');
+  await shot(page, 'laptop-1a-picked');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.practice-end-title'), { message: 'the end screen' });
+  const ladder = await page.evaluate(() =>
+    [...document.querySelectorAll('.step-ladder-steps > li')].map((li) => ({ name: li.querySelector('.step-ladder-name').textContent, chips: li.querySelector('.step-ladder-chip')?.textContent ?? '' })),
+  );
+  assert.deepEqual(ladder.map((column) => column.name), ['Recognise', 'Remember', 'Choose', 'Produce']);
+  assert.match(ladder[3].chips, /^hablar ↑/, `hablar moved up into Produce: ${JSON.stringify(ladder)}`);
+  await shot(page, 'laptop-end-row');
+}
+
+export async function theEndRowFitsAPhone(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  await oneChooseCard(page, ctx);
+  const right = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].findIndex((b) => b.textContent.includes('hablaba')) + 1);
+  await page.key(String(right));
+  await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
+  await shot(page, 'phone-1a-picked');
+  await page.clickButton('Next', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.step-ladder'), { message: 'the ladder' });
+  // CH6: four tiles in one row; no step name touches its tile's edges on a 375 px phone.
+  const tiles = await page.evaluate(() =>
+    [...document.querySelectorAll('.step-ladder-steps > li')].map((li) => {
+      const tile = li.getBoundingClientRect();
+      const name = li.querySelector('.step-ladder-name').getBoundingClientRect();
+      return { top: Math.round(tile.top), room: Math.min(name.left - tile.left, tile.right - name.right) };
+    }),
+  );
+  assert.equal(tiles.length, 4);
+  assert.equal(new Set(tiles.map((t) => t.top)).size, 1, 'one row');
+  assert.ok(tiles.every((t) => t.room >= 2), `room inside each tile: ${JSON.stringify(tiles)}`);
+  await shot(page, 'phone-end-row');
+}
+
+export async function chooseIsAStartingStepInSettings(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openSettingsAt(page, 'study');
+  // CH7: Choose joins the starting steps: the four steps in one row and Left out under them, none cut off on a 375 px phone.
+  const rows = await page.waitFor(() => {
+    const groups = [...document.querySelectorAll('.level-practice > .joined-row')];
+    if (groups.length === 0) return null;
+    groups[0].scrollIntoView({ block: 'center' });
+    return groups.map((group) => ({
+      labels: [...group.querySelectorAll('button')].map((b) => b.textContent),
+      tops: new Set([...group.querySelectorAll('button')].slice(0, 4).map((b) => Math.round(b.getBoundingClientRect().top))).size,
+      cut: [...group.querySelectorAll('.cell-label')].filter((label) => label.scrollWidth > label.clientWidth + 1 || label.getBoundingClientRect().right > label.parentElement.getBoundingClientRect().right + 1).length,
+      right: Math.round(group.getBoundingClientRect().right),
+    }));
+  }, { message: 'the starting steps' });
+  for (const row of rows) {
+    assert.deepEqual(row.labels, ['Recognise', 'Remember', 'Choose', 'Produce', 'Left out']);
+    assert.equal(row.tops, 1, 'the four steps in one row');
+    assert.equal(row.cut, 0, `no cell label cut off: ${JSON.stringify(row)}`);
+    assert.ok(row.right <= 375, `inside the screen: ${row.right}`);
+  }
+  await shot(page, 'phone-settings-starting-steps');
+}

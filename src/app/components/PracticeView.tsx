@@ -5,7 +5,7 @@
  * A session starts from the menu (StartChoice: a warm-up for the next pages
  * or any words, and how many) or from a chapter's end (warmUpRequest, which
  * starts it at once). Each word or phrase is shown at its step (StepCard:
- * Recognise, Remember or Say it) under a row of dots (SessionDots); only the
+ * Recognise, Remember, Choose or Produce) under a row of dots (SessionDots); only the
  * first answer in a session moves its step and its box (schedule.ts); a
  * missed one comes back three cards later, at most twice. The end screen
  * (SessionEnd) says what the session did and offers level changes, which only
@@ -20,10 +20,11 @@ import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definiti
 import { lookupWord } from '../../dictionary/lookup';
 import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
-import { shortMeaning, threeChoices } from '../../practice/choices';
+import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
+import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { WARM_UP_MOST, practicePhrases, sessionSize } from '../../practice/settings';
-import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
+import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
@@ -31,7 +32,8 @@ import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/fe
 import { type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
-import { cardSentence } from '../card-sentence';
+import { bookWords, cardSentence } from '../card-sentence';
+import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
 import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
@@ -49,6 +51,8 @@ interface Props {
   now?: () => number;
   /** Where a card's sentence comes from (src/app/card-sentence.ts), injectable for tests. */
   sentenceFor?: FindSentence;
+  /** The open book's words, for Choose's options (src/app/card-sentence.ts), injectable for tests. */
+  bookWordsFor?: (language: string) => Promise<readonly string[]>;
 }
 
 /** A session under way, and what the end screen needs from it. */
@@ -78,7 +82,7 @@ interface Undo {
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
 
-export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Props) {
+export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords }: Props) {
   const lang = language.value;
   const config = levels.value;
   vocabularyVersion.value;
@@ -99,6 +103,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   const [answers, setAnswers] = useState(0);
   const lookups = useRef(new Map<string, LookupResult | null>());
   const pool = useRef<string[]>([]);
+  // Each word's Choose card once found (null: none is fair, the card goes to Produce), or 'looking'.
+  const chooseCards = useRef(new Map<string, ChooseCard | null | 'looking'>());
+  const chooseSearch = useRef(new AbortController());
+  useEffect(() => () => chooseSearch.current.abort(), []);
   const [, setLooked] = useState(0);
 
   useEffect(() => void vocabulary.load(lang), [lang]);
@@ -157,6 +165,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const phrases = new Set(allPhrases.map((p) => p.id));
     if (phrases.size > 0) prune(lang, phrases, PHRASE_PRACTICE_KEY);
     lookups.current.clear();
+    forgetChooseCards();
     setUndos([]);
     const session = startSession(itemsOf(chosen), size);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
@@ -173,6 +182,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const session = { ...kept.session, queue: kept.session.queue.filter(stillSaved) };
     setPaused(null);
     lookups.current.clear();
+    forgetChooseCards();
     setUndos([]);
     setRun({
       session,
@@ -238,6 +248,29 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     }
   }
 
+  function forgetChooseCards(): void {
+    chooseSearch.current.abort();
+    chooseSearch.current = new AbortController();
+    chooseCards.current.clear();
+  }
+
+  /** The word's Choose card: found, null when none is fair, or 'looking' while it is being looked for. */
+  function chooseCardOf(word: string, entry: LookupResult | null | undefined): ChooseCard | null | 'looking' {
+    const known = chooseCards.current.get(word);
+    if (known !== undefined) return known;
+    chooseCards.current.set(word, 'looking');
+    const signal = chooseSearch.current.signal;
+    const needs = { own: saved.map((s) => s.word), bookWords: bookWordsFor, findSentence: sentenceFor, entry: entry?.ok ? entry.entry : null, signal };
+    void findChooseCard(word, lang, needs)
+      .catch(() => null)
+      .then((found) => {
+        if (signal.aborted) return;
+        chooseCards.current.set(word, found);
+        setLooked((n) => n + 1);
+      });
+    return 'looking';
+  }
+
   function look(word: string, fresh = false, background = false): void {
     if (!fresh && lookups.current.has(word)) return;
     const entry = fresh ? null : peekDefinition(lang, word);
@@ -285,9 +318,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return stepNow(wordRecords[vocabulary.levelWord(lang, target)], level, first);
   }
 
-  /** The card's step and choices as shown: Recognise needs three meanings, Say it a meaning; else Remember. */
-  function cardOf(target: string): { step: Step; choices: string[] | null; right: string | null } {
-    const step = stepOf(target);
+  /**
+   * The steps an item climbs: a phrase, and a word in a language Choose can't serve yet, go from Remember straight to
+   * Produce (stories CH3, CH4).
+   */
+  function pathOf(target: string): readonly Step[] {
+    return phraseIdOf(target) === null && choosesIn(lang) ? ALL_STEPS : WITHOUT_CHOOSE;
+  }
+
+  /**
+   * The card's step and choices as shown: Recognise needs three meanings; Choose a meaning and a fair Choose card
+   * (while one is looked for, the card waits; without one it is Produce); Produce a meaning; else Remember.
+   */
+  function cardOf(target: string): CardShown {
+    let step = stepOf(target);
     const id = phraseIdOf(target);
     const meaning = id !== null ? definitionText(phraseStore.get(lang, id)) : (() => {
       const result = lookups.current.get(target);
@@ -299,7 +343,13 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       const choices = meaning ? threeChoices(meaning, meaningsBesides(target), target, roundMeaningsBesides(target), shownBefore(target)) : null;
       return choices ? { step, choices, right: meaning } : { step: REMEMBER, choices: null, right: null };
     }
-    if (step === SAY_IT && !meaning && !(result?.ok ?? false)) return { step: REMEMBER, choices: null, right: null };
+    if (step === CHOOSE) {
+      const found = id === null && meaning && pathOf(target).includes(CHOOSE) ? chooseCardOf(target, result) : null;
+      if (found === 'looking') return { step, choices: null, right: null, choose: null };
+      if (found) return { step, choices: placeRight(found.answer, found.others, target, shownBefore(target)), right: found.answer, choose: found };
+      step = PRODUCE;
+    }
+    if (step === PRODUCE && !meaning && !(result?.ok ?? false)) return { step: REMEMBER, choices: null, right: null };
     return { step, choices: null, right: null };
   }
 
@@ -313,7 +363,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     if (counts(session)) {
       const id = phraseIdOf(item);
       const level = levelOfItem(item);
-      const { step: next, passed } = stepAfter(shownStep, correct);
+      const { step: next, passed } = stepAfter(shownStep, correct, pathOf(item));
       // The word's level may have moved to its dictionary form since the session started (a lookup found it to
       // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
       const target = id ?? vocabulary.levelWord(lang, item);
@@ -488,6 +538,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         result={lookups.current.get(target) ?? null}
         choices={shown.choices}
         right={shown.right}
+        choose={shown.choose ?? null}
         findSentence={sentenceFor}
         languageName={languageName(lang)}
         labelled={withPhraseCards(current)}
@@ -528,12 +579,12 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       const correct = !current.session.missed.includes(target);
       const id = phraseIdOf(target);
       const level = current.levels.get(target) ?? levelOfItem(target);
-      const { step, passed } = stepAfter(before, correct);
-      // Known is offered once the word has passed Say it in a few sessions, so spaced repetition runs its course.
+      const { step, passed } = stepAfter(before, correct, pathOf(target));
+      // Known is offered once the word has passed Produce in a few sessions, so spaced repetition runs its course.
       const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
       const offer = correct ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
       const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : vocabulary.levelWord(lang, target);
-      return [{ item: target, phrase: id !== null, text, lang, level, before, correct, offer }];
+      return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, correct, offer }];
     });
     // The pages ahead before and after: for a warm-up, and for any session that practised words found there (FS7).
     // A session that did not start from the pages ahead names the book, as the reader did not choose those pages.
@@ -582,6 +633,15 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       </div>
     </PracticeFrame>
   );
+}
+
+/** A card as shown: its step, and at Recognise and Choose its three choices and the right one. */
+interface CardShown {
+  step: Step;
+  choices: string[] | null;
+  right: string | null;
+  /** At Choose: the card's sentence and answer, or null while it is looked for. */
+  choose?: ChooseCard | null;
 }
 
 /** A copy of `items` in a new random order. */

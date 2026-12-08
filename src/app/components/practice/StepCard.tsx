@@ -5,22 +5,27 @@
  *   pick shows which was right, and Next goes on.
  * - Remember: the word in its sentence; the meaning appears, on a tap of the
  *   card, in the room the card keeps for it.
- * - Say it: the meaning, and the sentence with the word blanked; a tap fills
+ * - Choose (story CH2): the meaning, the sentence with the word blanked, and
+ *   three words in the same form to pick from; a pick drops the right word
+ *   into the blank, and Next goes on.
+ * - Produce: the meaning, and the sentence with the word blanked; a tap fills
  *   the blank.
  *
  * The card's main button sits at the bottom of the dialog on every card (Show
  * the definition, then Did not know and Knew it; or Next), so that it stays
  * under the finger (design rule 5). The word wears its level's mark and
  * answers tap and hold as in the book (design rule 8). Keys: 1, 2, 3 pick a
- * meaning and Enter or Space goes on; Space, Enter or 1 shows the answer, then
+ * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
 import { PlacedMessage } from '../PlacedMessage';
+import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
-import { RECOGNISE, SAY_IT, STEP_NAMES, type Step } from '../../../practice/steps';
+import { CHOOSE, PRODUCE, RECOGNISE, STEP_NAMES, type Step } from '../../../practice/steps';
+import type { ChooseCard } from '../../choose-card';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
@@ -47,6 +52,17 @@ function StepName({ step }: { step: Step }): JSX.Element {
       {STEP_NAMES[step]}
     </p>
   );
+}
+
+/** While `hidden`, the book beside Practice is blurred, so that it doesn't show the word the card asks for (F1). */
+function useHidesAnswer(hidden: boolean): void {
+  useEffect(() => {
+    if (!hidden) return;
+    practiceAnswerHidden.value = true;
+    return () => {
+      practiceAnswerHidden.value = false;
+    };
+  }, [hidden]);
 }
 
 /** The keys of a card: picks at Recognise, show and answer at the other steps. */
@@ -100,10 +116,27 @@ function ShowButton({ hint, onShow }: { hint: string; onShow(): void }): JSX.Ele
   );
 }
 
-/** Three meanings to pick from; once one is picked, the right one and a wrong pick are shown, and Next goes on. */
-function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { choices: readonly string[]; right: string; children: ComponentChildren }): JSX.Element {
+/** What a pick card asks for: the band's group label and the line before a pick, and the language of words to pick. */
+interface PickKind {
+  /** The group's name for a screen reader: "Which definition?" */
+  question: string;
+  /** The line over the band before a pick: "Pick a definition first". */
+  reason: string;
+  /** The language of the choices, when they are words of the book's language (Choose): set in the book's typeface. */
+  lang?: string;
+}
+
+const RECOGNISE_PICK: PickKind = { question: 'Which definition?', reason: 'Pick a definition first' };
+
+/**
+ * Three choices to pick from (Recognise: meanings; Choose: words); once one is picked, the right one and a wrong pick
+ * are shown, and Next goes on. `children` is the card, given whether a pick was made.
+ */
+function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers & { kind: PickKind; choices: readonly string[]; right: string; children(picked: boolean): ComponentChildren }): JSX.Element {
   const [picked, setPicked] = useState<string | null>(null);
   const next = useRef<HTMLButtonElement>(null);
+  // At Choose the card asks for the word: the book beside it must not show it (F1).
+  useHidesAnswer(kind.lang !== undefined && picked === null);
   const pick = (choice: string) => {
     if (picked !== null) return;
     setPicked(choice);
@@ -127,17 +160,18 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
   return (
     <>
       <div class="practice-card">
-        {children}
+        {children(picked !== null)}
       </div>
-      <ReasonLine reason={picked === null ? 'Pick a definition first' : null} />
+      <ReasonLine reason={picked === null ? kind.reason : null} />
       {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
       <div class="practice-actions practice-actions-choices">
-        <div class="practice-choices" role="group" aria-label="Which definition?">
+        <div class="practice-choices" role="group" aria-label={kind.question}>
           {choices.map((choice, i) => (
             <button
               key={choice}
               type="button"
-              class={'practice-choice' + (picked !== null && choice === right ? ' right' : picked === choice ? ' wrong' : '')}
+              class={'practice-choice' + (kind.lang ? ' book-lang' : '') + (picked !== null && choice === right ? ' right' : picked === choice ? ' wrong' : '')}
+              lang={kind.lang}
               aria-pressed={picked === choice}
               disabled={picked !== null && picked !== choice && choice !== right}
               onClick={() => pick(choice)}
@@ -162,8 +196,9 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
  * it went only after checking (guidelines round GP4, finding 19). A swipe of the card answers only then too: right
  * Knew it, left Did not know.
  */
-function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
+function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren; asksForWord?: boolean }): JSX.Element {
   const [shown, setShown] = useState(false);
+  useHidesAnswer(asksForWord && !shown);
   const swipeCard = useRef<HTMLDivElement>(null);
   useSwipe(swipeCard, (side) => onAnswer(side === 'right'), shown);
   const show = () => {
@@ -213,14 +248,16 @@ export interface WordCardProps extends Answers {
   lang: string;
   word: string;
   level: Level;
-  /** The step shown: Recognise only with choices, Say it only with a meaning (see PracticeView). */
+  /** The step shown: Recognise only with choices, Choose only with a Choose card, Produce only with a meaning (see PracticeView). */
   step: Step;
   result: LookupResult | null;
-  /** The three meanings at Recognise. */
+  /** The three meanings at Recognise, the three words at Choose. */
   choices: readonly string[] | null;
   right: string | null;
+  /** At Choose: the card's sentence and answer, or null while they are looked for. */
+  choose?: ChooseCard | null;
   findSentence: FindSentence;
-  /** The language's name, for the hint at Say it ("Say the Spanish word to yourself"). */
+  /** The language's name, for the hint at Produce ("Say the Spanish word to yourself"). */
   languageName: string;
   /** Label the card "Word": a session with phrases in it labels each card (round 5). */
   labelled: boolean;
@@ -257,19 +294,42 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (
-      <Recognise choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
-        {label}
-        <Headword word={word} level={level} lang={lang} reading={reading} />
-        <StepName step={step} />
-        {inSentence(false)}
-      </Recognise>
+      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {() => (
+          <>
+            {label}
+            <Headword word={word} level={level} lang={lang} reading={reading} />
+            <StepName step={step} />
+            {inSentence(false)}
+          </>
+        )}
+      </PickCard>
     );
   }
-  if (step === SAY_IT && result?.ok) {
+  if (step === CHOOSE && result?.ok) {
+    // The meaning is the question, as at Produce; the right word drops into the blank once a word is picked.
+    const heading = <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
+    const choose = props.choose ?? null;
+    if (!choose || !props.choices || !props.right) return <ChooseWaiting>{label}{heading}<StepName step={step} /></ChooseWaiting>;
+    return (
+      <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {(picked) => (
+          <>
+            {label}
+            {heading}
+            <StepName step={step} />
+            <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
+          </>
+        )}
+      </PickCard>
+    );
+  }
+  if (step === PRODUCE && result?.ok) {
     // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
       <Recall
         hint="Show the word"
+        asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
@@ -301,6 +361,17 @@ export function WordCard(props: WordCardProps): JSX.Element {
       )}
       answer={definitions}
     />
+  );
+}
+
+/** A Choose card while its sentence and words are looked for: the card's head over grey bars, the book already blurred. */
+function ChooseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
+  useHidesAnswer(true);
+  return (
+    <div class="practice-card">
+      {children}
+      <CardPlaceholder />
+    </div>
   );
 }
 
@@ -336,7 +407,7 @@ export interface PhraseCardProps extends Answers {
   languageName: string;
 }
 
-/** A saved phrase's card, labelled "Phrase", with one mark across its words; Say it blanks the whole phrase. */
+/** A saved phrase's card, labelled "Phrase", with one mark across its words; Produce blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
   // A phrase with no definition is practised from its sentence with a gap (PD7), decided as the card opens: a
@@ -355,18 +426,23 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     sentence && sentence !== text ? <PhraseSentence text={sentence} phrase={text} lang={lang} level={level} blank={blank} /> : null;
   if (step === RECOGNISE && props.choices && translation) {
     return (
-      <Recognise choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
-        {label}
-        {phrase(true)}
-        <StepName step={step} />
-        {inSentence(false)}
-      </Recognise>
+      <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {() => (
+          <>
+            {label}
+            {phrase(true)}
+            <StepName step={step} />
+            {inSentence(false)}
+          </>
+        )}
+      </PickCard>
     );
   }
-  if (step === SAY_IT && translation) {
+  if (step === PRODUCE && translation) {
     return (
       <Recall
         hint="Show the phrase"
+        asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
@@ -393,6 +469,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     return (
       <Recall
         hint="Think of the phrase, then tap to show it"
+        asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (

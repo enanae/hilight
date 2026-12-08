@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhraseCard, WordCard } from '../src/app/components/practice/StepCard';
-import { RECOGNISE, REMEMBER, SAY_IT, type Step } from '../src/practice/steps';
+import { RECOGNISE, REMEMBER, PRODUCE, type Step } from '../src/practice/steps';
 import type { LookupResult } from '../src/types';
 
 // Every word and phrase in kanji reads as "よみ" here: the analyser is not loaded in tests.
@@ -58,7 +58,7 @@ function phrase(step: Step, sentence: string | null) {
 
 describe('readings on a turned-over card (FS9)', () => {
   it('Say it, with the word back in its sentence', async () => {
-    word(SAY_IT, '家に帰る。');
+    word(PRODUCE, '家に帰る。');
     expect(reading()).toBeNull();
     await turnOver();
     expect(reading()).toBe(' · よみ');
@@ -80,7 +80,7 @@ describe('readings on a turned-over card (FS9)', () => {
     await turnOver();
     expect(reading()).toBe(' · よみ');
     cleanup();
-    phrase(SAY_IT, '今日は家に帰る。');
+    phrase(PRODUCE, '今日は家に帰る。');
     expect(reading()).toBeNull();
     await turnOver();
     expect(reading()).toBe(' · よみ');

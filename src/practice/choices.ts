@@ -48,7 +48,14 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
     if (others.length === 2) break;
   }
   if (others.length < 2) return null;
-  // A step of one or two places: never zero, so the right answer moves each time the card comes back.
+  return placeRight(right, others, seed, shownBefore);
+}
+
+/**
+ * `right` placed among the two `others`: at a place `seed` sets, moved one or two places on each time the card comes
+ * back (`shownBefore`), never zero, so that the right answer moves each time (Recognise, FS11; Choose, CH2).
+ */
+export function placeRight(right: string, others: readonly string[], seed: string, shownBefore = 0): string[] {
   const at = (hash(seed) + shownBefore * (1 + (hash(`${seed}/step`) % 2))) % 3;
   const choices = [...others];
   choices.splice(at, 0, right);

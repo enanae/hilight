@@ -1,6 +1,7 @@
 /**
  * The row of dots at the top of a session (story P3): one per card, filled
- * a third, two thirds or fully for Recognise, Remember or Say it (a short bar
+ * a quarter, a half, three quarters or fully for Recognise, Remember, Choose
+ * or Produce (story CH5; a short bar
  * for a phrase), green once answered right, hollow with the Unknown line once
  * missed (fix story FS5), ringed for the card shown now, dashed
  * for a missed word coming back. The row wraps rather than shrinks. The card
