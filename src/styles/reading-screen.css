@@ -374,15 +374,17 @@
 }
 
 @media (hover: hover) {
-  .desk-place:hover {
-    background: var(--surface-hover-strong);
-  }
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
   .footline-row:hover .footline-end,
   .running-head-title:hover {
     color: var(--text);
+  }
+  /* Close, drawn as a small button at the bar's end, takes the wash as every button does (hover.css). */
+  .footline-row:hover .footline-close {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 
@@ -1343,6 +1345,11 @@
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-size: 100% 100%;
+  }  /* Under the pointer the wash takes the place of the cell's divider (joined-row.css). */
+  .level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
+    background-size: 100% 100%;
   }
 }
 
@@ -1448,7 +1455,7 @@
   padding: 0;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  background: var(--control);
+  background-color: var(--control);
   color: var(--text);
   cursor: pointer;
 }
@@ -2613,8 +2620,10 @@ body:has(.message-line) .vertical-foot {
   padding: 6px;
   background: var(--paper);
 }
-.desk.tools-menu > .desk-place {
-  background: var(--layer-card);
+/* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
+   hover wash (hover.css), laid as a background image over it, does too. */
+:where(.desk.tools-menu) > .desk-place {
+  background-color: var(--layer-card);
 }
 .desk.tools-menu > .tools-menu-gap {
   height: 6px;

@@ -123,6 +123,13 @@
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-size: 100% 100%;
+  }  /* A cell with a divider draws the divider as its background image: under the pointer the wash takes its place,
+     else every cell after the first had no hover (hover audit, 8 Dec). */
+  .joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled),
+  .joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
+    background-size: 100% 100%;
   }
 }
 
