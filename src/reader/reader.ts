@@ -13,6 +13,7 @@ import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../le
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
+import { startVerticalPages, type VerticalPages } from './vertical-pages';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
@@ -310,6 +311,8 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
+/** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (style.css). */
+const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-foot.ts
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
@@ -372,6 +375,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
+  /** Whole pages of vertical text on a phone (story VR7), while shown. */
+  let pages: VerticalPages | null = null;
   const jumps = signal(0);
   /** Set while the reader reads on into the next section (paging past the end, "Go on to"), which is not a jump. */
   let readingOn = false;
@@ -635,6 +640,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (vertical.value) element.dataset.writing = 'vertical-rl';
       else delete element.dataset.writing;
     }
+    applyPages();
+  }
+
+  /** Vertical text on a phone turns whole pages (story VR7); anywhere else it scrolls. */
+  function applyPages(): void {
+    const phone = typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches;
+    if (!mounted || !vertical.value || !phone) {
+      pages?.stop();
+      pages = null;
+      return;
+    }
+    pages ??= startVerticalPages(mounted.scroller, {
+      root: () => mounted?.host.shadowRoot ?? null,
+      ...(inFocus && { inFocus }),
+      onPage: () => updateProgress(),
+    });
   }
 
   const axis = () => scrollAxis(vertical.value);
@@ -682,6 +703,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
         holdPlace(typeof arrival === 'object' && 'fraction' in arrival ? arrival.textOffset : undefined);
       }
+      // The new section's pages, from where it was opened.
+      pages?.measure();
     }
     updateProgress();
   }
@@ -1429,6 +1452,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
+      // A phone turned on its side, or a window made wider, scrolls again; narrower, it turns pages (story VR7).
+      const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
+      pagedScreen?.addEventListener?.('change', applyPages);
+      const stopPagedScreen = () => pagedScreen?.removeEventListener?.('change', applyPages);
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),
@@ -1450,6 +1477,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return () => {
         if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset() };
         stopWatching();
+        pages?.stop();
+        pages = null;
+        stopPagedScreen();
         scroller.style.writingMode = '';
         delete scroller.dataset.writing;
         delete host.dataset.writing;
@@ -1590,6 +1620,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async pageForward() {
+      if (pages) {
+        if (!pages.forward()) await readOn(() => reader.nextSection());
+        return;
+      }
       const scroller = mounted?.scroller;
       const a = axis();
       if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
@@ -1600,6 +1634,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async pageBack() {
+      if (pages) {
+        if (!pages.back()) await readOn(() => reader.previousSection());
+        return;
+      }
       const scroller = mounted?.scroller;
       const a = axis();
       if (scroller && a.offset(scroller) > END_SLACK_PX) {
@@ -1633,6 +1671,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     charsPerScreen() {
+      // Vertical text that turns whole pages (story VR7) is measured by its pages.
+      if (pages && mounted && shown && !busy.value && !marking.value) {
+        const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
+        const { of } = pages.place();
+        if (chars > 0 && of >= MEASURED_SCREENS) measuredCharsPerScreen = chars / of;
+        return measuredCharsPerScreen;
+      }
       if (vertical.value) return null;
       if (!mounted || !shown || busy.value || marking.value) return measuredCharsPerScreen;
       const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
@@ -1644,6 +1689,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     screensLeft() {
+      if (pages && mounted && shown && !busy.value) {
+        const { at, of } = pages.place();
+        return of - at;
+      }
       if (!mounted || !shown || busy.value || vertical.value) return null;
       const { scroller, view } = mounted;
       const box = scroller.getBoundingClientRect();

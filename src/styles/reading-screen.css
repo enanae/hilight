@@ -2145,3 +2145,138 @@
 .phrase-meaning .phrase-translation-actions {
   row-gap: 8px;
 }
+
+/* Vertical text on a phone (stories VR8 to VR10): the round ‹ at the bottom line's start turns to the next page. */
+.footline.footline-paged {
+  display: flex;
+  align-items: center;
+}
+.footline-paged > .footline-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline-start: 10px;
+}
+.footline-page {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 32px;
+  height: 32px;
+  margin-inline-start: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.footline-page-named {
+  padding: 0 12px 0 6px;
+}
+/* The foot margin under the columns: the reading order once, then how far through the book. */
+.vertical-foot {
+  position: absolute;
+  inset-inline: 32px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: max(0px, var(--hl-low-panel, 206px) - var(--hl-foot-h) - 16px);
+  padding-bottom: 12px;
+  pointer-events: none;
+}
+.vertical-foot > * {
+  pointer-events: auto;
+}
+/* A message in the foot takes its place. */
+body:has(.message-line) .vertical-foot {
+  visibility: hidden;
+}
+.book-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Flat, the line's own height, only darker: no end that looks like a handle to drag. */
+.book-progress-line {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2px;
+  background: var(--border);
+}
+.book-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  background: var(--text-muted);
+}
+.reading-order {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+}
+.reading-order-page {
+  flex: none;
+  width: 132px;
+  height: 84px;
+}
+.reading-order-paper {
+  fill: var(--paper, var(--surface));
+  stroke: var(--border);
+}
+.reading-order-column {
+  stroke: var(--border);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.reading-order-arrow {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reading-order-turn {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 3;
+}
+.reading-order-number {
+  fill: var(--text);
+}
+.reading-order-digit {
+  fill: var(--surface);
+  font: 600 9px/1 var(--font-ui, system-ui);
+  text-anchor: middle;
+}
+.reading-order-start {
+  flex: 1 1 auto;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.reading-order-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}

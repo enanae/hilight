@@ -17,6 +17,7 @@ import { WordListQuestion } from './WordListQuestion';
 import { OpenFailurePage } from './OpenFailure';
 import { titleOf } from '../book-titles';
 import { LastTime } from './diary/LastTime';
+import { VerticalFoot } from './VerticalFoot';
 
 /** The steps of opening a book, as the page names them (story O1). */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
@@ -86,6 +87,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
               <div ref={host} class="book-host" data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
+            <VerticalFoot />
             <LastTime />
             <Waiting />
             <WordListQuestion />

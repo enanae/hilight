@@ -155,6 +155,66 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
 }
 
+/** A finger swiped across the page from x0 to x1, at height y. */
+async function swipe(page, x0, x1, y) {
+  await page.touch('touchStart', [{ x: x0, y }]);
+  for (let k = 1; k <= 6; k++) await page.touch('touchMove', [{ x: x0 + ((x1 - x0) * k) / 6, y }]);
+  await page.touch('touchEnd', []);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+}
+
+/** The words on screen that the page's edges cut: a word partly shown, not hidden by the page's mask (vertical-pages.ts). */
+const cutWords = (page) =>
+  page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    const box = scroller.getBoundingClientRect();
+    const hideLeft = parseFloat(scroller.style.getPropertyValue('--hl-page-hide-left')) || 0;
+    const hideRight = parseFloat(scroller.style.getPropertyValue('--hl-page-hide-right')) || 0;
+    const from = box.left + hideLeft;
+    const to = box.right - hideRight;
+    return window.__e2e
+      .words()
+      .map((s) => s.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.right > from + 0.5 && r.left < to - 0.5 && (r.left < from - 0.5 || r.right > to + 0.5)).length;
+  });
+
+/** Story VR7: vertical text on a phone turns whole pages; a swipe from left to right goes forward, and no column is cut. */
+export async function phoneVerticalTurnsWholePages(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 3, { message: 'columns laid out' });
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  assert.equal(await cutWords(page), 0, 'no word cut on the first page');
+  const levels = () => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.level).join());
+  const before = await levels();
+  await swipe(page, 80, 300, 400);
+  const forward = await scrollLeft(page);
+  assert.ok(forward < -100, `left to right went forward, to the left (${forward})`);
+  assert.equal(await cutWords(page), 0, 'no word cut on the next page');
+  assert.equal(await levels(), before, 'a swipe marks no word');
+  await swipe(page, 300, 80, 400);
+  assert.equal(await scrollLeft(page), 0, 'right to left came back to the first page');
+}
+
+/** Stories VR8 to VR10: the round ‹ in the bottom line, the reading order once, then how far through the book. */
+export async function phoneVerticalFootShowsTheWayAndHowFar(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  const order = await page.waitFor(() => document.querySelector('.vertical-foot .reading-order')?.textContent, { message: 'the reading order, the first time' });
+  assert.match(order, /Start here/);
+  const named = await page.evaluate(() => document.querySelector('.footline-page')?.textContent);
+  assert.equal(named, 'Next page', 'the page button says what it does the first time');
+  await page.evaluate(() => document.querySelector('.reading-order-close').click());
+  const progress = await page.waitFor(() => document.querySelector('.vertical-foot .book-progress-page')?.textContent, { message: 'how far through the book' });
+  assert.match(progress, /^Page 1 of \d+ in the book$/);
+  await page.evaluate(() => document.querySelector('.footline-page').click());
+  await page.waitFor(() => window.__e2e.scroller().scrollLeft < -100, { message: 'the button turned the page' });
+  const after = await page.evaluate(() => ({ button: document.querySelector('.footline-page')?.textContent, label: document.querySelector('.footline-page')?.getAttribute('aria-label') }));
+  assert.equal(after.button, '', 'after the first press, the arrow alone');
+  assert.equal(after.label, 'Next page');
+  await page.reload();
+  await page.waitFor(() => document.querySelector('.vertical-foot .book-progress'), { message: 'the reading order is shown once' });
+}
+
 /** Story VR5: in vertical Chinese the Unknown line stands on the column's right, where a line on the left would mean a name. */
 export async function verticalChineseUnknownLineOnTheRight(ctx) {
   const page = await ctx.newPage(PHONE);

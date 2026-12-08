@@ -1,0 +1,74 @@
+/**
+ * The foot margin of a vertical page on a phone (stories VR9 and VR10), under the columns and above the bottom line.
+ * The first time a vertical book opens it shows which way the page is read: a small page with numbered arrows down the
+ * first column, on the right, then the next one, and "Start here". After that it shows how far through the book the
+ * reader is: a thin line that fills from the right, the way the book goes, and "Page 12 of 240 in the book". It is not
+ * a slider: it cannot be dragged. A message takes its place (reading-screen.css), and the word's low panel covers it.
+ */
+import { reader } from '../actions';
+import { charsPerPage } from '../chapter-place';
+import { formatCount } from '../format';
+import { opening } from '../opening';
+import { openStory, storyProgress } from '../story-range';
+import { useMediaQuery } from '../use-media';
+import { bookPage, closeReadingOrder, PAGED_SCREEN, readingOrderSeen } from '../vertical-foot';
+import { Icon } from './Icon';
+
+export function VerticalFoot() {
+  const phone = useMediaQuery(PAGED_SCREEN);
+  if (!phone || !reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
+  return <div class="vertical-foot">{readingOrderSeen.value ? <BookProgress /> : <ReadingOrder />}</div>;
+}
+
+/** Which way a vertical page is read, shown once (VR9). */
+function ReadingOrder() {
+  return (
+    <div class="reading-order" role="note" aria-label="Read down each column, starting at the right">
+      <svg class="reading-order-page" viewBox="0 0 132 84" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="131" height="83" rx="6" class="reading-order-paper" />
+        {/* The columns still to read, faint. */}
+        {[28, 46, 64].map((x) => (
+          <line key={x} x1={x} y1="14" x2={x} y2="72" class="reading-order-column" />
+        ))}
+        {/* 2: the next column to the left, after the first. */}
+        <line x1="84" y1="22" x2="84" y2="70" class="reading-order-arrow" />
+        <path d="M80 64l4 6 4-6" class="reading-order-arrow" />
+        {/* 1: down the first column, on the right. */}
+        <line x1="104" y1="22" x2="104" y2="70" class="reading-order-arrow" />
+        <path d="M100 64l4 6 4-6" class="reading-order-arrow" />
+        <path d="M104 72L84 22" class="reading-order-turn" />
+        <circle cx="84" cy="12" r="7" class="reading-order-number" />
+        <text x="84" y="15.5" class="reading-order-digit">
+          2
+        </text>
+        <line x1="113" y1="12" x2="128" y2="12" class="reading-order-turn" />
+        <circle cx="104" cy="12" r="7" class="reading-order-number" />
+        <text x="104" y="15.5" class="reading-order-digit">
+          1
+        </text>
+      </svg>
+      <span class="reading-order-start">Start here</span>
+      <button type="button" class="reading-order-close" aria-label="Close" onClick={closeReadingOrder}>
+        <Icon name="close" size={14} />
+      </button>
+    </div>
+  );
+}
+
+/** How far through the book (VR10): a line that fills from the right, and the page. */
+function BookProgress() {
+  const story = openStory.value;
+  const page = bookPage(story ? story.end - story.start : null, storyProgress.value, charsPerPage());
+  if (!page) return null;
+  const share = page.of <= 1 ? 1 : (page.at - 1) / (page.of - 1);
+  return (
+    <div class="book-progress">
+      <span class="book-progress-page">
+        Page {formatCount(page.at)} of {formatCount(page.of)} in the book
+      </span>
+      <span class="book-progress-line" aria-hidden="true">
+        <span class="book-progress-fill" style={{ width: `${share * 100}%` }} />
+      </span>
+    </div>
+  );
+}
