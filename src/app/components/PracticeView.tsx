@@ -25,6 +25,7 @@ import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, ready
 import { practicePhrases, sessionSize } from '../../practice/settings';
 import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
+import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { type Level, type LookupResult } from '../../types';
@@ -90,6 +91,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   const [asked] = useState(() => practiceSource.peek());
   const [source, setSource] = useState<Source>(request ? 'ahead' : (asked ?? 'any'));
   const [run, setRun] = useState<Run | null>(null);
+  // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
+  const [paused, setPaused] = useState<PausedRun | null>(() => (request ? null : pausedRun(lang, now())));
   // What Back takes back, the last answer or skip first.
   const [undos, setUndos] = useState<readonly Undo[]>([]);
   // Changes after each stored answer, so that what depends on the records is read again.
@@ -145,6 +148,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   }
 
   function start(chosen: Source = source, size: number = sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
+    // A new session takes the place of one left halfway.
+    forgetPaused(lang);
+    setPaused(null);
     const words = new Set(saved.map((s) => s.word));
     if (words.size > 0) prune(lang, words);
     const phrases = new Set(allPhrases.map((p) => p.id));
@@ -156,6 +162,45 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
     lookAll(session.queue);
   }
+
+  /** Go on with the session left halfway, from its next card; items no longer saved are left out. */
+  function resume(kept: PausedRun): void {
+    const stillSaved = (item: string) => {
+      const id = phraseIdOf(item);
+      return id !== null ? phraseStore.get(lang, id) !== undefined : vocabulary.level(lang, vocabulary.levelWord(lang, item)) !== 0 || saved.some((s) => s.word === item);
+    };
+    const session = { ...kept.session, queue: kept.session.queue.filter(stillSaved) };
+    setPaused(null);
+    lookups.current.clear();
+    setUndos([]);
+    setRun({
+      session,
+      source: kept.source as Source,
+      from: kept.from,
+      levels: new Map(kept.levels as [string, Level][]),
+      shownSteps: kept.shownSteps as Step[],
+      firstSteps: new Map(kept.firstSteps as [string, Step][]),
+      before: (kept.before as Readiness | null) ?? null,
+    });
+    lookAll(session.queue);
+  }
+
+  // Each answer keeps the session, so that closing practice or the page leaves it to go on with; its end forgets it.
+  useEffect(() => {
+    if (!run) return;
+    if (run.session.queue.length === 0) return forgetPaused(lang);
+    if (run.session.log.length === 0) return;
+    keepPaused(lang, {
+      session: run.session,
+      source: run.source,
+      from: run.from,
+      levels: [...run.levels],
+      shownSteps: run.shownSteps,
+      firstSteps: [...run.firstSteps],
+      before: run.before,
+      at: now(),
+    });
+  }, [run]);
 
   // From a chapter's end: start at once, with the size chosen there.
   useEffect(() => {
@@ -381,6 +426,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           onStart={() => start()}
+          paused={paused && { ...progressOf(paused), source: paused.source as Source }}
+          onResume={() => paused && resume(paused)}
         />
       );
   } else if (item === undefined || (phraseIdOf(item) !== null && !phraseStore.get(lang, phraseIdOf(item)!))) {

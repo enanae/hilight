@@ -367,6 +367,30 @@
   color: var(--text);
 }
 
+/* A session left halfway (R16 P1): a wide button above the choices, its name in the choices' face. */
+.practice > .practice-resume {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  padding: var(--space-4) var(--space-5);
+  /* The corners of the choices under it, not a capsule: it holds two lines. */
+  border-radius: var(--radius-track);
+  text-align: start;
+}
+.practice-resume-name {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.practice-resume-detail {
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+
 /* The start: two large choices, then how many words. */
 .practice-sources > .practice-source {
   gap: 6px;
