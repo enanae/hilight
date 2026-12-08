@@ -986,7 +986,10 @@
   font-size: 14px;
 }
 .vt-showing .btn-small {
+  flex: none;
   min-height: 32px;
+  /* "Show all" on one line; the sentence beside it wraps instead. */
+  white-space: nowrap;
 }
 /* What the list shows when it is not plain: found in sentences (VT5), or what Most frequent means (VT3). */
 .vt-info {

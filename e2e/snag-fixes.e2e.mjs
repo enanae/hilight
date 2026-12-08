@@ -246,3 +246,39 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'a finished session is not offered again');
   await page.close();
 }
+
+/** R16 V3: Vocabulary's ⋯ lists the words with notes, and Show all lists every word again. */
+export async function phoneVocabularyListsTheWordsWithNotes(ctx) {
+  const page = await openTestBook(ctx);
+  for (const word of ['río', 'casa']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+  // A note on casa only.
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls'), { message: 'the word panel', timeout: 10_000 });
+  await openNoteTab(page);
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.evaluate(() => {
+    const field = document.querySelector('.hl-popup .note-tab-field');
+    field.value = 'home, too';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.settled({ atLeast: 700 });
+  await page.key('Escape');
+  await page.settled({ atLeast: 400 });
+
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="río"]'), { message: 'both words listed' });
+  await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
+  await page.clickButton('Words with notes', { within: '#vocab-panel' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel .vb-row[data-key="río"]'), { message: 'río, with no note, left out' });
+  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel .vb-row[data-key="casa"]')), 'casa, with a note, listed');
+  assert.match(await page.evaluate(() => document.querySelector('#vocab-panel .vt-showing')?.textContent ?? ''), /Showing only words with notes · 1 word/);
+  await shot(page, 'vocab-words-with-notes');
+  await page.clickButton('Show all', { within: '#vocab-panel .vt-showing' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="río"]'), { message: 'every word again' });
+  await page.close();
+}
