@@ -1,0 +1,493 @@
+/**
+ * Where the word's popup goes and how tall it is: the sheet at the bottom of a phone, the card beside the word on a
+ * wider screen, the panel beside vertical text (DefinitionPopup.tsx). The constants and the arithmetic of placing,
+ * and the measures it takes of the drawn popup.
+ */
+import { pointsWithMouse } from '../input-modality';
+import { wordTab } from '../panel-state';
+/** The space between the popup and the word, the bars and the screen's edges. */
+export const GAP = 8;
+/** The space between a card and the message line on its edge (message-line.css). */
+export const MESSAGE_GAP = 4;
+/** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
+export const TAP_SLOP = 10;
+/** Below this window width the popup is a sheet at the bottom of the screen. */
+const SHEET_BELOW_WIDTH = 600;
+/** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
+export const SHEET_SHARE = 0.5;
+const SHEET_LEAST_SHARE = 0.3;
+/** The sheet's large height, as a share of the visible height. */
+const SHEET_LARGE_SHARE = 0.9;
+/** The most a sheet pulled past its large height gives, as a share of that height. */
+export const RUBBER_SHARE = 0.1;
+/** A release faster than this, in px per ms, is a flick. */
+const FLICK_SPEED = 0.5;
+/** A press on the handle that moves less than this is a tap. */
+export const DRAG_SLOP = 6;
+/** The drag of a finger pulling the definition down from its top (touch events, which have no pointer id of their own). */
+export const BODY_PULL = -1;
+/** A sideways swipe on the handle longer than this, and mostly sideways, steps to the next or previous word. */
+export const SWIPE_PX = 48;
+/** A click on the handle this soon after a drag ended is the drag's own click. */
+export const CLICK_AFTER_DRAG_MS = 400;
+const CARD_WIDTH = 360;
+/** The card's share of the visible height. */
+const CARD_SHARE = 0.6;
+/**
+ * The most a card may take of the visible height, so that Here shows whole (the meaning, and Translate the sentence with
+ * the room its translation takes) above the card's tabs, levels and ‹ Close › rather than cut off behind them.
+ */
+const CARD_MOST_SHARE = 0.75;
+
+/** How tall a card of content `height` may be: its usual share of the visible height, more where its content needs it. */
+export function cardCap(area: Box, height: number): number {
+  const visible = area.bottom - area.top;
+  return Math.max(CARD_SHARE * visible, Math.min(height, CARD_MOST_SHARE * visible));
+}
+/** How far the pressed word's outline reaches beyond the word (2 px away, 2 px wide; book-words.css): the card's gap is measured from it. */
+export const OUTLINE_REACH = 4;
+/** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
+export const KEEP_CARD_MS = 2000;
+/** The width of a phone's panel beside the columns of vertical text (story V1). */
+const SIDE_WIDTH = 190;
+/** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
+const CARD_LEAST_WIDTH = 240;
+/** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
+const LEAST_BODY_LINES = 3;
+/** A phone's sheet grows beyond its usual share for the parts that do not scroll and three lines of body, up to this share of the visible height. */
+export const SHEET_GROW_SHARE = 0.7;
+/** With the browser's text enlarged (the root font above 20 px), the controls alone take most of a phone's height: the sheet may grow to this share. */
+const SHEET_GROW_SHARE_LARGE_TEXT = 0.9;
+
+/** The share of the visible height the sheet may grow to (SHEET_GROW_SHARE, more with large text). */
+export function growShare(): number {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return root > 20 ? SHEET_GROW_SHARE_LARGE_TEXT : SHEET_GROW_SHARE;
+}
+/**
+ * The room a word's sheet keeps for its body at the default height, whatever the body holds: the three lines
+ * of the placeholder, which a short definition fills. The header and the level row then stay where they are
+ * while the definition loads and from word to word; a longer entry scrolls inside.
+ */
+export const SHEET_BODY = 184;
+
+/** A box on screen, in the coordinates of getBoundingClientRect. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Where the popup goes: its top edge, or its bottom edge when it grows upwards. */
+export type Placement = {
+  left: number;
+  width: number;
+  /** Beyond this height the popup's body scrolls. */
+  maxHeight: number;
+} & ({ top: number } | { bottom: number });
+
+/**
+ * The sheet at the bottom of a phone's screen: full width, on
+ * the bottom of `room` (the visible area less the bars), at most half the
+ * visible height. `word`, when given, is a word that could not be scrolled
+ * clear of it (vertical text, the end of a chapter): the sheet is lowered
+ * to stay below it, down to 30 % of the visible height. In vertical text
+ * (`vertical`) a word that would still be covered, with more room above it,
+ * gets the sheet at the top of the room instead.
+ */
+export function placeSheet(room: Box, area: Box, word: Box | null = null, vertical = false): Placement {
+  const visible = area.bottom - area.top;
+  let maxHeight = Math.min(SHEET_SHARE * visible, room.bottom - room.top - GAP);
+  if (word && word.top >= room.top && word.bottom + GAP > room.bottom - maxHeight) {
+    const lowered = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
+    // A column of vertical text cannot be scrolled up: a word low in it that the lowered sheet would still cover
+    // gets the sheet at the top of the room instead, where there is more room above the word than below it.
+    const above = word.top - GAP - room.top;
+    if (vertical && word.bottom + GAP > room.bottom - lowered && above > room.bottom - word.bottom - GAP) {
+      return { left: area.left, width: area.right - area.left, top: room.top, maxHeight: Math.max(0, Math.min(maxHeight, above)) };
+    }
+    maxHeight = lowered;
+  }
+  return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+}
+
+/**
+ * How far to scroll the text so that a word (or a phrase) shows between the book's name and a sheet whose top is at
+ * `sheetTop`, in px (positive moves the text up); 0 when it already does. The least that shows it (design rule 1):
+ * its lower edge to just above the sheet, or its upper edge to just below the top of the room. Never up past the
+ * book's name (bug check, 4 Dec): the sheet is drawn for a new word at first with the last one's height, and a word
+ * scrolled clear of a taller sheet than its own went up behind the name.
+ */
+export function revealScroll(word: Box, room: Box, sheetTop: number): number {
+  if (word.top < room.top) return word.top - room.top - GAP;
+  if (word.bottom + GAP <= sheetTop) return 0;
+  return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
+}
+
+/**
+ * A phone's panel in vertical text (story V1): a column on the right, over the columns already read, from below the
+ * book's name to above the footline (`room`), its full height. On the left (`onLeft`) when the word's column cannot
+ * be moved clear of the right (the first columns of a chapter); it then lies over columns ahead.
+ */
+export function placeSide(room: Box, area: Box, onLeft = false): Placement {
+  const width = Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left));
+  return { left: onLeft ? area.left : area.right - width, width, top: room.top, maxHeight: Math.max(0, room.bottom - room.top) };
+}
+
+/**
+ * How far to scroll the columns of vertical text so that a word's column stands clear of the panel beside them, in
+ * px of scrollLeft (a positive amount moves the columns to the left, back towards the start); 0 when it already is.
+ * `back` is how far the scroller can go back. Null when the column cannot be moved clear of a panel on the right.
+ */
+export function sideScroll(word: Box, area: Box, back: number): number | null {
+  const edge = area.right - Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left)) - GAP;
+  if (word.right > edge) {
+    const wanted = word.right - edge;
+    return wanted <= back ? wanted : null;
+  }
+  // A column cut by the left edge comes forward just enough to show.
+  if (word.left < area.left + GAP) return word.left - (area.left + GAP);
+  return 0;
+}
+
+/** The sheet's large height: up to 90 % of the visible height, below the top bar, and never less than the default height `rest`. */
+export function largeSheetHeight(room: Box, area: Box, rest: number): number {
+  return Math.max(rest, Math.min(SHEET_LARGE_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP));
+}
+
+/**
+ * The sheet's heights: a word's low sheet on a phone (story LP1: one line, the levels and ‹ Close ›); the default,
+ * the whole panel (a phrase's: as tall as its content up to half the visible height); or large.
+ */
+export type SheetHeight = 'low' | 'default' | 'large';
+
+/**
+ * Where the sheet goes when the finger dragging it lifts. `from`: the height
+ * the drag started at; `shown`: how much of the sheet is on screen at the
+ * release; `velocity`: in px per ms, downwards positive; `low` (a word's sheet
+ * on a phone, story LP3), `rest` and `large`: its heights. A flick goes one
+ * height up or down, and down from the lowest it closes. Shown less than two
+ * thirds of the lowest height, the sheet closes. Otherwise the nearest height
+ * wins, with the middle between two heights as the border.
+ */
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; low?: number; rest: number; large: number }): SheetHeight | 'closed' {
+  const { from, shown, velocity, low, rest, large } = drag;
+  const stops: [SheetHeight, number][] = [...(low === undefined ? [] : [['low', low] as [SheetHeight, number]]), ['default', rest], ['large', large]];
+  const at = Math.max(0, stops.findIndex(([name]) => name === from));
+  if (velocity < -FLICK_SPEED) return stops[Math.min(at + 1, stops.length - 1)]![0];
+  if (shown < (2 / 3) * stops[0]![1]) return 'closed';
+  if (velocity > FLICK_SPEED) return at === 0 ? 'closed' : stops[at - 1]![0];
+  let nearest = 0;
+  for (let i = 1; i < stops.length; i++) if (shown > (stops[i - 1]![1] + stops[i]![1]) / 2) nearest = i;
+  return stops[nearest]![0];
+}
+
+/**
+ * Where a tap on the handle takes the sheet: a word's sheet on a phone (`low`) between the low height and the whole
+ * panel (LP3), from the large height back to the whole panel; any other sheet between its two heights.
+ */
+export function handleTap(from: SheetHeight, low: boolean): SheetHeight {
+  if (!low) return from === 'large' ? 'default' : 'large';
+  return from === 'low' ? 'default' : from === 'large' ? 'default' : 'low';
+}
+
+/** The height one step up (`step` 1) or down (-1) from `from`, staying at the ends; low only for a word's sheet on a phone. */
+export function heightBeside(from: SheetHeight, step: 1 | -1, low: boolean): SheetHeight {
+  const heights: SheetHeight[] = low ? ['low', 'default', 'large'] : ['default', 'large'];
+  const at = Math.max(0, heights.indexOf(from));
+  return heights[Math.min(heights.length - 1, Math.max(0, at + step))]!;
+}
+
+/** Where a card keeps clear of its word's sentence: below its lines, above them, or above the word (over what was read). */
+export type CardSide = 'below-sentence' | 'above-sentence' | 'above-word';
+
+const outlineOf = (pressed: Box): Box => ({ left: pressed.left - OUTLINE_REACH, top: pressed.top - OUTLINE_REACH, right: pressed.right + OUTLINE_REACH, bottom: pressed.bottom + OUTLINE_REACH });
+const linesOf = (word: Box, sentence: Box) => ({ top: Math.min(word.top, sentence.top - OUTLINE_REACH), bottom: Math.max(word.bottom, sentence.bottom + OUTLINE_REACH) });
+
+/**
+ * The side a card for a word in running text takes, chosen once per word (the card then stays put while its content
+ * arrives): the first of below the sentence, above it, above the word that has room for `height`; else the roomiest
+ * of them that has `least`; null when none has, and the card goes by the word alone.
+ */
+export function cardSide(pressed: Box, room: Box, area: Box, height: number, sentence: Box, least = height): CardSide | null {
+  const word = outlineOf(pressed);
+  const wanted = Math.min(height, cardCap(area, height));
+  const lines = linesOf(word, sentence);
+  const rooms: [CardSide, number][] = [
+    ['below-sentence', room.bottom - GAP - (lines.bottom + GAP)],
+    ['above-sentence', lines.top - GAP - (room.top + GAP)],
+    ['above-word', word.top - GAP - (room.top + GAP)],
+  ];
+  const whole = rooms.find(([, r]) => r >= wanted);
+  if (whole) return whole[0];
+  // No side takes the card whole (a low window): the side with most room, where its controls and a little of the
+  // body fit; its body scrolls rather than the card covering the words after the word.
+  const [side, most] = rooms.reduce((a, b) => (b[1] > a[1] ? b : a));
+  return most >= Math.min(least, wanted) ? side : null;
+}
+
+/**
+ * The card on a wider screen, inside `room` (the visible area less the bars)
+ * and never over the word, 8 px from the word's outline. The side follows
+ * from the room around the word, not the content's height, so the card stays
+ * put while its content arrives: below, if the room there takes the card at
+ * its largest or is more than above; else above. Below, its top
+ * edge stays under the word; above, its bottom edge stays over it, so that
+ * growing (the Fix tab) takes it away from the word. Beside a column of
+ * vertical text, on the right if it fits there (the text already read), else
+ * on the left. At most 60 % of the visible height; the body scrolls.
+ *
+ * `least` is the height of the parts that do not scroll with a little of the
+ * body (the word, its levels). Where neither above nor below the word has that
+ * much room (a phone on its side), the card goes beside the word, as for
+ * vertical text, and may take the room's whole height, so that the levels
+ * show without scrolling the card.
+ *
+ * `sentence`, the box around the lines of the word's sentence: the card keeps
+ * clear of the whole sentence where it fits below or above it, else of the
+ * words after the word (above the word, over what was already read), and only
+ * then goes below the word.
+ */
+export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0, sentence: Box | null = null, side?: CardSide | null): Placement {
+  const word = outlineOf(pressed);
+  const cap = cardCap(area, height);
+  const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
+  const roomBelow = room.bottom - GAP - (word.bottom + GAP);
+  const roomAbove = word.top - GAP - (room.top + GAP);
+  const chosen = vertical || !sentence ? null : side === undefined ? cardSide(pressed, room, area, height, sentence) : side;
+  if (chosen && sentence) {
+    const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
+    const lines = linesOf(word, sentence);
+    if (chosen === 'below-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, room.bottom - GAP - (lines.bottom + GAP))), top: lines.bottom + GAP };
+    if (chosen === 'above-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, lines.top - GAP - (room.top + GAP))), bottom: lines.top - GAP };
+    return { left, width, maxHeight: Math.max(0, Math.min(cap, roomAbove)), bottom: word.top - GAP };
+  }
+  const short = Math.max(roomBelow, roomAbove) < Math.min(least, cap);
+  if (vertical || short) {
+    const roomRight = room.right - GAP - (word.right + GAP);
+    const roomLeft = word.left - GAP - (room.left + GAP);
+    if (Math.max(roomRight, roomLeft) >= CARD_LEAST_WIDTH) {
+      const right = roomRight >= width || roomRight >= roomLeft;
+      const sideWidth = Math.min(width, right ? roomRight : roomLeft);
+      const tallest = room.bottom - room.top - 2 * GAP;
+      const maxHeight = Math.max(0, vertical ? Math.min(cap, tallest) : tallest);
+      const top = Math.max(room.top + GAP, Math.min(pressed.top, room.bottom - GAP - Math.min(height, maxHeight)));
+      // No taller than the room below its top: content that grows later (another tab) scrolls in the body.
+      return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight: Math.min(maxHeight, room.bottom - GAP - top) };
+    }
+  }
+  // Lined up with the word itself, not its outline.
+  const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
+  // The side from the usual share, not the content's: content arriving does not move the card to the other side.
+  const below = roomBelow >= CARD_SHARE * (area.bottom - area.top) || roomBelow >= roomAbove;
+  const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
+  return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
+}
+
+/**
+ * How much taller a word's card grows while its Fix tab is open, so that the list and its tools show whole rather than
+ * scroll in a card held at Here's height (a word low on the page). Only a card above its word grows, and only upwards:
+ * its bottom, with the tabs, the levels and ‹ Close ›, stays under the pointer. Up to the room above it and 60 % of the
+ * visible height.
+ */
+export function fixGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box): number {
+  if (wordTab.value !== 'fix' || top + held > word.top) return 0;
+  const cap = CARD_SHARE * (area.bottom - area.top);
+  return Math.max(0, Math.min(needed - held, top - (room.top + GAP), cap - held));
+}
+
+/** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
+export function visibleArea(): Box {
+  return visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight);
+}
+
+/**
+ * The visible area from the visual viewport. While iOS pulls the whole page down past its top (a drag on the sheet's
+ * body that the sheet does not scroll), the offset goes below 0 and comes back when the finger lifts; the sheet must
+ * not follow it, or it lifts off the bottom of the screen while the book's name drops (Ane, 4 Dec). An offset above 0
+ * is real (a keyboard, a zoom; iOS may scroll the page itself then) and is followed as it is.
+ */
+export function visibleAreaOf(view: Pick<VisualViewport, 'offsetLeft' | 'offsetTop' | 'width' | 'height'> | null | undefined, innerWidth: number, innerHeight: number): Box {
+  if (!view) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const left = Math.max(0, view.offsetLeft);
+  const top = Math.max(0, view.offsetTop);
+  return { left, top, right: left + view.width, bottom: top + view.height };
+}
+
+/**
+ * At most this tall (a phone on its side), a word's card may cover the running head and the footline: between them it
+ * kept too little room for the definition, which shrank to nothing beside the tabs and levels (R17, Leo).
+ */
+const SHORT_SCREEN_PX = 500;
+
+/** A pinned card's share of the screen's width at most (a phone on its side): the text keeps the rest. */
+const PINNED_SHARE = 0.42;
+
+/**
+ * A phone on its side (R18): a card, not a sheet, on a screen without a mouse at most SHORT_SCREEN_PX tall, for horizontal text.
+ * Its card is pinned to one side (see cardBeside) rather than placed by the word.
+ */
+export function pinsCard(vertical: boolean): boolean {
+  // The layout's height, not the visible area's: a tablet's keyboard makes the visible area short, not the screen.
+  return !asSheet() && !vertical && !pointsWithMouse() && window.innerHeight <= SHORT_SCREEN_PX;
+}
+
+/** The pinned card's box: the whole height of the room, on the reading hand's side, where the thumb reaches it. */
+export function pinnedCard(room: Box, area: Box, hand: 'left' | 'right'): { left: number; top: number; width: number; height: number } {
+  const width = Math.round(Math.min(CARD_WIDTH, PINNED_SHARE * (area.right - area.left)));
+  const left = hand === 'right' ? area.right - GAP - width : area.left + GAP;
+  return { left, top: room.top + GAP, width, height: Math.max(0, room.bottom - room.top - 2 * GAP) };
+}
+
+/**
+ * The visible area less the book's name above the page and the footline below it. A phone's sheet lies over the
+ * footline (the locked mockups), so only the name counts for it; a card keeps clear of both,
+ * except on a short screen.
+ */
+export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
+  if (footline && !asSheet() && area.bottom - area.top <= SHORT_SCREEN_PX) return { ...area };
+  let { top, bottom } = area;
+  const middle = (area.top + area.bottom) / 2;
+  for (const bar of document.querySelectorAll(footline ? '.running-head-title, #footline .footline-row' : '.running-head-title')) {
+    const r = bar.getBoundingClientRect();
+    // A bar not shown takes no room.
+    if (r.height <= 0 || r.width <= 0) continue;
+    if (r.bottom <= middle) top = Math.max(top, r.bottom);
+    else if (r.top >= middle) bottom = Math.min(bottom, r.top);
+  }
+  return { left: area.left, right: area.right, top, bottom };
+}
+
+/** The height of the state line(s) among the controls, which come and go from word to word (a word's sheet keeps its height whether they are there or not). */
+export function stateHeight(el: HTMLElement): number {
+  const controls = el.querySelector<HTMLElement>(':scope > .hl-popup-controls');
+  if (!controls?.querySelector(':scope > .hl-popup-state')) return 0;
+  const box = controls.getBoundingClientRect();
+  // What the controls take below the state line: the first part after it, with its own margin (the line's margin collapses into it).
+  const rest = [...controls.children].find((child) => !child.classList.contains('hl-popup-state'));
+  if (!rest) return box.height;
+  const without = box.bottom - rest.getBoundingClientRect().top + (parseFloat(getComputedStyle(rest).marginTop) || 0);
+  return Math.max(0, box.height - without);
+}
+
+/** The height of the popup's parts that do not scroll: its padding and border, its header, the lead under it and the controls under the body, and the body's own padding. */
+export function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
+  const px = (value: string) => parseFloat(value) || 0;
+  const style = getComputedStyle(el);
+  const body = getComputedStyle(inner);
+  let height = px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth) + px(body.paddingTop) + px(body.paddingBottom);
+  for (const part of el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-lead, :scope > .hl-popup-controls')) {
+    const own = getComputedStyle(part);
+    height += part.getBoundingClientRect().height + px(own.marginTop) + px(own.marginBottom);
+  }
+  return height;
+}
+
+/** The body's room for LEAST_BODY_LINES lines of its text, with its padding. */
+export function leastBody(inner: HTMLElement): number {
+  const style = getComputedStyle(inner);
+  const line = parseFloat(style.lineHeight) || 1.45 * (parseFloat(style.fontSize) || 16);
+  return Math.ceil(LEAST_BODY_LINES * line + (parseFloat(style.paddingBottom) || 0) + 2);
+}
+
+/** Lines of a saved note shown at the sheet's default height. */
+export const NOTE_LINES = 3;
+
+/**
+ * The room a saved note's first NOTE_LINES lines take in the body (its label and the lines, with the note's margin):
+ * `need`, and `bottom`, the lower edge of those lines from the top of the body's content.
+ * Null without a note.
+ */
+export function noteRoom(inner: HTMLElement): { need: number; bottom: number } | null {
+  const text = inner.querySelector<HTMLElement>('.hl-note-text');
+  const note = text?.closest<HTMLElement>('.hl-note');
+  if (!text || !note) return null;
+  const style = getComputedStyle(text);
+  const line = parseFloat(style.lineHeight) || 1.45 * (parseFloat(style.fontSize) || 16);
+  const box = text.getBoundingClientRect();
+  const shown = Math.min(box.height, NOTE_LINES * line);
+  const own = getComputedStyle(inner);
+  const top = inner.getBoundingClientRect().top + (parseFloat(own.borderTopWidth) || 0) + (parseFloat(own.paddingTop) || 0);
+  const need = box.top - note.getBoundingClientRect().top + shown + (parseFloat(getComputedStyle(note).marginTop) || 0);
+  const bottom = box.top + shown - top + inner.scrollTop;
+  return { need: Math.ceil(need), bottom: Math.ceil(bottom) };
+}
+
+/** SHEET_BODY at the browser's text size: the room grows with the root font (16 px by default). */
+export function sheetBody(): number {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.round((SHEET_BODY * root) / 16);
+}
+
+/** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
+const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
+/**
+ * The value of SHEET_WHOLE_ATTRIBUTE on a part that is shown whole up to the room there is, past SHEET_GROW_SHARE:
+ * a question whose buttons must not be cut (the phrase sheet's download question).
+ */
+export const SHEET_WHOLE_TO_ROOM = 'to-room';
+
+/**
+ * The sheet's height that shows the body down to the lower edge of its part
+ * marked SHEET_WHOLE_ATTRIBUTE, given the height of the parts that do not
+ * scroll (`fixed`, the body's padding included); 0 when nothing is marked.
+ */
+export function wholeHeight(inner: HTMLElement, fixed: number, value?: string): number {
+  const part = inner.querySelector<HTMLElement>(value === undefined ? `[${SHEET_WHOLE_ATTRIBUTE}]` : `[${SHEET_WHOLE_ATTRIBUTE}="${value}"]`);
+  if (!part) return 0;
+  const style = getComputedStyle(inner);
+  const top = inner.getBoundingClientRect().top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
+  const below = part.getBoundingClientRect().top + naturalHeight(part) + parseFloat(getComputedStyle(part).marginBottom || '0') - top + inner.scrollTop;
+  return Math.ceil(fixed + below);
+}
+
+/**
+ * The height a part needs for its content, not the height it is stretched to: Here fills the body and pins
+ * "Translate the sentence" to its foot, so its own box grows with the sheet and cannot say how tall the sheet must be.
+ */
+function naturalHeight(part: HTMLElement): number {
+  const style = getComputedStyle(part);
+  const children = [...part.children] as HTMLElement[];
+  if (style.display !== 'flex' || children.length === 0) return part.getBoundingClientRect().height;
+  const gap = parseFloat(style.rowGap) || 0;
+  const px = (value: string) => parseFloat(value) || 0;
+  const shown = children.filter((child) => getComputedStyle(child).display !== 'none');
+  const content = shown.reduce((sum, child) => sum + child.getBoundingClientRect().height + px(getComputedStyle(child).marginBottom), 0);
+  return px(style.paddingTop) + content + gap * Math.max(0, shown.length - 1) + px(style.paddingBottom);
+}
+
+/** The height of the layout viewport, which a fixed element's `bottom` is measured from. */
+export const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
+
+/** Whether the popup is the sheet at the bottom of a phone's screen. */
+export const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
+
+export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+/** The focused element, inside shadow roots too. */
+
+/** Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. */
+export type SheetPlacement = Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
+
+/** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
+export const END_DOT_ROOM_PX = 14;
+
+/**
+ * The sheet's height: low, as tall as its content; at the default height a word's sheet's own height
+ * (rest), and a phrase's as tall as its content (up to the placement's
+ * maxHeight); at the large height that height; under the finger
+ * the dragged height, pushed down by `shift` below the default height.
+ */
+export function sheetStyle(
+  placement: SheetPlacement,
+  height: SheetHeight,
+  pose: { height: number; shift: number } | null,
+): Record<string, string> {
+  if (!placement.sheet || placement.large === undefined) return {};
+  if (pose) return { height: `${pose.height}px`, maxHeight: `${Math.max(placement.large, pose.height)}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
+  if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
+  // The low sheet is as tall as what it holds (LP1).
+  if (height === 'low') return {};
+  return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
+}

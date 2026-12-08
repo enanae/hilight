@@ -1,7 +1,7 @@
 // The word's sheet stays at the bottom while iOS pulls the whole page past its edge (Ane, 4 Dec), and the page has
 // no pull past its edges.
 import { describe, expect, it, vi } from 'vitest';
-import { visibleAreaOf } from '../src/app/components/DefinitionPopup';
+import { visibleAreaOf } from '../src/app/components/popup-place';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
