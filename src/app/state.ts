@@ -307,6 +307,15 @@ const storedReading = readStored('hilight-chinese-reading');
 export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
 /**
+ * Whether the reader reads hanja, the Chinese characters behind many Korean words (word parts round, story WP2): the
+ * low line shows a word's hanja, 후회(後悔), only to a reader who said yes, on the Before you start page of a Korean
+ * book or in Settings. null until they say: shown to no one who has not said yes.
+ */
+export const SHOW_HANJA_KEY = 'hilight-show-hanja';
+const storedHanja = readStored(SHOW_HANJA_KEY);
+export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
+
+/**
  * Which Korean language pack the reader picked in Settings: 'kiwi', larger and
  * more accurate, or 'small' (see text/analysers/index.ts). Kiwi unless the
  * reader chose; readers who were already using Korean language pack before Kiwi
@@ -349,6 +358,7 @@ effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-de
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
 effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
 effect(() => void writeStored(KOREAN_WORD_DATA_KEY, koreanWordData.value));
+effect(() => void (showsHanja.value !== null && writeStored(SHOW_HANJA_KEY, showsHanja.value ? 'yes' : 'no')));
 effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
