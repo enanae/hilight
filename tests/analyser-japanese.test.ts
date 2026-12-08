@@ -143,6 +143,11 @@ describe('japanese analyser', () => {
     expect(summary('二三人は')).toEqual([['二三人', '二三人'], ['は', 'は']]);
   });
 
+  it('gives a number and its counter their parts, for when the whole has no entry (first-page check: 二三人, 四五日)', async () => {
+    const tokens = await analyser.tokenize('二三人は四五日');
+    expect(tokens.filter((token) => token.isWord).map((token) => token.parts)).toEqual([['二', '三', '人'], undefined, ['四', '五', '日']]);
+  });
+
   it('reads a number and its counter with the sound changes between them (language check of 7 Dec: 一匹 was いちひき)', () => {
     const reading = (text: string) => words(text)[0]?.reading;
     const cases: [string, string | undefined][] = [
@@ -176,6 +181,13 @@ describe('japanese analyser', () => {
 
   it('does not take a dash drawn with long-vowel marks (ーー) for a word', () => {
     expect(words('る。ーー尤も今日は').map((t) => t.text)).not.toContain('ーー');
+  });
+
+  it('reads the word after a drawn dash whole, as after a printed one (尤も, not 尤 + も)', () => {
+    expect(summary('来るのである。ーー尤も今日は')).toEqual(summary('来るのである。――尤も今日は'));
+    expect(words('ーー尤も今日は').map((t) => t.text)).toEqual(['尤も', '今日', 'は']);
+    // Marks after kana are a long vowel, not a dash.
+    expect(words('ゴーール').map((t) => t.text).join('')).toBe('ゴーール');
   });
 
   it('makes symbols, punctuation, spaces and digits non-words', () => {

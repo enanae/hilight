@@ -261,6 +261,7 @@ function wordToken(text: string, pieces: readonly SudachiPiece[]): Token {
   const reading = readingOf(pieces, text);
   if (reading) token.reading = reading;
   if (compound) token.parts = [baseOf(head), baseOf(second)];
+  if (counted) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
   return token;
 }

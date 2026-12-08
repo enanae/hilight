@@ -4,8 +4,14 @@ import { levelInMessage, undoLabel, wordAndState } from '../src/app/message-word
 
 describe('message words', () => {
   it('splits "Word: State"', () => {
-    expect(wordAndState('hermana: Learning')).toEqual({ word: 'hermana', state: 'Learning' });
+    expect(wordAndState('hermana: Learning')).toEqual({ word: 'hermana', state: 'Learning', joiner: ': ' });
     expect(wordAndState('Note removed')).toBeNull();
+  });
+
+  it('splits a correction said as a sentence before what happened, and names it in the Undo', () => {
+    expect(wordAndState('Albus Dumbledore is now one word')).toEqual({ word: 'Albus Dumbledore', state: 'is now one word', joiner: ' ' });
+    expect(undoLabel('Albus is no longer ignored')).toBe('Undo Albus');
+    expect(wordAndState('This book is no longer saved in the browser.')).toBeNull();
   });
 
   it('names what an Undo takes back', () => {

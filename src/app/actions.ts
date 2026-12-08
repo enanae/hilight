@@ -10,8 +10,8 @@ import { isFirstMark, tapResult } from './tap-marks';
 import { dropChanged, noteQuickMark } from '../vocab/quick-marks';
 import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
-import { peekDefinition } from '../dictionary/definition-memory';
 import { lookupWord } from '../dictionary/lookup';
+import { peekLookup, printedForLookup } from '../dictionary/cached-lookup';
 import { learnParticleVerb } from './particle-verbs';
 import { hasParticleVerbs } from '../text/particle-verbs';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
@@ -1187,7 +1187,10 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   lookupController = controller;
   const { signal } = controller;
   // An entry this session already has is shown with the panel's first drawing, not in a second one just after.
-  const known = fresh ? null : peekDefinition(lang, popup.lookup ?? popup.word);
+  // The printed form, and whether it starts a sentence, matter only for the word itself, not for a form given to look
+  // up instead: a German word printed with a capital may be a noun (Haar) or not (Bis at a sentence's start), see casing.ts.
+  const printedAs = printedForLookup(popup);
+  const known = fresh ? null : peekLookup(lang, popup.lookup ?? popup.word, printedAs);
   const span = pressed?.pieces[0];
   if (known) {
     definition.value = { ...popup, result: { ok: true, entry: known } };
@@ -1195,9 +1198,7 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
     return;
   }
   definition.value = popup;
-  // The printed form matters only for the word itself, not for a form given to look up instead.
-  const printed = popup.lookup ? undefined : popup.printed;
-  lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, printed }).then(async (result) => {
+  lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, ...printedAs }).then(async (result) => {
     if (definition.value !== popup) return;
     // A compound without an entry of its own: its parts usually have one.
     if (!result.ok && result.reason === 'not-found' && popup.parts) {

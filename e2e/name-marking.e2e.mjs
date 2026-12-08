@@ -115,7 +115,7 @@ export async function aNameOffersNotANameWhichGivesItBack(ctx) {
   await press(page, named.box);
   const back = await line(page);
   assert.equal(back.label, 'Definition of Marta', 'the word stays open');
-  assert.match(back.state, /Marta: Not ignored/);
+  assert.match(back.state, /Marta is no longer ignored/);
   assert.equal(await isNamed(page, 'Marta'), false, 'Marta is a word again');
 }
 

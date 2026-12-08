@@ -248,6 +248,16 @@ export async function tappedItems(book: Book, lang: string, words: readonly Cand
   return (await itemsFor(book, lang, words)).map((item) => ({ ...item, sentence: noted.get(item.word) || item.sentence }));
 }
 
+/**
+ * The word a card is headed with when it is not the word as printed: its dictionary form, which is where the level
+ * goes (Ane, 8 Dec: Sort asked about "miró" and saved the answer on "mirar"). The sentence keeps the printed form.
+ * Undefined when the app knows no dictionary form for the word.
+ */
+export function cardHeading(lang: string, word: string): string | undefined {
+  const form = vocabulary.levelWord(lang, word);
+  return form !== word ? form : undefined;
+}
+
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
 export async function itemsFor(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
   const wanted = new Set(words.map((w) => w.word));
@@ -260,12 +270,13 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
   return words.map((candidate) => {
     const mine = occurrences.filter((o) => o.word === candidate.word || standsFor(o.word, candidate.word, lang));
     const read = mine.filter((o) => o.at <= readTo);
-    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
+    const capital = writtenAs(candidate.word, mine.map((o) => o.sentence));
     // A word shown in lower case (rosa) takes a sentence where it is printed so, not one where it is a name (doña Rosa).
-    const fitting = (list: Occurrence[]) => (shown ? list : list.filter((o) => !o.capital));
+    const fitting = (list: Occurrence[]) => (capital ? list : list.filter((o) => !o.capital));
     const lastRead = fitting(read).at(-1) ?? fitting(mine)[0] ?? read.at(-1) ?? mine[0];
     // The card's counts come from the same places as its strip, so the line and the dots agree.
     const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
+    const shown = capital ?? cardHeading(lang, candidate.word);
     return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
   });
 }

@@ -63,6 +63,7 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
+import { withDrawnDashes } from './japanese-dashes';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 export type { LinderaPiece, LinderaTokenizer };
@@ -241,6 +242,8 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const reading = counted ? numberReading(pieces, text) : readingOf(pieces, text);
   if (reading) token.reading = reading;
   if (compound) token.parts = [field(head, 6) ?? head.surface, secondForm!];
+  // 二三人 and 四五日 have no entry of their own: the panel then shows each number and the counter.
+  if (counted) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
   return token;
 }
@@ -302,7 +305,7 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
 export function japaneseAnalyser(tokenizer: LinderaTokenizer): Analyser {
   return {
     tokenize(text) {
-      return japaneseTokens(text, readPieces(tokenizer, text));
+      return japaneseTokens(text, readPieces(tokenizer, withDrawnDashes(text)));
     },
   };
 }

@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { formatCount } from '../format';
 import { closeBook, openShelfBook, reader } from '../actions';
 import { shelfOpen } from '../light-surfaces';
-import { opening } from '../opening';
+import { frameTitle, opening } from '../opening';
 import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
@@ -26,7 +26,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const book = reader.book.value;
-  const title = (book && titleOf(book)) ?? opening.value?.title ?? '';
+  const title = frameTitle(book && titleOf(book), opening.value) ?? '';
   const starter = starterOnShelf(shelf.value, language.value);
 
   useEffect(() => () => void (shelfOpen.value = false), []);

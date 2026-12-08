@@ -259,7 +259,7 @@ export function joinWords(language: string, text: string, { quiet = false } = {}
   const joined = normalizeWord(text, language);
   if (!joined) return;
   const current = correctionList(language);
-  const message = `${joined}: one word`;
+  const message = `${joined} is now one word`;
   const split = current.find((c) => c.kind === 'split' && c.text === joined);
   if (split) {
     change(language, { removed: [split], added: [] }, message, quiet);
@@ -277,7 +277,7 @@ export function splitWord(language: string, text: string, parts: string[]): void
   const current = correctionList(language);
   const join = current.find((c) => c.kind === 'join' && c.text === whole);
   if (join) {
-    change(language, { removed: [join], added: [] }, `${whole}: not one word`);
+    change(language, { removed: [join], added: [] }, `${whole} is no longer one word`);
     return;
   }
   const replaced = current.filter((c) => c.kind === 'split' && c.text === whole);
@@ -308,7 +308,7 @@ export function setDictionaryForm(
   if (itself && lemma === word) {
     if (existing?.form === word) return;
     // Placeholder text, for the writer.
-    change(language, { removed, added: [make(word)] }, place ? `${word}: looked up as itself here` : `${word}: its own level`);
+    change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as itself here` : `${word} now has its own level`);
     return;
   }
   if (!lemma || lemma === word) {
@@ -323,12 +323,12 @@ export function setDictionaryForm(
 export function removeCorrection(language: string, correction: Correction): void {
   const message =
     correction.kind === 'join'
-      ? `${correction.text}: not one word`
+      ? `${correction.text} is no longer one word`
       : correction.kind === 'split'
-        ? `${correction.text}: not split`
+        ? `${correction.text} is no longer split`
         : correction.kind === 'form'
           ? `${correction.printed}: not looked up as ${correction.form}${correction.at ? ' here' : ''}`
-          : `${correction.text}: Not ignored`;
+          : `${correction.text} is no longer ignored`;
   change(language, { removed: [correction], added: [] }, message);
 }
 
@@ -410,7 +410,7 @@ export function removeName(language: string, printed: string, key: string, { qui
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
   const joined = normalizeWord(printed, language);
   if (/\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)}: Not ignored`, quiet);
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer ignored`, quiet);
 }
 
 /**

@@ -9,6 +9,7 @@
 import type { DictionaryEntry } from '../types';
 import { getDefinition } from '../vocab/db';
 import { getDictionarySetting } from './settings';
+import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
 export const WIKTIONARY_SOURCE = 'wiktionary:4';
@@ -22,7 +23,9 @@ export function sourceOf(language: string): { source: string; template: string |
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
-    return await getDefinition(language, word, source);
+    const entry = await getDefinition(language, word, source);
+    // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here.
+    return entry && withLemmaDefinitionsOfItsKind(entry);
   } catch {
     return null;
   }
@@ -71,8 +74,7 @@ export function peekDefinition(language: string, word: string): DictionaryEntry 
 }
 
 /** Whether the word's entry is cached; a cached entry is also put in memory, so that peekDefinition finds it. */
-export async function isDefinitionCached(language: string, word: string): Promise<boolean> {
-  const { source } = sourceOf(language);
+export async function isDefinitionCached(language: string, word: string, source = sourceOf(language).source): Promise<boolean> {
   const key = memoryKey(source, language, word);
   if (remembered.has(key)) return true;
   const hit = await cachedEntry(language, word, source);
