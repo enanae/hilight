@@ -288,7 +288,7 @@ describe('korean analyser', () => {
     ]);
     expect(tokens).toEqual([
       { text: '  ', isWord: false },
-      { text: '가서', isWord: true, lemma: '가다' },
+      { text: '가서', isWord: true, lemma: '가다', wordClass: 'Verb' },
       { text: '  ', isWord: false },
     ]);
   });

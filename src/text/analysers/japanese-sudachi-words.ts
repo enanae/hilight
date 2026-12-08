@@ -43,6 +43,7 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
+import { japaneseWordClass } from './japanese-word-class';
 
 /** One piece of Sudachi's output, with UniDic's tags. */
 export interface SudachiPiece {
@@ -263,6 +264,8 @@ function wordToken(text: string, pieces: readonly SudachiPiece[]): Token {
   if (compound) token.parts = [baseOf(head), baseOf(second)];
   if (counted) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
+  const wordClass = counted ? undefined : japaneseWordClass(tag(head, 0), tag(head, 1));
+  if (wordClass) token.wordClass = wordClass;
   return token;
 }
 
