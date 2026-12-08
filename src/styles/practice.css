@@ -500,6 +500,9 @@
 
 /* The end: the title, what the session did to each word, and the choices it offers. */
 .practice-end {
+  /* The containing block of its hidden live line too: placed against the dialog's body instead, that line stuck out
+     under it and gave the body a second, 4 px scroll (nightly 8 Dec, snag-fixes:laptopPracticeEndScrolls). */
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
