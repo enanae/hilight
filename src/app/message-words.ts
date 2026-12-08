@@ -6,11 +6,19 @@
 import type { LevelConfig } from '../levels/config';
 import type { Level } from '../types';
 
-/** "hermana: Learning" split at its colon, or null for a message that is not about one word. */
-export function wordAndState(message: string): { word: string; state: string } | null {
+/** What a correction did to a word, said as the end of a full sentence: "Albus is now one word" (Ane, 8 Dec). */
+const CORRECTION_SAID = /^(.+?) (is now one word|is no longer one word|is now looked up as itself here|now has its own level|is no longer split|is no longer ignored)$/u;
+
+/**
+ * "hermana: Learning" split at its colon, or a correction's sentence ("Albus is now one word") split before what
+ * happened, or null for a message that is not about one word. `joiner` is what stands between the two.
+ */
+export function wordAndState(message: string): { word: string; state: string; joiner: string } | null {
+  const said = CORRECTION_SAID.exec(message);
+  if (said) return { word: said[1]!, state: said[2]!, joiner: ' ' };
   const at = message.indexOf(': ');
   if (at <= 0) return null;
-  return { word: message.slice(0, at), state: message.slice(at + 2) };
+  return { word: message.slice(0, at), state: message.slice(at + 2), joiner: ': ' };
 }
 
 /** A count of words in the message ("164 words", "1 word"), or null. */
