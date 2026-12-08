@@ -42,6 +42,7 @@ import { displayLevel } from '../levels/config';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
+import { appText } from '../reader/section-view';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
@@ -77,8 +78,9 @@ export const MIN_ITEMS = 3;
 const RECOUNT_MS = 400;
 
 export function createChapterEnd(doc: Document): ChapterEnd {
-  const row = doc.createElement('div');
-  row.className = 'hl-chapter-end-row';
+  // HiLight's own text, in the app's direction and language whatever the book's (appText).
+  const row = appText(doc.createElement('div'));
+  row.classList.add('hl-chapter-end-row');
   return {
     row,
     show(sectionIndex) {
@@ -125,7 +127,15 @@ function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number;
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">{title}</p>
+      <p class="hl-end-title">
+        {label ? (
+          <>
+            End of <bdi>{label}</bdi>
+          </>
+        ) : (
+          title
+        )}
+      </p>
       {unmarked === null ? (
         <MarkRestCard count={null} section={sectionIndex} part={part} where="" />
       ) : (
@@ -171,7 +181,15 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         <p class="hl-end-ornament" aria-hidden="true">
           ❦
         </p>
-        <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
+        <p class="hl-end-title">
+          {here ? (
+            <>
+              End of <bdi>{here}</bdi>
+            </>
+          ) : (
+            `End of this ${noun}`
+          )}
+        </p>
         <EndSteps
           place={markRestKey(sectionIndex)}
           more={hasMore(sectionIndex, unmarked, ahead)}
@@ -728,7 +746,9 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   return (
     <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
       {/* Where the warm-up is for, then one bar and its key in totals (grey-text story GT1). */}
-      <p class="hl-warmup-next">Next: {nameInSentence(name)}</p>
+      <p class="hl-warmup-next">
+        Next: <bdi>{nameInSentence(name)}</bdi>
+      </p>
       <KnownShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
@@ -779,7 +799,9 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">End of {titleOf(book)}</p>
+      <p class="hl-end-title">
+        End of <bdi>{titleOf(book)}</bdi>
+      </p>
       {now && <p class="hl-book-known">{knownSaid(from, now.known)}</p>}
       <EndSteps
         place={markRestKey(sectionIndex)}
@@ -873,7 +895,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
   const column = (heading: string, levelOf: (word: string) => Level) => (
     <div class="hl-first-page-column">
       <p class="hl-first-page-head">{heading}</p>
-      <p class="hl-first-page-text" lang={lang}>
+      <p class="hl-first-page-text" lang={lang} dir="auto">
         {page.map((piece, i) =>
           piece.word ? (
             <PanelWord key={i} word={piece.word} level={levelOf(piece.word)} lang={lang} opens>

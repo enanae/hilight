@@ -5,9 +5,10 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
-import { straightApostrophes } from './apostrophes';
+import { wordKeyOf } from './word-key';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
+import { withParticleVerbs } from './particle-verbs';
 import { withThaiCompounds } from './thai-words';
 
 export interface Token {
@@ -27,6 +28,8 @@ export interface Token {
   lookup?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
+  /** A verb or particle saved under the verb they make together (see particle-verbs.ts): the two as printed ("fängt … an"). */
+  joined?: string;
   /** The reader said the word is a name (see Corrections.names): not highlighted, not counted, not vocabulary. */
   isName?: true;
   /** The analyser said the word is grammar (Japanese particles and auxiliaries): not highlighted, not counted, not vocabulary. */
@@ -111,13 +114,16 @@ function elisionFor(locale: string): RegExp | null {
 /**
  * Split text into words and the gaps between them (spaces, punctuation),
  * with the language's analyser when one is registered, then apply the
- * reader's corrections for the language (see corrections.ts). A word
+ * reader's corrections for the language (see corrections.ts), then save a
+ * verb whose particle stands apart under the joined verb (particle-verbs.ts). A word
  * contains at least one letter, so numbers are gaps.
  */
 export function tokenize(text: string, locale: string): Token[] {
   const tokens = splitWords(text, locale);
   const corrections = correctionsFor(locale);
-  const corrected = corrections ? applyCorrections(tokens, corrections, (word) => normalizeWord(word, locale)) : tokens;
+  const normalize = (word: string) => normalizeWord(word, locale);
+  // The reader's corrections first, so that a word they gave a form keeps it; then verbs whose particle stands apart.
+  const corrected = withParticleVerbs(corrections ? applyCorrections(tokens, corrections, normalize) : tokens, locale, normalize);
   const skipped = skippedWords.get(primaryTag(locale));
   if (!skipped || skipped.size === 0) return corrected;
   return corrected.map((token) => (token.isWord && !token.isName && skipped.has(wordKey(token, locale)) ? { ...token, isSkipped: true } : token));
@@ -252,14 +258,14 @@ const normalised = new Map<string, Map<string, string>>();
 /** Past this many words a locale's answers are dropped and kept again from the start, so that the map stays small. */
 const MAX_NORMALISED = 50_000;
 
-/** NFC, locale-aware lower case, trimmed, with straight apostrophes ("don’t" is "don't", see apostrophes.ts). */
+/** The word's key in the language (src/text/word-key.ts), remembered. */
 export function normalizeWord(word: string, locale: string): string {
   let known = normalised.get(locale);
   if (!known) normalised.set(locale, (known = new Map()));
   let key = known.get(word);
   if (key === undefined) {
     if (known.size >= MAX_NORMALISED) known.clear();
-    key = straightApostrophes(word.normalize('NFC').toLocaleLowerCase(locale).trim());
+    key = wordKeyOf(word, locale);
     known.set(word, key);
   }
   return key;

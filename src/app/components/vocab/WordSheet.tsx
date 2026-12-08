@@ -6,6 +6,7 @@
  * conjugation table where the language has one, seen forms wearing their highlight) and Family (the tree). The last
  * row steps to the words before and after it in the list's order, with Back to list between them.
  */
+import { shownForm } from '../../../vocab/shown-forms';
 import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -123,7 +124,7 @@ function WordHead({ group, language, note }: { group: WordGroup; language: strin
       <div class="vt-word-title">
         <h3 class="vt-word-word book-lang" lang={language}>
           <PanelWord word={group.key} level={level}>
-            {group.key}
+            {shownForm(language, group.key)}
           </PanelWord>
         </h3>
         <p class="vt-word-def vb-entry-meaning">

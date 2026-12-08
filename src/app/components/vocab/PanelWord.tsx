@@ -200,6 +200,8 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       class={'level-mark panel-word' + (className ? ` ${className}` : '')}
       data-level={level}
       lang={lang}
+      // A word of the book keeps its own direction in a line of the app's (an Arabic word in an English row).
+      dir="auto"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

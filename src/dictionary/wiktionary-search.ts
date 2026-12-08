@@ -7,6 +7,7 @@
  * section: a page that only quotes the form in an example is not its
  * dictionary form.
  */
+import { wordKeyOf } from '../text/word-key';
 import { isRecord } from './wiktionary';
 
 const API = 'https://en.wiktionary.org/w/api.php';
@@ -46,11 +47,9 @@ export function searchUrl(languageName: string, word: string): string {
   return `${API}?${new URLSearchParams(params)}`;
 }
 
-/** Stress marks (Russian) and vowel marks and tatweel (Arabic), which tables print and running text leaves out. */
-const TABLE_MARKS = /[ً̀́-ْٰـ]/g;
-
+/** The text as a word's key (src/text/word-key.ts): without the stress marks (Russian) and vowel marks and tatweel (Arabic) that tables print. */
 function folded(text: string, language: string): string {
-  return text.normalize('NFC').replace(TABLE_MARKS, '').toLocaleLowerCase(language);
+  return wordKeyOf(text, language);
 }
 
 function start(text: string, language: string): string {

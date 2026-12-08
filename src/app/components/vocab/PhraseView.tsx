@@ -6,6 +6,7 @@
  * (each of its words wearing its own mark; a tap opens the word). The last row steps to the phrases before and after
  * it in the list.
  */
+import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { SavedPhrase } from '../../../phrases/store';
@@ -83,7 +84,7 @@ function PhraseContext({ row }: { row: SavedPhrase }): JSX.Element {
     <div class="vt-context">
       {row.sentence ? (
         <p class="vt-sentence book-lang" lang={row.language} dir="auto">
-          <MarkedSentence sentence={row.sentence} phrase={row.text} level={row.level} />
+          <MarkedSentence sentence={row.sentence} phrase={row.text} level={row.level} language={row.language} />
         </p>
       ) : (
         <p class="vt-word-empty">No sentence was kept with this phrase.</p>
@@ -98,7 +99,7 @@ function PhraseContext({ row }: { row: SavedPhrase }): JSX.Element {
           <p class="vt-phrase-also">Also seen as</p>
           {variants.map((variant) => (
             <p key={variant.text} class="vt-sentence vt-phrase-variant book-lang" lang={row.language} dir="auto">
-              {variant.sentence ? <MarkedSentence sentence={variant.sentence} phrase={variant.text} level={row.level} /> : variant.text}
+              {variant.sentence ? <MarkedSentence sentence={variant.sentence} phrase={variant.text} level={row.level} language={row.language} /> : variant.text}
             </p>
           ))}
         </div>
@@ -107,17 +108,17 @@ function PhraseContext({ row }: { row: SavedPhrase }): JSX.Element {
   );
 }
 
-/** A sentence with the phrase in it wearing the phrase's mark (matched without regard to capitals). */
-export function MarkedSentence({ sentence, phrase, level }: { sentence: string; phrase: string; level: Level }): JSX.Element {
-  const at = sentence.toLocaleLowerCase().indexOf(phrase.toLocaleLowerCase());
-  if (at < 0) return <>{sentence}</>;
+/** A sentence with the phrase in it wearing the phrase's mark (matched by word key, src/text/word-key.ts). */
+export function MarkedSentence({ sentence, phrase, level, language }: { sentence: string; phrase: string; level: Level; language: string }): JSX.Element {
+  const found = findByKey(sentence, phrase, language);
+  if (!found) return <>{sentence}</>;
   return (
     <>
-      {sentence.slice(0, at)}
+      {sentence.slice(0, found.start)}
       <LevelMark level={level} class="vt-sentence-word">
-        {sentence.slice(at, at + phrase.length)}
+        {sentence.slice(found.start, found.end)}
       </LevelMark>
-      {sentence.slice(at + phrase.length)}
+      {sentence.slice(found.end)}
     </>
   );
 }

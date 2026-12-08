@@ -3,6 +3,8 @@
  * label is often wrong: a Spanish book from an online library may say it is English. Only a clear answer is given,
  * so that a book's label stands unless its text plainly says otherwise.
  */
+import { wordKeyOf } from './word-key';
+
 
 /** The commonest words of each language, chosen so that each list has words the others lack. */
 const COMMON_WORDS: Record<string, string> = {
@@ -32,13 +34,11 @@ const MIN_SHARE = 0.15;
 const MARGIN = 1.4;
 
 /**
- * The sample's words as the lists write them: composed (a Vietnamese or Turkish book may store "ủ" or "ç" as a
- * letter and a separate mark), lower case, and the Turkish İ as i (lower-cased without the language's rules, İ
- * becomes i and a dot above).
+ * The sample's words as the lists write them: keyed by no language's rules (src/text/word-key.ts): composed (a
+ * Vietnamese or Turkish book may store "ủ" or "ç" as a letter and a separate mark), lower case, the Turkish İ as i.
  */
 function wordsOf(sample: string): string[] {
-  const lower = sample.normalize('NFC').toLowerCase().replace(/i\u0307/g, 'i');
-  return lower.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+  return wordKeyOf(sample, 'und').match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
 }
 
 /** The language of a sample of text by its common words, or null when the sample is short or no language clearly wins. */

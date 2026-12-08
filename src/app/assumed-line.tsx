@@ -5,7 +5,7 @@
  * changes what was guessed.
  */
 import { effect, signal } from '@preact/signals';
-import { render } from 'preact';
+import { render, type ComponentChildren } from 'preact';
 import type { ChapterStart } from '../reader/reader';
 import { chapterStartBox } from '../reader/section-view';
 import { bookAsReadOpen } from './light-surfaces';
@@ -19,6 +19,8 @@ export interface AssumedLine {
   sectionIndex: number;
   message: string;
   detail: string;
+  /** Words of the book in the message (a chapter's name): they keep their own direction in the app's line. */
+  bookWords?: string;
 }
 
 /** The line for the open book, or null when nothing was guessed (or it was already looked at and changed). */
@@ -29,11 +31,24 @@ effect(() => {
   if (bookAsReadOpen.value) assumedLine.value = null;
 });
 
+/** The text with the book's words in it set apart (<bdi>), so that an Arabic chapter name runs right to left in it. */
+function withBookWords(text: string, words: string | undefined): ComponentChildren {
+  const at = words ? text.indexOf(words) : -1;
+  if (!words || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <bdi>{words}</bdi>
+      {text.slice(at + words.length)}
+    </>
+  );
+}
+
 function Line({ line }: { line: AssumedLine }) {
   return (
     <div class="hl-assumed-line" role="note">
       <p class="hl-assumed-text">
-        {line.message}
+        <span class="hl-assumed-message">{withBookWords(line.message, line.bookWords)}</span>
         {line.detail && <span class="hl-assumed-detail"> {line.detail}</span>}
       </p>
       <button type="button" class="hl-assumed-change" tabIndex={-1} onClick={() => (bookAsReadOpen.value = true)}>

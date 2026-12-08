@@ -12,11 +12,12 @@ describe('the slip after a first opening', () => {
     expect(assumedSlip(read({ source: 'words', tag: 'en', start: START }))).toEqual({
       message: 'Opened in Spanish at Capítulo I.',
       detail: 'Skipped 9 pages before it. The book said English.',
+      bookWords: 'Capítulo I',
     });
   });
 
   it('says only what differs from the file', () => {
-    expect(assumedSlip(read({ start: START }))).toEqual({ message: 'Opened at Capítulo I.', detail: 'Skipped 9 pages before it.' });
+    expect(assumedSlip(read({ start: START }))).toEqual({ message: 'Opened at Capítulo I.', detail: 'Skipped 9 pages before it.', bookWords: 'Capítulo I' });
     expect(assumedSlip(read({ start: { ...START, label: '¡Me gusta leer!' } }))?.message).toBe('Opened at ¡Me gusta leer!');
     expect(assumedSlip(read({ source: 'script', tag: 'en' }))).toEqual({ message: 'Opened in Spanish.', detail: 'The book said English.' });
     expect(assumedSlip(read({ source: 'current', tag: null }))).toEqual({ message: 'Opened in Spanish.', detail: 'The book did not say its language.' });

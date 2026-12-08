@@ -57,9 +57,10 @@ export function skippedPages(start: FoundStart): string {
 
 /**
  * The slip's two lines for a book just opened, saying only what differs from the file: the language when HiLight
- * chose it, the place when it passed pages over. Null when nothing differs (no slip shows).
+ * chose it, the place when it passed pages over. Null when nothing differs (no slip shows). bookWords: the words of
+ * the book in the message (the chapter's name), which keep their own direction in it.
  */
-export function assumedSlip(read: AsRead): { message: string; detail: string } | null {
+export function assumedSlip(read: AsRead): { message: string; detail: string; bookWords?: string } | null {
   const language = languageAssumed(read);
   if (!language && !read.start) return null;
   const inLanguage = language ? ` in ${languageName(read.language)}` : '';
@@ -67,5 +68,6 @@ export function assumedSlip(read: AsRead): { message: string; detail: string } |
   const detail = [read.start && skippedPages(read.start), language && saidLanguage(read)].filter(Boolean).join(' ');
   // A label that ends a sentence itself ("Jeg kan lide at læse!") takes no full stop after it.
   const end = /[.!?…。！？]$/.test(at) ? '' : '.';
-  return { message: `Opened${inLanguage}${at}${end}`, detail };
+  const message = `Opened${inLanguage}${at}${end}`;
+  return read.start?.label ? { message, detail, bookWords: read.start.label } : { message, detail };
 }

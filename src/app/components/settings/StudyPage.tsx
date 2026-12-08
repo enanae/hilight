@@ -6,6 +6,7 @@
  * second switch says). Practice: one sentence with an ink pill for saved
  * phrases, and one for where each level's words start (FS3).
  */
+import { wordKeyOf } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
@@ -136,7 +137,7 @@ function sampleTokens(lang: string): Token[] {
     .filter(Boolean)
     .map((piece) => {
       const printed = piece.replace(/[.,!?;:«»"“”。、]+$/, '');
-      return { printed, word: printed.toLowerCase(), vocab: true, after: piece.slice(printed.length) + ' ' };
+      return { printed, word: wordKeyOf(printed, lang), vocab: true, after: piece.slice(printed.length) + ' ' };
     });
 }
 

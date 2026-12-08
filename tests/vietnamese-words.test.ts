@@ -1,15 +1,16 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { WordCounts } from '../src/text/best-split';
 import { tokenize, wordKey, wordsOf } from '../src/text/tokenizer';
 import { hasVietnameseWords, joinVietnameseWords, loadVietnameseWords, parseVietnameseWords, setVietnameseWords } from '../src/text/vietnamese-words';
 
 const words = (text: string) => tokenize(text, 'vi').filter((token) => token.isWord).map((token) => token.text);
 
 describe('Vietnamese words of more than one syllable', () => {
-  let list: ReadonlySet<string>;
+  let list: WordCounts;
 
   beforeAll(async () => {
     expect(await loadVietnameseWords()).toBe(true);
-    list = (await import('../src/text/vietnamese-words-list')).default.split('\n').reduce((set, word) => set.add(word), new Set<string>());
+    list = parseVietnameseWords((await import('../src/text/vietnamese-words-list')).default);
   });
 
   afterEach(() => setVietnameseWords(list));
@@ -21,9 +22,9 @@ describe('Vietnamese words of more than one syllable', () => {
     ]);
   });
 
-  it('takes the longest word: three syllables before two', () => {
-    expect(list.has('học sinh')).toBe(true);
-    expect(list.has('trường trung học')).toBe(true);
+  it('joins three syllables where they make one word', () => {
+    expect(list.counts.has('học sinh')).toBe(true);
+    expect(list.counts.has('trường trung học')).toBe(true);
     expect(words('Em là học sinh trường trung học.')).toEqual(['Em', 'là', 'học sinh', 'trường trung học']);
   });
 
