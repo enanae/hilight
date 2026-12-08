@@ -1203,7 +1203,8 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
     if (definition.value !== popup) return;
     // A compound without an entry of its own: its parts usually have one. A Japanese or Chinese word written only in
     // characters is made of them (暮方: 暮 + 方, 洛中: 洛 + 中), each with an entry of its own (first-page check).
-    const parts = popup.parts ?? characterParts(lang, popup.word);
+    // Not when the analyser's dictionary already gave a gloss (电话: "telephone").
+    const parts = popup.parts ?? (popup.gloss ? undefined : characterParts(lang, popup.word));
     if (!result.ok && result.reason === 'not-found' && parts) {
       const looked = await Promise.all(parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;
