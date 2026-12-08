@@ -1,0 +1,50 @@
+/**
+ * The word's parts on one line of plain text (word parts round, WP1 and WP5, combined check K1): each part in the
+ * book's face with its meaning muted after it, joined by "+" (Tasche + Lampe), or the syllable a Sino-Korean word
+ * shares with a word the reader has ("관 as in 도서관"). Plain text, not buttons: as pills they looked like the buttons
+ * under them. One line: a row that would not fit is left out rather than wrapped or cut. The low word panel shows it
+ * above its buttons, Practice on the answer side of a card, so the word is split the same way on both.
+ */
+import type { JSX } from 'preact';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { showsHanja } from '../../state';
+import type { ShownParts } from './use-word-parts';
+
+export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullable<ShownParts>; lang: string; class?: string }): JSX.Element | null {
+  const row = useRef<HTMLParagraphElement>(null);
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    setFits(true);
+  }, [parts]);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (el && fits && el.scrollWidth > el.clientWidth + 1) setFits(false);
+  });
+  if (!fits) return null;
+  return (
+    <p ref={row} class={'word-panel-low-parts' + (extra ? ` ${extra}` : '')}>
+      {parts.kind === 'parts' ? (
+        parts.parts.map((part, i) => (
+          <span key={i} class="word-panel-low-part">
+            {i > 0 && <span class="word-panel-low-part-join">+</span>}
+            <span class="book-lang" lang={lang}>
+              {part.text}
+            </span>
+            {part.meaning && <span class="word-panel-low-part-meaning">{part.meaning}</span>}
+          </span>
+        ))
+      ) : (
+        <>
+          <span class="book-lang" lang={lang}>
+            {parts.shared.syllable}
+          </span>
+          {showsHanja.value === true && <span class="word-panel-low-hanja">({parts.shared.hanja})</span>}
+          <span class="word-panel-low-part-meaning">as in</span>
+          <span class="book-lang word-panel-low-part-example" lang={lang}>
+            {parts.shared.example}
+          </span>
+        </>
+      )}
+    </p>
+  );
+}

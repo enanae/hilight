@@ -447,3 +447,46 @@ export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
   assert.ok(row.oneLine, 'on one line');
   await page.screenshot('/tmp/low-sheet-parts-row.png');
 }
+
+export async function theFamilyTabStartsWithTheWordsParts(ctx) {
+  // Word parts round (WP3, combined check W1): the parts sit at the top of the Family tab as a pick-one row; choosing
+  // one grows the family below from it, and the word itself is left out of that family.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: {
+      casa: { g: 'house', p: ['ca', 'sa'] },
+      ca: { g: 'pocket' },
+      sa: { g: 'lamp, light' },
+      casar: { g: 'to marry' },
+      casita: { g: 'little house' },
+      sal: { g: 'salt' },
+      salero: { g: 'salt shaker' },
+    },
+    families: { casa: ['casar', 'casita'], sa: ['sal', 'salero', 'casa'] },
+    roots: { casar: 'casa', casita: 'casa', sal: 'sa', salero: 'sa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const family = await page.buttonCenter('Family');
+  await page.click(family.x, family.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the parts above the tree' });
+  const relatives = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
+  assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
+  const sa = await page.evaluate(() => {
+    const cell = [...window.__e2e.popup().querySelectorAll('.vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
+    cell.scrollIntoView({ block: 'center' });
+    const box = cell.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  await page.click(sa.x, sa.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
+  assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
+  await page.screenshot('/tmp/family-tab-parts.png');
+}

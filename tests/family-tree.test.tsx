@@ -98,3 +98,29 @@ describe('a Korean family tree', () => {
     expect(screen.queryByRole('navigation', { name: 'Families you looked at' })).toBeNull();
   });
 });
+
+describe('the parts above the tree (WP3)', () => {
+  const parts = () => [...document.querySelectorAll<HTMLButtonElement>('.vb-parts > button')];
+
+  it("shows a split word's parts, its own family's part chosen, and a part no other word shares greyed out", () => {
+    renderTree({ word: 'deshacer' });
+    expect(parts().map((part) => part.textContent)).toEqual(['des-undoing', 'hacerto do']);
+    expect(parts().map((part) => part.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(parts()[0]!.disabled).toBe(true);
+    expect(circle('deshacer').classList.contains('vb-node-centre')).toBe(true);
+  });
+
+  it('grows the family from a chosen Korean syllable, and leaves the word itself out', () => {
+    renderTree({ data: KOREAN, word: '학생', language: 'ko', isMet: () => true });
+    expect(parts().map((part) => part.textContent)).toEqual(['학', '생']);
+    expect(parts()[0]!.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(parts()[1]!);
+    expect(parts()[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toEqual(['생일']);
+  });
+
+  it('shows no parts for a word that is not split', () => {
+    renderTree();
+    expect(parts()).toEqual([]);
+  });
+});

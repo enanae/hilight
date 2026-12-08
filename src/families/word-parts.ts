@@ -8,7 +8,7 @@
  * - A Sino-Korean word gets the syllable it shares with a word the reader already has (미술관: 관, as in 도서관), not a
  *   meaning per hanja: the file's first meaning of a hanja is often the wrong one for the word (館 "hotel").
  */
-import type { FamilyData, RootsData } from './families';
+import { familyOf, type FamilyData, type RootsData } from './families';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -61,7 +61,7 @@ export function plainMeaning(gloss: string | undefined, part: string): string | 
  */
 export function wordParts(data: FamilyData, word: string): WordPart[] | null {
   if (data.kind !== 'roots') return null;
-  const listed = data.words[word]?.p;
+  const listed = (data.words[word] ?? data.words[capitalised(word)])?.p;
   if (!listed || listed.length < 2) return null;
   const parts = listed.map((part, i) => partOf(data, part, i, listed.length));
   return parts.filter((part) => part.meaning !== null).length >= MIN_MEANINGS ? parts : null;
@@ -96,4 +96,45 @@ function partOf(data: RootsData, part: string, index: number, count: number): Wo
 
 function bareOf(part: string): string {
   return part.replace(/^-|-$/gu, '');
+}
+
+function capitalised(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/**
+ * A part as the Family tab offers it (story WP3, combined check W1): the part, a line under it (its meaning, or a
+ * Korean syllable's hanja for a reader who reads them), and the family it grows when chosen. `family` is null for a
+ * part no other word shares (most prefixes and endings): it shows, but cannot be chosen.
+ */
+export interface PartChoice {
+  text: string;
+  under: string | null;
+  family: { key: string; word: string; syllable?: string } | null;
+}
+
+/**
+ * The parts the Family tab shows above the tree, split as the low word panel splits the word (the same split on every
+ * screen): a split word's parts, or a Sino-Korean word's syllables. Null for a word with fewer than two.
+ */
+export function familyParts(data: FamilyData, word: string, showHanja: boolean): PartChoice[] | null {
+  if (data.kind === 'syllables') {
+    const hanja = data.words[word]?.h;
+    const syllables = [...word];
+    const characters = hanja ? [...hanja] : [];
+    if (syllables.length < 2 || characters.length !== syllables.length) return null;
+    return syllables.map((syllable, i) => {
+      const key = `${syllable}${characters[i]}`;
+      const shared = (data.syllables[key] ?? []).some((other) => other !== word);
+      return { text: syllable, under: showHanja ? characters[i]! : null, family: shared ? { key, word, syllable: key } : null };
+    });
+  }
+  const parts = wordParts(data, word);
+  if (!parts) return null;
+  return parts.map((part) => {
+    const bare = bareOf(part.text);
+    const family = /^-|-$/u.test(part.text) ? null : familyOf(data, bare);
+    const others = family?.relatives.some((relative) => relative.word !== word && relative.word !== capitalised(word));
+    return { text: part.text, under: part.meaning, family: family && others ? { key: family.key, word: family.centre.word } : null };
+  });
 }

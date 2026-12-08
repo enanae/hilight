@@ -22,6 +22,8 @@ import { PlacedMessage } from '../PlacedMessage';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
+import { useWordParts } from '../word-panel/use-word-parts';
+import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
@@ -277,6 +279,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const result = props.result;
   const fromSentence = result !== null && !result.ok ? wordFromSentence(translations) : null;
   const reading = readingOf(word, lang);
+  // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
+  const shownParts = useWordParts(lang, word);
+  const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
       <>
@@ -357,7 +362,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           </>
         )}
         // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
-        answer={(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
+        answer={
+          <>
+            {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
+            {parts}
+          </>
+        }
       />
     );
   }
@@ -375,7 +385,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           {inSentence(false)}
         </>
       )}
-      answer={definitions}
+      answer={
+        <>
+          {definitions}
+          {parts}
+        </>
+      }
     />
   );
 }

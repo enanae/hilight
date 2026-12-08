@@ -2016,3 +2016,32 @@
   z-index: 3;
   border-bottom: 0;
 }
+
+/* The word's parts above the family tree (word parts round, WP3): a pick-one row, the part in the book's face and its
+   meaning (or a Korean syllable's hanja) small under it. A part no other word shares is greyed out. */
+.vb-family .vb-parts {
+  margin-bottom: var(--space-4);
+}
+.vb-parts > button {
+  gap: 0;
+}
+.vb-parts .vb-part-text {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+.vb-parts .vb-part-under {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vb-parts > button[aria-pressed='true'] .vb-part-under {
+  color: inherit;
+}
+.vb-parts > button:disabled {
+  cursor: default;
+}

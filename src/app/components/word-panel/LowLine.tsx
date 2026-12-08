@@ -5,7 +5,7 @@
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
 import type { JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
@@ -19,7 +19,7 @@ import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
 import { PhraseTranslation } from '../PhraseTranslation';
-import { showsHanja } from '../../state';
+import { WordPartsLine } from './WordPartsLine';
 import type { ShownParts } from './use-word-parts';
 
 /**
@@ -162,54 +162,9 @@ export function LowLine(props: {
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
       {/* One row under the line at most: the name or the forms come first, as their choice is asked of the reader. */}
-      {parts && !name && !formsShown && <PartsRow parts={parts} lang={lang} />}
+      {parts && !name && !formsShown && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} lang={lang} />}
     </div>
-  );
-}
-
-/**
- * The word's parts on a row of plain text above the buttons (word parts round, WP1, combined check K1): each part in
- * the book's face with its meaning muted after it, joined by "+" (Taschen + Lampe), or the syllable a Sino-Korean word
- * shares with a word the reader has ("관 as in 도서관"). Plain text, not buttons: as pills they looked like the buttons
- * under them. One line: a row that would not fit is left out, not cut or wrapped.
- */
-function PartsRow({ parts, lang }: { parts: NonNullable<ShownParts>; lang: string }) {
-  const row = useRef<HTMLParagraphElement>(null);
-  const [fits, setFits] = useState(true);
-  useLayoutEffect(() => {
-    setFits(true);
-  }, [parts]);
-  useLayoutEffect(() => {
-    const el = row.current;
-    if (el && fits && el.scrollWidth > el.clientWidth + 1) setFits(false);
-  });
-  if (!fits) return null;
-  return (
-    <p ref={row} class="word-panel-low-parts">
-      {parts.kind === 'parts' ? (
-        parts.parts.map((part, i) => (
-          <span key={i} class="word-panel-low-part">
-            {i > 0 && <span class="word-panel-low-part-join">+</span>}
-            <span class="book-lang" lang={lang}>
-              {part.text}
-            </span>
-            {part.meaning && <span class="word-panel-low-part-meaning">{part.meaning}</span>}
-          </span>
-        ))
-      ) : (
-        <>
-          <span class="book-lang" lang={lang}>
-            {parts.shared.syllable}
-          </span>
-          {showsHanja.value === true && <span class="word-panel-low-hanja">({parts.shared.hanja})</span>}
-          <span class="word-panel-low-part-meaning">as in</span>
-          <span class="book-lang word-panel-low-part-example" lang={lang}>
-            {parts.shared.example}
-          </span>
-        </>
-      )}
-    </p>
   );
 }
 
