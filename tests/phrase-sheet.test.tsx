@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { defineWord } from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
-import { definition, language, toasts } from '../src/app/state';
+import { coverLearning, definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo, popupUndo } from '../src/app/popup-undo';
 import { headerNote } from '../src/app/panel-state';
 import { sentenceAround } from '../src/app/sentence';
@@ -396,8 +396,11 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     act(() => closePopup());
     cleanup();
     route.translationSupport.mockImplementation(async () => 'ready');
+    // With the test on Learning words turned on (a setting, off unless chosen: Ane, 8 Dec), a Learning phrase opens on
+    // Recall, its translation covered.
+    coverLearning.value = true;
+    onTestFinished(() => void (coverLearning.value = false));
     open(0, 1, 'El gato duerme mucho.');
-    // A Learning phrase opens on Recall, its translation covered.
     fireEvent.click(await screen.findByRole('button', { name: 'Show translation' }));
     await screen.findByText('[El gato]');
     await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]'));

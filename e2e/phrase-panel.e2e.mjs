@@ -20,13 +20,18 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
-async function openChapterThree(ctx, size, theme = null) {
+async function openChapterThree(ctx, size, theme = null, settings = {}) {
   const page = await ctx.newPage({ ...size, formTables: 'small' });
   await page.goto(ctx.appUrl);
-  await page.evaluate((t) => {
-    localStorage.setItem('hilight-fetch-ahead', 'off');
-    if (t) localStorage.setItem('hilight-theme', t);
-  }, theme);
+  await page.evaluate(
+    (t, s) => {
+      localStorage.setItem('hilight-fetch-ahead', 'off');
+      if (t) localStorage.setItem('hilight-theme', t);
+      for (const [key, value] of Object.entries(s)) localStorage.setItem(key, value);
+    },
+    theme,
+    settings,
+  );
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -166,7 +171,8 @@ export async function phonePickingUnknownSavesThePhrase(ctx) {
 }
 
 export async function phoneLearningPhraseOpensOnRecall(ctx) {
-  const page = await openChapterThree(ctx, PHONE);
+  // The test on Learning words is a setting, off unless turned on (Ane, 8 Dec).
+  const page = await openChapterThree(ctx, PHONE, null, { 'hilight-test-learning-words': 'on' });
   await select(page, await wordsFrom(page, 'Sin', 3));
   await level(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'saved as Learning' });

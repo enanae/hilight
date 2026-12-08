@@ -246,8 +246,13 @@ setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
 export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
 /** Story R7: a Learning word's panel opens on Recall, its definition covered until Show. On unless switched off. */
-export const COVER_LEARNING_KEY = 'hilight-cover-learning';
-export const coverLearning = signal(readStored(COVER_LEARNING_KEY) !== 'off');
+/**
+ * Cover the definition of Learning words (the Test tab) is off unless the reader turns it on (Ane, 8 Dec: most readers
+ * found it in the way while reading). A new key, so that the 'on' every device stored while it was the default is not
+ * read as a choice; a backup made before then still brings back what it holds.
+ */
+export const COVER_LEARNING_KEY = 'hilight-test-learning-words';
+export const coverLearning = signal(readStored(COVER_LEARNING_KEY) === 'on');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /**
