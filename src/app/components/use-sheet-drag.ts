@@ -143,7 +143,9 @@ export function useSheetDrag(ctx: SheetDragContext) {
     // Up to the large height it grows, and past it gives less and less (never more than RUBBER_SHARE of it, and it
     // springs back when let go); below the default height it moves down, keeping its size.
     const wanted = d.start - dy;
-    const height = wanted > placement.large ? placement.large + rubberBand(wanted - placement.large, RUBBER_SHARE * placement.large) : wanted;
+    // The page a word's low panel grew into goes on up to the whole page, where there is one, before it gives less.
+    const top = popup && placement.full !== undefined ? placement.full : placement.large;
+    const height = wanted > top ? top + rubberBand(wanted - top, RUBBER_SHARE * top) : wanted;
     const placed = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
     // Pulled up from the low line, the line stays until the finger lifts, and the whole panel shows then. Safari on an
     // iPhone sends the rest of a touch to the part it went down on, even once that part has left the page: the line
@@ -195,7 +197,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     // The whole panel's height as last placed, or measured; when neither is known yet (pulled from the low line, the
     // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
     const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large, page: popup }), shownPose, velocity);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large, full: popup ? placement.full : undefined, page: popup }), shownPose, velocity);
   };
 
   /**

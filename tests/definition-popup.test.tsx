@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, handleTap, heightBeside } from '../src/app/components/popup-place';
+import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, handleTap, heightBeside, fullPageHeight, GAP } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -147,6 +147,21 @@ describe("a word's sheet on a phone, low or the page it grows into (stories LP3,
     expect(heightBeside('low', 1, true)).toBe('default');
     expect(heightBeside('default', -1, false)).toBe('default');
     expect(heightBeside('default', 1, false)).toBe('large');
+  });
+
+  it('goes on up to the whole page when pulled past the stop under the word, and comes back one stop at a time', () => {
+    const pull = (from: 'low' | 'large' | 'full', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 520, full: 760, page: true });
+    expect(pull('large', 700)).toBe('full');
+    expect(pull('large', 600)).toBe('large');
+    expect(pull('large', 560, -0.8)).toBe('full');
+    expect(pull('full', 700, 0.8)).toBe('large');
+    expect(pull('low', 210, -0.8)).toBe('large');
+    expect(handleTap('full', true, true)).toBe('large');
+    expect(heightBeside('large', 1, true, true, true)).toBe('full');
+    expect(heightBeside('large', 1, true, true)).toBe('large');
+    expect(fullPageHeight({ left: 0, right: 390, top: 60, bottom: 800 }, 520)).toBe(800 - 60 - GAP);
+    // A word near the top already gives a page as tall as the room: no second stop.
+    expect(fullPageHeight({ left: 0, right: 390, top: 60, bottom: 800 }, 720)).toBeUndefined();
   });
 });
 
