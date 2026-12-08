@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ColourChoice } from '../src/app/components/settings/PageTab';
-import { isTheme, theme, THEMES, type Theme } from '../src/app/state';
+import { isTheme, readingScreen, theme, THEMES, type Theme } from '../src/app/state';
 import { resolveTheme, SCHEME_COLOURS, startTheme } from '../src/app/theme';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
@@ -97,6 +97,20 @@ describe('applying the scheme', () => {
     expect(metaColours()).toEqual([SCHEME_COLOURS.dark.bg, SCHEME_COLOURS.dark.bg]);
     theme.value = 'sepia';
     expect(metaColours()).toEqual([SCHEME_COLOURS.sepia.bg, SCHEME_COLOURS.sepia.bg]);
+  });
+
+  it('gives the band behind the status bar the desk tone while the reading screen is shown', () => {
+    fakeDevice(true);
+    document.documentElement.style.setProperty('--desk', '#f3ecdf');
+    stop = startTheme();
+    expect(html.dataset.top).toBeUndefined();
+    readingScreen.value = true;
+    expect(html.dataset.top).toBe('desk');
+    expect(metaColours()).toEqual(['#f3ecdf', '#f3ecdf']);
+    readingScreen.value = false;
+    expect(html.dataset.top).toBeUndefined();
+    expect(metaColours()).toEqual(['#fbfaf7', '#fbfaf7']);
+    document.documentElement.style.removeProperty('--desk');
   });
 
   it('stops listening to the device when stopped', () => {

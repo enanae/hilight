@@ -6,7 +6,7 @@
  * resolveTheme() so the two cannot drift apart.
  */
 import { effect, signal } from '@preact/signals';
-import { panel, theme, type Theme } from './state';
+import { panel, readingScreen, theme, type Theme } from './state';
 import { PHONE_UPRIGHT } from './use-media';
 
 export type Scheme = Exclude<Theme, 'system'>;
@@ -44,9 +44,13 @@ export function startTheme(): () => void {
   const stop = effect(() => {
     const scheme = resolveTheme(theme.value, deviceIsLight.value);
     document.documentElement.dataset.theme = scheme;
-    // Vocabulary on a phone held upright fills the screen on the desk tone: the status bar takes that colour too, so no
-    // band of the page's colour shows above its title row.
-    const onDesk = panel.value === 'vocab' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_UPRIGHT).matches;
+    // The reading screen starts with the book's name on the desk tone, and Vocabulary on a phone held upright fills the
+    // screen on it: the band behind the status bar (the Home Screen app's --top-blur) and the browser's bar take that
+    // colour too, so no strip of the page's colour shows above the book's name (Ane, 8 Dec: "weird color change edge").
+    const vocabFills = panel.value === 'vocab' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_UPRIGHT).matches;
+    const onDesk = readingScreen.value || vocabFills;
+    if (onDesk) document.documentElement.dataset.top = 'desk';
+    else delete document.documentElement.dataset.top;
     const desk = onDesk ? getComputedStyle(document.documentElement).getPropertyValue('--desk').trim() : '';
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', desk || SCHEME_COLOURS[scheme].bg);
   });

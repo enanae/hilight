@@ -14,7 +14,7 @@ import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
 import { startPageScrollReset } from './page-scroll';
-import { language, modal, panel } from './state';
+import { language, modal, panel, readingScreen } from './state';
 import { BeforeYouStartPage } from './sort-first';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
@@ -46,6 +46,9 @@ export function App() {
   // So does a file that did not open, whose reason takes the page's place (story O4).
   const hasBook = reader.book.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
+  useEffect(() => {
+    readingScreen.value = hasBook;
+  }, [hasBook]);
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeydown);
