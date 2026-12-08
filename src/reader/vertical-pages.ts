@@ -9,6 +9,7 @@
  */
 import { scrollAxis, smoothScroll } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
+import { notePageTurn } from './page-turns';
 
 /** A run of ink across the page, in px from the text's start (its right edge in vertical text): `from` < `to`. */
 export interface Ink {
@@ -335,12 +336,14 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       measure();
       if (page >= starts.length - 1) return false;
       show(page + 1, 'smooth');
+      notePageTurn();
       return true;
     },
     back() {
       measure();
       if (page <= 0) return false;
       show(page - 1, 'smooth');
+      notePageTurn();
       return true;
     },
     place() {

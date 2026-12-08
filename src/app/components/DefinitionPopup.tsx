@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { pageTurns } from '../../reader/page-turns';
 import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside } from '../side-panel';
 import { lowPanelDrawn } from '../foot-margin';
@@ -13,7 +14,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
+import { closeLeavingRing, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
@@ -608,6 +609,8 @@ export function DefinitionPopup() {
       pendingTap = null;
       frame ||= requestAnimationFrame(() => {
         frame = 0;
+        // Back from the page (WP9): reading on past the word closes the panel, as a page turn does.
+        if (cameBack.current !== null && wordOutOfSight()) return closeLeavingRing();
         if (asSheet()) return;
         // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
         if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
@@ -730,6 +733,34 @@ export function DefinitionPopup() {
   useBackCloses(surface !== null && asSheet(), close);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
   useBackCloses(lowFits && popup !== null && sheetHeight === 'large', () => settleSheet('low'));
+
+  /** The word is above the screen's top or under the sheet's top. */
+  const wordOutOfSight = () => {
+    const word = liveRect();
+    const top = element.current?.getBoundingClientRect().top ?? visibleArea().bottom;
+    return word !== null && (word.bottom < roomBetweenBars(visibleArea()).top || word.top > top);
+  };
+
+  // Back from the page to the low panel (WP9): the first page turn after that closes the panel and leaves a thin ring
+  // on the word, as does a scroll that takes the word out of sight.
+  const wasHeight = useRef<{ anchor: unknown; height: SheetHeight } | null>(null);
+  const cameBack = useRef<unknown>(null);
+  useEffect(() => {
+    const anchor = surface?.anchor ?? null;
+    const before = wasHeight.current;
+    if (!anchor || !popup || !lowFits) cameBack.current = null;
+    else if (before?.anchor !== anchor) cameBack.current = null;
+    else if (before.height === 'large' && sheetHeight === 'low') cameBack.current = anchor;
+    wasHeight.current = anchor ? { anchor, height: sheetHeight } : null;
+  }, [surface?.anchor, sheetHeight, popup !== null, lowFits]);
+  useEffect(() => {
+    let turns = pageTurns.peek();
+    return pageTurns.subscribe((now) => {
+      if (now === turns) return;
+      turns = now;
+      if (cameBack.current !== null) closeLeavingRing();
+    });
+  }, [surface?.anchor]);
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
