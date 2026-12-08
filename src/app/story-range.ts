@@ -5,36 +5,22 @@
  * found once per book (story-start.ts, story-end.ts) and the reader can correct both in "This book, as HiLight read it".
  */
 import { computed, effect } from '@preact/signals';
-import { findStoryEnd, type StoryPlace } from '../reader/story-end';
+import { findStoryEnd } from '../reader/story-end';
 import { findStoryStart } from '../reader/story-start';
 import type { Book } from '../types';
 import { reader } from './actions';
-import { bookReading, readingOf, updateReading, type StoryEdge } from './book-reading';
-import { offsets, type StoryChars } from './contents';
+import { bookReading, readingOf, storyEdgesOf, updateReading, type StoryEdge } from './book-reading';
+import type { StoryChars } from './contents';
 import { language } from './state';
+import { storyChars, storyShare } from './story-share';
+
+export { charsAt, storyChars, storyShare } from './story-share';
 
 /** Where the open book's story starts and ends: the reader's corrections, else what was found. */
 export const storyEdges = computed<{ start: StoryEdge; end: StoryEdge } | null>(() => {
   void bookReading.value;
-  const entry = readingOf(reader.book.value);
-  const start = entry.start ?? entry.found?.start;
-  const end = entry.end ?? entry.found?.end;
-  return start && end ? { start, end } : null;
+  return storyEdgesOf(readingOf(reader.book.value));
 });
-
-/** A place as characters from the book's start (contents.ts, offsets). */
-export function charsAt(lengths: readonly number[], place: Pick<StoryPlace, 'sectionIndex' | 'share'>): number {
-  const { before, total } = offsets(lengths);
-  return Math.min(total, (before[place.sectionIndex] ?? total) + place.share * (lengths[place.sectionIndex] ?? 0));
-}
-
-/** Where the story starts and ends in characters from the book's start; the whole file while not known. */
-export function storyChars(lengths: readonly number[], edges: { start: StoryEdge; end: StoryEdge } | null): StoryChars {
-  const { total } = offsets(lengths);
-  const start = !edges || edges.start === 'file' ? 0 : charsAt(lengths, edges.start);
-  const end = !edges || edges.end === 'file' ? total : charsAt(lengths, edges.end);
-  return end > start ? { start, end } : { start: 0, end: total };
-}
 
 /** The open book's story in characters, once its sections are measured. */
 export const openStory = computed<StoryChars | null>(() => {
@@ -42,12 +28,6 @@ export const openStory = computed<StoryChars | null>(() => {
   const lengths = reader.sectionLengths?.value ?? null;
   return lengths ? storyChars(lengths, storyEdges.value) : null;
 });
-
-/** How far through the story a place in the book is (0..1 of the book's text), 0 before its start and 1 past its end. */
-export function storyShare(progress: number, lengths: readonly number[], story: StoryChars): number {
-  const at = progress * offsets(lengths).total;
-  return Math.min(1, Math.max(0, (at - story.start) / Math.max(1, story.end - story.start)));
-}
 
 /** How far through the open book's story the reader is (0..1), or null while the sections are measured. */
 export const storyProgress = computed<number | null>(() => {

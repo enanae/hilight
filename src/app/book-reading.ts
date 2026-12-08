@@ -39,6 +39,13 @@ export interface BookReading {
   legacy?: LegacyPlace;
 }
 
+/** Where a book's story starts and ends: the reader's corrections, else what was found; null while neither is known. */
+export function storyEdgesOf(entry: BookReading | undefined): { start: StoryEdge; end: StoryEdge } | null {
+  const start = entry?.start ?? entry?.found?.start;
+  const end = entry?.end ?? entry?.found?.end;
+  return start && end ? { start, end } : null;
+}
+
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isShare = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 1;
 const isIndex = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;

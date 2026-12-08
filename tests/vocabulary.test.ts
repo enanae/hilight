@@ -276,6 +276,17 @@ describe('the shelf of books', () => {
     expect(again).not.toHaveProperty('textOffset');
   });
 
+  it('drops how far through the book it was when a new place is kept before the text is measured (R21: 51% then 44%)', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['epub']) });
+    await saveBookPosition(3, 0.5, 0.4, 0.45);
+    expect(await shelfBooks()).toMatchObject([{ sectionIndex: 3, progress: 0.4, story: 0.45 }]);
+    await saveBookPosition(5, 0.1, null, null);
+    const [kept] = await shelfBooks();
+    expect(kept).toMatchObject({ sectionIndex: 5, scrollFraction: 0.1 });
+    expect(kept).not.toHaveProperty('story');
+    expect(kept).not.toHaveProperty('progress');
+  });
+
   it('keeps two different files with the same title as two books, and finds each again when it is reopened (story M5)', async () => {
     expect(await saveBook({ ...entry('Untitled'), file: new Blob(['first']) })).toBe('Untitled');
     expect(await saveBook({ ...entry('Untitled'), file: new Blob(['second']) })).toBe('Untitled\n2');

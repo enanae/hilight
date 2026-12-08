@@ -517,12 +517,17 @@ function storedTextLengths(): BookTextLengths[] {
   }
 }
 
+/** The kept section lengths of the book kept under this key (bookKey), or null; a list for another edition (another section count) is ignored. */
+export function textLengthsOf(key: string, sectionCount: number | undefined): number[] | null {
+  const entry = storedTextLengths().find((e) => e.book === key);
+  return entry && entry.lengths.length === sectionCount ? entry.lengths : null;
+}
+
 /** The reader's store for section lengths (see TextLengthStore): per book, up to 200 books. */
 export const textLengthStore: TextLengthStore = {
   load(book) {
     const key = bookKey(book);
-    const entry = key === null ? undefined : storedTextLengths().find((e) => e.book === key);
-    return entry && entry.lengths.length === book.sectionCount ? entry.lengths : null;
+    return key === null ? null : textLengthsOf(key, book.sectionCount);
   },
   save(book, lengths) {
     const key = bookKey(book);

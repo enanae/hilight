@@ -11,6 +11,7 @@ import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
 import { guessLearningLanguage, language, learningAsked, toasts } from '../src/app/state';
 import type { ShelfBook } from '../src/vocab/db';
+import { writeStored } from '../src/storage';
 
 vi.mock('../src/app/actions', () => ({
   changeLanguage: vi.fn(async () => {}),
@@ -31,6 +32,7 @@ const book = (id: string, title: string): ShelfBook => ({
 });
 
 beforeEach(() => {
+  localStorage.removeItem('hilight-book-text-lengths');
   shelf.value = [];
   language.value = 'es';
   learningAsked.value = false;
@@ -135,11 +137,20 @@ describe('a returning reader', () => {
     expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
   });
 
-  it('shows how far into the book read last they are, by its parts when its text was never measured', () => {
+  it('makes no guess from the count of its parts when its text was never measured (R21: 51% there, 44% in the book)', () => {
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    // Rounded down, as every percentage (RK7): 2.5 of 11 parts is 22.7%.
-    expect(screen.getAllByText('22% read').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/% read/)).toBeNull();
+  });
+
+  it('counts how far as the book does, from the place kept and the text measured, whatever was kept before (R21)', () => {
+    // Eleven parts; the first two hold no text, the rest 1,000 characters each. Part 3 of 11 by files would be 22%.
+    writeStored('hilight-book-text-lengths', JSON.stringify([{ book: 'a', lengths: [0, 0, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] }]));
+    // An old share kept from another place does not count: the place does.
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11, sectionIndex: 4, scrollFraction: 0.5, story: 0.9 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    // 2,500 of 9,000 characters: 27%.
+    expect(screen.getAllByText('27% read').length).toBeGreaterThan(0);
   });
 
   it('gives the same share of the text as the footline did, not the share of the parts', () => {
