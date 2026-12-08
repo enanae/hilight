@@ -403,6 +403,24 @@ function kindle() {
 }
 
 /** Write the books into dir; returns their paths. */
+/** German with a verb whose particle stands apart (RC4: fängt … an is anfangen) and a preposition with its noun (wartet auf den Bus). */
+function german() {
+  return epub({
+    id: 'e2e-de-0001',
+    title: 'Der erste Tag',
+    author: 'Test E2E',
+    lang: 'de',
+    sections: [
+      {
+        file: 'c1.xhtml',
+        title: 'Kapitel eins',
+        body: `<h2 id="k1">Kapitel eins</h2>\n${paragraphs(['Die Schule fängt morgen an. Lena wartet auf den Bus.'])}`,
+      },
+    ],
+    toc: [{ label: 'Kapitel eins', href: 'c1.xhtml' }],
+  });
+}
+
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
@@ -418,6 +436,7 @@ export function writeBooks(dir) {
     messy: messy(),
     locked: locked(),
     pictures: pictures(),
+    german: german(),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};

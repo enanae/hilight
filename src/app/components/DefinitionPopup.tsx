@@ -1136,7 +1136,7 @@ function WordPanelBody(props: {
     const forms = nameFirst ? null : lineForms(popup, entry);
     return (
       <LowLine
-        word={printed}
+        word={popup.joined ?? printed}
         lang={lang}
         facts={lowFacts(popup, result, sense)}
         result={result}
