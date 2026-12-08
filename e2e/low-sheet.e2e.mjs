@@ -490,3 +490,12 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
   await page.screenshot('/tmp/family-tab-parts.png');
 }
+
+export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
+  // Word panel round (WP3): the line ends with a button named Open in Vocabulary, which grows the panel into the page.
+  const page = await openCasa(ctx);
+  const open = await page.buttonCenter('Open in Vocabulary', { within: '.hl-popup' });
+  assert.ok(open, 'Open in Vocabulary at the line\'s end');
+  await page.click(open.x, open.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the page, with Back to the book' });
+}

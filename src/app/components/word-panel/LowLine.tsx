@@ -99,65 +99,81 @@ export function LowLine(props: {
   const formsShown = !(name && name.kind !== 'word') && forms !== null;
   return (
     <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} onClick={onOpen}>
-      <div class="word-panel-low-row">
-        {/* It names the sheet, as the heading of the full panel does. */}
-        {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
-        {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
-        <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
-          {run === null && facts.reading ? (
-            <ruby>
-              {word}
-              <rt>{facts.reading}</rt>
-            </ruby>
-          ) : (
-            (run ?? word)
-          )}
-          {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
-        </span>
-        {run === null && facts.base && (
-          <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
-            {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
-            {facts.baseReading ? (
+      <div class="word-panel-low-line">
+        <div class="word-panel-low-row">
+          {/* It names the sheet, as the heading of the full panel does. */}
+          {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
+          {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
+          <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
+            {run === null && facts.reading ? (
               <ruby>
-                {facts.base}
-                <rt>{facts.baseReading}</rt>
+                {word}
+                <rt>{facts.reading}</rt>
               </ruby>
             ) : (
-              facts.base
+              (run ?? word)
             )}
-            {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+            {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
           </span>
-        )}
-        {run === null && facts.plural && (
-          <span class="word-panel-low-plural book-lang" lang={lang}>
-            · plural {facts.plural}
-          </span>
-        )}
-        {run === null && facts.after && (
-          <span class="word-panel-low-plural book-lang" lang={lang} dir="auto">
-            · {facts.after}
-          </span>
-        )}
-        {run !== null ? (
-          // Short, so that the whole name and Ignore all of it fit beside it on a phone.
-          <span class="word-panel-low-gloss word-panel-low-fact">a name?</span>
-        ) : name?.kind === 'name' ? (
-          <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
-        ) : covered ? (
-          <button
-            type="button"
-            class="panel-button word-panel-low-show"
-            onClick={(event) => {
-              // The line under the button opens the full panel; the button only uncovers the definition.
-              event.stopPropagation();
-              onShow();
-            }}
-          >
-            Show definition
-          </button>
-        ) : (
-          <span class="word-panel-low-gloss">{lineText(result, sense, machine)}</span>
-        )}
+          {run === null && facts.base && (
+            <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
+              {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
+              {facts.baseReading ? (
+                <ruby>
+                  {facts.base}
+                  <rt>{facts.baseReading}</rt>
+                </ruby>
+              ) : (
+                facts.base
+              )}
+              {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+            </span>
+          )}
+          {run === null && facts.plural && (
+            <span class="word-panel-low-plural book-lang" lang={lang}>
+              · plural {facts.plural}
+            </span>
+          )}
+          {run === null && facts.after && (
+            <span class="word-panel-low-plural book-lang" lang={lang} dir="auto">
+              · {facts.after}
+            </span>
+          )}
+          {run !== null ? (
+            // Short, so that the whole name and Ignore all of it fit beside it on a phone.
+            <span class="word-panel-low-gloss word-panel-low-fact">a name?</span>
+          ) : name?.kind === 'name' ? (
+            <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
+          ) : covered ? (
+            <button
+              type="button"
+              class="panel-button word-panel-low-show"
+              onClick={(event) => {
+                // The line under the button opens the full panel; the button only uncovers the definition.
+                event.stopPropagation();
+                onShow();
+              }}
+            >
+              Show definition
+            </button>
+          ) : (
+            <span class="word-panel-low-gloss">{lineText(result, sense, machine)}</span>
+          )}
+        </div>
+        {/* The line's end (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is
+            not taken for the next-word › under it. */}
+        <button
+          type="button"
+          class="panel-button word-panel-low-open"
+          aria-label="Open in Vocabulary"
+          title="Open in Vocabulary"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
+        >
+          <Icon name="vocabulary" />
+        </button>
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
