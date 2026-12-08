@@ -238,10 +238,18 @@ export function DefinitionPopup() {
   const ownScroll = useRef<HTMLElement | null>(null);
 
   /** The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low. */
-  const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2]) => {
+  const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2], need = 0) => {
+    // `need`: the page's parts that do not scroll and LEAST_BODY_LINES of its body, known once the page is drawn. On a
+    // small phone the stop under the word's line left one line of definition (fit check, 8 Dec: 47 px at 320 × 568):
+    // the page then grows to give the body its lines, and the book scrolls the word up above it once more.
+    const most = room.bottom - room.top - GAP;
     const kept = pageFor.current;
-    if (kept && surface && kept.anchor === surface.anchor && isPage(sheetHeight)) return kept.height;
-    const height = pageSheetHeight(room, area, word);
+    if (kept && surface && kept.anchor === surface.anchor && isPage(sheetHeight)) {
+      const grown = Math.min(most, need);
+      if (grown > kept.height + 0.5) pageFor.current = { ...kept, height: grown, revealed: false };
+      return pageFor.current!.height;
+    }
+    const height = Math.max(pageSheetHeight(room, area, word), Math.min(most, need));
     if (surface) pageFor.current = { anchor: surface.anchor, height, revealed: false };
     return height;
   };
@@ -329,7 +337,7 @@ export function DefinitionPopup() {
       const rest = asPanel ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
       // A word's sheet on a phone grows into the page that stops under the word's line (WP8).
-      const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word) : largeSheetHeight(room, area, maxHeight);
+      const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word, least) : largeSheetHeight(room, area, maxHeight);
       const full = !surface.vertical && lowFits && popup ? fullPageHeight(room, large) : undefined;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, full, ...(rest !== undefined && { rest }) });
     } else {
@@ -381,7 +389,9 @@ export function DefinitionPopup() {
     const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
     if (!drawn && guess <= 0) return;
     // The message line just above the sheet ("fin: Known", Undo) covers the page too: the word is kept clear of it.
-    const sheetTop = (drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
+    // On the page (WP8) its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
+    const page = isPage(sheetHeight) && pageFor.current?.anchor === surface.anchor ? room.bottom - pageFor.current.height : Infinity;
+    const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
     const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
     if (wanted === 0) return;
