@@ -453,3 +453,73 @@ export async function phoneWordsInsideASavedPhraseAreNotCountedAsUnknown(ctx) {
   assert.equal(await countAtEnd(), before - covered.length, `the count leaves out ${covered.join(', ')}`);
   await page.close();
 }
+
+/** CIELAB difference of two CSS colours (rgb() or rgba(), alpha ignored): about 2 is just seen, 10 is plain to see. */
+function colourDifference(a, b) {
+  const lab = (css) => {
+    const [r, g, b] = css.match(/[\d.]+/g).slice(0, 3).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    const f = (v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+    const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+    const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  };
+  const [p, q] = [lab(a), lab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
+/**
+ * A pale tint stands out in "What you marked" as it does on the page (R21 inspect-7): the well-used reader's orange
+ * "Seen before" all but vanished on the list's card in light, a tone off the desk, while it showed in the book.
+ */
+export async function desktopWhatYouMarkedShowsAPaleTintAsThePageDoes(ctx) {
+  const page = await ctx.newPage(DESKTOP);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-theme', 'light');
+    localStorage.setItem(
+      'hilight-levels',
+      JSON.stringify([
+        { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+        { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+        { id: 3, name: 'Seen before', color: 'orange', style: 'highlight' },
+        { id: 2, name: 'Known', color: 'green', style: 'none' },
+      ]),
+    );
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  // Two clicks: Learning, then Seen before.
+  for (const level of ['1', '3']) {
+    const casa = await page.wordRect('casa', 0, { scroll: true });
+    await page.click(casa.x, casa.y);
+    await page.waitFor((l) => window.__e2e.levelsOf('casa')[0] === l, { message: `casa at level ${level}` }, level);
+  }
+  await scrollToEnd(page);
+  const seen = await page.waitFor(
+    () => {
+      const word = [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].find((w) => w.textContent === 'casa');
+      if (word?.dataset.level !== '3') return null;
+      const inBook = window.__e2e.words('casa')[0];
+      // The tint is the last layer of the mark's background (book-words.css, book-theme.css).
+      const tint = (el) => getComputedStyle(el).backgroundImage.match(/rgba?\([^)]*\)/g).at(-1);
+      return {
+        tint: tint(word),
+        list: getComputedStyle(word.closest('.hl-end-list')).backgroundColor,
+        bookTint: tint(inBook),
+        page: getComputedStyle(inBook.closest('.book-content') ?? document.body).backgroundColor,
+        body: getComputedStyle(document.body).backgroundColor,
+      };
+    },
+    { message: 'casa as Seen before in What you marked' },
+  );
+  const onPage = colourDifference(seen.bookTint, seen.page.startsWith('rgba(0, 0, 0, 0)') ? seen.body : seen.page);
+  const onList = colourDifference(seen.tint, seen.list);
+  assert.ok(onList >= 10, `Seen before's tint stands out from the list (${onList.toFixed(1)}; ${onPage.toFixed(1)} on the page; ${JSON.stringify(seen)})`);
+  await page.close();
+}
