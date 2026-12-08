@@ -63,7 +63,7 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
         <>
           {mark}
           <b class="message-line-word">{parts.word}</b>
-          <span class="message-line-state">: {parts.state}</span>
+          <span class="message-line-state">{parts.joiner}{parts.state}</span>
         </>
       ) : (
         text

@@ -265,10 +265,10 @@ export async function oneUndoOffer(ctx) {
   await define(page, 'casa');
   await openOutlineTool(page);
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
-  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
+  await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
   await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
-  await page.waitFor(() => !/: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo used' });
+  await page.waitFor(() => !/ is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo used' });
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
 }
@@ -323,7 +323,7 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   await define(page, 'casa');
   await openOutlineTool(page);
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
-  await page.waitFor(() => /: one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
+  await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   const shape = await page.evaluate(() => {
     const head = document.querySelector('.hl-popup .word-panel-head');
     const word = head.querySelector('.hl-popup-word');
