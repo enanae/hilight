@@ -163,7 +163,7 @@ async function swipe(page, x0, x1, y) {
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
-/** The words on screen that the page's edges cut: a word partly shown, not hidden by the page's mask (vertical-pages.ts). */
+/** The pieces of words on screen that the page's edges cut: a word partly shown, not hidden by the page's mask (vertical-pages.ts). */
 const cutWords = (page) =>
   page.evaluate(() => {
     const scroller = window.__e2e.scroller();
@@ -174,7 +174,8 @@ const cutWords = (page) =>
     const to = box.right - hideRight;
     return window.__e2e
       .words()
-      .map((s) => s.getBoundingClientRect())
+      // Each piece of a word: a word that runs on into the next column is two pieces, not one cut word.
+      .flatMap((s) => [...s.getClientRects()])
       .filter((r) => r.width > 0 && r.right > from + 0.5 && r.left < to - 0.5 && (r.left < from - 0.5 || r.right > to + 0.5)).length;
   });
 
@@ -230,8 +231,8 @@ export async function verticalChineseUnknownLineOnTheRight(ctx) {
   assert.ok(at.startsWith('100%'), `on the column's right (${at})`);
 }
 
-/** Story V5 (Ane's 5B): on a computer one block of about 16 columns in the middle of the window; Contents steps it left. */
-export async function desktopVerticalTextIsOneBlockInTheMiddle(ctx) {
+/** Story VR11 (after V5): on a computer a two-page spread of about 20 columns in the middle; Contents steps it left. */
+export async function desktopVerticalTextIsATwoPageSpread(ctx) {
   const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
   const block = () =>
     page.evaluate(() => {
@@ -242,7 +243,20 @@ export async function desktopVerticalTextIsOneBlockInTheMiddle(ctx) {
     });
   const shut = await block();
   assert.ok(Math.abs(shut.left - (shut.window - shut.right)) <= 1, `the block is in the middle (${shut.left} px left, ${shut.window - shut.right} px right)`);
-  assert.ok(Math.abs(shut.columns - 16) < 0.5, `the block is 16 columns wide (${shut.columns.toFixed(1)})`);
+  assert.ok(Math.abs(shut.columns - 20) < 0.5, `the spread is 20 columns wide (${shut.columns.toFixed(1)})`);
+  const rule = await page.waitFor(() => {
+    const line = document.querySelector('.hl-spread-rule:not([hidden])');
+    return line && line.getBoundingClientRect().left;
+  }, { message: 'a line between the two pages' });
+  assert.ok(Math.abs(rule - (shut.left + shut.right) / 2) < (shut.right - shut.left) / 6, `the line is near the middle (${rule})`);
+  assert.equal(await cutWords(page), 0, 'no column cut');
+  const turns = await page.evaluate(() => [...document.querySelectorAll('.spread-turn-button')].map((b) => b.getAttribute('aria-label')));
+  assert.deepEqual(turns, ['Next page', 'Previous page'], '‹ at the left turns forward, › at the right goes back');
+  await page.evaluate(() => document.querySelector('.spread-turn-forward button').click());
+  await page.waitFor(() => window.__e2e.scroller().scrollLeft < -200 && !window.__e2e.scroller().getAnimations().length, { message: 'the spread turned' });
+  assert.equal(await cutWords(page), 0, 'no column cut on the next spread');
+  await page.evaluate(() => document.querySelector('.spread-turn-back button').click());
+  await page.waitFor(() => window.__e2e.scroller().scrollLeft === 0, { message: 'back to the first spread' });
 
   await page.key('t');
   await page.waitFor(() => document.querySelector('.toc-panel.open'), { message: 'Contents open' });
@@ -260,6 +274,50 @@ export async function desktopVerticalTextIsOneBlockInTheMiddle(ctx) {
 
   await page.key('Escape');
   await page.waitFor((left) => Math.abs(window.__e2e.scroller().getBoundingClientRect().left - left) < 1, { message: 'the block back in the middle' }, shut.left);
+}
+
+/** Story VR11: on a computer the card opens beside its column over the columns read, its edges in the gaps between columns. */
+export async function desktopVerticalCardBesideTheColumnInTheGaps(ctx) {
+  const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'pages' });
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const box = h.scroller().getBoundingClientRect();
+    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent));
+    words.sort((a, b) => Math.abs(a.getBoundingClientRect().left - (box.left + box.width * 0.45)) - Math.abs(b.getBoundingClientRect().left - (box.left + box.width * 0.45)));
+    const r = words[0].getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right };
+  });
+  await page.rightClick(word.x, word.y);
+  const card = await page.waitFor(() => {
+    const c = document.querySelector('.hl-popup[role="dialog"]');
+    return c && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().toJSON();
+  }, { message: 'the card' });
+  assert.ok(card.left >= word.right, `the card is right of the word, over the columns read (card ${card.left}, word ${word.right})`);
+  const cut = await page.evaluate(([l, r]) => window.__e2e.words().flatMap((s) => [...s.getClientRects()]).filter((w) => w.width > 0 && ((w.left < l - 0.5 && w.right > l + 0.5) || (w.left < r - 0.5 && w.right > r + 0.5))).length, [card.left, card.right]);
+  assert.equal(cut, 0, 'neither edge of the card cuts a column');
+}
+
+/** Vertical round (8 Dec): a Chinese word's card has no Forms tab. */
+export async function chineseWordHasNoFormsTab(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
+  await page.reload();
+  await page.openBook(ctx.books.chineseVertical);
+  const at = await page.waitFor(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s, true) && s.dataset.word);
+    const r = span?.getBoundingClientRect();
+    return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, { message: 'a word' });
+  await page.rightClick(at.x, at.y);
+  const tabs = await page.waitFor(() => {
+    const list = [...document.querySelectorAll('.hl-popup .word-panel-tabs [role="tab"]')].map((t) => t.dataset.label);
+    return list.length > 0 && list;
+  }, { message: 'the tabs' });
+  assert.ok(!tabs.includes('Forms'), `no Forms (${tabs.join(', ')})`);
+  assert.ok(tabs.includes('Define') && tabs.includes('Note') && tabs.includes('Fix'), `the other tabs stay (${tabs.join(', ')})`);
 }
 
 export async function verticalMarginTapPagesForward(ctx) {

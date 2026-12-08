@@ -643,10 +643,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     applyPages();
   }
 
-  /** Vertical text on a phone turns whole pages (story VR7); anywhere else it scrolls. */
+  /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
   function applyPages(): void {
-    const phone = typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches;
-    if (!mounted || !vertical.value || !phone) {
+    // Pages are measured from the laid-out text: none while the page is hidden (or in jsdom); the next section's
+    // layout starts them.
+    if (!mounted || !vertical.value || !laidOut()) {
       pages?.stop();
       pages = null;
       return;
@@ -655,6 +656,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       root: () => mounted?.host.shadowRoot ?? null,
       ...(inFocus && { inFocus }),
       onPage: () => updateProgress(),
+      // Wider than a phone, two pages side by side (story VR11).
+      spread: () => !(typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches),
     });
   }
 
@@ -1452,10 +1455,21 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
-      // A phone turned on its side, or a window made wider, scrolls again; narrower, it turns pages (story VR7).
+      // A phone turned on its side, or a window made wider, shows two pages side by side; narrower, one (VR7, VR11).
       const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
-      pagedScreen?.addEventListener?.('change', applyPages);
-      const stopPagedScreen = () => pagedScreen?.removeEventListener?.('change', applyPages);
+      const onScreenChange = () => pages?.measure();
+      pagedScreen?.addEventListener?.('change', onScreenChange);
+      // A section shown while the reading screen was hidden gets its pages once the screen shows.
+      const shownAgain = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+        if (pages || !vertical.value) return;
+        applyPages();
+        (pages as VerticalPages | null)?.measure();
+      });
+      shownAgain?.observe(scroller);
+      const stopPagedScreen = () => {
+        pagedScreen?.removeEventListener?.('change', onScreenChange);
+        shownAgain?.disconnect();
+      };
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),

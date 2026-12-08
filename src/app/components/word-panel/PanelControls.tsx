@@ -22,6 +22,14 @@ import { readingHand } from '../../word-sheet';
 const WORD_TABS = ['Define', 'Forms', 'Note', 'Fix'] as const;
 const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
 
+/**
+ * Whether a word's panel has a Forms tab: not in Chinese, whose words do not change form (vertical round, 8 Dec:
+ * readers of Chinese had no use for it).
+ */
+export function hasForms(lang: string): boolean {
+  return !/^zh\b/.test(lang);
+}
+
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
 export function PanelControls({ word, marks, firstTab, low = false }: { word: string; marks: boolean; firstTab: string; low?: boolean }) {
   const [, redraw] = useState(0);
@@ -29,7 +37,8 @@ export function PanelControls({ word, marks, firstTab, low = false }: { word: st
   const level = vocabulary.level(language.value, word);
   return (
     <PanelBand
-      tabs={low ? null : [firstTab, ...WORD_TABS]}
+      tabs={low ? null : hasForms(language.value) ? [firstTab, ...WORD_TABS] : [firstTab, ...WORD_TABS.filter((name) => name !== 'Forms')]}
+      slots={hasForms(language.value) ? undefined : SLOTS.filter((slot) => slot !== 'forms')}
       level={level}
       marks={marks}
       label="Word level"
@@ -56,12 +65,14 @@ export function PanelBand(props: {
   onChoose(level: Level): void;
   before?: ComponentChildren;
   ignore?: BandIgnore;
+  /** The slot of each tab, where it is not the usual order (a Chinese word has no Forms). */
+  slots?: readonly WordTab[] | undefined;
 }) {
-  const { tabs, level, marks, label, onChoose, before, ignore } = props;
+  const { tabs, level, marks, label, onChoose, before, ignore, slots } = props;
   return (
     <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
-      {tabs && <PanelTabs names={tabs} />}
+      {tabs && <PanelTabs names={tabs} slots={slots} />}
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} />
@@ -79,8 +90,8 @@ export function PanelBand(props: {
  * phrase has no Fix slot: with Fix picked, its Here is shown and pressed.
  * Real tabs (story CS22): one Tab stop, the arrow keys move between them, Home and End go to the ends.
  */
-function PanelTabs({ names }: { names: readonly string[] }) {
-  const slots = SLOTS.slice(0, names.length);
+function PanelTabs({ names, slots: given }: { names: readonly string[]; slots?: readonly WordTab[] | undefined }) {
+  const slots = given ?? SLOTS.slice(0, names.length);
   const current = slots.includes(wordTab.value) ? wordTab.value : 'here';
   const onKeyDown = (event: KeyboardEvent) => {
     // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).

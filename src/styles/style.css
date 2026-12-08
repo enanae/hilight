@@ -467,20 +467,35 @@ input[type='range'] {
   -webkit-mask-image: var(--hl-page-mask);
   mask-image: var(--hl-page-mask);
 }
-/* On a computer (story V5, Ane's 5B): one block of about 16 columns in the middle of the window, with margins at
-   both sides, scrolling to the left as on a phone. A column is the book's size times its leading (2, book-theme.css). */
+/* On a computer (story VR11): a two-page spread of about 20 columns in the middle of the window, with margins at
+   both sides for the page buttons, turning to the left as on a phone. A column is the book's size times its leading
+   (2, book-theme.css). */
 @media (min-width: 600px) {
   .epub-scroller[data-writing='vertical-rl'] {
-    --hl-block: calc(16 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
-    left: max(32px, (100% - var(--hl-block)) / 2);
-    right: max(32px, (100% - var(--hl-block)) / 2);
+    --hl-block: calc(20 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
+    left: max(88px, (100% - var(--hl-block)) / 2);
+    right: max(88px, (100% - var(--hl-block)) / 2);
   }
 }
 @media (min-width: 1024px) {
   .epub-scroller[data-writing='vertical-rl'] {
     /* The book's size is 3 px larger here (book-theme.css). */
-    --hl-block: calc(16 * 2 * (var(--hl-font-size, 18px) + 3px) * var(--hl-line-factor, 1));
+    --hl-block: calc(20 * 2 * (var(--hl-font-size, 18px) + 3px) * var(--hl-line-factor, 1));
   }
+}
+
+/* The line between the two pages of a spread (story VR11, vertical-pages.ts): in the gap between two columns. */
+.hl-spread-rule {
+  position: absolute;
+  top: 48px;
+  bottom: 48px;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+/* While Contents or Vocabulary moves the block aside (page-room.ts), the spread is one block beside it. */
+.epub-scroller[style*='--hl-block-shift'] + .hl-spread-rule {
+  display: none;
 }
 
 /* === Split Layout (Reference Pane) === */
