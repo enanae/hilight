@@ -252,6 +252,14 @@ const SHAPES = {
       <path d="M8 17.75h5.5" />
     </>
   ),
+  // History: a clock with its hand turned back, the usual sign for "history" (a row of dots read as "more").
+  'tab-history': (
+    <>
+      <path d="M3.25 12a8.75 8.75 0 1 0 8.75-8.75 9.5 9.5 0 0 0-6.55 2.66L3.25 8.1" />
+      <path d="M3.25 3.6v4.5h4.5" />
+      <path d="M12 7.5v4.5l3.2 1.9" />
+    </>
+  ),
   // Family: a highlighted word with the two words it comes from or leads to.
   'tab-family': (
     <>

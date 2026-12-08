@@ -1140,55 +1140,60 @@
   color: var(--text-muted);
 }
 
-/* A word's history, drawn under its definition (story WH3, study B): one row, so the top bar stays short. */
+/* A word's history, in its own History tab (story WH3, Context tab option C): the steps back in time as a path down
+   the page, oldest at the top, a dot on one line for each with the word beside its dot and the language under the
+   word; the word itself last, its dot filled. */
 .vt-history {
-  margin: 0 0 var(--space-4);
+  padding-top: var(--space-4);
 }
-/* Steps back in time, oldest first, as a time line: a dot on one line for each, the word under its dot and the
-   language under the word; the word itself last, its dot filled. */
 .vt-history-steps {
-  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .vt-history-step {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding-inline-end: var(--space-6);
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: var(--space-5);
+  padding-bottom: var(--space-7);
 }
-/* The line from this dot to the next one. */
+.vt-history-step:last-child {
+  padding-bottom: 0;
+}
+/* The line from this dot down to the next one. */
 .vt-history-step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 6px;
-  inset-inline: 12px 0;
-  height: 2px;
+  top: 22px;
+  bottom: 0;
+  inset-inline-start: 8px;
+  width: 2px;
   background: var(--separator);
 }
 .vt-history-dot {
-  width: 14px;
-  height: 14px;
-  margin-bottom: var(--space-1);
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
   border: 2px solid var(--ink2);
   border-radius: 50%;
-  background: var(--desk);
+  background: var(--paper);
 }
 .vt-history-step.now .vt-history-dot {
   background: var(--text);
   border-color: var(--text);
 }
 .vt-history-word {
-  font: 17px / 1.25 var(--font-book);
+  font: 24px / 1.25 var(--font-book);
   overflow-wrap: anywhere;
 }
 .vt-history-step.now .vt-history-word {
   font-weight: 600;
 }
 .vt-history-language {
-  font-size: var(--text-sm);
+  grid-column: 2;
+  font-size: var(--text-base);
   color: var(--ink2);
 }
 /* The parts a word is built from, or its characters: each a button that opens its own page. */
@@ -1235,7 +1240,7 @@
   color: var(--text);
 }
 .vt-history-more {
-  margin-top: var(--space-3);
+  margin-top: var(--space-7);
   text-decoration: none;
 }
 .vt-word-note {
@@ -1277,55 +1282,35 @@
   margin: 6px 0;
   color: var(--text-muted);
 }
-.vt-sentence {
-  margin: 6px 0 8px;
-  font: 20px / 1.5 var(--font-book);
-}
-.vt-stepper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 10px;
-}
-.vt-stepper-btn {
-  width: 48px;
-  min-height: 44px;
-  padding: 0;
-  font-size: 20px;
-}
-.vt-stepper-where {
-  flex: 1;
-  margin: 0;
-  text-align: center;
+/* Context (option C, 8 Dec): the book's sentences once, as one list under their chapters. The chapter's name is a
+   heading that stays in view while its sentences scroll under it; an open sentence shows its translation and Open in
+   book. Lines only between sentences. */
+.vt-chapter-head {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: 0 -18px;
+  padding: 10px 18px 6px;
+  background: var(--paper);
   font-size: 13px;
-  line-height: 1.3;
+  font-weight: 600;
   color: var(--text-muted);
 }
-.vt-stepper-where b {
-  display: block;
-  color: var(--text);
-  font-size: 15px;
+.vt-chapter-count {
   font-weight: 400;
 }
-/* The word's other sentences under the one shown, each a row that shows it above; lines only between rows. */
-.vt-others {
-  margin-top: 18px;
+.vt-chapter-group + .vt-chapter-group {
+  margin-top: 8px;
 }
-.vt-others-head {
-  margin: 0 0 2px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-.vt-others-list {
+.vt-sentence-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.vt-others-list > li + li {
+.vt-sentence-row + .vt-sentence-row {
   border-top: 1px solid var(--border);
 }
-.vt-other {
+.vt-sentence-toggle {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -1336,17 +1321,23 @@
   text-align: start;
   cursor: pointer;
 }
-.vt-other-sentence {
+.vt-sentence {
   display: block;
-  font: 17px / 1.45 var(--font-book);
+  font: 18px / 1.55 var(--font-book);
 }
-.vt-other-where {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
+.vt-sentence-row.open .vt-sentence {
+  font-size: 20px;
+}
+.vt-sentence-more {
+  padding: 0 0 12px;
+}
+.vt-sentence-translation {
+  margin: 0 0 10px;
+  font-size: var(--text-base);
+  line-height: 1.4;
   color: var(--text-muted);
 }
-.vt-others-more {
+.vt-sentences-more {
   width: 100%;
   min-height: 44px;
   margin-top: 8px;
