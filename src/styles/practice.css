@@ -767,3 +767,10 @@
     transition: filter var(--dur-fast) ease-out;
   }
 }
+
+/* The word's parts with the answer (word parts round, WP5): the low word panel's line, set under the definition. */
+.practice-answer .practice-parts {
+  margin-top: var(--space-3);
+  padding-top: 0;
+  font-size: var(--text-base);
+}
