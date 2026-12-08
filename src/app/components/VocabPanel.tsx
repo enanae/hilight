@@ -17,7 +17,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
-import { searchFold } from '../../text/word-key';
+import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -920,9 +920,10 @@ export function VocabPanel(): JSX.Element {
                   book={book}
                   splitting={splitting}
                   position={position}
-                  isMet={isMet}
-                  groupOf={groupOf}
-                  onOpenEntry={(word) => setEntries([...entries, word])}
+                  // A family file writes a word as Wiktionary does (German Haus); the reader's words are kept by key (haus).
+                  isMet={(word) => isMet(wordKeyOf(word, lang))}
+                  groupOf={(word) => groupOf(wordKeyOf(word, lang))}
+                  onOpenEntry={(word) => setEntries([...entries, wordKeyOf(word, lang)])}
                 />
               ) : null
             }

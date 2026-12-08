@@ -62,7 +62,7 @@ const LIMITS = {
 const limits = { minRelatives: MIN_RELATIVES, maxRelatives: MAX_RELATIVES, maxFamilies: Infinity, ...LIMITS[language] };
 
 /** Senses tagged like this are insults: a word with no other sense is left out of every family. */
-const INSULT_TAGS = new Set(['slur', 'offensive', 'derogatory', 'ethnic']);
+const INSULT_TAGS = new Set(['slur', 'offensive', 'derogatory', 'ethnic', 'vulgar']);
 const isInsult = (entry) => (entry.senses ?? []).length > 0 && entry.senses.every((s) => (s.tags ?? []).some((t) => INSULT_TAGS.has(t)));
 /** The parts of a compound that make a family: shorter ones ("u", "ut") are prefixes in all but name. */
 const MIN_COMPOUND_PART = 3;
@@ -71,16 +71,55 @@ if (!language || !input) {
   process.exit(1);
 }
 
-const isSingleWord = (word) => typeof word === 'string' && /^[\p{L}\p{M}'-]+$/u.test(word) && !word.startsWith('-') && !word.endsWith('-');
+/** Finnish writes an apostrophe inside words (vaa'an); elsewhere it marks an elided phrase (d'accordo, th'other), which is not a word of its own. */
+const APOSTROPHE_IN_WORDS = new Set(['fi']);
+const isSingleWord = (word) =>
+  typeof word === 'string' &&
+  /^[\p{L}\p{M}'-]+$/u.test(word) &&
+  !word.startsWith('-') &&
+  !word.endsWith('-') &&
+  (APOSTROPHE_IN_WORDS.has(language) || !word.includes("'"));
 const isAffix = (part) => /^-|-$/.test(part);
+
+/** Entries that are not words a family is built from: names of people and places, letters, symbols. */
+const NOT_WORDS = new Set(['name', 'character', 'letter', 'symbol', 'punct', 'romanization']);
+
+/**
+ * Glosses that point to another word instead of defining this one: a spelling or inflected form of it, a contraction
+ * (desta: de + esta), an Italian verb with its pronoun attached ("compound of fare and mi"), a letter's name.
+ * A word with nothing but these is left out of every family (quality check WF3, 8 Dec).
+ */
+const POINTER_GLOSS = /^(?:[\w-]+ )*(?:form|spelling|plural|inflection|degree|participle|misspelling|initialism|abbreviation|acronym|clipping|contraction|compound) of\b|^only used in\b|^the \w+ letter of\b/i;
+/** "Synonym of X": the definition is X's own. */
+const SYNONYM_GLOSS = /^synonym of ([^\s,;:(]+)/i;
+
+/**
+ * Verbs with a pronoun attached, which Wiktionary lists as entries of their own: Italian legarsi, amarli,
+ * Portuguese fazê-lo. They are the same verb, not a relative.
+ */
+const VERB_WITH_PRONOUN = {
+  it: /\p{L}{3,}[aei]r(?:si|mi|ti|ci|vi|lo|la|li|le|ne|gli|glie\p{L}*|[cmstv]el[aeio])$/u,
+  pt: /-(?:[lmnst]?[oa]s?|me|te|se|lhes?|nos|vos)$/u,
+};
+const isVerbWithPronoun = (word) => VERB_WITH_PRONOUN[language]?.test(word) ?? false;
+
+/** Inflectional endings that Wiktionary sometimes lists as parts: German superlatives (freudigst, from freudig + -st). */
+const INFLECTION_PARTS = { de: new Set(['-st', '-ste']) };
 
 /** A gloss for a circle: the first sense's, without brackets, cut short. */
 export function shortGloss(text) {
   const plain = String(text ?? '')
+    // The full stops of "e.g." and "i.e." do not end the gloss.
+    .replace(/\b(e\.g|i\.e|cf|etc|esp|usu)\./gi, (abbreviation) => abbreviation.replace(/\./g, '\u0000'))
     .replace(/\([^)]*\)/g, '')
     .split(/[;:.]/)[0]
+    .replace(/\u0000/g, '.')
+    .replace(/[()]/g, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    // A gender letter left at the end ("warmth c").
+    .replace(/\s\p{Ll}$/u, '')
+    .replace(/[,\s]+$/, '');
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
   const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));
@@ -105,9 +144,11 @@ export function partsOf(templates, lang) {
     if (t.name === 'prefix' && parts?.[0] && !parts[0].endsWith('-')) parts[0] = `${parts[0]}-`;
     if (t.name === 'suffix' && parts?.[1] && !parts[1].startsWith('-')) parts[1] = `-${parts[1]}`;
     if (!parts) continue;
-    const clean = parts.map((p) => p.replace(/<[^>]*>/g, '').trim()).filter(Boolean);
-    // A part from another language ("la:deus") is not a word of this one.
-    if (clean.length >= 2 && clean.every((p) => !/^[a-z-]{2,}:/.test(p))) return clean;
+    const clean = parts
+      .map((p) => p.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?(<\/ref>|$)/g, '').replace(/<[^>]*>/g, '').trim())
+      .filter(Boolean);
+    // A part from another language ("la:deus") is not a word of this one; a part with a book citation in it (Polish -unekBoryś, Wiesław (2005)…) is not a part.
+    if (clean.length >= 2 && clean.every((p) => !/^[a-z-]{2,}:/.test(p) && isPart(p))) return clean;
   }
   return null;
 }
@@ -119,6 +160,9 @@ function deverbalOf(templates) {
   }
   return null;
 }
+
+/** A part as a word or an affix: letters, with a hyphen at either end, and short. */
+const isPart = (part) => part.length <= 30 && /^-?[\p{L}\p{M}' ]+-?$/u.test(part);
 
 function numbered(args, from) {
   const parts = [];
@@ -156,6 +200,26 @@ function withoutStressMarks(line) {
   return STRESS_MARKED.has(language) ? line.replace(/[̀́]/g, '') : line;
 }
 
+/** What an entry defines: its first real gloss, else the word its gloss names as a synonym, else nothing (a pointer only). */
+function definitionOf(entry) {
+  let synonymOf;
+  for (const sense of entry.senses ?? []) {
+    if ((sense.tags ?? []).includes('form-of') || sense.form_of) continue;
+    const gloss = sense.glosses?.at(-1);
+    if (!gloss || POINTER_GLOSS.test(gloss)) continue;
+    const synonym = SYNONYM_GLOSS.exec(gloss);
+    if (synonym) {
+      synonymOf ??= synonym[1];
+      continue;
+    }
+    return { gloss };
+  }
+  return synonymOf ? { synonymOf } : null;
+}
+
+/** An entry's own key among a word's homographs: Wiktionary numbers each etymology ("Etymology 2"). */
+const etymologyKey = (entry) => `${entry.word}\u0000${entry.etymology_number ?? 0}`;
+
 async function* entries(path) {
   const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
   for await (const line of lines) {
@@ -181,16 +245,34 @@ async function buildRoots() {
     if (!links.has(base)) links.set(base, new Set());
     links.get(base).add(word);
   };
+  const synonymOf = new Map(); // word -> the word its gloss names as a synonym
+  // Words spelt the same with different origins (Dutch laag "low" and laag "layer"): only the etymology with the most senses gives the word its gloss and its family.
+  const sensesOfEtymology = new Map();
+  for await (const entry of entries(input)) {
+    if (NOT_WORDS.has(entry.pos) || !isSingleWord(entry.word) || !definitionOf(entry)) continue;
+    const key = etymologyKey(entry);
+    sensesOfEtymology.set(key, (sensesOfEtymology.get(key) ?? 0) + (entry.senses?.length ?? 0));
+  }
+  const mainEtymology = new Map(); // word -> its main etymology's key
+  for (const [key, count] of sensesOfEtymology) {
+    const word = key.split('\u0000')[0];
+    const current = mainEtymology.get(word);
+    if (!current || count > sensesOfEtymology.get(current)) mainEtymology.set(word, key);
+  }
+
   for await (const entry of entries(input)) {
     const word = entry.word;
-    const gloss = entry.senses?.find((s) => s.glosses?.length && !(s.tags ?? []).includes('form-of'))?.glosses?.at(-1);
     if (entry.pos === 'prefix' || entry.pos === 'suffix') {
+      const gloss = definitionOf(entry)?.gloss;
       if (gloss && !affixes.has(word)) affixes.set(word, shortGloss(gloss));
       continue;
     }
-    if (!isSingleWord(word) || isInsult(entry)) continue;
-    const isFormOf = (entry.senses ?? []).every((s) => (s.tags ?? []).includes('form-of') || s.form_of);
-    if (isFormOf) continue;
+    if (NOT_WORDS.has(entry.pos) || !isSingleWord(word) || isInsult(entry) || isVerbWithPronoun(word)) continue;
+    const definition = definitionOf(entry);
+    if (!definition) continue;
+    if (mainEtymology.get(word) !== etymologyKey(entry)) continue;
+    const gloss = definition.gloss;
+    if (definition.synonymOf && !synonymOf.has(word)) synonymOf.set(word, definition.synonymOf);
     const known = info.get(word) ?? {};
     if (!known.g && gloss) known.g = shortGloss(gloss);
     if (!known.e) known.e = etymologyLine(entry.etymology_text);
@@ -218,6 +300,15 @@ async function buildRoots() {
     for (const part of parts ?? []) point(part);
   }
 
+  // "Synonym of X": a word with no definition of its own takes X's; a word whose synonym has none is left out.
+  for (const [word, target] of synonymOf) {
+    const known = info.get(word);
+    if (!known || known.g) continue;
+    const targetGloss = info.get(target)?.g;
+    if (targetGloss) known.g = targetGloss;
+    else info.delete(word);
+  }
+
   if (compoundsFile) {
     for (const [compound, parts] of readCompounds(compoundsFile)) {
       const known = info.get(compound) ?? {};
@@ -238,8 +329,16 @@ async function buildRoots() {
   for (const [base, built] of links) {
     if (!info.has(base)) continue;
     const own = forms.get(base) ?? new Set();
-    const relatives = [...built].filter((w) => info.has(w) && !own.has(w)).sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
-    if (relatives.length < limits.minRelatives) continue;
+    const ownParts = info.get(base).p ?? [];
+    const isInflection = (w) => (info.get(w)?.p ?? []).some((part) => INFLECTION_PARTS[language]?.has(part));
+    // A compound's own parts are its bases, not words built from it (Wettstreit: Wette, Streit), whether its entry names them or only spells them.
+    const isOwnPart = (w) => {
+      const stem = w.toLowerCase().replace(/e$/, '');
+      return ownParts.includes(w) || (w.length < base.length && stem.length >= 3 && base.toLowerCase().includes(stem));
+    };
+    const relatives = [...built].filter((w) => info.has(w) && !own.has(w) && !isOwnPart(w) && !isInflection(w)).sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
+    // A root of one letter is a letter's name more often than a word (Russian я, о).
+    if (relatives.length < limits.minRelatives || [...base].length < 2) continue;
     families[base] = relatives.slice(0, limits.maxRelatives);
   }
   if (Object.keys(families).length > limits.maxFamilies) {
