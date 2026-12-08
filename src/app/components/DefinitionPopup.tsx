@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside, sidePanelOpen } from '../side-panel';
 import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
@@ -919,7 +920,7 @@ export function DefinitionPopup() {
       {noting ? (
         <NoteView
           corner={corner}
-          title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? popup.word) : (phrase?.saved?.text ?? phrase?.text ?? '')}
+          title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? shownForm(language.value, popup.word)) : (phrase?.saved?.text ?? phrase?.text ?? '')}
           note={popup ? wordNote(popup.word) : phrase ? phraseNote(phrase) : null}
           bodyRef={body}
           onResize={settle}

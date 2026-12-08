@@ -16,7 +16,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, withoutAccents, wordsInSentencesWith } from '../../vocab/book-scan';
+import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { searchFold } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -250,8 +251,9 @@ export function VocabPanel(): JSX.Element {
   const phrasesFound = phrases.found;
 
   const query = normalizeWord(search, lang);
-  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź".
-  const foldedQuery = withoutAccents(query);
+  // Found by the search fold (src/text/word-key.ts): "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź",
+  // Arabic typed without vowel marks finds the word.
+  const foldedQuery = searchFold(search, lang);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
@@ -265,9 +267,9 @@ export function VocabPanel(): JSX.Element {
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
-    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && withoutAccents(w).includes(foldedQuery)) || noteMatches(w));
+    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search) : null), [index, search]);
+  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;

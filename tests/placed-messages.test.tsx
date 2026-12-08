@@ -48,7 +48,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/actions.ts': ["place: 'shelf-row'", "place: 'practice-card'", 'markChapterKnown(atEnd'],
       'app/word-levels.ts': ["place: 'level-list'"],
       'app/give-back-levels.ts': ["place: 'what-changed'"],
-      'app/join-apostrophes.ts': ["place: 'what-changed'"],
+      'app/join-words.ts': ["place: 'what-changed'"],
       'app/analysers.ts': ["place: 'setting'"],
       'app/backup.ts': ['showUndo(describeRestore(summary), async () => {', '}, at);'],
       'app/corrections.ts': ["place: 'corrections'"],

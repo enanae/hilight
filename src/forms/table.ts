@@ -21,6 +21,8 @@
  *
  * Lookups compare characters in place and make strings only for an answer.
  */
+import { wordKeyOf } from '../text/word-key';
+
 
 const HEADER = '#hilight-forms 1 lemma-edits';
 const SPACE = 32;
@@ -297,13 +299,9 @@ export function joinTables(tables: FormTable[]): FormTable {
   };
 }
 
-/** Arabic vowel marks (U+064B to U+0652), superscript alef (U+0670) and tatweel (U+0640), which the tables leave out. */
-const ARABIC_MARKS = /[ً-ْٰـ]/g;
-
-/** A word as the tables were built: NFC, lower case; Arabic without vowel marks and tatweel. */
+/** A word as the tables were built: its key (src/text/word-key.ts; Arabic without vowel marks and tatweel). */
 export function tableKey(language: string, word: string): string {
-  const lower = word.normalize('NFC').toLocaleLowerCase(language).trim();
-  return primary(language) === 'ar' ? lower.replace(ARABIC_MARKS, '').normalize('NFC') : lower;
+  return wordKeyOf(word, language);
 }
 
 export function primary(language: string): string {

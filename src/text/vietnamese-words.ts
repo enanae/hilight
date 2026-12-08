@@ -14,6 +14,7 @@
  * Matching ignores case and how the marks are stored (NFC or NFD); the
  * printed text is kept as it is.
  */
+import { wordKeyOf } from './word-key';
 import type { Token } from './tokenizer';
 
 /** The most syllables a word of the list has. */
@@ -64,7 +65,7 @@ export function loadVietnameseWords(): Promise<boolean> {
   return loading;
 }
 
-const keyOf = (text: string) => text.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/gu, ' ');
+const keyOf = (text: string) => wordKeyOf(text, 'vi').replace(/\s+/gu, ' ');
 
 /** How many tokens from `start` make the longest word of the list (an odd count: syllables and the spaces between), or 1. */
 function longestWord(tokens: readonly Token[], start: number, list: ReadonlySet<string>): number {

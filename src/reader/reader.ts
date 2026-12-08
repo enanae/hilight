@@ -3,6 +3,7 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
+import { rememberShownForm } from '../vocab/shown-forms';
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
@@ -1294,7 +1295,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
     const word = span.dataset.word;
-    if (word) await vocabulary.set(language, [{ word, level }]);
+    if (!word) return;
+    // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
+    if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
+    await vocabulary.set(language, [{ word, level }]);
   }
 
   function followLink(href: string): void {

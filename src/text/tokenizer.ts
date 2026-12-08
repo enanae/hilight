@@ -5,7 +5,7 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
-import { straightApostrophes } from './apostrophes';
+import { wordKeyOf } from './word-key';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
 import { withThaiCompounds } from './thai-words';
@@ -252,14 +252,14 @@ const normalised = new Map<string, Map<string, string>>();
 /** Past this many words a locale's answers are dropped and kept again from the start, so that the map stays small. */
 const MAX_NORMALISED = 50_000;
 
-/** NFC, locale-aware lower case, trimmed, with straight apostrophes ("don’t" is "don't", see apostrophes.ts). */
+/** The word's key in the language (src/text/word-key.ts), remembered. */
 export function normalizeWord(word: string, locale: string): string {
   let known = normalised.get(locale);
   if (!known) normalised.set(locale, (known = new Map()));
   let key = known.get(word);
   if (key === undefined) {
     if (known.size >= MAX_NORMALISED) known.clear();
-    key = straightApostrophes(word.normalize('NFC').toLocaleLowerCase(locale).trim());
+    key = wordKeyOf(word, locale);
     known.set(word, key);
   }
   return key;

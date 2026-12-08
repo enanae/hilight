@@ -47,7 +47,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
-import { joinApostropheSpellings } from './join-apostrophes';
+import { joinSameWords } from './join-words';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
@@ -835,7 +835,7 @@ async function useThaiWords(code: string): Promise<void> {
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
-  await joinApostropheSpellings(code).catch((error: unknown) => console.error('[hilight] could not join apostrophe spellings:', error));
+  await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
 }
 
 export function closeBook(): void {

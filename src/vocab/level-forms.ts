@@ -14,6 +14,7 @@
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
  */
+import { spellingKeyOf } from '../text/word-key';
 import { forms } from '../phrases/forms';
 import { correctionsFor, type Corrections } from '../text/corrections';
 import type { WordForms } from './vocabulary';
@@ -40,8 +41,17 @@ const follows = (language: string) => {
   return answer;
 };
 
+/**
+ * The dictionary form a word's level follows, spelled as word keys spell it (src/text/word-key.ts): a lemma from a
+ * definition may carry what keys leave out (Arabic vowel marks), and its capital stays (German Haus).
+ */
+function levelFormOf(language: string, word: string): string {
+  const form = forms.formOf(language, word);
+  return form === word ? form : spellingKeyOf(form, language);
+}
+
 export const levelForms: WordForms = {
-  formOf: (language, word) => (follows(language) && !keepsOwnLevel(language, word) ? forms.formOf(language, word) : word),
+  formOf: (language, word) => (follows(language) && !keepsOwnLevel(language, word) ? levelFormOf(language, word) : word),
   formsOf: (language, form) => (follows(language) ? forms.formsOf(language, form).filter((word) => !keepsOwnLevel(language, word)) : []),
   load: (language) => (follows(language) ? forms.load(language) : Promise.resolve()),
   keep: (language, word) => {

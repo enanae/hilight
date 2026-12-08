@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../src/types';
-import { countsFrom, foldText, scanBookIndex, scanBookWords, withoutAccents, wordsInSentencesWith } from '../src/vocab/book-scan';
+import { countsFrom, scanBookIndex, scanBookWords, wordsInSentencesWith } from '../src/vocab/book-scan';
+import { searchFold, withoutAccents } from '../src/text/word-key';
 
 function fakeBook(sections: (string[] | null)[]): Book {
   return {
@@ -40,22 +41,22 @@ describe('scanBookIndex (stories VT3, VT5)', () => {
 
   it('finds the words of the sentences that hold the text typed, without its accents', async () => {
     const index = await scanBookIndex(BOOK, 'es');
-    const found = wordsInSentencesWith(index, 'hipopotamo');
+    const found = wordsInSentencesWith(index, 'hipopotamo', 'es');
     expect(found.has('grita')).toBe(true);
     expect(found.has('perro')).toBe(true);
     expect(found.has('gato')).toBe(false);
-    expect(wordsInSentencesWith(index, '  ').size).toBe(0);
+    expect(wordsInSentencesWith(index, '  ', 'es').size).toBe(0);
   });
 
   it('keeps each sentence apart from the others in its block', async () => {
     const index = await scanBookIndex(BOOK, 'es');
-    expect(wordsInSentencesWith(index, 'gato').has('duerme')).toBe(false);
+    expect(wordsInSentencesWith(index, 'gato', 'es').has('duerme')).toBe(false);
   });
 
   it('matches inside words for a language written without spaces', async () => {
     const index = await scanBookIndex(fakeBook([['猫が好きです。犬も好き。']]), 'ja');
     expect(index.sentences).toHaveLength(2);
-    expect(wordsInSentencesWith(index, '犬').size).toBeGreaterThan(0);
+    expect(wordsInSentencesWith(index, '犬', 'ja').size).toBeGreaterThan(0);
   });
 });
 
@@ -67,6 +68,6 @@ describe('text without its accents', () => {
     expect(withoutAccents('blåbærsyltetøy')).toBe('blabaersyltetoy');
     expect(withoutAccents('Straße')).toBe('Strasse');
     expect(withoutAccents('늑대 オオカミ')).toBe('늑대 オオカミ');
-    expect(foldText('ŁÓDŹ')).toBe('lodz');
+    expect(searchFold('ŁÓDŹ', 'pl')).toBe('lodz');
   });
 });
