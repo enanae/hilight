@@ -14,6 +14,8 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
+import { firstWordOnScreen, isOnScreen } from './screen-words';
+import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
@@ -304,8 +306,6 @@ const SCREEN_OVERLAP_PX = 40;
 const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
-/** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
-const FIRST_WORD_STEPS = 200;
 /** How long a restored place is kept while the page settles (see holdPlace). */
 const HOLD_PLACE_MS = 3000;
 /** Marks a word revealed from the vocabulary panel (revealWord) for FOUND_MS (book-words.css). */
@@ -1166,64 +1166,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     lead?.remove();
   }
 
-  /** Take the part-end boxes out of the text, their cards first. */
+  /** Take the part-end boxes out of the text (chapter-marks.ts). */
   function clearPartEnds(): void {
-    for (const box of partEnds) {
-      const body = box.shadowRoot?.lastElementChild;
-      if (body instanceof HTMLElement) mounted?.endOffer?.part?.(body, null);
-      box.remove();
-    }
+    clearPartEndBoxes(partEnds, mounted?.endOffer);
     partEnds = [];
   }
 
-  /**
-   * The chapter start's line goes under the chapter's heading (round A, MA5): after the first heading when no text comes
-   * before it, else above the text. Placed at once, before the place is set, as the part ends are.
-   */
   function placeStartNote(): void {
     const row = mounted?.startNote?.row;
-    if (!mounted || !row) return;
-    const { content } = mounted.view;
-    const heading = content.querySelector('h1, h2, h3, h4, h5, h6');
-    const textFirst = heading && [...content.querySelectorAll('p')].find((p) => p.textContent?.trim() && !(heading.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING));
-    if (heading && !textFirst) {
-      let at: Element = heading;
-      while (at.parentElement && at.parentElement !== content && at.parentElement.children.length === 1) at = at.parentElement;
-      at.after(row);
-    } else content.before(row);
+    if (mounted && row) placeStartNoteIn(mounted.view.content, row);
   }
 
-  /**
-   * An end after each part but the last, in a section that holds several (tales in one file): placed before the next
-   * part's first element, at once, before the place is set, so that the text does not move under it afterwards.
-   */
   function placePartEnds(index: number): void {
     clearPartEnds();
     const offer = mounted?.endOffer;
     const b = book.value;
-    if (!mounted || !offer?.part || !b) return;
-    const { content } = mounted.view;
-    const parts = sectionParts(content, [], entriesIn(b.toc, index));
-    for (let i = 1; i < parts.length; i++) {
-      let at = parts[i]!.start;
-      if (!at) continue;
-      // An anchor inside a heading or a line: the end goes before the block that holds it.
-      while (at.parentElement && at.parentElement !== content && getComputedStyle(at).display.startsWith('inline')) at = at.parentElement;
-      const { host, body } = partEndBox(content.ownerDocument);
-      if (mounted.host.dataset.writing) host.dataset.writing = mounted.host.dataset.writing;
-      at.before(host);
-      partEnds.push(host);
-      offer.part(body, { sectionIndex: index, part: i - 1, label: parts[i - 1]!.label });
-    }
-  }
-
-  /**
-   * The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none.
-   * In vertical and right-to-left text an arrow points the way the book goes, to the left (story V4).
-   */
-  function goOnLabel(b: Book | null, next: number | null, noun: string, backward: boolean): string {
-    const title = b && next !== null ? entriesIn(b.toc, next)[0]?.label : undefined;
-    return `Go on to ${title ?? `the next ${noun}`}${backward ? ' ←' : ''}`;
+    if (mounted && offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
   }
 
   /**
@@ -1249,91 +1207,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Whether any part of the span is inside the scroller's box. */
   function onScreen(span: HTMLElement): boolean {
-    if (!mounted) return false;
-    const box = mounted.scroller.getBoundingClientRect();
-    // Nothing is laid out (a hidden page): every word counts as on screen.
-    if (box.width === 0 && box.height === 0) return true;
-    const rect = span.getBoundingClientRect();
-    // A word with no box (display: none) is nowhere.
-    if (rect.width === 0 && rect.height === 0) return false;
-    return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+    return mounted !== null && isOnScreen(mounted.scroller, span);
   }
 
-  /**
-   * The first word on screen, or null when there is none. Words mostly
-   * follow each other along the scroll axis, so a binary search finds the
-   * first word not wholly before the visible part without measuring every
-   * word. Columns, floats and tables can put a later word higher up, so the
-   * search may land on a word off screen: from there the first word on
-   * screen is looked for, at most FIRST_WORD_STEPS words on; failing that
-   * the search's word is taken.
-   */
+  /** The first word on screen, or null when there is none (screen-words.ts). */
   function firstVisibleWord(spans = mounted ? wordSpans(mounted.view.content) : []): HTMLElement | null {
     if (!mounted) return null;
-    const box = mounted.scroller.getBoundingClientRect();
-    // Nothing is laid out (a hidden page): every word counts as on screen, as in onScreen.
-    if (box.width === 0 && box.height === 0) return spans[0] ?? null;
-    // A word more than half hidden at the top counts as before the screen. A word's box reaches below its letters
-    // (the room for its mark), so the line above a place put at the top can show a sliver of its box: counted as on
-    // screen, each save and restore of the place moved it up a line (Safari, walk-through of 3 Dec).
-    const before = (span: HTMLElement) => {
-      const rect = span.getBoundingClientRect();
-      return vertical.value ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
-    };
-    let low = wordNearTheTop(spans, box, before) ?? searchFirstNotBefore(spans, before);
-    for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
-      if (onScreen(spans[i]!)) return spans[i]!;
-    }
-    return spans[low] ?? null;
-  }
-
-  /** The index of the first span not `before` the screen, by halving: reads the boxes of words far off screen. */
-  function searchFirstNotBefore(spans: HTMLElement[], before: (span: HTMLElement) => boolean): number {
-    let low = 0;
-    let high = spans.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (before(spans[middle]!)) low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  }
-
-  /**
-   * The same index, found from what is drawn at the top of the screen: one hit test, then a few words back. Only words
-   * near the screen are measured, so paragraphs far away are never laid out to find the place (they may be left
-   * unlaid by the browser, as with content-visibility). Null when nothing of the text is drawn there (a panel over
-   * the page, an image, vertical text): the halving search does it then.
-   */
-  function wordNearTheTop(spans: HTMLElement[], box: DOMRect, before: (span: HTMLElement) => boolean): number | null {
-    // While a section opens the page is not yet where it will be: a hit test then lays out the page early, between
-    // the opening's steps, and the reader sees it move (e2e opening:phoneStoredBookOpensWithoutThePageJumping).
-    if (!mounted || vertical.value || busy.value) return null;
-    const root = mounted.view.content.getRootNode() as Document | ShadowRoot;
-    if (typeof root.elementFromPoint !== 'function') return null;
-    let hit: HTMLElement | null = null;
-    for (let y = box.top + 4; y < box.top + Math.min(box.height / 3, 160) && hit === null; y += 10) {
-      for (const share of [0.3, 0.5, 0.7]) {
-        const drawn = root.elementFromPoint(box.left + box.width * share, y);
-        // Something of the app's lies over the text (a panel, the dimmed page while a chapter opens): no word can be
-        // hit, and each further try costs a phone a few milliseconds (a quarter of a second in all, under Contents).
-        if (drawn && drawn.getRootNode() !== root) return null;
-        const word = drawn?.closest<HTMLElement>('.hl-word:not([data-cont])');
-        if (word && mounted.view.content.contains(word)) {
-          hit = word;
-          break;
-        }
-      }
-    }
-    if (hit === null) return null;
-    let index = spans.indexOf(hit);
-    if (index < 0) return null;
-    // Back to the first word of the screen's top line, and past any above it that the hit test went beyond.
-    for (let steps = 0; index > 0 && !before(spans[index - 1]!); steps++) {
-      if (steps >= FIRST_WORD_STEPS) return null;
-      index--;
-    }
-    return before(spans[index]!) ? null : index;
+    return firstWordOnScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: vertical.value, busy: busy.value }, spans);
   }
 
   /**
@@ -1409,10 +1289,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /**
-   * The next (1) or previous (-1) section with words, at its start going forward and at its end
-   * going back, unless the arrival says otherwise; a press while one is loading does nothing.
-   */
-  /**
    * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
    * chapters (a book whose contents point into one file at several places): "Next chapter" follows the contents,
    * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
@@ -1433,6 +1309,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return true;
   }
 
+  /**
+   * The next (1) or previous (-1) section with words, at its start going forward and at its end
+   * going back, unless the arrival says otherwise; a press while one is loading does nothing.
+   */
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
     const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
