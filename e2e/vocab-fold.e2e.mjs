@@ -1,0 +1,170 @@
+/**
+ * Vocabulary's top part folds away while the list scrolls, on a computer as on a phone (VT17, Ane 8 Dec 2026): the
+ * title row stays at the top, and the search, the share line, Sort and the order row scroll away with the list, so the
+ * list gets almost the whole panel. In a window too short for that (under 500 px) the top part sits beside the list
+ * instead (S5), and the list has the whole height.
+ */
+import assert from 'node:assert/strict';
+
+const LAPTOP = { width: 1280, height: 800, mobile: false };
+const SHORT_LAPTOP = { width: 1280, height: 480, mobile: false };
+const PHONE = {};
+
+export const knownDefects = {};
+
+async function vocabularyWithALongList(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary opens' });
+  // Most frequent lists the book's unknown words, marked or not: a list longer than the panel.
+  await page.clickButton('Most frequent', { within: '#vocab-panel' });
+  await page.waitFor(
+    () => {
+      const scroller = document.querySelector('#vocab-panel .vocab-scroll');
+      return scroller && document.querySelectorAll('#vocab-panel .vb-row').length > 20 && scroller.scrollHeight > scroller.clientHeight * 2;
+    },
+    { message: 'a list longer than the panel' },
+  );
+  await page.settled({ atLeast: 300 });
+  return page;
+}
+
+/** Scrolls the list to its end and measures how much of the panel shows rows. */
+const scrolledDown = (page) =>
+  page.evaluate(async () => {
+    const panel = document.querySelector('#vocab-panel');
+    const scroller = panel.querySelector('.vocab-scroll');
+    scroller.scrollTop = scroller.scrollHeight;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const view = scroller.getBoundingClientRect();
+    // What still covers the top of the list: the title row while it sticks there.
+    const title = scroller.querySelector(':scope > .vocab-header');
+    const listTop = title ? Math.max(view.top, title.getBoundingClientRect().bottom) : view.top;
+    const search = panel.querySelector('.vocab-search').getBoundingClientRect();
+    return {
+      panelHeight: panel.getBoundingClientRect().height,
+      listHeight: view.bottom - listTop,
+      searchGone: search.bottom <= listTop,
+      titleShown: document.querySelector('#vocab-panel-title').getBoundingClientRect().bottom > 0,
+      side: (() => {
+        const field = panel.querySelector('.vocab-search').getBoundingClientRect();
+        return field.right <= view.left + 1;
+      })(),
+    };
+  });
+
+async function foldsAway(ctx, size, where) {
+  const page = await vocabularyWithALongList(ctx, size);
+  const state = await scrolledDown(page);
+  assert.ok(state.searchGone, `${where}: the search field has scrolled away with the list`);
+  assert.ok(state.titleShown, `${where}: the title row stays`);
+  assert.ok(state.listHeight >= state.panelHeight * 0.7, `${where}: the list shows in most of the panel (${Math.round(state.listHeight)} of ${Math.round(state.panelHeight)} px)`);
+  await page.close();
+}
+
+export async function theTopPartFoldsAwayOnAComputer(ctx) {
+  await foldsAway(ctx, LAPTOP, 'computer');
+}
+
+export async function theTopPartFoldsAwayOnAPhone(ctx) {
+  await foldsAway(ctx, PHONE, 'phone');
+}
+
+export async function aShortWindowKeepsTheTopPartBesideTheList(ctx) {
+  const page = await vocabularyWithALongList(ctx, SHORT_LAPTOP);
+  const state = await scrolledDown(page);
+  assert.ok(state.side, 'the search sits beside the list, not above it');
+  assert.ok(state.listHeight >= state.panelHeight * 0.9, `the list has the whole height (${Math.round(state.listHeight)} of ${Math.round(state.panelHeight)} px)`);
+  await page.close();
+}
+
+export async function theListStillFoldsWithAWordOpenBesideIt(ctx) {
+  const page = await vocabularyWithALongList(ctx, { width: 1440, height: 900, mobile: false });
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
+  await page.click(row.x, row.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel.side-by-side'), { message: 'the word beside the list' });
+  await page.settled({ atLeast: 300 });
+  const state = await scrolledDown(page);
+  assert.ok(state.searchGone, 'the search field has scrolled away with the list');
+  assert.ok(state.listHeight >= state.panelHeight * 0.7, `the list shows in most of the panel (${Math.round(state.listHeight)} of ${Math.round(state.panelHeight)} px)`);
+  const word = await page.evaluate(() => {
+    const pane = document.querySelector('#vocab-panel > .vt-word').getBoundingClientRect();
+    const list = document.querySelector('#vocab-panel .vocab-scroll').getBoundingClientRect();
+    return { overlap: pane.left < list.right - 1, height: pane.height };
+  });
+  assert.equal(word.overlap, false, 'the word sits beside the list, not over it');
+  await page.close();
+}
+
+const panelWidth = (page) => page.evaluate(() => Math.round(document.querySelector('#vocab-panel').getBoundingClientRect().width));
+
+/** Press the mouse on the panel's edge, move it by dx in steps, and let go. */
+async function dragEdge(page, dx) {
+  const { x, y } = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .panel-resizer')));
+  await page.mouse('mouseMoved', x, y);
+  await page.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 8; i++) await page.mouse('mouseMoved', x + (dx * i) / 8, y, { button: 'left', buttons: 1 });
+  await page.mouse('mouseReleased', x + dx, y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.settled({ atLeast: 300 });
+}
+
+/** The title row's parts do not run into each other. */
+const titleRowFits = (page) =>
+  page.evaluate(() => {
+    const title = document.querySelector('#vocab-panel-title');
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const words = range.getBoundingClientRect();
+    const tabs = document.querySelector('#vocab-panel .vt-kind').getBoundingClientRect();
+    return words.right <= tabs.left && Math.abs(words.top - tabs.top) < 30;
+  });
+
+export async function theTitleAndWordsPhrasesShareOneRowOnAComputer(ctx) {
+  const page = await vocabularyWithALongList(ctx, LAPTOP);
+  assert.ok(await titleRowFits(page), 'Vocabulary and Words / Phrases sit side by side in one row, apart');
+  await page.close();
+}
+
+/**
+ * With a word open beside the list (VT10) the panel opens at 48rem, not 60rem (Ane 8 Dec: "uncomfortably wide"), and
+ * its edge drags narrower (to 40rem) and wider, a width kept apart from the list's alone. The book is never covered.
+ */
+export async function withAWordOpenThePanelDragsNarrowerAndWider(ctx) {
+  const page = await vocabularyWithALongList(ctx, { width: 1440, height: 900, mobile: false });
+  const listOnly = await panelWidth(page);
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
+  await page.click(row.x, row.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel.side-by-side'), { message: 'the word beside the list' });
+  await page.settled({ atLeast: 500 });
+  assert.equal(await panelWidth(page), 768, 'the panel opens at 48rem with a word beside the list');
+  await dragEdge(page, 200);
+  assert.equal(await panelWidth(page), 640, 'the edge drags narrower, down to 40rem');
+  assert.ok(await titleRowFits(page), 'the title row still fits at the narrowest');
+  const book = await page.waitFor(
+    () => {
+      const text = window.__e2e.words().filter((w) => window.__e2e.inView(w));
+      const panel = document.querySelector('#vocab-panel').getBoundingClientRect();
+      const right = Math.max(...text.map((w) => w.getBoundingClientRect().right));
+      return right <= panel.left ? { right, left: panel.left } : null;
+    },
+    { message: 'the book\'s text left of the panel' },
+  );
+  assert.ok(book.right <= book.left, 'the book is not covered');
+  await dragEdge(page, -300);
+  assert.equal(await panelWidth(page), 940, 'and wider again');
+  // Closing the word gives the list its own width back; opening one again, the width dragged to.
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#vocab-panel.side-by-side'), { message: 'the word closed' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await panelWidth(page), listOnly, 'the list alone keeps its own width');
+  const again = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
+  await page.click(again.x, again.y);
+  await page.waitFor(() => document.querySelector('#vocab-panel.side-by-side'), { message: 'the word beside the list again' });
+  await page.settled({ atLeast: 500 });
+  assert.equal(await panelWidth(page), 940, 'the width dragged to with a word open is kept');
+  await page.close();
+}

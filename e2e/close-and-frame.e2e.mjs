@@ -154,11 +154,9 @@ export async function phoneBackGoesOneStepAtATime(ctx) {
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
   await settle(page, 400);
-  // The word's sheet ends with "‹ | Back to list | ›" (story VT6); its middle button is the widest.
-  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => ({ text: b.textContent.trim(), width: Math.round(b.getBoundingClientRect().width) })));
-  assert.equal(row.length, 3, `the word's last row (${JSON.stringify(row)})`);
-  assert.equal(row[1].text, 'Back to list', 'the middle button of the last row');
-  assert.ok(row[0].width < row[1].width && row[2].width < row[1].width, `the arrows are narrower than Back to list (${JSON.stringify(row)})`);
+  // The word's sheet ends with Back to list alone: no stepping to the words before and after it (Ane, 8 Dec).
+  const row = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-word-nav button')].map((b) => b.textContent.trim()));
+  assert.deepEqual(row, ['Back to list'], "the word's last row");
 
   await page.evaluate(() => window.history.back());
   await page.waitFor(() => document.querySelector('#vocab-panel.open:not(.showing-entry)'), { message: 'back: the list again, the panel open' });

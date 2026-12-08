@@ -316,39 +316,3 @@ async function markWords(page, words) {
   }
 }
 
-/**
- * On a word's page the buttons before and after it in the list took the width of the neighbour's name, so stepping
- * through the list (from the first rows down, and back) moved the button just pressed by up to 70 px (R19). Both now
- * keep one width whatever the names.
- */
-async function wordStepsStayPut(ctx, size) {
-  const page = await openTestBook(ctx, size);
-  // Newest first in Recent: the list reads el, ventana, mañana, cada, jardín, agua, la.
-  await markWords(page, ['la', 'agua', 'jardín', 'cada', 'mañana', 'ventana', 'el']);
-  await page.openPlace('Vocabulary');
-  await settle(page, 600);
-  const first = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
-  await page.click(first.x, first.y);
-  await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-next'), { message: "the first word's page" });
-  await settle(page, 500);
-  for (const side of ['next', 'previous']) {
-    for (let step = 0; step < 5; step++) {
-      const selector = `#vocab-panel .vt-word-${side}`;
-      if (await page.evaluate((s) => document.querySelector(s).disabled, selector)) break;
-      const before = await boxOf(page, selector);
-      const other = await boxOf(page, `#vocab-panel .vt-word-${side === 'next' ? 'previous' : 'next'}`);
-      await page.click(before.x + before.w / 2, before.y + before.h / 2);
-      await settle(page, 400);
-      assertSamePlace(before, await boxOf(page, selector), `${side === 'next' ? 'Next' : 'Previous'} word, step ${step + 1}`);
-      assertSamePlace(other, await boxOf(page, `#vocab-panel .vt-word-${side === 'next' ? 'previous' : 'next'}`), `the other step button, step ${step + 1}`);
-    }
-  }
-}
-
-export async function phoneWordPageStepsStayPut(ctx) {
-  await wordStepsStayPut(ctx, PHONE);
-}
-
-export async function desktopWordPageStepsStayPut(ctx) {
-  await wordStepsStayPut(ctx, DESKTOP);
-}

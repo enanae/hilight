@@ -106,26 +106,14 @@ export const knownDefects = {};
 
 const PHONE = { width: 375, height: 812, mobile: true };
 
-/** Where a word's box and the panel's stand, and what the footline's button says. */
-const besideState = (page, index) =>
-  page.evaluate((i) => {
-    const h = window.__e2e;
-    const panel = document.querySelector('.hl-popup[role="dialog"]');
-    const r = (el) => el && el.getBoundingClientRect().toJSON();
-    return { word: r(h.words()[i]), panel: r(panel), side: panel?.classList.contains('hl-popup-side') ?? false, footline: document.querySelector('#btn-desk')?.getAttribute('aria-label'), scrollLeft: h.scroller().scrollLeft };
-  }, index);
-
 /**
- * Story V1: in vertical text on a phone the word panel stands on the right, from below the book's name to above the
- * footline, over the columns already read; a word under it is scrolled back just clear of it, and the footline's
- * button reads Close and closes it without opening the desk.
+ * Stories VR1 to VR4: in vertical text on a phone the word opens the same low panel as in horizontal text, across the
+ * bottom, over the page's foot margin: it covers no word, and no text moves. The step buttons point down the column and
+ * name the word they go to; the level samples are 字, the Unknown one with its line beside it on the left.
  */
-export async function phoneVerticalPanelBesideTheColumns(ctx) {
+export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   const page = await verticalBook(ctx, PHONE);
   await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
-  // Story V2: the footline's bar fills from the right, the way the book goes (drawn once the book is scanned).
-  await page.waitFor(() => document.querySelector('.footline-bar'), { timeout: 30_000, message: 'the book scanned' });
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.footline-bar')).direction), 'rtl');
   // Story V3: an unknown word's line is 2 px wide, on the left of the column.
   const line = await page.evaluate(() => {
     const span = window.__e2e.words().find((s) => s.dataset.level === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined);
@@ -134,47 +122,112 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   });
   assert.ok(line.size.startsWith('2px'), `the line is 2 px wide (${line.size})`);
   assert.ok(line.at.startsWith('0px') || line.at.startsWith('0%'), `on the column's left (${line.at})`);
-  // Forward far enough that a column at the page's right edge can go back clear of a 190 px panel; with less room
-  // the panel goes on the left instead (revealBeside in DefinitionPopup.tsx).
-  await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -300));
-  // A word on the right, which the panel would cover, inside the page: the page has a margin on each side, and a
-  // word past it is clipped and cannot be pressed.
-  const index = await page.evaluate(() => {
+  // The word lowest in its column on screen.
+  const low = await page.evaluate(() => {
     const h = window.__e2e;
-    const page = h.scroller().getBoundingClientRect();
-    const words = h.words();
-    return words.findIndex((s) => {
-      const r = s.getBoundingClientRect();
-      return r.left > 220 && r.right < page.right && r.top > 120 && r.bottom < 600 && s.dataset.word;
-    });
+    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent));
+    words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+    const r = words[0].getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, bottom: r.bottom };
   });
-  assert.ok(index >= 0, 'a word on the right of the screen');
-  const word = await besideState(page, index);
-  // A hold opens the panel (a tap may mark the word, by the tests' settings).
-  await page.longPress(word.word.left + word.word.width / 2, word.word.top + word.word.height / 2);
-  await page.waitFor(() => document.querySelector('.hl-popup-side'), { message: 'the panel beside the columns' });
-  await page.waitFor((i) => {
-    const w = window.__e2e.words()[i].getBoundingClientRect();
-    return w.right <= document.querySelector('.hl-popup-side').getBoundingClientRect().left;
-  }, { message: 'the word moved clear of the panel' }, index);
-  const open = await besideState(page, index);
-  assert.equal(Math.round(open.panel.right), 375, 'on the right edge');
-  assert.equal(Math.round(open.panel.width), 190, '190 px wide');
-  const head = await page.evaluate(() => document.querySelector('.running-head-title').getBoundingClientRect().bottom);
-  const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
-  assert.ok(Math.abs(open.panel.top - head) <= 1 && Math.abs(open.panel.bottom - foot) <= 1, `between the bars (${open.panel.top}-${open.panel.bottom}, bars ${head} and ${foot})`);
-  // The least scroll (design rule 1): the column ends 8 px before the panel.
-  assert.ok(open.panel.left - open.word.right <= 9, `moved no more than needed (gap ${open.panel.left - open.word.right})`);
-  assert.equal(open.footline, 'Close');
-  // The arrows point the way the text runs: next on the left.
-  const arrows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .panel-nav-arrow')].map((b) => b.getAttribute('aria-label')));
-  assert.deepEqual(arrows, ['Next word', 'Previous word']);
-  // Every tab's word whole, in the narrow panel too (finished edges): the tabs wrap rather than cut "Co…".
-  const cut = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .place-tab-label')].filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent));
-  assert.deepEqual(cut, [], `no tab name cut (${cut.join(', ')})`);
-  await page.clickButton('Close', { within: '#footline' });
-  await page.waitFor(() => !document.querySelector('.hl-popup[role="dialog"]'), { message: 'the panel closed' });
-  await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Menu' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
+  const before = await page.evaluate(() => ({ scrollLeft: window.__e2e.scroller().scrollLeft, lowest: Math.max(...window.__e2e.words().filter((s) => window.__e2e.inView(s, true)).map((s) => s.getBoundingClientRect().bottom)) }));
+  await page.longPress(low.x, low.y);
+  await page.waitFor(() => document.querySelector('.hl-popup.word-panel-low-sheet'), { message: 'the low panel' });
+  const open = await page.evaluate(() => {
+    const panel = document.querySelector('.hl-popup[role="dialog"]').getBoundingClientRect();
+    return {
+      panel: panel.toJSON(),
+      scrollLeft: window.__e2e.scroller().scrollLeft,
+      steps: [...document.querySelectorAll('.hl-popup .panel-nav-arrow')].map((b) => b.getAttribute('aria-label')),
+      named: [...document.querySelectorAll('.hl-popup .panel-nav-word')].map((w) => w.textContent),
+      samples: [...document.querySelectorAll('.hl-popup .level-band-row > button .level-mark')].map((m) => m.textContent),
+      side: document.querySelector('.hl-popup .level-band')?.dataset.markSide,
+      menu: document.querySelector('#btn-desk')?.getAttribute('aria-label'),
+    };
+  });
+  assert.equal(Math.round(open.panel.width), 375, 'across the whole width');
+  assert.ok(open.panel.top >= before.lowest, `over the foot margin, below every column (panel ${open.panel.top}, lowest text ${before.lowest})`);
+  assert.equal(open.scrollLeft, before.scrollLeft, 'no text moved');
+  assert.deepEqual(open.steps, ['Previous word', 'Next word'], '˄ before, ˅ after');
+  assert.ok(open.named.length >= 1 && open.named.every((w) => w.length > 0), `the step buttons name their words (${open.named.join(', ')})`);
+  assert.ok(open.samples.every((t) => t === '字'), `字 samples (${open.samples.join(' ')})`);
+  assert.equal(open.side, 'left', 'the Unknown sample wears its line on the left, as the page does');
+  assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
+}
+
+/** A finger swiped across the page from x0 to x1, at height y. */
+async function swipe(page, x0, x1, y) {
+  await page.touch('touchStart', [{ x: x0, y }]);
+  for (let k = 1; k <= 6; k++) await page.touch('touchMove', [{ x: x0 + ((x1 - x0) * k) / 6, y }]);
+  await page.touch('touchEnd', []);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+}
+
+/** The words on screen that the page's edges cut: a word partly shown, not hidden by the page's mask (vertical-pages.ts). */
+const cutWords = (page) =>
+  page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    const box = scroller.getBoundingClientRect();
+    const hideLeft = parseFloat(scroller.style.getPropertyValue('--hl-page-hide-left')) || 0;
+    const hideRight = parseFloat(scroller.style.getPropertyValue('--hl-page-hide-right')) || 0;
+    const from = box.left + hideLeft;
+    const to = box.right - hideRight;
+    return window.__e2e
+      .words()
+      .map((s) => s.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.right > from + 0.5 && r.left < to - 0.5 && (r.left < from - 0.5 || r.right > to + 0.5)).length;
+  });
+
+/** Story VR7: vertical text on a phone turns whole pages; a swipe from left to right goes forward, and no column is cut. */
+export async function phoneVerticalTurnsWholePages(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 3, { message: 'columns laid out' });
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  assert.equal(await cutWords(page), 0, 'no word cut on the first page');
+  const levels = () => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.level).join());
+  const before = await levels();
+  await swipe(page, 80, 300, 400);
+  const forward = await scrollLeft(page);
+  assert.ok(forward < -100, `left to right went forward, to the left (${forward})`);
+  assert.equal(await cutWords(page), 0, 'no word cut on the next page');
+  assert.equal(await levels(), before, 'a swipe marks no word');
+  await swipe(page, 300, 80, 400);
+  assert.equal(await scrollLeft(page), 0, 'right to left came back to the first page');
+}
+
+/** Stories VR8 to VR10: the round ‹ in the bottom line, the reading order once, then how far through the book. */
+export async function phoneVerticalFootShowsTheWayAndHowFar(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  const order = await page.waitFor(() => document.querySelector('.vertical-foot .reading-order')?.textContent, { message: 'the reading order, the first time' });
+  assert.match(order, /Start here/);
+  const named = await page.evaluate(() => document.querySelector('.footline-page')?.textContent);
+  assert.equal(named, 'Next page', 'the page button says what it does the first time');
+  await page.evaluate(() => document.querySelector('.reading-order-close').click());
+  const progress = await page.waitFor(() => document.querySelector('.vertical-foot .book-progress-page')?.textContent, { message: 'how far through the book' });
+  assert.match(progress, /^Page 1 of \d+ in the book$/);
+  await page.evaluate(() => document.querySelector('.footline-page').click());
+  await page.waitFor(() => window.__e2e.scroller().scrollLeft < -100, { message: 'the button turned the page' });
+  const after = await page.evaluate(() => ({ button: document.querySelector('.footline-page')?.textContent, label: document.querySelector('.footline-page')?.getAttribute('aria-label') }));
+  assert.equal(after.button, '', 'after the first press, the arrow alone');
+  assert.equal(after.label, 'Next page');
+  await page.reload();
+  await page.waitFor(() => document.querySelector('.vertical-foot .book-progress'), { message: 'the reading order is shown once' });
+}
+
+/** Story VR5: in vertical Chinese the Unknown line stands on the column's right, where a line on the left would mean a name. */
+export async function verticalChineseUnknownLineOnTheRight(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
+  await page.reload();
+  await page.openBook(ctx.books.chineseVertical);
+  await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });
+  const at = await page.waitFor(() => {
+    const span = window.__e2e.words().find((s) => s.dataset.level === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined);
+    return span && getComputedStyle(span).backgroundPosition.split(',')[0].trim();
+  }, { message: 'an unknown word' });
+  assert.ok(at.startsWith('100%'), `on the column's right (${at})`);
 }
 
 /** Story V5 (Ane's 5B): on a computer one block of about 16 columns in the middle of the window; Contents steps it left. */

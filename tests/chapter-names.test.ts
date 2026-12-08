@@ -31,3 +31,12 @@ describe('chapter names (story VT3)', () => {
     expect(chapterText(c(4, '4'))).toBe('Chapter 4');
   });
 });
+
+describe("a chapter title that starts with the chapter's own number", () => {
+  it('says the number once', () => {
+    expect(chapterText({ number: 1, title: '1 El niño que vivió' })).toBe('Chapter 1 · El niño que vivió');
+    expect(chapterText({ number: 3, title: '3. Le départ' })).toBe('Chapter 3 · Le départ');
+    expect(chapterText({ number: 1, title: '10 Halloween' })).toBe('Chapter 1 · 10 Halloween');
+    expect(chapterText({ number: 2, title: '2001' })).toBe('Chapter 2 · 2001');
+  });
+});

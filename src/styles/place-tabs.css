@@ -68,13 +68,9 @@
   font-size: 14px;
   letter-spacing: -0.3px;
 }
-/* Beside the book the panel is narrow: the words a little smaller so five fit. */
-.hl-popup-side .word-panel-tabs > .place-tab {
-  font-size: 13px;
-}
 
 /* A row of tabs never cuts a tab's word (style guide 2.10, finished edges). Where a row is too narrow for every tab
-   to be at least as wide as its icon's pill (the 190 px panel beside vertical text holds three), the tabs wrap onto a
+   to be at least as wide as its icon's pill, the tabs wrap onto a
    second row of the same columns, rather than each shrinking to "Co…". Wide rows stay one row of equal shares. */
 .place-tabs:not(.place-tabs-sideways) {
   display: grid;

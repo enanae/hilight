@@ -37,6 +37,7 @@ import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
 import { ActionMenu, type MenuAction } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
+import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -49,10 +50,10 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { definition, language, lastLooked, levels, modal, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
-import { WordSheet, type WordSteps } from './vocab/WordSheet';
+import { WordSheet } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
-import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
+import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
@@ -322,6 +323,7 @@ export function VocabPanel(): JSX.Element {
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
   const covered = !sideBySide && (entryGroup !== null || openPhrase !== null);
+  const wordBeside = sideBySide && (entryGroup !== null || openPhrase !== null);
   /** Open a phrase in its sheet (VT9); the list keeps it as the row pointed at. */
   const showPhrase = (id: string) => {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
@@ -421,7 +423,7 @@ export function VocabPanel(): JSX.Element {
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
 
   /**
-   * Start choosing words (VT8). On a phone held upright the title row and the choose bar then stay above the list, so
+   * Start choosing words (VT8). Wherever the bars fold with the list, the title row and the choose bar then stay above the list, so
    * the row at the top of the screen is kept where it was (no jump under the finger).
    */
   const keepRow = useRef<{ key: string; top: number } | null>(null);
@@ -560,17 +562,6 @@ export function VocabPanel(): JSX.Element {
     );
   }
 
-  /** The phrases before and after the open one, as for a word. */
-  const phraseAt = openPhrase ? visiblePhrases.findIndex((p) => p.id === openPhrase.id) : -1;
-  const phraseSteps: WordSteps = {
-    previous: phraseAt > 0 ? visiblePhrases[phraseAt - 1]!.text : null,
-    next: phraseAt >= 0 && phraseAt < visiblePhrases.length - 1 ? visiblePhrases[phraseAt + 1]!.text : null,
-    orderName: ORDER_NAMES[order],
-    onStep: (text) => {
-      const row = visiblePhrases.find((p) => p.text === text);
-      if (row) showPhrase(row.id);
-    },
-  };
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
   async function choosePhraseLevel(row: SavedPhrase, level: Level): Promise<void> {
     await phraseStore.put({ ...row, level });
@@ -584,23 +575,13 @@ export function VocabPanel(): JSX.Element {
     if (removed) sayInPlace('vocab-row', ALL_ROWS, `Forgot “${removed.text}”`, () => phraseStore.put(removed));
   }
 
-  /** The words before and after the open one in the list's order (VT6): "‹ prohibido" and "asentir ›". */
-  const at = entryGroup ? groups.findIndex((group) => group.key === entryGroup.key) : -1;
-  const steps: WordSteps = {
-    previous: at > 0 ? groups[at - 1]!.key : null,
-    next: at >= 0 && at < groups.length - 1 ? groups[at + 1]!.key : null,
-    orderName: ORDER_NAMES[order],
-    onStep: (word) => {
-      setFocused(word);
-      lastLooked.value = { language: lang, word };
-      setEntries([word]);
-    },
-  };
   const close = () => (panel.value = null);
-  // A phone held upright (VT17): the title row stays at the top of the list; search, share line and order scroll away under it.
-  const upright = useMediaQuery(PHONE_UPRIGHT);
-  // While words are being chosen, the title row and the choose bar stay above the list.
-  const inScroll = upright && chosen === null;
+  // Wherever the bars sit above the list, phone or computer (VT17; Ane 8 Dec, laptop): the title row stays at the top
+  // of the list, and search, share line and order scroll away under it, so the list gets almost the whole panel.
+  // In a window too short for that the bars sit beside the list instead (S5). While words are being chosen, the title
+  // row and the choose bar stay above the list.
+  const barsBeside = useMediaQuery(BARS_BESIDE_LIST);
+  const inScroll = !barsBeside && chosen === null;
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
@@ -647,7 +628,7 @@ export function VocabPanel(): JSX.Element {
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words".
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
-  /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
+  /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
     ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: () => startChoosing() }]),
@@ -813,7 +794,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (sideBySide && (entryGroup || openPhrase) ? ' side-by-side' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
@@ -911,7 +892,6 @@ export function VocabPanel(): JSX.Element {
         <>
           <PhraseView
             row={openPhrase}
-            steps={phraseSteps}
             onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
             onOpenWord={(word) => setEntries([word])}
             onForget={() => void forgetPhrase(openPhrase)}
@@ -947,15 +927,19 @@ export function VocabPanel(): JSX.Element {
                 />
               ) : null
             }
-            steps={steps}
             backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
             onBack={() => setEntries(entries.slice(0, -1))}
             onOpenWord={(word) => setEntries([...entries, word])}
           />
         </>
       )}
-      {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. */}
-      <PanelResizer panel={panelElement} />
+      {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. With a word open beside
+          the list (VT10) the edge sets that wider width, kept apart from the list's alone (vocab-panel.css --vt-wide). */}
+      {wordBeside ? (
+        <PanelResizer key="word" panel={panelElement} place={VOCAB_WORD_PLACE} property="--hl-vocab-word-width" />
+      ) : (
+        <PanelResizer key="list" panel={panelElement} />
+      )}
     </div>
   );
 

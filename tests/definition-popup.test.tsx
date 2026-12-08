@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { largeSheetHeight, placeCard, placeSheet, placeSide, revealScroll, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/popup-place';
+import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, handleTap, heightBeside } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -25,37 +25,6 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
-
-describe('placeSide (story V1)', () => {
-  it('stands on the right, 190 px wide, from below the book name to above the footline', () => {
-    expect(placeSide(PHONE_ROOM, PHONE)).toEqual({ left: 185, width: 190, top: 52, maxHeight: 704 });
-  });
-
-  it('goes on the left when the column cannot be moved clear', () => {
-    expect(placeSide(PHONE_ROOM, PHONE, true)).toMatchObject({ left: 0, width: 190 });
-  });
-});
-
-describe('sideScroll (story V1)', () => {
-  const column = (left: number) => box(left, 200, left + 24, 240);
-
-  it('leaves a column beside the panel where it is', () => {
-    expect(sideScroll(column(100), PHONE, 500)).toBe(0);
-  });
-
-  it('moves a column under the panel back just clear of it', () => {
-    // The panel starts at 185; the column ends 8 px before it.
-    expect(sideScroll(column(250), PHONE, 500)).toBe(250 + 24 - (185 - 8));
-  });
-
-  it('gives up when the start of the chapter is too near', () => {
-    expect(sideScroll(column(250), PHONE, 20)).toBeNull();
-  });
-
-  it('brings a column cut by the left edge forward just enough', () => {
-    expect(sideScroll(column(-10), PHONE, 500)).toBe(-18);
-  });
-});
 
 describe('tabKeyTarget (story CS22)', () => {
   it('moves along the row of tabs and wraps round', () => {
@@ -104,13 +73,12 @@ describe('placeSheet', () => {
     expect(placeSheet(PHONE_ROOM, PHONE, word(100)).maxHeight).toBe(406);
   });
 
-  it('goes to the top of the room in vertical text when a word low in its column would still be covered (test reader C)', () => {
-    // The column cannot be scrolled up: the word at 600 px would be under the lowered sheet.
-    expect(placeSheet(PHONE_ROOM, PHONE, word(600), true)).toEqual({ left: 0, width: 375, top: 52, maxHeight: 406 });
-    // Higher up, below the toolbar and the room above it is less than the room below: lowered at the bottom as in horizontal text.
+  it('stops just below a word low in a column of vertical text, however short that leaves it (VR2)', () => {
+    // The column cannot be scrolled up: the sheet never covers the word, and never goes to the top.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(600), true)).toEqual({ left: 0, width: 375, bottom: 756, maxHeight: 756 - 620 - 8 });
     expect(placeSheet(PHONE_ROOM, PHONE, word(400), true)).toMatchObject({ bottom: 756, maxHeight: 756 - 420 - 8 });
-    // Horizontal text keeps the lowered sheet at the bottom: its words are scrolled clear instead.
-    expect(placeSheet(PHONE_ROOM, PHONE, word(600), false)).toMatchObject({ bottom: 756 });
+    // Horizontal text keeps 30 % of the visible height: its words are scrolled clear instead.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(600), false).maxHeight).toBeCloseTo(0.3 * 812);
   });
 });
 

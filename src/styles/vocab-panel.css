@@ -1068,6 +1068,14 @@
   border-top: 0;
   background: var(--desk);
 }
+/* On a computer with a book open, Close is at the footline's end and the frame's Close row is hidden (panel-frame.css):
+   the bar is then the panel's last part, and keeps as much room under the level row as above it, so the row never
+   sits on the seam with the footline (Ane 8 Dec, "ugly edge"). */
+@media (min-width: 601px) and (min-height: 501px) {
+  .reader-area.open ~ .frame-footline-closes > .vt-bottom {
+    padding-bottom: 8px;
+  }
+}
 .vt-level-row {
   border-radius: 10px;
   grid-template-columns: 0.7fr;
@@ -1472,35 +1480,13 @@
   padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-control);
 }
-/* Previous and Next share the room either side of Back to list equally, so stepping from row to row never resizes them:
-   the button just pressed stays under the finger whatever the next neighbour's name (press-in-place rule). */
+/* The last row holds Back to list alone (no stepping to the words before and after it: Ane, 8 Dec), centred. */
 .vt-word-nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  justify-content: center;
 }
 .vt-word-back {
   min-height: 44px;
-}
-/* Where a name would be cut, both neighbours show their arrows only (SheetFrame.tsx); the buttons keep their size. */
-.vt-word-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  font-size: 17px;
-  white-space: nowrap;
-}
-.vt-word-step-name {
-  min-width: 0;
-  overflow: hidden;
-}
-.vt-word-nav.arrows-only .vt-word-step-name {
-  display: none;
 }
 .vt-word-head .vb-refetch {
   margin: 0 0 6px;
@@ -1616,7 +1602,7 @@
   }
 }
 
-/* === A phone held upright (VT17): the title row stays, the rest of the top scrolls away ===
+/* === Wherever the bars sit above the list, phone or computer (VT17): the title row stays, the rest scrolls away ===
    The title row (Vocabulary, Words / Phrases) is the list's first part and sticks at its top, on the desk tone with
    the hard line under it; the search field, the share line and the order row scroll away under it. A Search button
    fades in, in room kept for it, once the field has gone (use-fold.ts). Nothing changes height, nothing moves
@@ -1790,35 +1776,25 @@
 }
 
 /* === A wide computer (VT10): the list and the open word side by side ===
-   The panel widens to 60rem (the book keeps 22.5rem at least); the list keeps 26.25rem on the left, the word's page
-   takes the rest, the list stays in use beside it. No Back to list: a line says what the neighbours are. */
-.vt-word-nav-caption {
-  display: none;
-}
+   The panel widens to the width its edge was last dragged to with a word open (--hl-vocab-word-width, PanelResizer.tsx;
+   kept apart from the list's own width), 48rem at first, between 40rem and 60rem, and the book keeps 22.5rem at least
+   (panel-width.ts). The list takes about two fifths, 21.25rem to 26.25rem; the word's page takes the rest, the list
+   stays in use beside it. No Back to list: the list is in view beside it. */
 @media (min-width: 1100px) and (min-height: 500.02px) {
   .vocab-panel.side-by-side {
-    --vt-wide: max(var(--hl-vocab-w, 21.25rem), min(60rem, 100vw - 22.5rem));
+    --vt-wide: clamp(40rem, var(--hl-vocab-word-width, 48rem), max(40rem, min(60rem, 100vw - 22.5rem)));
+    --vt-list: clamp(21.25rem, 0.42 * var(--vt-wide), 26.25rem);
     box-sizing: border-box;
     width: var(--vt-wide);
-    padding-right: calc(var(--vt-wide) - 26.25rem);
+    padding-right: calc(var(--vt-wide) - var(--vt-list));
   }
   .vocab-panel.side-by-side > .vt-word {
-    inset: 0 0 0 26.25rem;
+    inset: 0 0 0 var(--vt-list);
     border-left: 1px solid var(--border-control);
     border-radius: 0;
   }
-  .vocab-panel.side-by-side .vt-word-back {
-    display: none;
-  }
   .vocab-panel.side-by-side .vt-word-nav {
-    align-items: center;
-  }
-  .vocab-panel.side-by-side .vt-word-nav-caption {
-    display: block;
-    flex: 1;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
+    display: none;
   }
 }
 /* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */
@@ -1883,8 +1859,16 @@
 /* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
    a little narrower there so the title is never covered (finished edges, iPhone-native round). */
 @media (min-width: 600.02px) {
-  .vocab-panel > .vocab-header .vt-kind > .place-tab {
+  .vocab-panel > .vocab-header .vt-kind > .place-tab,
+  .vocab-scroll > .vocab-header .vt-kind > .place-tab {
     padding: 0 8px;
+  }
+  /* The title keeps its whole word; the switch takes the rest of the row, a smaller gap between them. */
+  .vocab-scroll > .vocab-header.frame-head {
+    gap: 4px;
+  }
+  .vocab-scroll > .vocab-header .frame-title {
+    flex: 1 0 auto;
   }
 }
 
@@ -1910,34 +1894,38 @@
 .vocab-panel > .vocab-scroll {
   container: vt-list / inline-size;
 }
-@container vt-list (max-width: 22rem) {
-  .vocab-scroll > .vocab-header.frame-head,
-  .vocab-scroll:has(> .vocab-header) .vt-day-head {
-    --vt-title-h: 108px;
-  }
-  .vocab-scroll > .vocab-header.frame-head {
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 4px;
-    padding-bottom: var(--space-4);
-  }
-  .vocab-scroll > .vocab-header .frame-title {
-    flex: 1 0 100%;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .vocab-scroll > .vocab-header .vt-kind {
-    flex: 1 1 100%;
-  }
-  .vocab-scroll > .vocab-header .vt-kind > button {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-  .vocab-scroll > .vocab-header .vt-shortcuts {
-    inset-block: 4px auto;
-    height: 44px;
+/* Only on a phone: in the laptop column (21.25rem at the least, with narrower Words / Phrases cells) the title and
+   Words / Phrases share one row, as they did before the row joined the list there (Ane 8 Dec). */
+@media (max-width: 600px) {
+  @container vt-list (max-width: 22rem) {
+    .vocab-scroll > .vocab-header.frame-head,
+    .vocab-scroll:has(> .vocab-header) .vt-day-head {
+      --vt-title-h: 108px;
+    }
+    .vocab-scroll > .vocab-header.frame-head {
+      flex-wrap: wrap;
+      align-content: center;
+      row-gap: 4px;
+      padding-bottom: var(--space-4);
+    }
+    .vocab-scroll > .vocab-header .frame-title {
+      flex: 1 0 100%;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .vocab-scroll > .vocab-header .vt-kind {
+      flex: 1 1 100%;
+    }
+    .vocab-scroll > .vocab-header .vt-kind > button {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+    .vocab-scroll > .vocab-header .vt-shortcuts {
+      inset-block: 4px auto;
+      height: 44px;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 /**
  * Where the word's popup goes and how tall it is: the sheet at the bottom of a phone, the card beside the word on a
- * wider screen, the panel beside vertical text (DefinitionPopup.tsx). The constants and the arithmetic of placing,
+ * wider screen (DefinitionPopup.tsx). The constants and the arithmetic of placing,
  * and the measures it takes of the drawn popup.
  */
 import { pointsWithMouse } from '../input-modality';
@@ -48,8 +48,6 @@ export function cardCap(area: Box, height: number): number {
 export const OUTLINE_REACH = 4;
 /** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
 export const KEEP_CARD_MS = 2000;
-/** The width of a phone's panel beside the columns of vertical text (story V1). */
-const SIDE_WIDTH = 190;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
 /** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
@@ -91,23 +89,18 @@ export type Placement = {
  * The sheet at the bottom of a phone's screen: full width, on
  * the bottom of `room` (the visible area less the bars), at most half the
  * visible height. `word`, when given, is a word that could not be scrolled
- * clear of it (vertical text, the end of a chapter): the sheet is lowered
- * to stay below it, down to 30 % of the visible height. In vertical text
- * (`vertical`) a word that would still be covered, with more room above it,
- * gets the sheet at the top of the room instead.
+ * clear of it (the end of a chapter): the sheet is lowered to stay below it,
+ * down to 30 % of the visible height. In vertical text (`vertical`) a column
+ * cannot be scrolled up, so the sheet stops just below the word, however
+ * short that leaves it: the page's foot margin keeps the low sheet clear of
+ * every column (story VR1), and nothing covers the word (story VR2).
  */
 export function placeSheet(room: Box, area: Box, word: Box | null = null, vertical = false): Placement {
   const visible = area.bottom - area.top;
   let maxHeight = Math.min(SHEET_SHARE * visible, room.bottom - room.top - GAP);
   if (word && word.top >= room.top && word.bottom + GAP > room.bottom - maxHeight) {
-    const lowered = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
-    // A column of vertical text cannot be scrolled up: a word low in it that the lowered sheet would still cover
-    // gets the sheet at the top of the room instead, where there is more room above the word than below it.
-    const above = word.top - GAP - room.top;
-    if (vertical && word.bottom + GAP > room.bottom - lowered && above > room.bottom - word.bottom - GAP) {
-      return { left: area.left, width: area.right - area.left, top: room.top, maxHeight: Math.max(0, Math.min(maxHeight, above)) };
-    }
-    maxHeight = lowered;
+    const belowWord = room.bottom - word.bottom - GAP;
+    maxHeight = vertical ? belowWord : Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), belowWord);
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
 }
@@ -123,32 +116,6 @@ export function revealScroll(word: Box, room: Box, sheetTop: number): number {
   if (word.top < room.top) return word.top - room.top - GAP;
   if (word.bottom + GAP <= sheetTop) return 0;
   return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
-}
-
-/**
- * A phone's panel in vertical text (story V1): a column on the right, over the columns already read, from below the
- * book's name to above the footline (`room`), its full height. On the left (`onLeft`) when the word's column cannot
- * be moved clear of the right (the first columns of a chapter); it then lies over columns ahead.
- */
-export function placeSide(room: Box, area: Box, onLeft = false): Placement {
-  const width = Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left));
-  return { left: onLeft ? area.left : area.right - width, width, top: room.top, maxHeight: Math.max(0, room.bottom - room.top) };
-}
-
-/**
- * How far to scroll the columns of vertical text so that a word's column stands clear of the panel beside them, in
- * px of scrollLeft (a positive amount moves the columns to the left, back towards the start); 0 when it already is.
- * `back` is how far the scroller can go back. Null when the column cannot be moved clear of a panel on the right.
- */
-export function sideScroll(word: Box, area: Box, back: number): number | null {
-  const edge = area.right - Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left)) - GAP;
-  if (word.right > edge) {
-    const wanted = word.right - edge;
-    return wanted <= back ? wanted : null;
-  }
-  // A column cut by the left edge comes forward just enough to show.
-  if (word.left < area.left + GAP) return word.left - (area.left + GAP);
-  return 0;
 }
 
 /** The sheet's large height: up to 90 % of the visible height, below the top bar, and never less than the default height `rest`. */

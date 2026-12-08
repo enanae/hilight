@@ -1,10 +1,10 @@
 /**
  * A word opened from Vocabulary (stories VT6, VT15): In context one sentence at a time, Other forms as a conjugation
- * table, the words before and after it, Back to list.
+ * table, Back to list (no stepping to the words before and after it: Ane, 8 Dec).
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WordSheet, type WordSteps } from '../src/app/components/vocab/WordSheet';
+import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { forms } from '../src/phrases/forms';
 import type { Book } from '../src/types';
 
@@ -28,8 +28,6 @@ function bookOf(blocks: string[]): Book {
   return { sectionCount: 1, toc: [], textBlocks: async () => blocks } as unknown as Book;
 }
 
-const NO_STEPS: WordSteps = { previous: null, next: null, orderName: 'Recent', onStep: () => {} };
-
 function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | null }) {
   const group = { key: 'cantar', words: [{ word: 'cantar', level: 1 as const }] };
   return render(
@@ -41,7 +39,6 @@ function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | 
       chapterOf={null}
       onReadThere={() => {}}
       family={null}
-      steps={NO_STEPS}
       backLabel="Back to list"
       onBack={() => {}}
       onOpenWord={() => {}}
@@ -119,15 +116,13 @@ describe('Other forms of a noun or adjective (VT17)', () => {
 });
 
 describe('the last row', () => {
-  it('steps to the words before and after it in the list, greyed out at an end, with Back to list between', () => {
-    const onStep = vi.fn();
+  it('holds Back to list alone: no stepping to the words before and after it in the list', () => {
     const onBack = vi.fn();
-    sheet({ book: null, steps: { previous: 'bailar', next: null, orderName: 'A to Z', onStep }, onBack });
+    sheet({ book: null, onBack });
     // The line under the "Aa" samples names the level and says whose it is (iPhone-native round, Row 3).
     expect(document.querySelector('.level-band-chosen')?.textContent).toBe('Unknown · your level for this word');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous word: bailar' }));
-    expect(onStep).toHaveBeenCalledWith('bailar');
-    expect(screen.getByRole('button', { name: 'Next word' })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: /^(Previous|Next) word/ })).toBeNull();
+    expect([...document.querySelectorAll('.vt-word-nav button')].map((b) => b.textContent)).toEqual(['Back to list']);
     fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));
     expect(onBack).toHaveBeenCalled();
   });

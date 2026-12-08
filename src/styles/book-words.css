@@ -88,6 +88,11 @@
   background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
   background-position: 0 50%, 0 50%, 50% 50%;
 }
+/* Vertical Chinese (story VR5): the line on the column's right, since a line on the left traditionally marks a name;
+   back on the left where the word carries a reading (zhuyin or pinyin as ruby), which takes the right. */
+:host([data-writing='vertical-rl']) #hilight-book .hl-word:lang(zh):not(:has(rt)) {
+  background-position: 100% 50%, 100% 50%, 50% 50%;
+}
 :host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]) {
   text-decoration: none;
   background-image: repeating-linear-gradient(to bottom, var(--name) 0 1px, transparent 1px 3px);

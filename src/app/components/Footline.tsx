@@ -8,8 +8,6 @@
  */
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
-import { sidePanelOpen } from '../side-panel';
-import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -32,6 +30,8 @@ import { pointsWithMouse } from '../input-modality';
 import { readingHand } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
 import { Icon, type IconName } from './Icon';
+import { useMediaQuery } from '../use-media';
+import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 
 interface Place {
   icon: IconName;
@@ -90,13 +90,12 @@ function closeOver(): void {
 export function Footline() {
   const book = reader.book.value;
   const open = deskOpen.value;
-  // A word's panel beside the columns of vertical text (story V1) is closed here too, where ⋯ was.
-  const beside = sidePanelOpen.value;
-  const closes = open || openedFromDesk() || beside;
+  const closes = open || openedFromDesk();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
   const focusFirst = useRef(false);
+  const pagedScreen = useMediaQuery(PAGED_SCREEN);
   // The phone's back closes the menu (CF8).
   useBackCloses(open, () => (deskOpen.value = false));
 
@@ -144,7 +143,6 @@ export function Footline() {
     );
   }
   const toggle = (event: MouseEvent) => {
-    if (beside && !open) return closePopup();
     if (closes) return closeOver();
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;
@@ -152,6 +150,8 @@ export function Footline() {
   };
   // The keys only where there is a keyboard to press them.
   const keys = pointsWithMouse();
+  // Vertical text on a phone turns whole pages: a round ‹ at the line's start turns to the next one (story VR8).
+  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null;
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -160,7 +160,8 @@ export function Footline() {
   };
 
   return (
-    <div ref={root} id="footline" class={open ? 'footline desk-open' : 'footline'}>
+    <div ref={root} id="footline" class={['footline', open && 'desk-open', paged && 'footline-paged'].filter(Boolean).join(' ')}>
+      {paged && <PageButton />}
       {open && (
         // Grows up from ⋯, which has become Close in the same spot (SP4); with the left-handed setting, at the left.
         <nav id="desk" class={readingHand.value === 'left' ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
@@ -204,6 +205,28 @@ export function Footline() {
       </button>
       <AnalyserAnnouncer />
     </div>
+  );
+}
+
+/**
+ * The round ‹ at the start of the bottom line in vertical text on a phone (story VR8): it turns to the next page, to
+ * the left, as a swipe from left to right does. Until it is first pressed, "Next page" stands beside it.
+ */
+function PageButton() {
+  const named = !pageButtonUsed.value;
+  return (
+    <button
+      type="button"
+      class={named ? 'footline-page footline-page-named' : 'footline-page'}
+      aria-label="Next page"
+      onClick={() => {
+        notePageButtonUsed();
+        void reader.pageForward();
+      }}
+    >
+      <Icon name="chevron-left" size={18} />
+      {named && <span aria-hidden="true">Next page</span>}
+    </button>
   );
 }
 

@@ -4,7 +4,7 @@
  * to two short lines once the page below is scrolled, keeping the level row. Three file tabs join that bar to the
  * page, which alone scrolls: In context (the book's sentences one at a time, "9 of 46" and the chapter), Other forms (a
  * conjugation table where the language has one, seen forms wearing their highlight) and Family (the tree). The last
- * row steps to the words before and after it in the list's order, with Back to list between them.
+ * row is Back to list.
  */
 import { shownForm } from '../../../vocab/shown-forms';
 import type { ComponentChildren, JSX } from 'preact';
@@ -27,15 +27,12 @@ import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
-import { LevelRow, SheetFrame, type SheetSteps } from './SheetFrame';
+import { LevelRow, SheetFrame } from './SheetFrame';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { WordHistory } from './WordHistory';
 
 export type WordTab = 'context' | 'forms' | 'family';
-
-/** The words either side of the open one in the list, and how to go to them. */
-export type WordSteps = SheetSteps;
 
 interface Props {
   group: WordGroup;
@@ -48,7 +45,6 @@ interface Props {
   onReadThere(occurrence: Occurrence): void;
   /** The family tree, or null where the language has no family data (story Q7): then there is no Family tab. */
   family: ComponentChildren | null;
-  steps: WordSteps;
   /** "Back to list", or "Back to hacer" for a relative opened from a family. */
   backLabel: string;
   onBack(): void;
@@ -81,9 +77,7 @@ export function WordSheet(props: Props): JSX.Element {
       tab={tab}
       onTab={(next) => setTab(next)}
       tabsLabel="About this word"
-      steps={props.steps}
       noun="word"
-      language={language}
       backLabel={props.backLabel}
       onBack={props.onBack}
     >

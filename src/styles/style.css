@@ -443,6 +443,30 @@ input[type='range'] {
   translate: var(--hl-block-shift, none);
   transition: translate 0.3s ease;
 }
+/* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
+   less the footline it lies over, so that the panel opens over empty paper and no text moves. The columns end 16 px
+   above it, past their own 32 px ends (book-theme.css). */
+@media (max-width: 599px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    bottom: max(0px, var(--hl-low-panel, 206px) - var(--hl-foot-h) - 16px);
+  }
+}
+/* Whole pages (story VR7, vertical-pages.ts): a swipe turns the page, so the scroller does not pan under the finger, and
+   the edge of the next page's first column, which the screen would show past this page's end, is hidden. */
+.epub-scroller[data-pages] {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: auto;
+  --hl-page-mask: linear-gradient(
+    to left,
+    transparent var(--hl-page-hide-right, 0px),
+    #000 var(--hl-page-hide-right, 0px),
+    #000 calc(100% - var(--hl-page-hide-left, 0px)),
+    transparent calc(100% - var(--hl-page-hide-left, 0px))
+  );
+  -webkit-mask-image: var(--hl-page-mask);
+  mask-image: var(--hl-page-mask);
+}
 /* On a computer (story V5, Ane's 5B): one block of about 16 columns in the middle of the window, with margins at
    both sides, scrolling to the left as on a phone. A column is the book's size times its leading (2, book-theme.css). */
 @media (min-width: 600px) {
@@ -2055,17 +2079,6 @@ kbd,
 }
 .hl-popup-sheet .hl-popup-close {
   top: var(--space-6);
-}
-/* At the top of the room, under the toolbar (a word low in a column of vertical text): rounded at the bottom, no handle. */
-.hl-popup-sheet.hl-popup-sheet-top {
-  border-top: none;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-5);
-}
-.hl-popup-sheet.hl-popup-sheet-top .hl-popup-close {
-  top: var(--space-4);
 }
 /* The menu, below its button at the header's end (or above it where the screen ends first). */
 .hl-popup-menu-wrap {

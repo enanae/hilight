@@ -150,7 +150,8 @@ export async function eachWordOpensLow(ctx) {
 }
 
 export async function aLearningWordShowsShowDefinitionInTheLine(ctx) {
-  const page = await openCasa(ctx);
+  // The test on Learning words is a setting, off unless turned on (Ane, 8 Dec).
+  const page = await openCasa(ctx, { setup: `try { localStorage.setItem('hilight-test-learning-words', 'on'); } catch {}` });
   const first = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.click(first.close.x, first.close.y);

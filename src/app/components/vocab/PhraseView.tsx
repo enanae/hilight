@@ -3,8 +3,7 @@
  * phrase never opens a second sheet on top of the first. The top bar, on the desk tone, holds the phrase in its mark,
  * its definition (or why it has none, with Get it), the reader's note and "Your level for this phrase". Two file tabs
  * join it to the paper page: In context (the sentence it was saved from, the phrase marked, and the book) and Words
- * (each of its words wearing its own mark; a tap opens the word). The last row steps to the phrases before and after
- * it in the list.
+ * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
@@ -14,7 +13,7 @@ import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
-import { LevelRow, SheetFrame, type SheetSteps } from './SheetFrame';
+import { LevelRow, SheetFrame } from './SheetFrame';
 
 type PhraseTab = 'context' | 'words';
 
@@ -25,13 +24,12 @@ const TABS: readonly (readonly [PhraseTab, string])[] = [
 
 export function PhraseView(props: {
   row: SavedPhrase;
-  steps: SheetSteps;
   onChoose(level: Level): void;
   onOpenWord(word: string): void;
   onForget(): void;
   onBack(): void;
 }): JSX.Element {
-  const { row, steps } = props;
+  const { row } = props;
   const [tab, setTab] = useState<PhraseTab>('context');
   useEffect(() => setTab('context'), [row.id]);
   return (
@@ -44,9 +42,7 @@ export function PhraseView(props: {
       tab={tab}
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
-      steps={steps}
       noun="phrase"
-      language={row.language}
       backLabel="Back to list"
       onBack={props.onBack}
     >
