@@ -308,7 +308,8 @@ function tabAmongBars(event: KeyboardEvent): boolean {
   let to: HTMLElement | null = null;
   if (target === title && !shelfOpen.value) to = footline;
   else if (event.shiftKey && target === footline && !deskOpen.value) to = title;
-  else if (event.shiftKey && !onABar(target)) to = footline;
+  // Inside Contents or Vocabulary beside the page, Shift+Tab goes back along the panel's own controls.
+  else if (event.shiftKey && !onABar(target) && !target?.closest('#toc-panel, #vocab-panel')) to = footline;
   if (!to) return false;
   event.preventDefault();
   to.focus({ preventScroll: true });

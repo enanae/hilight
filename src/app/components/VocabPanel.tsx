@@ -70,7 +70,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
 import { howToMarkAWord } from '../gesture-scheme';
-import { pointsWithMouse } from '../input-modality';
+import { lastInput, pointsWithMouse } from '../input-modality';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
@@ -597,10 +597,17 @@ export function VocabPanel(): JSX.Element {
   useCompactBar(listScroll, shortcuts, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
+  const rows = keyState.current.rows;
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
     focused,
+    // The list's one Tab stop (roving tabindex): the row the keys are on, else the first row.
+    tabStop: focused !== null && rows.includes(focused) ? focused : (rows[0] ?? null),
+    // A row reached with Tab is the row the keys are on, so that ↑, ↓, Enter and the digits go on from it.
+    onFocusRow: (key) => {
+      if (lastInput() === 'keyboard' && key !== focused) setFocused(key);
+    },
     onOpen: chosen ? toggleChosen : openWord,
     hasNote: (word) => notes.get(lang, word) !== null,
     ...(order === 'frequent' && { timesOf: countFrom }),
