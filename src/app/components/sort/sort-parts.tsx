@@ -5,7 +5,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
-import { metLine, shownWord, type Outcome, type SortItem } from '../../../pile/pile';
+import { shownWord, type Outcome, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
 import { levels } from '../../state';
 import { BookTrack } from '../vocab/BookTrack';
@@ -95,7 +95,7 @@ export function pieceOf(sentence: string, lang: string, matches: (key: string) =
 }
 
 /**
- * The word in large type, how often it was met, and the strip of where. `children` (a Not sure card's definition, once
+ * The word in large type and the strip of where it is met (the dots say how often; no line of text repeats it, Ane 8 Dec). `children` (a Not sure card's definition, once
  * asked for) go right under the word, where the Vocabulary word page and the word panel put a definition.
  */
 export function WordHead({ item, children }: { item: SortItem; children?: ComponentChildren }): JSX.Element {
@@ -103,7 +103,6 @@ export function WordHead({ item, children }: { item: SortItem; children?: Compon
     <>
       <div class="sort-word">{shownWord(item)}</div>
       {children}
-      <p class="sort-met">{metLine(item)}</p>
       {item.places.length > 0 && <BookTrack places={item.places} current={-1} readTo={item.readTo} onPick={() => {}} />}
     </>
   );
