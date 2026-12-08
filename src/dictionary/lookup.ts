@@ -335,15 +335,14 @@ async function findAs(
     result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
     if (!notFound(result)) break;
   }
-  if (notFound(result) && !exact) {
-    const forms = fallbackForms(language, word)
-      .filter((form) => !firstForms.includes(form))
-      .slice(0, fallbackLimit(language));
-    result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
+  const otherForms = exact ? [] : fallbackForms(language, word).filter((form) => !firstForms.includes(form));
+  if (notFound(result) && otherForms.length > 0) {
+    result = await firstSettled(otherForms.slice(0, fallbackLimit(language)).map((form) => formLookup(language, form, template, limit)), signal);
   }
-  if (notFound(result) && vowelled) {
-    // No line of the page has the printed vowels and no other form has an entry: Wiktionary may just not list this
-    // form (أُحِبُّ "I love" is on أحب only as the verb أَحَبَّ "he loved"), so the whole page is better than nothing.
+  if (notFound(result) && vowelled && !exact && otherForms.length === 0) {
+    // No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is
+    // still its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ
+    // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
   }
   if (notFound(result) && !template && !exact) {

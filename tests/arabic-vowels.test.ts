@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { lookupWord } from '../src/dictionary/lookup';
 import { sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
 import { entryFrom, type Section } from '../src/dictionary/wiktionary';
@@ -125,5 +126,9 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     const result = await lookupWord('ar', 'أحب', { printed: 'أُحِبُّ' });
     vi.unstubAllGlobals();
     expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['to love, to like']);
+    // Only a word with nothing joined to it: the others go on to their other forms (بِ + طَرِيق "by way of").
+    expect(fallbackForms('ar', 'أحب')).toEqual([]);
+    expect(fallbackForms('ar', 'أنظر')).toEqual([]);
+    for (const joined of ['بطريق', 'لهم', 'علي', 'تمكننا', 'تعطينا']) expect(fallbackForms('ar', joined).length, joined).toBeGreaterThan(0);
   });
 });

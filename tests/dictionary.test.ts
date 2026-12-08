@@ -503,7 +503,13 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'كَلاَمَهَا')).toEqual(['كلامها', 'كلام', 'لامها', 'لام']);
     expect(fallbackForms('ar', 'وَسَتَدْفَعِينَ')).toEqual(['وستدفعين', 'ستدفعين', 'ستدفع', 'تدفعين', 'تدفع']);
     expect(fallbackForms('ar', 'أَنَّكِ')).toEqual(['أنك', 'أن']);
-    expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من']);
+    expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من', 'منى']);
+    // A final ى is written ي before a pronoun, and with ـي the two are one doubled ي.
+    expect(fallbackForms('ar', 'عَلَيْهِ')).toEqual(['عليه', 'علي', 'على']);
+    expect(fallbackForms('ar', 'عَلَيَّ')).toEqual(['علي', 'عل', 'على']);
+    // A one-letter preposition with only a pronoun is the preposition.
+    expect(fallbackForms('ar', 'لَهُمْ')).toEqual(['لهم', 'ل']);
+    expect(fallbackForms('ar', 'بِهَا')).toEqual(['بها', 'ب']);
     expect(fallbackForms('ar', 'بِبُطْءٍ')).toEqual(['ببطء', 'بطء']);
   });
 

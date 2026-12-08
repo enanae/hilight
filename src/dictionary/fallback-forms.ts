@@ -29,15 +29,28 @@ const ARABIC_ENDINGS: [RegExp, string][] = [
 const letters = (word: string) => [...word].length;
 
 /**
- * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ. A
- * feminine ending is written ت before a pronoun (صَدِيقَتِي), so a stem ending in ت is also given with ة after it.
+ * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ.
+ * Some last letters are written otherwise before a pronoun, so the stem is also given as the dictionary writes it:
+ * - a feminine ending ة is written ت (صَدِيقَتِي), so a stem ending in ت is also given with ة;
+ * - a final ى is written ي (عَلَيْهِ is عَلَى with ـهِ), and with the pronoun ـي the two are one doubled ي (عَلَيَّ).
  */
 function withoutPronoun(word: string): string[] {
   // The longest pronoun that leaves a stem: مِنِّي is مِنْ with ـي, not م with ـنِي.
   const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
   if (!pronoun) return [];
   const stem = word.slice(0, -pronoun.length);
-  return stem.endsWith('ت') ? [stem, `${stem.slice(0, -1)}ة`] : [stem];
+  if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
+  if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
+  return pronoun === 'ي' ? [stem, `${stem}ى`] : [stem];
+}
+
+/**
+ * The one-letter preposition of a word that is only a preposition and a joined pronoun (لَهُمْ "for them", بِهَا
+ * "with it", كَهُوَ is not written so): Wiktionary has the preposition under the letter's own page.
+ */
+function prepositionOnly(word: string): string[] {
+  const [first = '', ...rest] = [...word];
+  return /^[بل]$/.test(first) && ARABIC_PRONOUNS.includes(rest.join('')) ? [first] : [];
 }
 
 /** The word without its first dual, plural or feminine ending, or the word. */
@@ -77,7 +90,7 @@ function arabicForms(word: string): string[] {
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
   const front = withoutFront(base);
   const forms = [bare, ...withoutBack(base), ...(front === base ? [] : withoutBack(front))];
-  return [...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS);
+  return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
 /** The word with its first letter in upper case: German nouns are written so, and Wiktionary's page names are case-sensitive. */
