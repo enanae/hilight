@@ -693,13 +693,13 @@
   background: var(--surface);
 }
 /* A card beside the word has no handle: its top row is as tall as its Undo, so that it fits as much above the word. */
-.hl-popup.word-panel:not(.hl-popup-sheet, .hl-popup-side) {
+.hl-popup.word-panel:not(.hl-popup-sheet) {
   --top-row: 36px;
 }
 /* On its Fix tab, a card's empty top row shrinks to a 12 px margin: above a word in a chapter's first lines the tools then show
    whole. The card's height is held, so a message coming takes the room from the body and the tabs, levels and ‹ Close ›
    stay under the pointer. */
-.hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet, .hl-popup-side):has(> .word-panel-state-empty) {
+.hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
   --top-row: 12px;
 }
 .hl-popup-sheet.word-panel {
@@ -1262,7 +1262,7 @@
   height: 1.625rem;
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
-  font-family: var(--font-book);
+  font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1;
@@ -1303,6 +1303,19 @@
   color: var(--text);
 }
 
+/* In vertical text the sample wears the Unknown line beside it, as the page's columns do (VR4): on the left in Japanese,
+   on the right in Chinese (VR5). */
+.word-panel .level-band[data-mark-side] .level-mark {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-position: 0 50%, 0 100%, 0 0;
+  background-size: max(2px, var(--unknown-line-width)) 80%, 100% var(--mark-edge-width), 100% 100%;
+  background-repeat: no-repeat;
+}
+.word-panel .level-band[data-mark-side='right'] .level-mark {
+  background-position: 100% 50%, 0 100%, 0 0;
+}
+
 /* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). */
 .hl-popup-moves.panel-nav {
   display: grid;
@@ -1335,11 +1348,6 @@
   font-size: var(--text-lg);
   cursor: pointer;
 }
-/* Beside the columns of vertical text (V1) the footline's Close closes the panel: the space between the arrows stays empty. */
-span.panel-nav-close {
-  border: 0;
-  background: none;
-}
 
 /* Writing a note with a phone's keyboard up: the sheet stands on the keyboard, with the field and the tabs only. */
 .word-panel-over-keyboard .word-panel-band,
@@ -1347,74 +1355,35 @@ span.panel-nav-close {
   display: none;
 }
 
-/* Beside the columns of vertical text on a phone (story V1, study 1A): a column on the right over the columns already
-   read, from below the book's name to above the footline. The same parts in the same order as the bottom panel; the
-   tabs wrap to two rows, the levels stand one above another, and Close is the footline's. */
-.hl-popup-sheet.hl-popup-side.word-panel {
-  --panel-gutter: 12px;
-  border: none;
-  border-left: 1px solid var(--border);
-  border-radius: 0;
-  box-shadow: -6px 0 20px rgba(0, 0, 0, 0.08);
-  padding: var(--top-row) 0 0;
-}
-.hl-popup-side.hl-popup-side-left.word-panel {
-  border-left: none;
-  border-right: 1px solid var(--border);
-  box-shadow: 6px 0 20px rgba(0, 0, 0, 0.08);
-}
-.hl-popup-side .word-panel-head {
-  flex-wrap: wrap;
-  row-gap: 4px;
-}
-/* The sentence runs to its end here (V1), and in the sheet at its large height the definition and the sentence too
-   (bug check, 4 Dec: the tall sheet kept them cut at three lines over an empty half): the body scrolls if it must. */
+/* In the sheet at its large height the definition and the sentence run to their ends (bug check, 4 Dec: the tall
+   sheet kept them cut at three lines over an empty half): the body scrolls if it must. */
 .hl-popup-sheet-large .here-sense,
 .hl-popup-sheet-large .here-context,
-.hl-popup-sheet-large .here-sentence .sentence-translation-text,
-.hl-popup-side .here-context {
+.hl-popup-sheet-large .here-sentence .sentence-translation-text {
   display: block;
   -webkit-line-clamp: unset;
   line-clamp: none;
 }
-.hl-popup-side .here-translate {
-  align-self: stretch;
-  justify-content: center;
+/* In vertical text each step button names the word it goes to, beside its arrow (VR3): "˄ 朝", "毎日 ˅". The button
+   grows to a pill for the word; the book's face, so that the word reads as the one on the page. */
+.hl-popup-moves.panel-nav.panel-nav-vertical {
+  grid-template-columns: auto 1fr auto;
 }
-/* A flex item, the button's text cannot be cut by a span and keep its space: the two labels, one shown. */
-.here-translate-short,
-.hl-popup-side .here-translate-long {
-  display: none;
-}
-.hl-popup-side .here-translate-short {
-  display: inline;
-}
-.hl-popup-side .level-band-row {
-  flex-direction: column;
-}
-.hl-popup-side .level-band-row > button {
-  flex: none;
-  border-left: none;
-  border-top: 1px solid var(--border-control);
-}
-.hl-popup-side .level-band-row > :first-child {
-  border-top: none;
-}
-.hl-popup-side .level-band-gap {
-  width: auto;
-  height: 8px;
-  border-left: none;
-  border-top: 1px solid var(--border-control);
-}
-/* The arrows in vertical text carry a small "next" and "back" under them (V1). */
 .panel-nav-vertical .panel-nav-arrow {
-  flex-direction: column;
-  gap: 0;
-  line-height: 1;
+  width: auto;
+  min-width: var(--target-min);
+  max-width: 7.5em;
+  padding-inline: var(--space-4);
+  gap: var(--space-2);
 }
-.panel-nav-label {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+.panel-nav-word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--book-lang-family);
+  font-size: var(--text-lg);
+  line-height: 1;
 }
 
 /* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
@@ -1776,20 +1745,20 @@ span.panel-nav-close {
 }
 /* The bottom band stays on the sheet's bottom edge while the sheet is taller or shorter than what it holds (the line
    giving way to the whole panel under the finger, LP3): what does not fit goes out at the top, hidden. */
-.hl-popup-sheet.word-panel:not(.hl-popup-cramped):not(.hl-popup-side) {
+.hl-popup-sheet.word-panel:not(.hl-popup-cramped) {
   justify-content: flex-end;
 }
 .hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
   overflow: clip;
 }
 /* Held in the left hand (LP7): › at the left edge, ‹ at the right, Close between them; on a phone's sheet only. */
-.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :first-child {
+.hl-popup-sheet .panel-nav-left-hand > :first-child {
   order: 3;
 }
-.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :nth-child(2) {
+.hl-popup-sheet .panel-nav-left-hand > :nth-child(2) {
   order: 2;
 }
-.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :last-child {
+.hl-popup-sheet .panel-nav-left-hand > :last-child {
   order: 1;
 }
 

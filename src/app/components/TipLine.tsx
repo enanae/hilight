@@ -22,7 +22,7 @@ export function TipLine() {
   useLayoutEffect(() => {
     if (!visible) return;
     const place = () => {
-      const sheet = document.querySelector<HTMLElement>('.hl-popup-sheet:not(.hl-popup-side)');
+      const sheet = document.querySelector<HTMLElement>('.hl-popup-sheet');
       setAbove(sheet ? Math.round(window.innerHeight - sheet.getBoundingClientRect().top + GAP) : null);
     };
     place();

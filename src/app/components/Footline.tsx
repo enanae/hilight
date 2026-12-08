@@ -8,8 +8,6 @@
  */
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
-import { sidePanelOpen } from '../side-panel';
-import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -90,9 +88,7 @@ function closeOver(): void {
 export function Footline() {
   const book = reader.book.value;
   const open = deskOpen.value;
-  // A word's panel beside the columns of vertical text (story V1) is closed here too, where ⋯ was.
-  const beside = sidePanelOpen.value;
-  const closes = open || openedFromDesk() || beside;
+  const closes = open || openedFromDesk();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
@@ -144,7 +140,6 @@ export function Footline() {
     );
   }
   const toggle = (event: MouseEvent) => {
-    if (beside && !open) return closePopup();
     if (closes) return closeOver();
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;

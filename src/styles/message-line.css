@@ -176,3 +176,12 @@
   bottom: auto;
   top: calc(100% + 4px);
 }
+
+/* In vertical text × goes to the far right, after Undo (VR6): at the left end it sat just above the page button in the
+   bottom line, and readers pressed one for the other. With the left hand it stays at the right, away from that corner. */
+.message-line-vertical .message-line-close {
+  order: 10;
+}
+.message-line-vertical.message-line-left-hand .message-line-close {
+  order: -1;
+}
