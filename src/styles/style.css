@@ -23,6 +23,12 @@ html, body {
   color: var(--text);
   line-height: 1.5;
 }
+/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
+   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
+html[data-top='desk'],
+html[data-top='desk'] > body {
+  background: var(--desk);
+}
 
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
 /* In an app opened from the iPhone's Home Screen, iOS draws a blur of its own over the top of the page, under the
