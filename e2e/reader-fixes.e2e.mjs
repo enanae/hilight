@@ -208,7 +208,8 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
             more: y('.word-panel-tabs'),
             close: y('.panel-nav-close'),
             levels: y('.level-band'),
-            scrolls: body.scrollHeight > body.clientHeight + 1,
+            // The page lists every sentence under the word's own view (WP7), so the body scrolls; that view is whole.
+            scrolls: (p.querySelector('.here-view')?.getBoundingClientRect().bottom ?? 0) > body.getBoundingClientRect().bottom + 1,
             parts: { popup: h(':scope'), style: p.style.height, head: h('.hl-popup-head'), controls: h('.hl-popup-controls'), state: h('.hl-popup-state'), body: h('.hl-popup-body') },
           };
         });
@@ -234,7 +235,7 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);
       ctx.measure(`sheet | tabs top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
-      assert.ok(!next.scrolls, `the next word (${next.label}) has a long definition, and Here still does not scroll`);
+      assert.ok(!next.scrolls, `the next word (${next.label}) has a long definition, and Here is still whole without scrolling`);
       for (const [name, m] of [['loaded', after], ['next', next]]) {
         assert.ok(Math.abs(m.more - first.more) < 0.5, `the tabs stay: ${first.more} at first paint, ${m.more} ${name} (${JSON.stringify(first.parts)} → ${JSON.stringify(m.parts)})`);
         assert.ok(Math.abs(m.close - first.close) < 0.5, `close stays (${name})`);

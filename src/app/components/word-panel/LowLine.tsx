@@ -4,6 +4,7 @@
  * A covered definition (Recall, or "Show the definition: When I tap") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import { isRightToLeft } from '../../../text/script';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
@@ -100,7 +101,8 @@ export function LowLine(props: {
   return (
     <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} onClick={onOpen}>
       <div class="word-panel-low-line">
-        <div class="word-panel-low-row">
+        {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
+        <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           {/* It names the sheet, as the heading of the full panel does. */}
           {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
           {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
@@ -157,7 +159,7 @@ export function LowLine(props: {
               Show definition
             </button>
           ) : (
-            <span class="word-panel-low-gloss">{lineText(result, sense, machine)}</span>
+            <span class="word-panel-low-gloss" dir="auto">{lineText(result, sense, machine)}</span>
           )}
         </div>
         {/* The line's end (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is
