@@ -33,7 +33,7 @@ export function privacyPage({ icon, contactFoot }) {
 
 <section class="block">
   <div class="section-ic"><div class="ic">${icon('back-up')}</div><h2>Backups</h2></div>
-  <p>Your words and books are kept in your browser on this device. If you clear your browser data for this site, they are deleted. Save a backup file to keep a copy, or to move your words to another device.</p>
+  <p>Your words and books are kept in your browser on this device. If you clear your browser data for this site, they are deleted. Save a backup file to keep a copy, or to move your words to another device. <a href="../help/#backup">How to make a backup</a></p>
 </section>
 
 ${contactFoot('Questions about privacy?', false)}

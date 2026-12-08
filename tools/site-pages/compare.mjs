@@ -45,7 +45,7 @@ export function comparePage({ icon, contactFoot }) {
 <p class="note">Checked in December 2026. Prices and plans change; tell me if something here is out of date.</p>
 
 <div class="pick">
-  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read EPUB books</li><li>want it free, with no account and no limits</li><li>read on one device only</li></ul></div>
+  <div class="card"><h3>${icon('open-book')}Choose HiLight if you…</h3><ul><li>read EPUB books</li><li>want it free, with no account and no limits</li><li>read on one device only</li></ul><p><a href="../features/">See all of HiLight’s features</a></p></div>
   <div class="card"><h3>${icon('search')}Choose another app if you…</h3><ul><li>read web articles or watch videos</li><li>need sync across devices</li><li>want full texts read aloud</li></ul></div>
 </div>
 ${contactFoot('Switching from one of these and missing a feature? Send a feature request.', false)}

@@ -106,5 +106,6 @@ function backup() {
 <ol class="steps">
   <li>On the start page, open <b>Backups</b> and save a backup file.</li>
   <li>To restore a backup, open the file in the same place. HiLight shows you what will change before anything is changed.</li>
-</ol>`;
+</ol>
+<p>Read more about what is stored on your device on the <a href="../privacy/">Privacy</a> page.</p>`;
 }
