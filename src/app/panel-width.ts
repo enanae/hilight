@@ -17,6 +17,9 @@ export const BOOK_ROOM_REM = 22.5;
 /** One press of an arrow key on the edge. */
 export const KEY_STEP_PX = 16;
 
+/** Vocabulary with a word open beside its list (VT10): a width of its own, kept apart from the list's alone. */
+export const VOCAB_WORD_PLACE = 'vocab-word';
+
 /** How far a place's edge may be dragged, in rem, where its own width is not the narrowest. */
 export interface WidthLimits {
   min: number;
@@ -25,9 +28,14 @@ export interface WidthLimits {
 
 /**
  * Places whose edge drags both ways from their own width. Sort shows its list (12.5rem) beside the card: at 30rem the
- * card keeps 17.5rem; at 60rem the panel is as wide as Vocabulary with a word open beside its list.
+ * card keeps 17.5rem; at 60rem the panel is as wide as Vocabulary with a word open beside its list. Vocabulary with a
+ * word open beside its list (VT10) opens at 48rem and drags between 40rem (the list keeps 21.25rem, the word 18.75rem,
+ * about a phone's width) and 60rem (Ane 8 Dec: 60rem was too wide, and its edge could not be dragged narrower).
  */
-export const PLACE_LIMITS_REM: Readonly<Record<string, WidthLimits>> = { sort: { min: 30, max: 60 } };
+export const PLACE_LIMITS_REM: Readonly<Record<string, WidthLimits>> = {
+  sort: { min: 30, max: 60 },
+  [VOCAB_WORD_PLACE]: { min: 40, max: 60 },
+};
 
 /**
  * The narrowest and widest the panel may be, in pixels, for a window of that width and a rem of that size. Without
