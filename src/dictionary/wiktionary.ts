@@ -292,6 +292,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".
+  const seeAlso = ownMeanings ? definitions.find((d) => d.pointer && d.lemma)?.lemma : undefined;
+  if (seeAlso && seeAlso !== word) entry.seeAlso = seeAlso;
   const first = kept[0];
   // Of several forms it may be (vive: vivar, vivir), a common one before Wiktionary's order (walk of 6 Dec).
   if (first?.formOf && first.lemma) entry.lemma = kept.flatMap((d) => (d.formOf && d.lemma ? [d.lemma] : [])).find(prefer) ?? first.lemma;

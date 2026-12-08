@@ -133,6 +133,11 @@ export interface DictionaryEntry {
   /** Set when the word is an inflected form: its dictionary form and that form's definitions. */
   lemma?: string;
   lemmaDefinitions?: Definition[];
+  /**
+   * The word a line of the entry points to without making this word its form ("alternative form of gern", "short for
+   * 日曜日"), when the entry has meanings of its own: its definitions come as lemmaDefinitions, after the word's own.
+   */
+  seeAlso?: string;
 }
 
 export type LookupResult =

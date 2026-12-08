@@ -20,6 +20,13 @@ describe("the Forms tab's first line", () => {
     expect(container.querySelector('.forms-what')?.textContent).toBe('일부러 is the dictionary form.');
   });
 
+  it('does not take a noun\'s capital in the dictionary\'s entry for another form (first-page check: Schwester is a form of Schwester)', () => {
+    language.value = 'de';
+    const entry = { word: 'Schwester', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'sister' }] };
+    const { container } = render(<FormsView word="schwester" printed="Schwester" entry={entry} />);
+    expect(container.querySelector('.forms-what')?.textContent).toBe('Schwester is the dictionary form.');
+  });
+
   it('does not take a capital letter for another form', () => {
     language.value = 'de';
     const { container } = render(<FormsView word="garten" printed="Garten" entry={null} />);

@@ -344,6 +344,14 @@ describe('wiktionary parsing', () => {
     expect(entry?.lemma).toBe('فخر');
   });
 
+  it('offers the meanings of the word a pointer line names, after the word\'s own (first-page check: gerne, gern)', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+    const gerne: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-de-gerne.json', 'utf8'));
+    const entry = parseWiktionary(gerne, 'de', 'gerne');
+    expect(entry?.lemma).toBeUndefined();
+    expect(entry?.seeAlso).toBe('gern');
+  });
+
   it('leads an Arabic form to its dictionary form\'s page when that starts with a hamza letter (first-page check, 8 Dec 2026)', async () => {
     // The live answer for يريد: "inflection of أَرَادَ", whose page is أراد. Taking every mark off the link text alone
     // dropped the hamza too (اراد), so the vowelled text was asked for and had no page.

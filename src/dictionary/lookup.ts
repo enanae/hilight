@@ -53,7 +53,7 @@ const cached = cachedEntry;
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
   // The entry's dictionary form; else the word another line names it a form of ("era": a noun, and a form of ser), so
   // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
-  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma;
+  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
   if (!lemma || lemma === entry.word) return;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
