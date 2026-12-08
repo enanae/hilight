@@ -22,7 +22,7 @@ import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { shortMeaning, threeChoices } from '../../practice/choices';
 import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { practicePhrases, sessionSize } from '../../practice/settings';
+import { WARM_UP_MOST, practicePhrases, sessionSize } from '../../practice/settings';
 import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -34,7 +34,7 @@ import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
-import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpEmptyReason, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -147,7 +147,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return anyItems();
   }
 
-  function start(chosen: Source = source, size: number = sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
+  /** A warm-up chosen here takes the pages' words, up to WARM_UP_MOST; any other session the size chosen (GP1). */
+  function start(chosen: Source = source, size: number = chosen === 'ahead' ? WARM_UP_MOST : sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
     setPaused(null);
@@ -360,7 +361,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
 
   // Enter on the start screen presses Start, also while the focus is still on the close button where the dialog put
   // it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
-  const available = run ? 0 : itemsOf(source).length;
+  // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
+  const warmUpOffered = !run && ahead !== null && itemsOf('ahead').length > 0;
+  const shownSource: Source = source === 'ahead' && !warmUpOffered ? 'any' : source;
+  const available = run ? 0 : itemsOf(shownSource).length;
   const tabbed = useRef(false);
   useEffect(() => {
     if (run || available === 0) return;
@@ -371,7 +375,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       if (target?.closest('input, select, textarea')) return;
       if (tabbed.current && target?.closest('button, a')) return;
       event.preventDefault();
-      start();
+      start(shownSource);
     };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
@@ -420,12 +424,12 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       ) : (
         <StartChoice
           lang={lang}
-          source={source}
+          source={shownSource}
           onSource={setSource}
-          ahead={ahead && aheadSummary(ahead, config, withPhrases, now())}
+          ahead={warmUpOffered && ahead ? aheadSummary(ahead, config, now()) : null}
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
-          onStart={() => start()}
+          onStart={() => start(shownSource)}
           paused={paused && { ...progressOf(paused), source: paused.source as Source }}
           onResume={() => paused && resume(paused)}
         />
@@ -597,8 +601,8 @@ function keepStep(lang: string, item: string, level: Level, key?: string): void 
 }
 
 /** The warm-up choice on the start screen: the book, which pages, and what the reader knows there. */
-function aheadSummary(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean, now: number): ComponentProps<typeof StartChoice>['ahead'] {
-  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now), emptyReason: warmUpEmptyReason(ahead, config, withPhrases) };
+function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): ComponentProps<typeof StartChoice>['ahead'] {
+  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
 }
 
 /** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */

@@ -82,32 +82,26 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
   assert.equal(hidden.known, null, 'no "% known" by default');
   await shot(page, 'pg1-reading');
 
-  // Settings › Text: the new pick-one row, Hide it on the page chosen.
+  // Settings › Text: the tick box, not ticked, with a drawing of the bar it adds (guidelines GB1, GB4).
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .book-tabs, .settings-book'), { message: 'Settings' });
   await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Text/.test(b.textContent))?.click());
-  await page.waitFor(() => document.querySelector('.bottom-bar-known'), { message: 'How much you know, while reading' });
-  const row = await page.evaluate(() => {
-    const field = document.querySelector('.bottom-bar-known').closest('.try-field');
+  const KNOWN_LABEL = 'Show how much of the book you know, in the bottom bar';
+  await page.waitFor((l) => [...document.querySelectorAll('.modal .book-switch-label')].some((x) => x.textContent === l), { message: KNOWN_LABEL }, KNOWN_LABEL);
+  const row = await page.evaluate((l) => {
+    const field = [...document.querySelectorAll('.modal .book-switch')].find((x) => x.querySelector('.book-switch-label').textContent === l);
     field.scrollIntoView({ block: 'center' });
-    return {
-      label: field.querySelector('.try-label').textContent,
-      cells: [...field.querySelectorAll('label')].map((l) => `${l.textContent}:${l.querySelector('input').checked}`),
-      hint: field.querySelector('.try-hint').textContent,
-    };
-  });
-  assert.deepEqual(row, {
-    label: 'How much you know, while reading',
-    cells: ['Hide it on the page:true', 'Show it:false'],
-    hint: 'The chapter end and Vocabulary still show how much you know.',
-  });
+    return { ticked: field.querySelector('input.tick-box').checked, drawing: field.querySelector('.bar-drawing').textContent };
+  }, KNOWN_LABEL);
+  assert.deepEqual(row, { ticked: false, drawing: '1 page left in this chapter64% known···' });
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg1-settings');
-  const show = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.bottom-bar-known label')].at(-1)));
+  const boxAt = () => page.evaluate((l) => window.__e2e.rect([...document.querySelectorAll('.modal .book-switch')].find((x) => x.querySelector('.book-switch-label').textContent === l).querySelector('input.tick-box')), KNOWN_LABEL);
+  const show = await boxAt();
   await page.click(show.x, show.y);
-  await page.waitFor(() => localStorage.getItem('hilight-bottom-bar-known') === 'show', { message: 'Show it stored' });
-  const pressed = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.bottom-bar-known label')].at(-1)));
-  assert.ok(Math.abs(pressed.y - show.y) < 1, 'the pressed cell stays under the finger');
+  await page.waitFor(() => localStorage.getItem('hilight-bottom-bar-known') === 'show', { message: 'ticked and stored' });
+  const pressed = await boxAt();
+  assert.ok(Math.abs(pressed.y - show.y) < 1, 'the tick box stays under the finger');
   await page.escapeOut({ message: 'Settings closed' });
   await page.waitFor(() => document.querySelector('#footline .footline-words'), { timeout: 30_000, message: '"% known" back' });
   const shown = await footParts(page);
@@ -132,7 +126,8 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
   assert.match(note.share, /^\d+%of this book’s textyou marked Known$/);
   assert.match(note.began, /^\d+% when you began$/);
-  assert.equal(note.key, 'KnownAanot marked yet');
+  // The key: two "Aa" samples, as words at those levels look on the page (GV1).
+  assert.equal(note.key, 'AaKnownAaUnknown');
   assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, 1 in every 25\.$/);

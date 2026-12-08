@@ -36,7 +36,6 @@ effect(() => {
 export const BOTTOM_BAR_KNOWN_KEY = 'hilight-bottom-bar-known';
 export const BOTTOM_BAR_KNOWN_CHOICES = ['hide', 'show'] as const;
 export type BottomBarKnown = (typeof BOTTOM_BAR_KNOWN_CHOICES)[number];
-export const BOTTOM_BAR_KNOWN_NAMES: Record<BottomBarKnown, string> = { hide: 'Hide it on the page', show: 'Show it' };
 
 export const isBottomBarKnown = (value: unknown): value is BottomBarKnown => BOTTOM_BAR_KNOWN_CHOICES.includes(value as BottomBarKnown);
 

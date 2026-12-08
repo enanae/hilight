@@ -48,7 +48,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await openSettings(page);
   const rect = await page.waitFor(
     () => {
-      const input = [...document.querySelectorAll('.modal input[role="switch"]')].find((i) => i.closest('.book-switch')?.textContent.includes('Keep usage statistics'));
+      const input = [...document.querySelectorAll('.modal input.tick-box')].find((i) => i.closest('.book-switch')?.textContent.includes('Keep usage statistics'));
       if (!input) return null;
       input.scrollIntoView({ block: 'center' });
       return window.__e2e.rect(input);

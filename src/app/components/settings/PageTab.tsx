@@ -3,13 +3,13 @@
  * and what the bottom bar says about how far you are (story RK2).
  * The first three are also the desk's Text sheet (story DD3), so the two never show the same setting differently.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
-import { BookSwitch } from './parts';
-import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_KNOWN_CHOICES, BOTTOM_BAR_KNOWN_NAMES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
+import { TickRow } from './parts';
+import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows, type BottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
@@ -144,12 +144,25 @@ export function SpacingChoice(): JSX.Element {
 function EvenEdge(): JSX.Element {
   const auto = justify.value === 'auto';
   const on = auto ? window.innerWidth >= WIDE_SCREEN_PX : justify.value === 'on';
-  return <BookSwitch label="Justify text" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />;
+  return (
+    <div class="try-field try-card">
+      <TickRow label="Justify text" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />
+    </div>
+  );
 }
 
+/** What each choice puts in the bottom bar, drawn in its cell; `strong` is the bold part, as the bar draws it. */
+const BAR_SAMPLES: Record<BottomBarShows, { strong: string; rest: string }> = {
+  'pages-left': { strong: '1 page left', rest: '' },
+  book: { strong: '34%', rest: '' },
+  'chapter-of': { strong: '', rest: 'Chapter 3 of 12' },
+  none: { strong: '', rest: '' },
+};
+
 /**
- * "Bottom bar shows" (story RK2): a pick-one column; a choice changes the bar at once and Settings stays as it is,
- * the pressed cell under the finger.
+ * "Bottom bar shows" (story RK2): a pick-one grid; each cell is a small drawing of the bottom of a page with what the
+ * bar would show (guidelines GB4: controls show what they do). A choice changes the bar at once and Settings stays as
+ * it is, the pressed cell under the finger.
  */
 function BottomBarChoice(): JSX.Element {
   const id = useId();
@@ -158,11 +171,14 @@ function BottomBarChoice(): JSX.Element {
       <p id={id} class="try-label">
         Bottom bar shows
       </p>
-      <div class="joined-row joined-column bottom-bar-choice">
+      <div class="joined-row icon-cells bar-thumbs">
         {BOTTOM_BAR_CHOICES.map((choice) => (
-          <label key={choice}>
-            <input type="radio" name={id} value={choice} checked={bottomBarShows.value === choice} onChange={() => (bottomBarShows.value = choice)} />
-            <span class="cell-label">{BOTTOM_BAR_NAMES[choice]}</span>
+          <label key={choice} class="bar-thumb">
+            <input type="radio" name={id} value={choice} aria-label={BOTTOM_BAR_NAMES[choice]} checked={bottomBarShows.value === choice} onChange={() => (bottomBarShows.value = choice)} />
+            <BarDrawing>
+              {BAR_SAMPLES[choice].strong && <b>{BAR_SAMPLES[choice].strong}</b>}
+              {BAR_SAMPLES[choice].rest}
+            </BarDrawing>
           </label>
         ))}
       </div>
@@ -170,25 +186,45 @@ function BottomBarChoice(): JSX.Element {
   );
 }
 
-/** "How much you know, while reading" (story PG1): Hide it on the page (the default) or Show it, a pick-one row. */
-function KnownWhileReading(): JSX.Element {
-  const id = useId();
+/** The bottom of a page: two lines of text, and the bar under them with what it says and its ··· button. */
+function BarDrawing({ children }: { children: ComponentChildren }): JSX.Element {
   return (
-    <div class="try-field" role="radiogroup" aria-labelledby={id} aria-describedby={`${id}-hint`}>
-      <p id={id} class="try-label">
-        How much you know, while reading
-      </p>
-      <div class="joined-row bottom-bar-known">
-        {BOTTOM_BAR_KNOWN_CHOICES.map((choice) => (
-          <label key={choice}>
-            <input type="radio" name={id} value={choice} checked={bottomBarKnown.value === choice} onChange={() => (bottomBarKnown.value = choice)} />
-            <span class="cell-label">{BOTTOM_BAR_KNOWN_NAMES[choice]}</span>
-          </label>
-        ))}
-      </div>
-      <p id={`${id}-hint`} class="try-hint">
-        The chapter end and Vocabulary still show how much you know.
-      </p>
+    <span class="bar-drawing" aria-hidden="true">
+      <span class="bar-drawing-lines" />
+      <span class="bar-drawing-bar">
+        <span class="bar-drawing-says">{children}</span>
+        <span class="bar-drawing-more">···</span>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Whether the bottom bar also shows how much of the book is known (story PG1), a yes/no, so the one tick box. Under
+ * it, the bar as it then looks: pages left, the level bar and "64% known", as Footline.tsx draws it.
+ */
+function KnownWhileReading(): JSX.Element {
+  return (
+    <div class="try-field try-card">
+      <TickRow
+        label="Show how much of the book you know, in the bottom bar"
+        sample={
+          <span class="bar-drawing bar-drawing-wide" aria-hidden="true">
+            <span class="bar-drawing-bar">
+              <span class="bar-drawing-says">
+                <b>1 page left</b> in this chapter
+              </span>
+              <span class="bar-drawing-known">
+                <span class="bar-drawing-level" />
+                64% known
+              </span>
+              <span class="bar-drawing-more">···</span>
+            </span>
+          </span>
+        }
+        checked={bottomBarKnown.value === 'show'}
+        onChange={(on) => (bottomBarKnown.value = on ? 'show' : 'hide')}
+      />
     </div>
   );
 }

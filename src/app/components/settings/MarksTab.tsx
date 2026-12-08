@@ -31,7 +31,7 @@ import { fontSample, language, levels, messageAt } from '../../state';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordsAtLevel } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
-import { BookSwitch, SmallAction } from './parts';
+import { TickRow, SmallAction } from './parts';
 
 const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
@@ -114,7 +114,7 @@ export function MarksTab(): JSX.Element {
         </button>
       )}
       <p class="try-hint">Tap a card to change it. Drag the handle on its edge to move it.</p>
-      <BookSwitch label="Thicker underlines" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
+      <TickRow label="Thicker underlines" hint={<StrongerSample />} checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>
           Reset to the defaults

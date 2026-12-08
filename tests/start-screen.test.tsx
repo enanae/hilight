@@ -105,11 +105,12 @@ describe('a returning reader', () => {
     shelf.value = [book('a', 'Niebla'), book('b', 'Marianela')];
   });
 
-  it('lists Your books, the one read last first, and keeps it at the foot with Go on reading, in place of the introduction (SP4)', () => {
+  it('lists Your books, the one read last first, with Continue reading alone at the foot, in place of the introduction (SP4, GS2)', () => {
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(Array.from(container.querySelectorAll('.start-recent-list .start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
     expect(screen.getByRole('heading', { name: 'Recent books' })).toBeTruthy();
-    expect(container.querySelector('.start-current .start-book-title')?.textContent).toBe('Niebla');
+    // The band does not name the book again: it is the first row just above (GS2).
+    expect(container.querySelector('.start-band .start-current')?.textContent).toBe('Continue reading');
     expect(screen.getByRole('button', { name: 'Open an epub' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Read epub books in the language you are learning' })).toBeNull();
   });

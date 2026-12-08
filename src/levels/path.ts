@@ -2,7 +2,7 @@
  * The path to Known: the levels a word moves along as the reader learns it,
  * from Unknown to Known, and the levels off the path, which the reader keeps
  * for something else (names, say). A level between Unknown and Known is off
- * the path when practice leaves it out ("Not practised", story P8). Words on
+ * the path when practice leaves it out ("Left out", story P8). Words on
  * a level off the path are not practised, never suggested, left out of how
  * much of a text the reader knows, and passed over by a tap that moves a word
  * on; levels off the path are listed after Known.

@@ -205,6 +205,94 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+/* A tick box row on the Text page sits on its own card of the page's paper, as the rows of every other tab. */
+.try-card {
+  padding: 4px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--paper, var(--surface-raised));
+}
+.try-card > .book-switch {
+  min-height: 50px;
+}
+
+/* "Bottom bar shows": four small drawings of the bottom of a page, two by two (guidelines GB4). The chosen cell's
+   ink shows round its drawing as a thick frame. */
+.joined-row.bar-thumbs {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.bar-thumbs > .bar-thumb {
+  padding: 5px;
+  background-image: none !important;
+}
+.bar-drawing {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--paper, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--border-control);
+  color: var(--text);
+  font-weight: 400;
+  text-align: start;
+}
+.bar-drawing-lines {
+  height: 22px;
+  margin: 8px 12px 0;
+  background:
+    linear-gradient(var(--fill-strong), var(--fill-strong)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(var(--fill-strong), var(--fill-strong)) 0 9px / 70% 3px no-repeat;
+}
+.bar-drawing-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  padding: 2px 10px;
+  background: var(--fill);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.bar-drawing-says {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar-drawing-says b {
+  font-weight: 600;
+}
+.bar-drawing-more {
+  flex: none;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+.bar-drawing-known {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.bar-drawing-wide .bar-drawing-bar {
+  gap: 8px;
+  padding-inline: 8px;
+}
+/* The small level bar beside "64% known": Known, then Learning, then the rest, as the bottom bar draws it. */
+.bar-drawing-level {
+  width: 32px;
+  height: 5px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--text) 0 64%, #f8cf4a 64% 72%, var(--selected) 72% 100%);
+}
+.bar-drawing-wide {
+  margin-top: 4px;
+}
+.bar-drawing-wide > .bar-drawing-bar {
+  border-radius: 7px;
+}
+
 .try-label {
   margin: 0;
   font-size: var(--text-lg);
@@ -435,13 +523,33 @@
   font-size: var(--text-lg);
   color: var(--text);
 }
-/* One short line in ink under a switch's name, never a grey paragraph (rule GT5). */
+/* The name and, for Sound, its play button beside it. */
+.book-switch-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+/* Under "Show the sentence where I last looked it up": a Learning word and its definition, then the sentence. */
+.last-seen-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+.last-seen-sample-head {
+  font-size: var(--text-lg);
+}
+.last-seen-sample-sentence {
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+}
+/* One short line in ink under a tick box's name, never a grey paragraph (rule GT5). */
 .book-switch-hint {
   font-size: var(--text-base);
   line-height: 1.35;
   color: var(--ink2, var(--text));
 }
-/* What a setting does, drawn under its row: spans the row, under the name and the switch. */
+/* What a setting does, drawn under its row: spans the row, under the name and the tick box. */
 .book-switch-sample {
   grid-column: 1 / -1;
 }
@@ -1415,13 +1523,21 @@ button.settings-row {
 }
 
 /* A choice made in place: the joined row on the right, 60 px tall, so nothing below it moves. */
+/* A choice row: its name, then its joined row beside it when both fit, else under it across the card (a long name
+   such as "When you tap a word", or large text). Pressing a cell never changes the row's height. */
 .settings-row-choice {
-  height: 60px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-height: 60px;
+  padding-block: 8px;
   padding-inline-end: 8px;
 }
+.settings-row-choice > .settings-row-label {
+  flex: 1 1 auto;
+  white-space: normal;
+}
 .settings-row-choice > .joined-row {
-  flex: none;
-  width: 196px;
+  flex: 1 0 196px;
 }
 
 /* The levels as the level row draws them: "Aa" in each level's mark. */
@@ -1455,43 +1571,11 @@ button.settings-row {
   cursor: pointer;
 }
 
-/* An on/off row on a card: the name and its hint, and a tick at the end when it is on (no switch). */
+/* An on/off row on a card: the name and its hint, and the tick box at the end. */
 .card-section-card > .book-switch {
   min-height: 50px;
   padding: 8px 16px;
 }
-.settings-book .switch {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-.settings-book .switch::after {
-  content: '';
-  width: 14px;
-  height: 7px;
-  margin-top: -4px;
-  border-bottom: 2px solid currentColor;
-  border-left: 2px solid currentColor;
-  border-radius: 1px;
-  transform: rotate(-45deg);
-  opacity: 0;
-}
-.settings-book .switch:checked::after {
-  opacity: 1;
-}
-.settings-book .switch:not(:checked) {
-  box-shadow: inset 0 0 0 1.5px var(--border-control);
-}
-
-
 /* Data's first row: a small drawing of what leaves the device, and the one line that says it. */
 .data-goes-row {
   min-height: 64px;
@@ -1571,12 +1655,6 @@ button.settings-row {
   flex: 1 1 auto;
   padding-inline: 12px;
   white-space: nowrap;
-}
-.settings-book .switch::before {
-  display: none;
-}
-.settings-book .switch:checked {
-  background: none;
 }
 
 /* === Help as grouped rows (shared parts SP2, SP3, drawing 17): Settings' title row, cards and tabs. === */
@@ -1687,4 +1765,12 @@ p.help-card-text {
    band under its last card and a paper strip down its right edge. */
 .settings-book .modal-body:has(> .book-page[data-page='contents']) {
   background: var(--desk);
+}
+
+/* "In practice, Learning words start at": four equal cells that fit one row on a phone, so a press (bold) moves
+   nothing. */
+.level-practice > .joined-row > button {
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }

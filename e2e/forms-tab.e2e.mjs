@@ -16,8 +16,8 @@ async function openAVerbOnForms(ctx, size = {}) {
   await page.openBook(ctx.books.spanish);
   await settle(page, 300);
   await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-unmarked'), { message: 'the line on words not marked yet' });
-  await page.clickButton('Show them', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
   await settle(page, 500);
   const picks = await page.evaluate(() =>

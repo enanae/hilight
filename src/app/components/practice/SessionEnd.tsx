@@ -1,8 +1,8 @@
 /**
  * The end of a session (story P7): for a warm-up, how much more of the
  * pages ahead the reader knows now, and how the saved phrases went; then
- * every word and phrase of the session with what the session did to its
- * step. A word that passed Say it gets "Keep practising" and "Known"; a word
+ * what the session did to the steps, drawn as a ladder, and a row for each
+ * word missed (where it went back to) or ready for a new level. A word that passed Say it gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. Practice
@@ -160,7 +160,9 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
         <ul class="practice-end-rows">
-          {rows.map((row) => {
+          {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
+              word keeps its row, which says where it went back to. */}
+          {rows.filter((row) => !row.correct || row.offer !== null).map((row) => {
             const pick = chosen.get(row.item) ?? row.level;
             return (
               <li key={row.item}>
@@ -174,7 +176,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       </PanelWord>
                     )}
                   </span>
-                  <span class={'practice-end-change' + (row.correct ? ' climbed' : '')}>{stepChangeText(row.before, row.correct)}</span>
+                  {!row.correct && <span class="practice-end-change">{stepChangeText(row.before, row.correct)}</span>}
                 </div>
                 {row.offer !== null && (
                   <>

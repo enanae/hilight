@@ -40,7 +40,7 @@ const listState = (page, key = '') =>
       scrollTop: Math.round(scroller.scrollTop),
       order: document.querySelector('#vocab-panel .vt-orders [aria-pressed="true"]')?.textContent.trim(),
       listed: row !== null,
-      unmarked: document.querySelector('#vocab-panel .vt-unmarked p')?.textContent ?? null,
+      unmarked: document.querySelector('#vocab-panel .vt-level-row [title="Unknown"]')?.getAttribute('aria-label') ?? null,
       titleInView: (() => {
         const title = document.querySelector('#vocab-panel-title')?.getBoundingClientRect();
         return title ? title.top >= 0 && title.bottom <= innerHeight : false;
@@ -51,8 +51,8 @@ const listState = (page, key = '') =>
 async function openVocabulary(page) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary opens' });
-  // The book's words counted, their row placed (or, with none of them marked, the line that says so).
-  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row, #vocab-panel .vt-unmarked'), { message: 'the list' });
+  // The book's words counted, their row placed (or, with none of them marked, the list's empty line).
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row, #vocab-panel .vt-none-marked'), { message: 'the list' });
   await settle(page, 800);
 }
 
@@ -73,7 +73,8 @@ async function opensOnTheWordLookedAt(ctx, size, open, leave) {
   assert.equal(state.order, 'Recent', 'the list is in Recent order');
   assert.equal(state.wordOpen, false, 'no word is open');
   assert.equal(state.listed, false, 'a word never marked is not in the list with no level picked');
-  assert.match(state.unmarked ?? '', /^[\d,]+ words in this book not marked yet$/, 'the list says how many are not marked yet');
+  // How many are not marked yet is in the underlined "Aa" cell of the level row, which lists them (GV1).
+  assert.match(state.unmarked ?? '', /^Unknown, [1-9][\d,]*$/, 'the Unknown cell counts the words not marked yet');
   assert.equal(state.scrollTop, 0, 'the list at its top');
   assert.ok(state.titleInView, 'the title in view');
   await page.close();

@@ -131,7 +131,7 @@
 }
 
 /* The answer buttons share the width. */
-.practice-actions > .practice-reveal,
+.practice-actions > .practice-show,
 .practice-actions > .practice-knew,
 .practice-actions > .practice-skip {
   flex: 1 1 0;
@@ -267,15 +267,12 @@
   cursor: pointer;
 }
 
-/* The room the card keeps for its answer (design rule 7): a full-width white button that shows it (CS18). */
+/* The room the card keeps for its answer (design rule 7), empty until it shows; the button that shows it is the
+   band's one main button (GP4). */
 .practice-answer-room {
   min-height: 7.5rem;
   padding-top: var(--space-4);
   font-size: var(--text-xl);
-}
-.practice-answer-room > .practice-show {
-  display: flex;
-  width: 100%;
 }
 
 /* The answer, set like the word popup: the first definition at 18 px, the others smaller and muted under it. */
@@ -333,13 +330,6 @@
 }
 .practice-choice:disabled {
   cursor: default;
-}
-.practice-choice.right {
-  border-color: var(--known);
-  box-shadow: inset 0 0 0 1px var(--known);
-}
-.practice-choice.right > span:last-child {
-  color: var(--known);
 }
 .practice-choice.wrong {
   opacity: 0.55;
@@ -480,7 +470,6 @@
   margin: 3px 2px 0;
   padding: 0 4px;
   border-radius: 3px;
-  box-shadow: 0 0 0 1.5px var(--known);
   /* The whole chip wears the word's highlight (data-level gives its tint), as a marked word in the book. */
   background-image: var(--mark-tint-image, none);
   font: 400 var(--text-base) / 1.4 var(--book-lang-family, var(--font-book));
@@ -555,6 +544,10 @@
   list-style: none;
   border-top: 1px solid var(--border);
 }
+/* Every word went up: the ladder shows them all, and an empty list draws no line (GP5). */
+.practice-end-rows:empty {
+  border-top: none;
+}
 .practice-end-rows > li {
   border-bottom: 1px solid var(--border);
 }
@@ -573,9 +566,6 @@
 .practice-end-change {
   color: var(--text-muted);
   text-align: end;
-}
-.practice-end-change.climbed {
-  color: var(--known);
 }
 .modal-body .practice-end-ask {
   margin: 0 0 var(--space-2);
@@ -738,12 +728,9 @@
   }
 }
 
-/* In the chosen (ink) cell: the track is the cell's own colour, faint, and Known a lighter green. */
+/* In the chosen (ink) cell: the track is the cell's own colour, faint; Known is the cell's text colour (known-share.css). */
 .joined-row > [aria-pressed='true'] .known-share-bar {
   background: color-mix(in srgb, currentColor 18%, transparent);
-}
-.joined-row > [aria-pressed='true'] .known-share :is(.known-share-bar i, .known-share-dot)[data-level='2'] {
-  background-color: var(--known-on-chosen);
 }
 
 /* The warm-up's book and pages, one line (GT1), and the choices' names and details in the book's sizes. */

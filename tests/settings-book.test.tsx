@@ -155,9 +155,9 @@ describe('what the pages say after the simulated readers (S10)', () => {
     const { chosenStartSteps } = await import('../src/practice/settings');
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
-    const pill = within(dialog()).getByRole('button', { name: /^Learning in practice: Recognise/ });
-    await act(() => void fireEvent.click(pill));
-    await act(() => void fireEvent.click(within(dialog()).getByRole('menuitemradio', { name: 'Not practised' })));
+    const learning = within(dialog()).getByRole('group', { name: 'In practice, Learning words start at' });
+    expect(within(learning).getByRole('button', { name: 'Recognise' }).getAttribute('aria-pressed')).toBe('true');
+    await act(() => void fireEvent.click(within(learning).getByRole('button', { name: 'Left out' })));
     expect(chosenStartSteps.value).toEqual({ '1': 'off' });
     chosenStartSteps.value = {};
   });

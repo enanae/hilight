@@ -54,7 +54,8 @@ export function SettingsBook(): JSX.Element {
   return (
     <Modal
       title={isTab(page) ? 'Settings' : INNER_TITLES[page]}
-      subtitle="For all books"
+      // Data holds "Forget this book's words", so "For all books" would promise the wrong scope there (findings 20-7).
+      subtitle={page === 'data' ? undefined : 'For all books'}
       class="settings-book"
       place="settings"
       // An inner page is one step in: "‹ Settings" goes back to its tab (round E, CF3).

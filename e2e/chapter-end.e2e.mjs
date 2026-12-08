@@ -211,8 +211,8 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
     };
   });
   assert.equal(card.text, 'Next: El puente');
-  // One bar and its key in totals, never a difference (GT1).
-  assert.match(card.key[0], /^\d+% Known$/);
+  // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
+  assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
@@ -255,17 +255,25 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   }
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
-  // SP5, step 1: "Fin", the ornament, "End of <title>", the two sentences, the days read; the band under them.
+  // Step 1 (SP5, GE1): "The End", the ornament, "End of <title>"; on the darker end under them, the Vocabulary bar and
+  // the first lines when the reader began and today; the band of buttons, pinned at the foot of the screen.
   const calm = await page.evaluate(() => {
     const root = window.__e2e.root();
     const e = root.querySelector('.hl-book-end');
+    const band = e.querySelector('.hl-end-band').getBoundingClientRect();
+    const scroller = window.__e2e.scroller().getBoundingClientRect();
     return {
       fin: e.querySelector('.hl-end-fin')?.textContent ?? null,
       title: e.querySelector('.hl-end-title').textContent,
-      known: e.querySelector('.hl-book-known').textContent,
-      days: e.querySelector('.hl-end-lead .hl-end-days')?.textContent ?? null,
+      known: e.querySelector('.hl-book-known').getAttribute('aria-label'),
+      percent: e.querySelector('.hl-book-known-percent').textContent,
+      then: e.querySelector('.hl-book-known-then')?.textContent ?? null,
+      key: e.querySelector('.hl-book-known-key').textContent,
+      heads: [...e.querySelectorAll('.hl-first-page-head')].map((h) => h.textContent),
+      days: e.querySelector('.hl-end-days')?.textContent ?? null,
       open: e.querySelector('.hl-end-open') !== null,
       band: [...e.querySelectorAll('.hl-end-band button')].map((b) => b.textContent),
+      bandAtFoot: Math.abs(band.bottom - scroller.bottom) <= 2,
       covers: e.querySelectorAll('.hl-end-cover').length,
       goOn: root.querySelector('.hl-banner-row-end:not([hidden])') !== null,
     };
@@ -274,12 +282,17 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(calm.fin, 'The End');
   assert.equal(calm.title, 'End of El reloj de la montaña');
   assert.match(calm.known, /^When you started, you knew \d+% of the words in this book\. Today you know \d+%\.$/);
-  assert.match(calm.days, /^You read it on one day, \d+ \w+\.$/);
+  assert.match(calm.percent, /^\d+%$/);
+  assert.match(calm.then, /^\d+% when you began$/);
+  assert.equal(calm.key, 'Aa KnownAa Unknown');
+  assert.deepEqual(calm.heads, ['When you began', 'Today']);
+  assert.equal(calm.days, null, 'the days wait behind See what you marked');
   assert.equal(calm.open, false, 'the words wait behind See what you marked: the first chapter end showed them already');
   assert.deepEqual(calm.band, ['See what you marked', 'Choose your next book']);
+  assert.ok(calm.bandAtFoot, 'the buttons sit at the foot of the screen');
   assert.equal(calm.covers, 0, 'no cover tiles');
   assert.equal(calm.goOn, false, 'no Go on at the end of the book');
-  // Step 2: the days, the first page then and today, How the words were marked, the Learning words to practise.
+  // Step 2: the days, Read its first page again, How the words were marked, the Learning words to practise.
   const toggleTop = (await rectOf(page, '.hl-end-toggle')).y;
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-open'), { message: 'step 2 open' });
@@ -290,17 +303,13 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     const e = window.__e2e.root().querySelector('.hl-book-end .hl-end-open');
     return {
       toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
-      heads: [...e.querySelectorAll('.hl-first-page-head')].map((h) => h.textContent),
-      key: e.querySelector('.hl-first-page-key')?.textContent ?? null,
       order: [...e.children].map((c) => c.className),
       practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
     };
   });
   assert.equal(top.toggle, 'Hide what you marked');
-  assert.deepEqual(top.heads.map((h) => h.replace(/\d+ \w+$/, 'D')), ['Then, D', 'Today']);
-  assert.equal(top.key, 'Underlined: words you had not marked yet. Tinted: Learning.');
   const at = (name) => top.order.findIndex((c) => c.includes(name));
-  assert.ok(at('hl-end-days') < at('hl-first-page') && at('hl-first-page') < at('hl-how-marked'), `days, first page, how marked (${top.order})`);
+  assert.ok(at('hl-end-days') === 0 && at('hl-first-page-again') === 1 && at('hl-how-marked') === 2, `days, first page again, how marked (${top.order})`);
   assert.match(top.practise, /^2 words from this book are Learning\.Practise them$/);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
   await page.settled({ atLeast: 300 });
@@ -337,10 +346,10 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
   const shown = await page.evaluate(() => {
     const root = window.__e2e.root();
     const boxes = [...root.querySelectorAll('pre')].filter((p) => p.textContent.trim() === '' && p.getBoundingClientRect().height > 0).length;
-    return { boxes, known: root.querySelector('.hl-book-known').textContent };
+    return { boxes, known: root.querySelector('.hl-book-known').getAttribute('aria-label') };
   });
   assert.equal(shown.boxes, 0);
-  // Plain sentences in place of the track (SP5): how much is known today, and at the start when that differs.
+  // The bar says it in words to a screen reader (GE1): how much is known today, and at the start when that differs.
   assert.match(shown.known, /(^|\. )(You|Today you) know \d+%( of the words in this book)?\.$/);
 }
 

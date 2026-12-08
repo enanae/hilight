@@ -136,7 +136,7 @@ describe('App', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
-    fireEvent.click(within(dialog).getByRole('switch', { name: 'Justify text' }));
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Justify text' }));
     expect(justify.value).not.toBe('auto');
     act(() => {
       lineSpacing.value = 'normal';
@@ -144,11 +144,11 @@ describe('App', () => {
     });
   });
 
-  it('shows the default book language on Edits, from the Language row, and choosing another calls changeLanguage', async () => {
+  it('shows the default book language on Edits, its one home, and choosing another calls changeLanguage', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^English/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
     const pill = within(dialog).getByRole('button', { name: 'Default book language: English' });
     fireEvent.click(pill);
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Korean' }));

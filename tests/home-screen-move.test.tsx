@@ -4,7 +4,7 @@
  * Screen app offers to bring the words in from Safari.
  */
 import { IDBFactory } from 'fake-indexeddb';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, within, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openShelfBook } from '../src/app/actions';
 import { downloadBackup, restoreBackupFile } from '../src/app/backup';
@@ -102,8 +102,8 @@ describe('a Safari tab on an iPhone, for a returning reader', () => {
     placed('ios-browser');
     shelf.value = [book];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Adding HiLight to your Home Screen?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
+    const note = screen.getByRole('heading', { name: 'Adding HiLight to your Home Screen?' }).closest('section')!;
+    fireEvent.click(within(note).getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(downloadBackup).toHaveBeenCalledWith({ withBooks: true }));
   });
 

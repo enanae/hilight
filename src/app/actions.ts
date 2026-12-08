@@ -850,6 +850,8 @@ export function closeBook(): void {
   assumedLine.value = null;
   opening.value = null;
   forgetLastTitle();
+  // The book's end may have been on screen: the footline it darkened goes back to its own tone (chapter-end.tsx).
+  document.documentElement.removeAttribute('data-book-end-in-view');
   clearBook().then(refreshShelf, () => {});
 }
 
