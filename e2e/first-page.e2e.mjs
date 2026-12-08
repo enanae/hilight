@@ -1,0 +1,261 @@
+/**
+ * The first-page check (Ane, 8 Dec 2026): open a starter book, then open every different word from its first
+ * page on, until at least 200 different words are covered, and record what the word panel shows for each:
+ * the word as headed, Context, Define, Forms, the Fix list and its two tools. Phrases listed in
+ * FIRST_PAGE_PHRASES are chosen with the mouse and recorded too. The dictionary answers come from a file of
+ * recorded Wiktionary answers (lib/recorded-dictionary.mjs), so a run can be repeated in the cloud after a fix.
+ *
+ * Not a test: it does nothing unless FIRST_PAGE_LANGS is set.
+ *
+ *   FIRST_PAGE_LANGS=de,ja,ar FIRST_PAGE_OUT=/tmp/fp FIRST_PAGE_CACHE=/tmp/fp/wiktionary.json.gz \
+ *     [FIRST_PAGE_FETCH=1] [FIRST_PAGE_WORDS=200] node e2e/run.mjs --files=first-page.e2e.mjs
+ *
+ * FIRST_PAGE_FETCH=1 sends answers not yet recorded to Wiktionary and records them (only where Wiktionary
+ * answers, e.g. not from the cloud). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
+
+export const knownDefects = {};
+
+const STARTER = (lang) => new URL(`../public/starters/${lang}.epub`, import.meta.url).pathname;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The panel body's text once it has stopped changing and no dictionary request is open. */
+async function settledBody(page, dictionary, selector = '.hl-popup-body') {
+  let last = null;
+  let same = 0;
+  for (let i = 0; i < 200; i++) {
+    await dictionary.quiet(250, 60_000);
+    const now = await page.evaluate((sel) => {
+      const p = window.__e2e.popup();
+      const body = p?.querySelector(sel);
+      return body ? body.innerText.replace(/\n{2,}/g, '\n').trim() : null;
+    }, selector);
+    if (now !== null && now === last && !/^Looking up|Looking it up|Loading/m.test(now)) {
+      if (++same >= 2) return now;
+    } else same = 0;
+    last = now;
+    await sleep(120);
+  }
+  return last;
+}
+
+const clickTab = (page, label) =>
+  page.evaluate((l) => {
+    const tab = window.__e2e.popup()?.querySelector(`[role="tab"][data-label="${l}"]`);
+    tab?.click();
+    return tab !== null && tab !== undefined;
+  }, label);
+
+const clickFixRow = (page, start) =>
+  page.evaluate((s) => {
+    const row = [...(window.__e2e.popup()?.querySelectorAll('.fix-row') ?? [])].find((b) => b.innerText.trim().startsWith(s));
+    row?.click();
+    return row !== undefined;
+  }, start);
+
+async function closePanel(page) {
+  for (let i = 0; i < 4; i++) {
+    if (await page.evaluate(() => window.__e2e.popup() === null)) return;
+    await page.key('Escape');
+    await sleep(120);
+  }
+}
+
+/** Every tab of the panel open at a word, as text. */
+async function readPanel(page, dictionary) {
+  const out = {};
+  out.head = await page.evaluate(() => window.__e2e.popup()?.querySelector('#hl-popup-name')?.textContent ?? null);
+  out.label = await page.evaluate(() => window.__e2e.popupLabel?.() ?? null);
+  out.context = await settledBody(page, dictionary);
+  for (const [tab, key] of [
+    ['Define', 'define'],
+    ['Forms', 'forms'],
+    ['Fix', 'fix'],
+  ]) {
+    if (!(await clickTab(page, tab))) {
+      out[key] = '(no tab)';
+      continue;
+    }
+    out[key] = await settledBody(page, dictionary);
+  }
+  if (await clickFixRow(page, 'It is looked up as')) {
+    out.fixForm = await settledBody(page, dictionary);
+    await page.key('Escape');
+    await sleep(150);
+  }
+  if (await clickFixRow(page, 'The word is split')) {
+    out.fixEdge = await settledBody(page, dictionary);
+    await page.key('Escape');
+    await sleep(150);
+  }
+  await clickTab(page, 'Context');
+  return out;
+}
+
+/** Open the word span at `index` of the reader with a click, and wait for its panel. */
+async function openWord(page, index) {
+  const rect = await page.evaluate((i) => {
+    const span = window.__e2e.words()[i];
+    if (!span) return null;
+    span.scrollIntoView({ block: 'center' });
+    return window.__e2e.rect(span);
+  }, index);
+  if (!rect) return false;
+  await sleep(60);
+  const again = await page.evaluate((i) => window.__e2e.rect(window.__e2e.words()[i]), index);
+  await page.click(again.x, again.y);
+  try {
+    await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 3000, message: 'the panel' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function selectPhrase(page, phrase) {
+  const found = await page.evaluate((text) => {
+    const h = window.__e2e;
+    const words = h.words();
+    const parts = text.split(/\s+/);
+    for (let i = 0; i < words.length; i++) {
+      // A phrase given with spaces matches word by word; one without (Japanese) matches joined spans.
+      let joined = '';
+      for (let j = i; j < words.length && joined.length < text.replace(/\s+/g, '').length; j++) {
+        joined += words[j].textContent;
+        if (joined === text.replace(/\s+/g, '') && (parts.length === 1 || j - i + 1 === parts.length || true)) {
+          words[i].scrollIntoView({ block: 'center' });
+          return { first: i, last: j };
+        }
+      }
+    }
+    return null;
+  }, phrase);
+  if (!found) return null;
+  await sleep(80);
+  const [a, b] = await page.evaluate((f, l) => [window.__e2e.rect(window.__e2e.words()[f]), window.__e2e.rect(window.__e2e.words()[l])], found.first, found.last);
+  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+  await page.mouse('mouseMoved', a.x, a.y);
+  await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= n; i++) {
+    await sleep(16);
+    await page.mouse('mouseMoved', a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, { button: 'left', buttons: 1 });
+  }
+  await page.mouse('mouseReleased', b.x, b.y, { button: 'left', buttons: 0, clickCount: 1 });
+  try {
+    await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { timeout: 3000, message: 'the phrase panel' });
+  } catch {
+    return { phrase, error: 'no phrase panel', label: await page.evaluate(() => window.__e2e.popupLabel?.() ?? null) };
+  }
+  return found;
+}
+
+async function checkLanguage(ctx, lang, dictionary, out) {
+  const target = Number(process.env.FIRST_PAGE_WORDS ?? 200);
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
+  page.answerOutside(dictionary.answerer());
+  await page.goto(ctx.appUrl);
+  await page.evaluate((l) => {
+    localStorage.setItem('hilight-tap-changes-level', 'off');
+    if (l === 'ja') {
+      localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
+      localStorage.setItem('hilight-japanese-word-data', 'ipadic');
+    }
+  }, lang);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(STARTER(lang), { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 180_000, message: 'the language pack ready' });
+  await page.settled({ atLeast: 800 });
+  await dictionary.quiet(500);
+
+  const keys = new Set();
+  const printedSeen = new Set();
+  const words = [];
+  const phrasesWanted = new Set(out.phrases ?? []);
+  const phrases = [];
+  let chapter = 0;
+  while (keys.size < target && chapter < 40) {
+    const spans = await page.evaluate(() =>
+      window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
+    );
+    const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
+    for (let i = 0; i < spans.length && keys.size < target; i++) {
+      const s = spans[i];
+      const printed = s.text.toLowerCase();
+      keys.add(s.key);
+      if (printedSeen.has(printed)) continue;
+      printedSeen.add(printed);
+      const before = page.requests.filter((u) => u.includes('wiktionary')).length;
+      const started = Date.now();
+      const opened = await openWord(page, i);
+      const record = { n: words.length + 1, chapter, chapterTitle, index: i, printed: s.text, key: s.key, sentence: s.sentence };
+      if (!opened) record.error = 'the panel did not open';
+      else Object.assign(record, await readPanel(page, dictionary));
+      record.requests = page.requests.filter((u) => u.includes('wiktionary')).length - before;
+      record.ms = Date.now() - started;
+      await closePanel(page);
+      words.push(record);
+      if (words.length % 20 === 0) {
+        dictionary.save();
+        console.log(`  ${lang}: ${words.length} words, ${keys.size} keys, ${dictionary.fetched} fetched, ${dictionary.missing.size} missing`);
+      }
+    }
+    // Phrases on this chapter's page.
+    const text = spans.map((s) => s.text).join(' ');
+    for (const phrase of [...phrasesWanted]) {
+      const flat = phrase.replace(/\s+/g, '');
+      if (!spans.map((s) => s.text).join('').includes(flat) && !text.includes(phrase)) continue;
+      phrasesWanted.delete(phrase);
+      const found = await selectPhrase(page, phrase);
+      const record = { phrase, chapter };
+      if (!found) record.error = 'not found on the page';
+      else if (found.error) Object.assign(record, found);
+      else {
+        record.context = await settledBody(page, dictionary);
+        for (const [tab, key] of [
+          ['Words', 'words'],
+          ['Forms', 'forms'],
+        ]) {
+          if (await clickTab(page, tab)) record[key] = await settledBody(page, dictionary);
+        }
+        record.label = await page.evaluate(() => window.__e2e.popupLabel?.() ?? null);
+        record.tabs = await page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('[role="tab"]') ?? [])].map((t) => t.dataset.label));
+      }
+      await closePanel(page);
+      phrases.push(record);
+    }
+    if (keys.size >= target) break;
+    const next = await page.evaluate(() => {
+      const b = window.__e2e.button('Next chapter', document, true);
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    if (!next) break;
+    chapter++;
+    await page.waitForBook({ timeout: 30_000 });
+    await page.settled({ atLeast: 600 });
+    await dictionary.quiet(500);
+  }
+  for (const phrase of phrasesWanted) phrases.push({ phrase, error: 'not reached' });
+  dictionary.save();
+  writeFileSync(join(out.dir, `${lang}.json`), JSON.stringify({ lang, keys: keys.size, words, phrases, missing: [...dictionary.missing], errors: page.errors }, null, 1));
+  console.log(`  ${lang}: done, ${words.length} printed forms, ${keys.size} keys, ${phrases.length} phrases, ${dictionary.missing.size} answers missing`);
+  await page.close();
+}
+
+export async function firstPageCheck(ctx) {
+  const langs = process.env.FIRST_PAGE_LANGS;
+  if (!langs) return;
+  const dir = process.env.FIRST_PAGE_OUT ?? '/tmp/first-page';
+  mkdirSync(dir, { recursive: true });
+  const dictionary = new RecordedDictionary(process.env.FIRST_PAGE_CACHE ?? join(dir, 'wiktionary.json.gz'), { fetchMissing: process.env.FIRST_PAGE_FETCH === '1' });
+  const phrases = process.env.FIRST_PAGE_PHRASES && existsSync(process.env.FIRST_PAGE_PHRASES) ? JSON.parse(readFileSync(process.env.FIRST_PAGE_PHRASES, 'utf8')) : {};
+  for (const lang of langs.split(',')) {
+    await checkLanguage(ctx, lang, dictionary, { dir, phrases: phrases[lang] });
+  }
+}
+export const timeouts = { firstPageCheck: 4 * 60 * 60 * 1000 };
