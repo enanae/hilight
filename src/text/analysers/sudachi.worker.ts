@@ -12,6 +12,7 @@
 import { initSync, SudachiStateless, TokenizeMode, type TokenMorpheme } from './sudachi-glue.js';
 import { stringIndices, type SudachiPiece } from './japanese-sudachi-words';
 import type { AnalyseRequest, WorkerReply } from './prepared';
+import { withDrawnDashes } from './japanese-dashes';
 
 export interface SudachiBuildRequest {
   type: 'build';
@@ -44,7 +45,7 @@ async function build(wasm: ArrayBuffer, dictionary: ArrayBuffer): Promise<void> 
 function analyse(text: string): SudachiPiece[] {
   if (!sudachi) return [];
   const indexOf = stringIndices(text);
-  return (sudachi.tokenize_raw(text, TokenizeMode.B) as TokenMorpheme[]).map((m) => ({
+  return (sudachi.tokenize_raw(withDrawnDashes(text), TokenizeMode.B) as TokenMorpheme[]).map((m) => ({
     surface: m.surface,
     pos: m.poses,
     base: m.dictionary_form,

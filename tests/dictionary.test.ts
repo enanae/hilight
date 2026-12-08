@@ -5,9 +5,10 @@ import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/look
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeTarget } from '../src/dictionary/wiktionary-see';
+import type { DictionaryEntry } from '../src/types';
 import { limiter } from '../src/dictionary/limit';
 import {
   isSplitPage,
@@ -236,6 +237,39 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(abuela, 'es', 'abuela')?.definitions[0]?.text).toBe('grandmother');
   });
 
+  it('takes a meaning after a colon or in brackets beside a form, keeping its own brackets (first-page check of 8 Dec)', () => {
+    const mir = { de: [{ partOfSpeech: 'Pronoun', definitions: [{ definition: `${formOf('dative', 'ich')}: me, to me:` }] }] };
+    expect(parseWiktionary(mir, 'de', 'mir')?.definitions[0]?.text).toBe('me, to me');
+    const bleibt = { de: [{ partOfSpeech: 'Verb', definitions: [{ definition: `${formOf('third-person singular present', 'bleiben')}; (he/she/it/one) stays/remains` }] }] };
+    expect(parseWiktionary(bleibt, 'de', 'bleibt')?.definitions[0]?.text).toBe('(he/she/it/one) stays/remains');
+  });
+
+  it('keeps a word its own when a line only points to another word, listed after its meanings (日, Stufe; first-page check of 8 Dec)', () => {
+    const hi = { ja: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('short for', '日曜日')}: Sunday` }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'the sun' }, { definition: 'a day' }] }] };
+    const entry = entryFrom(sectionsFor(hi, 'ja'), '日', undefined, 'ja');
+    expect(entry?.lemma).toBeUndefined();
+    expect(entry?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['the sun', 'a day', 'Sunday']);
+    const stufe = { de: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'Jahrgangsstufe')}` }, { definition: 'step, tread' }] }] };
+    expect(parseWiktionary(stufe, 'de', 'Stufe')?.definitions[0]?.text).toBe('step, tread');
+    // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
+    const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
+    expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // A word with nothing but a pointer is still that word's other spelling (いる: 居る).
+    const iru = { ja: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('alternative spelling of', '居る') }] }] };
+    expect(entryFrom(sectionsFor(iru, 'ja'), 'いる', undefined, 'ja')?.lemma).toBe('居る');
+  });
+
+  it("narrows a form's dictionary-form definitions to the form's part of speech (will: wollen's verb, not its adjective)", () => {
+    const will: DictionaryEntry = { word: 'will', phonetic: '', lemma: 'wollen', definitions: [{ partOfSpeech: 'Verb', text: 'first/third-person singular present of wollen', formOf: true, lemma: 'wollen' }] };
+    const wollen = [
+      { partOfSpeech: 'Adjective', text: 'wool; woolen, woollen' },
+      { partOfSpeech: 'Verb', text: 'to want; to wish' },
+    ];
+    expect(lemmaDefinitionsOfItsKind(will, wollen).map((d) => d.text)).toEqual(['to want; to wish']);
+    // Nothing of its kind: all of them, rather than none.
+    expect(lemmaDefinitionsOfItsKind({ ...will, definitions: [{ ...will.definitions[0]!, partOfSpeech: 'Participle' }] }, wollen)).toHaveLength(2);
+  });
+
   it('points a form of two words to the common one, and puts a letter after the other parts of speech (walk of 6 Dec)', () => {
     const vive = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: `${formOf('inflection', 'vivar')}:` }, { definition: `${formOf('inflection', 'vivir')}:` }] }] };
     expect(entryFrom(sectionsFor(vive, 'es'), 'vive', (lemma) => lemma === 'vivir')?.lemma).toBe('vivir');
@@ -442,9 +476,17 @@ describe('fallback forms', () => {
   });
 
   it('capitalises a German word, since German nouns are written with a capital', () => {
-    expect(fallbackForms('de', 'fortschritte')).toEqual(['Fortschritte']);
+    expect(fallbackForms('de', 'fortschritte')).toEqual(['Fortschritte', 'Fortschritt']);
     expect(fallbackForms('de', 'überlegung')).toEqual(['Überlegung']);
     expect(fallbackForms('de', 'Welt')).toEqual([]);
+  });
+
+  it('takes a German noun\'s case or plural ending off (first-page check of 8 Dec: Hases, Flußpferde)', () => {
+    expect(fallbackForms('de', 'hases')).toEqual(['Hases', 'Hase', 'Has']);
+    expect(fallbackForms('de', 'flußpferdes')).toEqual(['Flußpferdes', 'Flußpferde', 'Flußpferd']);
+    expect(fallbackForms('de', 'löwen')).toEqual(['Löwen', 'Löwe', 'Löw']);
+    // A stem keeps three letters at least.
+    expect(fallbackForms('de', 'see')).toEqual(['See']);
   });
 
   it.each([

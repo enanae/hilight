@@ -144,8 +144,25 @@ function readDefinition(html: string): Line {
   return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested };
 }
 
-/** Text without brackets, quotation marks and spaces at its ends. */
-const bare = (text: string) => text.replace(/^[\s"“”(]+|[\s"“”)]+$/gu, '').replace(/\s+/g, ' ');
+/** Whether every bracket in the text is closed after it is opened. */
+function balanced(text: string): boolean {
+  let depth = 0;
+  for (const char of text) {
+    if (char === '(') depth++;
+    else if (char === ')' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+/**
+ * Text without quotation marks and spaces at its ends, and without brackets around the whole of it: "(“there is”)" is
+ * "there is", but "(he/she/it/one) stays" keeps its brackets (bleibt lost its opening one, first-page check of 8 Dec).
+ */
+function bare(text: string): string {
+  let out = text.replace(/^[\s"“”]+|[\s"“”]+$/gu, '').replace(/\s+/g, ' ');
+  while (out.startsWith('(') && out.endsWith(')') && balanced(out.slice(1, -1))) out = out.slice(1, -1).replace(/^[\s"“”]+|[\s"“”]+$/gu, '');
+  return out;
+}
 
 /**
  * What a form-of line also says the word means, in words of its own: the gloss Wiktionary gives with the linked word
@@ -163,7 +180,8 @@ function glossBeside(body: HTMLElement, text: string, link: Element | null): str
   if (mentioned.length) return mentioned.join('; ');
   const linked = link?.textContent?.trim();
   if (!linked) return '';
-  const own = text.split(';').map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
+  // Parts set off by a semicolon or a colon: "dative of ich: me, to me" means "me, to me" (first-page check of 8 Dec).
+  const own = text.split(/[;:]/).map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
   return own.join('; ');
 }
 
@@ -195,50 +213,107 @@ function inReadingOrder(sections: Section[]): Section[] {
 }
 
 /**
+ * Words that make a form-of line say the word is an inflected form of the word it names ("third-person singular
+ * present of bleiben", "plural of Vogel", "inflection of vivir"), as against another word it points to: "short for
+ * 日曜日", "alternative form of einmal", "clipping of Jahrgangsstufe", "voiced form of た".
+ */
+const INFLECTION = new RegExp(
+  `\\b(?:${[
+    'inflection', 'person', 'singular', 'plural', 'dual', 'participle', 'imperative', 'infinitive', 'gerund', 'supine',
+    'present', 'past', 'preterite', 'imperfect', 'perfect', 'pluperfect', 'future', 'aorist', 'subjunctive', 'indicative',
+    'conditional', 'optative', 'jussive', 'nominative', 'accusative', 'dative', 'genitive', 'vocative', 'ablative',
+    'instrumental', 'locative', 'prepositional', 'oblique', 'masculine', 'feminine', 'neuter', 'definite', 'indefinite',
+    'comparative', 'superlative', 'strong', 'weak', 'mixed', 'construct', 'conjugation', 'declension', 'apocopic',
+    'contraction', 'combining', 'reflexive',
+  ].join('|')})\\b`,
+  'iu',
+);
+
+/** Whether a form-of line names the word it is an inflected form of, judged by its words before the linked word. */
+function isInflection(text: string, lemma: string | null): boolean {
+  const before = lemma && text.includes(lemma) ? text.slice(0, text.indexOf(lemma)) : text;
+  return INFLECTION.test(before);
+}
+
+/**
+ * Languages whose words are given in their dictionary form by an analyser (Japanese, Chinese, Korean): a form-of
+ * line there never makes the word another word's form while the entry has meanings of its own (日 is "day, sun", not
+ * "short for 日曜日: Sunday"; なる is "to become", not "adnominal of なり").
+ */
+const ANALYSED = new Set(['ja', 'zh', 'ko']);
+
+/**
  * The entry made of a language's sections: at most 3 definitions per part of
  * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
  * readings of the form nested in it (Arabic "inflection of فَخَرَ:", then
  * "non-past active:" and three moods) is kept as one line, without them.
+ *
+ * A form-of line that points to another word rather than naming the word's
+ * inflection ("short for 日曜日", "alternative form of einmal", "clipping of
+ * Jahrgangsstufe"), in an entry that has meanings of its own, is one more
+ * meaning, after them: it no longer makes the word that other word's form
+ * because Wiktionary happened to list it first (first-page check of 8 Dec).
  */
-export function entryFrom(sections: Section[], word: string, prefer: (lemma: string) => boolean = () => false): DictionaryEntry | null {
-  const definitions: Definition[] = [];
+export function entryFrom(sections: Section[], word: string, prefer: (lemma: string) => boolean = () => false, language = ''): DictionaryEntry | null {
+  const definitions: (Definition & { pointer?: true })[] = [];
   /** The forms named by lines that also give a meaning, kept for Forms after the meanings. */
   const formsSaid: Definition[] = [];
-  let first: Line | null = null;
-  /** The dictionary forms the word's form-of lines name without a meaning of their own, in order. */
-  const lemmas: string[] = [];
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     let taken = 0;
     for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
-      first ??= line;
-      if (line.formOf && line.lemma && !line.gloss) lemmas.push(line.lemma);
       if (line.lemma && line.nested > 0) i += line.nested;
       if (!line.text) continue;
+      const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss });
+        definitions.push({ partOfSpeech, text: line.gloss, ...(pointer && { pointer: true as const }) });
         formsSaid.push({ partOfSpeech, text: line.text, formOf: true });
+      } else if (line.formOf) {
+        definitions.push({ partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push(
-          line.formOf ? { partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }) } : { partOfSpeech, text: line.text },
-        );
+        definitions.push({ partOfSpeech, text: line.text });
       }
       taken++;
     }
   }
   if (definitions.length === 0) return null;
+  const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
+  const kept: Definition[] = ownMeanings
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text }) => ({ partOfSpeech, text }))]
+    : definitions.map(({ pointer: _, ...d }) => d);
 
-  const entry: DictionaryEntry = { word, phonetic: '', definitions: [...definitions.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  const first = kept[0];
   // Of several forms it may be (vive: vivar, vivir), a common one before Wiktionary's order (walk of 6 Dec).
-  if (first?.lemma && !first.gloss) entry.lemma = lemmas.find(prefer) ?? first.lemma;
+  if (first?.formOf && first.lemma) entry.lemma = kept.flatMap((d) => (d.formOf && d.lemma ? [d.lemma] : [])).find(prefer) ?? first.lemma;
   return entry;
 }
 
 /** The dictionary form named by a language's sections: the entry's lemma as entryFrom reads it, the word itself when the entry is not a form-of, null when there are no sections. */
-export function lemmaOf(sections: Section[], word: string): string | null {
+export function lemmaOf(sections: Section[], word: string, language = ''): string | null {
   if (sections.length === 0) return null;
-  return entryFrom(sections, word)?.lemma ?? word;
+  return entryFrom(sections, word, undefined, language)?.lemma ?? word;
+}
+
+/**
+ * The definitions of an inflected form's dictionary form that are of the form's kind of word: "will", a verb form of
+ * wollen, takes wollen's verb senses ("to want"), not its adjective ("woollen"), and "Vögel", the plural of the noun
+ * Vogel, only Vogel's noun senses. The kind is the part of speech of the form-of lines that name the dictionary form.
+ * All of them when those lines name no kind or none of the definitions is of it.
+ */
+export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitions: readonly Definition[]): Definition[] {
+  const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
+  const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
+  const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
+  return fitting.length > 0 ? fitting : [...lemmaDefinitions];
+}
+
+/** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */
+export function withLemmaDefinitionsOfItsKind(entry: DictionaryEntry): DictionaryEntry {
+  if (!entry.lemmaDefinitions) return entry;
+  const fitting = lemmaDefinitionsOfItsKind(entry, entry.lemmaDefinitions);
+  return fitting.length === entry.lemmaDefinitions.length ? entry : { ...entry, lemmaDefinitions: fitting };
 }

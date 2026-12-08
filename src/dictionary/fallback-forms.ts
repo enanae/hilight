@@ -37,19 +37,32 @@ function capitalised(word: string): string[] {
   return [first.toLocaleUpperCase('de') + rest.join('')];
 }
 
+/** The fewest letters a German stem keeps once an ending is taken off. */
+const MIN_GERMAN_STEM = 3;
+
 /**
- * The form to look up before the word itself, when the page printed it with
- * a capital the word has lost (German Mutter, kept as mutter): Wiktionary's
- * page names are case-sensitive, and a German word printed with a capital is
- * most often a noun. Null in other languages, and when the print has no
- * capital the word lacks.
+ * German endings a noun takes in the genitive (-es, -s) and the plural or dative (-en, -n, -e), each with the
+ * endings to take off, likeliest first: Hases is Hase + s, Flußpferdes is Flußpferd + es (Flußpferde, its plural, is tried first and leads there too), Löwen is Löwe + n.
  */
-export function printedCapitalForm(language: string, word: string, printed: string | undefined): string | null {
-  if (language !== 'de' || !printed) return null;
-  const [first = ''] = [...printed];
-  if (first === first.toLocaleLowerCase('de')) return null;
-  const [form] = capitalised(word);
-  return form && form !== word ? form : null;
+const GERMAN_ENDINGS: [ending: string, ...cuts: string[]][] = [
+  ['es', 's', 'es'],
+  ['en', 'n', 'en'],
+  ['s', 's'],
+  ['n', 'n'],
+  ['e', 'e'],
+];
+
+/**
+ * A German word's other forms: capitalised (German nouns are written so, and Wiktionary's page names are
+ * case-sensitive), then the noun with its case or plural ending taken off (first-page check of 8 Dec: Hases and
+ * Flußpferde had no definition while Hase and Flußpferd had one). Wiktionary has pages for most plurals, so the
+ * stems matter mostly for genitives and old spellings.
+ */
+function germanForms(word: string): string[] {
+  const [capital = word] = capitalised(word);
+  const rule = GERMAN_ENDINGS.find(([ending]) => capital.endsWith(ending));
+  const stems = (rule?.slice(1) ?? []).map((cut) => capital.slice(0, -cut.length)).filter((stem) => [...stem].length >= MIN_GERMAN_STEM);
+  return [capital, ...stems];
 }
 
 const MIN_NORDIC_LETTERS = 3;
@@ -227,7 +240,7 @@ function portugueseForms(word: string): string[] {
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
-  de: capitalised,
+  de: germanForms,
   ko: koreanForms,
   nb: (word) => nordicForms('nb', word),
   pt: portugueseForms,

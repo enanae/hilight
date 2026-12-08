@@ -9,7 +9,7 @@
  * The screenshot tool (screens.mjs) can let fonts and Wiktionary through: see `live`.
  */
 
-const JSON_HEADERS = [
+export const JSON_HEADERS = [
   { name: 'Content-Type', value: 'application/json; charset=utf-8' },
   { name: 'Access-Control-Allow-Origin', value: '*' },
 ];

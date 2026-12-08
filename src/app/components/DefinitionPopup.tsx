@@ -4,7 +4,7 @@ import { cardBeside, sidePanelOpen } from '../side-panel';
 import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { peekDefinition } from '../../dictionary/definition-memory';
+import { peekLookup, printedForLookup } from '../../dictionary/cached-lookup';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
 import type { DictionaryEntry, LookupResult } from '../../types';
@@ -1363,9 +1363,9 @@ function NoteView({
   );
 }
 
-/** The cached entry of the popup's word, if this session has it in memory (see peekDefinition). */
+/** The cached entry of the popup's word, if this session has it in memory (see peekLookup). */
 function peekedResult(popup: DefinitionPopupState): LookupResult | null {
-  const entry = peekDefinition(language.value, popup.lookup ?? popup.word);
+  const entry = peekLookup(language.value, popup.lookup ?? popup.word, printedForLookup(popup));
   return entry ? { ok: true, entry } : null;
 }
 
