@@ -1,7 +1,7 @@
 /**
- * The panel's Meanings tab (stories R8 and F1): the dictionary's meanings in
- * its order, the one Here shows marked "here". Choosing another meaning makes
- * it the one Here shows for this word from then on.
+ * The panel's Define tab (stories R8 and F1): the dictionary's definitions in its order, each a soft button, the one
+ * this page uses with an ink edge and "on this page" (guidelines GB3). Pressing another makes it the one shown for
+ * this word from then on.
  */
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
@@ -27,7 +27,7 @@ export function MeaningsView(props: { word: string; entry: DictionaryEntry | nul
             <button type="button" class="meanings-pick" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
               {mixed && sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
               {sense.text}
-              {i === here && <span class="meanings-here">here</span>}
+              {i === here && <span class="meanings-here">on this page</span>}
             </button>
           </li>
         ))}

@@ -143,6 +143,8 @@
   --paper: #2a2520;
   /* Layer look A (guidelines GB2): a group of rows on the paper sheet, one tone off the paper; lighter at night. */
   --layer-card: #332c25;
+  /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
+  --layer-tray: #302a23;
   /* Inside a control: fields, secondary buttons, key chips. */
   --control: #2c2c31;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
@@ -253,6 +255,7 @@
   --desk-deep: #ebe2cd;
   --paper: #fffcf4;
   --layer-card: #f6f0e3;
+  --layer-tray: var(--paper);
   --surface-raised: #fffcf4;
   --control: #ffffff;
   --fill: rgba(110, 85, 30, 0.075);
@@ -342,6 +345,7 @@
   --desk-deep: #dbcdab;
   --paper: #f9f3e3;
   --layer-card: #efe5cd;
+  --layer-tray: var(--paper);
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
   --fill: rgba(70, 50, 20, 0.08);
