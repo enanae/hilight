@@ -31,7 +31,7 @@ export function hasForms(lang: string): boolean {
 }
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, firstTab, low = false, page = null, onBackToBook }: { word: string; marks: boolean; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined }) {
+export function PanelControls({ word, marks, noLevel = null, firstTab, low = false, page = null, onBackToBook }: { word: string; marks: boolean; noLevel?: string | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
@@ -42,6 +42,7 @@ export function PanelControls({ word, marks, firstTab, low = false, page = null,
       slots={pageTabs ? pageTabs.map(([slot]) => slot) : hasForms(language.value) ? undefined : SLOTS.filter((slot) => slot !== 'forms')}
       level={level}
       marks={marks}
+      noLevel={noLevel}
       label="Word level"
       ignore={WORD_IGNORE}
       // Unknown puts a word back as it was, a correction: the panel stays on it.
@@ -86,6 +87,8 @@ export function PanelBand(props: {
   tabs: readonly string[] | null;
   level: Level | null;
   marks: boolean;
+  /** Said in the level row's place when the word takes no level (a name, a grammar word). */
+  noLevel?: string | null;
   label: string;
   onChoose(level: Level): void;
   before?: ComponentChildren;
@@ -95,7 +98,7 @@ export function PanelBand(props: {
   /** On the page a phone's low word panel grew into (WP7): one button, Back to the book, in ‹ Close ›'s place. */
   onBackToBook?: (() => void) | undefined;
 }) {
-  const { tabs, level, marks, label, onChoose, before, ignore, slots, onBackToBook } = props;
+  const { tabs, level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook } = props;
   return (
     <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
@@ -103,6 +106,7 @@ export function PanelBand(props: {
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} />
+          {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
         </div>
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}

@@ -5,6 +5,7 @@
  */
 import { entryForms, forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
+import { spellingKeyOf } from '../../../text/word-key';
 import type { DictionaryEntry } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 
@@ -25,13 +26,37 @@ const met = new Map<string, string[]>();
 export function formChoices(language: string, word: string, printed: string, entry: DictionaryEntry | null): FormChoices | null {
   const plain = normalizeWord(printed, language);
   const key = `${language}\n${plain}`;
-  const fromEntry = entry ? entryForms(word, entry).map((form) => normalizeWord(form, language)) : [];
-  let offered = [...new Set([...fromEntry, ...forms.candidates(language, plain)])].filter(Boolean);
+  const fromEntry = entry ? entryForms(word, entry).map((form) => spellingKeyOf(form, language)) : [];
+  let offered = onePerWord(language, [...fromEntry, ...forms.candidates(language, plain)].filter(Boolean));
   const before = met.get(key);
-  if (offered.length > 1 && offered.includes(plain)) met.set(key, offered);
-  else if (before?.includes(word)) offered = before;
+  if (offered.length > 1 && hasWord(language, offered, plain)) met.set(key, offered);
+  else if (before && hasWord(language, before, word)) offered = before;
   if (offered.length <= 1) return null;
   const owner = vocabulary.levelWord(language, word);
-  const current = offered.includes(word) ? word : offered.includes(owner) ? owner : offered[0]!;
+  const current = spellingFor(language, offered, word) ?? spellingFor(language, offered, owner) ?? offered[0]!;
   return { offered, current };
+}
+
+/**
+ * The forms with each word once: "schwester" (the printed word's key) and "Schwester" (its dictionary form) are one
+ * word written two ways, and the one with the dictionary's capital is kept. A choice between them is no choice.
+ */
+function onePerWord(language: string, forms: string[]): string[] {
+  const byWord = new Map<string, string>();
+  for (const form of forms) {
+    const word = normalizeWord(form, language);
+    const kept = byWord.get(word);
+    if (kept === undefined || (kept === word && form !== word)) byWord.set(word, form);
+  }
+  return [...byWord.values()];
+}
+
+/** The way `offered` writes `word`, whatever its case; undefined when it is not offered. */
+function spellingFor(language: string, offered: string[], word: string): string | undefined {
+  const wanted = normalizeWord(word, language);
+  return offered.find((form) => normalizeWord(form, language) === wanted);
+}
+
+function hasWord(language: string, offered: string[], word: string): boolean {
+  return spellingFor(language, offered, word) !== undefined;
 }
