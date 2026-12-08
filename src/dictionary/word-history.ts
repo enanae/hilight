@@ -19,10 +19,11 @@ export type HistoryAnswer =
 
 /**
  * Version 2 reads a history told as dates of first record as steps (Korean native words, 8 Dec 2026); histories kept
- * under the first key were read without them, so they are dropped and fetched again.
+ * under the first key were read without them, so they are dropped and fetched again. Version 3 leaves out Middle Korean
+ * pitch dots, which showed as an empty box (8 Dec 2026).
  */
-const STORAGE_KEY = 'hilight-word-histories-2';
-const OLD_KEYS = ['hilight-word-histories'];
+const STORAGE_KEY = 'hilight-word-histories-3';
+const OLD_KEYS = ['hilight-word-histories', 'hilight-word-histories-2'];
 /** Histories kept on the device, newest last. About 300 bytes each, so about 150 KB at most. */
 const KEEP = 500;
 

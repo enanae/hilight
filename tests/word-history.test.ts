@@ -27,7 +27,7 @@ describe('word history from a Wiktionary page (WH2)', () => {
     const [group] = historiesFromSectionHtml(await saved('ko-구름'), 'ko');
     expect(group?.history.steps).toEqual([
       { language: 'Late Old Korean', word: '屈林' },
-      { language: 'Middle Korean', word: '구〮룸' },
+      { language: 'Middle Korean', word: '구룸' }, // without the pitch dot (U+302E), which phone fonts draw as a box
     ]);
     expect(group?.history.first).toMatch(/^First attested in the Jīlín lèishì .*1103, as Late Old Korean 屈林\.$/);
     expect(group?.partsOfSpeech).toEqual(['Noun']);
