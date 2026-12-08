@@ -19,9 +19,9 @@ import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { findStoryStart } from '../reader/story-start';
-import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
+import { closePhrase, closePopup, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { clearWordFill, drawWordFill } from '../phrases/outline';
+import { clearWordFill, clearWordRing, drawWordFill, drawWordRing } from '../phrases/outline';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
@@ -933,6 +933,26 @@ effect(() => {
   if (panel.value === 'vocab' || definition.value) return;
   untracked(() => markPressed(null));
 });
+
+/**
+ * Close the word panel and leave a thin ring on its word until the next tap or key (word panel story WP9): the
+ * first page turn after the word's Vocabulary word page went back low does this.
+ */
+export function closeLeavingRing(): void {
+  const pieces = pressed?.pieces.filter((piece) => piece.isConnected) ?? [];
+  closePopup();
+  const first = pieces[0];
+  const last = pieces.at(-1);
+  if (!first || !last) return;
+  drawWordRing(first, last);
+  const done = () => {
+    clearWordRing();
+    window.removeEventListener('pointerdown', done, true);
+    window.removeEventListener('keydown', done, true);
+  };
+  window.addEventListener('pointerdown', done, true);
+  window.addEventListener('keydown', done, true);
+}
 
 /** The span of the open popup's word, or null when it is not on the page any more. */
 export function pressedWordSpan(): HTMLElement | null {

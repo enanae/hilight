@@ -373,3 +373,25 @@ export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
   const line = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low').textContent);
   assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
 }
+
+export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx) {
+  // Word panel round (WP9): back low from the page, the panel stays until the reader reads on; then it closes and a
+  // thin ring stays on the word until the next tap.
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const full = await sheet(page);
+  assert.equal(full.low, false, 'dragged up, the page');
+  await page.click(full.toBook.x, full.toBook.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'Back to the book, low again' });
+  await wait(page, 500);
+  assert.equal(await page.evaluate(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') ?? null), null, 'no ring while the panel is open');
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, innerHeight));
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'reading on past the word closes the panel' });
+  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') != null, { message: 'the word keeps a ring' });
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, -innerHeight));
+  await wait(page, 300);
+  const word = await page.wordRect('casa', 0);
+  await page.click(word.x + 200, word.y + 200);
+  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') == null, { message: 'the next tap takes the ring away' });
+}
