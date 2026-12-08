@@ -929,8 +929,10 @@ const SCENES = [
         return s ? { ...h.rect(s), text: s.textContent } : null;
       });
       if (!word) throw new Error('no Japanese word on screen to press');
-      // A tap opens a word's panel (a new reader's settings since 7 Dec).
-      await page.click(word.x, word.y);
+      // On a phone a tap opens a word's panel (a new reader's settings since 7 Dec); with a mouse a click marks the
+      // word, and a long press opens it.
+      if (ctx.size === 'phone') await page.click(word.x, word.y);
+      else await page.longPress(word.x, word.y);
       await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup in vertical text' });
       await waitForLookup(page);
       await ctx.capture('ja-vertical-popup', { note: `"${word.text}"` });
