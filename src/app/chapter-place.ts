@@ -1,19 +1,34 @@
 /**
  * Where the reader is among the chapters, for the bottom bar (story RK2) and Contents (story RK1): the chapter on
- * screen, the pages left in it as Contents counts pages, and its number among the story's chapters.
+ * screen, the pages left in it, and its number among the story's chapters. A page is one of the reader's screens at
+ * their text size, in the bottom bar and in Contents alike.
  */
 import { reader } from './actions';
 import { readingOf } from './book-reading';
-import { entryBounds, entryFacts, pathTo, type EntryFacts, type StoryChars } from './contents';
+import { CHARS_PER_PAGE, entryBounds, entryFacts, pathTo, type EntryFacts, type StoryChars } from './contents';
 import { formatCount } from './format';
 import { openStory } from './story-range';
 import type { TocItem } from '../types';
 
-/** "3 pages left", "1 page left", "Last page": pages as Contents counts them, from the reader's place (the bottom bar says "Last page" too). */
+/** "3 pages left", "1 page left", "Last page": pages from the reader's place, in the bottom bar and in Contents. */
 export function pagesLeftText(pages: number): string {
   const whole = Math.round(pages);
   if (whole < 1) return 'Last page';
   return whole === 1 ? '1 page left' : `${formatCount(whole)} pages left`;
+}
+
+/** The characters of text on a page: on one of the reader's screens once measured, else a printed page's. */
+export function charsPerPage(): number {
+  return reader.charsPerScreen?.() ?? CHARS_PER_PAGE;
+}
+
+/**
+ * The pages left in the chapter on screen, counted in the reader's screens below the screen (R19: a short chapter at
+ * large text said "Last page" on its first screen); estimate, from the characters left, where they cannot be measured.
+ */
+export function pagesLeftOnScreen(estimate: number | null): number | null {
+  const screens = reader.screensLeft?.() ?? null;
+  return screens === null ? estimate : Math.ceil(screens - 0.02);
 }
 
 /** The story's chapters as Contents lists them at the top level: those with text inside the story. */
@@ -40,13 +55,14 @@ export function chapterPlace(): ChapterPlace {
   const toc = book.toc;
   const path = pathTo(toc, reader.sectionIndex.value, null, reader.partFragment.value);
   const key = path?.join('/') ?? null;
-  const state = { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story };
+  const state = { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story, charsPerPage: charsPerPage() };
   let facts = entryFacts(toc, lengths, state).get(key ?? '');
   // A chapter that shares its file with others is measured on screen.
   if (facts && facts.pagesLeft === null && lengths) {
     const span = reader.screenSpan();
     if (span) facts = entryFacts(toc, lengths, { ...state, shown: span }).get(key ?? '');
   }
+  if (facts) facts = { ...facts, pagesLeft: pagesLeftOnScreen(facts.pagesLeft) };
   const chapters = lengths && story ? storyChapters(toc, lengths, story) : [];
   const top = key?.split('/')[0];
   const at = top === undefined ? -1 : chapters.indexOf(top);

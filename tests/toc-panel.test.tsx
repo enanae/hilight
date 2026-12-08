@@ -12,6 +12,8 @@ vi.mock('../src/app/actions', async () => {
   return {
     reader: {
       screenSpan: () => null,
+      screensLeft: vi.fn(() => null),
+      charsPerScreen: vi.fn(() => null),
       book: signal(null),
       sectionIndex: signal(0),
       partFragment: signal(undefined),
@@ -35,6 +37,8 @@ const reader = actions.reader as unknown as {
   rtl: { value: boolean };
   goTo: ReturnType<typeof vi.fn>;
   returnTo: ReturnType<typeof vi.fn>;
+  screensLeft: ReturnType<typeof vi.fn>;
+  charsPerScreen: ReturnType<typeof vi.fn>;
 };
 
 const entry = (label: string, sectionIndex: number | null, children: TocItem[] = []): TocItem => ({
@@ -330,6 +334,15 @@ describe('a contents page (D2)', () => {
     expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry ahead', 'toc-entry here', 'toc-entry ahead']);
     // A plain list (open points P3): no tick or dot in front of the names.
     expect(document.querySelectorAll('.toc-mark')).toHaveLength(0);
+  });
+
+  it('counts pages in the reader\'s screens once they are measured, the pages left as the bottom bar does', () => {
+    reader.charsPerScreen.mockReturnValue(750);
+    reader.screensLeft.mockReturnValue(5.4);
+    render(<TocPanel />);
+    expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['4 pages', '2 pages', '6 pages left', '2 pages']);
+    reader.charsPerScreen.mockReturnValue(null);
+    reader.screensLeft.mockReturnValue(null);
   });
 
   it('says "last page" near a chapter\'s end, as the bottom bar does', () => {
