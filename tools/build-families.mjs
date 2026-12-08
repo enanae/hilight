@@ -47,6 +47,23 @@ const ETYMOLOGY_MAX = 90;
 const MIN_RELATIVES = 1;
 
 const [language, input, compoundsFile] = process.argv.slice(2);
+
+/**
+ * Where a language's file would pass 1.5 MB, or fill up with rare words, it keeps less (coverage count WF1, 8 Dec):
+ * Finnish and Italian drop families of one relative (fi 1.86 -> 1.37 MB, 80% -> 76% of the starter book;
+ * it 1.48 -> 0.99 MB, 83% -> 75%); English keeps its 6,000 most used families with 8 relatives each
+ * (8.16 -> 1.32 MB, 95% -> 69%).
+ */
+const LIMITS = {
+  fi: { minRelatives: 2 },
+  it: { minRelatives: 2 },
+  en: { maxRelatives: 8, maxFamilies: 6000 },
+};
+const limits = { minRelatives: MIN_RELATIVES, maxRelatives: MAX_RELATIVES, maxFamilies: Infinity, ...LIMITS[language] };
+
+/** Senses tagged like this are insults: a word with no other sense is left out of every family. */
+const INSULT_TAGS = new Set(['slur', 'offensive', 'derogatory', 'ethnic']);
+const isInsult = (entry) => (entry.senses ?? []).length > 0 && entry.senses.every((s) => (s.tags ?? []).some((t) => INSULT_TAGS.has(t)));
 /** The parts of a compound that make a family: shorter ones ("u", "ut") are prefixes in all but name. */
 const MIN_COMPOUND_PART = 3;
 if (!language || !input) {
@@ -171,7 +188,7 @@ async function buildRoots() {
       if (gloss && !affixes.has(word)) affixes.set(word, shortGloss(gloss));
       continue;
     }
-    if (!isSingleWord(word)) continue;
+    if (!isSingleWord(word) || isInsult(entry)) continue;
     const isFormOf = (entry.senses ?? []).every((s) => (s.tags ?? []).includes('form-of') || s.form_of);
     if (isFormOf) continue;
     const known = info.get(word) ?? {};
@@ -222,8 +239,12 @@ async function buildRoots() {
     if (!info.has(base)) continue;
     const own = forms.get(base) ?? new Set();
     const relatives = [...built].filter((w) => info.has(w) && !own.has(w)).sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
-    if (relatives.length < MIN_RELATIVES) continue;
-    families[base] = relatives.slice(0, MAX_RELATIVES);
+    if (relatives.length < limits.minRelatives) continue;
+    families[base] = relatives.slice(0, limits.maxRelatives);
+  }
+  if (Object.keys(families).length > limits.maxFamilies) {
+    const kept = new Set(Object.keys(families).sort((a, b) => rank(b) - rank(a) || a.localeCompare(b)).slice(0, limits.maxFamilies));
+    for (const base of Object.keys(families)) if (!kept.has(base)) delete families[base];
   }
   for (const [base, relatives] of Object.entries(families)) {
     for (const word of relatives) {
