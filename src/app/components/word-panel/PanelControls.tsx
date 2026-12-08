@@ -11,11 +11,10 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
-import { markWith, moveAfterMark, stepWord, toggleName } from '../../word-mode';
+import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { TAB_ICONS, TabFace } from '../PlaceTabs';
 import { reader } from '../../actions';
-import { sidePanelOpen } from '../../side-panel';
 import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
 
@@ -128,15 +127,14 @@ export function tabKeyTarget(key: string, at: number, count: number): number | n
 }
 
 /**
- * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the
- * arrows point the way the text runs (story V1): the left one goes on to the next word, the right one back, each
- * with a small label; beside the columns on a phone, Close is the footline's, where ⋯ was.
+ * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the next
+ * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
 export function PanelNav() {
   const vertical = reader.vertical?.value === true;
   const step = panelStepBack.value;
   // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
-  if (step && !sidePanelOpen.value) {
+  if (step) {
     return (
       <div class="hl-popup-moves panel-nav panel-nav-step" role="group" aria-label="Back or close">
         <button type="button" class="panel-nav-back" aria-label={step.name} onClick={step.onBack}>
@@ -151,19 +149,17 @@ export function PanelNav() {
   }
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
-      <Icon name={vertical ? 'chevron-right' : 'chevron-left'} size={20} />
-      {vertical && <span class="panel-nav-label" aria-hidden="true">back</span>}
+      <Icon name={vertical ? 'chevron-up' : 'chevron-left'} size={20} />
+      {vertical && <StepWord dir={-1} />}
     </button>
   );
   const next = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
-      <Icon name={vertical ? 'chevron-left' : 'chevron-right'} size={20} />
-      {vertical && <span class="panel-nav-label" aria-hidden="true">next</span>}
+      {vertical && <StepWord dir={1} />}
+      <Icon name={vertical ? 'chevron-down' : 'chevron-right'} size={20} />
     </button>
   );
-  const close = sidePanelOpen.value ? (
-    <span class="panel-nav-close" aria-hidden="true" />
-  ) : (
+  const close = (
     <button type="button" class="panel-nav-close" onClick={closePopup}>
       Close
     </button>
@@ -172,9 +168,19 @@ export function PanelNav() {
   const classes = ['hl-popup-moves', 'panel-nav', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
     <div class={classes} role="group" aria-label="Step through words">
-      {vertical ? next : back}
+      {back}
       {close}
-      {vertical ? back : next}
+      {next}
     </div>
   );
+}
+
+/** The word a step button goes to, in the book's face, so that the arrow reads as "this word", not "lower the panel" (VR3). */
+function StepWord({ dir }: { dir: 1 | -1 }) {
+  const word = wordAStepReaches(dir);
+  return word ? (
+    <span class="panel-nav-word book-lang" lang={language.value} aria-hidden="true">
+      {word}
+    </span>
+  ) : null;
 }

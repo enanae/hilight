@@ -193,6 +193,26 @@ function takeWordJustLeft(): HTMLElement | null {
   return last.from;
 }
 
+/**
+ * The word a step would reach, by its text, for the step buttons in vertical text (story VR3: "˄ 朝", "毎日 ˅"):
+ * back first along the trail, as Previous goes. Null when there is none on this chapter's page.
+ */
+export function wordAStepReaches(dir: 1 | -1): string | null {
+  const from = stepFrom(dir);
+  if (!from) return null;
+  const last = trail.at(-1);
+  const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
+  const span = justLeft ?? reader.wordBeside(from, dir, stopAtKnown.value)?.span ?? null;
+  return span ? wordText(span) : null;
+}
+
+/** A word's whole text, also when markup cuts it into pieces. */
+function wordText(span: HTMLElement): string {
+  return wordPieces(span)
+    .map((piece) => piece.textContent ?? '')
+    .join('');
+}
+
 /** Previous, along the trail: back to the word just left, whatever its level. Returns false when there is none to go back to. */
 function goBackToWordJustLeft(): boolean {
   const word = takeWordJustLeft();

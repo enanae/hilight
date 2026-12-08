@@ -599,6 +599,9 @@ See `numbers.md` for every count.
 
 - **Book text:** each script gets a book face (see `design.md`).
 - **Interface text:** what the app says stays horizontal in vertical books.
+- **Vertical books: only the book turns.** Panels, buttons and labels stay horizontal and in their usual places. Direction follows the book: forward is to the left, and the next word is down the column. Nothing covers what the reader reads next (the tapped word, the rest of its column, the columns to its left); when this clashes with "usual places", it wins. On a phone the page keeps a foot margin as tall as the low word panel, so the panel opens over empty paper; whatever is opened while reading rises from that margin. The step buttons read ˄ and ˅ and name the word they go to. Level samples in Japanese and Chinese books are 字, not "Aa". The Unknown line stands left of the column in Japanese (furigana take the right) and right of it in Chinese (a left line marks a name), back on the left where a Chinese word shows its reading.
+  **Why:** the first vertical design squeezed the horizontal panel into a 190 px column over the columns still to read; Ane called it "a glitchy adaptation" and all 8 simulated vertical readers agreed. Kindle, Apple Books, BookLive and honto keep every control horizontal.
+  **From:** vertical reading round, 8 Dec (project folder `vertical-design/`); Ane's pick 8 Dec 12:31 UTC.
 - **Right-to-left books:** the frame follows the book, and the interface's own labels stay as they are.
 - **Examples:** shown in the reader's own language, never in Spanish for everyone. Nearly every R16 and R17 reader hit this.
 - **(gap)** Chinese, Japanese, Korean and Arabic need a book face that is there on every device.
