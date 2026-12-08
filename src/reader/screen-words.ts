@@ -1,4 +1,5 @@
-/** Which of a section's words are on screen: the reader's place is read from the first of them. */
+/** Which of a section's words are on screen: the reader's place is read from the first of them, and they are marked first. */
+import { blockOf, type TextRun } from '../text/blocks';
 
 /** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
 const FIRST_WORD_STEPS = 200;
@@ -100,4 +101,28 @@ function wordNearTheTop(screen: Screen, spans: HTMLElement[], box: DOMRect, befo
     index--;
   }
   return before(spans[index]!) ? null : index;
+}
+
+/** The runs on screen and a screen's worth either side, as a range [from, to): marked before the section is drawn. */
+export function runsNearScreen(screen: Pick<Screen, 'scroller' | 'content' | 'vertical'>, runs: TextRun[]): [number, number] {
+  const box = screen.scroller.getBoundingClientRect();
+  const rectOf = (run: TextRun) => {
+    const parent = run.nodes[0]?.parentElement;
+    return parent ? blockOf(parent, screen.content).getBoundingClientRect() : null;
+  };
+  const v = screen.vertical;
+  // Along the block direction: the top in horizontal text, the right edge in vertical text.
+  const size = v ? box.width : box.height;
+  const before = (rect: DOMRect | null) => !!rect && (v ? rect.left >= box.right + size : rect.bottom <= box.top - size);
+  const after = (rect: DOMRect | null) => !!rect && (v ? rect.right <= box.left - size : rect.top >= box.bottom + size);
+  let low = 0;
+  let high = runs.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (before(rectOf(runs[middle]!))) low = middle + 1;
+    else high = middle;
+  }
+  let to = low;
+  while (to < runs.length && !after(rectOf(runs[to]!))) to++;
+  return [low, to];
 }
