@@ -442,7 +442,8 @@
   right: calc(100% - 2.5px);
 }
 
-/* STUDY: a long section's paragraphs off screen are not laid out until near the screen. */
-#hilight-book[data-hl-long] p { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
+/* A long section's paragraphs off screen are not laid out until near the screen; without scroll anchoring (Safari),
+   those before the reader's place are (data-hl-laid). See reader/late-layout.ts. */
+#hilight-book[data-hl-long] p:not([data-hl-laid]) { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }

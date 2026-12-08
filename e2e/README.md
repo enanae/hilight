@@ -18,6 +18,10 @@ The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS ap
 
 `node e2e/run.mjs --files=drag-probe.e2e.mjs` drags every edge, sheet, panel and handle with a 30,000-word chapter open and 3,000 saved words, on a laptop (mouse) and a phone (touch, processor slowed 4×), and prints one `PROBE` line per drag: the main thread's work, layouts and style recalculations per pointer move, the longest gap between frames, and how far the dragged thing still moved after the pointer stopped. `PROBE_PROFILE=1` adds the busiest functions of each drag. It is a measuring run, not a test (`export const onlyWhenNamed = true`), so a full run leaves it out.
 
+## Measuring long chapters
+
+`node e2e/run.mjs --files=long-chapter-probe.e2e.mjs` opens the full-size book for the well-used reader at phone size (processor slowed 4×) and laptop size, as Chrome takes it and as Safari does (Safari's vendor and no scroll anchoring), and prints one `PROBE` line per case: the book reopened at its place, scrolling back up from there, the next chapter from Contents, scrolling back up after a jump far down, and plain scrolling. Times are from the press or reload to the first frame with the chapter's words on screen and to the end of the marking; a jump is how far the text moved beyond the scroll. `long-chapters.e2e.mjs` is the test that keeps the jumps at zero. On a Mac, `node tools/long-chapter-webkit.mjs` takes the same cases in WebKit, Safari's own engine (see its header).
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

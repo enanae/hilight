@@ -18,6 +18,8 @@ export interface ScrollerWatch {
   inFocus?(): HTMLElement | null;
   /** The scroller moved: at most once per frame. */
   onScrolled(): void;
+  /** The scroll has rested for a moment (NOTE_AFTER_MS), in text that runs across. */
+  onRested?(): void;
 }
 
 /** Watch the scroller; returns a function that stops watching. */
@@ -70,7 +72,9 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
     });
     clearTimeout(noteTimer);
     noteTimer = setTimeout(() => {
-      if (!watch.vertical()) noteFirstWord();
+      if (watch.vertical()) return;
+      watch.onRested?.();
+      noteFirstWord();
     }, NOTE_AFTER_MS);
   };
   scroller.addEventListener('scroll', onScroll, { passive: true });
