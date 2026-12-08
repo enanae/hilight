@@ -5,17 +5,18 @@
  * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
  */
 import { PlacedMessage } from './PlacedMessage';
+import { useBookScan, type Scan } from './vocab/use-book-scan';
+import { useLemmas } from './vocab/use-lemmas';
+import { useSavedPhrases } from './vocab/use-saved-phrases';
+import { groupLevel, useShownRows } from './vocab/use-shown-rows';
 import { percentText } from '../percent';
-import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { fetchLemmas } from '../../dictionary/lookup';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, scanBookIndex, withoutAccents, wordsInSentencesWith, type BookIndex } from '../../vocab/book-scan';
-import { getLemmas, putLemmas } from '../../vocab/db';
+import { countsFrom, withoutAccents, wordsInSentencesWith } from '../../vocab/book-scan';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -23,7 +24,7 @@ import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import type { DayPart } from '../../vocab/recent';
 import type { Occurrence } from '../../vocab/occurrences';
-import { dayName, dayOf, dayReading, lastChangeDates } from '../../diary/sittings';
+import { dayName, dayOf, dayReading } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
 import { chapterNamer, dayChaptersText } from '../chapter-names';
 import { storyChapters } from '../chapter-place';
@@ -61,9 +62,7 @@ import { levelName } from './LevelMark';
 import { openBookStart } from '../book-words';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
-import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
-import { forms } from '../../phrases/forms';
-import { lacksDefinition } from '../../phrases/definition';
+import { phraseStore, type SavedPhrase } from '../../phrases/store';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
@@ -74,9 +73,6 @@ import { pointsWithMouse } from '../input-modality';
 export const ALL_ROWS = '*all';
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
-/** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
-const LEMMA_BUDGET = 30;
-const LEMMA_BATCH = 2;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 /** Below this window width the panel covers the book: "Open in book" closes it to show the place. */
@@ -86,15 +82,6 @@ type Filter = 'all' | Level;
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
-
-/** One read of one book in one language with one word splitting (book-scan.ts); `index` is null while it runs. */
-interface Scan {
-  book: Book;
-  language: string;
-  splitting: number;
-  progress: number;
-  index: BookIndex | null;
-}
 
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
@@ -121,8 +108,6 @@ export function VocabPanel(): JSX.Element {
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
-  const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
-  const [scanState, setScan] = useState<Scan | null>(null);
   // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const panelElement = useRef<HTMLDivElement>(null);
@@ -144,21 +129,12 @@ export function VocabPanel(): JSX.Element {
   useBackCloses(open && openPhraseId !== null, () => setOpenPhraseId(null));
   useBackCloses(open && entries.length > 0, () => setEntries((now) => now.slice(0, -1)));
 
-  // A read of another book or language, or made before an analyser was loaded or unloaded, is stale.
-  const scan = scanState?.book === book && scanState.language === lang && scanState.splitting === splitting ? scanState : null;
+  const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
   const bookWords = index?.words ?? null;
   // The open book's words when a book is open, all saved words when none is (VT1).
   const bookMode = book !== null;
   const order: ListOrder = chosenOrder === 'frequent' && (!bookMode || kind === 'phrases') ? 'recent' : chosenOrder;
-
-  function startScan(target: Book): void {
-    const isCurrent = (s: Scan | null): s is Scan => s?.book === target && s.language === lang && s.splitting === splitting;
-    setScan({ book: target, language: lang, splitting, progress: 0, index: null });
-    scanBookIndex(target, lang, (progress) => setScan((s) => (isCurrent(s) ? { ...s, progress } : s)))
-      .catch((): BookIndex => ({ words: new Map(), sections: [], sentences: [] }))
-      .then((found) => setScan((s) => (isCurrent(s) ? { ...s, index: found } : s)));
-  }
 
   // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
   // word looked at last, with no word panel open (VT7).
@@ -230,106 +206,8 @@ export function VocabPanel(): JSX.Element {
     });
   }, [open, lang]);
 
-  useEffect(() => {
-    if (open && book && !scan) startScan(book);
-  }, [open, book, lang, splitting]);
-  // Load the cached dictionary forms; the missing ones of saved words are fetched for the rows on screen (below).
-  const [lemmasLoaded, setLemmasLoaded] = useState(false);
-  const lemmasNow = useRef(lemmas);
-  lemmasNow.current = lemmas;
-  useEffect(() => {
-    setLemmasLoaded(false);
-    if (!open) return;
-    let stale = false;
-    setLemmas(new Map());
-    getLemmas(lang)
-      .catch(() => new Map<string, string | null>())
-      .then((cached) => {
-        if (stale) return;
-        setLemmas(cached);
-        setLemmasLoaded(true);
-      });
-    return () => void (stale = true);
-  }, [open, lang]);
-
-  // The dictionary forms of the saved words on screen, a few at a time, at most LEMMA_BUDGET a visit; stopped when the panel closes.
-  useEffect(() => {
-    if (!open || !lemmasLoaded) return;
-    const root = panelElement.current?.querySelector<HTMLElement>('.vocab-scroll');
-    if (!root) return;
-    const controller = new AbortController();
-    const asked = new Set<string>();
-    const queue: string[] = [];
-    let running = false;
-    let spent = 0;
-    const pump = async () => {
-      if (running) return;
-      running = true;
-      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && navigator.onLine) {
-        const batch = queue.splice(0, Math.min(LEMMA_BATCH, LEMMA_BUDGET - spent));
-        spent += batch.length;
-        const found = await fetchLemmas(lang, batch, { signal: controller.signal }).catch(() => new Map<string, string | null>());
-        if (controller.signal.aborted) break;
-        if (found.size === 0) continue;
-        putLemmas(lang, found).catch(() => {});
-        // The saved levels follow the forms found (vocabulary.ts).
-        for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
-        setLemmas((current) => new Map([...current, ...found]));
-      }
-      running = false;
-    };
-    const want = (row: Element) => {
-      const word = (row as HTMLElement).dataset.word;
-      if (!word || asked.has(word) || lemmasNow.current.has(word) || vocabulary.level(lang, word) === 0) return;
-      asked.add(word);
-      queue.push(word);
-    };
-    const rows = () => root.querySelectorAll('.vb-row[data-word]');
-    if (typeof IntersectionObserver === 'undefined') {
-      // No way to tell what is on screen: the first rows.
-      [...rows()].slice(0, LEMMA_BUDGET).forEach(want);
-      void pump();
-      return () => controller.abort();
-    }
-    // A row is asked for once it has stayed on screen a moment (ROW_DWELL_MS), so that rows flicked past are not.
-    const dwelling = new Map<Element, ReturnType<typeof setTimeout>>();
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const item of entries) {
-          clearTimeout(dwelling.get(item.target));
-          dwelling.delete(item.target);
-          if (!item.isIntersecting) continue;
-          dwelling.set(
-            item.target,
-            setTimeout(() => {
-              dwelling.delete(item.target);
-              want(item.target);
-              void pump();
-            }, ROW_DWELL_MS),
-          );
-        }
-      },
-      { root },
-    );
-    const watched = new WeakSet<Element>();
-    const watch = () => {
-      for (const row of rows()) {
-        if (watched.has(row)) continue;
-        watched.add(row);
-        seen.observe(row);
-      }
-    };
-    watch();
-    // Rows added later (another filter, "Show more") are watched too.
-    const added = new MutationObserver(watch);
-    added.observe(root, { childList: true, subtree: true });
-    return () => {
-      controller.abort();
-      for (const timer of dwelling.values()) clearTimeout(timer);
-      seen.disconnect();
-      added.disconnect();
-    };
-  }, [open, lang, lemmasLoaded]);
+  // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
+  const { lemmas, loaded: lemmasLoaded } = useLemmas(open, lang, panelElement);
 
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
   const noteVer = notesVersion.value;
@@ -363,39 +241,11 @@ export function VocabPanel(): JSX.Element {
   }, [bookMode, bookWords, lang, version, pinned, names, noteVer]);
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
-  const phraseVer = phrasesVersion.value;
-  useEffect(() => {
-    if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
-  }, [open, lang]);
-  const phraseQuery = search.trim().toLowerCase();
-  const phraseMatches = (p: SavedPhrase) =>
-    !phraseQuery || [p.text, p.translation, p.definition?.text, p.definition?.head, p.sentence, p.note].some((t) => t?.toLowerCase().includes(phraseQuery));
-  const savedPhrases = useMemo(() => phraseStore.list(lang), [lang, phraseVer]);
-  // "All | No translation" (PD6): the phrases with none, and those filled in while this view is on, so that a row just
-  // filled stays under the finger.
-  const [missingOnly, setMissingOnly] = useState<ReadonlySet<string> | null>(null);
-  const missingCount = useMemo(() => savedPhrases.filter(lacksDefinition).length, [savedPhrases]);
-  const visiblePhrases = useMemo(() => {
-    const shown = savedPhrases.filter(
-      (p) => (filter === 'all' || displayLevel(config, p.level) === filter) && phraseMatches(p) && (!missingOnly || missingOnly.has(p.id) || lacksDefinition(p)),
-    );
-    // Recent: newest first, as the store keeps them; A to Z by the phrase.
-    if (order !== 'az') return shown;
-    const collator = new Intl.Collator(lang);
-    return [...shown].sort((a, b) => collator.compare(a.text, b.text));
-  }, [savedPhrases, filter, phraseQuery, config, missingOnly, order, lang]);
-  const phraseLevelCounts = useMemo(() => {
-    const tally = new Map<Level, number>();
-    for (const p of savedPhrases) {
-      if (!phraseMatches(p) || (missingOnly && !missingOnly.has(p.id) && !lacksDefinition(p))) continue;
-      const shown = displayLevel(config, p.level);
-      tally.set(shown, (tally.get(shown) ?? 0) + 1);
-    }
-    return tally;
-  }, [savedPhrases, phraseQuery, config, missingOnly]);
+  const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
+  const { saved: savedPhrases, visible: visiblePhrases, query: phraseQuery, missingOnly } = phrases;
   const showingPhrases = kind === 'phrases';
   // A search under Words also says how many saved phrases it finds, one press from them (R18 walkthrough).
-  const phrasesFound = phraseQuery ? savedPhrases.filter(phraseMatches).length : 0;
+  const phrasesFound = phrases.found;
 
   const query = normalizeWord(search, lang);
   // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź".
@@ -416,44 +266,9 @@ export function VocabPanel(): JSX.Element {
     (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && withoutAccents(w).includes(foldedQuery)) || noteMatches(w));
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search) : null), [index, search]);
-  // When each row's level was last set (VT3): the vocabulary's own date, else the reading diary's.
-  const diaryDates = useMemo(() => (open ? lastChangeDates(sittings.value, lang) : new Map<string, number>()), [open, lang, sittings.value]);
-  // Each row's date is read once while the list is shown, so that a word given a level does not jump to Today under
-  // the finger (design rule 2); the list takes the new order when it is rebuilt (opened again, another filter or order).
-  const datesShown = useRef(new Map<string, number | undefined>());
-  // Likewise whether each row was never marked, so that a row marked under "Not marked yet" stays there (R19 Q2).
-  const unmarkedShown = useRef(new Map<string, boolean>());
-  const neverMarkedRow = (group: WordGroup) => {
-    const seen = unmarkedShown.current.get(group.key);
-    // A word pointed at in the book is read afresh: the click that points at it may have marked it.
-    const sought = seeking.current !== null && (group.key === seeking.current || group.words.some((w) => w.word === seeking.current));
-    if (seen !== undefined && !sought) return seen;
-    if (sought) datesShown.current.delete(group.key);
-    const now = groupLevel(lang, group) === 0 && dateOf(group) === undefined;
-    unmarkedShown.current.set(group.key, now);
-    return now;
-  };
-  const datesFor = useRef<unknown[]>([]);
-  if (datesFor.current[0] !== open || datesFor.current[1] !== book || datesFor.current[2] !== lang) {
-    datesFor.current = [open, book, lang];
-    datesShown.current = new Map();
-    unmarkedShown.current = new Map();
-  }
-  const dateOf = (group: WordGroup) => {
-    if (datesShown.current.has(group.key)) return datesShown.current.get(group.key);
-    const at = dateNow(group);
-    datesShown.current.set(group.key, at);
-    return at;
-  };
-  const dateNow = (group: WordGroup) => {
-    let newest: number | undefined;
-    for (const word of [group.key, ...group.words.map((w) => w.word)]) {
-      const key = vocabulary.levelWord(lang, word);
-      const at = vocabulary.changedAt(lang, key) ?? diaryDates.get(key) ?? diaryDates.get(word);
-      if (at !== undefined && (newest === undefined || at > newest)) newest = at;
-    }
-    return newest;
-  };
+  // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
+  const shown = useShownRows(open, book, lang, seeking);
+  const { diaryDates } = shown;
   // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
   const markedVersion = markedByVersion.value;
   const marked = useMemo(() => appMarked(lang), [lang, version, markedVersion]);
@@ -475,14 +290,14 @@ export function VocabPanel(): JSX.Element {
         sentenceWords,
         filter,
         order,
-        dateOf,
+        dateOf: shown.dateOf,
         countFrom,
         pinned: isPinned,
         hideUnmarked: bookMode && !query && !noteQuery,
-        neverMarked: neverMarkedRow,
+        neverMarked: shown.neverMarked,
         collator: new Intl.Collator(lang),
       }),
-    // goingTo: a word pointed at in the book is read afresh (neverMarkedRow).
+    // goingTo: a word pointed at in the book is read afresh (useShownRows).
     [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked],
   );
   const groups = view.rows;
@@ -554,8 +369,7 @@ export function VocabPanel(): JSX.Element {
     change();
     setLimit(PAGE);
     setPinned(new Set());
-    datesShown.current = new Map();
-    unmarkedShown.current = new Map();
+    shown.forget();
   }
 
   // Opening on the word looked at last (story VT7): its row in view, a few rows below the top. The rows change while
@@ -573,8 +387,7 @@ export function VocabPanel(): JSX.Element {
         const unmarked = neverMarked(lang, goingTo);
         // The rows are read afresh, so that a word marked by the same click is listed where it now belongs.
         const seekIn = (value: Filter) => {
-          datesShown.current = new Map();
-          unmarkedShown.current = new Map();
+          shown.forget();
           setFilter(value);
         };
         if (filter === 'all' && unmarked && view.unmarked > 0) return seekIn(0);
@@ -826,7 +639,7 @@ export function VocabPanel(): JSX.Element {
           </div>
         );
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words".
-  const listed = [...(showingPhrases ? phraseLevelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
+  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
   const menuActions: MenuAction[] = [
@@ -997,11 +810,11 @@ export function VocabPanel(): JSX.Element {
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
           
           <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
-          {showingPhrases && (missingCount > 0 || missingOnly) && (
+          {showingPhrases && (phrases.missingCount > 0 || missingOnly) && (
             <MissingFilter
-              count={missingCount}
+              count={phrases.missingCount}
               on={missingOnly !== null}
-              onPick={(on) => refilter(() => setMissingOnly(on ? new Set(savedPhrases.filter(lacksDefinition).map((p) => p.id)) : null))}
+              onPick={(on) => refilter(() => phrases.showMissing(on))}
             />
           )}
           {showingPhrases ? (
@@ -1055,7 +868,7 @@ export function VocabPanel(): JSX.Element {
           <LevelFilter
             config={config}
             what={showingPhrases ? 'phrases' : 'words'}
-            counts={showingPhrases ? phraseLevelCounts : view.counts}
+            counts={showingPhrases ? phrases.levelCounts : view.counts}
             filter={filter}
             onFilter={(value) => refilter(() => setFilter(value))}
             knownLeftOut={!showingPhrases && order === 'frequent'}
@@ -1235,11 +1048,6 @@ function dayTitle(part: DayPart<unknown>, now: number): string {
  * A row's level: its dictionary form's. A form the panel grouped under a dictionary form the saved levels do not
  * follow (yet) has a level of its own: the row then takes the first form's with a level.
  */
-function groupLevel(language: string, group: WordGroup): Level {
-  const own = vocabulary.level(language, group.key);
-  if (own !== 0 || group.words.some((w) => w.word === group.key)) return own;
-  return group.words.find((w) => w.level !== 0)?.level ?? 0;
-}
 
 /** "All | No translation (N)" above the phrase list (PD6): two joined buttons, N the phrases with none. */
 function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPick(on: boolean): void }): JSX.Element {

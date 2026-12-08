@@ -1,0 +1,125 @@
+/**
+ * The dictionary forms of the saved words, for Vocabulary's rows: the cached ones are loaded when the panel opens, and
+ * the missing ones are fetched for the rows on screen, a few at a time, at most LEMMA_BUDGET a visit.
+ */
+import type { RefObject } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { fetchLemmas } from '../../../dictionary/lookup';
+import { getLemmas, putLemmas } from '../../../vocab/db';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { forms } from '../../../phrases/forms';
+import { ROW_DWELL_MS } from './meaning';
+
+/** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
+const LEMMA_BUDGET = 30;
+const LEMMA_BATCH = 2;
+
+export interface Lemmas {
+  /** Each word's dictionary form, or null when the dictionary has none. */
+  lemmas: ReadonlyMap<string, string | null>;
+  /** The cached forms have been read. */
+  loaded: boolean;
+}
+
+export function useLemmas(open: boolean, lang: string, panelElement: RefObject<HTMLElement | null>): Lemmas {
+  const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const [loaded, setLoaded] = useState(false);
+  const lemmasNow = useRef(lemmas);
+  lemmasNow.current = lemmas;
+
+  useEffect(() => {
+    setLoaded(false);
+    if (!open) return;
+    let stale = false;
+    setLemmas(new Map());
+    getLemmas(lang)
+      .catch(() => new Map<string, string | null>())
+      .then((cached) => {
+        if (stale) return;
+        setLemmas(cached);
+        setLoaded(true);
+      });
+    return () => void (stale = true);
+  }, [open, lang]);
+
+  // Stopped when the panel closes.
+  useEffect(() => {
+    if (!open || !loaded) return;
+    const root = panelElement.current?.querySelector<HTMLElement>('.vocab-scroll');
+    if (!root) return;
+    const controller = new AbortController();
+    const asked = new Set<string>();
+    const queue: string[] = [];
+    let running = false;
+    let spent = 0;
+    const pump = async () => {
+      if (running) return;
+      running = true;
+      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && navigator.onLine) {
+        const batch = queue.splice(0, Math.min(LEMMA_BATCH, LEMMA_BUDGET - spent));
+        spent += batch.length;
+        const found = await fetchLemmas(lang, batch, { signal: controller.signal }).catch(() => new Map<string, string | null>());
+        if (controller.signal.aborted) break;
+        if (found.size === 0) continue;
+        putLemmas(lang, found).catch(() => {});
+        // The saved levels follow the forms found (vocabulary.ts).
+        for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
+        setLemmas((current) => new Map([...current, ...found]));
+      }
+      running = false;
+    };
+    const want = (row: Element) => {
+      const word = (row as HTMLElement).dataset.word;
+      if (!word || asked.has(word) || lemmasNow.current.has(word) || vocabulary.level(lang, word) === 0) return;
+      asked.add(word);
+      queue.push(word);
+    };
+    const rows = () => root.querySelectorAll('.vb-row[data-word]');
+    if (typeof IntersectionObserver === 'undefined') {
+      // No way to tell what is on screen: the first rows.
+      [...rows()].slice(0, LEMMA_BUDGET).forEach(want);
+      void pump();
+      return () => controller.abort();
+    }
+    // A row is asked for once it has stayed on screen a moment (ROW_DWELL_MS), so that rows flicked past are not.
+    const dwelling = new Map<Element, ReturnType<typeof setTimeout>>();
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries) {
+          clearTimeout(dwelling.get(item.target));
+          dwelling.delete(item.target);
+          if (!item.isIntersecting) continue;
+          dwelling.set(
+            item.target,
+            setTimeout(() => {
+              dwelling.delete(item.target);
+              want(item.target);
+              void pump();
+            }, ROW_DWELL_MS),
+          );
+        }
+      },
+      { root },
+    );
+    const watched = new WeakSet<Element>();
+    const watch = () => {
+      for (const row of rows()) {
+        if (watched.has(row)) continue;
+        watched.add(row);
+        seen.observe(row);
+      }
+    };
+    watch();
+    // Rows added later (another filter, "Show more") are watched too.
+    const added = new MutationObserver(watch);
+    added.observe(root, { childList: true, subtree: true });
+    return () => {
+      controller.abort();
+      for (const timer of dwelling.values()) clearTimeout(timer);
+      seen.disconnect();
+      added.disconnect();
+    };
+  }, [open, lang, loaded]);
+
+  return { lemmas, loaded };
+}
