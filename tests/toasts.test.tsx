@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toasts } from '../src/app/components/Toasts';
+import { LIVE_SETTLE_MS } from '../src/app/components/LiveRegion';
+import { resetSaid, say } from '../src/app/announce';
 import { tipInSlip } from '../src/app/slip';
 import { dismissToast, showError, showNotice, showUndo, toasts } from '../src/app/state';
 
@@ -37,6 +39,23 @@ describe('the toast stack', () => {
     render(<Toasts place="dialog" />);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(toasts.value).toEqual([]);
+  });
+});
+
+describe('the live region in a dialog', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('says what is said while the dialog is open, which hides the page and its region, but not what was said before', () => {
+    vi.useFakeTimers();
+    resetSaid();
+    say('casa: Learning');
+    render(<Toasts place="dialog" />);
+    const region = document.querySelector('[aria-live="polite"]') as HTMLElement;
+    act(() => void vi.advanceTimersByTime(LIVE_SETTLE_MS));
+    expect(region.textContent).toBe('');
+    act(() => say('Marked 14 words Known.'));
+    act(() => void vi.advanceTimersByTime(LIVE_SETTLE_MS));
+    expect(region.textContent).toBe('Marked 14 words Known.');
   });
 });
 

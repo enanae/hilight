@@ -199,6 +199,28 @@ export async function dialogShowsToasts(ctx) {
   }, { message: 'the toast inside the dialog' });
   assert.ok(shown.onTop, 'the toast is drawn above the dialog and takes taps');
   assert.ok(shown.pageCopyHidden, "the page's own copy of the toasts is hidden behind the dialog");
+  // A screen reader hears it (readers finding 4): the modal dialog hides the page's live region, so the dialog has its
+  // own, in the accessibility tree, with the notice in it.
+  const message = await page.evaluate(() => document.querySelector('dialog[open] .notice-toast .message-line-text').textContent.trim());
+  await page.session.send('Accessibility.enable');
+  /** The text of each live region in the accessibility tree (not hidden by the modal dialog). */
+  const heard = async () => {
+    const { nodes } = await page.session.send('Accessibility.getFullAXTree', {});
+    const live = nodes.filter((n) => !n.ignored && n.properties?.some((p) => p.name === 'live' && p.value?.value === 'polite'));
+    const texts = [];
+    for (const node of live) {
+      const { object } = await page.session.send('DOM.resolveNode', { backendNodeId: node.backendDOMNodeId });
+      const { result } = await page.session.send('Runtime.callFunctionOn', { objectId: object.objectId, functionDeclaration: 'function () { return this.textContent.trim(); }', returnByValue: true });
+      texts.push(result.value);
+    }
+    return texts;
+  };
+  let regions = [];
+  for (let i = 0; i < 20 && !regions.some((text) => text.includes(message)); i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    regions = await heard();
+  }
+  assert.ok(regions.some((text) => text.includes(message)), `a live region a screen reader hears says "${message}": ${JSON.stringify(regions)}`);
 }
 
 /** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the book's name reaches the footline, not the book's end; Enter on Note goes into the box. */

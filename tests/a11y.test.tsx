@@ -94,7 +94,8 @@ describe('the modal dialog', () => {
     const onClose = vi.fn();
     render(<Harness open onClose={onClose} />);
     const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Things' });
-    expect([...dialog.children].map((c) => c.className.split(' ').find((n) => n.startsWith('frame-')))).toEqual(['frame-handle', 'frame-head', 'frame-body', 'frame-last', undefined]);
+    // After the last row, the dialog's live region and its toasts (Toasts.tsx), which are no part of the frame.
+    expect([...dialog.children].map((c) => c.className.split(' ').find((n) => n.startsWith('frame-')))).toEqual(['frame-handle', 'frame-head', 'frame-body', 'frame-last', undefined, undefined]);
     expect(within(dialog).getAllByRole('button', { name: 'Close' })).toHaveLength(1);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
