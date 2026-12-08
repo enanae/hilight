@@ -59,7 +59,7 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
-import { useWordParts } from './word-panel/use-word-parts';
+import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -1153,7 +1153,10 @@ function WordPanelBody(props: {
   const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
   const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null);
   // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
-  const parts = useWordParts(lang, low && result?.ok && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
+  // Neither waits for the dictionary: the family file is on the device (walkthrough, root cause 2).
+  const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
+  // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
+  const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1167,7 +1170,7 @@ function WordPanelBody(props: {
       <LowLine
         word={popup.joined ?? printed}
         lang={lang}
-        facts={{ ...facts, ...head }}
+        facts={{ ...facts, ...head, hanja: head.hanja ?? fileHanja }}
         result={result}
         sense={sense}
         machine={machine}
@@ -1474,6 +1477,8 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
   const shown = popup.joined ?? popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // Read so a level just set shows on the heading at once.
   void vocabularyVersion.value;
+  // The hanja the low line showed stay with the word when its page grows (walkthrough, root cause 6).
+  const hanja = useFamilyHanja(language.value, popup.word);
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
     // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,
@@ -1482,13 +1487,17 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
       <LevelMark level={vocabulary.level(language.value, popup.word)}>
         <span id={POPUP_NAME_ID}>{shown}</span>
       </LevelMark>
+      {hanja && popup.printed === undefined && <span class="word-panel-low-hanja">({hanja})</span>}
       {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· <Reading text={popup.reading} /></span></>}
       {popup.printed !== undefined && (
         <>
           {' '}
-          <span class="hl-popup-lemma">{formArrow(language.value)} {popup.word}</span>
+          <span class="hl-popup-lemma">
+            {formArrow(language.value)} {popup.word}
+            {hanja && <span class="word-panel-low-hanja">({hanja})</span>}
+          </span>
           {popup.wordReading && <> <span class="hl-popup-phonetic">· <Reading text={popup.wordReading} /></span></>}
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </>

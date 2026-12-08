@@ -14,7 +14,7 @@ import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
 import type { SettingsPage } from '../../settings-book';
 import { readerLevels } from '../../../levels/config';
-import { fontSize, levels, showLastSeen, theme } from '../../state';
+import { fontSize, levels, showLastSeen, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
@@ -32,6 +32,7 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
         {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
         <TickRow label="Show the sentence where I last looked it up" sample={<LastSeenSample />} checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
+        <TickRow label="Show the parts of long words" checked={showsWordParts.value} onChange={(on) => (showsWordParts.value = on)} />
       </CardSection>
     </div>
   );

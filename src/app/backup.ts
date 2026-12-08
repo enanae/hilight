@@ -73,6 +73,10 @@ import {
   markUnknown,
   showError,
   showLastSeen,
+  showsHanja,
+  SHOW_HANJA_KEY,
+  showsWordParts,
+  WORD_PARTS_KEY,
   coverLearning,
   COVER_LEARNING_KEY,
   showNotice,
@@ -478,6 +482,24 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       showLastSeen.value = v === 'on';
+    },
+  },
+  {
+    name: 'wordParts',
+    key: WORD_PARTS_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      showsWordParts.value = v === 'on';
+    },
+  },
+  {
+    name: 'showHanja',
+    key: SHOW_HANJA_KEY,
+    format: 'text',
+    clean: (v) => (v === 'yes' || v === 'no' ? v : undefined),
+    apply: (v) => {
+      showsHanja.value = v === 'yes';
     },
   },
   {

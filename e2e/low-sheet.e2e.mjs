@@ -417,7 +417,7 @@ export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
   page.answerWith('/hilight/families/es.json.gz', {
     format: 1,
     kind: 'roots',
-    words: { casa: { g: 'house', p: ['ca', 'sa'] }, ca: { g: 'pocket' }, sa: { g: 'lamp, light' } },
+    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' } },
     families: {},
     roots: {},
     stems: {},
@@ -441,11 +441,10 @@ export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
       oneLine: parts.scrollWidth <= parts.clientWidth + 1 && box(parts).height < 30,
     };
   });
-  assert.match(row.text, /ca\s*pocket\s*\+\s*sa\s*lamp/, 'each part with its meaning, joined by +');
+  assert.match(row.text, /ca\s*little\s*\+\s*sa\s*house/, 'each part with its meaning, joined by +');
   assert.equal(row.buttons, 0, 'plain text, not buttons');
   assert.ok(row.partsTop >= row.lineBottom - 1 && row.partsBottom <= row.actionsTop + 1, 'between the line and Listen, Translate the sentence and Fix');
   assert.ok(row.oneLine, 'on one line');
-  await page.screenshot('/tmp/low-sheet-parts-row.png');
 }
 
 export async function theFamilyTabStartsWithTheWordsParts(ctx) {
@@ -456,9 +455,9 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
     format: 1,
     kind: 'roots',
     words: {
-      casa: { g: 'house', p: ['ca', 'sa'] },
-      ca: { g: 'pocket' },
-      sa: { g: 'lamp, light' },
+      casa: { g: 'little house', p: ['ca', 'sa'] },
+      ca: { g: 'little' },
+      sa: { g: 'house' },
       casar: { g: 'to marry' },
       casita: { g: 'little house' },
       sal: { g: 'salt' },
@@ -488,7 +487,6 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.click(sa.x, sa.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
   assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
-  await page.screenshot('/tmp/family-tab-parts.png');
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {

@@ -2045,3 +2045,8 @@
 .vb-parts > button:disabled {
   cursor: default;
 }
+/* A relative's parts under its name, as the low word panel shows them (walkthrough, root cause 5). */
+.vb-tpanel .vb-tp-parts {
+  margin: var(--space-2) 0 0;
+  padding-top: 0;
+}

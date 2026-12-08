@@ -312,6 +312,10 @@ export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedRe
  * book or in Settings. null until they say: shown to no one who has not said yes.
  */
 export const SHOW_HANJA_KEY = 'hilight-show-hanja';
+
+/** Whether the low word panel and Practice show a word's parts (word parts round, WP1 and WP5). On unless switched off. */
+export const WORD_PARTS_KEY = 'hilight-word-parts';
+export const showsWordParts = signal(readStored(WORD_PARTS_KEY) !== 'off');
 const storedHanja = readStored(SHOW_HANJA_KEY);
 export const showsHanja = signal<boolean | null>(storedHanja === 'yes' ? true : storedHanja === 'no' ? false : null);
 
@@ -369,6 +373,7 @@ effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
 effect(() => void writeStored('hilight-justify', justify.value));
 effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
+effect(() => void writeStored(WORD_PARTS_KEY, showsWordParts.value ? 'on' : 'off'));
 effect(() => void writeStored(COVER_LEARNING_KEY, coverLearning.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 effect(() => {
