@@ -16,10 +16,10 @@
  * --by       the thread (or person) taking them, written in the index
  *
  * The library holds <scheme>/phone/ and <scheme>/laptop/, INDEX.md (what each picture shows, when, at which commit)
- * and index.json (the same for this tool).
+ * and index.json (the same for this tool); failed/ holds what the page showed when a scene gave up.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,12 +97,26 @@ function shoot(options, work) {
   return runs;
 }
 
+/**
+ * Keep what the page showed when a scene gave up (screens.mjs failed-<size>-<scene>.png) in the library's failed/
+ * folder, named by scheme, so whoever repairs the scene can see why. A run of every screen starts the folder afresh.
+ */
+function keepFailures(library, run, theme, all) {
+  const folder = join(library, 'failed');
+  if (all) rmSync(join(folder), { recursive: true, force: true });
+  for (const file of readdirSync(run).filter((f) => f.startsWith('failed-') && f.endsWith('.png'))) {
+    mkdirSync(folder, { recursive: true });
+    copyFileSync(join(run, file), join(folder, `${theme}-${file}`));
+  }
+}
+
 /** Put a run's pictures in the library and bring its index up to date. Reads the index again right before writing. */
-function store(library, runs, by) {
+function store(library, runs, by, all = false) {
   const from = stamp(by);
   const incoming = [];
-  for (const run of runs) {
+  for (const [i, run] of runs.entries()) {
     const result = JSON.parse(readFileSync(join(run, 'results.json'), 'utf8'));
+    keepFailures(library, run, result.theme, all && i === 0);
     for (const entry of entriesFromRun(result, from)) {
       for (const file of entry.files) {
         mkdirSync(join(library, entryFolder(entry)), { recursive: true });
@@ -119,6 +133,7 @@ function store(library, runs, by) {
   const failed = incoming.filter((e) => !e.files.length);
   console.log(`\n${taken} screens replaced in ${library} at ${from.commit}${from.onMain ? '' : ` (${from.branch}, not on main)`}.`);
   for (const e of failed) console.log(`  could not take ${e.theme}/${e.size}/${e.key}: ${e.failed}`);
+  if (failed.length) console.log(`What the page showed when a scene gave up: ${join(library, 'failed')}`);
 }
 
 function list(library) {
@@ -135,7 +150,7 @@ function main() {
   if (options.from) return store(options.library, [options.from], options.by);
   const work = mkdtempSync(join(tmpdir(), 'hilight-library-'));
   try {
-    store(options.library, shoot(options, work), options.by);
+    store(options.library, shoot(options, work), options.by, options.all);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
