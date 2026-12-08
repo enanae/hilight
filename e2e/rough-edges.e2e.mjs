@@ -1,7 +1,7 @@
 /**
- * Rough edges (Ane, 6 Dec 2026: "rough edges make the app look unfinished"). Every page wears the Vocabulary page's
- * surfaces (VT16, VT17): the bars that stay put on the desk tone, the part that scrolls on paper, one hard line
- * between them. On a phone a page covers the whole screen, the book's name too, with the desk tone up behind the
+ * Rough edges (Ane, 6 Dec 2026: "rough edges make the app look unfinished"). Every page wears layer look A (guidelines
+ * GB2, 8 Dec): the title row on the desk tone, and under it one paper sheet with a rounded top for what scrolls and the
+ * bands under it (Close), with no line between them. On a phone a page covers the whole screen, the book's name too, with the desk tone up behind the
  * iPhone's blur band and no handle. Nothing in a page, the word panel or the desk is cut short at 375 or 390 px, nor
  * in the column on a computer.
  *
@@ -112,7 +112,7 @@ const surfaces = (page, sel) =>
     };
   }, sel);
 
-/** On a phone every page covers the whole screen on the desk tone, square, with no handle; its body is paper. */
+/** On a phone every page covers the whole screen on the desk tone, square, with no handle; its body and Close's row are paper. */
 export async function phonePagesAreFullPages(ctx) {
   const problems = [];
   for (const theme of THEMES) {
@@ -133,11 +133,11 @@ export async function phonePagesAreFullPages(ctx) {
       if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
       if (s.handleShown) problems.push(`${name}: a handle on a full page`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-      // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (inset groups,
-      // iPhone-native round); the desk runs down the whole body (R19).
-      const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
-      if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
-      if (s.last && s.last !== s.desk) problems.push(`${name}: Close row ${s.last}, not the desk`);
+      // Layer look A: the body is the paper sheet, and Close's row is the same sheet. Vocabulary draws its own layers
+      // (vocab-panel.css) and still has its list on the desk until its layer look lands.
+      const sheet = name === 'Vocabulary' ? s.desk : s.paper;
+      if (s.body !== sheet) problems.push(`${name}: body ${s.body}, not ${sheet}`);
+      if (s.last && s.last !== sheet) problems.push(`${name}: Close row ${s.last}, not ${sheet}`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
       await closeAll(page);
     }
@@ -156,8 +156,8 @@ export async function columnPagesWearTheSurfaces(ctx) {
     await settle(page, 500);
     const s = await surfaces(page, sel);
     if (name !== 'Vocabulary' && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-    // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (R19).
-    const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
+    // Layer look A: the body is the paper sheet (Vocabulary draws its own layers, see above).
+    const body = name === 'Vocabulary' ? s.desk : s.paper;
     if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
     await closeAll(page);
   }

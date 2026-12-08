@@ -598,26 +598,33 @@
   /* Clear of the phone's home bar, as the other bars at the screen's foot (Ane, 4 Dec: the buttons sat in the strip
      where iOS takes a finger for its own swipe, so taps there were lost). */
   padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-  /* A bar that stays put, as Sort's band: the desk tone, one hard line where the paper ends, kept in view while a long
-     card scrolls under it (rough edges audit, 6 Dec). */
-  border-top: 1px solid var(--border-control);
-  background: var(--desk);
+  /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
+     GB2): it is the same paper sheet, with no line; what scrolls under it fades out above it (::before). */
+  background: var(--paper);
   position: sticky;
   bottom: calc(-1 * var(--practice-pad));
   z-index: 1;
+}
+.practice-content .practice-actions::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-6);
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
 }
 .practice-content .practice-actions > button {
   position: relative;
   font-size: var(--text-lg);
 }
-/* On a phone the two answers each keep their words on one line (Did not know wrapped on an iPhone while
-   Knew it did not): 14 px words and 8 px sides. */
-@media (max-width: 600px) {
-  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
-    padding-inline: var(--space-4);
-    font-size: var(--text-base);
-    white-space: nowrap;
-  }
+/* The two answers each keep their words on one line (Did not know wrapped on an iPhone while Knew it did not, and
+   again in the laptop's side column, 8 Dec): 14 px words and 8 px sides, at every width. */
+.practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+  padding-inline: var(--space-4);
+  font-size: var(--text-base);
+  white-space: nowrap;
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
    tight block"): no line between them, Next and Close 8 px apart, and the home bar's room left to Close's row. The
