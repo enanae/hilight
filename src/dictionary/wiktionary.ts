@@ -34,6 +34,8 @@ export interface Section {
   partOfSpeech: string;
   /** Definitions as HTML. */
   definitions: string[];
+  /** The headword as the page prints it (Arabic with its vowels: فَرَس, فَرَسَ); only read from the page itself. */
+  headword?: string;
 }
 
 /** The URL of the English Wiktionary definition endpoint; it answers for words of every language. */

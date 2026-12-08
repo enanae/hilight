@@ -115,7 +115,7 @@ export function sectionRoot(data: unknown): Element | null {
 /**
  * The parts of speech in a section answer's HTML. A part-of-speech heading is
  * followed by a headword line and an ordered list; each top-level item of the
- * first list is a definition.
+ * first list is a definition. The headword is kept with its section.
  */
 export function sectionsFromPageHtml(data: unknown): Section[] {
   const root = sectionRoot(data);
@@ -123,14 +123,18 @@ export function sectionsFromPageHtml(data: unknown): Section[] {
 
   const sections: Section[] = [];
   let partOfSpeech: string | null = null;
+  let headword: string | undefined;
   for (const element of root.children) {
     const heading = headingText(element);
     if (heading !== null) {
       partOfSpeech = PARTS_OF_SPEECH.has(heading) ? heading : null;
+      headword = undefined;
     } else if (partOfSpeech && element.tagName === 'OL') {
       const definitions = [...element.children].filter((li) => li.tagName === 'LI').map(definitionHtml);
-      if (definitions.length > 0) sections.push({ partOfSpeech, definitions });
+      if (definitions.length > 0) sections.push({ partOfSpeech, definitions, ...(headword && { headword }) });
       partOfSpeech = null;
+    } else if (partOfSpeech && headword === undefined) {
+      headword = element.querySelector('strong.headword')?.textContent?.trim() || undefined;
     }
   }
   return sections;

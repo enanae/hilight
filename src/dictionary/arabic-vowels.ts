@@ -66,11 +66,18 @@ function ownForms(html: string): string[] {
 }
 
 /**
- * The sections with the definitions that may be about the printed word: a definition naming vowelled forms of this
- * page's word is kept when one of them agrees with the print; a definition naming none is kept. Sections left empty go.
+ * The sections that may be about the printed word, read from the page with their headwords (Section.headword).
+ *
+ * - Of the parts of speech whose headword is printed with other vowels, none is kept while one agrees: شَعْرِ is the
+ *   noun شَعْر "hair", not the verb شَعَرَ "to know" or the noun شِعْر "poetry"; بَعْدَ is the preposition, not the
+ *   verb بَعُدَ "to be distant". When no headword agrees (an inflected form, كُتِبَ under كَتَبَ) all are kept.
+ * - A definition naming vowelled forms of this page's word is kept when one of them agrees with the print; a
+ *   definition naming none is kept. Sections left empty go: أَنَّكِ is none of أنك's أَنِكْ and أُنَكْ.
  */
 export function sectionsForPrint(sections: Section[], printed: string): Section[] {
-  return sections.flatMap((section) => {
+  const agreeing = sections.filter((section) => section.headword !== undefined && vowelsAgree(printed, section.headword));
+  const judged = agreeing.length > 0 ? sections.filter((section) => section.headword === undefined || agreeing.includes(section)) : sections;
+  return judged.flatMap((section) => {
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
       return forms.length === 0 || forms.some((form) => vowelsAgree(printed, form));

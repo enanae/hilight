@@ -29,6 +29,11 @@ export interface RequestOptions {
   signal?: AbortSignal | undefined;
   /** Caps how many requests run at once. */
   limit?: Limit | undefined;
+  /**
+   * Read the page itself first, for the headword of each part of speech (see Section.headword), and the definition
+   * endpoint only when the page has no entry: for an Arabic word printed with its vowels (see arabic-vowels.ts).
+   */
+  headwords?: boolean | undefined;
 }
 
 const MISSING = { kind: 'missing' } as const;
@@ -112,6 +117,10 @@ async function fetchDefinition(language: string, word: string, options: RequestO
 async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
   const name = WIKTIONARY_LANGUAGE_NAMES[language];
   if (!name) return fetchDefinition(language, word, options);
+  if (options.headwords) {
+    const fromPage = await fetchFromPage(name, word, options);
+    return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
+  }
   if (!PAGE_ALONGSIDE.has(language)) {
     const answer = await fetchDefinition(language, word, options);
     return answer.kind === 'missing' ? fetchFromPage(name, word, options) : answer;
@@ -140,7 +149,7 @@ async function fetchPage(language: string, word: string, options: RequestOptions
  * the session and costs no request the next time.
  */
 export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
-  const key = `${language}\n${word}`;
+  const key = `${language}\n${word}${options.headwords ? '\nheadwords' : ''}`;
   if (misses.has(key)) return MISSING;
   let answer = await fetchPage(language, word, options);
   if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);

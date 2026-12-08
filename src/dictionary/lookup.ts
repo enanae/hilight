@@ -72,7 +72,7 @@ function formLookup(language: string, word: string, template: string | null, lim
       const entry = fetched.kind === 'data' ? parseCustom(fetched.data, word) : null;
       return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
     }
-    const answer = await fetchWiktionary(language, word, { signal, limit });
+    const answer = await fetchWiktionary(language, word, { signal, limit, headwords: vowelled !== null });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
     const sections = answer.kind !== 'found' ? [] : vowelled ? sectionsForPrint(answer.sections, vowelled) : answer.sections;

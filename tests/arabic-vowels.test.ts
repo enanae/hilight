@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
 import { entryFrom, type Section } from '../src/dictionary/wiktionary';
+import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 
 describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 2026)', () => {
   it('goes by the vowels only for an Arabic word printed with them', () => {
@@ -31,5 +32,42 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     const jussive = sectionsForPrint(sections, 'أَنِكْ');
     expect(jussive).toHaveLength(1);
     expect(entryFrom(jussive, 'أنك', () => false, 'ar')?.lemma).toBe('ناك');
+  });
+
+  it('reads each part of speech\'s headword from the page', () => {
+    const html = [
+      '<div class="mw-parser-output"><h3>Etymology 1</h3><h4>Verb</h4>',
+      '<p><strong class="Arab headword" lang="ar">شَعَرَ</strong> (šaʕara)</p><ol><li>to know</li></ol>',
+      '<h3>Etymology 2</h3><h4>Noun</h4>',
+      '<p><strong class="Arab headword" lang="ar">شَعْر</strong> (šaʕr)</p><ol><li>hair</li></ol>',
+      '<h4>Noun</h4><p><strong class="Arab headword" lang="ar">شِعْر</strong></p><ol><li>poetry</li></ol></div>',
+    ].join('');
+    const sections = sectionsFromPageHtml({ parse: { text: { '*': html } } });
+    expect(sections.map((s) => [s.partOfSpeech, s.headword, s.definitions])).toEqual([
+      ['Verb', 'شَعَرَ', ['to know']],
+      ['Noun', 'شَعْر', ['hair']],
+      ['Noun', 'شِعْر', ['poetry']],
+    ]);
+  });
+
+  it('keeps the parts of speech whose headword has the printed vowels, while one has them', () => {
+    const shaar: Section[] = [
+      { partOfSpeech: 'Verb', headword: 'شَعَرَ', definitions: ['to know'] },
+      { partOfSpeech: 'Noun', headword: 'شَعْر', definitions: ['hair'] },
+      { partOfSpeech: 'Noun', headword: 'شِعْر', definitions: ['poetry'] },
+    ];
+    expect(sectionsForPrint(shaar, 'شَعْرِ').map((s) => s.definitions[0])).toEqual(['hair']);
+    const baada: Section[] = [
+      { partOfSpeech: 'Verb', headword: 'بَعُدَ', definitions: ['to be distant'] },
+      { partOfSpeech: 'Noun', headword: 'بُعْد', definitions: ['distance'] },
+      { partOfSpeech: 'Preposition', headword: 'بَعْدَ', definitions: ['after'] },
+    ];
+    expect(sectionsForPrint(baada, 'بَعْدَ').map((s) => s.definitions[0])).toEqual(['after']);
+    // An inflected form agrees with no headword: every part of speech stays.
+    const kataba: Section[] = [
+      { partOfSpeech: 'Verb', headword: 'كَتَبَ', definitions: ['to write'] },
+      { partOfSpeech: 'Noun', headword: 'كُتُب', definitions: ['books'] },
+    ];
+    expect(sectionsForPrint(kataba, 'كُتِبَ')).toHaveLength(2);
   });
 });
