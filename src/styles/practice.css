@@ -610,14 +610,12 @@
   position: relative;
   font-size: var(--text-lg);
 }
-/* On a phone the two answers each keep their words on one line (Did not know wrapped on an iPhone while
-   Knew it did not): 14 px words and 8 px sides. */
-@media (max-width: 600px) {
-  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
-    padding-inline: var(--space-4);
-    font-size: var(--text-base);
-    white-space: nowrap;
-  }
+/* The two answers each keep their words on one line (Did not know wrapped on an iPhone while Knew it did not, and
+   again in the laptop's side column, 8 Dec): 14 px words and 8 px sides, at every width. */
+.practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+  padding-inline: var(--space-4);
+  font-size: var(--text-base);
+  white-space: nowrap;
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
    tight block"): no line between them, Next and Close 8 px apart, and the home bar's room left to Close's row. The
