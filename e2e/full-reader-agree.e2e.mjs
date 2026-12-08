@@ -152,7 +152,8 @@ async function readChapterEnd(page) {
     const text = end.textContent.replace(/\s+/g, ' ');
     return {
       title: end.querySelector('.hl-end-title')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
-      next: text.match(/Next: (.+?)(?=\d+%|$)/)?.[1]?.trim() ?? null,
+      // The next chapter's name is its own <bdi> after "Next:"; what follows it (its bar, an "Aa" key) is not part of it.
+      next: [...end.querySelectorAll('bdi')].find((b) => /Next:\s*$/.test(b.previousSibling?.textContent ?? ''))?.textContent.replace(/\s+/g, ' ').trim() ?? text.match(/Next: (.+?)(?=\d+%|$)/)?.[1]?.trim() ?? null,
       goOn: [...window.__e2e.root().querySelectorAll('button')].map((b) => b.textContent.trim()).find((t) => t.startsWith('Go on to')) ?? null,
     };
   });
@@ -198,7 +199,8 @@ async function screensAgree(ctx, size) {
     if (!contents.some((e) => e.name === name || name.endsWith(e.name))) problems.push(`a word's page names a chapter Contents does not have: "${name}"`);
   }
   for (const line of vocabulary.word.sentenceChapters) {
-    const m = line.match(/^Chapter (\d+) · (.+)$/);
+    // The head of each chapter's sentences ends with their count ("· 30 sentences", PR 442), which is not the chapter's name.
+    const m = line.replace(/ · [\d,]+ sentences?$/, '').match(/^Chapter (\d+) · (.+)$/);
     if (m) differ(`a word's page, under a sentence: "${line}": its number and where Contents lists it`, Number(m[1]), contents.findIndex((e) => e.name === m[2].trim()) + 1);
   }
 

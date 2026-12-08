@@ -1434,11 +1434,16 @@ const SCENES = [
       // side of the row opens its page (as full-reader-agree.e2e.mjs does).
       await page.clickButton('Most frequent', { within: '#vocab-panel' });
       await page.settled({ atLeast: 600 });
+      // On a small phone (320 × 568) the first row starts under the level filter and Close: it is scrolled to the middle
+      // of the list first, so that the press lands on it.
       const row = await page.evaluate(() => {
-        const r = document.querySelector('#vocab-panel .vb-row .vb-row-btn')?.getBoundingClientRect();
+        const button = document.querySelector('#vocab-panel .vb-row .vb-row-btn');
+        button?.scrollIntoView({ block: 'center' });
+        const r = button?.getBoundingClientRect();
         return r ? { x: r.right - 12, y: r.top + r.height / 2 } : null;
       });
       if (row) {
+        await page.settled({ atLeast: 300 });
         await page.click(row.x, row.y);
         await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry .vt-word-head'), { timeout: 15_000, message: "the word's page" });
         await page.settled({ atLeast: 600 });
