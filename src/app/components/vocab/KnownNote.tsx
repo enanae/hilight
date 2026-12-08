@@ -11,34 +11,27 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { bookIdOf, sittings } from '../../diary';
 import { formatCount } from '../../format';
 import { openSort } from '../../sort';
-import { language, levels, vocabularyVersion } from '../../state';
+import { language, levels } from '../../state';
 
-export function KnownNote({ book }: { book: Book }): JSX.Element {
+export function KnownNote({ book }: { book: Book }): JSX.Element | null {
   const lang = language.value;
   const rates = bookRates(sittings.value, lang, bookIdOf(book));
+  // With no look-ups to tell, nothing at all: an empty note would leave a gap above the list (design guidelines 12).
+  if (!rates) return null;
   return (
     <div class="vt-known-note">
-      {rates && <p class="vt-lookups">{lookUpLine(rates.now, rates.began)}</p>}
-      <SortUnknown book={book} />
+      <p class="vt-lookups">{lookUpLine(rates.now, rates.began)}</p>
     </div>
   );
 }
 
-/** "Sort this book's unknown words": Sort with the words met in this book that are still unknown. */
-function SortUnknown({ book }: { book: Book }): JSX.Element | null {
-  const lang = language.value;
-  vocabularyVersion.value;
-  const words = unknownMetIn(lang, bookIdOf(book));
-  if (words.size === 0) return null;
-  return (
-    <button type="button" class="btn btn-secondary vt-sort-unknown" onClick={() => openSort(words, null, `Only the unknown words you have seen in ${book.title}.`)}>
-      Sort this book’s unknown words
-    </button>
-  );
+/** "Sort this book's unknown words", from Vocabulary's ⋯: Sort with the words met in this book that are still unknown. */
+export function sortUnknown(book: Book, words: Set<string>): void {
+  openSort(words, null, `Only the unknown words you have seen in ${book.title}.`);
 }
 
 /** The words passed on screen in this book's sittings that are still unknown. */
-function unknownMetIn(lang: string, book: string): Set<string> {
+export function unknownMetIn(lang: string, book: string): Set<string> {
   const config = levels.peek();
   const words = new Set<string>();
   for (const sitting of sittings.value) {

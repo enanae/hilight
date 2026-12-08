@@ -1926,7 +1926,7 @@
   }
 }
 
-/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts, with Sort. A clear gap
+/* Under the band (story PG4): how often the reader looks words up, and what "% known" counts. A clear gap
    from the level buttons and the list below. */
 .vt-known-note {
   display: flex;
@@ -1948,11 +1948,6 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
-/* Who marked the words (KW12): a pick-one row of its own, apart from the order row above it. */
-.vt-marked-by {
-  margin-top: var(--gap-buttons);
-}
-
 /* Lists: rounded inset groups (iPhone round, style.css). The list scrolls on the desk tone; each day is a card. */
 .vocab-panel > .vocab-scroll.vt-paper {
   background: var(--desk);
