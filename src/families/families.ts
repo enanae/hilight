@@ -9,7 +9,10 @@
  * - syllables (Korean): the Sino-Korean words that share a syllable written
  *   with one Hanja character (학 學: 학교, 대학, 학생…); a native Korean word,
  *   which has no Hanja, has a family of the words built from it, as a root
- *   (구름: 먹구름, 비구름…).
+ *   (구름: 먹구름, 비구름…);
+ * - letters (Arabic, stories WF4-WF5): the words of one root, the three or
+ *   four letters a family of words is built on (ك ت ب: كِتَاب book, كَاتِب
+ *   writer, مَكْتَبَة library…), each word with its vowels written in.
  *
  * A file is fetched the first time an entry in its language opens, and kept
  * for the session (and by the browser's cache). A language without a file, or
@@ -23,6 +26,8 @@ export interface WordFacts {
   e?: string;
   p?: string[];
   h?: string;
+  /** An Arabic word written with its vowels (كِتَاب), where they differ from its key. */
+  v?: string;
 }
 
 export interface RootsData {
@@ -54,10 +59,23 @@ export interface SyllablesData {
   native?: { families: Record<string, string[]>; roots: Record<string, string> };
 }
 
-export type FamilyData = RootsData | SyllablesData;
+export interface LettersData {
+  format: 1;
+  kind: 'letters';
+  /** A word by its key, without vowel marks (كتاب), with its short meaning and its spelling with vowels (كِتَاب). */
+  words: Record<string, WordFacts>;
+  /** A root ("ك ت ب") and its words, most common first. */
+  families: Record<string, string[]>;
+  /** A word, or a form of one (كتب, plural of كتاب), and its root. */
+  roots: Record<string, string>;
+  /** Each root's plainest word, for "as in كَتَبَ to write": its verb spelt with the root's letters alone where it has one. */
+  basics: Record<string, string>;
+}
+
+export type FamilyData = RootsData | SyllablesData | LettersData;
 
 /** The languages that have a family file. */
-export const FAMILY_LANGUAGES: readonly string[] = ['es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'];
+export const FAMILY_LANGUAGES: readonly string[] = ['ar', 'es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'];
 
 /** A word of a family, with what the file says about it. */
 export interface Relative extends WordFacts {
@@ -66,16 +84,19 @@ export interface Relative extends WordFacts {
 
 /** A word's family, ready to draw: the word in the middle, its relatives around it. */
 export interface Family {
-  kind: 'roots' | 'syllables';
+  kind: 'roots' | 'syllables' | 'letters';
   /** The word the tree is drawn around. */
   centre: Relative;
   /** Every other word of the family, in the file's order (most common first). */
   relatives: Relative[];
-  /** The part the family shares, shown in bold where a word has it: a stem ("hac") or a syllable ("학"); null when unsure. */
+  /**
+   * The part the family shares, shown in bold where a word has it: a stem ("hac"), a syllable ("학"), or an Arabic
+   * root's letters ("ك ت ب", in bold wherever they stand in the word); null when unsure.
+   */
   shared: string | null;
   /** What the shared part is: the root word and its etymology, or the Hanja with its reading and meaning. */
   about: { root?: string; etymology?: string; hanja?: string; meaning?: string };
-  /** The family's key: a root word, or a syllable with its Hanja ("학學"). */
+  /** The family's key: a root word, a syllable with its Hanja ("학學"), or an Arabic root ("ك ت ب"). */
   key: string;
 }
 
@@ -120,7 +141,32 @@ export function forgetFamilies(): void {
  * a family when absent.
  */
 export function familyOf(data: FamilyData, word: string, syllable?: string): Family | null {
+  if (data.kind === 'letters') return lettersFamily(data, word);
   return data.kind === 'roots' ? rootFamily(data, word) : syllableFamily(data, word, syllable);
+}
+
+/**
+ * An Arabic word's family: the words of its root. The root is the one the word's Wiktionary page names, as the low
+ * word panel shows it ("· ك ت ب"), where the reader's device has it (`pageRoot`); else the file's. `forms` are the
+ * word's other forms to try, most likely first (الكتاب: كتاب), as the dictionary tries them.
+ */
+export function lettersFamily(data: LettersData, word: string, pageRoot: string | null = null, forms: readonly string[] = []): Family | null {
+  const tried = [word, ...forms];
+  const root = pageRoot && data.families[pageRoot] ? pageRoot : tried.map((form) => data.roots[form]).find((found) => found && data.families[found]);
+  if (!root) return null;
+  // The centre is the word as the reader has it; its dictionary form, where the root has it, gives the meaning and vowels.
+  const lemma = tried.find((form) => data.words[form] && data.families[root]!.includes(form));
+  const members = data.families[root]!.filter((w) => w !== word && w !== lemma);
+  if (members.length === 0) return null;
+  return {
+    kind: 'letters',
+    key: root,
+    // A form (الكتاب) keeps its own spelling; it takes its dictionary form's meaning, not its vowels.
+    centre: lemma === word ? relative(data, word) : { word, g: lemma ? data.words[lemma]?.g : undefined },
+    relatives: members.map((w) => relative(data, w)),
+    shared: root,
+    about: { root: data.basics[root] },
+  };
 }
 
 function relative(data: FamilyData, word: string): Relative {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
 import type { RootsData } from '../src/families/families';
-import { KOREAN, SPANISH } from './family-fixtures';
+import { ARABIC, KOREAN, SPANISH } from './family-fixtures';
 import { showsHanja } from '../src/app/state';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
@@ -136,5 +136,27 @@ describe('the parts above the tree (WP3)', () => {
   it('shows no parts for a word that is not split', () => {
     renderTree();
     expect(parts()).toEqual([]);
+  });
+});
+
+describe('an Arabic family tree (WF5)', () => {
+  it('sets the root over the tree, not as a row to pick from, and draws its letters dark inside each word with its vowels', () => {
+    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', isMet: () => true });
+    expect(document.querySelector('.vb-parts')).toBeNull();
+    expect(document.querySelector('.vb-root-letters')?.textContent).toBe('ك ت ب');
+    expect(document.querySelector('.vb-root-as')?.textContent).toBe('Root, as in كَتَبَ to write');
+    const library = circle('مَكْتَبَة');
+    expect([...library.querySelectorAll('.vb-node-word b')].map((b) => b.textContent)).toEqual(['كْ', 'تَ', 'بَ']);
+    expect([...library.querySelectorAll('.vb-node-word .vb-rest')].map((rest) => rest.textContent)).toEqual(['مَ', 'ة']);
+    expect(circle('كِتَاب').classList.contains('vb-node-centre')).toBe(true);
+    expect(panel().textContent).toContain('The dark letters in each word are the root ك ت ب.');
+  });
+
+  it("shows a tapped relative with its vowels, and no 'built from' line", () => {
+    renderTree({ data: ARABIC, word: 'كتاب', language: 'ar', isMet: () => true });
+    fireEvent.click(circle('كَاتِب'));
+    expect(panel().querySelector('.vb-tp-word')?.textContent).toBe('كَاتِب');
+    expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('writer');
+    expect(panel().textContent).not.toContain('Built from');
   });
 });

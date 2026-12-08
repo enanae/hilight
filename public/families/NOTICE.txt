@@ -18,6 +18,12 @@ word defined only as a synonym of another takes that word's definition; where wo
 different origins, only the origin with the most definitions was kept; Finnish and Italian keep only families of two relatives or more, and English keeps its 6,000
 most used families with at most 8 relatives each. Built by tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
 
+Arabic (ar.json.gz) holds root families instead: for each root, as Wiktionary's categories "Arabic terms
+belonging to the root …" and its entries' root boxes name it, the words of that root, each with its first
+meaning cut short and its spelling with vowels. Where an entry names no root, the word takes the root of the
+word its definition says it is a form of, if the word's letters fit that root; a word whose page names two
+roots equally was left out.
+
 Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its open data
 (https://ord.uib.no/bm/fil/article.json.gz), by Språkrådet and the University of Bergen
 (https://ordbokene.no/eng/about/open-data): for each compound, its first and last part were read from the

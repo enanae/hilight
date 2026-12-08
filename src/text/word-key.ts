@@ -28,6 +28,9 @@
  *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
  */
 import { straightApostrophes } from './apostrophes';
+import { ARABIC_MARKS } from './arabic-marks';
+
+export { ARABIC_MARKS };
 
 interface KeyRule {
   /** The locale whose lower case the key takes; the language itself when absent. */
@@ -36,8 +39,6 @@ interface KeyRule {
   marks?: RegExp;
 }
 
-/** Arabic vowel marks (fathatan to sukun, U+064B to U+0652), superscript alef (U+0670) and tatweel (U+0640). */
-export const ARABIC_MARKS = /[\u064B-\u0652\u0670\u0640]/gu;
 
 /**
  * The stress marks of Russian learners' texts and dictionaries (молоко́), combining acute and grave. Taken off with

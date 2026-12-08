@@ -12,6 +12,10 @@
  *   lists the rest in the panel.
  * - Korean: a relative's other syllables lead to their own families ("All 생
  *   words"), which re-centres the tree on that word, with a trail back.
+ * - Arabic (stories WF4-WF5): the family is the words of the word's root. The
+ *   root stands over the tree as a heading, with the root's plainest word
+ *   ("ك ت ب, as in كَتَبَ to write"); every word is written with its vowels and
+ *   the root's letters dark inside it, the letters the pattern adds pale.
  *
  * Relatives met in the open book come first with a solid edge; the others
  * have a dashed edge and no mark until they get a level. Every word answers
@@ -19,7 +23,12 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { familyOf, loadFamilies, splitShared, syllableFacts, syllablesOf, type Family, type FamilyData, type Relative } from '../../../families/families';
+import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
+import { fallbackForms } from '../../../dictionary/fallback-forms';
+import { keptHeadFacts } from '../../../dictionary/word-history';
+import { isArabicMark } from '../../../text/arabic-marks';
+import { isRightToLeft } from '../../../text/script';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, RELATIVE_RADIUS, CENTRE_RADIUS, TREE_HEIGHT, TREE_WIDTH, type Place } from '../../../families/tree';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -84,7 +93,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
   const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
-  const ownFamily = familyOf(data, word);
+  const ownFamily = familyFor(data, word, undefined, language);
   // A Korean word starts on the syllable the low word panel named ("관 as in 도서관"), so that the page goes on from
   // where the panel left off (walkthrough, root cause 5); a word with no family of its own on its first part with one.
   const named = data.kind === 'syllables' ? sharedSyllable(data, word, (other) => vocabulary.level(language, other) !== UNKNOWN) : null;
@@ -99,7 +108,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 
   const centre = trail.at(-1) ?? (part ? { word: part.word, syllable: part.syllable } : { word });
   // The entry's word is left out of a family grown from one of its parts: it is the word the reader is looking at.
-  const found = familyOf(data, centre.word, centre.syllable);
+  const found = familyFor(data, centre.word, centre.syllable, language);
   const family = found && centre.word !== word ? { ...found, relatives: found.relatives.filter((r) => r.word !== word) } : found;
   // Met words come first, but a word marked here keeps its circle: the circle a click set a level on stays under the
   // pointer (R17: it jumped to the top of the ring). The order is kept for each centre while the tree is open.
@@ -133,6 +142,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
   return (
     <section class="vb-entry-section vb-family" lang={language}>
       {parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />}
+      {data.kind === 'letters' && <RootHeading data={data} family={family} language={language} />}
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
         family={family}
@@ -171,6 +181,42 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * The word's family. An Arabic word's root is the one its Wiktionary page names, as the low word panel shows it, where
+ * this device has read the page for the word or one of its other forms (الكتاب: كتاب); else the family file's.
+ */
+function familyFor(data: FamilyData, word: string, syllable: string | undefined, language: string): Family | null {
+  if (data.kind !== 'letters') return familyOf(data, word, syllable);
+  const forms = fallbackForms(language, word);
+  const pageRoot = [word, ...forms].map((form) => keptHeadFacts(language, form)?.find((facts) => facts.root)?.root).find(Boolean) ?? null;
+  return lettersFamily(data, word, pageRoot, forms);
+}
+
+/**
+ * An Arabic family's root over the tree (WF5, design check of 8 Dec, option A): its letters, spaced, and the root's
+ * plainest word with its meaning. Plain text, not a pick-one row: one root is not a choice.
+ */
+function RootHeading({ data, family, language }: { data: LettersData; family: Family; language: string }): JSX.Element {
+  const basic = family.about.root;
+  const facts = basic ? data.words[basic] : undefined;
+  return (
+    <div class="vb-root">
+      <p class="vb-root-letters book-lang" lang={language} dir="rtl">
+        {rootLetters(family.key).join(' ')}
+      </p>
+      {basic && facts?.g && (
+        <p class="vb-root-as">
+          Root, as in{' '}
+          <span class="book-lang" lang={language} dir="rtl">
+            {facts.v ?? basic}
+          </span>{' '}
+          {circleGloss(facts.g)}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -297,6 +343,11 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
   );
 }
 
+/** A word of a right-to-left language runs right to left; the English around it stays as it is. */
+function wordDirection(language: string): 'rtl' | undefined {
+  return isRightToLeft(language) ? 'rtl' : undefined;
+}
+
 /** The scale that fits the tree's full width into its frame: 1 when it fits. */
 function useFitScale(frame: { current: HTMLElement | null }): number {
   const [scale, setScale] = useState(1);
@@ -343,8 +394,8 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       style={circleStyle(place, radius)}
       onClick={onPress}
     >
-      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} lang={language}>
-        <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={onPress} />
+      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} lang={language} dir={wordDirection(language)}>
+        <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
       <span class="vb-node-gloss">{circleGloss(relative.g)}</span>
@@ -352,17 +403,32 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
   );
 }
 
+interface MarkedWordProps {
+  word: string;
+  /** How the word is written here, where not as its key: an Arabic word with its vowels (كِتَاب). */
+  shown?: string;
+  shared: string | null;
+  /** Whether `shared` is an Arabic root, whose letters stand apart in the word. */
+  letters?: boolean;
+  language: string;
+  met: boolean;
+  onMeaning?: () => void;
+}
+
 /**
  * A word of the family wearing its level's mark, with the shared part in
  * bold. A word not met and without a level wears no mark (it is not in a
  * book yet), but a hold still gives it one.
  */
-function MarkedWord({ word, shared, language, met, onMeaning }: { word: string; shared: string | null; language: string; met: boolean; onMeaning?: () => void }): JSX.Element {
+function MarkedWord({ word, shown, shared, letters = false, language, met, onMeaning }: MarkedWordProps): JSX.Element {
   const level = vocabulary.level(language, word);
-  const cut = splitShared(word, shared);
+  const text = shown ?? word;
+  const cut = letters ? null : splitShared(text, shared);
   return (
     <PanelWord word={word} level={level} lang={language} class={!met && level === 0 ? 'vb-unmarked' : undefined} onMeaning={onMeaning}>
-      {cut ? (
+      {letters && shared ? (
+        <RootInWord text={text} root={shared} />
+      ) : cut ? (
         <>
           {cut[0] && <span class="vb-rest">{cut[0]}</span>}
           <b>{cut[1]}</b>
@@ -373,6 +439,27 @@ function MarkedWord({ word, shared, language, met, onMeaning }: { word: string; 
       )}
     </PanelWord>
   );
+}
+
+/**
+ * An Arabic word with its root's letters dark and the rest pale (WF5): each root letter with the vowel marks written on
+ * it. Only the colour changes, not the weight, so that the letters still join. A word the root's letters cannot be
+ * found in is shown whole.
+ */
+function RootInWord({ text, root }: { text: string; root: string }): JSX.Element {
+  const places = rootLetterPlaces(text, root);
+  if (!places) return <>{text}</>;
+  const pieces: JSX.Element[] = [];
+  let from = 0;
+  places.forEach((at, i) => {
+    if (at > from) pieces.push(<span key={`r${i}`} class="vb-rest">{text.slice(from, at)}</span>);
+    let end = at + 1;
+    while (end < text.length && isArabicMark(text[end]!)) end++;
+    pieces.push(<b key={`b${i}`}>{text.slice(at, end)}</b>);
+    from = end;
+  });
+  if (from < text.length) pieces.push(<span key="end" class="vb-rest">{text.slice(from)}</span>);
+  return <>{pieces}</>;
 }
 
 /** A Korean word's Hanja, the character of the shared syllable in bold. */
@@ -398,6 +485,20 @@ function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX
         <p class="vb-tp-note">
           <b lang="ko">{sound}</b> is written with the Hanja <b lang="ko">{hanja}</b>
           {meaning ? `, "${meaning}"` : ''}. Words with this syllable share its meaning, at the start of a word or at its end.
+        </p>
+      </>
+    );
+  }
+  if (family.kind === 'letters') {
+    return (
+      <>
+        <p class="vb-tp-label">What the family shares</p>
+        <p class="vb-tp-note">
+          The dark letters in each word are the root{' '}
+          <b class="book-lang" lang="ar" dir="rtl">
+            {rootLetters(family.key).join(' ')}
+          </b>
+          . The pale ones are added around it.
         </p>
       </>
     );
@@ -431,8 +532,8 @@ function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; r
           const met = isMet(relative.word);
           return (
             <li key={relative.word}>
-              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} lang={language} onClick={() => onLook(relative.word)}>
-                <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={() => onLook(relative.word)} />
+              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} lang={language} dir={wordDirection(language)} onClick={() => onLook(relative.word)}>
+                <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={() => onLook(relative.word)} />
               </button>
             </li>
           );
@@ -480,8 +581,8 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         </button>
       )}
       <div class="vb-tp-head">
-        <span class="vb-tp-word book-lang" lang={language}>
-          <MarkedWord word={word} shared={null} language={language} met />
+        <span class="vb-tp-word book-lang" lang={language} dir={wordDirection(language)}>
+          <MarkedWord word={word} shown={data.words[word]?.v} shared={family.kind === 'letters' ? family.shared : null} letters={family.kind === 'letters'} language={language} met />
         </span>
         <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
       </div>
@@ -530,6 +631,8 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
   // The roots' split shows as the parts line (WordPartsLine) where it can be trusted; else only the word it is built from.
   const parts = data.kind === 'syllables' ? howBuilt(data, word) : [];
   if (parts.length === 0) {
+    // An Arabic family's root is drawn in every word, over the tree: no "built from" line.
+    if (family.kind === 'letters') return null;
     const root = family.about.root;
     if (!root || root === word) return null;
     return (

@@ -89,5 +89,6 @@ export function howBuilt(data: FamilyData, word: string): BuildPart[] {
     const sounds = [...word];
     return [...hanja].map((char, i) => ({ part: sounds[i] ?? '', hanja: char, meaning: data.hanja[char]?.[1] }));
   }
+  if (data.kind === 'letters') return [];
   return (facts?.p ?? []).map((part) => ({ part, meaning: data.affixes[part] }));
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FAMILY_LANGUAGES, familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
-import { KOREAN, SPANISH } from './family-fixtures';
+import { ARABIC, KOREAN, SPANISH } from './family-fixtures';
 
 describe('a word\'s family, built from a root', () => {
   it('is the root and the words built from it, around the word', () => {
@@ -146,5 +146,34 @@ describe('the tree\'s layout', () => {
       { part: '대', hanja: '大', meaning: 'big' },
       { part: '학', hanja: '學', meaning: 'to learn' },
     ]);
+  });
+});
+
+describe("an Arabic word's family, the words of its root (WF4)", () => {
+  it('is the root and its words, each with its vowels, around the word', () => {
+    expect(FAMILY_LANGUAGES).toContain('ar');
+    const family = familyOf(ARABIC, 'كتاب')!;
+    expect(family.kind).toBe('letters');
+    expect(family.key).toBe('ك ت ب');
+    expect(family.shared).toBe('ك ت ب');
+    expect(family.centre).toEqual({ word: 'كتاب', g: 'book', v: 'كِتَاب' });
+    expect(family.relatives.map((r) => r.v)).toEqual(['كَتَبَ', 'كَاتِب', 'مَكْتَبَة']);
+    expect(family.about).toEqual({ root: 'كتب' });
+  });
+
+  it('finds a form with something written onto it by its other forms, keeping its own spelling in the middle', () => {
+    const family = lettersFamily(ARABIC, 'الكتاب', null, ['كتاب'])!;
+    expect(family.centre).toEqual({ word: 'الكتاب', g: 'book' });
+    expect(family.relatives.map((r) => r.word)).toEqual(['كتب', 'كاتب', 'مكتبة']);
+  });
+
+  it("takes the root the word's own page names, as the low word panel shows it, over the file's", () => {
+    expect(lettersFamily(ARABIC, 'كتاب', 'ق و ل')!.key).toBe('ق و ل');
+    // A root the file has no family for is passed over.
+    expect(lettersFamily(ARABIC, 'كتاب', 'س ل م')!.key).toBe('ك ت ب');
+  });
+
+  it('is none for a word without a root', () => {
+    expect(familyOf(ARABIC, 'في')).toBeNull();
   });
 });

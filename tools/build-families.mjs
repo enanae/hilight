@@ -29,6 +29,16 @@
  * them (먹구름, 비구름), and the words whose structured etymology names them as
  * a part ({{com|ko|비|구름}}).
  *
+ * Arabic ("letters" families, story WF4): the words of one root, as Wiktionary
+ * groups them in its categories "Arabic terms belonging to the root ك ت ب". An
+ * entry names its root in its root box ({{ar-rootbox}}, {{ar-root}},
+ * {{etymon|ar|:root|…}}); a page that names one root only in its categories
+ * takes that one (see categoryRoots for why not more). A word whose entry names no root takes
+ * the root of the word it is a form of or made from (كاتب, active participle
+ * of كَتَبَ; the verb وَقَّتَ from the noun وَقْت), but only when its letters fit
+ * that root (src/families/root-letters.ts). A word Wiktionary files under two
+ * roots equally is left out: a wrong root is worse than none.
+ *
  * Nothing is made up: a word the export says nothing about gets no family.
  * The output is CC BY-SA 4.0, as Wiktionary is (public/families/NOTICE.txt).
  */
@@ -38,6 +48,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { ARABIC_MARKS } from '../src/text/arabic-marks.ts';
+import { fitsRoot } from '../src/families/root-letters.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The most relatives kept per family, in rank order. A Korean syllable keeps more: the ranking there is weaker. */
@@ -501,7 +513,163 @@ async function buildSyllables() {
   return { format: 1, language, kind: 'syllables', words, syllables: kept, hanja: usedHanja, native: { families, roots } };
 }
 
-const data = language === 'ko' ? await buildSyllables() : await buildRoots();
+/** A root as Wiktionary names it: three to five Arabic letters with a space between ("ك ت ب"). */
+const ROOT_NAME = /^[\u0621-\u064A](?: [\u0621-\u064A]){2,4}$/u;
+const ROOT_CATEGORY = 'Arabic terms belonging to the root ';
+/** Senses not to take a circle's gloss from: an old or rare sense is seldom the one a reader meets. */
+const OLD_SENSE = new Set(['historical', 'obsolete', 'archaic', 'rare', 'dated', 'Classical']);
+/** Glosses that name another word the entry is a form of: "active participle of كَتَبَ", "plural of كِتَاب". */
+const FORM_OF_GLOSS = /^(?:[\w-]+ )*(?:participle|noun|form|plural|feminine|singulative|collective|diminutive|elative|adjective|verb) of ([\u0600-\u06FF]+)/u;
+
+const arabicKey = (word) => String(word ?? '').replace(ARABIC_MARKS, '').trim();
+
+/**
+ * The roots an Arabic entry names in its own templates, which stand in the entry's etymology and so belong to it:
+ * the root box ({{ar-rootbox}}) says the entry's root; failing that {{etymon|ar|:root|…}}, then {{ar-root}}, which the
+ * etymology's prose also uses for roots it only compares (وقت: root box و ق ت, "compare و ق ط").
+ */
+function templateRoots(entry) {
+  const templates = [...(entry.etymology_templates ?? []), ...(entry.head_templates ?? [])];
+  const named = (test, read) => cleanRoots(new Set(templates.filter(test).map((t) => read(t.args ?? {})).filter(Boolean)));
+  for (const roots of [
+    named((t) => t.name === 'ar-rootbox', (args) => args['1']),
+    named((t) => t.name === 'etymon' && t.args?.['2'] === ':root', (args) => args['3']?.replace(/<.*$/u, '')),
+    named((t) => t.name === 'ar-root', (args) => args['1']),
+  ]) {
+    if (roots.length > 0) return roots;
+  }
+  return [];
+}
+
+/**
+ * The roots of the categories "Arabic terms belonging to the root …". Wiktionary puts a page in them; the export
+ * hands each to one of the page's senses by a guess, often the wrong entry's (قال "to say" got ق ي ل, the root of
+ * قال "to nap"), so they count only for a page that names one root in all.
+ */
+function categoryRoots(entry) {
+  const roots = new Set();
+  for (const sense of entry.senses ?? []) {
+    for (const category of sense.categories ?? []) {
+      const name = typeof category === 'string' ? category : category?.name;
+      if (name?.startsWith(ROOT_CATEGORY)) roots.add(name.slice(ROOT_CATEGORY.length));
+    }
+  }
+  return cleanRoots(roots);
+}
+
+const cleanRoots = (roots) => [...roots].map((root) => root.trim().replace(/\s+/gu, ' ')).filter((root) => ROOT_NAME.test(root));
+
+/**
+ * A circle's gloss: the first sense that is neither a form of another word nor old, its first gloss; of a list
+ * ("to mark on a surface, to write, to inscribe"), the first item of three words or fewer ("to write").
+ */
+function arabicGloss(entry) {
+  for (const sense of entry.senses ?? []) {
+    const tags = sense.tags ?? [];
+    if (tags.includes('form-of') || sense.form_of || tags.some((t) => OLD_SENSE.has(t))) continue;
+    const gloss = sense.glosses?.[0];
+    if (!gloss || POINTER_GLOSS.test(gloss) || FORM_OF_GLOSS.test(gloss) || /\bspelling of\b/u.test(gloss)) continue;
+    const items = gloss.replace(/\([^)]*\)/gu, '').split(/[,;]/u).map((item) => item.trim()).filter(Boolean);
+    return shortGloss(items.find((item) => item.split(/\s+/u).length <= 3) ?? items[0] ?? gloss);
+  }
+  return undefined;
+}
+
+/** The single root with the most senses behind it, or null when two roots tie (Wiktionary can't tell them apart). */
+function clearRoot(counts) {
+  const ranked = [...(counts ?? new Map())].sort((a, b) => b[1] - a[1]);
+  if (ranked.length === 0 || (ranked.length > 1 && ranked[0][1] === ranked[1][1])) return null;
+  return ranked[0][0];
+}
+
+async function buildLetterRoots() {
+  const etymologies = new Map(); // word and etymology number -> { key, roots its entries' templates name, senses }
+  const categorised = new Map(); // key -> Set of roots its page's categories name
+  const lemmas = new Map(); // key -> { v, g, senses, verb }
+  const formOf = new Map(); // key -> Set of keys it is a form of
+  const pointedTo = new Map();
+  const add = (map, key, value) => (map.get(key) ?? map.set(key, new Set()).get(key)).add(value);
+  for await (const entry of entries(input)) {
+    const key = arabicKey(entry.word);
+    if (NOT_WORDS.has(entry.pos) || entry.pos === 'root' || !isSingleWord(key) || isInsult(entry)) continue;
+    const senses = entry.senses?.length ?? 0;
+    // A page's etymologies (Etymology 1, 2…; 1.1, 1.2 are parts of the first), each with its root and its senses.
+    const group = `${key}\u0000${String(entry.etymology_number ?? 0).split('.')[0]}`;
+    const etymology = etymologies.get(group) ?? etymologies.set(group, { key, roots: new Set(), senses: 0 }).get(group);
+    etymology.senses += Math.max(1, senses);
+    for (const root of templateRoots(entry)) etymology.roots.add(root);
+    for (const root of categoryRoots(entry)) add(categorised, key, root);
+    // A verb made from a noun (وَقَّتَ from وَقْت) has the noun's root.
+    for (const t of entry.etymology_templates ?? []) {
+      if (t.name === 'ety' && /^:(?:denominal|deverbal)$/u.test(t.args?.['2'] ?? '') && t.args['3']) add(formOf, key, arabicKey(t.args['3']));
+    }
+    for (const sense of entry.senses ?? []) {
+      for (const target of sense.form_of ?? []) add(formOf, key, arabicKey(target.word));
+      const pointer = FORM_OF_GLOSS.exec(sense.glosses?.at(-1) ?? '');
+      if (pointer) add(formOf, key, arabicKey(pointer[1]));
+    }
+    for (const item of entry.derived ?? []) {
+      const derived = arabicKey(item.word);
+      if (isSingleWord(derived)) pointedTo.set(derived, (pointedTo.get(derived) ?? 0) + 1);
+    }
+    const gloss = arabicGloss(entry);
+    const vowelled = entry.forms?.find((f) => (f.tags ?? []).includes('canonical'))?.form;
+    const known = lemmas.get(key);
+    // Of words spelt the same without vowels (كاتب: كَاتِب writer, كَاتَبَ to correspond), the one with the most senses.
+    if (gloss && (!known || senses > known.senses)) lemmas.set(key, { v: vowelled, g: gloss, senses, verb: entry.pos === 'verb' });
+  }
+
+  // The root of the etymology with the most senses wins; an etymology naming two roots names none for sure.
+  const named = new Map(); // key -> Map(root -> senses)
+  for (const { key, roots: found, senses } of etymologies.values()) {
+    if (found.size !== 1) continue;
+    const [root] = found;
+    const counts = named.get(key) ?? named.set(key, new Map()).get(key);
+    counts.set(root, (counts.get(root) ?? 0) + senses);
+  }
+  const roots = {};
+  for (const [key, counts] of named) {
+    const root = clearRoot(counts);
+    if (root) roots[key] = root;
+  }
+  for (const [key, found] of categorised) {
+    const [root] = found;
+    if (!named.has(key) && found.size === 1) roots[key] = root;
+  }
+  // Words whose entry names no root: the root of the word they are a form of, if their letters fit it. (A word's list
+  // of derived terms is not used: it lists compounds and borrowings too, such as كعلبة under كلب.)
+  for (const [key, others] of formOf) {
+    if (roots[key] || named.has(key) || categorised.has(key)) continue;
+    const found = new Set([...others].map((other) => roots[other]).filter(Boolean));
+    const [root] = found;
+    if (found.size === 1 && fitsRoot(key, root)) roots[key] = root;
+  }
+
+  const rank = (word) => (pointedTo.get(word) ?? 0) * 4 + (lemmas.get(word)?.senses ?? 0);
+  const members = new Map();
+  for (const [key, root] of Object.entries(roots)) if (lemmas.has(key)) add(members, root, key);
+  const families = {};
+  const basics = {};
+  for (const [root, words] of members) {
+    if (words.size < limits.minRelatives + 1) continue;
+    const ranked = [...words].sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
+    families[root] = ranked.slice(0, limits.maxRelatives + 1);
+    // The root's plain word, for "as in كَتَبَ to write": its verb spelt with just the root's letters, else its most used word.
+    const letters = root.replace(/ /gu, '');
+    basics[root] = ranked.find((w) => w === letters && lemmas.get(w).verb) ?? ranked.find((w) => w === letters) ?? ranked[0];
+  }
+  const kept = {};
+  for (const [key, root] of Object.entries(roots)) if (families[root]) kept[key] = root;
+  const words = {};
+  for (const word of Object.values(families).flat().sort()) {
+    const { v, g } = lemmas.get(word);
+    words[word] = v && v !== word ? { g, v } : { g };
+  }
+  return { format: 1, language, kind: 'letters', words, families, roots: kept, basics };
+}
+
+const BUILDERS = { ko: buildSyllables, ar: buildLetterRoots };
+const data = await (BUILDERS[language] ?? buildRoots)();
 const out = join(ROOT, 'public', 'families', `${language}.json.gz`);
 mkdirSync(dirname(out), { recursive: true });
 const zipped = gzipSync(JSON.stringify(data), { level: 9 });
