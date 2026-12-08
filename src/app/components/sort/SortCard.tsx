@@ -1,9 +1,8 @@
 /**
  * A Not sure card (story SP6), as study B1 draws it: the word, how often it was met and the strip of where, its
- * sentence, and the definition with the sentence's translation behind a button. The definition shows right under the
- * word, as on the Vocabulary word page and in the word panel, and the sentence's translation under the sentence, smaller
- * and muted, so the word's own definition is the one the eye finds first (Ane, 8 Dec, option C of the Sort definition
- * round). The button stays low, under the sentence, in the thumb's reach. The level band is below, as on the
+ * sentence. The definition sits right under the word, as on the Vocabulary word page and in the word panel, and the
+ * sentence's translation under the sentence, smaller and muted, so the word's own definition is the one the eye finds
+ * first (Ane, 8 Dec). Each is covered in its place until the reader uncovers it. The level band is below, as on the
  * reading page, with A name and Not for me under it; "How well do you know it?" over the band says why the round's
  * answers became levels (study N1). A choice is saved at once and the next card comes at once; Undo goes back one card, and from
  * the first card back to the check.
@@ -48,35 +47,55 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   );
 }
 
-/** The word, its sentence and, once asked for, the definition under the word and the translation under the sentence. */
+/**
+ * The word and its sentence. The definition under the word and the translation under the sentence are covered, each in
+ * its own place, until the reader uncovers it (Ane, 8 Dec): the cover shows where the answer will be, so the eye knows
+ * where to look, and guessing first stays a choice (D3).
+ */
 function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  const [asked, setAsked] = useState(false);
+  const [definitionShown, setDefinitionShown] = useState(false);
+  const [translationShown, setTranslationShown] = useState(false);
   return (
     <>
-      <WordHead item={item}>{asked && <Definition word={item.word} heading={shownWord(item)} lang={lang} />}</WordHead>
+      <WordHead item={item}>
+        {definitionShown ? (
+          <Definition word={item.word} heading={shownWord(item)} lang={lang} />
+        ) : (
+          <Cover kind="definition" keyName="Space" onShow={() => setDefinitionShown(true)}>
+            Show the definition
+          </Cover>
+        )}
+      </WordHead>
       <CardSentence item={item} lang={lang} />
-      {asked ? (
-        item.sentence && (
+      {item.sentence &&
+        (translationShown ? (
           <div class="sort-translation">
             <PhraseTranslation text={item.sentence} noun="sentence" language={lang} onResize={() => {}} compact />
           </div>
-        )
-      ) : (
-        <div class="sort-show">
-          <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setAsked(true)}>
-            Show the definition
-            <Key>Space</Key>
-          </button>
-        </div>
-      )}
+        ) : (
+          <Cover kind="translation" keyName="t" onShow={() => setTranslationShown(true)}>
+            Show the translation
+          </Cover>
+        ))}
     </>
   );
 }
 
+/** A covered answer: a striped block the size of what it hides, in its place, that uncovers it when pressed. */
+function Cover({ kind, keyName, onShow, children }: { kind: 'definition' | 'translation'; keyName: string; onShow(): void; children: string }): JSX.Element {
+  return (
+    <button type="button" class={`sort-cover sort-cover-${kind}`} data-key={keyName} aria-keyshortcuts={keyName === 'Space' ? 'Space' : keyName.toUpperCase()} onClick={onShow}>
+      <span class="sort-cover-label">
+        {children}
+        <Key>{keyName === 'Space' ? 'Space' : keyName.toUpperCase()}</Key>
+      </span>
+    </button>
+  );
+}
+
 /**
- * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word;
- * the sentence's translation comes with it, under the sentence (Ane, 8 Dec: a button of its own would be mistaken for
- * this one).
+ * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
+ * where the Vocabulary word page and the word panel put a definition.
  */
 function Definition({ word, heading, lang }: { word: string; heading: string; lang: string }): JSX.Element {
   const [result, setResult] = useState<LookupResult | null>(null);

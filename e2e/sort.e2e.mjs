@@ -273,13 +273,16 @@ export async function desktopSortWithKeys(ctx) {
   await shot(page, 'sort-desktop-keys-check');
   assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await page.key('Enter');
-  await onScreen(page, ['Show the definition'], 'the first Not sure card');
+  await onScreen(page, ['Show the definition', 'Show the translation'], 'the first Not sure card');
+  // Each answer is covered in its own place: the definition under the word, the translation under the sentence, and
+  // no line of text under the word repeats what the strip shows (Ane, 8 Dec).
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-word + .sort-cover-definition') && document.querySelector('.sort-sentence + .sort-cover-translation')), 'both covers in place');
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-met')), null, 'no "Seen ..." line');
   await page.key(' ');
-  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Show the definition'), { message: 'Space shows the definition' });
-  // The definition sits right under the word; the sentence's translation comes with it, under the sentence, with no
-  // button of its own (Ane, 8 Dec).
-  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'the definition under the word' });
-  await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'the translation under the sentence' });
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'Space uncovers the definition, under the word' });
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-cover-translation')), 'the translation stays covered');
+  await page.key('t');
+  await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'T uncovers the translation, under the sentence' });
   const fontSize = (selector) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), selector);
   if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
     assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');

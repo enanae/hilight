@@ -168,11 +168,6 @@
   font: 600 var(--text-headword) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
 }
-.modal-body .sort-met {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
 .modal-body .sort-sentence {
   margin: 14px 0 6px;
   font: var(--text-lg) / 1.55 var(--font-book);
@@ -340,11 +335,46 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* Show the definition: under the sentence, where it was, in the thumb's reach. */
-.sort-show {
+/* A covered answer (Ane, 8 Dec): a striped block in the answer's place, about its size, with what it hides named on a
+   soft label in the middle. The whole block is the button. */
+.sort-cover {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   min-height: var(--target-min);
-  margin-bottom: 6px;
+  margin: 2px 0 var(--space-2);
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-md, 12px);
+  background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, var(--fill) 6px 12px);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+/* The sentence's translation is longer than a definition: its cover is two lines high. */
+.sort-cover-translation {
+  min-height: 3.25rem;
+  margin: 0 0 10px;
+}
+.sort-cover-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.sort-cover:hover .sort-cover-label {
+  background: var(--bg);
+}
+/* The strip of where the word is met, with no words under it in Sort: the dots and the triangle at the reader's place
+   say it (Ane, 8 Dec: too much text). */
+.sort-body .vb-track-axis {
+  height: 10px;
+  font-size: 0;
 }
 .sort-outside {
   display: flex;
