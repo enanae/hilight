@@ -1472,35 +1472,13 @@
   padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-control);
 }
-/* Previous and Next share the room either side of Back to list equally, so stepping from row to row never resizes them:
-   the button just pressed stays under the finger whatever the next neighbour's name (press-in-place rule). */
+/* The last row holds Back to list alone (no stepping to the words before and after it: Ane, 8 Dec), centred. */
 .vt-word-nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  justify-content: center;
 }
 .vt-word-back {
   min-height: 44px;
-}
-/* Where a name would be cut, both neighbours show their arrows only (SheetFrame.tsx); the buttons keep their size. */
-.vt-word-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  font-size: 17px;
-  white-space: nowrap;
-}
-.vt-word-step-name {
-  min-width: 0;
-  overflow: hidden;
-}
-.vt-word-nav.arrows-only .vt-word-step-name {
-  display: none;
 }
 .vt-word-head .vb-refetch {
   margin: 0 0 6px;
@@ -1791,10 +1769,7 @@
 
 /* === A wide computer (VT10): the list and the open word side by side ===
    The panel widens to 60rem (the book keeps 22.5rem at least); the list keeps 26.25rem on the left, the word's page
-   takes the rest, the list stays in use beside it. No Back to list: a line says what the neighbours are. */
-.vt-word-nav-caption {
-  display: none;
-}
+   takes the rest, the list stays in use beside it. No Back to list: the list is in view beside it. */
 @media (min-width: 1100px) and (min-height: 500.02px) {
   .vocab-panel.side-by-side {
     --vt-wide: max(var(--hl-vocab-w, 21.25rem), min(60rem, 100vw - 22.5rem));
@@ -1807,18 +1782,8 @@
     border-left: 1px solid var(--border-control);
     border-radius: 0;
   }
-  .vocab-panel.side-by-side .vt-word-back {
-    display: none;
-  }
   .vocab-panel.side-by-side .vt-word-nav {
-    align-items: center;
-  }
-  .vocab-panel.side-by-side .vt-word-nav-caption {
-    display: block;
-    flex: 1;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
+    display: none;
   }
 }
 /* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */

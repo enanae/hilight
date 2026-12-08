@@ -49,7 +49,7 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { definition, language, lastLooked, levels, modal, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
-import { WordSheet, type WordSteps } from './vocab/WordSheet';
+import { WordSheet } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
 import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
@@ -560,17 +560,6 @@ export function VocabPanel(): JSX.Element {
     );
   }
 
-  /** The phrases before and after the open one, as for a word. */
-  const phraseAt = openPhrase ? visiblePhrases.findIndex((p) => p.id === openPhrase.id) : -1;
-  const phraseSteps: WordSteps = {
-    previous: phraseAt > 0 ? visiblePhrases[phraseAt - 1]!.text : null,
-    next: phraseAt >= 0 && phraseAt < visiblePhrases.length - 1 ? visiblePhrases[phraseAt + 1]!.text : null,
-    orderName: ORDER_NAMES[order],
-    onStep: (text) => {
-      const row = visiblePhrases.find((p) => p.text === text);
-      if (row) showPhrase(row.id);
-    },
-  };
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
   async function choosePhraseLevel(row: SavedPhrase, level: Level): Promise<void> {
     await phraseStore.put({ ...row, level });
@@ -584,18 +573,6 @@ export function VocabPanel(): JSX.Element {
     if (removed) sayInPlace('vocab-row', ALL_ROWS, `Forgot “${removed.text}”`, () => phraseStore.put(removed));
   }
 
-  /** The words before and after the open one in the list's order (VT6): "‹ prohibido" and "asentir ›". */
-  const at = entryGroup ? groups.findIndex((group) => group.key === entryGroup.key) : -1;
-  const steps: WordSteps = {
-    previous: at > 0 ? groups[at - 1]!.key : null,
-    next: at >= 0 && at < groups.length - 1 ? groups[at + 1]!.key : null,
-    orderName: ORDER_NAMES[order],
-    onStep: (word) => {
-      setFocused(word);
-      lastLooked.value = { language: lang, word };
-      setEntries([word]);
-    },
-  };
   const close = () => (panel.value = null);
   // A phone held upright (VT17): the title row stays at the top of the list; search, share line and order scroll away under it.
   const upright = useMediaQuery(PHONE_UPRIGHT);
@@ -911,7 +888,6 @@ export function VocabPanel(): JSX.Element {
         <>
           <PhraseView
             row={openPhrase}
-            steps={phraseSteps}
             onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
             onOpenWord={(word) => setEntries([word])}
             onForget={() => void forgetPhrase(openPhrase)}
@@ -946,7 +922,6 @@ export function VocabPanel(): JSX.Element {
                 />
               ) : null
             }
-            steps={steps}
             backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
             onBack={() => setEntries(entries.slice(0, -1))}
             onOpenWord={(word) => setEntries([...entries, word])}
