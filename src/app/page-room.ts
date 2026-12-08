@@ -20,8 +20,8 @@ export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
  */
 export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
 /**
- * The width the text may take, set on the host while Vocabulary shows its list and a word side by side (VT10): that
- * column is too wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
+ * The width the text may take, set on the host while Vocabulary shows a word's page (VT10, WP13): that column is too
+ * wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
  * mockup drew it. The reader keeps its first word on screen through the rewrap.
  */
 export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
@@ -57,6 +57,15 @@ export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: 
 /** The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). */
 function openColumn(doc: Document): HTMLElement | null {
   return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]');
+}
+
+/**
+ * Vocabulary showing a word's page, beside its list (VT10) or alone in the column, as on an iPad (story WP13): the
+ * reader goes between the word's sentences and the book, so no line end of the book may hide under the column. Other
+ * columns (Contents, Settings) keep sliding and may cover line ends, which saves rewrapping a long chapter for them.
+ */
+function showsAWord(column: HTMLElement): boolean {
+  return column.classList.contains('side-by-side') || column.classList.contains('showing-entry');
 }
 
 /**
@@ -141,7 +150,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
     const target = vertical ? blockTarget : pageTarget;
     const scrollerLeft = scroller.getBoundingClientRect().left;
     const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
-    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && column.classList.contains('side-by-side') && space >= MIN_ROOM ? Math.floor(space) : 0);
+    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && showsAWord(column) && space >= MIN_ROOM ? Math.floor(space) : 0);
     const text = vertical ? blockBox(scroller) : textBox(scroller, host);
     if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
     // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.
