@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { FAMILY_LANGUAGES, familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
 import { KOREAN, SPANISH } from './family-fixtures';
 
@@ -16,6 +16,25 @@ describe('a word\'s family, built from a root', () => {
 
   it('is none for a word the file says nothing about', () => {
     expect(familyOf(SPANISH, 'perro')).toBeNull();
+  });
+});
+
+describe('a German word\'s family, written with a capital in the file', () => {
+  const GERMAN = {
+    format: 1 as const,
+    kind: 'roots' as const,
+    words: { Haus: { g: 'house' }, Rathaus: { g: 'town hall' }, haushalten: { g: 'to keep house' } },
+    families: { Haus: ['Rathaus', 'haushalten'] },
+    roots: { Rathaus: 'Haus', haushalten: 'Haus' },
+    stems: {},
+    affixes: {},
+  };
+
+  it('is found from the word as the app keeps it, in lower case', () => {
+    expect(familyOf(GERMAN, 'haus')?.relatives.map((r) => r.word)).toEqual(['Rathaus', 'haushalten']);
+    expect(familyOf(GERMAN, 'rathaus')?.key).toBe('Haus');
+    // A word that is lower case in the file is found as it is.
+    expect(familyOf(GERMAN, 'haushalten')?.key).toBe('Haus');
   });
 });
 
@@ -50,6 +69,12 @@ describe('the shared part of a word', () => {
 });
 
 describe('the family files', () => {
+  it('exist for every language said to have one', async () => {
+    const { existsSync } = await vi.importActual<{ existsSync(path: string): boolean }>('node:fs');
+    const missing = FAMILY_LANGUAGES.filter((language) => !existsSync(`public/families/${language}.json.gz`));
+    expect(missing).toEqual([]);
+  });
+
   it('are fetched once per language, and a language without one has none', async () => {
     forgetFamilies();
     // Sent as plain JSON, as a server that compresses it itself does (the browser unpacks it).
@@ -59,7 +84,7 @@ describe('the family files', () => {
     expect(second).toBe(first);
     expect(fetchFile).toHaveBeenCalledTimes(1);
     expect(fetchFile.mock.calls[0]![0]).toMatch(/families\/es\.json\.gz$/);
-    expect(await loadFamilies('fr', fetchFile)).toBeNull();
+    expect(await loadFamilies('ja', fetchFile)).toBeNull();
   });
 
   it('are fetched again after a failure', async () => {

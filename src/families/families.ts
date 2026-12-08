@@ -50,7 +50,7 @@ export interface SyllablesData {
 export type FamilyData = RootsData | SyllablesData;
 
 /** The languages that have a family file. */
-export const FAMILY_LANGUAGES: readonly string[] = ['es', 'ko', 'nb'];
+export const FAMILY_LANGUAGES: readonly string[] = ['es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'];
 
 /** A word of a family, with what the file says about it. */
 export interface Relative extends WordFacts {
@@ -120,7 +120,18 @@ function relative(data: FamilyData, word: string): Relative {
   return { word, ...data.words[word] };
 }
 
-function rootFamily(data: RootsData, word: string): Family | null {
+/**
+ * How the file writes the word: as asked, else with a capital first letter. The app keys words in lower case, but
+ * Wiktionary writes German nouns with their capital (Haus), and those are the keys of the German file (WF1).
+ */
+function spellingIn(data: RootsData, word: string): string {
+  if (data.words[word] || data.families[word] || data.roots[word]) return word;
+  const capital = word.charAt(0).toUpperCase() + word.slice(1);
+  return data.words[capital] || data.families[capital] || data.roots[capital] ? capital : word;
+}
+
+function rootFamily(data: RootsData, asked: string): Family | null {
+  const word = spellingIn(data, asked);
   const root = data.families[word] ? word : data.roots[word];
   if (!root) return null;
   const members = [root, ...(data.families[root] ?? [])].filter((w) => w !== word);

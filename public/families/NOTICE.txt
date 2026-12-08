@@ -9,8 +9,13 @@ Licence: Creative Commons Attribution-ShareAlike 4.0 International
 Changes: only single words were kept; for each word, the words built from it (read from the structured
 etymology and the lists of derived and related terms), the first meaning cut short, the first step of the
 etymology, the parts the word is built from, and for Korean the Hanja of each word and the reading and
-meaning of each character; the relatives were ranked by how often other entries point to them. Built by
-tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
+meaning of each character; the relatives were ranked by how often other entries point to them; stress marks
+were taken out of Russian words; words whose every meaning Wiktionary tags as a slur, offensive or derogatory
+were left out, and so were vulgar words; names of people and places, letters, contractions, spellings and
+inflected forms of other words, and Italian and Portuguese verbs with a pronoun attached were left out; a
+word defined only as a synonym of another takes that word's definition; where words spelt the same have
+different origins, only the origin with the most definitions was kept; Finnish and Italian keep only families of two relatives or more, and English keeps its 6,000
+most used families with at most 8 relatives each. Built by tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
 
 Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its open data
 (https://ord.uib.no/bm/fil/article.json.gz), by Språkrådet and the University of Bergen
