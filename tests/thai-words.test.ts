@@ -4,11 +4,12 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { parseWordCounts } from '../src/text/best-split';
 import { loadThaiWords, setThaiWords } from '../src/text/thai-words';
 import { tokenize, wordsOf } from '../src/text/tokenizer';
 
 const LIST = new Uint8Array(readFileSync(new URL('../public/words/th.txt.gz', import.meta.url)) as ArrayLike<number>);
-const listed = () => strFromU8(gunzipSync(LIST)).split('\n').filter(Boolean);
+const listed = () => parseWordCounts(strFromU8(gunzipSync(LIST)));
 
 describe('Thai compounds joined by the word list', () => {
   beforeAll(() => setThaiWords(listed()));

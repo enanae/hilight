@@ -2,26 +2,31 @@
  * Thai compounds the browser's word splitter cuts in two: Intl.Segmenter gives
  * ผู้หญิง (woman) as ผู้ + หญิง and ห้องสมุด (library) as ห้อง + สมุด. With a
  * Thai word list in use, neighbouring pieces that make one listed word are
- * joined again, longest match first.
+ * joined again. Where joining is a choice, the split whose words are the most
+ * usual in the Thai National Corpus wins (best-split.ts), not the longest
+ * word first: แม่ (mother) + ซื้อ (buys) stay two words, though แม่ซื้อ (a
+ * guardian spirit) is listed.
  *
- * The list (public/words/th.txt.gz, about 300 KB, built by
- * tools/build-thai-words.mjs from PyThaiNLP's words_th.txt, CC0 1.0) is
+ * The list (public/words/th.txt.gz, about 350 KB, built by
+ * tools/build-thai-words.mjs from PyThaiNLP's words_th.txt with the counts of
+ * its tnc_freq.txt, both CC0 1.0) is
  * fetched the first time a Thai book opens, and kept for the session (and by
  * the browser's cache). Without it, Thai is split as the browser splits it.
  */
 import { gunzipText } from '../forms/download';
+import { bestSplit, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
 import type { Token } from './tokenizer';
 
 /** At most this many of the browser's pieces are joined into one word. */
 const MAX_PIECES = 6;
 const THAI = /\p{Script=Thai}/u;
 
-let thaiWords: ReadonlySet<string> | null = null;
+let thaiWords: WordCounts | null = null;
 let loading: Promise<boolean> | null = null;
 
-/** Use this word list for Thai from now on; null goes back to the browser's splitting. */
-export function setThaiWords(words: Iterable<string> | null): void {
-  thaiWords = words ? new Set(words) : null;
+/** Use this word list for Thai from now on (words alone, or with counts); null goes back to the browser's splitting. */
+export function setThaiWords(words: Iterable<string> | WordCounts | null): void {
+  thaiWords = !words ? null : 'counts' in words ? words : wordCountsOf(words);
   if (!thaiWords) loading = null;
 }
 
@@ -46,7 +51,7 @@ export function loadThaiWords(fetchFile: (url: string) => Promise<Response> = (u
     .then(async (response) => {
       if (!response.ok) return false;
       const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
-      setThaiWords(text.split('\n').filter(Boolean));
+      setThaiWords(parseWordCounts(text));
       return true;
     })
     .catch(() => false)
@@ -59,33 +64,36 @@ export function loadThaiWords(fetchFile: (url: string) => Promise<Response> = (u
 
 const isThaiWord = (token: Token | undefined): token is Token => token?.isWord === true && THAI.test(token.text);
 
-/** The longest run of Thai word pieces from `start` that is one listed word: how many pieces, 1 when none. */
-function longestListed(tokens: Token[], start: number, words: ReadonlySet<string>): number {
-  let best = 1;
-  let joined = tokens[start]!.text;
-  for (let count = 2; count <= MAX_PIECES; count++) {
-    const next = tokens[start + count - 1];
-    if (!isThaiWord(next)) break;
-    joined += next.text;
-    if (words.has(joined)) best = count;
-  }
-  return best;
+/** How many Thai word pieces follow one another from `start`, with nothing between them. */
+function runLength(tokens: readonly Token[], start: number): number {
+  let end = start;
+  while (isThaiWord(tokens[end])) end++;
+  return end - start;
 }
 
-/** The tokens with neighbouring Thai word pieces joined where they make one word of the list (longest match first). */
+/** The words of a run of Thai pieces, split the best way the list allows (best-split.ts). */
+function splitRun(run: readonly Token[], words: WordCounts): Token[] {
+  const pieces = run.map((piece) => piece.text);
+  const sizes = bestSplit(pieces.length, MAX_PIECES, (start, end) => pieces.slice(start, end).join(''), words);
+  const out: Token[] = [];
+  let start = 0;
+  for (const size of sizes) {
+    out.push(size === 1 ? run[start]! : { text: pieces.slice(start, start + size).join(''), isWord: true });
+    start += size;
+  }
+  return out;
+}
+
+/** The tokens with neighbouring Thai word pieces joined where they make words of the list, split the best way. */
 export function withThaiCompounds(tokens: Token[]): Token[] {
   const words = thaiWords;
   if (!words) return tokens;
   const out: Token[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    const count = isThaiWord(token) ? longestListed(tokens, i, words) : 1;
-    if (count === 1) {
-      out.push(token);
-      continue;
-    }
-    out.push({ text: tokens.slice(i, i + count).map((piece) => piece.text).join(''), isWord: true });
-    i += count - 1;
+  for (let i = 0; i < tokens.length; ) {
+    const count = Math.max(1, runLength(tokens, i));
+    if (count === 1) out.push(tokens[i]!);
+    else out.push(...splitRun(tokens.slice(i, i + count), words));
+    i += count;
   }
   return out;
 }

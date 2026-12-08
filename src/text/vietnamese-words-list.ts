@@ -8,8 +8,15 @@
  * Wiktionary is licensed under the Creative Commons Attribution-ShareAlike 4.0
  * International License, https://creativecommons.org/licenses/by-sa/4.0/
  * (and the GNU Free Documentation License).
+ *
+ * After a tab, how often the word is in the UD Vietnamese treebank (VTB,
+ * https://github.com/UniversalDependencies/UD_Vietnamese-VTB, 49918 words in all),
+ * licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+ * License; then the 1467 single syllables the treebank has twice or more,
+ * with their counts.
  */
-export default `a còng
+export default `#total	49918
+a còng
 a dua
 a giao
 a ha
@@ -28,7 +35,7 @@ ai nấy
 ai oán
 ai điếu
 ai đó
-am hiểu
+am hiểu	2
 am tường
 ampe kế
 an bài
@@ -42,12 +49,12 @@ an giấc ngàn thu
 an hưởng
 an khang
 an lành
-an lạc
-an nghỉ
+an lạc	1
+an nghỉ	1
 an nguy
 an nhiên
 an nhàn
-an ninh
+an ninh	2
 an ninh mạng
 an ninh trật tự
 an phận
@@ -56,12 +63,12 @@ an sinh
 an sinh xã hội
 an thai
 an thần
-an toàn
+an toàn	8
 an toàn khu
 an toạ
 an trí
 an trú
-an táng
+an táng	1
 an tâm
 an tức hương
 an tử
@@ -71,15 +78,15 @@ an định
 an ủi
 ang áng
 anh chàng
-anh chị em
+anh chị em	1
 anh dũng
-anh em
+anh em	25
 anh em cây khế
 anh em cọc chèo
 anh em thúc bá
 anh hoa
 anh hào
-anh hùng
+anh hùng	5
 anh hùng bàn phím
 anh hùng ca
 anh hùng chủ nghĩa
@@ -93,10 +100,10 @@ anh kiệt
 anh linh
 anh minh
 anh nuôi
-anh quân
+anh quân	1
 anh rể
 anh thư
-anh trai
+anh trai	5
 anh tuấn
 anh tài
 anh túc
@@ -115,14 +122,14 @@ axit sunfurơ
 axit đêôxiribônuclêic
 axít oxalic
 ađênôzin triphotphat
-ba ba
+ba ba	1
 ba chân bốn cẳng
 ba chìm bảy nổi
 ba chĩa
 ba chỉ
 ba con sói
 ba gai
-ba gác
+ba gác	3
 ba hoa
 ba hồn bảy vía
 ba hồn chín vía
@@ -142,21 +149,21 @@ ba rọi
 ba toong
 ba trợn
 ba đường
-ban bí thư
+ban bí thư	2
 ban bố
-ban chấp hành
+ban chấp hành	4
 ban công
-ban hành
+ban hành	3
 ban khen
 ban mai
-ban ngày
-ban nhạc
+ban ngày	1
+ban nhạc	1
 ban phát
 ban thưởng
 ban trưa
 ban tặng
-ban đêm
-ban đầu
+ban đêm	1
+ban đầu	12
 bang bang
 bang giao
 bang liên
@@ -165,34 +172,34 @@ banh đũa
 bao biếm
 bao báp
 bao bì
-bao bọc
-bao cao su
-bao che
+bao bọc	1
+bao cao su	4
+bao che	2
 bao chiếm
 bao cấp
 bao dung
 bao dương vật
-bao giờ
+bao giờ	12
 bao gồm
 bao hoa
 bao hàm
 bao kiếm
 bao la
-bao lâu
+bao lâu	4
 bao lì xì
 bao lơn
-bao nhiêu
+bao nhiêu	5
 bao nả
 bao phủ
 bao quanh
 bao qui đầu
 bao quy đầu
-bao quát
+bao quát	1
 bao sân
 bao tay
 bao tiêu
-bao trùm
-bao tải
+bao trùm	2
+bao tải	1
 bao tử
 bao vây
 bao xa
@@ -211,7 +218,7 @@ bi chí
 bi da
 bi hoan
 bi hài
-bi kịch
+bi kịch	2
 bi phẫn
 bi quan
 bi thảm
@@ -236,28 +243,28 @@ binh lửa
 binh lực
 binh nhì
 binh nhất
-binh pháp
+binh pháp	1
 binh sĩ
 binh thư
 binh vận
 binh đoàn
-biên bản
+biên bản	6
 biên chung
 biên chép
-biên chế
+biên chế	1
 biên cương
 biên cảnh
 biên dịch
-biên giới
+biên giới	4
 biên khánh
 biên kịch
 biên lai
 biên nhận
 biên niên sử
-biên phòng
-biên soạn
+biên phòng	2
+biên soạn	14
 biên thuỳ
-biên tập
+biên tập	3
 biên tập viên
 biên đạo
 biên độ
@@ -266,9 +273,9 @@ biếm họa
 biến chuyển
 biến chất
 biến chứng
-biến cách
+biến cách	1
 biến cải
-biến cố
+biến cố	1
 biến dạng
 biến dị
 biến hoá
@@ -277,7 +284,7 @@ biến hóa
 biến loạn
 biến mất
 biến nhiệt
-biến sắc
+biến sắc	1
 biến số
 biến thiên
 biến thành
@@ -292,9 +299,9 @@ biến tấu
 biến điệu
 biến đổi
 biến đổi khí hậu
-biến động
+biến động	1
 biếng nhác
-biết bao
+biết bao	1
 biết chừng
 biết chữ
 biết mấy
@@ -304,7 +311,7 @@ biết tỏng
 biết điều
 biết đâu
 biết ơn
-biếu xén
+biếu xén	1
 biền ngẫu
 biển báo
 biển cả
@@ -315,8 +322,8 @@ biển người
 biển thủ
 biểu cảm
 biểu diễn
-biểu dương
-biểu hiện
+biểu dương	3
+biểu hiện	4
 biểu hiện gen
 biểu kiến
 biểu lí
@@ -342,19 +349,19 @@ biện luận
 biện lí
 biện lý
 biện minh
-biện pháp
-biệt danh
+biện pháp	7
+biệt danh	3
 biệt dược
 biệt hiệu
-biệt kích
+biệt kích	1
 biệt li
 biệt ly
 biệt lập
 biệt ngữ
 biệt thự
 biệt tài
-biệt tích
-biệt xứ
+biệt tích	1
+biệt xứ	1
 biệt đãi
 biệt đội
 biệt động
@@ -374,38 +381,38 @@ bong bóng
 bong vụ
 bu lông
 bung xung
-buôn bán
+buôn bán	6
 buôn dưa lê
 buôn lậu
 buôn người
 buông lơi
 buông lỏng
 buông lời
-buông tha
+buông tha	1
 buông thõng
 buông thả
 buông tuồng
 buông xuôi
 buồm lòng
 buồm ưng
-buồn bã
+buồn bã	1
 buồn bực
-buồn cười
+buồn cười	1
 buồn khổ
-buồn lòng
+buồn lòng	1
 buồn ngủ
 buồn nôn
 buồn phiền
 buồn rầu
-buồn tẻ
-buồn tủi
+buồn tẻ	2
+buồn tủi	1
 buồn xo
 buồng trứng
 buồng tắm
 buổi chiều
 buổi họp
 buổi lễ
-buổi sáng
+buổi sáng	1
 buổi tiệc
 buổi trưa
 buổi tối
@@ -413,14 +420,14 @@ buổi đực buổi cái
 buộc lòng
 buộc tội
 buột miệng
-bà ba
+bà ba	1
 bà bầu
 bà chúa
 bà chằn
 bà chủ
-bà con
+bà con	26
 bà cô
-bà già
+bà già	1
 bà hoàng
 bà mụ
 bà ngoại
@@ -428,7 +435,7 @@ bà nội
 bà nội trợ
 bà phước
 bà tám
-bà xã
+bà xã	1
 bà đỡ
 bà ấy
 bài bác
@@ -437,12 +444,12 @@ bài chòi
 bài giải
 bài giảng
 bài hát
-bài học
+bài học	1
 bài làm
 bài ngoại
 bài thơ
 bài tiết
-bài trí
+bài trí	1
 bài trừ
 bài tây
 bài tập
@@ -453,7 +460,7 @@ bài vở
 bài xích
 bài đăng
 bàm bàm
-bàn bạc
+bàn bạc	1
 bàn chà
 bàn chân
 bàn chải
@@ -467,7 +474,7 @@ bàn luận
 bàn là
 bàn mổ
 bàn phím
-bàn tay
+bàn tay	2
 bàn tay vô hình
 bàn thoạ
 bàn thạch
@@ -480,7 +487,7 @@ bàn tính
 bàn ăn
 bàn ủi
 bàng bạc
-bàng hoàng
+bàng hoàng	1
 bàng hệ
 bàng quan
 bàng quang
@@ -491,11 +498,11 @@ bào chế
 bào chữa
 bào mòn
 bào ngư
-bào thai
+bào thai	1
 bào tử
 bày biện
 bày trí
-bày tỏ
+bày tỏ	6
 bày vẽ
 bày đặt
 bá bệnh
@@ -517,19 +524,19 @@ bá đạo
 bác bẻ
 bác bỏ
 bác học
-bác sĩ
+bác sĩ	17
 bác sĩ chuyên khoa
 bác sĩ nhi
 bác sỹ
 bác sỹ chuyên khoa
 bác ái
-bách bộ
+bách bộ	1
 bách chu niên
 bách hoá
 bách hóa
 bách hợp
 bách khoa
-bách khoa toàn thư
+bách khoa toàn thư	18
 bách niên hảo hợp
 bách phân
 bách thanh
@@ -548,7 +555,7 @@ bán buôn
 bán chác
 bán chạy
 bán cầu
-bán dâm
+bán dâm	3
 bán dẫn
 bán hoá thạch
 bán hàng
@@ -556,7 +563,7 @@ bán hóa thạch
 bán khai
 bán kính
 bán kết
-bán lẻ
+bán lẻ	1
 bán manh
 bán mình
 bán niên
@@ -584,7 +591,7 @@ bánh canh
 bánh canh cua
 bánh chay
 bánh chè
-bánh chưng
+bánh chưng	1
 bánh cuốn
 bánh cốm
 bánh cống
@@ -607,7 +614,7 @@ bánh lăng
 bánh lễ
 bánh lọt
 bánh lọt mặn
-bánh mì
+bánh mì	5
 bánh mì hoa cúc
 bánh mì kẹp
 bánh mỳ
@@ -615,7 +622,7 @@ bánh ngọt
 bánh nướng
 bánh phu thê
 bánh phồng tôm
-bánh phở
+bánh phở	2
 bánh pía
 bánh quy
 bánh quy giòn
@@ -630,7 +637,7 @@ bánh sừng trâu
 bánh tiêu
 bánh trung thu
 bánh trái
-bánh tráng
+bánh tráng	1
 bánh tráng nướng
 bánh trôi nước
 bánh tây
@@ -644,7 +651,7 @@ bánh xu xê
 bánh xèo
 bánh xếp
 bánh ú
-bánh đa
+bánh đa	1
 bánh đa cua
 bánh đa nướng
 bánh đa đỏ
@@ -652,12 +659,12 @@ bánh đúc
 bánh đậu xanh
 bánh ướt
 báo bờm
-báo chí
-báo cáo
+báo chí	2
+báo cáo	20
 báo công
 báo danh
 báo giới
-báo hiếu
+báo hiếu	2
 báo hiệu
 báo hoa mai
 báo lá cải
@@ -667,10 +674,10 @@ báo sư tử
 báo thù
 báo thức
 báo tin
-báo tường
+báo tường	1
 báo ân
 báo đáp
-báo động
+báo động	2
 báo động giả
 báo ứng
 bát chính đạo
@@ -689,8 +696,8 @@ bát đĩa
 bát độ
 báu vật
 bâng khuâng
-bâng quơ
-bây giờ
+bâng quơ	1
+bây giờ	24
 bã mía
 bãi binh
 bãi biển
@@ -709,7 +716,7 @@ bão hòa
 bão tuyết
 bão táp
 bão tố
-bè bạn
+bè bạn	1
 bè lũ
 bèo cái
 bèo tây
@@ -717,7 +724,7 @@ bé bi
 bé bỏng
 bé cái lầm
 bé cái nhầm
-bé nhỏ
+bé nhỏ	1
 bé tí
 bé tị
 bé yêu
@@ -735,14 +742,14 @@ bép xép
 bét nhè
 bê bò
 bê bết
-bê bối
+bê bối	1
 bê tha
 bê tông
 bê đê
 bên cạnh
 bên ngoài
 bên nguyên
-bênh vực
+bênh vực	1
 bêu riếu
 bêu đầu
 bì bạch
@@ -761,13 +768,13 @@ bình chân
 bình chú
 bình chọn
 bình diện
-bình dân
+bình dân	3
 bình dưỡng khí
-bình dị
+bình dị	2
 bình luận
 bình luận viên
 bình lặng
-bình minh
+bình minh	1
 bình nguyên
 bình nhật
 bình nóng lạnh
@@ -776,39 +783,39 @@ bình phương
 bình phẩm
 bình phục
 bình quyền
-bình quân
+bình quân	2
 bình sinh
 bình thuỷ
 bình thân
-bình thường
+bình thường	17
 bình thường hoá
 bình thản
 bình thời
 bình tâm
-bình tĩnh
+bình tĩnh	2
 bình vôi
 bình xăng
-bình yên
+bình yên	5
 bình điện
 bình đẳng
 bình đẳng giới
 bình địa
-bình định
+bình định	1
 bình ổn
 bìu dái
 bí danh
 bí hiểm
 bí kíp
-bí mật
+bí mật	11
 bí ngòi
 bí quyết
 bí thơ
-bí thư
+bí thư	6
 bí tiểu
 bí tích
 bí đao
 bí đỏ
-bí ẩn
+bí ẩn	3
 bích chương
 bích hoạ
 bích họa
@@ -839,7 +846,7 @@ bòng bong
 bòng bòng
 bó buộc
 bó hoa
-bó tay
+bó tay	4
 bó tay chấm com
 bóc lịch
 bóc lột
@@ -849,15 +856,15 @@ bóc trần
 bói cá
 bói toán
 bón phân
-bóng bay
-bóng bàn
+bóng bay	1
+bóng bàn	2
 bóng bán dẫn
 bóng bảy
 bóng bầu dục
 bóng bẩy
-bóng chuyền
+bóng chuyền	1
 bóng chày
-bóng dáng
+bóng dáng	2
 bóng gió
 bóng gỗ
 bóng hồng
@@ -869,7 +876,7 @@ bóng nước
 bóng rổ
 bóng truyền
 bóng tròn
-bóng tối
+bóng tối	2
 bóng vợt
 bóng đá
 bóng đái
@@ -877,7 +884,7 @@ bóng đè
 bóng đèn
 bóp chẹt
 bóp cổ nhận nước
-bóp méo
+bóp méo	1
 bô bô
 bô lão
 bô lô ba la
@@ -886,7 +893,7 @@ bôi nhọ
 bôi tro trát trấu
 bôi đen
 bôm bốp
-bôn ba
+bôn ba	1
 bôn sê vích
 bôn tẩu
 bông bụp
@@ -909,7 +916,7 @@ bù trừ
 bù tọt
 bù xù
 bù đầu
-bù đắp
+bù đắp	3
 bùa chú
 bùa yêu
 bùi ngùi
@@ -942,7 +949,7 @@ búp bê
 búp phê
 bút bi
 bút chiến
-bút chì
+bút chì	1
 bút chì bấm
 bút chì kim
 bút chì màu
@@ -957,10 +964,10 @@ bút mực
 bút nghiên
 bút nguyên tử
 bút pháp
-bút tích
+bút tích	1
 bút tích học
 bút đàm
-băn khoăn
+băn khoăn	3
 băng bó
 băng ca
 băng ghế
@@ -981,7 +988,7 @@ băng tần
 băng vệ sinh
 bơ phờ
 bơ thực vật
-bơ vơ
+bơ vơ	1
 bơi chó
 bơi lội
 bơm cho
@@ -990,20 +997,20 @@ bưng bít
 bưng bô
 bưu chính
 bưu chính viễn thông
-bưu cục
+bưu cục	1
 bưu kiện
 bưu phiếu
 bưu phí
 bưu phẩm
 bưu thiếp
 bưu tá
-bưu điện
+bưu điện	8
 bươm bướm
 bươn chải
 bước ngoặt
 bước sóng
 bước đường
-bước đầu
+bước đầu	1
 bướm đêm
 bướng bỉnh
 bướu cổ
@@ -1036,22 +1043,22 @@ bạch tuột
 bạch tạng
 bạch đàn
 bại hoại
-bại liệt
+bại liệt	3
 bại lộ
 bại trận
 bại tướng
-bạn bè
+bạn bè	8
 bạn gái
 bạn hữu
 bạn thân
-bạn trai
-bạn đọc
-bạn đời
+bạn trai	1
+bạn đọc	5
+bạn đời	1
 bạo bệnh
 bạo chúa
 bạo dạn
 bạo loạn
-bạo lực
+bạo lực	1
 bạo ngược
 bạo tàn
 bạo động
@@ -1060,34 +1067,34 @@ bạt tai
 bạt thiệp
 bả vai
 bản chí
-bản chất
+bản chất	1
 bản doanh
 bản dịch
 bản ghi
 bản gốc
 bản lãnh
-bản lĩnh
+bản lĩnh	3
 bản lề
 bản ngã
 bản ngữ
 bản nhạc
 bản năng
-bản quyền
+bản quyền	3
 bản sao
 bản sắc
-bản thân
+bản thân	7
 bản thảo
 bản thổ
 bản tin
 bản tính
 bản vị
 bản xứ
-bản án
+bản án	1
 bản địa
 bản địa hoá
 bản địa hóa
-bản đồ
-bảng biểu
+bản đồ	4
+bảng biểu	1
 bảng chọn
 bảng chữ cái
 bảng cửu chương
@@ -1103,44 +1110,44 @@ bảo an
 bảo bối
 bảo chứng
 bảo dưỡng
-bảo hiểm
+bảo hiểm	11
 bảo hành
-bảo hộ
-bảo kiếm
+bảo hộ	5
+bảo kiếm	1
 bảo kê
-bảo lãnh
+bảo lãnh	1
 bảo lưu
-bảo mẫu
-bảo mật
+bảo mẫu	1
+bảo mật	1
 bảo quản
 bảo sanh viện
 bảo sinh viện
 bảo thủ
 bảo thủ chủ nghĩa
-bảo toàn
+bảo toàn	1
 bảo trì
 bảo trọng
 bảo trợ
-bảo tàng
+bảo tàng	1
 bảo tồn
 bảo vật
-bảo vệ
-bảo đảm
+bảo vệ	22
+bảo đảm	4
 bảy mươi
 bảy đáp
 bấm chuột
 bấm chí
 bấm đàn
 bấn loạn
-bấp bênh
+bấp bênh	1
 bất an
 bất biến
 bất bình
-bất bại
+bất bại	1
 bất bạo động
 bất bằng
-bất chính
-bất chấp
+bất chính	1
+bất chấp	1
 bất chợt
 bất công
 bất cần
@@ -1148,44 +1155,44 @@ bất cẩn
 bất cập
 bất cập vật
 bất cốc
-bất cứ
+bất cứ	12
 bất diệt
 bất giác
 bất hiếu
 bất hoà
 bất hòa
 bất hại
-bất hạnh
-bất hảo
+bất hạnh	3
+bất hảo	1
 bất hợp lí
 bất hợp lý
 bất hợp lệ
-bất hợp pháp
+bất hợp pháp	2
 bất hợp tác
 bất hủ
 bất kham
 bất khuất
 bất khả
 bất khả chiến bại
-bất khả kháng
+bất khả kháng	2
 bất khả thi
 bất kì
 bất kính
-bất kể
-bất kỳ
+bất kể	1
+bất kỳ	1
 bất li thân
 bất luận
 bất ly thân
 bất lương
 bất lợi
-bất lực
+bất lực	2
 bất minh
-bất mãn
+bất mãn	1
 bất mục
 bất nghi
 bất nghì
 bất nghĩa
-bất ngờ
+bất ngờ	12
 bất nhân
 bất nhã
 bất nhược
@@ -1197,7 +1204,7 @@ bất quá
 bất thành
 bất thành văn
 bất thình lình
-bất thường
+bất thường	2
 bất tiện
 bất trắc
 bất tài
@@ -1206,7 +1213,7 @@ bất tín nhiệm
 bất túc
 bất tất
 bất tận
-bất tỉnh
+bất tỉnh	1
 bất tỉnh nhân sự
 bất tử
 bất vụ lợi
@@ -1216,18 +1223,18 @@ bất đắc kì tử
 bất đẳng thức
 bất định
 bất đồ
-bất đồng
+bất đồng	1
 bất động
 bất động sản
 bất ổn
 bấu chí
 bấu víu
-bấy giờ
+bấy giờ	4
 bấy lâu
-bấy nhiêu
+bấy nhiêu	1
 bầm giập
 bần cùng
-bần hàn
+bần hàn	1
 bần thần
 bần tiện
 bần tăng
@@ -1235,7 +1242,7 @@ bần đạo
 bầu bĩnh
 bầu bạn
 bầu cua cá cọp
-bầu cử
+bầu cử	5
 bầu dục
 bầu hồ lô
 bầu ngưng
@@ -1248,10 +1255,10 @@ bầy quân
 bầy tui
 bẩm báo
 bẩm chất
-bẩm sinh
+bẩm sinh	1
 bẩm tính
 bẩn bựa
-bẩn thỉu
+bẩn thỉu	1
 bẫy kẹp
 bẫy mìn
 bẫy nợ
@@ -1259,7 +1266,7 @@ bậc thầy
 bậc trung
 bậc tự do
 bận bịu
-bận rộn
+bận rộn	1
 bận tâm
 bập bênh
 bập bõm
@@ -1279,46 +1286,46 @@ bắn vào quá khứ
 bắng nhắng
 bắp chuối
 bắp chuối mỏ dài
-bắp chân
+bắp chân	1
 bắp cải
 bắp ngô
 bắp non
 bắp rang
 bắp thịt
-bắt buộc
+bắt buộc	3
 bắt bẻ
 bắt bớ
 bắt chiếc
-bắt chuyện
+bắt chuyện	4
 bắt chước
 bắt chợt
 bắt con
 bắt cá hai tay
-bắt cóc
+bắt cóc	2
 bắt cô trói cột
 bắt gió
-bắt giữ
-bắt gặp
+bắt giữ	1
+bắt gặp	1
 bắt kịp
 bắt lỗi
 bắt máy
-bắt mạch
+bắt mạch	1
 bắt mắt
 bắt nguồn
 bắt nhịp
 bắt nạt
 bắt tai
-bắt tay
+bắt tay	2
 bắt tốt qua đường
-bắt đầu
+bắt đầu	25
 bắt đền
 bằng an
-bằng chứng
-bằng cấp
+bằng chứng	1
+bằng cấp	1
 bằng cớ
 bằng cứ
 bằng hữu
-bằng khen
+bằng khen	2
 bằng không
 bằng lái
 bằng lái xe
@@ -1339,28 +1346,28 @@ bẽ mặt
 bẽn lẽn
 bế giảng
 bế mạc
-bế tắc
+bế tắc	7
 bến bờ
 bến cảng
 bến tàu
-bến xe
+bến xe	2
 bến xe buýt
 bếp ga
 bếp núc
 bếp từ
 bề bề
-bề bộn
+bề bộn	1
 bề dài
 bề mặt
 bề ngang
 bề ngoài
 bề thế
-bề trên
-bền bỉ
+bề trên	1
+bền bỉ	1
 bền chí
 bền chặt
 bền gan
-bền vững
+bền vững	3
 bể bơi
 bể cá
 bể dâu
@@ -1375,21 +1382,21 @@ bệnh công chúa
 bệnh dại
 bệnh dịch
 bệnh ghẻ
-bệnh hoạn
+bệnh hoạn	2
 bệnh học
 bệnh lí
 bệnh lí học
-bệnh lý
+bệnh lý	1
 bệnh lý học
 bệnh nhi
-bệnh nhân
+bệnh nhân	4
 bệnh sử
 bệnh tay chân miệng
 bệnh than
 bệnh tim mạch
-bệnh tình
-bệnh tật
-bệnh viện
+bệnh tình	1
+bệnh tật	2
+bệnh viện	22
 bệnh viện dã chiến
 bệnh xá
 bệnh án
@@ -1401,15 +1408,15 @@ bỉm sữa
 bỉnh bút
 bị can
 bị chú
-bị cáo
+bị cáo	15
 bị cảm
-bị gậy
+bị gậy	1
 bị hại
 bị thịt
 bị đơn
 bị động
 bịa đặt
-bịn rịn
+bịn rịn	1
 bịp bợm
 bịt miệng
 bịt mắt
@@ -1431,23 +1438,23 @@ bọt biển
 bỏ bê
 bỏ bớt
 bỏ chạy
-bỏ cuộc
+bỏ cuộc	1
 bỏ dở
 bỏ lỡ
 bỏ mặc
 bỏ mẹ
-bỏ mối
+bỏ mối	1
 bỏ mứa
 bỏ ngang
 bỏ ngoài tai
 bỏ ngỏ
 bỏ nhỏ
 bỏ phiếu
-bỏ qua
+bỏ qua	1
 bỏ quên
-bỏ rơi
+bỏ rơi	1
 bỏ sót
-bỏ trốn
+bỏ trốn	2
 bỏ tù
 bỏ túi
 bỏ việc
@@ -1459,12 +1466,12 @@ bố cáo
 bố cục
 bố khỉ
 bố mày
-bố mẹ
+bố mẹ	19
 bố nó
-bố phòng
+bố phòng	1
 bố ráp
 bố thí
-bố trí
+bố trí	4
 bố trận
 bố vợ
 bố đường
@@ -1476,13 +1483,13 @@ bốc thăm
 bốc đầu
 bốc đồng
 bối cảnh
-bối rối
-bốn bề
+bối rối	4
+bốn bề	1
 bốn bể
 bốn mắt
 bốn phương
 bốt đờ sô
-bồ bịch
+bồ bịch	2
 bồ các
 bồ câu
 bồ côi
@@ -1494,15 +1501,15 @@ bồ nhí
 bồ nông
 bồ tát
 bồ đào cầu khuẩn
-bồ đề
+bồ đề	1
 bồ đề tâm
-bồi bàn
+bồi bàn	1
 bồi bút
 bồi bếp
 bồi bổ
 bồi dưỡng
 bồi hoàn
-bồi hồi
+bồi hồi	1
 bồi thường
 bồi thẩm
 bồi thẩm đoàn
@@ -1512,9 +1519,9 @@ bồm bộp
 bồn binh
 bồn chồn
 bồn cầu
-bồn tắm
+bồn tắm	1
 bồn địa
-bồng bềnh
+bồng bềnh	1
 bồng bột
 bồng chanh
 bồng cốt
@@ -1527,7 +1534,7 @@ bổ khuyết
 bổ nghĩa
 bổ ngữ
 bổ nhiệm
-bổ sung
+bổ sung	1
 bổ thể
 bổ túc
 bổ tử
@@ -1537,14 +1544,14 @@ bổi hổi
 bổn phận
 bổng lộc
 bỗ bã
-bỗng chốc
+bỗng chốc	2
 bỗng dưng
-bỗng nhiên
+bỗng nhiên	1
 bộ ba
 bộ binh
 bộ bài
 bộ bảy
-bộ chính trị
+bộ chính trị	2
 bộ chế hoà khí
 bộ chế hòa khí
 bộ dạng
@@ -1555,18 +1562,18 @@ bộ luật
 bộ luật dân sự
 bộ luật hình sự
 bộ lạc
-bộ máy
-bộ môn
+bộ máy	4
+bộ môn	1
 bộ mặt
 bộ nhớ
 bộ nhớ đệm
 bộ nhớ ảo
 bộ năm
-bộ phận
+bộ phận	3
 bộ sáu
 bộ sậu
 bộ thủ
-bộ trưởng
+bộ trưởng	8
 bộ tám
 bộ tộc
 bộ tứ
@@ -1578,9 +1585,9 @@ bộ óc
 bộ điệu
 bộ đôi
 bộ đồ
-bộ đội
-bộc bạch
-bộc lộ
+bộ đội	7
+bộc bạch	2
+bộc lộ	1
 bộc phát
 bộc trực
 bội bạc
@@ -1588,7 +1595,7 @@ bội chi
 bội chung nhỏ nhất
 bội nghịch
 bội phản
-bội phần
+bội phần	1
 bội số
 bội thu
 bội thực
@@ -1616,14 +1623,14 @@ bờ mẫu
 bời bời
 bời lời
 bời rời
-bờm xờm
+bờm xờm	1
 bở hơi tai
 bởi chưng
 bởi lẽ
 bởi thế
 bởi vì
-bởi vậy
-bỡ ngỡ
+bởi vậy	1
+bỡ ngỡ	1
 bỡn cợt
 bợ đỡ
 bợm bãi
@@ -1631,9 +1638,9 @@ bợm nhậu
 bụ bẫm
 bục giảng
 bục mặt
-bụi bặm
+bụi bặm	1
 bụi hồng
-bụi đời
+bụi đời	1
 bụng chân
 bụng cấp
 bụng dạ
@@ -1647,13 +1654,13 @@ bức bối
 bức rút
 bức thiết
 bức tử
-bức xúc
+bức xúc	3
 bức xạ
 bức xạ điện từ
 bứt phá
 bứt rứt
 bứt tốc
-bừa bãi
+bừa bãi	2
 bừa bộn
 bửu bối
 bữa cơm
@@ -1664,7 +1671,7 @@ bữa ăn
 bự đùng
 bực bội
 bực dọc
-bực mình
+bực mình	1
 bực tức
 ca dao
 ca dé
@@ -1694,8 +1701,8 @@ cai sữa
 cai trị
 cai đội
 cam chịu
-cam go
-cam kết
+cam go	2
+cam kết	1
 cam nhông
 cam sành
 cam thảo
@@ -1708,32 +1715,32 @@ can gián
 can hệ
 can khương
 can liên
-can ngăn
+can ngăn	1
 can qua
-can thiệp
+can thiệp	1
 can trường
 can đảm
 canh chua
 canh chừng
 canh cánh
-canh giữ
+canh giữ	1
 canh gác
 canh ki na
 canh me
 canh nông
 canh phòng
-canh tác
+canh tác	1
 canh tân
 cao bồi
 cao chạy xa bay
 cao cường
 cao cả
-cao cấp
+cao cấp	1
 cao danh quý tính
 cao huyết áp
 cao học
 cao hổ cốt
-cao hứng
+cao hứng	1
 cao khảo
 cao kiến
 cao kều
@@ -1741,7 +1748,7 @@ cao lương
 cao lương mĩ vị
 cao lương mỹ vị
 cao lầu
-cao lớn
+cao lớn	1
 cao minh
 cao nguyên
 cao ngạo
@@ -1750,25 +1757,25 @@ cao nhã
 cao niên
 cao phú soái
 cao quý
-cao ráo
+cao ráo	1
 cao sang
 cao siêu
-cao su
+cao su	3
 cao tay
 cao tay ấn
 cao thượng
 cao thủ
 cao to
-cao trào
+cao trào	1
 cao trình
 cao tăng
 cao tần
 cao tốc
 cao viễn
-cao vút
+cao vút	1
 cao vọng
-cao điểm
-cao đẳng
+cao điểm	2
+cao đẳng	2
 cao đẹp
 cao độ
 cao ốc
@@ -1776,11 +1783,11 @@ cau có
 cau mày
 cay cú
 cay nghiệt
-cay đắng
+cay đắng	1
 cay độc
 cha cố
 cha ghẻ
-cha mẹ
+cha mẹ	9
 cha nội
 cha sở
 cha truyền con nối
@@ -1790,7 +1797,7 @@ chai lì
 chai sạn
 chan chứa
 chan hoà
-chan hòa
+chan hòa	1
 chang bang
 chang chang
 chanh chua
@@ -1800,61 +1807,61 @@ chanh leo
 chanh muối
 chanh tây
 chao ôi
-chao đảo
+chao đảo	1
 chat sex
 chay tịnh
 che chắn
-che chở
+che chở	1
 che giấu
 che khuất
 che kín
 che mờ
-che phủ
+che phủ	1
 che đậy
 chem chép
 chen chân
-chen chúc
-chen lấn
+chen chúc	3
+chen lấn	1
 cheo cheo
-cheo leo
+cheo leo	1
 chi bằng
-chi bộ
+chi bộ	4
 chi chiết
 chi chít
 chi cấp
-chi cục
+chi cục	3
 chi dùng
 chi dụng
 chi họ
 chi hội
 chi li
-chi ly
+chi ly	1
 chi lưu
-chi nhánh
+chi nhánh	3
 chi phiếu
-chi phí
+chi phí	4
 chi phối
 chi sau
 chi thu
 chi tiêu
-chi tiết
+chi tiết	3
 chi trước
 chi trả
 chi viện
-chi đoàn
+chi đoàn	1
 chi đội
 chi đội trưởng
 chia buồn
-chia cắt
+chia cắt	1
 chia li
 chia ly
 chia lìa
 chia lửa
 chia phôi
-chia rẽ
-chia sẻ
+chia rẽ	1
+chia sẻ	9
 chia sớt
-chia tay
+chia tay	4
 chia tách
 chia vui
 chia xẻ
@@ -1916,30 +1923,30 @@ chiến công
 chiến cụ
 chiến cục
 chiến dịch
-chiến hào
+chiến hào	3
 chiến hạm
-chiến hữu
-chiến khu
+chiến hữu	1
+chiến khu	1
 chiến luỹ
 chiến lũy
-chiến lược
+chiến lược	1
 chiến lợi phẩm
-chiến sĩ
+chiến sĩ	2
 chiến sự
 chiến thuyền
 chiến thuật
 chiến thắng
-chiến tranh
+chiến tranh	19
 chiến tranh lạnh
 chiến tranh thương mại
 chiến tranh thế giới
 chiến tranh tiền tệ
-chiến trường
+chiến trường	1
 chiến trận
-chiến tuyến
+chiến tuyến	1
 chiến tướng
 chiến xa
-chiến đấu
+chiến đấu	7
 chiến đấu cơ
 chiến địa
 chiến đội
@@ -1971,20 +1978,20 @@ chiếu đôi
 chiền chiện
 chiều cao
 chiều chuộng
-chiều dài
-chiều hướng
+chiều dài	1
+chiều hướng	1
 chiều kích
 chiều rộng
 chiều sâu
 chiều tà
 chiều tím
 cho biết
-cho dù
+cho dù	3
 cho hay
 cho không
 cho là
-cho nên
-cho phép
+cho nên	1
+cho phép	6
 cho rằng
 cho thuê
 cho thấy
@@ -1995,10 +2002,10 @@ choi choi
 chon chót
 chong chóng
 choáng ngợp
-choáng váng
+choáng váng	1
 chu cha
 chu choa
-chu cấp
+chu cấp	3
 chu du
 chu kì
 chu kì bán rã
@@ -2011,27 +2018,27 @@ chu toàn
 chu trình
 chu tất
 chu vi
-chu đáo
-chua chát
+chu đáo	1
+chua chát	1
 chua lè
 chua ngoa
-chui lủi
+chui lủi	1
 chui nhủi
 chung chiêng
-chung chung
+chung chung	1
 chung chạ
 chung cuộc
 chung cư
-chung khảo
+chung khảo	1
 chung kết
 chung quanh
 chung quy
 chung sức
 chung thuỷ
 chung thân
-chung thủy
+chung thủy	1
 chung tình
-chung đụng
+chung đụng	1
 chuyên biệt
 chuyên chính
 chuyên chính tư sản
@@ -2042,24 +2049,24 @@ chuyên chở
 chuyên cơ
 chuyên cần
 chuyên dụng
-chuyên gia
+chuyên gia	4
 chuyên khoa
 chuyên khảo
-chuyên môn
+chuyên môn	4
 chuyên mục
-chuyên nghiệp
-chuyên ngành
+chuyên nghiệp	6
+chuyên ngành	7
 chuyên sâu
 chuyên trách
 chuyên trị
 chuyên tâm
 chuyên viên
 chuyên viên lưu trữ
-chuyên án
+chuyên án	1
 chuyên đề
 chuyến bay
 chuyến đi
-chuyển biến
+chuyển biến	2
 chuyển bụng
 chuyển chú
 chuyển dạ
@@ -2087,13 +2094,13 @@ chuyện trò
 chuyện đó
 chuyện ấy
 chuông gió
-chuẩn bị
+chuẩn bị	9
 chuẩn hoá
 chuẩn không cần chỉnh
-chuẩn mực
+chuẩn mực	3
 chuẩn tinh
 chuẩn tướng
-chuẩn xác
+chuẩn xác	2
 chuẩn đoán
 chuẩn đô đốc
 chuẩn độ
@@ -2110,7 +2117,7 @@ chuỗi thức ăn
 chuột bạch
 chuột chù
 chuột chũi
-chuột cống
+chuột cống	1
 chuột lang
 chuột lang nước
 chuột lắt
@@ -2137,9 +2144,9 @@ chàng trai
 chành bành
 chào cờ
 chào hàng
-chào hỏi
+chào hỏi	1
 chào mào
-chào mời
+chào mời	1
 chào mừng
 chào thua
 chào đón
@@ -2148,10 +2155,10 @@ chán chê
 chán chường
 chán cơm thèm phở
 chán ghét
-chán ngán
+chán ngán	1
 chán ngấy
 chán ngắt
-chán nản
+chán nản	1
 chán phè
 chán vạn
 chán òm
@@ -2189,7 +2196,7 @@ châm dầu vào lửa
 châm ngôn
 chân chính
 chân chống
-chân dung
+chân dung	1
 chân giò
 chân gà
 chân không
@@ -2215,7 +2222,7 @@ chân tài
 chân tình
 chân tướng
 chân vịt
-chân đất
+chân đất	1
 chân ướt chân ráo
 châu báu
 châu bản
@@ -2250,16 +2257,16 @@ chê chán
 chê cười
 chê trách
 chênh chếch
-chênh lệch
+chênh lệch	3
 chênh vênh
 chìa khoá
-chìa khóa
+chìa khóa	2
 chìa vôi
 chìm ngập
 chìm nổi
-chìm xuồng
+chìm xuồng	6
 chìm đắm
-chình ình
+chình ình	1
 chí cha chí chát
 chí choé
 chí chát
@@ -2270,7 +2277,7 @@ chí công
 chí cùng lực kiệt
 chí cốt
 chí hiếu
-chí hướng
+chí hướng	2
 chí khí
 chí lí
 chí lý
@@ -2283,7 +2290,7 @@ chí thiết
 chí thiện
 chí thành
 chí thân
-chí thú
+chí thú	1
 chí tuyến
 chí tình
 chí tôn
@@ -2292,7 +2299,7 @@ chí ít
 chích bông
 chích choè
 chích chòe
-chín chắn
+chín chắn	1
 chín muồi
 chín mươi
 chín suối
@@ -2316,22 +2323,22 @@ chính mình
 chính nghĩa
 chính phái
 chính phạm
-chính phủ
+chính phủ	7
 chính phủ lưu vong
 chính qui
 chính quy
-chính quyền
+chính quyền	17
 chính quốc
 chính ra
-chính sách
+chính sách	15
 chính sử
 chính sự
 chính thất
 chính thể
 chính thống
-chính thức
+chính thức	11
 chính trường
-chính trị
+chính trị	2
 chính trị gia
 chính trị học
 chính trị phạm
@@ -2343,9 +2350,9 @@ chính tả
 chính tắc
 chính uỷ
 chính văn
-chính xác
+chính xác	6
 chính yếu
-chính đáng
+chính đáng	3
 chính đại
 chính đạo
 chính đảng
@@ -2384,14 +2391,14 @@ chói loá
 chói lóa
 chói lói
 chóng mặt
-chóng vánh
+chóng vánh	1
 chóp bu
-chót vót
+chót vót	1
 chôm chôm
 chôm chỉa
-chôn cất
+chôn cất	1
 chôn sống
-chôn vùi
+chôn vùi	1
 chông gai
 chù vù
 chùa chiền
@@ -2407,12 +2414,12 @@ chú hề
 chú lùn
 chú mày
 chú mục
-chú rể
-chú thích
+chú rể	1
+chú thích	1
 chú tiểu
-chú trọng
+chú trọng	4
 chú tâm
-chú ý
+chú ý	7
 chú đại bi
 chúa hề
 chúa sơn lâm
@@ -2426,28 +2433,28 @@ chúc phúc
 chúc tụng
 chúm chím
 chúng mày
-chúng mình
-chúng nó
+chúng mình	1
+chúng nó	2
 chúng sinh
-chúng ta
+chúng ta	14
 chúng tao
-chúng tôi
+chúng tôi	135
 chút nào
 chút xíu
 chút éc
 chút ít
-chút đỉnh
+chút đỉnh	1
 chăm bón
-chăm bẵm
+chăm bẵm	1
 chăm chú
 chăm chút
 chăm chỉ
-chăm lo
+chăm lo	1
 chăm nom
-chăm sóc
+chăm sóc	11
 chăn chiếu
 chăn gối
-chăn nuôi
+chăn nuôi	2
 chăn rau
 chăng là chẳng
 chĩa ba
@@ -2462,10 +2469,10 @@ chơi ngang
 chơi nhởi
 chơi trội
 chơi vơi
-chơi xỏ
+chơi xỏ	1
 chơi ác
 chơi điện tử
-chơi đùa
+chơi đùa	1
 chơi đĩ
 chơi đẹp
 chơi đểu
@@ -2476,7 +2483,7 @@ chưa hề
 chưng cất
 chưng diện
 chương não
-chương trình
+chương trình	17
 chương trình máy tính
 chương trình truyền hình
 chương động
@@ -2486,18 +2493,18 @@ chướng ngại vật
 chưởng cơ
 chưởng dinh
 chưởng doanh
-chạm khắc
-chạm mặt
+chạm khắc	1
+chạm mặt	2
 chạm ngõ
-chạm trán
+chạm trán	1
 chạm trổ
 chạn vương
 chạng vạng
-chạnh lòng
+chạnh lòng	1
 chạy bằng cơm
 chạy chọt
-chạy chợ
-chạy chữa
+chạy chợ	1
+chạy chữa	1
 chạy giặc
 chạy gà
 chạy loạn
@@ -2505,8 +2512,8 @@ chạy làng
 chạy nước rút
 chạy sô
 chạy tiền
-chạy trốn
-chạy vạy
+chạy trốn	1
+chạy vạy	1
 chạy án
 chạy đua
 chả giò
@@ -2516,23 +2523,23 @@ chả rươi
 chải chuốt
 chảy máu
 chảy máu chất xám
-chấm dứt
+chấm dứt	6
 chấm phẩy
 chấm thi
-chấn chỉnh
+chấn chỉnh	1
 chấn hưng
 chấn song
 chấn thuỷ
-chấn thương
+chấn thương	6
 chấn tâm
 chấn động
 chấp bút
 chấp chiếm
 chấp chính
 chấp chưởng
-chấp hành
+chấp hành	3
 chấp nhất
-chấp nhận
+chấp nhận	20
 chấp nhặt
 chấp nê
 chấp pháp
@@ -2553,10 +2560,10 @@ chất hóa học
 chất khoáng
 chất khí
 chất liệu
-chất lượng
+chất lượng	7
 chất lỏng
 chất nổ
-chất phác
+chất phác	1
 chất rắn
 chất trắng
 chất tẩy
@@ -2567,12 +2574,12 @@ chất xơ
 chất đạm
 chất đống
 chất đốt
-chất độc
+chất độc	9
 chất độc da cam
 chấy rận
 chầm chậm
 chần chờ
-chần chừ
+chần chừ	1
 chầu chực
 chầu rìa
 chầu trời
@@ -2586,19 +2593,19 @@ chậm chạp
 chậm rãi
 chậm tiến
 chậm trễ
-chập choạng
+chập choạng	1
 chập chùng
 chập chờn
-chập chững
+chập chững	1
 chập mạch
 chập tối
 chật chội
 chật cứng
 chật hẹp
-chật ních
+chật ních	1
 chật vật
 chắc bụng
-chắc chắn
+chắc chắn	12
 chắc dạ
 chắc hẳn
 chắc nịch
@@ -2607,16 +2614,16 @@ chắp nhặt
 chắp nối
 chắp vá
 chắt bóp
-chắt chiu
+chắt chiu	2
 chắt lọc
-chằm chằm
-chằng chịt
+chằm chằm	2
+chằng chịt	3
 chẳng bao lâu
 chẳng bõ
 chẳng chóng thì chầy
 chẳng cứ
 chẳng hạn
-chẳng lẽ
+chẳng lẽ	1
 chẳng mấy chốc
 chẳng qua
 chẳng thà
@@ -2624,16 +2631,16 @@ chẳng thể
 chặn giấy
 chặn đầu
 chặn đứng
-chặt chẽ
+chặt chẽ	2
 chặt đầu
-chế biến
+chế biến	2
 chế giễu
 chế ngự
 chế nhạo
 chế tài
 chế tác
-chế tạo
-chế xuất
+chế tạo	2
+chế xuất	1
 chế định
 chế độ
 chế độ cũ
@@ -2641,7 +2648,7 @@ chế độ ăn kiêng
 chếch lệch
 chếnh choáng
 chết cha
-chết chóc
+chết chóc	1
 chết chưa
 chết chẹt
 chết chửa
@@ -2658,7 +2665,7 @@ chết non
 chết não
 chết queo
 chết sống
-chết tiệt
+chết tiệt	1
 chết toi
 chết tươi
 chết yểu
@@ -2668,46 +2675,46 @@ chết đói
 chết đứng
 chểnh mảng
 chễm chệ
-chỉ bảo
-chỉ dẫn
+chỉ bảo	1
+chỉ dẫn	1
 chỉ dụ
 chỉ giáo
 chỉ giới
-chỉ huy
+chỉ huy	2
 chỉ lệnh
 chỉ nam
 chỉ nha khoa
 chỉ quán
-chỉ số
+chỉ số	2
 chỉ sự
 chỉ tay năm ngón
 chỉ thiên
-chỉ thị
+chỉ thị	1
 chỉ thực
-chỉ tiêu
+chỉ tiêu	2
 chỉ trích
 chỉ trỏ
 chỉ vẽ
 chỉ xác
 chỉ điểm
 chỉ đường
-chỉ đạo
-chỉ định
-chỉn chu
+chỉ đạo	5
+chỉ định	2
+chỉn chu	1
 chỉnh huấn
 chỉnh hình
 chỉnh hợp
 chỉnh lí
 chỉnh lý
 chỉnh lưu
-chỉnh sửa
+chỉnh sửa	1
 chỉnh thể
 chỉnh trang
 chỉnh trị
-chỉnh tề
-chỉnh đốn
+chỉnh tề	1
+chỉnh đốn	1
 chị dâu
-chị em
+chị em	7
 chị gái
 chị đại
 chị ấy
@@ -2716,18 +2723,18 @@ chịu khó
 chịu lửa
 chịu nhiệt
 chịu phép
-chịu thua
-chịu đựng
+chịu thua	1
+chịu đựng	4
 chọc ghẹo
 chọc giận
 chọc lét
 chọc phá
 chọc quê
-chọc tiết
+chọc tiết	1
 chọc trời
 chọc tức
 chọn lọc
-chọn lựa
+chọn lựa	3
 chốc chốc
 chốc lát
 chốc lở
@@ -2735,10 +2742,10 @@ chối bỏ
 chối cãi
 chối từ
 chống báng
-chống chế
+chống chế	2
 chống chếnh
 chống chọi
-chống cự
+chống cự	1
 chống giữ
 chống lưng
 chống lại
@@ -2758,11 +2765,11 @@ chổng kềnh
 chỗ kín
 chỗ ngồi
 chỗ phạm
-chỗ đứng
+chỗ đứng	1
 chỗ ở
 chộn rộn
 chột bụng
-chột dạ
+chột dạ	1
 chới với
 chớp bóng
 chớp mắt
@@ -2770,7 +2777,7 @@ chớp nhoáng
 chớt nhả
 chờ chực
 chờ mong
-chờ đợi
+chờ đợi	2
 chời ơi
 chờn chợn
 chờn vờn
@@ -2791,7 +2798,7 @@ chụp ếch
 chủ biên
 chủ bút
 chủ chốt
-chủ chứa
+chủ chứa	1
 chủ công
 chủ hôn
 chủ khảo
@@ -2799,7 +2806,7 @@ chủ kiến
 chủ lưu
 chủ lực
 chủ mưu
-chủ nghĩa
+chủ nghĩa	1
 chủ nghĩa bảo thủ
 chủ nghĩa chiết trung
 chủ nghĩa chủng tộc
@@ -2839,13 +2846,13 @@ chủ nghĩa xét lại
 chủ nghĩa yêu nước
 chủ nghĩa đế quốc
 chủ ngữ
-chủ nhiệm
+chủ nhiệm	4
 chủ nhà
-chủ nhân
-chủ nhật
+chủ nhân	1
+chủ nhật	5
 chủ nợ
-chủ quan
-chủ quyền
+chủ quan	2
+chủ quyền	1
 chủ quản
 chủ soái
 chủ sự
@@ -2854,16 +2861,16 @@ chủ thể
 chủ thớt
 chủ toạ
 chủ trì
-chủ trương
+chủ trương	14
 chủ trị
 chủ tâm
 chủ tướng
 chủ tế
-chủ tịch
+chủ tịch	18
 chủ tịch đoàn
 chủ từ
 chủ xị
-chủ yếu
+chủ yếu	6
 chủ âm
 chủ ý
 chủ điền
@@ -2871,8 +2878,8 @@ chủ đích
 chủ đạo
 chủ đề
 chủ định
-chủ động
-chủng loại
+chủ động	2
+chủng loại	1
 chủng ngừa
 chủng tộc
 chủng tộc thượng đẳng
@@ -2884,24 +2891,24 @@ chứa chấp
 chứa đựng
 chức danh
 chức nghiệp
-chức năng
+chức năng	2
 chức quyền
 chức sắc
 chức trách
 chức vị
-chức vụ
+chức vụ	1
 chứng bệnh
 chứng chỉ
 chứng cớ
-chứng cứ
-chứng giám
+chứng cứ	2
+chứng giám	1
 chứng khoán
 chứng khoán hoá
 chứng khoán hóa
-chứng kiến
+chứng kiến	9
 chứng lí
 chứng lý
-chứng minh
+chứng minh	5
 chứng minh thư
 chứng nghiệm
 chứng nhân
@@ -2909,9 +2916,9 @@ chứng nhận
 chứng thư
 chứng thực
 chứng tích
-chứng tỏ
+chứng tỏ	1
 chứng từ
-chừng mực
+chừng mực	1
 chừng nào
 chửa hoang
 chửa trâu
@@ -2919,18 +2926,18 @@ chửi bới
 chửi mắng
 chửi rủa
 chửi thề
-chữ cái
+chữ cái	6
 chữ cứng
 chữ hành
 chữ khải
 chữ khẩu
 chữ kép
 chữ kí
-chữ ký
+chữ ký	1
 chữ mềm
 chữ nghĩa
 chữ nhật
-chữ nổi
+chữ nổi	2
 chữ số
 chữ số có nghĩa
 chữ thảo
@@ -2948,37 +2955,37 @@ co giật
 co ro
 co thắt
 coi bói
-coi bộ
+coi bộ	1
 coi chừng
 coi mắt
 coi sóc
-coi thường
-coi trọng
+coi thường	1
+coi trọng	2
 coi trời bằng vung
 com lê
 come out
-con bé
-con bạc
-con cháu
-con cái
+con bé	1
+con bạc	1
+con cháu	1
+con cái	4
 con ghẻ
 con giáp
-con gái
+con gái	19
 con gái riệu
 con gái rượu
 con hoang
 con mẹ
 con một
-con người
-con nuôi
+con người	10
+con nuôi	1
 con này
-con nít
-con nước
+con nít	1
+con nước	1
 con nợ
 con rối
-con số
+con số	2
 con tin
-con trai
+con trai	9
 con trỏ
 con tạo
 con vật
@@ -2992,7 +2999,7 @@ cun cút
 cung chúc tân xuân
 cung cách
 cung cấm
-cung cấp
+cung cấp	12
 cung cầu
 cung hỷ phát tài
 cung kính
@@ -3006,10 +3013,10 @@ cung đình
 cung đạo
 cung đấu
 cung động mạch chủ
-cung ứng
+cung ứng	1
 cuốc bộ
 cuốc chĩa
-cuối cùng
+cuối cùng	26
 cuối tuần
 cuốn chiếu
 cuốn chiếu viên
@@ -3018,7 +3025,7 @@ cuốn hút
 cuống cuồng
 cuống não
 cuống quít
-cuống quýt
+cuống quýt	1
 cuồn cuộn
 cuồng bạo
 cuồng dâm
@@ -3026,11 +3033,11 @@ cuồng nhiệt
 cuồng nộ
 cuồng phong
 cuồng sát
-cuộc chiến
+cuộc chiến	5
 cuộc họp
-cuộc sống
+cuộc sống	27
 cuộc thế
-cuộc đời
+cuộc đời	30
 cà bát
 cà chua
 cà chớn
@@ -3050,7 +3057,7 @@ cà na
 cà nhắc
 cà nông
 cà pháo
-cà phê
+cà phê	13
 cà phê cà pháo
 cà phê sữa đá
 cà phê trứng
@@ -3078,7 +3085,7 @@ cà vẹt
 cà xỉu
 cà độc dược
 cài áo
-cài đặt
+cài đặt	1
 càm ràm
 càn khôn
 càn quét
@@ -3092,7 +3099,7 @@ càu nhàu
 cày cấy
 cá ba đuôi
 cá biển
-cá biệt
+cá biệt	1
 cá bông lau
 cá bơn
 cá bống
@@ -3104,7 +3111,7 @@ cá cháy
 cá chép
 cá chét
 cá chình
-cá chạch
+cá chạch	1
 cá chẽm
 cá chốt
 cá cóc
@@ -3134,7 +3141,7 @@ cá lóc
 cá lăng
 cá lạc
 cá mang rổ
-cá mè
+cá mè	1
 cá mòi
 cá mú
 cá măng
@@ -3150,7 +3157,7 @@ cá ngựa
 cá nheo
 cá nhà táng
 cá nhám
-cá nhân
+cá nhân	3
 cá nhồng
 cá nóc
 cá nóc mít
@@ -3174,7 +3181,7 @@ cá thát lát
 cá thính
 cá thể
 cá thờn bơn
-cá tra
+cá tra	1
 cá tràu
 cá trê
 cá trích
@@ -3182,7 +3189,7 @@ cá trắm
 cá trắm cỏ
 cá trứng
 cá tuyết
-cá tính
+cá tính	1
 cá tầm
 cá viên
 cá voi
@@ -3202,12 +3209,12 @@ cá độ
 các hạ
 các kiểu
 các tông
-cách biệt
-cách chức
+cách biệt	1
+cách chức	1
 cách cách
 cách li
 cách ly
-cách mạng
+cách mạng	11
 cách mạng màu
 cách mạng màu sắc
 cách mạng sắc màu
@@ -3217,8 +3224,8 @@ cách mệnh
 cách ngôn
 cách quãng
 cách thuỷ
-cách thức
-cách trở
+cách thức	2
+cách trở	1
 cách tân
 cách điện
 cách điệu
@@ -3230,10 +3237,10 @@ cái ngàn vàng
 cái này
 cái tôi
 cám cảnh
-cám dỗ
+cám dỗ	2
 cám hấp
 cám ơn
-cán bộ
+cán bộ	24
 cán cân
 cán sự
 cáng đáng
@@ -3243,7 +3250,7 @@ cánh hậu
 cánh hữu
 cánh kiến đỏ
 cánh quạt
-cánh tay
+cánh tay	4
 cánh tay phải
 cánh tả
 cánh vua
@@ -3254,7 +3261,7 @@ cáo chung
 cáo giác
 cáo phó
 cáo thị
-cáo trạng
+cáo trạng	2
 cáo từ
 cáp quang
 cáp treo
@@ -3275,21 +3282,21 @@ câm họng
 cân bằng
 cân bằng động
 cân chìm
-cân nhắc
+cân nhắc	5
 cân não
 cân nặng
 cân thăng bằng
-cân đối
-câu chuyện
+cân đối	1
+câu chuyện	36
 câu chấp
 câu cú
 câu cấu
 câu cửa miệng
 câu giờ
-câu hỏi
+câu hỏi	2
 câu kết
 câu lưu
-câu lạc bộ
+câu lạc bộ	2
 câu nói
 câu nệ
 câu rút
@@ -3299,13 +3306,13 @@ câu đố
 câu đối
 cây cảnh
 cây cỏ
-cây cối
+cây cối	1
 cây gỗ
 cây mắc cỡ
 cây nhiệt đới
 cây nhà lá vườn
 cây nước
-cây số
+cây số	4
 cây trinh nữ
 cây trồng
 cây xanh
@@ -3316,7 +3323,7 @@ cây ăn trái
 cãi chày cãi cối
 cãi cọ
 cãi lộn
-cãi vã
+cãi vã	2
 cò cò
 cò lẹ
 cò mỏ giày
@@ -3330,111 +3337,111 @@ có công
 có hại
 có hạn
 có hậu
-có khi
+có khi	1
 có là
 có lí
 có lý
-có lẽ
+có lẽ	16
 có lợi
-có mặt
-có một không hai
-có thai
-có thể
+có mặt	20
+có một không hai	1
+có thai	3
+có thể	82
 có thửa
 có tuổi
 có vú
-có vẻ
+có vẻ	6
 có ích
-có điều
+có điều	1
 cóc nhảy
 cót ca cót két
 cót két
 cô bác
 cô bé
 cô ca
-cô dâu
+cô dâu	3
 cô em
-cô giáo
-cô gái
+cô giáo	4
+cô gái	4
 cô hồn
 cô liêu
-cô lập
+cô lập	2
 cô nhi
 cô nhi viện
 cô nương
 cô quạnh
-cô ta
+cô ta	5
 cô thế
 cô tịch
-cô đơn
+cô đơn	2
 cô đặc
 cô đọng
 cô ấy
 côi cút
 côm cốp
 côn nhị khúc
-côn trùng
+côn trùng	1
 côn trùng học
-côn đồ
-công an
+côn đồ	1
+công an	21
 công binh
 công binh xưởng
 công bình
-công bằng
-công bố
+công bằng	1
+công bố	7
 công chuyện
-công chánh
+công chánh	1
 công chính
 công chúa
-công chúng
-công chức
+công chúng	1
+công chức	3
 công chứng
 công chứng viên
 công cuộc
 công cán
 công công
 công cốc
-công cộng
-công cụ
+công cộng	3
+công cụ	2
 công danh
-công dung ngôn hạnh
-công dân
+công dung ngôn hạnh	1
+công dân	3
 công dụng
 công hiệu
 công hàm
 công hữu
-công khai
+công khai	7
 công khố
 công kích
 công lao
 công lênh
 công lí
-công lý
+công lý	6
 công lịch
 công lợi
 công lực
 công minh
-công nghiệp
+công nghiệp	4
 công nghiệp hoá
 công nghiệp hóa
-công nghệ
+công nghệ	3
 công nghệ cao
 công nghệ sinh học
 công nghệ thông tin
-công nhân
+công nhân	19
 công nhân quý tộc
 công nhận
 công nông
 công năng
 công nữ
-công phu
+công phu	1
 công quả
 công quốc
-công suất
+công suất	2
 công sản
 công sở
 công sứ
-công sức
+công sức	3
 công sự
 công ta
 công ten nơ
@@ -3447,23 +3454,23 @@ công thức máu
 công thự
 công ti
 công truyền
-công trình
-công trường
+công trình	19
+công trường	4
 công trạng
-công ty
-công tác
-công tâm
+công ty	89
+công tác	24
+công tâm	1
 công tơ
 công tước
 công tắc
 công tố
 công tố viên
-công tử
+công tử	1
 công tử bột
-công viên
+công viên	3
 công viên giải trí
-công việc
-công văn
+công việc	20
+công văn	8
 công vụ
 công vụ viên
 công xa
@@ -3472,14 +3479,14 @@ công xéc tô
 công xưởng
 công án
 công ích
-công ăn việc làm
+công ăn việc làm	1
 công điện
 công đoàn
 công đoạn
 công đồng
 công đức
 công ơn
-công ước
+công ước	1
 cõi tạm
 cõi vĩnh hằng
 cõi âm
@@ -3487,7 +3494,7 @@ cõng chữ lên non
 cù bơ cù bất
 cù kì
 cù kỳ
-cù lao
+cù lao	9
 cù lũ
 cù lần
 cù nhây
@@ -3497,7 +3504,7 @@ cùi dìa
 cùm kẹp
 cùng cha khác mẹ
 cùng chung
-cùng cực
+cùng cực	1
 cùng hội cùng thuyền
 cùng khổ
 cùng mẹ khác cha
@@ -3520,7 +3527,7 @@ cúc đá
 cúm gia cầm
 cúm núm
 cún con
-cúng bái
+cúng bái	1
 cúng cơm
 cúng dường
 cúng tế
@@ -3537,9 +3544,9 @@ căn bản
 căn bậc ba
 căn bậc hai
 căn cơ
-căn cước
+căn cước	1
 căn cớ
-căn cứ
+căn cứ	2
 căn do
 căn dặn
 căn hộ
@@ -3548,7 +3555,7 @@ căn thức
 căn tính
 căn tố
 căng cắc
-căng thẳng
+căng thẳng	7
 căng tin
 cũ càng
 cũ kĩ
@@ -3558,36 +3565,36 @@ cũ rích
 cũn cỡn
 cũng như
 cũng nên
-cơ bản
-cơ bắp
-cơ chế
-cơ cấu
-cơ cực
+cơ bản	5
+cơ bắp	1
+cơ chế	2
+cơ cấu	1
+cơ cực	1
 cơ duyên
 cơ giới
 cơ hoành
 cơ hàn
-cơ học
+cơ học	1
 cơ học lượng tử
 cơ hồ
-cơ hội
+cơ hội	13
 cơ khí
 cơ man
-cơ mà
+cơ mà	3
 cơ mật
 cơ nghiệp
-cơ ngơi
+cơ ngơi	1
 cơ năng
 cơ phó
-cơ quan
-cơ quan chức năng
+cơ quan	37
+cơ quan chức năng	2
 cơ quan ngôn luận
 cơ số
-cơ sở
+cơ sở	18
 cơ sở dữ liệu
-cơ sở hạ tầng
+cơ sở hạ tầng	1
 cơ sở vật chất
-cơ thể
+cơ thể	2
 cơ thể bệnh lí
 cơ thể bệnh lý
 cơ thể học
@@ -3610,17 +3617,17 @@ cơm gà
 cơm hộp
 cơm lam
 cơm muối
-cơm nước
+cơm nước	2
 cơm rang
 cơm rượu
 cơm sườn
 cơm tấm
 cơn phê
-cư dân
+cư dân	3
 cư dân mạng
 cư ngụ
 cư sĩ
-cư trú
+cư trú	4
 cư xá
 cư xử
 cưng chiều
@@ -3630,7 +3637,7 @@ cương liệu
 cương lĩnh
 cương nghị
 cương nhu
-cương quyết
+cương quyết	2
 cương thi
 cương trực
 cương vị
@@ -3667,9 +3674,9 @@ cường đạo
 cường địch
 cường độ
 cưỡng bức
-cưỡng chế
+cưỡng chế	1
 cưỡng dâm
-cưỡng hiếp
+cưỡng hiếp	1
 cưỡng ép
 cưỡng đoạt
 cạ cứng
@@ -3677,7 +3684,7 @@ cạc cạc
 cạc màn hình
 cạc mạng
 cạc âm thanh
-cạm bẫy
+cạm bẫy	1
 cạn chén
 cạn cợt
 cạn kiệt
@@ -3685,7 +3692,7 @@ cạn lời
 cạnh huyền
 cạnh khoé
 cạnh khóe
-cạnh tranh
+cạnh tranh	1
 cạnh tranh lành mạnh
 cạo gió
 cạp nia
@@ -3702,7 +3709,7 @@ cả đống
 cải biên
 cải biến
 cải bó xôi
-cải bắp
+cải bắp	1
 cải bẹ xanh
 cải chính
 cải cách
@@ -3716,10 +3723,10 @@ cải làn
 cải lương
 cải ngựa
 cải rổ
-cải thiện
+cải thiện	1
 cải thìa
 cải thảo
-cải tiến
+cải tiến	1
 cải trang
 cải tà qui chánh
 cải tà qui chính
@@ -3734,53 +3741,53 @@ cải xoong
 cải xoăn
 cải đạo
 cảm biến
-cảm giác
+cảm giác	4
 cảm hoài
 cảm hoá
 cảm hóa
-cảm hứng
+cảm hứng	1
 cảm kích
 cảm lạnh
 cảm nghĩ
-cảm nhận
+cảm nhận	1
 cảm nắng
 cảm phiền
-cảm phục
+cảm phục	2
 cảm sương
 cảm thán
-cảm thông
+cảm thông	2
 cảm thương
-cảm thấy
+cảm thấy	4
 cảm thụ
-cảm tình
+cảm tình	3
 cảm tính
 cảm tưởng
 cảm tạ
 cảm từ
 cảm tử
 cảm xúc
-cảm động
-cảm ơn
+cảm động	3
+cảm ơn	2
 cảm ứng
 cản quang
-cản trở
+cản trở	2
 cảng hàng không
 cảnh binh
-cảnh báo
+cảnh báo	2
 cảnh cáo
-cảnh giác
+cảnh giác	5
 cảnh huống
 cảnh khuyển
-cảnh ngộ
+cảnh ngộ	2
 cảnh quan
-cảnh sát
+cảnh sát	12
 cảnh sát biển
 cảnh sát chính tả
 cảnh sát hình sự
 cảnh sát trưởng
 cảnh sắc
 cảnh trí
-cảnh tượng
+cảnh tượng	1
 cảnh tỉnh
 cảnh vật
 cảo thơm
@@ -3794,11 +3801,11 @@ cấm lệnh
 cấm tuyệt
 cấm túc
 cấm vận
-cấm đoán
+cấm đoán	1
 cấm địa
 cấp bách
 cấp bậc
-cấp cứu
+cấp cứu	5
 cấp dưỡng
 cấp phát
 cấp số
@@ -3809,11 +3816,11 @@ cấp tốc
 cấp uỷ
 cấp vốn
 cấp độ
-cấp ủy
+cấp ủy	3
 cất bước
 cất cánh
 cất công
-cất giấu
+cất giấu	1
 cất giữ
 cất nhắc
 cất tiếng
@@ -3821,9 +3828,9 @@ cất trữ
 cấu chí
 cấu hình
 cấu thành
-cấu trúc
+cấu trúc	4
 cấu trúc dữ liệu
-cấu tạo
+cấu tạo	1
 cấu xé
 cấu âm
 cấy ghép
@@ -3832,21 +3839,21 @@ cầm bút
 cầm bằng
 cầm chân
 cầm chừng
-cầm cập
+cầm cập	1
 cầm cố
-cầm cự
+cầm cự	1
 cầm hơi
 cầm lòng
 cầm quyền
-cầm quân
+cầm quân	1
 cầm tay
 cầm thú
 cầm điểu
-cầm đầu
+cầm đầu	2
 cầm đồ
-cần câu
+cần câu	1
 cần cù
-cần cẩu
+cần cẩu	3
 cần cỏ
 cần kiệm
 cần kíp
@@ -3854,7 +3861,7 @@ cần lao
 cần mẫn
 cần nước
 cần sa
-cần thiết
+cần thiết	7
 cần thăng
 cần thủ
 cần tây
@@ -3870,7 +3877,7 @@ cầu cơ
 cầu cạn
 cầu cạnh
 cầu cống
-cầu cứu
+cầu cứu	2
 cầu dao
 cầu gai
 cầu hoà
@@ -3884,13 +3891,13 @@ cầu kì
 cầu kỳ
 cầu lông
 cầu may
-cầu mong
+cầu mong	2
 cầu mây
 cầu nguyện
 cầu não
-cầu nối
+cầu nối	1
 cầu siêu
-cầu thang
+cầu thang	4
 cầu thị
 cầu thủ
 cầu tiêu
@@ -3902,7 +3909,7 @@ cầu vai
 cầu viện
 cầu vượt
 cầu vồng
-cầu xin
+cầu xin	2
 cầy cấy
 cầy hương
 cẩm bào
@@ -3910,7 +3917,7 @@ cẩm chướng
 cẩm nang
 cẩm thạch
 cẩn cáo
-cẩn thận
+cẩn thận	2
 cẩn trọng
 cẩu huyết
 cẩu thả
@@ -3919,7 +3926,7 @@ cận chiến
 cận cảnh
 cận giáp
 cận huyết
-cận kề
+cận kề	1
 cận lâm sàng
 cận sử
 cận thị
@@ -3927,7 +3934,7 @@ cận vệ
 cận điểm
 cận đại
 cập nhập
-cập nhật
+cập nhật	2
 cập nhật hoá
 cập rập
 cập vật
@@ -3942,7 +3949,7 @@ cắc kè
 cắm cúi
 cắm sừng
 cắm trại
-cắm đầu
+cắm đầu	1
 cắn răng
 cắn rứt
 cắt bao
@@ -3963,16 +3970,16 @@ cằn nhằn
 cằn nhằn cử nhử
 cẳng chân
 cẳng tay
-cặm cụi
+cặm cụi	1
 cặn bã
-cặn kẽ
+cặn kẽ	1
 cặp bài trùng
-cặp bồ
+cặp bồ	1
 cặp kè
 cặp táp
 cặp đôi
 cọ xát
-cọc cạch
+cọc cạch	1
 cọc cằn
 cọng sả
 cọt cà cọt kẹt
@@ -3987,18 +3994,18 @@ cỏn con
 cố chí
 cố chấp
 cố công
-cố gắng
+cố gắng	4
 cố hương
 cố hữu
 cố lên
-cố nhân
+cố nhân	1
 cố thủ
-cố tình
+cố tình	3
 cố tật
-cố vấn
-cố ý
+cố vấn	1
+cố ý	2
 cố đô
-cố định
+cố định	6
 cốc nguyệt san
 cốc tai
 cối xay
@@ -4019,10 +4026,10 @@ cồm cộp
 cồn cào
 cồn cát
 cồng chiêng
-cồng kềnh
+cồng kềnh	1
 cổ chân
 cổ cầm
-cổ họng
+cổ họng	1
 cổ hủ
 cổ khí hậu học
 cổ kính
@@ -4038,7 +4045,7 @@ cổ quái
 cổ sinh thái học
 cổ sinh vật học
 cổ sơ
-cổ tay
+cổ tay	1
 cổ thụ
 cổ thực vật học
 cổ trang
@@ -4061,7 +4068,7 @@ cổ đông
 cổ đại
 cổ địa lí học
 cổ địa lý học
-cổ động
+cổ động	1
 cổ động viên
 cổ động vật học
 cổng xoay
@@ -4074,19 +4081,19 @@ cộng hoà
 cộng hoà chuối
 cộng hoà liên bang
 cộng hoá trị
-cộng hòa
+cộng hòa	1
 cộng hòa chuối
 cộng hòa liên bang
 cộng hưởng
 cộng sinh
-cộng sản
+cộng sản	6
 cộng sản chủ nghĩa
 cộng sản đảng
-cộng sự
+cộng sự	1
 cộng trừ nhân chia
 cộng tác
 cộng đoàn
-cộng đồng
+cộng đồng	14
 cộng đồng mạng
 cột buồm
 cột cờ
@@ -4094,7 +4101,7 @@ cột sống
 cột thu lôi
 cột trụ
 cờ ba que
-cờ bạc
+cờ bạc	1
 cờ cá ngựa
 cờ hó
 cờ lê
@@ -4109,11 +4116,11 @@ cờ vua
 cờ vây
 cờ xí
 cờ úp
-cờ đỏ sao vàng
+cờ đỏ sao vàng	1
 cởi mở
 cụ kị
 cụ kỵ
-cụ thể
+cụ thể	8
 cụ thể hoá
 cụ thể hóa
 cục bộ
@@ -4142,7 +4149,7 @@ củ sát
 củ từ
 củ đậu
 củ ấu
-của cải
+của cải	1
 của nợ
 của đâu
 củi lửa
@@ -4158,7 +4165,7 @@ cứng họng
 cứng miệng
 cứng ngắc
 cứng nhắc
-cứng rắn
+cứng rắn	1
 cứng đầu
 cứt lợn
 cứt mũi
@@ -4168,7 +4175,7 @@ cứu chúa
 cứu chữa
 cứu cánh
 cứu hoả
-cứu hộ
+cứu hộ	4
 cứu mạng
 cứu nguy
 cứu nạn
@@ -4184,30 +4191,30 @@ cừu hận
 cừu thị
 cừu địch
 cử chỉ
-cử hành
+cử hành	1
 cử nhân
 cử tri
 cử tạ
 cử động
 cửa chớp
 cửa hiệu
-cửa hàng
+cửa hàng	13
 cửa hàng bách hoá
 cửa hàng bách hóa
 cửa hàng tạp hoá
-cửa khẩu
+cửa khẩu	1
 cửa mình
-cửa ngõ
-cửa quyền
-cửa sông
-cửa sổ
+cửa ngõ	2
+cửa quyền	1
+cửa sông	1
+cửa sổ	3
 cửa tiệm
 cửa xoay
 cửa ô
 cửu giác
 cửu tuyền
 cửu vĩ hồ
-cửu vạn
+cửu vạn	6
 cự li
 cự ly
 cự nhữ
@@ -4233,9 +4240,9 @@ cực tím sâu
 cực đoan
 cực đại
 cực độ
-cựu chiến binh
+cựu chiến binh	4
 da bọc xương
-da cam
+da cam	12
 da diết
 da dẻ
 da gà
@@ -4246,27 +4253,27 @@ da thịt
 dai dẳng
 dan díu
 dang dở
-danh bạ
+danh bạ	1
 danh ca
 danh cách
-danh dự
+danh dự	2
 danh gia
 danh gia vọng tộc
 danh giá
-danh hiệu
+danh hiệu	1
 danh hoạ
 danh hài
 danh họa
-danh lam
+danh lam	1
 danh lam thắng cảnh
 danh lợi
-danh mục
-danh nghĩa
+danh mục	1
+danh nghĩa	1
 danh ngôn
 danh nhân
 danh pháp
 danh phận
-danh sách
+danh sách	7
 danh sĩ
 danh thiếp
 danh thần
@@ -4275,7 +4282,7 @@ danh tiếng
 danh tài
 danh tác
 danh tánh
-danh tính
+danh tính	1
 danh tướng
 danh từ
 danh từ chung
@@ -4295,15 +4302,15 @@ dao lam
 dao nhíp
 dao phay
 dao rọc giấy
-dao động
+dao động	1
 day dứt
 di chiếu
-di chuyển
+di chuyển	2
 di chúc
 di chỉ
 di chứng
 di căn
-di cư
+di cư	1
 di cảo
 di duệ
 di dân
@@ -4314,10 +4321,10 @@ di sản
 di thực
 di truyền
 di truyền học
-di tích
+di tích	5
 di tản
 di vật
-di động
+di động	7
 di ảnh
 dinh dưỡng
 dinh thự
@@ -4343,7 +4350,7 @@ diễn nghĩa
 diễn ngôn
 diễn ra
 diễn thuyết
-diễn tiến
+diễn tiến	1
 diễn tả
 diễn tấu
 diễn tập
@@ -4374,12 +4381,12 @@ diệu kỳ
 do dự
 do thám
 do đó
-doanh nghiệp
+doanh nghiệp	12
 doanh nghiệp liên doanh
 doanh nghiệp nhà nước
 doanh nhân
-doanh số
-doanh thu
+doanh số	1
+doanh thu	1
 doanh trại
 dong riềng
 doạ dẫm
@@ -4388,17 +4395,17 @@ du côn
 du di
 du dương
 du hành
-du học
-du học sinh
-du khách
-du kích
-du lịch
+du học	4
+du học sinh	1
+du khách	2
+du kích	4
+du lịch	10
 du lịch bụi
 du mục
-du nhập
+du nhập	1
 du thuyết
 du thuyền
-du đãng
+du đãng	1
 dung dưỡng
 dung dị
 dung dịch
@@ -4408,21 +4415,21 @@ dung lượng
 dung môi
 dung mạo
 dung nham
-dung nhan
+dung nhan	1
 dung tha
 dung thứ
 dung tích
 dung túng
 dung tục
-duy nhất
+duy nhất	12
 duy trì
 duy tu
 duy tâm
-duy tân
+duy tân	3
 duy vật
 duyên cớ
 duyên do
-duyên dáng
+duyên dáng	1
 duyên hải
 duyên nợ
 duyên phận
@@ -4438,10 +4445,10 @@ dàn dựng
 dàn nhạc
 dàn xếp
 dành dành
-dành dụm
+dành dụm	2
 dào ôi
 dày cộm
-dày cộp
+dày cộp	1
 dày dạn
 dày dặn
 dày đặc
@@ -4449,8 +4456,8 @@ dái mít
 dái tai
 dáng bộ
 dáng dấp
-dáng vẻ
-dáng điệu
+dáng vẻ	1
+dáng điệu	1
 dâm bụt
 dâm dê
 dâm dật
@@ -4460,7 +4467,7 @@ dâm đãng
 dân binh
 dân biểu
 dân ca
-dân chúng
+dân chúng	1
 dân chơi
 dân chủ
 dân chủ hoá
@@ -4468,27 +4475,27 @@ dân chủ hóa
 dân chủ tập trung
 dân cày
 dân công
-dân cư
-dân dã
+dân cư	3
+dân dã	1
 dân dấn
 dân dụng
-dân gian
+dân gian	1
 dân luật
 dân lành
-dân lập
+dân lập	3
 dân mạng
 dân quyền
-dân quân
+dân quân	1
 dân quốc
 dân sinh
-dân số
+dân số	5
 dân sự
-dân trí
+dân trí	2
 dân trị
 dân tuý
 dân tình
 dân túy
-dân tộc
+dân tộc	6
 dân tộc chủ nghĩa
 dân tộc học
 dân tộc thiểu số
@@ -4516,9 +4523,9 @@ dây thun
 dây thường xuân
 dây tóc
 dây xích
-dã man
+dã man	5
 dã man con ngan
-dã ngoại
+dã ngoại	1
 dã sử
 dã thú
 dã tràng
@@ -4527,7 +4534,7 @@ dãy núi
 dãy đồng đẳng
 dè bỉu
 dè chừng
-dè dặt
+dè dặt	1
 dè sẻn
 dèm pha
 dép lào
@@ -4541,17 +4548,17 @@ dê xồm
 dì ghẻ
 dìu dắt
 dìu dặt
-dí dỏm
+dí dỏm	1
 dích dắc
-dính dáng
-dò dẫm
+dính dáng	1
+dò dẫm	1
 dò hỏi
 dò la
-dòm ngó
+dòm ngó	2
 dòng biển
-dòng chảy
+dòng chảy	3
 dòng dõi
-dòng họ
+dòng họ	1
 dòng kẻ phụ
 dòng triều
 dòng điện
@@ -4564,7 +4571,7 @@ dõng dạc
 dù dì
 dù lượn
 dù mặc
-dù sao
+dù sao	3
 dùi cui
 dùi mài
 dùng dằng
@@ -4579,7 +4586,7 @@ dĩa bay
 dĩa cân
 dĩa hát
 dĩnh ngộ
-dũng cảm
+dũng cảm	4
 dũng cảm có thừa
 dũng khí
 dũng mãnh
@@ -4590,9 +4597,9 @@ dơ dáy
 dơ hì
 dơi quạ
 dư chấn
-dư dả
+dư dả	1
 dư dật
-dư luận
+dư luận	10
 dư luận viên
 dư thừa
 dư vị
@@ -4615,18 +4622,18 @@ dương gian
 dương lịch
 dương mai
 dương thế
-dương tính
+dương tính	1
 dương tử
 dương vật
 dương xỉ
 dương đào
 dương đông kích tây
-dường như
+dường như	4
 dường nào
 dưỡng chấp
 dưỡng chất
 dưỡng dục
-dưỡng khí
+dưỡng khí	2
 dưỡng lão
 dưỡng sinh
 dưỡng sức
@@ -4642,7 +4649,7 @@ dược sư
 dược động học
 dạ con
 dạ cỏ
-dạ dày
+dạ dày	2
 dạ hội
 dạ khúc
 dạ oanh
@@ -4663,7 +4670,7 @@ dạy bảo
 dạy dỗ
 dạy học
 dạy đời
-dải phân cách
+dải phân cách	1
 dấm đài
 dấn thân
 dấn vốn
@@ -4677,9 +4684,9 @@ dấu cá
 dấu câu
 dấu diếm
 dấu gạch ngang
-dấu hiệu
+dấu hiệu	6
 dấu huyền
-dấu hỏi
+dấu hỏi	1
 dấu lưỡi câu
 dấu móc
 dấu mũ
@@ -4700,12 +4707,12 @@ dấu trăng
 dấu tích
 dấu viết lược
 dấu vạch ngang
-dấu vết
+dấu vết	3
 dấu ấn
 dấy loạn
 dầm dề
 dần dà
-dần dần
+dần dần	2
 dầu cháo quẩy
 dầu gan cá
 dầu giun
@@ -4728,7 +4735,7 @@ dầu xăng
 dầu ăn
 dầu đồng
 dầy đặc
-dẫn chứng
+dẫn chứng	1
 dẫn dắt
 dẫn dụ
 dẫn giải
@@ -4736,7 +4743,7 @@ dẫn nhập
 dẫn thân
 dẫn truyền
 dẫn điện
-dẫn đầu
+dẫn đầu	1
 dẫn độ
 dẫu rằng
 dẫy dàng
@@ -4754,7 +4761,7 @@ dật sự
 dậy dàng
 dậy thì
 dắng dỏi
-dắt díu
+dắt díu	2
 dắt mũi
 dằn mặt
 dằn túi
@@ -4777,7 +4784,7 @@ dế trũi
 dềnh dàng
 dễ bảo
 dễ chịu
-dễ dàng
+dễ dàng	6
 dễ dãi
 dễ dầu
 dễ gần
@@ -4804,7 +4811,7 @@ dị thể
 dị tính
 dị vật
 dị đoan
-dị ứng
+dị ứng	1
 dịch bệnh
 dịch bệnh học
 dịch chuyển
@@ -4818,14 +4825,14 @@ dịch tả
 dịch tễ
 dịch tễ học
 dịch vị
-dịch vụ
-dịu dàng
+dịch vụ	8
+dịu dàng	1
 dịu hiền
 dịu ngọt
-dọa dẫm
+dọa dẫm	1
 dọc mùng
-dọn dẹp
-dối trá
+dọn dẹp	3
+dối trá	1
 dốt đặc
 dốt đặc cán mai
 dồi dào
@@ -4833,14 +4840,14 @@ dồn dập
 dồn nén
 dồng dộc
 dỗ dành
-dột nát
+dột nát	1
 dớ dẩn
 dở dang
 dở dở ương ương
 dở hơi
 dở ẹc
 dợn sóng
-dụ dỗ
+dụ dỗ	1
 dụ khị
 dục dặc
 dục năng
@@ -4849,42 +4856,42 @@ dụng binh
 dụng công
 dụng cụ
 dụng võ
-dụng ý
+dụng ý	1
 dứt khoát
-dứt điểm
+dứt điểm	2
 dừa nước
 dừa xiêm
 dừng lại
 dửu dân
 dữ dằn
-dữ dội
-dữ kiện
-dữ liệu
+dữ dội	1
+dữ kiện	1
+dữ liệu	2
 dữ liệu di động
 dữ thần
 dữ tợn
 dữu dân
-dự báo
+dự báo	1
 dự bị
 dự chi
 dự cảm
 dự giờ
 dự khuyết
-dự kiến
+dự kiến	6
 dự liệu
 dự luật
-dự phòng
+dự phòng	1
 dự phóng
 dự thi
 dự thưởng
-dự thảo
+dự thảo	4
 dự toán
 dự trù
 dự trữ
-dự tính
-dự án
-dự đoán
-dự định
+dự tính	1
+dự án	23
+dự đoán	2
+dự định	1
 dựa dẫm
 dựa trên
 dựng chuyện
@@ -4892,19 +4899,19 @@ dựng xây
 dựng đứng
 e dè
 e hèm
-e lệ
+e lệ	1
 e ngại
-e sợ
+e sợ	1
 e ấp
 em bé
 em dâu
-em gái
+em gái	4
 em rể
 em tam
-em trai
+em trai	2
 eng éc
 eo biển
-eo hẹp
+eo hẹp	1
 eo éo
 eo ơi
 fan hâm mộ
@@ -4919,14 +4926,14 @@ gan dạ
 gan lì
 gan ngỗng béo
 gan nhiễm mỡ
-gang tấc
+gang tấc	1
 ganh ghét
 ganh tị
 ganh tỵ
 ganh đua
 gay cấn
 gay go
-gay gắt
+gay gắt	2
 ghe lườn
 ghen ghét
 ghen tuông
@@ -4935,16 +4942,16 @@ ghen tức
 ghen tỵ
 ghen ăn tức ở
 ghi bàn
-ghi chép
+ghi chép	2
 ghi chú
 ghi công
 ghi danh
-ghi hình
-ghi nhận
+ghi hình	2
+ghi nhận	1
 ghi nhớ
 ghi sổ
 ghi tên
-ghi âm
+ghi âm	5
 ghét bỏ
 ghét cay ghét đắng
 ghê tởm
@@ -4952,7 +4959,7 @@ ghẻ chốc
 ghẻ lạnh
 ghẻ lở
 ghẻ ruồi
-ghế bành
+ghế bành	1
 ghế tréo
 ghế xếp
 ghế đẩu
@@ -4981,13 +4988,13 @@ gia tiên
 gia truyền
 gia trưởng
 gia tài
-gia tăng
+gia tăng	3
 gia tư
 gia tốc
-gia tộc
-gia vị
+gia tộc	2
+gia vị	1
 gia đinh
-gia đình
+gia đình	100
 gia đình trị
 giai cấp
 giai cấp vô sản
@@ -4996,29 +5003,29 @@ giai phẩm
 giai thoại
 giai thừa
 giai điệu
-giai đoạn
+giai đoạn	4
 giam cầm
-gian dâm
+gian dâm	1
 gian dối
 gian hàng
 gian hùng
 gian khó
-gian khổ
+gian khổ	1
 gian lao
-gian lận
+gian lận	1
 gian manh
 gian nan
 gian ngoan
 gian nguy
 gian phu
 gian thần
-gian truân
+gian truân	1
 gian trá
 gian tà
 gian xảo
 gian ác
 giang cư mận
-giang hồ
+giang hồ	2
 giang hồ mạng
 giang mai
 giang san
@@ -5029,7 +5036,7 @@ giao cấu
 giao cắt
 giao diện
 giao du
-giao dịch
+giao dịch	1
 giao hoà
 giao hoán
 giao hàng
@@ -5039,21 +5046,21 @@ giao hợp
 giao hữu
 giao kèo
 giao long
-giao lưu
-giao lộ
+giao lưu	7
+giao lộ	1
 giao mùa
 giao nộp
 giao phó
 giao phối
 giao thiệp
 giao thoa
-giao thông
+giao thông	18
 giao thông công cộng
 giao thương
 giao thời
 giao thừa
-giao tiếp
-giao tranh
+giao tiếp	1
+giao tranh	1
 giao tuyến
 giao tế
 giao tử
@@ -5097,13 +5104,13 @@ giày ống
 giá biểu
 giá chuộc
 giá chợ
-giá cả
+giá cả	2
 giá lạnh
 giá như
 giá rét
 giá thành
-giá thú
-giá trị
+giá thú	1
+giá trị	3
 giá trị lớn nhất
 giá trị nhỏ nhất
 giá trị trao đổi
@@ -5116,14 +5123,14 @@ giác ngộ
 giác quan
 giác sát
 giám hộ
-giám khảo
+giám khảo	1
 giám mục
 giám ngục
-giám sát
+giám sát	6
 giám thị
 giám tỉnh
-giám định
-giám đốc
+giám định	3
+giám đốc	29
 gián cách
 gián hoặc
 gián thu
@@ -5141,7 +5148,7 @@ giáo chủ
 giáo cả
 giáo dân
 giáo dưỡng
-giáo dục
+giáo dục	5
 giáo dục học
 giáo dục quốc phòng
 giáo dục thể chất
@@ -5155,13 +5162,13 @@ giáo lí
 giáo lý
 giáo phái
 giáo phận
-giáo sĩ
-giáo sư
+giáo sĩ	1
+giáo sư	5
 giáo thụ
 giáo triều
 giáo trình
 giáo tỉnh
-giáo viên
+giáo viên	2
 giáo xứ
 giáo án
 giáo điều
@@ -5172,7 +5179,7 @@ giáp hạt
 giáp lá cà
 giáp trạng
 giây lát
-giây phút
+giây phút	1
 giã từ
 giãi bày
 giãn cách
@@ -5187,9 +5194,9 @@ giò lụa
 giò thủ
 giòn giã
 giòn rụm
-giòn tan
+giòn tan	1
 gió bấc
-gió chướng
+gió chướng	1
 gió giật
 gió lùa
 gió lốc
@@ -5198,9 +5205,9 @@ gió mậu dịch
 gió vàng
 giông bão
 giúp lễ
-giúp việc
+giúp việc	4
 giúp ích
-giúp đỡ
+giúp đỡ	4
 giăm bông
 giơ cao đánh khẽ
 giạy mặt
@@ -5208,7 +5215,7 @@ giả bộ
 giả cách
 giả câm giả điếc
 giả cầy
-giả danh
+giả danh	1
 giả dược
 giả dối
 giả dụ
@@ -5220,7 +5227,7 @@ giả mạo
 giả nhân giả nghĩa
 giả như
 giả sử
-giả thiết
+giả thiết	3
 giả thuyết
 giả thử
 giả trang
@@ -5230,38 +5237,38 @@ giả tạo
 giả vờ
 giả đò
 giả định
-giải cứu
+giải cứu	1
 giải giáp
-giải khát
+giải khát	1
 giải lao
 giải mã
 giải nghĩa
-giải nghệ
+giải nghệ	1
 giải nguyên
 giải ngân
 giải ngũ
 giải ngố
 giải nhiệt
 giải oan
-giải pháp
-giải phóng
+giải pháp	4
+giải phóng	3
 giải phẫu
 giải phẫu bệnh lí
 giải phẫu học
-giải quyết
+giải quyết	11
 giải quyết nỗi buồn
 giải thoát
 giải thuật
-giải thích
-giải thưởng
+giải thích	5
+giải thưởng	1
 giải thể
 giải toả
 giải trãi
-giải trình
+giải trình	2
 giải trí
 giải tán
 giải tích
-giải tỏa
+giải tỏa	4
 giải âm
 giải đáp
 giải độc
@@ -5271,7 +5278,7 @@ giảm hình
 giảm nhiệt
 giảm phân
 giảm sút
-giảm thiểu
+giảm thiểu	1
 giảm tốc
 giảm đau
 giản dị
@@ -5284,8 +5291,8 @@ giảng dụ
 giảng giải
 giảng hoà
 giảng hòa
-giảng viên
-giảng đường
+giảng viên	2
+giảng đường	1
 giảng đạo
 giảo hoạt
 giấc hoè
@@ -5302,12 +5309,12 @@ giấy chứng nhận
 giấy dó
 giấy nhám
 giấy nến
-giấy phép
+giấy phép	1
 giấy phép lái xe
 giấy sáp
 giấy than
-giấy thông hành
-giấy tờ
+giấy thông hành	2
+giấy tờ	11
 giấy vệ sinh
 giấy xuất cảnh
 giấy ướt
@@ -5319,11 +5326,11 @@ giậm chân tại chỗ
 giậm giật
 giận cá chém thớt
 giận dỗi
-giận dữ
-giận hờn
+giận dữ	1
+giận hờn	1
 giập giờn
 giật gân
-giật mình
+giật mình	5
 giằng xé
 giặc cỏ
 giặc giã
@@ -5347,7 +5354,7 @@ giọng ca
 giọng nói
 giọng điệu
 giọt nước tràn li
-giỏi giang
+giỏi giang	1
 giỏi giắn
 giống bột
 giống cái
@@ -5361,36 +5368,36 @@ giỗ chạp
 giỗ kị
 giỗ kỵ
 giới chức
-giới hạn
+giới hạn	2
 giới luật
 giới nghiêm
-giới thiệu
+giới thiệu	16
 giới trẻ
-giới tính
+giới tính	2
 giới từ
 giờ cao su
 giờ cao điểm
 giờ dây thun
 giờ giấc
-giờ hành chính
+giờ hành chính	3
 giờ khắc
 giờ phút
 giờ tối
-giờ đây
+giờ đây	5
 giời leo
 giở chứng
 giở quẻ
 giở trò
 giỡn mặt
-giữ chân
+giữ chân	1
 giữ chỗ
-giữ gìn
+giữ gìn	1
 giữ kẽ
 giữ nguyên
 giữ trẻ
 giữ vững
-giữa chừng
-gom góp
+giữa chừng	2
+gom góp	1
 goá bụa
 goá phụ
 gu dông
@@ -5428,7 +5435,7 @@ gái điếm
 gái đứng đường
 gán cho
 gán ghép
-gánh chịu
+gánh chịu	3
 gánh nặng
 gánh vác
 gây dựng
@@ -5456,23 +5463,23 @@ góc phụ nhau
 góc tù
 góc vuông
 góc đối đỉnh
-góc độ
+góc độ	2
 gói ghém
 góp mặt
-góp phần
+góp phần	5
 góp tay
-góp ý
+góp ý	3
 gót chân
 gô cổ
 gôm xịt tóc
 gõ kiến
 gút mắc
 găm bi
-găng tay
+găng tay	1
 gươm giáo
 gương chiếu hậu
-gương mẫu
-gương mặt
+gương mẫu	1
+gương mặt	6
 gương vỡ lại lành
 gượng gạo
 gạ gẫm
@@ -5489,10 +5496,10 @@ gạo tẻ
 gạo đỏ
 gạt tàn
 gấm vóc
-gấp gáp
+gấp gáp	1
 gấp khúc
 gấp làm đôi
-gấp rút
+gấp rút	1
 gấp đôi
 gấu bông
 gấu chó
@@ -5507,35 +5514,35 @@ gầm ghì
 gầm gừ
 gần gũi
 gần gụi
-gần như
+gần như	1
 gần xa
 gần xịt
 gần đây
 gầu sòng
-gầy dựng
+gầy dựng	2
 gầy guộc
 gầy gò
 gầy nhom
 gầy yếu
-gập ghềnh
+gập ghềnh	1
 gật gù
 gật đầu
 gậy chống
 gậy gộc
-gắn bó
+gắn bó	1
 gắn kết
 gắng gượng
-gắng sức
+gắng sức	2
 gắt gao
 gắt gỏng
 gặm nhấm
-gặp gỡ
+gặp gỡ	2
 gặp may
 gặp phải
-gặt hái
+gặt hái	1
 gọi bằng cụ
 gọi hồn
-gọi là
+gọi là	1
 gọi vốn
 gọn ghẽ
 gọn gàng
@@ -5566,7 +5573,7 @@ gợi cảm
 gợi mở
 gợi nhớ
 gợi tả
-gợi ý
+gợi ý	3
 gợi đòn
 gục gặc
 gục ngã
@@ -5584,10 +5591,10 @@ hai ngón
 hai thân
 ham chuộng
 ham hố
-ham muốn
-ham mê
+ham muốn	2
+ham mê	2
 ham thích
-hang động
+hang động	2
 hang ổ
 hanh thông
 hao hao
@@ -5596,15 +5603,15 @@ hao mòn
 hao tổn
 hay chữ
 hay ho
-hay là
+hay là	2
 hen suyễn
 heo quay
 heo rừng
 heo đất
 hi hóp
 hi hữu
-hi sinh
-hi vọng
+hi sinh	1
+hi vọng	4
 hiu hắt
 hiu quạnh
 hiên ngang
@@ -5621,7 +5628,7 @@ hiến tế
 hiếp dâm
 hiếu chiến
 hiếu học
-hiếu khách
+hiếu khách	1
 hiếu kì
 hiếu kỳ
 hiếu sắc
@@ -5632,22 +5639,22 @@ hiếu đễ
 hiếu động
 hiềm khích
 hiền hoà
-hiền hòa
+hiền hòa	1
 hiền hậu
-hiền lành
+hiền lành	3
 hiền nhân
 hiền sĩ
 hiền đức
 hiểm hoạ
 hiểm hoạ da vàng
 hiểm hóc
-hiểm họa
+hiểm họa	1
 hiểm họa da vàng
 hiểm nghèo
 hiểm nguy
 hiểm trở
 hiểm yếu
-hiểm ác
+hiểm ác	1
 hiểm độc
 hiển hiện
 hiển hách
@@ -5656,21 +5663,21 @@ hiển nhiên
 hiển thị
 hiển vinh
 hiển đạt
-hiểu biết
+hiểu biết	1
 hiểu lầm
 hiện diện
 hiện hành
 hiện hữu
-hiện nay
-hiện thân
-hiện thực
+hiện nay	14
+hiện thân	1
+hiện thực	2
 hiện thực hoá
 hiện thực huyền ảo
-hiện trường
+hiện trường	2
 hiện trạng
-hiện tượng
+hiện tượng	4
 hiện tượng học
-hiện tại
+hiện tại	2
 hiện tại phân từ
 hiện vật
 hiện đại
@@ -5683,22 +5690,22 @@ hiệp phụ
 hiệp sĩ
 hiệp sỹ
 hiệp vần
-hiệp định
+hiệp định	1
 hiệp đồng
 hiệp ước
 hiệu dụng
-hiệu lệnh
+hiệu lệnh	1
 hiệu lực
 hiệu nghiệm
 hiệu năng
 hiệu phó
-hiệu quả
+hiệu quả	7
 hiệu suất
 hiệu sách
 hiệu số
 hiệu thuốc
 hiệu triệu
-hiệu trưởng
+hiệu trưởng	4
 hiệu điện thế
 hiệu đính
 hiệu ứng
@@ -5714,7 +5721,7 @@ hoa giáp
 hoa giấy
 hoa hiên
 hoa hậu
-hoa hồng
+hoa hồng	1
 hoa khôi
 hoa kim châm
 hoa liễu
@@ -5726,29 +5733,29 @@ hoa màu
 hoa mười giờ
 hoa mắt
 hoa niên
-hoa quả
+hoa quả	2
 hoa sữa
 hoa tai
 hoa tay
 hoa thị
 hoa tiêu
 hoa trà
-hoa văn
+hoa văn	1
 hoa đăng
 hoan hô
 hoan hỉ
 hoan hỷ
 hoan lạc
-hoan nghênh
-hoang dã
+hoan nghênh	6
+hoang dã	1
 hoang liêu
-hoang mang
+hoang mang	2
 hoang mạc
 hoang mạc hoá
 hoang mạc hóa
 hoang phí
 hoang sơ
-hoang tàn
+hoang tàn	1
 hoang tưởng
 hoang vu
 hoang vắng
@@ -5775,23 +5782,23 @@ hoà vốn
 hoà đồng
 hoài bão
 hoài cổ
-hoài nghi
+hoài nghi	1
 hoài niệm
 hoài phí
 hoàn bị
-hoàn chỉnh
-hoàn cảnh
+hoàn chỉnh	1
+hoàn cảnh	16
 hoàn cầu
-hoàn hảo
+hoàn hảo	1
 hoàn hồn
-hoàn lương
+hoàn lương	1
 hoàn mĩ
 hoàn mỹ
-hoàn thiện
-hoàn thành
-hoàn toàn
-hoàn trả
-hoàn tất
+hoàn thiện	1
+hoàn thành	12
+hoàn toàn	10
+hoàn trả	1
+hoàn tất	5
 hoàn vũ
 hoàng bào
 hoàng gia
@@ -5811,7 +5818,7 @@ hoàng tử
 hoàng đạo
 hoàng đản
 hoàng đế
-hoành hành
+hoành hành	1
 hoành phi
 hoành thánh
 hoành tráng
@@ -5820,7 +5827,7 @@ hoá chất
 hoá công
 hoá dầu
 hoá dục
-hoá học
+hoá học	2
 hoá học hữu cơ
 hoá học vô cơ
 hoá học vật lí
@@ -5853,7 +5860,7 @@ hoạ viên
 hoạch định
 hoại huyết
 hoại tử
-hoạn nạn
+hoạn nạn	2
 hoạn quan
 hoạnh hoẹ
 hoạnh họe
@@ -5869,7 +5876,7 @@ hoạt lực
 hoạt ngôn
 hoạt náo
 hoạt tự
-hoạt động
+hoạt động	14
 hoả châu
 hoả công
 hoả diệm sơn
@@ -5887,9 +5894,9 @@ hoả tốc
 hoả xa
 hoảng hốt
 hoảng loạn
-hoảng sợ
+hoảng sợ	1
 hun đúc
-hung dữ
+hung dữ	1
 hung hiểm
 hung hãn
 hung hăng
@@ -5901,25 +5908,25 @@ huy chương
 huy hiệu
 huy hoàng
 huy hoắc
-huy động
-huynh đệ
+huy động	3
+huynh đệ	1
 huyên hoa
 huyên náo
 huyên thiên
 huyết chiến
 huyết cầu
-huyết học
+huyết học	1
 huyết khối
-huyết mạch
+huyết mạch	1
 huyết quản
 huyết sắc tố
 huyết thanh
 huyết thanh học
 huyết thống
-huyết tương
-huyết áp
+huyết tương	1
+huyết áp	1
 huyết áp kế
-huyền bí
+huyền bí	1
 huyền diệu
 huyền thoại
 huyền thuật
@@ -5932,7 +5939,7 @@ huênh hoang
 huý kị
 huấn hỗ
 huấn hỗ học
-huấn luyện
+huấn luyện	3
 huấn luyện viên
 huấn lệnh
 huấn độc
@@ -5946,8 +5953,8 @@ huỷ bỏ
 huỷ diệt
 huỷ hoại
 hy hữu
-hy sinh
-hy vọng
+hy sinh	2
+hy vọng	3
 hà chính
 hà cớ
 hà hiếp
@@ -5960,7 +5967,7 @@ hài hoà
 hài hòa
 hài hước
 hài kịch
-hài lòng
+hài lòng	1
 hài nhi
 hài đồng
 hài độc thoại
@@ -5973,50 +5980,50 @@ hàm mũ
 hàm nghĩa
 hàm ngôn
 hàm oan
-hàm răng
+hàm răng	2
 hàm súc
 hàm số
 hàm ý
-hàm ếch
+hàm ếch	1
 hàn gắn
-hàn huyên
+hàn huyên	1
 hàn lâm viện
 hàn the
 hàn tà
-hàn vi
+hàn vi	1
 hàn đới
 hàng chợ
 hàng hoá
-hàng hóa
-hàng hải
+hàng hóa	3
+hàng hải	1
 hàng không
 hàng không mẫu hạm
 hàng không vũ trụ
-hàng loạt
-hàng ngày
-hàng ngũ
-hàng quán
+hàng loạt	3
+hàng ngày	1
+hàng ngũ	1
+hàng quán	4
 hàng rào
 hàng trắng
 hàng tướng
-hàng xóm
+hàng xóm	25
 hàng đầu
 hành chánh
-hành chính
+hành chính	14
 hành cung
 hành hung
 hành hình
 hành hương
-hành hạ
+hành hạ	1
 hành khách
 hành khất
 hành kinh
-hành lang
+hành lang	1
 hành lang pháp lí
 hành lang pháp lý
 hành lí
 hành lý
-hành nghề
+hành nghề	1
 hành pháp
 hành quyết
 hành quân
@@ -6028,15 +6035,15 @@ hành trình
 hành tung
 hành tây
 hành tím
-hành vi
+hành vi	6
 hành văn
 hành xác
 hành xử
-hành động
+hành động	6
 hào hiệp
-hào hoa
+hào hoa	1
 hào hùng
-hào hứng
+hào hứng	3
 hào kiệt
 hào môn
 hào nhoáng
@@ -6046,21 +6053,21 @@ hào sảng
 hàu đá
 há cảo
 há hốc
-hách dịch
+hách dịch	1
 hán tử
-háo hức
+háo hức	1
 háo nước
 háo sắc
 hát bè
 hát bội
 hát chèo
-hát hò
+hát hò	1
 hát ru
 hát tuồng
 hát xướng
 hâm mộ
 hâm nóng
-hân hoan
+hân hoan	1
 hân hạnh
 hãm hiếp
 hãm hại
@@ -6092,10 +6099,10 @@ hình chiếu
 hình chóp
 hình cầu
 hình dong
-hình dung
+hình dung	1
 hình dung từ
 hình dáng
-hình dạng
+hình dạng	1
 hình hoạ
 hình hài
 hình họa
@@ -6105,28 +6112,28 @@ hình lập phương
 hình mẫu
 hình nhi thượng học
 hình nhân
-hình như
+hình như	5
 hình nón
 hình nền
 hình nộm
 hình phạt
-hình sự
+hình sự	1
 hình thang
 hình thanh
 hình thoi
-hình thành
+hình thành	5
 hình thái
 hình thái học
-hình thù
+hình thù	1
 hình thể
-hình thức
+hình thức	6
 hình tròn
 hình trụ
 hình tích
 hình tượng
 hình vuông
 hình vị
-hình ảnh
+hình ảnh	3
 hí ha hí hửng
 hí hoáy
 hí hửng
@@ -6137,8 +6144,8 @@ hít thở
 hít đất
 hò hét
 hò hẹn
-hòa bình
-hòa giải
+hòa bình	2
+hòa giải	2
 hòa hảo
 hòa hợp
 hòa khí
@@ -6148,24 +6155,24 @@ hòa nhạc
 hòa nhập
 hòa quyện
 hòa tan
-hòa thuận
+hòa thuận	1
 hòa thượng
 hòa tấu
 hòa vốn
-hòa đồng
-hòm thư
+hòa đồng	1
+hòm thư	1
 hòn non bộ
-hóa chất
+hóa chất	3
 hóa công
 hóa dầu
 hóa dục
-hóa học
+hóa học	1
 hóa học hữu cơ
 hóa học vô cơ
 hóa học vật lí
 hóa học vật lý
 hóa năng
-hóa ra
+hóa ra	1
 hóa sinh
 hóa sinh học
 hóa thân
@@ -6173,7 +6180,7 @@ hóa thạch
 hóa trang
 hóa trị
 hóa tệ học
-hóa đơn
+hóa đơn	1
 hóa độ
 hóc búa
 hóm hỉnh
@@ -6186,12 +6193,12 @@ hôi của
 hôi hám
 hôi tanh
 hôm kia
-hôm nay
-hôm qua
+hôm nay	16
+hôm qua	6
 hôn hít
 hôn lễ
 hôn mê
-hôn nhân
+hôn nhân	2
 hôn phu
 hôn phối
 hôn quân
@@ -6203,9 +6210,9 @@ hùm xám
 hùng biện
 hùng cường
 hùng hùng hổ hổ
-hùng hậu
+hùng hậu	1
 hùng hồn
-hùng hổ
+hùng hổ	2
 hùng hục
 hùng tráng
 hú hoạ
@@ -6234,10 +6241,10 @@ hơi nước
 hơi ấm
 hơn cả
 hơn hết
-hơn nữa
-hơn thua
+hơn nữa	9
+hơn thua	1
 hư cấu
-hư hỏng
+hư hỏng	1
 hư nhược
 hư từ
 hư vô
@@ -6268,20 +6275,20 @@ hươu nai
 hươu sao
 hươu xạ
 hướng dương
-hướng dẫn
-hướng dẫn viên
+hướng dẫn	4
+hướng dẫn viên	1
 hướng nghiệp
 hướng ngoại
 hướng nội
 hướng trung
 hướng tâm
-hướng đạo
+hướng đạo	1
 hướng đạo sinh
 hưởng dương
 hưởng lạc
 hưởng thọ
 hưởng thụ
-hưởng ứng
+hưởng ứng	1
 hạ bì
 hạ bạc
 hạ bệ
@@ -6293,12 +6300,12 @@ hạ du
 hạ giá
 hạ giới
 hạ gục
-hạ lưu
+hạ lưu	1
 hạ lệnh
 hạ mình
 hạ nghĩ sĩ
 hạ nghị sĩ
-hạ nghị viện
+hạ nghị viện	1
 hạ nguyên tử
 hạ nguồn
 hạ sinh
@@ -6309,8 +6316,8 @@ hạ sỹ
 hạ thuỷ
 hạ thế
 hạ thổ
-hạ tầng
-hạ tầng cơ sở
+hạ tầng	1
+hạ tầng cơ sở	1
 hạ uy cầm
 hạ viện
 hạ vị
@@ -6325,38 +6332,38 @@ hạch đá
 hại não
 hạm trưởng
 hạm đội
-hạn chế
+hạn chế	6
 hạn hán
 hạn hẹp
 hạn định
 hạng nhất
 hạnh kiểm
 hạnh nhân
-hạnh phúc
+hạnh phúc	15
 hạo nhiên
 hạt dẻ
 hạt giống
 hạt nhân
-hạt tiêu
-hả dạ
+hạt tiêu	1
+hả dạ	1
 hả hê
 hải chiến
 hải cảng
 hải cẩu
-hải dương
+hải dương	1
 hải dương học
 hải hành
 hải li
 hải ly
 hải lí
-hải lý
+hải lý	1
 hải lưu
 hải mã
 hải ngoại
 hải ngạn
 hải phận
 hải quan
-hải quân
+hải quân	3
 hải quì
 hải quỳ
 hải qùy
@@ -6379,7 +6386,7 @@ hảo ngọt
 hảo tâm
 hấn khích
 hấp diêm
-hấp dẫn
+hấp dẫn	4
 hấp hối
 hấp thu
 hấp thụ
@@ -6394,8 +6401,8 @@ hầm hố
 hầm ngầm
 hầm rượu
 hầu gái
-hầu hết
-hầu như
+hầu hết	8
+hầu như	6
 hầu tước
 hẩm hút
 hẩu lốn
@@ -6414,7 +6421,7 @@ hậu môn
 hậu nghiệm
 hậu phương
 hậu phẫu
-hậu quả
+hậu quả	12
 hậu sản
 hậu sự
 hậu thuẫn
@@ -6446,21 +6453,21 @@ hằng tinh
 hằng đẳng thức
 hẳn hoi
 hẳn nhiên
-hẹn hò
+hẹn hò	2
 hẹp hòi
 hẻm núi
-hẻo lánh
+hẻo lánh	1
 hết biết
 hết cả
 hết hền hệt
 hết hồn
 hết lòng
 hết lẽ
-hết mình
+hết mình	2
 hết mực
 hết nước
 hết nấc
-hết sức
+hết sức	8
 hết thảy
 hết thời
 hết trơn
@@ -6475,9 +6482,9 @@ hệ miễn dịch
 hệ phái
 hệ phương trình
 hệ quy chiếu
-hệ quả
+hệ quả	1
 hệ số
-hệ thống
+hệ thống	13
 hệ thống hoá
 hệ thống hóa
 hệ tiêu hoá
@@ -6489,7 +6496,7 @@ hệ tư tưởng
 hệ tọa độ
 hệ điều hành
 hỉ nộ ái ố
-họ hàng
+họ hàng	3
 họa báo
 họa may
 họa mi
@@ -6505,39 +6512,39 @@ học chế
 học giả
 học hiệu
 học hàm
-học hành
+học hành	1
 học hỏi
 học khu
 học kì
-học kỳ
+học kỳ	1
 học liệu
 học lỏm
 học lực
 học máy
 học phí
-học sinh
+học sinh	7
 học sâu
 học sĩ
 học thuyết
-học thuật
+học thuật	1
 học thuộc
 học thêm
 học thức
-học trò
-học tập
-học viên
-học viện
+học trò	2
+học tập	4
+học viên	4
+học viện	4
 học vấn
 học vẹt
 học vị
 học vụ
 học đường
-họp báo
+họp báo	3
 họp hành
-họp mặt
+họp mặt	1
 hỏa châu
 hỏa diệm sơn
-hỏa hoạn
+hỏa hoạn	1
 hỏa lực
 hỏa mai
 hỏa mù
@@ -6547,19 +6554,19 @@ hỏa táng
 hỏa xa
 hỏi cung
 hỏi han
-hỏi thăm
+hỏi thăm	2
 hỏng hóc
 hố phân
 hố xí
 hố đen
 hốc hác
 hối cải
-hối hả
-hối hận
+hối hả	3
+hối hận	2
 hối lỗi
 hối lộ
 hối thúc
-hối tiếc
+hối tiếc	1
 hối đoái
 hống hách
 hốt nhiên
@@ -6567,12 +6574,12 @@ hồ bơi
 hồ cá
 hồ cầm
 hồ cừu
-hồ hởi
+hồ hởi	4
 hồ li
 hồ ly
 hồ lô
 hồ nghi
-hồ sơ
+hồ sơ	9
 hồ thuỷ
 hồ thủy
 hồ tiêu
@@ -6584,14 +6591,14 @@ hồ đồng
 hồi báo
 hồi hưu
 hồi hương
-hồi hộp
+hồi hộp	1
 hồi kí
 hồi ký
 hồi lưu
 hồi phục
 hồi quy
 hồi sinh
-hồi sức
+hồi sức	1
 hồi tràng
 hồi tưởng
 hồi tỉnh
@@ -6606,7 +6613,7 @@ hồng bì
 hồng cầu
 hồng hoàng
 hồng huyết cầu
-hồng hào
+hồng hào	2
 hồng hạc
 hồng lâu
 hồng mao
@@ -6635,31 +6642,31 @@ hổ thẹn
 hổm rày
 hổn ha hổn hển
 hổn hà hổn hển
-hổn hển
+hổn hển	1
 hỗ huệ
-hỗ trợ
+hỗ trợ	7
 hỗ tương
 hỗn hào
 hỗn hợp
-hỗn loạn
+hỗn loạn	1
 hỗn láo
 hỗn mang
 hỗn số
 hỗn độn
-hộ chiếu
-hộ khẩu
+hộ chiếu	8
+hộ khẩu	1
 hộ lí
 hộ lý
 hộ pháp
-hộ sinh
+hộ sinh	2
 hộ tịch
 hộ tống
 hộ vệ
 hộc máu
 hộc tốc
 hội chẩn
-hội chợ
-hội chứng
+hội chợ	2
+hội chứng	1
 hội chứng sợ
 hội hoạ
 hội hè
@@ -6667,19 +6674,19 @@ hội họa
 hội họp
 hội khuyến học
 hội kiến
-hội nghị
+hội nghị	8
 hội nghị thượng đỉnh
 hội ngộ
-hội nhập
+hội nhập	1
 hội quán
 hội thao
 hội thoại
 hội thánh
-hội thảo
+hội thảo	5
 hội thẩm
 hội thẩm nhân dân
-hội trường
-hội trưởng
+hội trường	2
+hội trưởng	1
 hội tuyển
 hội tụ
 hội viên
@@ -6688,7 +6695,7 @@ hội âm
 hội ý
 hội đoàn
 hội đàm
-hội đồng
+hội đồng	5
 hội đồng nhân dân
 hội đồng quản trị
 hội đồng xét xử
@@ -6700,7 +6707,7 @@ hộp đêm
 hột le
 hột vịt lộn
 hột xoàn
-hớ hênh
+hớ hênh	1
 hớn hở
 hớp hồn
 hớt hải
@@ -6722,11 +6729,11 @@ hợp chủng quốc
 hợp kim
 hợp long
 hợp lí
-hợp lý
+hợp lý	2
 hợp lưu
 hợp lệ
 hợp nhất
-hợp pháp
+hợp pháp	2
 hợp pháp hoá
 hợp pháp hóa
 hợp quần
@@ -6734,12 +6741,12 @@ hợp số
 hợp thành
 hợp thời
 hợp thức
-hợp tác
-hợp tác xã
+hợp tác	4
+hợp tác xã	1
 hợp xướng
 hợp âm
 hợp âm rải
-hợp đồng
+hợp đồng	18
 hợp đồng bảo hiểm
 hụt hẫng
 hủ bại
@@ -6750,11 +6757,11 @@ hủ lậu
 hủ nam
 hủ nho
 hủ nữ
-hủ tiếu
+hủ tiếu	1
 hủ tíu
 hủ tục
-hủy bỏ
-hủy diệt
+hủy bỏ	1
+hủy diệt	1
 hủy hoại
 hứa hôn
 hứa hẹn
@@ -6763,7 +6770,7 @@ hứng chí
 hứng khởi
 hứng thú
 hứng tình
-hừng hực
+hừng hực	1
 hừng đông
 hững hờ
 hữu cơ
@@ -6771,11 +6778,11 @@ hữu danh
 hữu danh vô thực
 hữu dũng vô mưu
 hữu dụng
-hữu hiệu
+hữu hiệu	1
 hữu hạn
 hữu khuynh
 hữu lí
-hữu nghị
+hữu nghị	4
 hữu ngạn
 hữu nhũ
 hữu phái
@@ -6787,12 +6794,12 @@ hữu tình
 hữu tính
 hữu tỉ
 hữu tỷ
-hữu ích
+hữu ích	1
 i dài
 i ngắn
 i tờ
 im lìm
-im lặng
+im lặng	4
 im ả
 im ắng
 im ỉm
@@ -6818,13 +6825,13 @@ keo ong
 keo sơn
 keo xịt tóc
 kha khá
-khai báo
+khai báo	2
 khai bút
 khai chiến
 khai cuộc
 khai giảng
 khai hoa
-khai hoang
+khai hoang	1
 khai hoá
 khai hoả
 khai huyệt
@@ -6832,28 +6839,28 @@ khai hóa
 khai hỏa
 khai hội
 khai man
-khai mạc
+khai mạc	1
 khai phá
 khai phóng
 khai quật
 khai quốc
-khai sinh
+khai sinh	1
 khai sáng
 khai thiên lập địa
-khai thác
-khai thông
+khai thác	21
+khai thông	1
 khai triển
-khai trương
+khai trương	2
 khai trường
 khai tâm
-khai tử
+khai tử	1
 khai vị
 khan hiếm
 khang an
-khang trang
+khang trang	1
 khao khát
 khen ngợi
-khen thưởng
+khen thưởng	1
 khi dễ
 khi nào
 khi nào cũng
@@ -6879,24 +6886,24 @@ khiêu dâm
 khiêu dâm trẻ em
 khiêu khích
 khiêu vũ
-khiếm khuyết
+khiếm khuyết	1
 khiếm nhã
 khiếm thính
 khiếm thị
 khiếp nhược
-khiếp sợ
-khiếp đảm
+khiếp sợ	1
+khiếp đảm	1
 khiếu kiện
-khiếu nại
+khiếu nại	2
 khiển trách
 kho báu
-kho bạc
+kho bạc	1
 kho dữ liệu
 kho tàng
 khoa bảng
 khoa cấp cứu
 khoa cử
-khoa học
+khoa học	10
 khoa học gia
 khoa học luận
 khoa học máy tính
@@ -6905,7 +6912,7 @@ khoa học thần kinh
 khoa học thực phẩm
 khoa học tự nhiên
 khoa học vũ trụ
-khoa học xã hội
+khoa học xã hội	1
 khoa học ứng dụng
 khoa sản
 khoa trương
@@ -6940,11 +6947,11 @@ khoáng vật học
 khoáng đạt
 khoét rỗng
 khoả thân
-khoảng cách
+khoảng cách	1
 khoảng cách xã giao
 khoảng cách xã hội
-khoảng trống
-khoảnh khắc
+khoảng trống	1
+khoảnh khắc	1
 khoẻ khoắn
 khoẻ mạnh
 khoẻ như vâm
@@ -6953,9 +6960,9 @@ khu biệt
 khu chế xuất
 khu công nghiệp
 khu nghỉ dưỡng
-khu phố
+khu phố	1
 khu trục hạm
-khu vực
+khu vực	25
 khung chậu
 khung cảnh
 khung cửi
@@ -6968,9 +6975,9 @@ khuyên bảo
 khuyên lơn
 khuyên nhủ
 khuyên tai
-khuyến cáo
+khuyến cáo	2
 khuyến học
-khuyến khích
+khuyến khích	1
 khuyến mãi
 khuyến mại
 khuyến nghị
@@ -6979,18 +6986,18 @@ khuyến thiện
 khuyết danh
 khuyết tật
 khuyết tịch
-khuyết điểm
+khuyết điểm	1
 khuây khoả
 khuây khỏa
 khuê các
-khuôn khổ
+khuôn khổ	1
 khuôn mẫu
-khuôn mặt
+khuôn mặt	5
 khuôn phép
 khuôn trăng
 khuất bóng
 khuất núi
-khuất phục
+khuất phục	1
 khuất tất
 khuấy rối
 khuấy động
@@ -6999,7 +7006,7 @@ khuếch tán
 khuếch đại
 khuỷu tay
 khào khào
-khá giả
+khá giả	1
 khá khen
 khác biệt
 khác bọt
@@ -7008,13 +7015,13 @@ khác lạ
 khác nhau
 khác nào
 khác phái
-khác thường
-khách hàng
+khác thường	3
+khách hàng	8
 khách khí
-khách khứa
-khách quan
+khách khứa	1
+khách quan	5
 khách sáo
-khách sạn
+khách sạn	5
 khách sạn con nhộng
 khách sạn ngàn sao
 khách thập phương
@@ -7022,19 +7029,19 @@ khách thể
 khách điếm
 khái luận
 khái lược
-khái niệm
+khái niệm	3
 khái quát
 khái quát hoá
 khái quát hóa
 khám bệnh
-khám nghiệm
-khám phá
-khám xét
-khán giả
+khám nghiệm	2
+khám phá	3
+khám xét	1
+khán giả	1
 khán quan
 khán thính giả
 khán đài
-kháng chiến
+kháng chiến	2
 kháng cáo
 kháng cự
 kháng nguyên
@@ -7043,11 +7050,11 @@ kháng thể
 kháng độc tố
 khánh kiệt
 khánh thành
-khát khao
+khát khao	1
 khát nước
 khát vọng
 kháu khỉnh
-khâm phục
+khâm phục	1
 khâu nhục
 khéo léo
 khéo tay
@@ -7064,7 +7071,7 @@ khí cụ
 khí hiếm
 khí hậu
 khí hậu học
-khí khái
+khí khái	1
 khí khổng
 khí lí tưởng
 khí lý tưởng
@@ -7072,7 +7079,7 @@ khí nhạc
 khí quyển
 khí quản
 khí thải
-khí thế
+khí thế	2
 khí trời
 khí tài
 khí tê
@@ -7088,9 +7095,9 @@ khít khìn khịt
 khò khà khò khè
 khò khè
 khò khò
-khó chịu
+khó chịu	3
 khó dễ
-khó khăn
+khó khăn	19
 khó lòng
 khó nhọc
 khó tính
@@ -7115,15 +7122,15 @@ khôi giáp
 khôi hài
 khôi nguyên
 khôi ngô
-khôi phục
+khôi phục	2
 khôi vĩ
 khôn cùng
 khôn hồn
-khôn khéo
+khôn khéo	2
 khôn lanh
 khôn lường
 khôn lỏi
-khôn ngoan
+khôn ngoan	1
 khôn nguôi
 khôn xiết
 không ai
@@ -7132,11 +7139,11 @@ không bào
 không chừng
 không cánh mà bay
 không dám
-không gian
+không gian	1
 không gian tên
 không hề
 không khéo
-không khí
+không khí	5
 không không
 không kích
 không kể xiết
@@ -7146,7 +7153,7 @@ không mấy
 không mời mà đến
 không ngờ
 không ngừng
-không những
+không những	1
 không no
 không phận
 không quân
@@ -7154,7 +7161,7 @@ không quốc gia
 không quốc tịch
 không sao
 không thành kế
-không thể
+không thể	49
 không thủ
 không thủ đạo
 không trung
@@ -7196,9 +7203,9 @@ khả dĩ
 khả dụng
 khả kiến
 khả kính
-khả nghi
-khả năng
-khả quan
+khả nghi	3
+khả năng	14
+khả quan	1
 khả thi
 khả ái
 khả ố
@@ -7211,7 +7218,7 @@ khảo cổ
 khảo cổ học
 khảo cứu
 khảo dị
-khảo sát
+khảo sát	5
 khảo thí
 khảo đính
 khấm khá
@@ -7226,10 +7233,10 @@ khấu đầu
 khẩn cấp
 khẩn cầu
 khẩn thiết
-khẩn trương
+khẩn trương	1
 khẩu chiến
 khẩu cầm
-khẩu hiệu
+khẩu hiệu	2
 khẩu khí
 khẩu nghiệp
 khẩu ngữ
@@ -7238,23 +7245,23 @@ khẩu phục
 khẩu trang
 khẩu vị
 khẩu âm
-khập khiễng
+khập khiễng	1
 khật khà khật khưỡng
 khật khà khật khừ
 khật khưỡng
 khật khừ
 khắc chế
-khắc khoải
+khắc khoải	1
 khắc kỉ
 khắc nghiệt
-khắc phục
-khắc tinh
-khắp nơi
+khắc phục	5
+khắc tinh	2
+khắp nơi	1
 khắt khe
 khằng khặc
 khẳng khiu
 khẳng khái
-khẳng định
+khẳng định	15
 khặc khè
 khặc khặc
 khặc khừ
@@ -7265,7 +7272,7 @@ khề khà
 khể thủ
 khệ nệ
 khệnh khạng
-khỉ ho cò gáy
+khỉ ho cò gáy	1
 khỉ không đuôi
 khỉ mặt chó
 khỉ đầu chó
@@ -7274,15 +7281,15 @@ khọm rọm
 khọt khẹt
 khỏa thân
 khỏe khoắn
-khỏe mạnh
+khỏe mạnh	6
 khỏe như voi
 khỏe như vâm
 khỏe re
-khốc liệt
-khối lượng
+khốc liệt	1
+khối lượng	2
 khối núi
 khốn cùng
-khốn khổ
+khốn khổ	1
 khốn kiếp
 khốn nạn
 khốn đốn
@@ -7290,15 +7297,15 @@ khống chế
 khống chỉ
 khổ chủ
 khổ công
-khổ cực
+khổ cực	1
 khổ dịch
 khổ hạnh
 khổ nhục kế
 khổ não
-khổ nỗi
+khổ nỗi	1
 khổ qua
 khổ sai
-khổ sở
+khổ sở	1
 khổ thân
 khổ đau
 khổng lồ
@@ -7307,29 +7314,29 @@ khớp xương
 khờ dại
 khởi binh
 khởi chiến
-khởi công
+khởi công	1
 khởi hành
 khởi hấn
-khởi nghiệp
-khởi nghĩa
+khởi nghiệp	1
+khởi nghĩa	2
 khởi nguồn
 khởi phát
 khởi sắc
 khởi sự
-khởi tố
+khởi tố	3
 khởi xướng
 khởi điểm
-khởi đầu
+khởi đầu	1
 khởi động
-khủng bố
-khủng hoảng
+khủng bố	30
+khủng hoảng	1
 khủng hoảng bản sắc
 khủng hoảng danh tính
 khủng hoảng tài chính
-khủng khiếp
+khủng khiếp	4
 khủng long
 khủng long bạo chúa
-khứ hồi
+khứ hồi	1
 khứu giác
 khừ khừ
 khử trùng
@@ -7363,7 +7370,7 @@ kim quất
 kim sinh học
 kim thanh
 kim thạch học
-kim tiêm
+kim tiêm	2
 kim tiêm dưới da
 kim tiền
 kim tuyến
@@ -7371,29 +7378,29 @@ kim tương học
 kim tự tháp
 kim âu
 kim ô
-kinh doanh
+kinh doanh	20
 kinh dị
 kinh dị hợm
 kinh giới
 kinh hoàng
-kinh hãi
+kinh hãi	1
 kinh khiếp
 kinh khủng
 kinh khủng khiếp
 kinh kì
 kinh kỳ
 kinh lạc
-kinh nghiệm
+kinh nghiệm	10
 kinh nguyệt
-kinh ngạc
+kinh ngạc	2
 kinh niên
-kinh phí
+kinh phí	3
 kinh qua
 kinh sư
 kinh sợ
 kinh truyện
 kinh tuyến
-kinh tế
+kinh tế	16
 kinh tế chính trị
 kinh tế học
 kinh tế số
@@ -7401,22 +7408,22 @@ kinh tế tuần hoàn
 kinh tế xã hội
 kinh xáng
 kinh điển
-kinh đô
+kinh đô	1
 kinh độ
 kiêm nhiệm
 kiêm ái
 kiên cường
-kiên cố
-kiên nhẫn
-kiên quyết
-kiên trì
+kiên cố	2
+kiên nhẫn	1
+kiên quyết	4
+kiên trì	1
 kiên định
 kiêng cữ
-kiêng dè
+kiêng dè	1
 kiêng khem
 kiêng kị
 kiêng kỵ
-kiêng nể
+kiêng nể	1
 kiêu bạc
 kiêu căng
 kiêu kì
@@ -7439,11 +7446,11 @@ kiến bò
 kiến giải
 kiến lập
 kiến lửa
-kiến nghị
+kiến nghị	1
 kiến quốc
 kiến sư tử
 kiến thiết
-kiến thức
+kiến thức	4
 kiến trúc
 kiến trúc máy tính
 kiến trúc sư
@@ -7458,7 +7465,7 @@ kiềm chế
 kiềm hãm
 kiềm toả
 kiền kiền
-kiều bào
+kiều bào	3
 kiều hối
 kiều mạch
 kiều vụ
@@ -7467,16 +7474,16 @@ kiểm duyệt
 kiểm dịch
 kiểm kê
 kiểm kê dân số
-kiểm lâm
-kiểm nghiệm
+kiểm lâm	8
+kiểm nghiệm	1
 kiểm ngân
-kiểm soát
+kiểm soát	6
 kiểm sát
 kiểm sát viên
 kiểm toán
-kiểm tra
-kiểm điểm
-kiểm định
+kiểm tra	32
+kiểm điểm	3
+kiểm định	1
 kiểu chữ
 kiểu cách
 kiểu dáng
@@ -7485,10 +7492,10 @@ kiểu mẫu
 kiểu thơm
 kiện cáo
 kiện khang
-kiện toàn
+kiện toàn	1
 kiện tụng
-kiệt quệ
-kiệt sức
+kiệt quệ	1
+kiệt sức	2
 kiệt tác
 kiệt xuất
 ky bo
@@ -7507,7 +7514,7 @@ kém cỏi
 kém tắm
 kén chọn
 kéo co
-kéo dài
+kéo dài	8
 kéo lê
 kê khai
 kê đơn
@@ -7516,7 +7523,7 @@ kênh xáng
 kênh đào
 kêu ca
 kêu cứu
-kêu gọi
+kêu gọi	4
 kêu nài
 kì bí
 kì công
@@ -7580,18 +7587,18 @@ kích dục
 kích hoạt
 kích thích
 kích thích tố
-kích thước
+kích thước	1
 kích động
 kích ứng
-kín đáo
+kín đáo	2
 kính chúc
 kính chắn gió
 kính coong
 kính cáo
 kính cẩn
-kính cận
-kính hiển vi
-kính lúp
+kính cận	1
+kính hiển vi	1
+kính lúp	1
 kính mắt
 kính mến
 kính ngữ
@@ -7599,7 +7606,7 @@ kính nhường
 kính nể
 kính quý
 kính râm
-kính trọng
+kính trọng	2
 kính viễn vọng
 kính vạn hoa
 kính yêu
@@ -7612,12 +7619,12 @@ ký nhi viện
 ký sinh
 ký sinh trùng
 ký sinh trùng học
-ký sự
+ký sự	2
 ký thác
 ký tên
 ký túc xá
-ký tự
-ký ức
+ký tự	1
+ký ức	3
 kĩ càng
 kĩ lưỡng
 kĩ nghệ
@@ -7635,7 +7642,7 @@ kĩu kịt
 kơ nia
 kẹo bông gòn
 kẹo bơ cứng
-kẹo cao su
+kẹo cao su	1
 kẹo cu đơ
 kẹo dừa
 kẹo kéo
@@ -7647,16 +7654,16 @@ kẻ chợ
 kẻ cả
 kẻ sĩ
 kẻ sỹ
-kẻ thù
+kẻ thù	2
 kẻng tam giác
 kẽ hở
 kẽo cà kẽo kẹt
 kẽo kẹt
-kế hoạch
+kế hoạch	26
 kế nghiệp
 kế thừa
-kế tiếp
-kế toán
+kế tiếp	1
+kế toán	2
 kế toán viên
 kế tục
 kế tự
@@ -7672,15 +7679,15 @@ kết duyên
 kết giao
 kết giới
 kết giới sư
-kết hôn
+kết hôn	2
 kết hợp
-kết liễu
-kết luận
+kết liễu	1
+kết luận	11
 kết nghĩa
-kết nạp
-kết nối
-kết quả
-kết thúc
+kết nạp	1
+kết nối	2
+kết quả	19
+kết thúc	5
 kết thúc có hậu
 kết tinh
 kết tràng
@@ -7692,7 +7699,7 @@ kết án
 kết đoàn
 kền kền
 kềnh càng
-kể cả
+kể cả	3
 kể lại
 kể lể
 kể ra
@@ -7719,7 +7726,7 @@ kị nước
 kị rơ
 kị sĩ
 kị sỹ
-kịch bản
+kịch bản	7
 kịch câm
 kịch cỡm
 kịch liệt
@@ -7729,12 +7736,12 @@ kịch phát
 kịch tác gia
 kịch tính
 kịp lúc
-kịp thời
+kịp thời	2
 kỳ công
 kỳ cọ
 kỳ cục
 kỳ cựu
-kỳ diệu
+kỳ diệu	2
 kỳ dư
 kỳ dị
 kỳ giông
@@ -7744,22 +7751,22 @@ kỳ học
 kỳ khôi
 kỳ lân
 kỳ lân biển
-kỳ lạ
+kỳ lạ	2
 kỳ nam
 kỳ nhông
 kỳ phùng địch thủ
-kỳ quan
+kỳ quan	2
 kỳ quái
 kỳ quặc
 kỳ sau
 kỳ thú
-kỳ thị
+kỳ thị	1
 kỳ thủ
 kỳ thực
 kỳ tích
 kỳ tôm
 kỳ vĩ
-kỳ vọng
+kỳ vọng	2
 kỳ đà
 kỳ đảo
 kỳ ảo
@@ -7774,33 +7781,33 @@ kỵ sĩ
 kỵ sỹ
 kỷ cương
 kỷ hà
-kỷ luật
+kỷ luật	8
 kỷ lục
 kỷ nguyên
-kỷ niệm
+kỷ niệm	5
 kỷ niệm chương
 kỷ vật
 kỹ càng
-kỹ lưỡng
+kỹ lưỡng	1
 kỹ nghệ
 kỹ năng
-kỹ sư
-kỹ thuật
+kỹ sư	5
+kỹ thuật	4
 kỹ thuật phần mềm
 kỹ thuật số
 kỹ thuật viên
 kỹ thuật điện
 kỹ trị
 kỹ xảo
-la bàn
-la cà
+la bàn	1
+la cà	3
 la hán
 la hét
 la liếm
 la liệt
 la làng
 la lối
-la mắng
+la mắng	1
 la đà
 lai cảo
 lai hoá
@@ -7812,31 +7819,31 @@ lai thế
 lam lũ
 lan can
 lan man
-lan rộng
+lan rộng	1
 lan toả
-lan truyền
+lan truyền	3
 lan tràn
 lan tỏa
 lang ben
 lang băm
-lang bạt
+lang bạt	1
 lang bạt kì hồ
 lang chạ
-lang thang
+lang thang	6
 lanh lảnh
 lanh lẹ
 lanh lợi
-lao công
+lao công	1
 lao lực
 lao móc
 lao phổi
 lao tố
 lao xao
 lao đao
-lao động
+lao động	16
 lao động phổ thông
 lau chau
-lau chùi
+lau chùi	1
 lau lách
 lay chuyển
 lay phay
@@ -7848,7 +7855,7 @@ lem luốc
 lem nha lem nhem
 lem nhem
 leo cây
-leo lét
+leo lét	1
 leo lẻo
 leo thang
 leo trèo
@@ -7863,7 +7870,7 @@ li thân
 li ti
 li tán
 lia lịa
-lim dim
+lim dim	1
 linh cảm
 linh cẩu
 linh cữu
@@ -7897,31 +7904,31 @@ liên bang
 liên can
 liên chi
 liên cầu khuẩn
-liên danh
-liên doanh
+liên danh	1
+liên doanh	1
 liên hiệp
 liên hoan
-liên hoàn
-liên hệ
-liên hồi
+liên hoàn	1
+liên hệ	7
+liên hồi	1
 liên khúc
 liên kiều
-liên kết
+liên kết	2
 liên luỵ
-liên lạc
+liên lạc	6
 liên lụy
 liên minh
 liên minh cá nhân
 liên miên
-liên quan
+liên quan	18
 liên thanh
-liên tiếp
+liên tiếp	3
 liên tiểu bang
 liên tưởng
 liên tỉnh
-liên tục
+liên tục	13
 liên từ
-liên đoàn
+liên đoàn	1
 liên đảng
 liên đội
 liên đội trưởng
@@ -7943,34 +7950,34 @@ liệt dương
 liệt giường liệt chiếu
 liệt kháng
 liệt kê
-liệt sĩ
+liệt sĩ	2
 liệt sỹ
 liệu cơm gắp mắm
 liệu hồn
 liệu pháp
 lo buồn
 lo bò trắng răng
-lo lắng
+lo lắng	3
 lo nghĩ
 lo ngại
 lo phiền
-lo sợ
-lo toan
+lo sợ	2
+lo toan	2
 lo xa
-lo âu
+lo âu	3
 loa kèn
 loan báo
 loan truyền
 loang lổ
 loanh quanh
-loay hoay
+loay hoay	1
 loay quay
 loi choi
 lom khom
 lom lom
 lon ton
 long diên hương
-long lanh
+long lanh	1
 long nhãn
 long não
 long quyền
@@ -7984,7 +7991,7 @@ loài người
 loãng xương
 loè loẹt
 loăng quăng
-loại bỏ
+loại bỏ	3
 loại hình
 loại suy
 loại từ
@@ -8004,7 +8011,7 @@ lu bù
 lu mờ
 lui tới
 lung lay
-lung linh
+lung linh	1
 lung lạc
 lung ta lung tung
 lung tung
@@ -8013,7 +8020,7 @@ luyến ái
 luyện kim
 luyện ngục
 luyện thi
-luyện tập
+luyện tập	2
 luyện đan
 luân chuyển
 luân hồi
@@ -8044,12 +8051,12 @@ luận án
 luận điệu
 luận đề
 luật gia
-luật học
+luật học	1
 luật lệ
-luật pháp
+luật pháp	1
 luật quốc tế
 luật rừng
-luật sư
+luật sư	5
 luật định
 luống cuống
 luống tuổi
@@ -8058,7 +8065,7 @@ luồn lách
 luồn ống
 luộm thuộm
 luỹ tiến
-ly dị
+ly dị	4
 ly hôn
 ly hương
 ly khai
@@ -8069,12 +8076,12 @@ là là
 là lạ
 là đà
 làm biếng
-làm bộ
+làm bộ	1
 làm bộ làm tịch
 làm cao
 làm cho
 làm chủ
-làm chứng
+làm chứng	2
 làm công ăn lương
 làm cảm
 làm cỏ
@@ -8083,7 +8090,7 @@ làm dâu
 làm dâu trăm họ
 làm dấu
 làm dầm
-làm giàu
+làm giàu	1
 làm hư
 làm khó
 làm lành
@@ -8097,34 +8104,34 @@ làm nên
 làm phiền
 làm phép
 làm phúc
-làm quen
+làm quen	2
 làm ra vẻ
 làm reo
-làm sao
+làm sao	8
 làm theo
 làm thinh
 làm thân
-làm thịt
+làm thịt	1
 làm trâu làm ngựa
 làm trò
 làm tròn
 làm tình
-làm việc
+làm việc	25
 làm vườn
-làm ăn
+làm ăn	12
 làm đẹp
 làm ơn
 làm ơn làm phước
-làn sóng
+làn sóng	1
 làn điệu
 làn đường
 làng mạc
 làng nghề
 làng nước
 làng xã
-làng xóm
-lành lặn
-lành mạnh
+làng xóm	1
+lành lặn	1
+lành mạnh	3
 lành nghề
 lành tính
 làu bàu
@@ -8137,7 +8144,7 @@ lá lốt
 lá mía
 lá ngón
 lác mắt
-lác đác
+lác đác	2
 lách chách
 lách tách
 lái tim
@@ -8166,27 +8173,27 @@ lâm tặc
 lâm viên
 lân bang
 lân cận
-lân la
+lân la	1
 lân quang
-lâng lâng
-lâu dài
+lâng lâng	1
+lâu dài	1
 lâu la
-lâu lâu
+lâu lâu	3
 lâu ngày
 lâu đài
 lâu đời
-lây lan
-lây nhiễm
-lây truyền
+lây lan	2
+lây nhiễm	2
+lây truyền	1
 lã chã
 lãi kép
-lãi suất
+lãi suất	1
 lãi đơn
 lãng khách
 lãng mạn
 lãng nhách
 lãng nhân
-lãng phí
+lãng phí	4
 lãng quên
 lãng tử
 lãng xẹt
@@ -8194,14 +8201,14 @@ lãng đãng
 lãnh chúa
 lãnh cảm
 lãnh hải
-lãnh sự
+lãnh sự	1
 lãnh sự quán
 lãnh thổ
-lãnh tụ
+lãnh tụ	5
 lãnh vực
 lãnh án
-lãnh đạm
-lãnh đạo
+lãnh đạm	1
+lãnh đạo	12
 lãnh địa
 lão gia
 lão hoá
@@ -8233,20 +8240,20 @@ lê thê
 lên cân
 lên giường
 lên hương
-lên lớp
+lên lớp	1
 lên men
 lên mặt
 lên ngôi
 lên nước
 lên số
 lên thớt
-lên tiếng
+lên tiếng	5
 lên voi xuống chó
-lên án
+lên án	1
 lên đơn
 lên đỉnh
 lên đồng
-lên đời
+lên đời	2
 lênh láng
 lênh đênh
 lêu bêu
@@ -8265,7 +8272,7 @@ lí luận
 lí lắc
 lí lẽ
 lí lịch
-lí nhí
+lí nhí	1
 lí sự
 lí thuyết
 lí thú
@@ -8309,12 +8316,12 @@ lòng dạ
 lòng khòng
 lòng lang dạ sói
 lòng lang dạ thú
-lòng sông
+lòng sông	3
 lòng thà lòng thòng
 lòng thành
 lòng thòng
 lòng trắng
-lòng vòng
+lòng vòng	1
 lòng đào
 lòng đường
 lòng đất
@@ -8329,14 +8336,14 @@ lô tô
 lô xô
 lô đề
 lôi cuốn
-lôi kéo
+lôi kéo	1
 lôi thôi
 lôi đình
 lôm côm
 lôm nhôm
 lông ba lông bông
 lông bông
-lông lá
+lông lá	2
 lông mao
 lông mi
 lông mày
@@ -8351,7 +8358,7 @@ lùa gà
 lùi lũi
 lùi lụi
 lùng sục
-lú lẫn
+lú lẫn	1
 lúa chiêm
 lúa miến
 lúa mì
@@ -8369,19 +8376,19 @@ lúm khúm
 lúm đồng tiền
 lún phún
 lúng búng
-lúng túng
+lúng túng	2
 lúp xúp
-lý do
-lý giải
+lý do	11
+lý giải	1
 lý luận
 lý lẽ
-lý lịch
+lý lịch	1
 lý sự
-lý thuyết
-lý thú
+lý thuyết	1
+lý thú	2
 lý trí
 lý tính
-lý tưởng
+lý tưởng	1
 lăm le
 lăn tăn
 lăng kính
@@ -8396,20 +8403,20 @@ lăng tẩm
 lăng xăng
 lĩnh hội
 lĩnh thổ
-lĩnh vực
+lĩnh vực	17
 lĩnh đạo
 lũ lượt
-lũ lụt
-lũ quét
+lũ lụt	2
+lũ quét	3
 lũ ống
 lũng đoạn
 lũy thừa
 lơ là
 lơ láo
 lơ lớ
-lơ lửng
+lơ lửng	1
 lơ mơ
-lơ ngơ
+lơ ngơ	2
 lơ thơ
 lơ tơ mơ
 lơ vơ
@@ -8417,7 +8424,7 @@ lơ xe
 lơ xê mi
 lơ đãng
 lơ đễnh
-lơi lỏng
+lơi lỏng	1
 lưa thưa
 lưng chừng
 lưng tròng
@@ -8426,7 +8433,7 @@ lưu chiếu
 lưu chiểu
 lưu cầu
 lưu cữu
-lưu danh
+lưu danh	1
 lưu diễn
 lưu giữ
 lưu hoàng
@@ -8442,7 +8449,7 @@ lưu manh
 lưu niên
 lưu niệm
 lưu thuỷ
-lưu thông
+lưu thông	3
 lưu thủy
 lưu truyền
 lưu trú
@@ -8451,18 +8458,18 @@ lưu tâm
 lưu tệ
 lưu vong
 lưu vực
-lưu ý
+lưu ý	2
 lưu đày
 lưu động
 lươn lẹo
-lương bổng
+lương bổng	1
 lương dân
 lương hưu
 lương khô
 lương thiện
 lương thực
 lương tri
-lương tâm
+lương tâm	1
 lương y
 lưới lửa
 lưới trời
@@ -8481,7 +8488,7 @@ lưỡi trai
 lưỡng chiếu
 lưỡng cực
 lưỡng dụng
-lưỡng lự
+lưỡng lự	1
 lưỡng thê
 lưỡng tính
 lưỡng viện
@@ -8500,16 +8507,16 @@ lượng tử hóa
 lượt về
 lượt đi
 lạ lùng
-lạ lẫm
+lạ lẫm	1
 lạ mắt
-lạ thường
+lạ thường	1
 lạ đời
 lạc giọng
 lạc hậu
 lạc loài
 lạc lõng
 lạc lối
-lạc quan
+lạc quan	1
 lạc thành
 lạc tiên
 lạc trôi
@@ -8521,64 +8528,64 @@ lạc đề
 lạch bà lạch bạch
 lạch bạch
 lại hồn
-lại nữa
-lạm dụng
+lại nữa	1
+lạm dụng	1
 lạm dụng tình dục
 lạm phát
 lạm phát phi mã
-lạm quyền
+lạm quyền	1
 lạnh buốt
 lạnh giá
-lạnh lùng
+lạnh lùng	1
 lạnh lẽo
 lạnh ngắt
 lạnh nhạt
-lạnh tanh
+lạnh tanh	1
 lạp thể
 lạp xưởng
 lạt nhách
 lạy hồn
 lải nhải
 lảm nhảm
-lảng tránh
+lảng tránh	1
 lảng vảng
 lảo đảo
 lấm lem
 lấm láp
 lấm lét
 lấm tấm
-lấn chiếm
+lấn chiếm	5
 lấn cấn
 lấn lướt
 lấn sân
-lấn át
+lấn át	1
 lấp liếm
-lấp lánh
+lấp lánh	1
 lấp ló
-lất phất
-lấy làm
+lất phất	1
+lấy làm	1
 lấy lòng
 lấy lại
 lấy lệ
 lấy độc trị độc
 lầm dầm
-lầm lì
-lầm lũi
+lầm lì	1
+lầm lũi	1
 lầm lẫn
 lầm lỗi
 lầm lỡ
 lầm lỳ
 lầm rà lầm rầm
 lầm rầm
-lầm than
+lầm than	1
 lầm đường lạc lối
 lần hồi
-lần lượt
+lần lượt	4
 lần lần
 lần lữa
-lần mò
+lần mò	2
 lầu xanh
-lầy lội
+lầy lội	1
 lẩm bẩm
 lẩm nhẩm
 lẩn mẩn
@@ -8589,7 +8596,7 @@ lẫm cẫm
 lẫm liệt
 lẫn lộn
 lẫn nhau
-lẫy lừng
+lẫy lừng	1
 lậm ngôn
 lận đận
 lập bập
@@ -8598,11 +8605,11 @@ lập công
 lập dị
 lập loè
 lập loòng
-lập luận
+lập luận	1
 lập lòe
 lập lại
 lập mưu
-lập nghiệp
+lập nghiệp	1
 lập nên
 lập pháp
 lập phương
@@ -8610,17 +8617,17 @@ lập quốc
 lập trình
 lập trình viên
 lập trường
-lập tức
+lập tức	14
 lật lọng
 lật mặt
-lật tẩy
+lật tẩy	1
 lật đật
 lật đổ
 lậu hoặc
 lắc bạc
 lắc lê
 lắc lư
-lắc đầu
+lắc đầu	2
 lắm chuyện
 lắm lần
 lắng nghe
@@ -8629,17 +8636,17 @@ lắp ba lắp bắp
 lắp bắp
 lắp ghép
 lắp ráp
-lắp đặt
+lắp đặt	1
 lắt lay
 lằn ranh
 lằn ranh đỏ
 lằng nhằng
 lẳng lơ
-lẳng lặng
+lẳng lặng	1
 lặc lè
-lặn lội
+lặn lội	2
 lặng im
-lặng lẽ
+lặng lẽ	5
 lặng thinh
 lặng thầm
 lặp lại
@@ -8650,7 +8657,7 @@ lẹt đẹt
 lẻ loi
 lẻ tẻ
 lẽ phải
-lẽ ra
+lẽ ra	1
 lẽ thường
 lẽo đẽo
 lếch tha lếch thếch
@@ -8658,7 +8665,7 @@ lếch thếch
 lếu láo
 lề lối
 lề mề
-lề đường
+lề đường	1
 lều báo
 lều tranh
 lều trại
@@ -8667,22 +8674,22 @@ lễ bái
 lễ hội
 lễ lạc
 lễ lạc thành
-lễ lạt
+lễ lạt	1
 lễ nghi
 lễ nghĩa
-lễ phép
+lễ phép	1
 lễ phục
 lễ trọng
 lễ táng
-lễ tân
+lễ tân	2
 lễ vật
 lễ đường
-lễ độ
+lễ độ	2
 lệ chi
 lệ ngoại
 lệ như
-lệ phí
-lệ thuộc
+lệ phí	2
+lệ thuộc	1
 lệ thư
 lệ đạo
 lệch pha
@@ -8691,23 +8698,23 @@ lỉnh kỉnh
 lị trực khuẩn
 lịch lãm
 lịch pháp
-lịch sử
-lịch sự
+lịch sử	9
+lịch sự	1
 lịch thiệp
-lịch trình
+lịch trình	1
 lịch đại
-lọ mọ
+lọ mọ	2
 lọ nghẹ
 lọc lõi
 lọng cọng
-lọt lòng
+lọt lòng	1
 lọt vào mắt xanh
 lỏng lẻo
 lố bịch
 lố lăng
 lốc xoáy
 lối ra
-lối sống
+lối sống	1
 lối vào
 lốm đốm
 lốp ba lốp bốp
@@ -8741,7 +8748,7 @@ lỗi lầm
 lỗi thời
 lộ diện
 lộ giới
-lộ liễu
+lộ liễu	1
 lộ thiên
 lộ trình
 lộ tẩy
@@ -8751,7 +8758,7 @@ lộn xộn
 lộng hành
 lộng lẫy
 lộng ngôn
-lộng quyền
+lộng quyền	1
 lộp bà lộp bộp
 lộp bộp
 lộp cộp
@@ -8764,9 +8771,9 @@ lớn lên
 lớn mạnh
 lớn mật
 lớn tiếng
-lớn tuổi
+lớn tuổi	4
 lớp chồi
-lớp học
+lớp học	6
 lớp lang
 lớp lá
 lớp mầm
@@ -8780,8 +8787,8 @@ lờ đờ
 lời chào
 lời hứa
 lời khuyên
-lời lãi
-lời lẽ
+lời lãi	1
+lời lẽ	2
 lời nói
 lời nói đầu
 lời ong tiếng ve
@@ -8796,14 +8803,14 @@ lỡ làng
 lỡ lầm
 lỡ thời
 lỡ đường
-lợi dụng
+lợi dụng	3
 lợi hại
-lợi nhuận
+lợi nhuận	3
 lợi niệu
 lợi thế
 lợi tiểu
 lợi tức
-lợi ích
+lợi ích	1
 lợn cợn
 lợn lòi
 lợn nước
@@ -8839,7 +8846,7 @@ lủi thủi
 lủm củm
 lủng la lủng lẳng
 lủng là lủng lẳng
-lủng lẳng
+lủng lẳng	1
 lứa đôi
 lừ cừ
 lừ khừ
@@ -8851,7 +8858,7 @@ lừa dối
 lừa gạt
 lừa lọc
 lừa tiền
-lừa đảo
+lừa đảo	1
 lừng danh
 lừng khừng
 lừng lững
@@ -8863,23 +8870,23 @@ lửa trại
 lửng chó
 lửng lơ
 lửng mật
-lữ hành
+lữ hành	1
 lữ quán
-lữ đoàn
+lữ đoàn	1
 lững lờ
 lững thững
-lựa chọn
+lựa chọn	7
 lực hướng tâm
 lực kế
 lực li tâm
 lực lưỡng
-lực lượng
+lực lượng	11
 lực lạ
 lực phi tĩnh điện
 lực sĩ
 lực điện động
 lựng khựng
-lựu đạn
+lựu đạn	1
 lựu đạn cay
 lỵ trực khuẩn
 ma bùn
@@ -8909,7 +8916,7 @@ ma trơi
 ma trận
 ma trận kề
 ma tuý
-ma túy
+ma túy	13
 ma vương
 ma đói
 mai gầm
@@ -8917,11 +8924,11 @@ mai hoa
 mai khôi
 mai mối
 mai mốt
-mai một
-mai phục
+mai một	1
+mai phục	1
 mai sau
 mai thuý
-mai táng
+mai táng	2
 mai vàng
 mai xo
 man di
@@ -8932,13 +8939,13 @@ man trá
 mang con bỏ chợ
 mang lại
 mang máng
-mang nặng đẻ đau
-mang tiếng
+mang nặng đẻ đau	1
+mang tiếng	2
 mang tên
 manh giông
-manh mún
+manh mún	1
 manh mối
-manh nha
+manh nha	1
 manh tràng
 manh tâm
 manh động
@@ -8946,7 +8953,7 @@ mao mạch
 mau chóng
 mau mắn
 mau nước mắt
-may mắn
+may mắn	7
 may mặc
 may ra
 me tây
@@ -8955,14 +8962,14 @@ men tiêu hóa
 mi mắt
 mi nhon
 mi tâm
-minh bạch
+minh bạch	2
 minh chủ
-minh chứng
+minh chứng	1
 minh hoạ
 minh họa
 minh mông
 minh mẫn
-minh oan
+minh oan	1
 minh quyết
 minh quân
 minh quản
@@ -8984,31 +8991,31 @@ miền xuôi
 miễn bàn
 miễn chấp
 miễn cưỡng
-miễn dịch
+miễn dịch	1
 miễn dịch cộng đồng
 miễn dịch học
 miễn nhiễm
 miễn nhiệm
-miễn phí
+miễn phí	2
 miễn thuế
 miễn trừ
 miệng lưỡi
-miệt mài
+miệt mài	3
 miệt thị
 miệt vườn
 mo nang
 mon men
-mong chờ
+mong chờ	1
 mong manh
-mong muốn
-mong mỏi
+mong muốn	1
+mong mỏi	1
 mong ngóng
-mong đợi
+mong đợi	2
 mong ước
-mua bán
+mua bán	10
 mua chuộc
-mua dâm
-mua sắm
+mua dâm	7
+mua sắm	4
 mua vui
 muôn hình
 muôn hình vạn trạng
@@ -9018,9 +9025,9 @@ muôn thuở
 muôn thú
 muôn trùng
 muôn tâu
-muôn vàn
+muôn vàn	1
 muôn đời
-muông thú
+muông thú	1
 muối mè
 muối mỏ
 muối thánh
@@ -9036,7 +9043,7 @@ mà thôi
 mài mòn
 màn bạc
 màn cửa
-màn hình
+màn hình	3
 màn hình cảm ứng
 màn thầu
 màn trời chiếu đất
@@ -9054,7 +9061,7 @@ màng óc
 mào gà
 màu mè
 màu mỡ
-màu sắc
+màu sắc	2
 mày hả mạy
 mày tao chi tớ
 má hồng
@@ -9075,7 +9082,7 @@ máu lạnh
 máu lửa
 máu me
 máu mặt
-máu mủ
+máu mủ	1
 máu nóng
 máu trắng
 máu đen
@@ -9109,11 +9116,11 @@ máy kéo
 máy kéo tạ
 máy lạnh
 máy may
-máy móc
+máy móc	4
 máy nước
-máy nổ
+máy nổ	1
 máy phát thanh
-máy phát điện
+máy phát điện	2
 máy quay
 máy quay đĩa
 máy rung
@@ -9123,26 +9130,26 @@ máy sưởi
 máy sấy
 máy sấy quần áo
 máy sấy tóc
-máy tính
+máy tính	4
 máy tính bảng
 máy tính cá nhân
 máy tính tiền
 máy tính xách tay
 máy tính để bàn
-máy vi tính
+máy vi tính	1
 máy xay
 máy xay sinh tố
 máy điện
 máy đánh chữ
 máy đèn
-máy ảnh
-máy ủi
+máy ảnh	2
+máy ủi	1
 mâm cỗ
 mâm xôi
 mân côi
 mân mê
 mân mó
-mâu thuẫn
+mâu thuẫn	6
 mây mù
 mây mưa
 mây tích
@@ -9156,14 +9163,14 @@ mã nguồn
 mã não
 mã số
 mã tà
-mã tấu
+mã tấu	1
 mã vạch
 mã đầu cầm
 mã đề
 mã độc
 mãi dâm
-mãi mãi
-mãn nguyện
+mãi mãi	1
+mãn nguyện	1
 mãn nhãn
 mãn tính
 mãn ý
@@ -9172,7 +9179,7 @@ mãng cầu ta
 mãng cầu tây
 mãng cầu xiêm
 mãng xà
-mãnh liệt
+mãnh liệt	1
 mãnh lực
 mè nheo
 mèn mén
@@ -9199,7 +9206,7 @@ mê sảng
 mê tín
 mê đắm
 mênh mang
-mênh mông
+mênh mông	1
 mì chính
 mì căn
 mì gói
@@ -9215,7 +9222,7 @@ mít tinh
 mít tố nữ
 mít ướt
 mò kim đáy biển
-mò kim đáy bể
+mò kim đáy bể	1
 mò mẫm
 mòn mỏi
 mòng biển
@@ -9225,24 +9232,24 @@ móc lốp
 móc lồn
 móc nghéo
 móc túi
-móm mém
+móm mém	1
 món ăn
 móng chân
 móng huyền
 móng tay
 móng vuốt
 mô bệnh học
-mô hình
+mô hình	4
 mô men lực
 mô phỏng
 mô ten
 mô thức
 mô tê
 mô tô
-mô tả
-môi giới
+mô tả	2
+môi giới	5
 môi sinh
-môi trường
+môi trường	6
 môi trường sống
 môn học
 môn phái
@@ -9269,7 +9276,7 @@ mùa nước nổi
 mùa thu
 mùa vụ
 mùa xuân
-mùa đông
+mùa đông	1
 mùi mẫn
 mùi soa
 mùi tàu
@@ -9299,7 +9306,7 @@ mĩ thuật
 mĩ thuật công nghiệp
 mĩ từ pháp
 mĩ vị
-mũ bảo hiểm
+mũ bảo hiểm	4
 mũ cánh chuồn
 mũ cối
 mũ len
@@ -9309,13 +9316,13 @@ mũ nón
 mũ nồi
 mũi tên
 mũm mĩm
-mơ hồ
+mơ hồ	1
 mơ màng
 mơ mơ màng màng
 mơ mộng
 mơ tây
 mơ tưởng
-mơ ước
+mơ ước	4
 mơn man
 mơn mởn
 mơn trớn
@@ -9345,11 +9352,11 @@ mười bốn
 mười chín
 mười hai
 mười lăm
-mười mươi
+mười mươi	1
 mười một
 mười phân vẹn mười
 mười sáu
-mười tám
+mười tám	1
 mường tượng
 mượn cớ
 mượn gió bẻ măng
@@ -9358,12 +9365,12 @@ mạ lị
 mạ lỵ
 mạc phủ
 mạch lạc
-mạch máu
+mạch máu	1
 mạch nha
 mạch núi
 mạch tích hợp
 mại bản
-mại dâm
+mại dâm	10
 mại dô
 mại vô
 mạn hoạ
@@ -9372,21 +9379,21 @@ mạn ngược
 mạn phép
 mạn tính
 mạn đà la
-mạng lưới
+mạng lưới	3
 mạng lưới xã hội
 mạng lệnh
 mạng mẽo
 mạng nhện
 mạng thần kinh
 mạng xã hội
-mạnh dạn
+mạnh dạn	2
 mạnh giỏi
 mạnh khoẻ
 mạnh khỏe
-mạnh mẽ
+mạnh mẽ	5
 mạnh thường quân
 mạo danh
-mạo hiểm
+mạo hiểm	3
 mạo muội
 mạo từ
 mạt chược
@@ -9412,15 +9419,15 @@ mất cắp
 mất dạy
 mất giá
 mất lòng
-mất mát
+mất mát	4
 mất mùa
 mất mặt
 mất ngủ
 mất nước
 mất nết
 mất tiêu
-mất trí
-mất tích
+mất trí	1
+mất tích	5
 mấu chốt
 mấy chốc
 mấy hồi
@@ -9428,14 +9435,14 @@ mầm mống
 mầm non
 mầu nhiệm
 mẫm bóng
-mẫn cán
+mẫn cán	1
 mẫn cảm
 mẫn tiệp
 mẫu câu
 mẫu giáo
 mẫu hậu
 mẫu hệ
-mẫu mã
+mẫu mã	2
 mẫu mực
 mẫu quốc
 mẫu số
@@ -9457,7 +9464,7 @@ mật ong
 mật phục
 mật thiết
 mật thư
-mật độ
+mật độ	1
 mậu dịch
 mậu thầu
 mắc cười
@@ -9485,44 +9492,44 @@ mắt cá
 mắt kính
 mắt mèo
 mắt xanh
-mặc cả
-mặc cảm
-mặc dù
+mặc cả	1
+mặc cảm	2
+mặc dù	4
 mặc dầu
 mặc khải
-mặc kệ
+mặc kệ	1
 mặc nhiên
 mặc niệm
 mặc tình
 mặc xác
 mặc định
-mặn chát
+mặn chát	1
 mặn mà
 mặn nồng
-mặt bằng
+mặt bằng	2
 mặt chữ điền
 mặt cắt
 mặt dày
 mặt dày mày dạn
-mặt hàng
-mặt khác
-mặt mày
+mặt hàng	6
+mặt khác	4
+mặt mày	1
 mặt mũi
-mặt nước
+mặt nước	2
 mặt nạ
 mặt phẳng
 mặt tiền
 mặt trái
 mặt trăng
 mặt trận
-mặt trời
-mặt đường
-mặt đất
+mặt trời	1
+mặt đường	2
+mặt đất	3
 mặt đứng
-mẹ con
+mẹ con	6
 mẹ ghẻ
 mẹ kiếp
-mẹ kế
+mẹ kế	1
 mẹ nó
 mẹ thiên hạ
 mẹ vợ
@@ -9534,9 +9541,9 @@ mếu máo
 mề đay
 mềm dẻo
 mềm lòng
-mềm mại
+mềm mại	1
 mềm mỏng
-mềm nhũn
+mềm nhũn	2
 mềm èo
 mệnh bạc
 mệnh chung
@@ -9545,7 +9552,7 @@ mệnh hệ
 mệnh lệnh
 mệnh một
 mệnh đề
-mệt mỏi
+mệt mỏi	4
 mệt nhọc
 mệt nách
 mệt quá
@@ -9555,8 +9562,8 @@ mỉm cười
 mị dân
 mị nương
 mịn màng
-mịt mù
-mịt mùng
+mịt mù	1
+mịt mùng	2
 mọc rễ
 mọc sừng
 mọi cà lơ
@@ -9567,19 +9574,19 @@ mọi vật
 mọi đen
 mọt sách
 mỏ hàn
-mỏ lết
+mỏ lết	1
 mỏ neo
 mỏ nhọn
 mỏ ác
 mỏi mệt
 mỏi nhừ
 mỏng dính
-mỏng manh
+mỏng manh	1
 mốc meo
 mối nguy
 mống mắt
-mồ côi
-mồ hôi
+mồ côi	4
+mồ hôi	2
 mồ mả
 mồm mép
 mồm mép tép nhảy
@@ -9596,7 +9603,7 @@ mộc cầm
 mộc dục
 mộc hương
 mộc lan
-mộc mạc
+mộc mạc	1
 mộc ngư
 mộc nhĩ
 mộc nhĩ đen
@@ -9607,14 +9614,14 @@ mộng du
 mộng tinh
 mộng tưởng
 một chiều
-một chút
+một chút	4
 một dược
 một mai
-một mình
-một mực
+một mình	5
+một mực	2
 một ngàn
 một nách hai con
-một số
+một số	29
 một sớm một chiều
 một thời
 một triệu
@@ -9622,34 +9629,34 @@ một trăm
 một trời một vực
 một tỉ
 một tỷ
-một vài
-một ít
+một vài	4
+một ít	1
 mới coong
 mới lạ
 mới mẻ
-mới tinh
+mới tinh	2
 mới toanh
-mới đây
+mới đây	2
 mới đầu
 mớn nước
 mờ mịt
-mờ nhạt
+mờ nhạt	1
 mờ sương
 mờ ảo
 mời chào
 mời gọi
 mời lơi
 mở bài
-mở cửa
+mở cửa	3
 mở hàng
 mở lòng
 mở lời
-mở mang
+mở mang	1
 mở màn
 mở nắp chai
-mở rộng
+mở rộng	7
 mở toang
-mở đầu
+mở đầu	1
 mỡ nước
 mụ mị
 mục lục
@@ -9657,24 +9664,24 @@ mục nát
 mục súc
 mục sư
 mục sở thị
-mục tiêu
-mục từ
+mục tiêu	4
+mục từ	6
 mục vụ
-mục đích
+mục đích	5
 mục đích luận
 mục đồng
 mụn cám
 mụn nhọt
 mụn rộp
 mụt ruồi
-mủi lòng
+mủi lòng	1
 mức sống
-mức độ
+mức độ	3
 mứt cam
 mừng húm
-mừng quýnh
-mừng rỡ
-mừng tuổi
+mừng quýnh	1
+mừng rỡ	1
+mừng tuổi	1
 mửa mật
 mực dái
 mực ghim
@@ -9693,12 +9700,12 @@ mực xà
 mực ống
 mỹ học
 mỹ lệ
-mỹ mãn
+mỹ mãn	1
 mỹ nhân
 mỹ nhân kế
 mỹ nhân ngư
 mỹ nữ
-mỹ phẩm
+mỹ phẩm	1
 mỹ thuật
 mỹ từ pháp
 mỹ vị
@@ -9712,7 +9719,7 @@ nam châm điện
 nam chính
 nam cực
 nam giao
-nam giới
+nam giới	1
 nam hoá
 nam khoa
 nam mô
@@ -9727,7 +9734,7 @@ nam vô
 nan giải
 nan hoa
 nan y
-nanh nọc
+nanh nọc	1
 nanh sấu
 nanh vuốt
 nao lòng
@@ -9748,12 +9755,12 @@ ngang hàng
 ngang ngược
 ngang ngửa
 ngang nhau
-ngang nhiên
-ngang tàng
-ngao ngán
+ngang nhiên	1
+ngang tàng	2
+ngao ngán	2
 ngay cạnh
 ngay cả
-ngay lập tức
+ngay lập tức	3
 ngay ngáy
 ngay ngắn
 ngay thật
@@ -9765,29 +9772,29 @@ nghe nói
 nghe phong thanh
 nghe theo
 nghi binh
-nghi hoặc
+nghi hoặc	1
 nghi kị
 nghi lễ
 nghi ngút
-nghi ngờ
+nghi ngờ	6
 nghi phạm
-nghi thức
+nghi thức	1
 nghi tắc
-nghi vấn
+nghi vấn	6
 nghi án
 nghiêm chỉnh
-nghiêm cấm
+nghiêm cấm	1
 nghiêm cẩn
 nghiêm khắc
-nghiêm minh
+nghiêm minh	2
 nghiêm nghị
-nghiêm ngặt
-nghiêm trang
+nghiêm ngặt	1
+nghiêm trang	1
 nghiêm trị
-nghiêm trọng
-nghiêm túc
+nghiêm trọng	5
+nghiêm túc	3
 nghiêm đường
-nghiên cứu
+nghiên cứu	10
 nghiên cứu sinh
 nghiêng nghiêng
 nghiêng ngó
@@ -9795,16 +9802,16 @@ nghiêng nước nghiêng thành
 nghiêu khê
 nghiền ngẫm
 nghiễm nhiên
-nghiệm thu
-nghiện ngập
-nghiệp dư
+nghiệm thu	1
+nghiện ngập	1
+nghiệp dư	6
 nghiệp quật
 nghiệp vụ
 nghiệt chướng
 nghiệt chủng
-nghiệt ngã
+nghiệt ngã	1
 nghèo hèn
-nghèo khó
+nghèo khó	3
 nghèo khổ
 nghèo nàn
 nghèo rớt mồng tơi
@@ -9837,42 +9844,42 @@ nghĩa phụ
 nghĩa quân
 nghĩa rộng
 nghĩa sĩ
-nghĩa trang
-nghĩa vụ
+nghĩa trang	1
+nghĩa vụ	3
 nghĩa vụ luận
 nghĩa vụ quân sự
 nghĩa đen
 nghĩa đệ
 nghĩa địa
-nghẹn ngào
+nghẹn ngào	2
 nghẹt mũi
 nghẽn tắc
 nghếch ngác
 nghề của chàng
 nghề của nàng
-nghề nghiệp
+nghề nghiệp	4
 nghề ngỗng
 nghề tay trái
-nghệ danh
+nghệ danh	1
 nghệ nhân
 nghệ sĩ
 nghệ sĩ nhân dân
 nghệ sĩ ưu tú
 nghệ sỹ
-nghệ thuật
+nghệ thuật	1
 nghệ thuật ẩm thực
 nghệ tây
 nghỉ dưỡng
 nghỉ hè
-nghỉ hưu
+nghỉ hưu	1
 nghỉ lễ
 nghỉ mát
-nghỉ ngơi
+nghỉ ngơi	2
 nghỉ phép
-nghỉ việc
+nghỉ việc	2
 nghị luận
-nghị lực
-nghị quyết
+nghị lực	1
+nghị quyết	10
 nghị sĩ
 nghị sự
 nghị trình
@@ -9880,12 +9887,12 @@ nghị trường
 nghị viên
 nghị viện
 nghị án
-nghị định
+nghị định	3
 nghị định thư
 nghịch biến
 nghịch cảnh
 nghịch lí
-nghịch lý
+nghịch lý	1
 nghịch ngợm
 nghịch nhĩ
 nghịch từ
@@ -9893,7 +9900,7 @@ nghịch tử
 nghịch đảo
 ngoan cường
 ngoan cố
-ngoan ngoãn
+ngoan ngoãn	1
 ngoe nguẩy
 ngoi ngóp
 ngon giấc
@@ -9906,14 +9913,14 @@ ngoài cuộc
 ngoài cùng
 ngoài giá thú
 ngoài nội
-ngoài ra
+ngoài ra	10
 ngoài trời
 ngoáo ộp
 ngoại bang
 ngoại bào
 ngoại chất
 ngoại cảnh
-ngoại giao
+ngoại giao	3
 ngoại giao bẫy nợ
 ngoại giao cây tre
 ngoại giới
@@ -9927,31 +9934,31 @@ ngoại kỉ
 ngoại kỷ
 ngoại lai
 ngoại lệ
-ngoại ngữ
+ngoại ngữ	5
 ngoại quốc
 ngoại sinh
 ngoại sử
-ngoại thành
-ngoại thương
+ngoại thành	1
+ngoại thương	1
 ngoại thất
 ngoại tiếp
 ngoại truyện
 ngoại trú
 ngoại trưởng
-ngoại trừ
+ngoại trừ	1
 ngoại tuyến
-ngoại tình
+ngoại tình	3
 ngoại tệ
 ngoại viện
 ngoại vụ
 ngoại xâm
-ngoại ô
+ngoại ô	1
 ngoại đạo
 ngoại độc tố
 ngoại động từ
 ngoạn mục
 ngoắt ngoéo
-ngoằn ngoèo
+ngoằn ngoèo	2
 ngoặc kép
 ngoặc vuông
 ngoặc đơn
@@ -9963,9 +9970,9 @@ ngu trung
 ngu xuẩn
 ngu đần
 ngu độn
-nguy cơ
+nguy cơ	4
 nguy cấp
-nguy hiểm
+nguy hiểm	7
 nguy hại
 nguy kịch
 nguy nga
@@ -9979,12 +9986,12 @@ nguyên do
 nguyên hàm
 nguyên hình
 nguyên khí
-nguyên liệu
+nguyên liệu	1
 nguyên lão
 nguyên lí
 nguyên lý
 nguyên mẫu
-nguyên nhân
+nguyên nhân	12
 nguyên niên
 nguyên phân
 nguyên quán
@@ -9997,7 +10004,7 @@ nguyên thủy
 nguyên tiêu
 nguyên trạng
 nguyên tác
-nguyên tắc
+nguyên tắc	3
 nguyên tắc vàng
 nguyên tố
 nguyên tố hoá học
@@ -10006,17 +10013,17 @@ nguyên tội
 nguyên tử
 nguyên tử lực
 nguyên uỷ
-nguyên văn
-nguyên vẹn
+nguyên văn	1
+nguyên vẹn	2
 nguyên xi
 nguyên âm
 nguyên âm đôi
 nguyên âm đơn
 nguyên đán
-nguyên đơn
+nguyên đơn	1
 nguyên ủy
 nguyền rủa
-nguyện vọng
+nguyện vọng	3
 nguyệt báo
 nguyệt cầm
 nguyệt quế
@@ -10024,9 +10031,9 @@ nguyệt san
 nguyệt thực
 nguệch ngoạc
 nguồn cơn
-nguồn cội
-nguồn gốc
-nguồn lực
+nguồn cội	1
+nguồn gốc	1
+nguồn lực	1
 nguồn mở
 nguỵ biện
 nguỵ khoa học
@@ -10041,23 +10048,23 @@ ngàn thu
 ngàn trùng
 ngàn vàng
 ngàn xưa
-ngành nghề
+ngành nghề	1
 ngào ngạt
-ngày càng
+ngày càng	10
 ngày hôm nay
-ngày kia
+ngày kia	1
 ngày lễ
-ngày mai
+ngày mai	10
 ngày mốt
-ngày nay
+ngày nay	2
 ngày nghỉ
-ngày ngày
+ngày ngày	1
 ngày rày
 ngày sinh
 ngày sinh tháng đẻ
-ngày tháng
+ngày tháng	3
 ngày thường
-ngày xưa
+ngày xưa	6
 ngá ngởn
 ngái ngủ
 ngán ngẩm
@@ -10067,14 +10074,14 @@ ngâm nga
 ngâm ngợi
 ngâm vịnh
 ngân bản vị
-ngân hàng
+ngân hàng	5
 ngân khoản
 ngân khố
 ngân nga
 ngân phiếu
 ngân quĩ
 ngân quỹ
-ngân sách
+ngân sách	3
 ngây dại
 ngây ngô
 ngây thơ
@@ -10090,14 +10097,14 @@ ngò gai
 ngò om
 ngò rí
 ngò ôm
-ngòi bút
-ngòi nổ
+ngòi bút	1
+ngòi nổ	2
 ngó ngàng
 ngóc ngách
 ngón chân
 ngón cái
 ngón giữa
-ngón tay
+ngón tay	1
 ngón tay cái
 ngón tay thối
 ngón tay trỏ
@@ -10114,7 +10121,7 @@ ngôi thứ nhất
 ngôi vị
 ngôn luận
 ngôn lù
-ngôn ngữ
+ngôn ngữ	6
 ngôn ngữ hình thể
 ngôn ngữ học
 ngôn ngữ kí hiệu
@@ -10132,9 +10139,9 @@ ngùn ngụt
 ngúc ngoắc
 ngúc ngắc
 ngút ngàn
-ngăn chặn
+ngăn chặn	6
 ngăn cách
-ngăn cản
+ngăn cản	3
 ngăn cấm
 ngăn kéo
 ngăn ngừa
@@ -10162,7 +10169,7 @@ ngũ uẩn
 ngũ vị hương
 ngũ âm
 ngũ đoản
-ngơ ngác
+ngơ ngác	2
 ngơ ngơ ngẩn ngẩn
 ngơ ngẩn
 ngư dân
@@ -10191,26 +10198,26 @@ người ngoài hành tinh
 người ngoại quốc
 người người
 người ngợm
-người nhà
+người nhà	5
 người nước ngoài
 người phàm trần
 người quen
 người rừng
-người ta
-người thân
+người ta	20
+người thân	7
 người thứ ba
 người trần mắt thịt
 người tuyết
-người tình
+người tình	2
 người xin có giang
-người yêu
+người yêu	3
 người đi bộ
 người đưa thư
 người đẹp
 người đồng tính
-người đời
+người đời	1
 ngưỡng mộ
-ngược lại
+ngược lại	4
 ngược ngạo
 ngược xuôi
 ngược đãi
@@ -10218,8 +10225,8 @@ ngượng nghịu
 ngượng ngùng
 ngượng ngập
 ngạ quỷ
-ngạc nhiên
-ngại ngùng
+ngạc nhiên	3
+ngại ngùng	1
 ngạn giải
 ngạn ngữ
 ngạo mạn
@@ -10232,10 +10239,10 @@ ngất ngây
 ngất ngư
 ngất xỉu
 ngấu nghiến
-ngần ngại
+ngần ngại	1
 ngần ngừ
 ngầu pín
-ngẩn ngơ
+ngẩn ngơ	2
 ngẫm nghĩ
 ngẫu hứng
 ngẫu nhiên
@@ -10243,16 +10250,16 @@ ngẫu tượng
 ngậm ngùi
 ngậm nước
 ngập ngụa
-ngập ngừng
+ngập ngừng	1
 ngập tràn
 ngậu sị
 ngắc ngoải
 ngắc ngư
 ngắc ngứ
 ngắm nghía
-ngắn gọn
+ngắn gọn	1
 ngắn hạn
-ngắn ngủi
+ngắn ngủi	2
 ngắn ngủn
 ngắt lời
 ngặc ngừ
@@ -10281,12 +10288,12 @@ ngốc nghếch
 ngồ ngộ
 ngồi lê đôi mách
 ngồi thụp
-ngồi tù
+ngồi tù	1
 ngồi xổm
 ngồi yên
-ngổn ngang
+ngổn ngang	2
 ngỗ nghịch
-ngỗ ngược
+ngỗ ngược	1
 ngộ nghĩnh
 ngộ nhận
 ngộ độc
@@ -10295,7 +10302,7 @@ ngột ngạt
 ngớ ngẩn
 ngờ kép
 ngờ ngợ
-ngờ vực
+ngờ vực	2
 ngờ đơn
 ngời ngời
 ngỡ ngàng
@@ -10307,7 +10314,7 @@ ngục tốt
 ngụy biện
 ngụy khoa học
 ngụy quân tử
-ngụy trang
+ngụy trang	1
 ngụy tạo
 ngụy đời
 ngủ chay
@@ -10363,28 +10370,28 @@ nha đam
 nhai lại
 nham hiểm
 nham nhở
-nham thạch
+nham thạch	1
 nhan nhản
-nhan sắc
-nhan đề
-nhanh chóng
+nhan sắc	1
+nhan đề	1
+nhanh chóng	9
 nhanh lên
 nhanh nhạy
 nhanh nhảu
-nhanh nhẹn
+nhanh nhẹn	1
 nhanh trí
 nhao nhác
 nhau tiền đạo
 nhem nhuốc
 nhem nhẻm
-nheo nhóc
+nheo nhóc	1
 nhi hoá
 nhi hóa
 nhi khoa
 nhi đồng
 nhiên hậu
 nhiên liệu
-nhiêu khê
+nhiêu khê	1
 nhiếp chính
 nhiếp hộ tuyến
 nhiếp ảnh
@@ -10400,8 +10407,8 @@ nhiễu loạn
 nhiễu nhương
 nhiễu sự
 nhiệm kì
-nhiệm kỳ
-nhiệm vụ
+nhiệm kỳ	5
+nhiệm vụ	14
 nhiệt biểu
 nhiệt giai
 nhiệt hoá học
@@ -10423,15 +10430,15 @@ nhiệt đới
 nho gia
 nho khô
 nho lâm
-nho nhã
-nho nhỏ
+nho nhã	1
+nho nhỏ	1
 nhon nhón
 nhon nhỏn
 nhong nhong
 nhong nhóng
-nhu cầu
+nhu cầu	5
 nhu liệu
-nhu mì
+nhu mì	2
 nhu nhược
 nhu thuật
 nhu yếu
@@ -10447,56 +10454,56 @@ nhuốc nha
 nhà binh
 nhà buôn
 nhà báo
-nhà bè
+nhà bè	1
 nhà băng
 nhà bạt
 nhà bếp
 nhà chọc trời
 nhà chứa
 nhà cầu
-nhà cửa
+nhà cửa	4
 nhà dây thép
 nhà dòng
 nhà ga
-nhà giam
+nhà giam	2
 nhà giàu mới nổi
 nhà giáo
 nhà giả kim
 nhà giữ trẻ
-nhà hàng
+nhà hàng	15
 nhà hát
 nhà hảo tâm
 nhà khách
 nhà kính
 nhà lá
 nhà lầu
-nhà máy
+nhà máy	1
 nhà máy lọc dầu
 nhà máy điện
 nhà nghề
-nhà nghỉ
+nhà nghỉ	6
 nhà nguyện
 nhà ngươi
 nhà nhà
 nhà nông
-nhà nước
+nhà nước	23
 nhà quân
-nhà quê
-nhà rường
+nhà quê	2
+nhà rường	2
 nhà sàn
 nhà sách
 nhà sư
 nhà thi đấu
 nhà thuốc
-nhà thơ
+nhà thơ	1
 nhà thương
 nhà thương điên
 nhà thổ
-nhà thờ
+nhà thờ	1
 nhà tranh
 nhà trường
 nhà trẻ
-nhà trọ
+nhà trọ	3
 nhà tu
 nhà táng
 nhà tù
@@ -10504,12 +10511,12 @@ nhà tư tưởng
 nhà tắm
 nhà vàng
 nhà vô địch
-nhà văn
+nhà văn	2
 nhà văn hoá
-nhà vườn
+nhà vườn	1
 nhà vệ sinh
-nhà xe
-nhà xuất bản
+nhà xe	1
+nhà xuất bản	1
 nhà xác
 nhà xí
 nhà ăn
@@ -10521,7 +10528,7 @@ nhàn rỗi
 nhào lộn
 nhàu nhĩ
 nhá máy
-nhá nhem
+nhá nhem	2
 nhác thấy
 nháo nhào
 nháo nhác
@@ -10536,12 +10543,12 @@ nhâm nhi
 nhân bản
 nhân chưng
 nhân chủng học
-nhân chứng
+nhân chứng	6
 nhân cách
-nhân công
-nhân danh
+nhân công	1
+nhân danh	1
 nhân duyên
-nhân dân
+nhân dân	9
 nhân dân tệ
 nhân dịp
 nhân dục
@@ -10579,7 +10586,7 @@ nhân thọ
 nhân thực
 nhân tiện
 nhân trung
-nhân tài
+nhân tài	1
 nhân tình
 nhân tính
 nhân tướng học
@@ -10588,22 +10595,22 @@ nhân tế bào
 nhân tố
 nhân từ
 nhân tử
-nhân viên
-nhân văn
+nhân viên	13
+nhân văn	4
 nhân văn học
-nhân vật
+nhân vật	5
 nhân xưng
 nhân ái
-nhân đạo
+nhân đạo	2
 nhã nhạc
 nhã nhặn
 nhã ý
 nhãn cầu
-nhãn hiệu
+nhãn hiệu	2
 nhãn nhục
 nhè nhẹ
-nhìn nhận
-nhìn thấy
+nhìn nhận	2
+nhìn thấy	2
 nhí nhảnh
 nhí nhố
 nhòm ngó
@@ -10621,24 +10628,24 @@ nhún nhường
 nhút nhát
 nhăm nhe
 nhăn nhó
-nhăn nhở
+nhăn nhở	1
 nhũ chấp
 nhũ danh
 nhũ hoa
 nhũ hương
 nhũ mẫu
 nhũ tương
-nhũ đá
+nhũ đá	3
 nhũ ảnh
 nhũn nhặn
-nhũng nhiễu
+nhũng nhiễu	1
 nhơ bẩn
 như gió
 như nhau
 như thế
 như thể
-như vậy
-như ý
+như vậy	19
+như ý	1
 như đúng rồi
 nhưng mà
 nhường nhịn
@@ -10649,7 +10656,7 @@ nhược thán
 nhược thị
 nhược tiểu
 nhược trương
-nhược điểm
+nhược điểm	1
 nhạc chuông
 nhạc chế
 nhạc công
@@ -10671,7 +10678,7 @@ nhạc vàng
 nhạc điện tử
 nhạc đỏ
 nhạt nhoà
-nhạt nhòa
+nhạt nhòa	1
 nhạt nhùng
 nhạt nhẽo
 nhạt thếch
@@ -10687,7 +10694,7 @@ nhảy cừu
 nhảy dây
 nhảy dù
 nhảy dựng
-nhảy múa
+nhảy múa	1
 nhảy mũi
 nhảy ngựa
 nhảy nhót
@@ -10695,23 +10702,23 @@ nhảy vọt
 nhảy xa
 nhấm nháp
 nhấn chuột
-nhấn mạnh
+nhấn mạnh	2
 nhấp chuột
-nhấp nháy
+nhấp nháy	1
 nhấp nhô
 nhấp nhỏm
 nhấp nhổm
 nhất cử nhất động
-nhất là
+nhất là	9
 nhất nhì
-nhất quyết
+nhất quyết	3
 nhất quán
-nhất thiết
+nhất thiết	1
 nhất thành bất biến
 nhất thời
 nhất trí
 nhất tề
-nhất định
+nhất định	3
 nhầm lẫn
 nhẩn nha
 nhẩy dựng
@@ -10724,21 +10731,21 @@ nhậm chức
 nhận biết
 nhận chân
 nhận diện
-nhận dạng
+nhận dạng	1
 nhận ra
 nhận thấy
-nhận thức
+nhận thức	2
 nhận thức luận
 nhận xét
-nhận định
-nhập cuộc
-nhập cư
+nhận định	6
+nhập cuộc	1
+nhập cư	1
 nhập cảng
 nhập cảnh
 nhập hội
-nhập khẩu
+nhập khẩu	2
 nhập môn
-nhập ngũ
+nhập ngũ	2
 nhập nhằng
 nhập siêu
 nhập thành
@@ -10755,7 +10762,7 @@ nhật báo
 nhật kì
 nhật kí
 nhật kí web
-nhật ký
+nhật ký	6
 nhật ký web
 nhật kỳ
 nhật san
@@ -10763,11 +10770,11 @@ nhật thực
 nhật triều
 nhật trình
 nhật tâm
-nhậu nhẹt
+nhậu nhẹt	2
 nhắc lại
-nhắc nhở
+nhắc nhở	2
 nhắm chừng
-nhắm mắt
+nhắm mắt	1
 nhắm mắt nhắm mũi
 nhắm nghiền
 nhắn gửi
@@ -10777,8 +10784,8 @@ nhặng xị
 nhặt nhạnh
 nhẹ dạ
 nhẹ hều
-nhẹ nhàng
-nhẹ nhõm
+nhẹ nhàng	5
+nhẹ nhõm	2
 nhẹ như lông hồng
 nhẹ tay
 nhẹ tênh
@@ -10800,13 +10807,13 @@ nhị đực
 nhịp nhàng
 nhịp điệu
 nhịp độ
-nhọc nhằn
-nhỏ bé
+nhọc nhằn	1
+nhỏ bé	3
 nhỏ gọn
 nhỏ lẻ
 nhỏ nhen
 nhỏ nhoi
-nhỏ nhắn
+nhỏ nhắn	1
 nhỏ nhặt
 nhỏ nhẹ
 nhỏ thó
@@ -10819,7 +10826,7 @@ nhồi nhét
 nhồi sọ
 nhồm nhoàm
 nhổ giò
-nhộn nhịp
+nhộn nhịp	2
 nhớ nhung
 nhớ ra
 nhớ đời
@@ -10881,7 +10888,7 @@ nuối tiếc
 nuốt chửng
 nuốt lời
 nàng thơ
-nàng tiên
+nàng tiên	1
 nàng tiên cá
 nào giờ
 nào ngờ
@@ -10889,14 +10896,14 @@ này nọ
 ná thở
 nác méng
 náo loạn
-náo nhiệt
-náo nức
+náo nhiệt	1
+náo nức	1
 náo động
 nát rượu
 nâng bi
-nâng cao
+nâng cao	1
 nâng cấp
-nâng niu
+nâng niu	1
 nâng đỡ
 não bộ
 não cá vàng
@@ -10927,13 +10934,13 @@ nín nhịn
 nín thinh
 níu kéo
 nòi giống
-nòng cốt
+nòng cốt	1
 nòng nọc
 nòng trơn
-nói chung
-nói chuyện
+nói chung	3
+nói chuyện	9
 nói chơi
-nói dối
+nói dối	1
 nói gì thì nói
 nói hươu nói vượn
 nói khoác
@@ -10944,16 +10951,16 @@ nói láo
 nói lậm
 nói móc
 nói ngọng
-nói nhỏ
+nói nhỏ	1
 nói này nói kia
-nói năng
+nói năng	1
 nói phét
-nói riêng
+nói riêng	2
 nói ru
 nói sạo
 nói thách
 nói thầm
-nói thẳng
+nói thẳng	1
 nói trắng ra
 nói vã bọt mép
 nói xấu
@@ -10968,7 +10975,7 @@ nón lưỡi trai
 nón mê
 nón mũ
 nón quai thao
-nóng bỏng
+nóng bỏng	1
 nóng chảy
 nóng giận
 nóng hổi
@@ -10982,7 +10989,7 @@ nóng tính
 nóng vội
 nô dịch
 nô lệ
-nô nức
+nô nức	2
 nô tài
 nô tì
 nô đùa
@@ -10994,10 +11001,10 @@ nôn nả
 nông choèn
 nông cạn
 nông cụ
-nông dân
+nông dân	4
 nông gia
 nông học
-nông nghiệp
+nông nghiệp	2
 nông nghiệp hữu cơ
 nông nghiệp thông minh
 nông nhàn
@@ -11005,9 +11012,9 @@ nông nô
 nông nổi
 nông nỗi
 nông phu
-nông sản
+nông sản	4
 nông sợt
-nông thôn
+nông thôn	7
 nông thôn mới
 nông trường
 nông trại
@@ -11015,7 +11022,7 @@ núc nác
 núi lửa
 núi ngầm
 núi non
-núi rừng
+núi rừng	2
 núi sông
 núm vú
 núm vú giả
@@ -11027,20 +11034,20 @@ năm châu bốn bể
 năm học
 năm mười
 năm mới
-năm ngoái
+năm ngoái	2
 năm nhuận
-năm tháng
+năm tháng	3
 năm thì mười hoạ
 năm thì mười họa
 năm tài chính
 năm xưa
 năm ánh sáng
 năn ngọt
-năn nỉ
+năn nỉ	1
 năng khiếu
 năng lượng
 năng lượng hoạt hoá
-năng lực
+năng lực	4
 năng nổ
 năng suất
 năng động
@@ -11048,13 +11055,13 @@ nơ bướm
 nơi chốn
 nơi nơi
 nơi sinh
-nơm nớp
+nơm nớp	1
 nưng niu
 nương long
 nương náu
 nương thân
 nương tử
-nước biển
+nước biển	1
 nước bước
 nước bọt
 nước chanh
@@ -11066,14 +11073,14 @@ nước cất
 nước cống
 nước cốt dừa
 nước cứng
-nước da
+nước da	2
 nước dãi
 nước dùng
 nước dừa
 nước giải
 nước giải khát
 nước gạo
-nước hoa
+nước hoa	1
 nước hàng
 nước khoáng
 nước kiệu
@@ -11085,23 +11092,23 @@ nước lạnh
 nước lọc
 nước miếng
 nước muối
-nước máy
+nước máy	1
 nước mía
 nước mũi
-nước mắm
-nước mắt
+nước mắm	3
+nước mắt	13
 nước mắt cá sấu
-nước mặn
+nước mặn	3
 nước mẹ
-nước ngoài
-nước ngọt
+nước ngoài	17
+nước ngọt	1
 nước ngọt có ga
 nước nhà
 nước non
 nước nôi
 nước nặng
 nước phèn
-nước ròng
+nước ròng	1
 nước rút
 nước rửa tay
 nước suối
@@ -11113,7 +11120,7 @@ nước tiểu
 nước tro
 nước trắng
 nước tăng lực
-nước tương
+nước tương	1
 nước uống
 nước xuýt
 nước xáo
@@ -11131,15 +11138,15 @@ nước ối
 nướng lu
 nườm nượp
 nạ dòng
-nạn nhân
+nạn nhân	16
 nạnh nùng
 nạo bạt
-nạo vét
+nạo vét	1
 nạp điện
 nản chí
 nản lòng
 nảy nở
-nảy sinh
+nảy sinh	3
 nấm báo mưa
 nấm hương
 nấm kim châm
@@ -11151,18 +11158,18 @@ nấm rơm
 nấm tràm
 nấm tuyết
 nấm đầu khỉ
-nấn ná
+nấn ná	1
 nấu bếp
 nấu chảy
-nấu nướng
-nấu ăn
+nấu nướng	2
+nấu ăn	1
 nắc nẻ
-nắm bắt
+nắm bắt	1
 nắm giữ
 nắm lấy
 nắm đấm
 nắn dòng
-nắn nót
+nắn nót	1
 nắng chói
 nắng nỏ
 nắng ấm
@@ -11170,14 +11177,14 @@ nắp bình xăng
 nắp ấm
 nằm lòng
 nằm mơ
-nằm vùng
+nằm vùng	1
 nằm xuống
 nằng nặc
-nặc danh
+nặc danh	3
 nặng lòng
-nặng lời
-nặng nhọc
-nặng nề
+nặng lời	1
+nặng nhọc	1
+nặng nề	3
 nặng tai
 nặng trịch
 nặng vía
@@ -11191,8 +11198,8 @@ nề hà
 nề nếp
 nền móng
 nền nã
-nền nếp
-nền tảng
+nền nếp	1
+nền tảng	1
 nể nang
 nệm hơi
 nệm xe
@@ -11207,11 +11214,11 @@ nối chữ
 nối dòng
 nối dõi
 nối gót
-nối liền
+nối liền	5
 nối lại
 nối nghiệp
 nối ngôi
-nối tiếp
+nối tiếp	1
 nối từ
 nốt chu sa
 nốt ruồi
@@ -11232,27 +11239,27 @@ nồng nặc
 nồng độ
 nồng ấm
 nổ não
-nổi bật
+nổi bật	5
 nổi cơn tam bành
-nổi cộm
+nổi cộm	1
 nổi danh
 nổi dậy
 nổi giận
 nổi loạn
 nổi nênh
-nổi tiếng
+nổi tiếng	7
 nổi trội
-nỗ lực
+nỗ lực	4
 nỗi niềm
 nội bào
 nội bào tử
 nội bệnh lí
 nội bệnh lý
-nội bộ
+nội bộ	3
 nội chiến
 nội chất
 nội các
-nội dung
+nội dung	10
 nội gián
 nội khoa
 nội khí quản
@@ -11263,7 +11270,7 @@ nội san
 nội sinh
 nội soi
 nội thuỷ
-nội thành
+nội thành	3
 nội thương
 nội thất
 nội thị
@@ -11279,11 +11286,11 @@ nội tâm mạc
 nội tại
 nội tạng
 nội tỉnh
-nội vụ
+nội vụ	1
 nội y
 nội ô
 nội đô
-nội địa
+nội địa	2
 nội độc tố
 nội động từ
 nội ứng
@@ -11304,7 +11311,7 @@ nứt nẻ
 nửa chừng
 nửa nạc nửa mỡ
 nửa vời
-nửa đêm
+nửa đêm	2
 nửa đời
 nữ cai trị
 nữ chính
@@ -11313,7 +11320,7 @@ nữ công gia chánh
 nữ giới
 nữ hoàng
 nữ quyền
-nữ sinh
+nữ sinh	3
 nữ thần
 nữ trang
 nữ tu
@@ -11334,7 +11341,7 @@ oai vệ
 oan gia
 oan hồn
 oan khiên
-oan nghiệt
+oan nghiệt	1
 oan trái
 oanh liệt
 oanh tạc
@@ -11393,7 +11400,7 @@ phi lí
 phi lộ
 phi lợi nhuận
 phi mã
-phi nghĩa
+phi nghĩa	5
 phi ngã
 phi phàm
 phi pháp
@@ -11408,7 +11415,7 @@ phi thực dân hóa
 phi tiêu
 phi toàn cầu hoá
 phi toàn cầu hóa
-phi trường
+phi trường	2
 phi tần
 phi vật thể
 phi vụ
@@ -11430,11 +11437,11 @@ phim tài liệu
 phim ảnh
 phiên bản
 phiên chế
-phiên dịch
+phiên dịch	1
 phiên phiến
 phiên thiết
 phiên âm
-phiêu lưu
+phiêu lưu	1
 phiêu lưu kí
 phiêu lưu ký
 phiếm chỉ
@@ -11453,24 +11460,24 @@ phiền lòng
 phiền muộn
 phiền nhiễu
 phiền não
-phiền phức
+phiền phức	1
 phiền toái
 pho mát
 pho tượng
 phong ba
-phong bì
+phong bì	1
 phong cách
-phong cảnh
+phong cảnh	1
 phong cấp
 phong cầm
 phong hoá
 phong hóa
-phong kiến
+phong kiến	1
 phong lan
 phong lưu
 phong nhã
 phong phanh
-phong phú
+phong phú	5
 phong sát
 phong sương
 phong thanh
@@ -11479,20 +11486,20 @@ phong thái
 phong thánh
 phong thấp
 phong thần
-phong thổ
+phong thổ	1
 phong thủy
 phong toả
-phong trào
+phong trào	12
 phong trần
 phong tình
 phong tước
-phong tỏa
-phong tục
+phong tỏa	1
+phong tục	3
 phong tục tập quán
 phong vương
 phong vị
 phong độ
-phu nhân
+phu nhân	1
 phu phen
 phu phụ
 phu quân
@@ -11504,26 +11511,26 @@ phàm phu
 phàm ăn
 phàm ăn tục uống
 phàn nàn
-phành phạch
+phành phạch	1
 phá bĩnh
 phá bản
-phá bỏ
+phá bỏ	2
 phá cỗ
 phá gia chi tử
 phá giá
 phá giới
-phá hoại
+phá hoại	1
 phá huỷ
 phá hủy
 phá lấu
 phá nước
-phá phách
+phá phách	1
 phá rừng
-phá sản
+phá sản	1
 phá thai
 phá trận
 phá vỡ
-phá án
+phá án	3
 phá đám
 phá đảo
 phác hoạ
@@ -11541,21 +11548,21 @@ phái đẹp
 phán quyết
 phán xét
 phán xử
-phán đoán
-pháo binh
+phán đoán	4
+pháo binh	1
 pháo bông
 pháo hoa
 pháo lồng
 pháo lủi
 pháo tay
 pháo đài
-pháp chế
+pháp chế	1
 pháp danh
 pháp gia
 pháp luân
-pháp luật
+pháp luật	15
 pháp lí
-pháp lý
+pháp lý	4
 pháp lệnh
 pháp nhân
 pháp quyền
@@ -11566,19 +11573,19 @@ pháp y
 pháp điển
 pháp điển hoá
 pháp điển hóa
-phát biểu
+phát biểu	2
 phát bệnh
 phát cuồng
 phát dục
 phát giác
-phát hiện
+phát hiện	25
 phát hoả
-phát huy
-phát hành
+phát huy	1
+phát hành	1
 phát kiến
 phát lưu
 phát lộ
-phát minh
+phát minh	1
 phát ngôn
 phát ngôn viên
 phát nổ
@@ -11587,17 +11594,17 @@ phát sinh
 phát sóng
 phát thanh
 phát thanh viên
-phát triển
+phát triển	21
 phát tác
-phát tán
-phát xít
+phát tán	1
+phát xít	3
 phát âm
 phát điên
 phát điện
 phát đạt
-phát động
+phát động	2
 phát ốm
-phân biệt
+phân biệt	1
 phân biệt vùng miền
 phân biệt đối xử
 phân bua
@@ -11606,7 +11613,7 @@ phân bón
 phân bố
 phân bổ
 phân chia
-phân công
+phân công	2
 phân công lao động
 phân giải
 phân hiệu
@@ -11619,14 +11626,14 @@ phân hội
 phân khoa
 phân khối
 phân li
-phân loại
+phân loại	1
 phân loại học
 phân loại sinh học
 phân lưu
 phân minh
-phân nửa
+phân nửa	1
 phân phát
-phân phối
+phân phối	1
 phân quyền
 phân rã
 phân rã alpha
@@ -11638,7 +11645,7 @@ phân thân
 phân tán
 phân tâm
 phân tâm học
-phân tích
+phân tích	9
 phân từ
 phân từ hiện tại
 phân từ quá khứ
@@ -11667,7 +11674,7 @@ phét lác
 phê bình
 phê chuẩn
 phê cỏ
-phê duyệt
+phê duyệt	7
 phê phán
 phê điểm
 phên dậu
@@ -11680,23 +11687,23 @@ phìa tạo
 phí hoài
 phí phạm
 phí tổn
-phò mã
+phò mã	1
 phòng bệnh
 phòng bị
-phòng chống
+phòng chống	8
 phòng hộ
 phòng khi
 phòng khách
-phòng khám
+phòng khám	1
 phòng không
-phòng mạch
+phòng mạch	1
 phòng mổ
 phòng ngủ
 phòng ngừa
 phòng thân
 phòng thí nghiệm
-phòng thủ
-phòng tránh
+phòng thủ	2
+phòng tránh	1
 phòng tuyến
 phòng tắm
 phòng tắm hơi
@@ -11706,7 +11713,7 @@ phòng xa
 phòng ăn
 phòng đôi
 phòng ốc
-phó chủ tịch
+phó chủ tịch	7
 phó giám đốc
 phó giáp
 phó giáp trạng
@@ -11714,7 +11721,7 @@ phó hiệu trưởng
 phó mát
 phó mặc
 phó nháy
-phó thác
+phó thác	1
 phó thủ tướng
 phó tế
 phó từ
@@ -11723,17 +11730,17 @@ phó đô đốc
 phó đề đốc
 phóng hoả
 phóng hỏa
-phóng khoáng
-phóng lợn
+phóng khoáng	1
+phóng lợn	1
 phóng sinh
-phóng sự
+phóng sự	4
 phóng thanh
 phóng thích
 phóng tinh
 phóng tác
 phóng túng
 phóng uế
-phóng viên
+phóng viên	7
 phóng xạ
 phóng điện
 phóng đãng
@@ -11751,8 +11758,8 @@ phù chú
 phù du
 phù dâu
 phù hiệu
-phù hộ
-phù hợp
+phù hộ	1
+phù hợp	8
 phù nề
 phù phiếm
 phù rể
@@ -11775,13 +11782,13 @@ phúc hậu
 phúc khảo
 phúc lợi
 phúc mạc
-phúc thẩm
+phúc thẩm	1
 phúc tra
 phúc xạ
 phúc âm
 phúc đức
 phúng phính
-phăm phăm
+phăm phăm	1
 phăng phăng
 phăng teo
 phũ phàng
@@ -11789,28 +11796,28 @@ phơi bày
 phơi nhiễm
 phơi nắng
 phương chi
-phương châm
+phương châm	1
 phương diện
 phương hướng
 phương hại
 phương ngôn
-phương ngữ
+phương ngữ	1
 phương ngữ học
 phương phi
-phương pháp
+phương pháp	4
 phương pháp luận
 phương sách
-phương thức
+phương thức	3
 phương thức cấu âm
 phương thức sản xuất
-phương tiện
+phương tiện	3
 phương tiện giao thông
 phương trình
 phương trình hoá học
 phương trình tham số
 phương trình tổng quát
 phương trình vi phân
-phương án
+phương án	16
 phường hội
 phượng hoàng
 phượng vĩ
@@ -11820,12 +11827,12 @@ phạm nhân
 phạm pháp
 phạm thượng
 phạm trù
-phạm tội
+phạm tội	1
 phạm vi
 phạm vi công cộng
 phả hệ
 phải biết
-phải chăng
+phải chăng	1
 phải cái
 phải gió
 phải hôn
@@ -11834,16 +11841,16 @@ phải lòng
 phản anh hùng
 phản biện
 phản bác
-phản bội
+phản bội	1
 phản chiến
 phản chiếu
 phản chứng
 phản cách mạng
-phản công
+phản công	2
 phản cảm
 phản diện
 phản hạt
-phản hồi
+phản hồi	1
 phản kháng
 phản loạn
 phản lưới nhà
@@ -11855,32 +11862,32 @@ phản tư
 phản tỉnh
 phản vật chất
 phản vệ
-phản xạ
-phản ánh
+phản xạ	1
+phản ánh	2
 phản đòn
 phản đế
 phản đề
 phản địa đàng
-phản đối
-phản động
+phản đối	2
+phản động	1
 phản ảnh
-phản ứng
+phản ứng	4
 phản ứng cộng
 phản ứng hoá học
 phản ứng hóa học
 phản ứng thế
 phảng phất
 phấn chấn
-phấn khích
+phấn khích	1
 phấn khởi
 phấn sáp
 phấn tiên
-phấn đấu
+phấn đấu	1
 phấp phới
 phất phơ
 phần cứng
-phần lớn
-phần mềm
+phần lớn	6
+phần mềm	4
 phần mềm có hại
 phần mềm xấu
 phần mộ
@@ -11889,18 +11896,18 @@ phần nào
 phần phụ
 phần thưởng
 phần trăm
-phần tử
+phần tử	1
 phần đông
-phẩm chất
+phẩm chất	1
 phẩm cách
 phẩm giá
 phẩm hàm
 phẩm trật
 phẩm vật
-phẫn chí
-phẫn nộ
+phẫn chí	1
+phẫn nộ	1
 phẫn uất
-phẫu thuật
+phẫu thuật	4
 phẫu thuật thẩm mĩ
 phẫu thuật thẩm mỹ
 phẫu thuật tạo hình
@@ -11915,7 +11922,7 @@ phẳng lặng
 phẳng phiu
 phế bào
 phế cầu khuẩn
-phế liệu
+phế liệu	2
 phế nang
 phế phẩm
 phế quản
@@ -11929,14 +11936,14 @@ phọt cứt
 phọt phẹt
 phỏng dịch
 phỏng sinh học
-phỏng vấn
+phỏng vấn	3
 phỏng đoán
 phố cổ
-phố phường
+phố phường	1
 phố tàu
 phố xá
 phối cảnh
-phối hợp
+phối hợp	3
 phối ngẫu
 phốp pháp
 phồn hoa
@@ -11944,10 +11951,10 @@ phồn thể
 phồn thịnh
 phồn thực
 phồn vinh
-phổ biến
-phổ cập
+phổ biến	5
+phổ cập	1
 phổ quát
-phổ thông
+phổ thông	3
 phổ thông thoại
 phổng phao
 phớt lờ
@@ -11961,9 +11968,9 @@ phụ công
 phụ cận
 phụ gia
 phụ giáo
-phụ giúp
+phụ giúp	1
 phụ hoạ
-phụ huynh
+phụ huynh	1
 phụ hệ
 phụ họa
 phụ khoa
@@ -11973,13 +11980,13 @@ phụ lòng
 phụ lưu
 phụ lục
 phụ mẫu
-phụ nữ
+phụ nữ	19
 phụ phí
 phụ phẩm
 phụ sản
-phụ thuộc
+phụ thuộc	1
 phụ thân
-phụ trách
+phụ trách	6
 phụ trương
 phụ trội
 phụ trợ
@@ -11995,15 +12002,15 @@ phục chế
 phục dựng
 phục hưng
 phục hồi
-phục kích
+phục kích	1
 phục nguyên
 phục quốc
 phục sinh
 phục sức
 phục thù
 phục tùng
-phục viên
-phục vụ
+phục viên	1
+phục vụ	6
 phụng dưỡng
 phụng hoàng
 phụng mệnh
@@ -12019,7 +12026,7 @@ phủ định
 phức cảm
 phức hợp
 phức thể
-phức tạp
+phức tạp	11
 phức tạp hoá
 pin sạc
 pê phở
@@ -12028,42 +12035,42 @@ pít tông
 pơ mu
 qua cầu rút ván
 qua khỏi
-qua loa
-qua lại
+qua loa	1
+qua lại	1
 qua mắt
 qua mặt
 qua quýt
-qua đời
+qua đời	6
 quai bị
 quai nón
 quan chấp chính
 quan chế
 quan chức
-quan hệ
+quan hệ	22
 quan hệ sản xuất
 quan hệ tình dục
 quan họ
 quan lang
-quan liêu
+quan liêu	1
 quan lại
 quan ngại
 quan nhân
 quan niệm
 quan quân
-quan sát
+quan sát	2
 quan thiết
 quan to
 quan trắc
-quan trọng
-quan tài
+quan trọng	12
+quan tài	1
 quan tái
-quan tâm
+quan tâm	4
 quan viên
-quan điểm
+quan điểm	4
 quan ải
-quang cảnh
+quang cảnh	1
 quang cầu
-quang gánh
+quang gánh	1
 quang hoá học
 quang hóa học
 quang học
@@ -12079,7 +12086,7 @@ quang tử
 quang tử học
 quang vinh
 quang đãng
-quanh co
+quanh co	2
 quanh năm
 quanh quất
 quay cuồng
@@ -12089,36 +12096,36 @@ quay quắt
 quay tay
 quay trở
 quay xe
-quen biết
-quen thuộc
+quen biết	2
+quen thuộc	4
 quen thói
-qui luật
+qui luật	1
 qui phục
-qui trình
+qui trình	2
 qui tụ
 qui đầu
 quy chuẩn
-quy chế
-quy cách
+quy chế	1
+quy cách	2
 quy củ
-quy hoạch
+quy hoạch	1
 quy kết
 quy luật
 quy lát
-quy mô
+quy mô	1
 quy nạp
 quy phạm
 quy thuận
 quy trình
-quy tắc
+quy tắc	2
 quy tắc tam suất
 quy tụ
 quy y
 quy đầu
-quy định
+quy định	3
 quy đổi
 quy ước
-quyên góp
+quyên góp	1
 quyên sinh
 quyến dũ
 quyến luyến
@@ -12126,25 +12133,25 @@ quyến rũ
 quyến thuộc
 quyết chiến
 quyết chí
-quyết liệt
+quyết liệt	1
 quyết sách
 quyết thắng
-quyết toán
-quyết tâm
+quyết toán	2
+quyết tâm	4
 quyết đoán
-quyết định
+quyết định	34
 quyền công dân
 quyền cước
 quyền huynh thế phụ
 quyền hành
 quyền hạn
-quyền lợi
-quyền lực
+quyền lợi	5
+quyền lực	1
 quyền năng
 quyền pháp
 quyền thuật
 quyền thế
-quyền tác giả
+quyền tác giả	1
 quyền uy
 quyển hạ
 quyển thượng
@@ -12152,35 +12159,35 @@ quyển trung
 quà cáp
 quàng xiên
 quành quạch
-quày quả
+quày quả	1
 quá chén
 quá cảnh
 quá cố
 quá giang
 quá khích
-quá khứ
+quá khứ	3
 quá khứ phân từ
 quá lời
 quá mức
 quá quắt
-quá sức
+quá sức	1
 quá tay
 quá thể
-quá trình
+quá trình	4
 quá trớn
-quá trời
-quá tải
+quá trời	1
+quá tải	1
 quá xá
-quá đáng
+quá đáng	2
 quá đỗi
 quá độ
 quái gở
 quái lạ
 quái thai
 quái thú
-quái vật
+quái vật	1
 quái xế
-quái ác
+quái ác	1
 quái đản
 quán cà phê
 quán cóc
@@ -12201,32 +12208,32 @@ quân chủ lập hiến
 quân chủng
 quân cờ
 quân dân
-quân hàm
+quân hàm	1
 quân hành
 quân hạm
-quân khu
+quân khu	2
 quân lính
 quân lệnh
 quân lực
 quân nhân
 quân phiệt
-quân phục
+quân phục	2
 quân sĩ
 quân sư
-quân sự
+quân sự	1
 quân thù
 quân tình nguyện
 quân tử
 quân vương
 quân đoàn
-quân đội
+quân đội	5
 quây quần
-quét dọn
+quét dọn	2
 quê cũ
-quê hương
+quê hương	5
 quê mùa
-quê nhà
-quê quán
+quê nhà	1
+quê quán	2
 quên bẵng
 quên lãng
 quí hoá
@@ -12251,19 +12258,19 @@ quýnh quáng
 quạnh quẽ
 quạt máy
 quạt trần
-quạt điện
+quạt điện	1
 quạu quọ
 quạu đeo
 quả báo
-quả cảm
+quả cảm	1
 quả cầu tuyết
 quả mọng
 quả nhiên
 quả nhân
 quả phụ
 quả quyết
-quả tang
-quả thật
+quả tang	2
+quả thật	3
 quả thể
 quả thực
 quả văng
@@ -12272,32 +12279,32 @@ quản cơ
 quản gia
 quản giáo
 quản lí
-quản lý
+quản lý	21
 quản thủ
-quản trị
+quản trị	1
 quản tượng
 quảng bá
-quảng cáo
+quảng cáo	2
 quảng trường
 quảng đại
 quấn quýt
 quất hồng bì
 quấy phá
 quấy rầy
-quấy rối
-quần bò
+quấy rối	3
+quần bò	1
 quần chíp
-quần chúng
+quần chúng	2
 quần què
-quần quật
+quần quật	1
 quần sịp
-quần thể
+quần thể	1
 quần tây
 quần vợt
 quần xì
 quần yếm
-quần áo
-quần đùi
+quần áo	5
+quần đùi	2
 quần đảo
 quẫn bách
 quẫn trí
@@ -12317,24 +12324,24 @@ quị lụy
 quốc ca
 quốc doanh
 quốc dân
-quốc gia
+quốc gia	6
 quốc giáo
 quốc hiệu
 quốc hoa
-quốc huy
+quốc huy	1
 quốc học
 quốc hồn
 quốc hội
 quốc hữu hoá
 quốc hữu hóa
-quốc khánh
+quốc khánh	2
 quốc khố
 quốc kì
 quốc kỳ
-quốc lộ
+quốc lộ	11
 quốc ngữ
 quốc pháp
-quốc phòng
+quốc phòng	1
 quốc phụ
 quốc phục
 quốc quân
@@ -12345,10 +12352,10 @@ quốc thiều
 quốc thể
 quốc trưởng
 quốc táng
-quốc tế
+quốc tế	4
 quốc tế hoá
 quốc tế hóa
-quốc tịch
+quốc tịch	1
 quốc vương
 quốc vụ khanh
 quốc xã hoá
@@ -12370,26 +12377,26 @@ qụy lụy
 ra chơi
 ra dáng
 ra gì
-ra hiệu
+ra hiệu	1
 ra khơi
 ra khỏi
 ra lò
-ra lệnh
-ra mắt
-ra mặt
+ra lệnh	1
+ra mắt	1
+ra mặt	1
 ra phết
 ra ràng
 ra rả
-ra sao
+ra sao	7
 ra sức
-ra tay
+ra tay	2
 ra trò
 ra trận
 ra vẻ
 ra đa
 ra đi
 ra đi ô
-ra đời
+ra đời	4
 ranh con
 ranh giới
 ranh mãnh
@@ -12428,7 +12435,7 @@ roi vọt
 rong biển
 rong chơi
 rong kinh
-rong ruổi
+rong ruổi	1
 ru hời
 ru rú
 run rẩy
@@ -12455,33 +12462,33 @@ ruột thịt
 ruột thừa
 ruột tượng
 ruột để ngoài da
-rà soát
+rà soát	1
 ràn rạt
 ràn rụa
-ràng buộc
+ràng buộc	1
 ràng ràng
 rành mạch
 rành rành
-rành rẽ
-rành rọt
-rào cản
+rành rẽ	1
+rành rọt	1
+rào cản	1
 rào trước đón sau
 rác rưởi
 rác rến
-rách nát
+rách nát	2
 rách rưới
 rái cá
 ráng chiều
 ráng sức
-ráo riết
+ráo riết	1
 ráo trọi
 ráy tai
 râm bụt
-râm ran
+râm ran	1
 rân rấn
 râu dê
 râu mép
-râu quai nón
+râu quai nón	1
 râu ria
 rã rời
 rèn luyện
@@ -12500,26 +12507,26 @@ rình rập
 rích bố cu
 ríp pê
 ríu ra ríu rít
-ríu rít
-rò rỉ
+ríu rít	2
+rò rỉ	2
 ròng rã
 ròng ròng
-ròng rọc
+ròng rọc	1
 róc rách
 rón rén
 rôm rả
-rõ ràng
+rõ ràng	4
 rõ rệt
 rù quến
 rù rì
 rùm beng
-rùng mình
+rùng mình	2
 rùng rợn
 rú ga
 rúm ró
 rút cục
 rút gọn
-rút lui
+rút lui	1
 rút ruột
 răn dạy
 răn đe
@@ -12538,7 +12545,7 @@ rơi rụng
 rơm rác
 rơm rớm
 rưa rứa
-rưng rưng
+rưng rưng	1
 rước lễ
 rười rượi
 rườm rà
@@ -12559,7 +12566,7 @@ rạch ròi
 rạn nứt
 rạn san hô
 rạng ngời
-rạng rỡ
+rạng rỡ	2
 rạng đông
 rạo rực
 rạp chiếu bóng
@@ -12567,13 +12574,13 @@ rạp chiếu phim
 rạp hát
 rạp xiếc
 rả rích
-rải rác
+rải rác	1
 rảnh rang
-rảnh rỗi
+rảnh rỗi	1
 rất mực
 rầm rầm
 rầm rập
-rầm rộ
+rầm rộ	1
 rần rần
 rần rật
 rầu rĩ
@@ -12584,7 +12591,7 @@ rập rình
 rập rềnh
 rập rờn
 rập đầu
-rắc rối
+rắc rối	1
 rắc rỡ
 rắn chắc
 rắn cạp nia
@@ -12619,7 +12626,7 @@ rối bời
 rối loạn
 rối loạn cương dương
 rối ren
-rối rít
+rối rít	1
 rối trí
 rốp rẻng
 rốt cuộc
@@ -12633,7 +12640,7 @@ rồng rắn lên mây
 rồng rồng
 rỗi hơi
 rỗng tuếch
-rộn ràng
+rộn ràng	2
 rộn rã
 rộn rịp
 rộng cẳng
@@ -12641,18 +12648,18 @@ rộng lượng
 rộng lớn
 rộng mở
 rộng rinh
-rộng rãi
+rộng rãi	5
 rộng thênh thang
 rớt đài
 rờ rẫm
 rờ rệt
 rời khỏi
-rời rạc
+rời rạc	1
 rục rịch
-rụt rè
+rụt rè	1
 rủ rỉ
 rủ rỉ rù rì
-rủi ro
+rủi ro	1
 rủn chí
 rủng rỉnh
 rứt ruột
@@ -12676,12 +12683,12 @@ sa hoàng
 sa kê
 sa lầy
 sa môn
-sa mạc
+sa mạc	1
 sa mạc hoá
 sa mạc hóa
-sa ngã
+sa ngã	3
 sa sút
-sa sầm
+sa sầm	1
 sa thạch
 sa thải
 sa trường
@@ -12690,25 +12697,25 @@ sa đoạ
 sa đì
 sa đọa
 sai biệt
-sai bảo
+sai bảo	1
 sai khiến
-sai lầm
-sai phạm
+sai lầm	1
+sai phạm	10
 sai sót
 sai số
-sai trái
+sai trái	1
 sai vặt
 san hô
 san phẳng
-san sát
-san sẻ
+san sát	1
+san sẻ	1
 sang chấn
 sang ngang
 sang năm
 sang sảng
 sang số
-sang trọng
-sang tên
+sang trọng	1
+sang tên	1
 sanh nhật
 sanh nhựt
 sanh sản
@@ -12729,20 +12736,20 @@ sao đen
 sao đỏ
 sau chót
 sau cánh gà
-sau cùng
+sau cùng	3
 sau hết
 sau khi
 sau rốt
 sau sau
 sau tất cả
 sau đó
-say mê
+say mê	1
 say nắng
 say rượu
 say sóng
-say sưa
+say sưa	2
 say xe
-say xỉn
+say xỉn	1
 say đắm
 say độ cao
 se sẻ
@@ -12759,10 +12766,10 @@ sinh dục
 sinh gôm
 sinh hoá
 sinh hoá học
-sinh hoạt
+sinh hoạt	2
 sinh hóa
 sinh hóa học
-sinh học
+sinh học	2
 sinh học tiến hoá
 sinh học tiến hóa
 sinh khí
@@ -12773,13 +12780,13 @@ sinh linh
 sinh lão bệnh tử
 sinh lí
 sinh lí học
-sinh lý
+sinh lý	1
 sinh lý học
 sinh mạng
 sinh mệnh
 sinh ngữ
 sinh nhai
-sinh nhật
+sinh nhật	1
 sinh nhựt
 sinh non
 sinh phẩm
@@ -12789,7 +12796,7 @@ sinh ra
 sinh sôi
 sinh sản
 sinh sản hữu tính
-sinh sống
+sinh sống	2
 sinh sự
 sinh thiết
 sinh thành
@@ -12803,7 +12810,7 @@ sinh trưởng
 sinh tố
 sinh tồn
 sinh tử
-sinh viên
+sinh viên	11
 sinh vật
 sinh vật học
 sinh vật nhân sơ
@@ -12812,7 +12819,7 @@ sinh vật phù du
 sinh đôi
 sinh đẻ
 sinh đồ
-sinh động
+sinh động	1
 siêng năng
 siêu anh hùng
 siêu chỉnh
@@ -12830,7 +12837,7 @@ siêu phẩm
 siêu sao
 siêu thoát
 siêu thần
-siêu thị
+siêu thị	5
 siêu thực
 siêu tâm lí học
 siêu tâm lý học
@@ -12853,7 +12860,7 @@ siết chặt
 so bì
 so le
 so le trong
-so sánh
+so sánh	3
 so tài
 so đũa
 soi mói
@@ -12866,7 +12873,7 @@ song hành
 song hỉ
 song hỷ
 song le
-song ngữ
+song ngữ	1
 song phương
 song sinh
 song song
@@ -12886,7 +12893,7 @@ sum họp
 sung công
 sung huyết
 sung mãn
-sung sướng
+sung sướng	1
 sung sức
 sung túc
 suy biến
@@ -12899,12 +12906,12 @@ suy kiệt
 suy luận
 suy lí
 suy lý
-suy nghĩ
+suy nghĩ	10
 suy ngẫm
 suy nhược
 suy nhược thần kinh
 suy suyển
-suy thoái
+suy thoái	1
 suy tàn
 suy tính
 suy tôn
@@ -12913,9 +12920,9 @@ suy tưởng
 suy vi
 suy xét
 suy yếu
-suy đoán
+suy đoán	2
 suy đồi
-suôn sẻ
+suôn sẻ	1
 suýt nữa
 suất lĩnh
 suất thập
@@ -12924,14 +12931,14 @@ suất đội
 suối vàng
 suốt ngày
 suốt đời
-sà lan
+sà lan	7
 sài lang
 sàm ngôn
 sàm sỡ
 sàn diễn
 sàn nhà
 sàn sàn
-sàng lọc
+sàng lọc	1
 sành sõi
 sành sỏi
 sành điệu
@@ -12942,7 +12949,7 @@ sách dẫn
 sách giáo khoa
 sách gối đầu giường
 sách lược
-sách vở
+sách vở	1
 sách điện tử
 sám chi
 sám hối
@@ -12959,23 +12966,23 @@ sáng kiến
 sáng loáng
 sáng láng
 sáng lạng
-sáng lập
-sáng mắt
+sáng lập	2
+sáng mắt	1
 sáng ngời
 sáng nắng chiều mưa
-sáng suốt
-sáng sớm
+sáng suốt	2
+sáng sớm	1
 sáng sủa
 sáng trưng
-sáng tác
+sáng tác	1
 sáng tạo
-sáng tỏ
+sáng tỏ	1
 sánh vai
 sáo ngữ
 sáo nhỏ
 sáo rỗng
 sáp nhập
-sát cánh
+sát cánh	1
 sát gái
 sát hạch
 sát hại
@@ -12983,7 +12990,7 @@ sát khuẩn
 sát na
 sát nhân
 sát nhập
-sát nách
+sát nách	1
 sát nút
 sát phạt
 sát sanh
@@ -12999,7 +13006,7 @@ sâm bổ lượng
 sâm cầm
 sâm nhung
 sâm panh
-sân bay
+sân bay	2
 sân bay quốc tế
 sân bóng rổ
 sân bóng đá
@@ -13007,7 +13014,7 @@ sân chơi
 sân cỏ
 sân ga
 sân hận
-sân khấu
+sân khấu	1
 sân rồng
 sân thượng
 sân vận động
@@ -13019,11 +13026,11 @@ sâu nặng
 sâu róm
 sâu rộng
 sâu sát
-sâu sắc
+sâu sắc	2
 sâu thẳm
 sâu xa
 sâu đo
-sâu đậm
+sâu đậm	1
 sênh tiền
 sình sịch
 sính lễ
@@ -13034,7 +13041,7 @@ sò mai
 sò tai tượng
 sò điệp
 sòng bạc
-sòng phẳng
+sòng phẳng	1
 sóc bay
 sóc chuột
 sóc vọng
@@ -13053,9 +13060,9 @@ sóng âm
 sóng điện từ
 sô vanh
 sôi máu
-sôi nổi
+sôi nổi	5
 sôi sục
-sôi động
+sôi động	1
 sông băng
 sông ngòi
 sông suối
@@ -13087,29 +13094,29 @@ súng nước
 súng phun lửa
 súng sáu
 súng trường
-súng đạn
+súng đạn	2
 súp lơ
 sút giảm
 sút kém
 săm soi
-săn bắn
+săn bắn	1
 săn bắt
 săn chắc
 săn sóc
 săn đuổi
-săn đón
+săn đón	1
 sĩ diện
 sĩ hoạn
 sĩ nông công thương
 sĩ phu
-sĩ quan
+sĩ quan	5
 sĩ số
 sĩ tử
 sĩ đại phu
 sơ bộ
 sơ cấp
 sơ cấp cứu
-sơ hở
+sơ hở	1
 sơ khai
 sơ kì
 sơ kỳ
@@ -13118,14 +13125,14 @@ sơ mi
 sơ mi rơ mooc
 sơ ri
 sơ sinh
-sơ suất
+sơ suất	1
 sơ sài
 sơ sẩy
 sơ thẩm
 sơ tán
 sơ ý
 sơ đẳng
-sơ đồ
+sơ đồ	1
 sơn ca
 sơn cước
 sơn dương
@@ -13152,13 +13159,13 @@ sư hổ
 sư muội
 sư mẫu
 sư nương
-sư phạm
+sư phạm	1
 sư phụ
 sư thúc
 sư thầy
 sư tỉ
-sư tử
-sư đoàn
+sư tử	1
+sư đoàn	1
 sư đệ
 sưng húp
 sưu tầm
@@ -13175,9 +13182,9 @@ sượng trân
 sạch bách
 sạch nước cản
 sạch sành sanh
-sạch sẽ
+sạch sẽ	2
 sạo sục
-sạt lở
+sạt lở	9
 sạt lở đất
 sạt nghiệp
 sản giật
@@ -13185,12 +13192,12 @@ sản khoa
 sản kinh
 sản lượng
 sản nghiệp
-sản phẩm
-sản phụ
+sản phẩm	5
+sản phụ	1
 sản phụ khoa
 sản sinh
 sản vật
-sản xuất
+sản xuất	6
 sảng khoái
 sấm sét
 sấu đỏ
@@ -13210,7 +13217,7 @@ sắc bén
 sắc chỉ
 sắc lẻm
 sắc lệnh
-sắc màu
+sắc màu	1
 sắc mặt
 sắc nhọn
 sắc phong
@@ -13221,19 +13228,19 @@ sắc tố
 sắc tố đen
 sắc tộc
 sắc đẹp
-sắm sửa
-sắm vai
+sắm sửa	1
+sắm vai	1
 sắp sửa
 sắp tới
-sắp xếp
+sắp xếp	5
 sắp đặt
 sắt son
 sắt từ
 sẵn có
-sẵn lòng
-sẵn sàng
+sẵn lòng	1
+sẵn sàng	5
 sặc sỡ
-sặc sụa
+sặc sụa	1
 sẻ chia
 sẽ sàng
 sến sẩm
@@ -13259,15 +13266,15 @@ số hữu tỉ
 số hữu tỷ
 số không
 số khối
-số liệu
-số lượng
+số liệu	3
+số lượng	7
 số lẻ
 số mệnh
 số nguyên
 số nguyên tố
 số nhiều
 số phôn
-số phận
+số phận	6
 số phức
 số pi
 số thập phân
@@ -13293,11 +13300,11 @@ sống nhăn
 sống sót
 sống sượng
 sống thử
-sống động
+sống động	1
 sống đời
 sống ảo
 sốt phát ban
-sốt ruột
+sốt ruột	3
 sốt rét
 sốt sắng
 sốt vang
@@ -13308,34 +13315,34 @@ sổ hồng
 sổ mũi
 sổ sách
 sổ tay
-sổ đỏ
+sổ đỏ	2
 sỗ sàng
 sột soạt
 sớm muộn
 sớn sác
-sờ mó
+sờ mó	1
 sờ nặng
 sờ sẫm
-sờ sờ
+sờ sờ	1
 sở dĩ
 sở hữu
-sở hữu trí tuệ
+sở hữu trí tuệ	1
 sở thuộc
 sở thích
 sở thú
 sở trường
 sở trưởng
-sở tại
+sở tại	2
 sở đoản
 sở đoảng
 sởn gáy
 sởn sơ
-sợ hãi
+sợ hãi	3
 sợ sệt
 sợi huyết
 sục sạo
 sụn chêm
-sụp đổ
+sụp đổ	2
 sụt lún
 sụt sà sụt sịt
 sụt sịt
@@ -13343,7 +13350,7 @@ sủi cảo
 sủi dìn
 sủng ái
 sứ giả
-sứ mạng
+sứ mạng	1
 sứ mệnh
 sứ thần
 sứ đồ
@@ -13353,20 +13360,20 @@ sức hút
 sức khoẻ
 sức khoẻ tinh thần
 sức khoẻ tâm thần
-sức khỏe
+sức khỏe	12
 sức khỏe tinh thần
 sức khỏe tâm thần
-sức lao động
+sức lao động	2
 sức lực
-sức mạnh
-sức sống
+sức mạnh	4
+sức sống	2
 sức vóc
-sức ép
+sức ép	1
 sứt môi
 sứt mẻ
 sừng sỏ
-sừng sững
-sử dụng
+sừng sững	1
+sử dụng	13
 sử gia
 sử học
 sử kí
@@ -13377,11 +13384,11 @@ sử thi
 sử thần
 sử xanh
 sử địa
-sửa chữa
+sửa chữa	1
 sửa sang
-sửa soạn
+sửa soạn	3
 sửa đổi
-sửng sốt
+sửng sốt	2
 sửu nhi
 sữa bột
 sữa chua
@@ -13391,14 +13398,14 @@ sữa đậu nành
 sữa đặc
 sững sờ
 sự biến
-sự cố
-sự kiện
-sự nghiệp
-sự thật
+sự cố	2
+sự kiện	3
+sự nghiệp	4
+sự thật	7
 sự thực
 sự tình
 sự tích
-sự việc
+sự việc	2
 sự vật
 sự vụ
 sự đời
@@ -13411,14 +13418,14 @@ tai biến
 tai chua
 tai hoạ
 tai hại
-tai họa
+tai họa	1
 tai mắt
 tai nghe
-tai nạn
+tai nạn	2
 tai quái
 tai tiếng
 tai ách
-tai ương
+tai ương	1
 tam bảo
 tam cúc
 tam cương
@@ -13450,8 +13457,8 @@ tan rã
 tan trường
 tan tành
 tan tác
-tan tầm
-tan vỡ
+tan tầm	1
+tan vỡ	1
 tang chế
 tang chứng
 tang thương
@@ -13463,7 +13470,7 @@ tao phùng
 tao tác
 tay chân
 tay kiếm
-tay lái
+tay lái	1
 tay nải
 tay sai
 tay to
@@ -13472,7 +13479,7 @@ tay trên
 tay trắng
 tay trắng tay đen
 tay vịn
-tay áo
+tay áo	1
 te tua
 tha bổng
 tha hoá
@@ -13480,10 +13487,10 @@ tha hóa
 tha hồ
 tha ma
 tha phương cầu thực
-tha thiết
+tha thiết	1
 tha thẩn
 tha thủi
-tha thứ
+tha thứ	1
 tha tội
 tha động từ
 thai kì
@@ -13494,31 +13501,31 @@ thai sản
 tham chiến
 tham chiếu
 tham dục
-tham dự
-tham gia
-tham khảo
+tham dự	2
+tham gia	22
+tham khảo	3
 tham lam
 tham luận
-tham mưu
+tham mưu	5
 tham mưu trưởng
-tham nhũng
-tham quan
+tham nhũng	6
+tham quan	2
 tham số
 tham tài
 tham tàn
 tham vấn
-tham vọng
-tham ô
+tham vọng	2
+tham ô	1
 tham ăn
 than chì
 than củi
 than gỗ
 than hoạt tính
 than khóc
-than phiền
-than thở
+than phiền	1
+than thở	1
 than trách
-than vãn
+than vãn	1
 than ôi
 than đá
 thang bộ
@@ -13533,7 +13540,7 @@ thanh huyền
 thanh hỏi
 thanh khiết
 thanh liêm
-thanh long
+thanh long	1
 thanh lí
 thanh lịch
 thanh lọc sắc tộc
@@ -13546,7 +13553,7 @@ thanh ngang
 thanh ngã
 thanh nhã
 thanh nhạc
-thanh niên
+thanh niên	16
 thanh nặng
 thanh nữ
 thanh quản
@@ -13554,12 +13561,12 @@ thanh sắc
 thanh tao
 thanh thiên
 thanh thiên bạch nhật
-thanh thiếu niên
+thanh thiếu niên	1
 thanh thoát
 thanh thản
 thanh thế
-thanh toán
-thanh tra
+thanh toán	2
+thanh tra	2
 thanh tra viên
 thanh trùng
 thanh trừng
@@ -13585,34 +13592,34 @@ thao tác
 thao túng
 thay mặt
 thay phiên
-thay thế
+thay thế	1
 thay trời hành đạo
-thay vì
-thay đổi
+thay vì	2
+thay đổi	12
 the thé
 then chốt
-theo dõi
+theo dõi	28
 theo dõi liên lạc
 theo gót
-theo đuổi
+theo đuổi	1
 theo đòi
 thi ca
-thi công
-thi cử
+thi công	5
+thi cử	1
 thi hài
-thi hành
+thi hành	4
 thi hành án
 thi hào
 thi nhân
 thi phú
 thi sĩ
 thi thoảng
-thi thể
+thi thể	1
 thi thố
 thi triển
 thi vị
 thi đua
-thi đấu
+thi đấu	1
 thi đậu
 thi đỗ
 thin thít
@@ -13625,7 +13632,7 @@ thiên biến vạn hóa
 thiên bẩm
 thiên chủ
 thiên chức
-thiên cung
+thiên cung	1
 thiên cơ
 thiên cư
 thiên cầu
@@ -13639,7 +13646,7 @@ thiên hoá
 thiên hà
 thiên hướng
 thiên hướng tình dục
-thiên hạ
+thiên hạ	1
 thiên hạ đệ nhất
 thiên kim
 thiên kiến
@@ -13652,7 +13659,7 @@ thiên mệnh
 thiên nga
 thiên nga trắng
 thiên nhan
-thiên nhiên
+thiên nhiên	2
 thiên niên kỉ
 thiên niên kỷ
 thiên nữ
@@ -13679,7 +13686,7 @@ thiên tướng
 thiên tạo
 thiên tử
 thiên văn
-thiên văn học
+thiên văn học	1
 thiên vị
 thiên ái
 thiên ân
@@ -13687,7 +13694,7 @@ thiên điểu
 thiên đàng
 thiên đình
 thiên đô
-thiên đường
+thiên đường	1
 thiên đạo
 thiên để
 thiên đỉnh
@@ -13698,17 +13705,17 @@ thiên định
 thiêng liêng
 thiêu thân
 thiêu đốt
-thiết bị
+thiết bị	1
 thiết giáp
 thiết giáp hạm
-thiết kế
+thiết kế	5
 thiết kế đồ hoạ
 thiết kế đồ họa
-thiết lập
+thiết lập	1
 thiết nghĩ
 thiết quân luật
 thiết tha
-thiết thực
+thiết thực	1
 thiết trí
 thiết tưởng
 thiết yếu
@@ -13716,20 +13723,20 @@ thiết đãi
 thiếu da
 thiếu gia
 thiếu gì
-thiếu hụt
+thiếu hụt	1
 thiếu máu
 thiếu nam
 thiếu nhi
-thiếu niên
-thiếu nữ
+thiếu niên	1
+thiếu nữ	4
 thiếu phụ
-thiếu sót
+thiếu sót	4
 thiếu thốn
 thiếu tá
 thiếu tướng
 thiếu uý
 thiếu vắng
-thiếu úy
+thiếu úy	1
 thiền na
 thiền sư
 thiền trượng
@@ -13740,23 +13747,23 @@ thiển cận
 thiển ý
 thiểu não
 thiểu năng
-thiểu số
+thiểu số	1
 thiện chí
 thiện cảm
 thiện nguyện
 thiện nguyện viên
 thiện tai
 thiệt hại
-thiệt mạng
+thiệt mạng	2
 thiệt thòi
 thiệt tình
-thoai thoải
+thoai thoải	1
 thoi thóp
 thon thả
 thon von
 thong dong
 thong manh
-thong thả
+thong thả	1
 thoá mạ
 thoái chí
 thoái hoá
@@ -13773,27 +13780,27 @@ thoát vị
 thoát y
 thoát y vũ
 thoát ý
-thoăn thoắt
+thoăn thoắt	1
 thoả hiệp
 thoả mãn
 thoả thuê
 thoả thuận
 thoả thích
 thoả đáng
-thoải mái
+thoải mái	2
 thu dung
-thu dọn
-thu giữ
-thu gom
+thu dọn	1
+thu giữ	2
+thu gom	2
 thu góp
 thu gọn
-thu hoạch
-thu hút
-thu hồi
+thu hoạch	4
+thu hút	4
+thu hồi	3
 thu lu
 thu ngân
-thu nhận
-thu nhập
+thu nhận	1
+thu nhập	4
 thu nhặt
 thu nhỏ
 thu nạp
@@ -13805,7 +13812,7 @@ thu thủy
 thu tâm
 thu xếp
 thu âm
-thua kém
+thua kém	1
 thua thiệt
 thui chột
 thui thủi
@@ -13821,7 +13828,7 @@ thuyết giảng
 thuyết minh
 thuyết mạt thế
 thuyết nhất nguyên
-thuyết phục
+thuyết phục	3
 thuyết thông linh
 thuyết tiến hoá
 thuyết trình
@@ -13835,7 +13842,7 @@ thuyền phó
 thuyền quyên
 thuyền rồng
 thuyền tam bản
-thuyền trưởng
+thuyền trưởng	4
 thuyền viên
 thuyền độc mộc
 thuê bao
@@ -13851,7 +13858,7 @@ thuần phục
 thuần thục
 thuần túy
 thuận hòa
-thuận lợi
+thuận lợi	4
 thuận nghịch
 thuận tiện
 thuận từ
@@ -13871,14 +13878,14 @@ thuốc bổ
 thuốc cao
 thuốc cá
 thuốc lào
-thuốc lá
+thuốc lá	3
 thuốc lá điện tử
 thuốc lắc
 thuốc men
 thuốc mê
 thuốc mỡ
 thuốc nam
-thuốc phiện
+thuốc phiện	2
 thuốc súng
 thuốc thang
 thuốc tiên
@@ -13942,7 +13949,7 @@ thuỷ đậu
 thuỷ động lực học
 thài lài
 thành bại
-thành công
+thành công	10
 thành danh
 thành hoàng
 thành hệ
@@ -13951,43 +13958,43 @@ thành kiến
 thành kính
 thành luỹ
 thành lũy
-thành lập
+thành lập	9
 thành ngữ
-thành niên
-thành phần
+thành niên	3
+thành phần	2
 thành phẩm
-thành phố
+thành phố	19
 thành phố thuộc tỉnh
 thành quách
-thành quả
-thành thạo
-thành thật
+thành quả	3
+thành thạo	2
+thành thật	1
 thành thị
 thành thục
 thành thử
 thành thực
 thành trì
 thành tâm
-thành tích
+thành tích	2
 thành tín
 thành tố
 thành tựu
 thành uỷ
-thành viên
+thành viên	8
 thành văn
 thành ý
-thành đoàn
+thành đoàn	1
 thành đô
-thành đạt
-thành ủy
+thành đạt	2
+thành ủy	2
 thày lay
 thác nước
-thách thức
+thách thức	1
 thách đấu
-thái bình
+thái bình	3
 thái cực
 thái cực quyền
-thái dương
+thái dương	1
 thái dương quyển
 thái dụng
 thái giám
@@ -13997,30 +14004,30 @@ thái hậu
 thái quá
 thái trưởng công chúa
 thái tử
-thái độ
-thám hiểm
+thái độ	9
+thám hiểm	1
 thám hoa
 thám sát
 thám thính
-thám tử
+thám tử	86
 thán khí
-thán phục
+thán phục	1
 thán từ
 tháng ba
-tháng bảy
-tháng chín
-tháng chạp
+tháng bảy	1
+tháng chín	1
+tháng chạp	1
 tháng giêng
 tháng hai
-tháng mười
+tháng mười	1
 tháng mười hai
 tháng mười một
 tháng một
 tháng ngày
-tháng năm
+tháng năm	1
 tháng sáu
-tháng tám
-tháng tư
+tháng tám	3
+tháng tư	1
 thánh ca
 thánh chỉ
 thánh cả
@@ -14038,15 +14045,15 @@ thánh tích
 thánh tượng
 thánh đường
 thánh địa
-tháo chạy
-tháo dỡ
-tháo gỡ
+tháo chạy	1
+tháo dỡ	2
+tháo gỡ	7
 tháo thân
 tháo vát
 tháp dinh dưỡng
 tháp dân số
 tháp ngà
-tháp tùng
+tháp tùng	1
 thát lát
 tháu đấm
 thâm căn cố đế
@@ -14055,12 +14062,12 @@ thâm hụt
 thâm kim
 thâm nhiễm
 thâm nho
-thâm nhập
-thâm niên
+thâm nhập	1
+thâm niên	3
 thâm sâu
 thâm thuý
 thâm trầm
-thâm tâm
+thâm tâm	2
 thâm u
 thâm viễn
 thâm ý
@@ -14068,7 +14075,7 @@ thâm độc
 thân binh
 thân bài
 thân chinh
-thân chủ
+thân chủ	1
 thân cận
 thân hình
 thân hữu
@@ -14077,30 +14084,30 @@ thân mẫu
 thân mật
 thân mến
 thân nhiệt
-thân nhân
+thân nhân	1
 thân não
-thân phận
+thân phận	2
 thân phụ
 thân quen
 thân sĩ
 thân sơ
 thân sơ thất sở
-thân thiết
+thân thiết	2
 thân thiện
-thân thuộc
+thân thuộc	1
 thân thích
 thân thương
 thân thế
-thân thể
+thân thể	1
 thân thủ
-thân tình
+thân tình	4
 thân tín
 thân tộc
-thân xác
-thân yêu
-thân ái
+thân xác	1
+thân yêu	2
+thân ái	1
 thâu tóm
-thâu đêm suốt sáng
+thâu đêm suốt sáng	1
 thây ma
 thèm muốn
 thèo lèo
@@ -14111,14 +14118,14 @@ thêm mắm thêm muối
 thênh thang
 thêu dệt
 thêu thùa
-thì có
+thì có	1
 thì giờ
 thì hiện tại
 thì là
 thì phải
 thì quá khứ
-thì thào
-thì thầm
+thì thào	1
+thì thầm	1
 thì tiết
 thì tương lai
 thìa canh
@@ -14130,17 +14137,17 @@ thí bà nội
 thí dụ
 thí mẹ
 thí mồ
-thí nghiệm
+thí nghiệm	2
 thí sinh
 thí điểm
 thích chí
 thích hợp
 thích khách
 thích nghi
-thích thú
+thích thú	1
 thích đáng
 thích ứng
-thính giác
+thính giác	2
 thính giả
 thính lực
 thính phòng
@@ -14149,7 +14156,7 @@ thò lõ
 thòi lòi
 thòm thèm
 thòng lọng
-thói quen
+thói quen	2
 thói thường
 thói tật
 thói tục
@@ -14171,10 +14178,10 @@ thôn giã
 thôn quê
 thôn tính
 thôn ấp
-thông báo
+thông báo	10
 thông chốt
 thông cáo
-thông cảm
+thông cảm	6
 thông dịch
 thông dịch viên
 thông dụng
@@ -14182,35 +14189,35 @@ thông gia
 thông hiểu
 thông hành
 thông luật
-thông lệ
-thông minh
-thông qua
+thông lệ	1
+thông minh	2
+thông qua	5
 thông quan
 thông rụng lá
 thông suốt
-thông số
+thông số	2
 thông thiên
 thông thiên học
-thông thoáng
+thông thoáng	2
 thông thuộc
 thông thái
 thông thương
-thông thường
+thông thường	1
 thông thạo
 thông thốc
-thông tin
+thông tin	29
 thông tuệ
 thông tín viên
 thông tư
 thông tấn
-thông tấn xã
+thông tấn xã	1
 thông tỏ
 thông tục
 thông xe
-thông điệp
+thông điệp	3
 thông đồng
 thù ghét
-thù lao
+thù lao	1
 thù địch
 thù đủ
 thùm thụp
@@ -14225,25 +14232,25 @@ thú lông nhím
 thú mỏ vịt
 thú nhận
 thú nhồi bông
-thú thật
-thú tính
+thú thật	2
+thú tính	1
 thú vui
 thú vật
-thú vị
+thú vị	3
 thú y
 thú ăn kiến
-thúc giục
+thúc giục	1
 thúc phụ
 thúc ép
-thúc đẩy
+thúc đẩy	1
 thút nút
 thút thít
 thăm dò
 thăm hỏi
 thăm quan
-thăm thẳm
+thăm thẳm	1
 thăm viếng
-thăng bằng
+thăng bằng	1
 thăng hoa
 thăng hạng
 thăng long
@@ -14256,23 +14263,23 @@ thơ con cóc
 thơ mộng
 thơ phú
 thơ thẩn
-thơ ấu
+thơ ấu	1
 thơm lừng
 thơm ngát
 thơm phức
 thơm tho
-thư giãn
+thư giãn	1
 thư hoạ
 thư hùng
 thư kí
-thư ký
+thư ký	3
 thư lại
 thư mục
 thư ngỏ
 thư pháp
 thư pháp gia
 thư phòng
-thư sinh
+thư sinh	2
 thư tay
 thư thái
 thư thể
@@ -14280,21 +14287,21 @@ thư tín
 thư tịch
 thư từ
 thư viện
-thư điện tử
+thư điện tử	2
 thưa kiện
 thưa thớt
-thương binh
+thương binh	4
 thương cảm
 thương cảng
 thương gia
-thương hiệu
+thương hiệu	1
 thương hàn
 thương hại
 thương hải tang điền
 thương hồ
-thương lượng
-thương mại
-thương mến
+thương lượng	1
+thương mại	3
+thương mến	1
 thương nghiệp
 thương nhân
 thương nhớ
@@ -14305,17 +14312,17 @@ thương thuyết
 thương tiếc
 thương tâm
 thương tình
-thương tích
+thương tích	1
 thương tật
 thương vong
-thương vụ
+thương vụ	1
 thương xá
 thương xót
-thương yêu
+thương yêu	2
 thương đội
 thước kẻ
 thước tây
-thước đo
+thước đo	2
 thước đo góc
 thướt tha
 thườn thượt
@@ -14323,19 +14330,19 @@ thường dân
 thường hay
 thường kì
 thường kỳ
-thường lệ
+thường lệ	1
 thường nhật
 thường niên
 thường phục
 thường thường
 thường thức
-thường trú
+thường trú	1
 thường trú dân
-thường trực
+thường trực	4
 thường tình
 thường vụ
 thường xanh
-thường xuyên
+thường xuyên	10
 thưởng ngoạn
 thưởng thức
 thưởng trăng
@@ -14348,7 +14355,7 @@ thượng lưu
 thượng lộ bình an
 thượng nghị sĩ
 thượng nghị viện
-thượng nguồn
+thượng nguồn	1
 thượng phong
 thượng sách
 thượng sĩ
@@ -14367,7 +14374,7 @@ thượng viện
 thượng vị
 thượng đẳng
 thượng đỉnh
-thạc sĩ
+thạc sĩ	2
 thạc sỹ
 thạch anh
 thạch bản
@@ -14387,18 +14394,18 @@ thả tym
 thải trừ
 thảm cảnh
 thảm hoạ
-thảm hại
+thảm hại	2
 thảm họa
 thảm khốc
 thảm kịch
 thảm sát
 thảm thiết
 thảm trạng
-thảm đỏ
+thảm đỏ	1
 thản nhiên
 thảng bình
 thảng hoặc
-thảng thốt
+thảng thốt	1
 thảnh thơi
 thảo cầm viên
 thảo dã
@@ -14417,20 +14424,20 @@ thấm nhuần
 thấm thoát
 thấm thoắt
 thấm tháp
-thấm thía
+thấm thía	1
 thấp thoáng
-thấp thỏm
+thấp thỏm	1
 thất bát
-thất bại
+thất bại	5
 thất bảo
 thất chí
 thất cơ lỡ vận
 thất giác
 thất học
 thất hứa
-thất lạc
+thất lạc	2
 thất lễ
-thất nghiệp
+thất nghiệp	1
 thất ngôn
 thất ngôn tuyệt cú
 thất ngôn tứ tuyệt
@@ -14438,8 +14445,8 @@ thất sắc
 thất sở
 thất thanh
 thất thiệt
-thất thoát
-thất thu
+thất thoát	1
+thất thu	1
 thất thân
 thất thường
 thất thần
@@ -14448,7 +14455,7 @@ thất thểu
 thất thủ
 thất truyền
 thất tình
-thất vọng
+thất vọng	4
 thất xuất
 thất điên bát đảo
 thất đức
@@ -14457,8 +14464,8 @@ thấu hiểu
 thấu kính
 thấu suốt
 thấu thị
-thấu tình
-thấu đáo
+thấu tình	1
+thấu đáo	1
 thấy chưa
 thấy mặt đặt tên
 thấy mồ
@@ -14473,10 +14480,10 @@ thần dược
 thần giao cách cảm
 thần học
 thần khí
-thần kinh
+thần kinh	1
 thần kinh học
 thần kì
-thần kỳ
+thần kỳ	1
 thần linh
 thần minh
 thần phong
@@ -14496,10 +14503,10 @@ thần đèn
 thần đằng
 thần đồng
 thầu dầu
-thầy bói
+thầy bói	1
 thầy chùa
 thầy cãi
-thầy giáo
+thầy giáo	3
 thầy kiện
 thầy lang
 thầy mo
@@ -14516,40 +14523,40 @@ thẩm mĩ viện
 thẩm mỹ
 thẩm mỹ viện
 thẩm phán
-thẩm quyền
+thẩm quyền	2
 thẩm thấu
 thẩm tra
-thẩm vấn
-thẩm định
+thẩm vấn	3
+thẩm định	3
 thẫn thờ
-thậm chí
+thậm chí	18
 thậm thụt
-thậm tệ
+thậm tệ	1
 thận trọng
 thập cẩm
 thập giá
 thập giác
 thập kỉ
-thập kỷ
+thập kỷ	1
 thập lục phân
 thập niên
 thập phân
 thập phương
 thập thò
 thập thễnh
-thập tử nhất sinh
+thập tử nhất sinh	1
 thập tự
 thập tự giá
 thập ác
 thật lòng
 thật lực
-thật ra
-thật sự
-thật thà
+thật ra	5
+thật sự	5
+thật thà	1
 thật tiễn
 thật tâm
 thật tình
-thắc mắc
+thắc mắc	1
 thắc thỏm
 thắm thiết
 thắng bại
@@ -14573,7 +14580,7 @@ thẳng cánh
 thẳng cẳng
 thẳng góc
 thẳng rẵng
-thẳng thắn
+thẳng thắn	2
 thẳng thớm
 thẳng thừng
 thẳng tính
@@ -14586,23 +14593,23 @@ thẻ xanh
 thẽ thọt
 thế chiến
 thế chân
-thế chấp
+thế chấp	1
 thế cuộc
 thế cục
 thế gian
-thế giới
+thế giới	6
 thế giới quan
 thế giới thứ ba
 thế hoán
-thế hệ
+thế hệ	3
 thế hệ cợt nhả
 thế kỉ
-thế kỷ
+thế kỷ	1
 thế lực
-thế mà
+thế mà	1
 thế mạnh
-thế nhưng
-thế nào
+thế nhưng	2
+thế nào	10
 thế năng
 thế thiên hành đạo
 thế thái
@@ -14615,25 +14622,25 @@ thế đại
 thết đãi
 thềm lục địa
 thều thào
-thể chất
+thể chất	1
 thể chế
 thể chế hoá
 thể chế hóa
 thể cách
 thể diện
 thể dịch
-thể dục
+thể dục	2
 thể dục dụng cụ
 thể dục nghệ thuật
 thể dục thể hình
 thể dục thể thao
-thể hiện
+thể hiện	8
 thể hình
 thể khảm
 thể loại
 thể lệ
 thể lực
-thể thao
+thể thao	1
 thể thao gia
 thể thuật
 thể thống
@@ -14647,7 +14654,7 @@ thệ ước
 thỉnh cầu
 thỉnh giáo
 thỉnh nguyện
-thỉnh thoảng
+thỉnh thoảng	9
 thị chính
 thị giác
 thị hiếu
@@ -14660,15 +14667,15 @@ thị sai
 thị sát
 thị thực
 thị thực nhập cảnh
-thị trường
+thị trường	8
 thị trưởng
-thị trấn
+thị trấn	14
 thị tộc
 thị uy
 thị vệ
-thị xã
+thị xã	4
 thịnh hành
-thịnh nộ
+thịnh nộ	1
 thịnh soạn
 thịnh suy
 thịnh tình
@@ -14682,14 +14689,14 @@ thịt thà
 thọ mệnh
 thọc gậy bánh xe
 thỏ rừng
-thỏ thẻ
+thỏ thẻ	1
 thỏ đế
 thỏa hiệp
 thỏa mãn
 thỏa thuê
-thỏa thuận
+thỏa thuận	5
 thỏa thích
-thỏa đáng
+thỏa đáng	1
 thối chí
 thối nát
 thối não
@@ -14699,10 +14706,10 @@ thống kê
 thống kê dân số
 thống kê học
 thống lĩnh
-thống nhất
+thống nhất	4
 thống phong
 thống soái
-thống thiết
+thống thiết	1
 thống trị
 thống đốc
 thốt nốt
@@ -14732,25 +14739,25 @@ thổ địa
 thổi kèn
 thổi phồng
 thỗn thện
-thờ cúng
+thờ cúng	1
 thờ ơ
 thời bao cấp
 thời buổi
 thời báo
-thời bình
+thời bình	1
 thời chiến
 thời cuộc
 thời cơ
 thời cục
-thời gian
-thời gian biểu
+thời gian	29
+thời gian biểu	1
 thời giờ
-thời hạn
+thời hạn	1
 thời khoá biểu
 thời khóa biểu
-thời khắc
+thời khắc	1
 thời kì
-thời kỳ
+thời kỳ	4
 thời lượng
 thời quá khứ
 thời sự
@@ -14758,24 +14765,24 @@ thời thượng
 thời tiết
 thời trang
 thời vận
-thời vụ
-thời điểm
+thời vụ	1
+thời điểm	11
 thời đại
 thời đại đồ sắt
 thời đại đồ đá
 thờn bơn
-thở dài
-thở phào
+thở dài	3
+thở phào	3
 thở than
 thợ gốm
-thợ hồ
+thợ hồ	2
 thợ lặn
-thợ may
+thợ may	1
 thợ máy
-thợ mộc
+thợ mộc	3
 thợ nề
 thợ rèn
-thợ săn
+thợ săn	2
 thợ săn ảnh
 thợ sơn
 thợ xây
@@ -14784,47 +14791,47 @@ thợ ảnh
 thụ giáo
 thụ hưởng
 thụ lí
-thụ lý
+thụ lý	1
 thụ phấn
 thụ tinh
 thụ tinh nhân tạo
 thụ tạo
-thụ án
+thụ án	2
 thụ đắc
 thụ động
 thục mạng
 thụy hiệu
 thủ bút
-thủ công
+thủ công	1
 thủ cấp
 thủ dâm
 thủ dâm tinh thần
 thủ hiến
 thủ khoa
-thủ lĩnh
+thủ lĩnh	1
 thủ môn
 thủ pháp
-thủ phạm
+thủ phạm	27
 thủ phủ
 thủ quân
 thủ quỹ
 thủ thuật
 thủ thành
 thủ thư
-thủ thỉ
+thủ thỉ	1
 thủ tiêu
 thủ tiết
-thủ trưởng
-thủ tướng
-thủ tục
-thủ đoạn
-thủ đô
+thủ trưởng	1
+thủ tướng	4
+thủ tục	7
+thủ đoạn	2
+thủ đô	3
 thủy binh
 thủy chiến
 thủy chung
 thủy cung
 thủy giải
-thủy lợi
+thủy lợi	1
 thủy mặc
 thủy ngân
 thủy năng
@@ -14836,7 +14843,7 @@ thủy quân
 thủy quân lục chiến
 thủy sinh
 thủy sản
-thủy thủ
+thủy thủ	8
 thủy tinh thể
 thủy tiên
 thủy triều
@@ -14846,14 +14853,14 @@ thủy văn
 thủy văn học
 thủy vận
 thủy âm
-thủy điện
+thủy điện	1
 thủy đậu
 thủy động lực học
 thứ ba
 thứ bảy
 thứ bậc
 thứ bốn
-thứ hai
+thứ hai	1
 thứ hạng
 thứ lỗi
 thứ nam
@@ -14865,9 +14872,9 @@ thứ năm
 thứ nữ
 thứ sáu
 thứ thiệt
-thứ trưởng
+thứ trưởng	8
 thứ tư
-thứ tự
+thứ tự	3
 thứ yếu
 thứ đến
 thức dấc
@@ -14876,13 +14883,13 @@ thức giả
 thức giấc
 thức tỉnh
 thức uống
-thức ăn
+thức ăn	1
 thức ăn nhanh
 thừa biết
 thừa cơ
 thừa hưởng
-thừa kế
-thừa nhận
+thừa kế	3
+thừa nhận	5
 thừa số
 thừa số nguyên tố
 thừa thãi
@@ -14890,7 +14897,7 @@ thừa thắng
 thừa tác viên
 thử nghiệm
 thử sức
-thử thách
+thử thách	1
 thử tài
 thửa có
 thửa làm
@@ -14899,32 +14906,32 @@ thửa rằng
 thửa được
 thững thờ
 thực chiến
-thực chất
+thực chất	2
 thực chứng luận
-thực dân
+thực dân	1
 thực dân hoá
 thực dân hóa
 thực dụng
-thực hiện
-thực hành
+thực hiện	24
+thực hành	1
 thực hư
-thực khách
+thực khách	1
 thực lòng
 thực lực
 thực nghiệm
-thực phẩm
-thực quản
+thực phẩm	6
+thực quản	1
 thực ra
-thực sự
-thực thi
+thực sự	1
+thực thi	1
 thực thà
 thực thể
-thực thụ
+thực thụ	1
 thực tiễn
-thực trạng
+thực trạng	1
 thực tại
 thực tập
-thực tế
+thực tế	6
 thực tế hỗn hợp
 thực tế tăng cường
 thực tế ảo
@@ -14932,7 +14939,7 @@ thực từ
 thực vật
 thực vật học
 thực vật lâu năm
-thực đơn
+thực đơn	2
 thực địa
 ti chức
 ti hí
@@ -14944,19 +14951,19 @@ tia số
 tia tử ngoại
 tim cật
 tim đen
-tin cậy
+tin cậy	2
 tin dùng
 tin học
 tin mừng
 tin nhắn
 tin sái cổ
 tin tưởng
-tin tặc
-tin tức
+tin tặc	1
+tin tức	1
 tin vịt
 tin yêu
 tin đồn
-tinh anh
+tinh anh	1
 tinh binh
 tinh chỉnh
 tinh cầu
@@ -14966,8 +14973,8 @@ tinh giản
 tinh gọn
 tinh hoa
 tinh hoàn
-tinh khiết
-tinh khôi
+tinh khiết	1
+tinh khôi	1
 tinh khôn
 tinh linh
 tinh lực
@@ -14975,11 +14982,11 @@ tinh mơ
 tinh nghịch
 tinh nhuệ
 tinh quái
-tinh ranh
+tinh ranh	1
 tinh sương
 tinh thành
 tinh thông
-tinh thần
+tinh thần	8
 tinh thần đồng đội
 tinh thể
 tinh thể học
@@ -14991,8 +14998,8 @@ tinh túy
 tinh tươm
 tinh tướng
 tinh tường
-tinh tế
-tinh vi
+tinh tế	2
+tinh vi	3
 tinh vân
 tinh xảo
 tinh ý
@@ -15021,19 +15028,19 @@ tiên đoán
 tiên đề
 tiên đồng ngọc nữ
 tiêu biến
-tiêu biểu
+tiêu biểu	2
 tiêu bản
-tiêu chuẩn
+tiêu chuẩn	3
 tiêu chuẩn hoá
 tiêu chuẩn hóa
 tiêu chuẩn kép
 tiêu chí
 tiêu chảy
 tiêu cự
-tiêu cực
+tiêu cực	17
 tiêu dao
 tiêu diệt
-tiêu dùng
+tiêu dùng	3
 tiêu hao
 tiêu hoá
 tiêu hóa
@@ -15043,11 +15050,11 @@ tiêu ma
 tiêu ngữ
 tiêu pha
 tiêu phí
-tiêu tan
+tiêu tan	1
 tiêu thạch
 tiêu thất
 tiêu thổ
-tiêu thụ
+tiêu thụ	3
 tiêu tán
 tiêu tùng
 tiêu xài
@@ -15059,54 +15066,54 @@ tiếc nuối
 tiếm quyền
 tiến bộ
 tiến bộ chủ nghĩa
-tiến công
+tiến công	1
 tiến cử
 tiến hoá
-tiến hành
+tiến hành	8
 tiến hóa
 tiến lên
 tiến quân
-tiến sĩ
+tiến sĩ	1
 tiến thoái
 tiến thân
 tiến thủ
 tiến triển
-tiến trình
+tiến trình	1
 tiến tới
-tiến độ
+tiến độ	5
 tiếng lóng
 tiếng mẹ đẻ
 tiếng ngáy
-tiếng nói
+tiếng nói	2
 tiếng sét ái tình
 tiếng thơm
-tiếng tăm
+tiếng tăm	1
 tiếng vang
 tiếng vọng
 tiếng đồn
-tiếng động
+tiếng động	1
 tiếng ồn
-tiếp cận
-tiếp cứu
-tiếp diễn
+tiếp cận	11
+tiếp cứu	1
+tiếp diễn	2
 tiếp giáp
 tiếp khách
-tiếp nhận
+tiếp nhận	2
 tiếp quản
 tiếp sức
 tiếp tay
-tiếp theo
+tiếp theo	4
 tiếp thu
-tiếp thị
+tiếp thị	9
 tiếp tuyến
-tiếp tân
-tiếp tế
-tiếp tục
-tiếp viên
+tiếp tân	1
+tiếp tế	1
+tiếp tục	29
+tiếp viên	8
 tiếp viên hàng không
 tiếp vĩ ngữ
 tiếp vỹ ngữ
-tiếp xúc
+tiếp xúc	1
 tiếp điểm
 tiếp đãi
 tiếp đầu ngữ
@@ -15117,7 +15124,7 @@ tiết hạnh
 tiết khí
 tiết kiệm
 tiết liệt
-tiết lộ
+tiết lộ	4
 tiết mục
 tiết niệu
 tiết tháo
@@ -15131,15 +15138,15 @@ tiềm thức
 tiềm ẩn
 tiền biên
 tiền bo
-tiền bạc
+tiền bạc	5
 tiền bối
 tiền cà phê
-tiền của
+tiền của	1
 tiền lâm sàng
 tiền lãi
 tiền lương
 tiền lẻ
-tiền lệ
+tiền lệ	1
 tiền lệ pháp
 tiền mê
 tiền mặt
@@ -15148,7 +15155,7 @@ tiền nhuận bút
 tiền nhân
 tiền nong
 tiền nước
-tiền phong
+tiền phong	1
 tiền phương
 tiền phạt
 tiền sản giật
@@ -15184,7 +15191,7 @@ tiểu cầu
 tiểu dẫn
 tiểu hành tinh
 tiểu hình
-tiểu học
+tiểu học	2
 tiểu hồi hương
 tiểu hổ
 tiểu liên
@@ -15203,7 +15210,7 @@ tiểu thuỳ
 tiểu thùy
 tiểu thơ
 tiểu thư
-tiểu thương
+tiểu thương	1
 tiểu thương nghiệp
 tiểu tiết
 tiểu tiện
@@ -15215,8 +15222,8 @@ tiểu tự
 tiểu vùng
 tiểu vương quốc
 tiểu xá
-tiểu xảo
-tiểu đoàn
+tiểu xảo	1
+tiểu đoàn	1
 tiểu đường
 tiểu đệ
 tiểu đối
@@ -15230,14 +15237,14 @@ tiệm tạp hoá
 tiệm ăn
 tiện dụng
 tiện lợi
-tiện nghi
+tiện nghi	1
 tiện thể
-tiện ích
+tiện ích	1
 tiệt quyền đạo
 tiệt trùng
 to gan
 to gan lớn mật
-to lớn
+to lớn	2
 to nhỏ
 to tác
 to tướng
@@ -15247,7 +15254,7 @@ toang hoang
 ton hót
 tong teo
 tong tong
-tong tả
+tong tả	1
 toà lãnh sự
 toà nhà
 toà sen
@@ -15256,28 +15263,28 @@ toà án
 toà án nhân dân
 toà đại sứ
 toàn bích
-toàn bộ
+toàn bộ	7
 toàn cảnh
-toàn cầu
+toàn cầu	2
 toàn cầu hoá
 toàn cầu hóa
 toàn cục
-toàn diện
-toàn dân
+toàn diện	7
+toàn dân	1
 toàn năng
-toàn quyền
-toàn quốc
-toàn thân
+toàn quyền	1
+toàn quốc	1
+toàn thân	3
 toàn thư
 toàn thắng
-toàn thể
+toàn thể	2
 toàn trình
 toàn tâm toàn ý
 toàn tập
 toàn văn
 toàn vẹn
 toàn đạc
-toán học
+toán học	1
 toán loạn
 toán tử
 toạ lạc
@@ -15286,52 +15293,52 @@ toạ đàm
 toạ độ
 toại nguyện
 toả sáng
-tra cứu
+tra cứu	1
 tra hỏi
-tra tấn
+tra tấn	1
 tra vấn
 trai bao
-trai gái
+trai gái	2
 trai lí
 trai lý
 trai lơ
-trai tráng
+trai tráng	1
 trai tân
 trang bị
 trang chủ
 trang hoàng
-trang lứa
+trang lứa	1
 trang mạng
 trang nghiêm
 trang nhà
 trang nhã
-trang phục
+trang phục	1
 trang sức
 trang thiết bị
-trang trí
-trang trại
-trang trải
-trang trọng
+trang trí	4
+trang trại	4
+trang trải	2
+trang trọng	1
 trang viên
 trang web
 trang điểm
 tranh biện
-tranh chấp
+tranh chấp	1
 tranh cãi
 tranh cử
-tranh giành
-tranh luận
-tranh thủ
+tranh giành	1
+tranh luận	2
+tranh thủ	2
 tranh truyện
 tranh tài
 tranh tụng
 tranh vẽ
 tranh đua
 tranh đấu
-trao đổi
+trao đổi	2
 trao đổi chất
 trau chuốt
-trau dồi
+trau dồi	1
 trau giồi
 tre pheo
 treo cổ
@@ -15342,13 +15349,13 @@ tri huyện
 tri kỉ
 tri kỷ
 tri ngôn
-tri thức
+tri thức	2
 tri thức luận
 tri âm
 tri ân
 trinh bạch
 trinh nữ
-trinh sát
+trinh sát	1
 trinh thám
 trinh tiết
 triết gia
@@ -15362,15 +15369,15 @@ triều kém
 triều phục
 triều đình
 triều đại
-triển khai
-triển lãm
+triển khai	6
+triển lãm	3
 triển vọng
 triện thư
 triệt hạ
 triệt phá
 triệt sản
 triệt tiêu
-triệt để
+triệt để	2
 triệu chứng
 triệu chứng học
 triệu hồi
@@ -15382,49 +15389,49 @@ trong khi
 trong khi đó
 trong lành
 trong suốt
-trong sáng
-trong sạch
+trong sáng	3
+trong sạch	2
 trong trắng
 trong trẻo
 trong veo
-trong vắt
+trong vắt	1
 trong xanh
 tru di tam tộc
 trui rèn
-trung bình
+trung bình	2
 trung chuyển
 trung cuộc
-trung cấp
+trung cấp	2
 trung cổ
 trung du
 trung gian
 trung hoà
 trung hoà tử
 trung hòa
-trung học
+trung học	4
 trung học cơ sở
 trung học phổ thông
-trung hữu
+trung hữu	2
 trung liên
 trung lưu
 trung lập
 trung nghĩa
-trung nguyên
+trung nguyên	1
 trung niên
 trung não
 trung phong
 trung quân
 trung sĩ
 trung sỹ
-trung thành
+trung thành	1
 trung thứ
-trung thực
+trung thực	4
 trung tiện
 trung trinh
 trung tuyến
 trung tuần
 trung tá
-trung tâm
+trung tâm	25
 trung tâm ngữ
 trung tướng
 trung uý
@@ -15434,16 +15441,16 @@ trung điểm
 trung đoàn
 trung đại
 trung đội
-trung ương
+trung ương	13
 truy bức
 truy cập
 truy cứu
 truy nguyên
 truy nã
 truy thu
-truy tìm
+truy tìm	1
 truy tặng
-truy tố
+truy tố	2
 truy vấn
 truy xuất
 truy điệu
@@ -15452,7 +15459,7 @@ truyền bá
 truyền cảm
 truyền dịch
 truyền giáo
-truyền hình
+truyền hình	2
 truyền khẩu
 truyền kiếp
 truyền miệng
@@ -15460,13 +15467,13 @@ truyền nhiễm
 truyền nhân
 truyền thanh
 truyền thuyết
-truyền thông
-truyền thống
+truyền thông	1
+truyền thống	8
 truyền thụ
 truyền tin
 truyền tải
 truyền tụng
-truyền đơn
+truyền đơn	2
 truyền đạo
 truyền đạt
 truyện ngắn
@@ -15477,13 +15484,13 @@ trà bơ
 trà oản
 trà sữa
 trà trân châu
-trà trộn
+trà trộn	1
 trà xanh
 trà đen
 trà đá
 trà đạo
-tràn lan
-tràn ngập
+tràn lan	1
+tràn ngập	2
 tràn trề
 tràn đầy
 tràng giang đại hải
@@ -15496,22 +15503,22 @@ trào phúng
 trá hàng
 trá hình
 trác tuyệt
-trách móc
+trách móc	1
 trách mắng
-trách nhiệm
+trách nhiệm	16
 trái cây
 trái cấm
 trái khoán
 trái khoáy
-trái lại
+trái lại	1
 trái ngang
 trái nghĩa
 trái ngược
 trái phiếu
 trái phá
-trái phép
+trái phép	1
 trái quyền
-trái tim
+trái tim	4
 trái tim bàn tay
 trái tim ngón tay
 trái với
@@ -15524,29 +15531,29 @@ tráng niên
 tráng sĩ
 tránh ra
 tránh xa
-tráo trở
+tráo trở	1
 tráo đổi
 trâm bầu
 trân châu
 trân quý
-trân trọng
+trân trọng	2
 trân trối
 trâng tráo
-trâu bò
+trâu bò	1
 trâu nước
 trây lười
 trèo cây
 trên dưới
 trên không
 trên mạng
-trêu chọc
+trêu chọc	3
 trêu ghẹo
 trêu ngươi
 trì hoãn
 trì trệ
 trì tục
 trì độn
-trình bày
+trình bày	4
 trình báo
 trình bệnh
 trình chiếu
@@ -15555,10 +15562,10 @@ trình diễn
 trình duyệt
 trình dược viên
 trình làng
-trình tự
+trình tự	1
 trình đơn
-trình độ
-trìu mến
+trình độ	7
+trìu mến	1
 trí cùng lực kiệt
 trí dục
 trí giả
@@ -15571,7 +15578,7 @@ trí não
 trí năng
 trí sĩ
 trí thuật
-trí thức
+trí thức	3
 trí tri cách vật
 trí trá
 trí tuệ
@@ -15585,8 +15592,8 @@ trí óc
 trích diễm
 trích dẫn
 trích lập
-trò chuyện
-trò chơi
+trò chuyện	6
+trò chơi	1
 trò chơi nhịp điệu
 trò chơi điện tử
 trò hề
@@ -15594,7 +15601,7 @@ trò nhời
 trò trống
 tròn quay
 tròn trĩnh
-tròn trịa
+tròn trịa	1
 tròn xoe
 tròng trành
 tróc nã
@@ -15605,13 +15612,13 @@ trôi chảy
 trôi nổi
 trôi qua
 trôn ốc
-trông coi
-trông cậy
+trông coi	1
+trông cậy	1
 trông mong
 trông nom
 trông ra
 trông thấy
-trông đợi
+trông đợi	1
 trõm lơ
 trù phú
 trù trừ
@@ -15622,7 +15629,7 @@ trùm gọng
 trùn quế
 trùng dương
 trùng huyết
-trùng hợp
+trùng hợp	1
 trùng khớp
 trùng lặp
 trùng nữu
@@ -15635,7 +15642,7 @@ trùng trục
 trùng tu
 trùng điệp
 trú ngụ
-trú ẩn
+trú ẩn	1
 trúc mai
 trúc phu nhân
 trúc đào
@@ -15651,7 +15658,7 @@ trăm họ
 trăm năm
 trăm phần trăm
 trăn trở
-trăng hoa
+trăng hoa	1
 trăng mật
 trăng non
 trăng tròn
@@ -15662,8 +15669,8 @@ trơ trọi
 trơ trụi
 trơn tru
 trơn trượt
-trơn tuột
-trưng bày
+trơn tuột	1
+trưng bày	1
 trưng cầu
 trưng cầu dân ý
 trưng cầu ý dân
@@ -15674,23 +15681,23 @@ trương phình
 trương phồng
 trương tuần
 trương tâm
-trước hết
+trước hết	1
 trước khi
-trước mắt
-trước nhất
-trước sau
+trước mắt	5
+trước nhất	1
+trước sau	1
 trước tiên
 trước tác
-trước đây
+trước đây	5
 trường bay
 trường bán công
 trường ca
 trường cao học
 trường cao đẳng
-trường chinh
+trường chinh	1
 trường dòng
-trường học
-trường hợp
+trường học	3
+trường hợp	17
 trường kiếm
 trường kì
 trường kỉ
@@ -15698,7 +15705,7 @@ trường kỳ
 trường kỷ
 trường mâu
 trường mĩ thuật
-trường mầm non
+trường mầm non	1
 trường mẫu giáo
 trường mỹ thuật
 trường nghề
@@ -15739,14 +15746,14 @@ trạng từ
 trả giá
 trả góp
 trả lại
-trả lời
-trả thù
+trả lời	18
+trả thù	4
 trả treo
 trả đũa
 trải lòng
 trải nghiệm
-trải qua
-trấn an
+trải qua	1
+trấn an	2
 trấn lột
 trấn nhậm
 trấn thủ
@@ -15758,11 +15765,11 @@ trầm hương
 trầm kha
 trầm luân
 trầm lặng
-trầm mình
+trầm mình	1
 trầm mặc
-trầm ngâm
+trầm ngâm	1
 trầm trọng
-trầm trồ
+trầm trồ	1
 trầm tích
 trầm tính
 trầm tĩnh
@@ -15788,15 +15795,15 @@ trận thế
 trận vong
 trận đánh
 trận đấu
-trận địa
+trận địa	1
 trận địa pháo
 trập trùng
 trật lất
-trật tự
+trật tự	1
 trắc diện
 trắc nghiệm
 trắc trở
-trắc ẩn
+trắc ẩn	1
 trắng bệch
 trắng bốp
 trắng dã
@@ -15805,23 +15812,23 @@ trắng lốp
 trắng muốt
 trắng mịn
 trắng tay
-trắng toát
+trắng toát	1
 trắng trẻo
 trắng trợn
 trắng xoá
 trắng xóa
 trắng án
-trằn trọc
-trẻ con
-trẻ em
+trằn trọc	2
+trẻ con	2
+trẻ em	2
 trẻ măng
 trẻ sơ sinh
 trẻ thơ
 trẻ trung
 trẻ trâu
-trễ tràng
+trễ tràng	1
 trị an
-trị giá
+trị giá	6
 trị liệu
 trị số
 trị thuỷ
@@ -15834,15 +15841,15 @@ trọc phú
 trọn gói
 trọn vẹn
 trọng bệnh
-trọng dụng
-trọng lượng
+trọng dụng	1
+trọng lượng	3
 trọng lực
 trọng nam khinh nữ
-trọng thương
+trọng thương	1
 trọng thưởng
 trọng thể
-trọng trách
-trọng tài
+trọng trách	1
+trọng tài	1
 trọng tâm
 trọng tải
 trọng tội
@@ -15851,13 +15858,13 @@ trọng yếu
 trọng án
 trọng âm
 trọng điểm
-trọng đại
+trọng đại	1
 trốc gối
 trối chết
 trối kệ
 trối thây
 trốn thoát
-trốn tránh
+trốn tránh	1
 trốn tìm
 trống chầu
 trống cơm
@@ -15870,37 +15877,37 @@ trống đồng
 trồng cây chuối
 trồng trọt
 trộm vía
-trớ trêu
+trớ trêu	1
 trớt quớt
 trời đánh
 trời đánh thánh vật
-trời đất
+trời đất	1
 trời đất ơi
 trời ơi
 trời ạ
 trở cờ
 trở lên
-trở lại
+trở lại	8
 trở lực
 trở mặt
-trở ngại
-trở nên
-trở thành
-trở về
+trở ngại	1
+trở nên	8
+trở thành	19
+trở về	12
 trợ chiến
-trợ cấp
+trợ cấp	2
 trợ giá
-trợ giúp
-trợ giảng
+trợ giúp	1
+trợ giảng	1
 trợ lí
 trợ lý
 trợ thủ
 trợ từ
 trợ động từ
 trợn trạo
-trụ cột
+trụ cột	1
 trụ sinh
-trụ sở
+trụ sở	4
 trụ thạch
 trụ trì
 trụ vững
@@ -15925,12 +15932,12 @@ trứng ốp la
 trừ bị
 trừ khử
 trừ phi
-trừng phạt
+trừng phạt	1
 trừng trị
 trừu tượng
 trừu tượng hoá
 trừu tượng hóa
-trữ lượng
+trữ lượng	1
 trữ tình
 trực chuẩn
 trực diện
@@ -15944,7 +15951,7 @@ trực quan
 trực thu
 trực thuộc
 trực thăng
-trực tiếp
+trực tiếp	12
 trực tràng
 trực tuyến
 trực tâm
@@ -15971,19 +15978,19 @@ tung hoành
 tung hô
 tung hứng
 tung tích
-tung tăng
+tung tăng	1
 tung tẩy
 tung độ
-tuy nhiên
+tuy nhiên	37
 tuy rằng
 tuy thế
-tuy vậy
-tuyên bố
+tuy vậy	1
+tuyên bố	6
 tuyên chiến
-tuyên cáo
-tuyên dương
+tuyên cáo	1
+tuyên dương	1
 tuyên ngôn
-tuyên truyền
+tuyên truyền	2
 tuyên án
 tuyến cuối
 tuyến lệ
@@ -16016,15 +16023,15 @@ tuyệt phẩm
 tuyệt sắc
 tuyệt sắc giai nhân
 tuyệt thế
-tuyệt thực
+tuyệt thực	1
 tuyệt trần
 tuyệt tình
-tuyệt vọng
-tuyệt vời
+tuyệt vọng	5
+tuyệt vời	3
 tuyệt xảo
 tuyệt đại đa số
-tuyệt đối
-tuân thủ
+tuyệt đối	6
+tuân thủ	2
 tuý quyền
 tuấn mã
 tuần báo
@@ -16037,7 +16044,7 @@ tuần lộc
 tuần phủ
 tuần san
 tuần tiễu
-tuần tra
+tuần tra	2
 tuần trăng
 tuần tự
 tuẫn tiết
@@ -16046,13 +16053,13 @@ tuốt luốt
 tuốt tuồn tuột
 tuồng mắng
 tuổi ta
-tuổi thơ
-tuổi thọ
-tuổi trẻ
-tuổi tác
+tuổi thơ	2
+tuổi thọ	2
+tuổi trẻ	9
+tuổi tác	1
 tuổi tây
 tuổi xanh
-tuổi xuân
+tuổi xuân	1
 tuỳ biến
 tuỳ bút
 tuỳ duyên
@@ -16079,34 +16086,34 @@ tà đạo
 tài ba
 tài binh
 tài chánh
-tài chính
+tài chính	8
 tài chính hoá
 tài chính hóa
 tài chế
 tài cán
 tài giỏi
 tài hoa
-tài khoản
-tài liệu
+tài khoản	1
+tài liệu	3
 tài lẻ
 tài lộc
 tài lực
-tài nghệ
-tài nguyên
+tài nghệ	1
+tài nguyên	3
 tài năng
 tài phiệt
 tài phán
-tài sản
+tài sản	9
 tài sắc
 tài trí
-tài trợ
+tài trợ	2
 tài tình
 tài tử
-tài xế
+tài xế	5
 tài đức
 tàm tạm
 tàn binh
-tàn bạo
+tàn bạo	1
 tàn canh gió lạnh
 tàn cuộc
 tàn dư
@@ -16115,7 +16122,7 @@ tàn khốc
 tàn nhang
 tàn nhưng không phế
 tàn nhẫn
-tàn phá
+tàn phá	1
 tàn phế
 tàn quân
 tàn sát
@@ -16159,12 +16166,12 @@ tày trời
 tày đình
 tá hoả
 tá tràng
-tá túc
-tác chiến
+tá túc	1
+tác chiến	1
 tác chất
 tác dụng
 tác gia
-tác giả
+tác giả	1
 tác hại
 tác hợp
 tác nghiệp
@@ -16174,7 +16181,7 @@ tác phẩm
 tác thành
 tác tử
 tác vụ
-tác động
+tác động	3
 tác động vật lí
 tách bạch
 tách rời
@@ -16220,43 +16227,43 @@ táp lô
 táp đờ luy
 táy máy
 tâm bệnh học
-tâm can
+tâm can	1
 tâm cao khí ngạo
 tâm chí
 tâm chấn
 tâm huyết
-tâm hồn
+tâm hồn	1
 tâm khảm
 tâm linh
 tâm lí
 tâm lí học
-tâm lý
+tâm lý	3
 tâm lý học
 tâm lực
 tâm nguyện
 tâm nhĩ
-tâm niệm
+tâm niệm	1
 tâm phục
 tâm sinh lí
 tâm sinh lý
 tâm sức
-tâm sự
+tâm sự	8
 tâm thu
 tâm thất
-tâm thần
+tâm thần	1
 tâm thần phân liệt
 tâm thế
 tâm thức
 tâm truyền
 tâm trí
 tâm trương
-tâm trạng
+tâm trạng	2
 tâm tình
 tâm tính
-tâm tư
+tâm tư	1
 tâm điểm
 tâm đắc
-tâm địa
+tâm địa	1
 tân binh
 tân chủ tịch
 tân cổ điển
@@ -16274,10 +16281,10 @@ tân thời
 tân tinh
 tân tiến
 tân trang
-tân tạo
+tân tạo	1
 tân tổng thống
 tân văn
-tân xuân
+tân xuân	2
 tâng bốc
 tây ban cầm
 tây bắc
@@ -16311,7 +16318,7 @@ tên họ
 tên lót
 tên lửa
 tên miền
-tên tuổi
+tên tuổi	5
 tên tục
 tên tự
 tên đệm
@@ -16323,7 +16330,7 @@ tì kheo ni
 tì tích
 tì vết
 tì vị
-tìm hiểu
+tìm hiểu	11
 tìm kiếm
 tìm thấy
 tìm tòi
@@ -16331,31 +16338,31 @@ tình báo
 tình bạn
 tình ca
 tình chung
-tình cảm
-tình cảnh
+tình cảm	10
+tình cảnh	1
 tình cờ
 tình duyên
-tình dục
+tình dục	1
 tình dục học
-tình huống
-tình hình
+tình huống	3
+tình hình	19
 tình lang
 tình mẫu tử
 tình một đêm
 tình nghi
-tình nghĩa
-tình nguyện
+tình nghĩa	1
+tình nguyện	2
 tình nguyện viên
-tình nhân
+tình nhân	2
 tình nương
 tình phụ tử
-tình thương
-tình thế
-tình tiết
-tình trạng
+tình thương	8
+tình thế	2
+tình tiết	1
+tình trạng	10
 tình tứ
-tình yêu
-tình địch
+tình yêu	5
+tình địch	1
 tí hon
 tí ta tí tởn
 tí ti
@@ -16368,10 +16375,10 @@ tía má ơi
 tía tô
 tích chập
 tích có hướng
-tích cực
+tích cực	4
 tích hợp
 tích luỹ
-tích lũy
+tích lũy	2
 tích lượng
 tích phân
 tích sự
@@ -16383,19 +16390,19 @@ tích vô hướng
 tím biếc
 tín chấp
 tín chỉ
-tín dụng
-tín hiệu
+tín dụng	4
+tín hiệu	5
 tín hữu
 tín ngưỡng
 tín nhiệm
 tín thác
 tín đồ
 tính chuyện
-tính chất
+tính chất	3
 tính cách
 tính khí
 tính lậm
-tính mạng
+tính mạng	1
 tính mệnh
 tính nhẩm
 tính năng
@@ -16412,12 +16419,12 @@ tính ý
 tít tắp
 tíu tít
 tò he
-tò mò
+tò mò	1
 tò te
-tò vò
+tò vò	1
 tòa lãnh sự
-tòa sen
-tòa án
+tòa sen	1
+tòa án	1
 tòa án nhân dân
 tòa đại sứ
 tòm tem
@@ -16431,7 +16438,7 @@ tóc xanh
 tóc đuôi gà
 tóc đuôi ngựa
 tóm lược
-tóm lại
+tóm lại	2
 tóm tắt
 tóp tép
 tô mộc
@@ -16442,13 +16449,13 @@ tôi tớ
 tôm càng xanh
 tôm he
 tôm hùm
-tôm sú
+tôm sú	1
 tôm tít
 tôn chỉ
 tôn giáo
 tôn giáo học
 tôn hiệu
-tôn kính
+tôn kính	1
 tôn miếu
 tôn quý
 tôn sùng
@@ -16456,7 +16463,7 @@ tôn sợ
 tôn thờ
 tôn ti trật tự
 tôn trọng
-tôn vinh
+tôn vinh	1
 tôn xưng
 tông giáo
 tông hiến
@@ -16481,15 +16488,15 @@ tùy duyên
 tùy theo
 tùy thời
 tùy tiện
-tùy ý
+tùy ý	1
 tú bà
 tú cầu
-tú lơ khơ
+tú lơ khơ	1
 tú tài
 túc cầu
 túc nho
 túc trái tiền oan
-túc trực
+túc trực	1
 túc tắc
 túc từ
 túi bóng
@@ -16499,7 +16506,7 @@ túi ngực
 túi nôn
 túi tiết
 túi tiền
-túi xách
+túi xách	3
 túm năm tụm ba
 túm tụm
 túng thiếu
@@ -16507,16 +16514,16 @@ túy quyền
 tăm hơi
 tăm tối
 tăm xỉa răng
-tăng cường
+tăng cường	4
 tăng gia
 tăng già
 tăng giá
 tăng ni
 tăng sản
-tăng trưởng
+tăng trưởng	1
 tăng trưởng kinh tế
 tăng trọng
-tăng tốc
+tăng tốc	1
 tăng viện
 tăng xông
 tăng đoàn
@@ -16543,8 +16550,8 @@ tư bản cố định
 tư bản khả biến
 tư bản lưu động
 tư chất
-tư cách
-tư duy
+tư cách	1
+tư duy	1
 tư duy phản biện
 tư dục
 tư hữu
@@ -16553,26 +16560,26 @@ tư liệu sản xuất
 tư lệnh
 tư lợi
 tư lự
-tư nhân
+tư nhân	1
 tư nhân hoá
-tư pháp
+tư pháp	1
 tư sản
 tư sản mại bản
 tư thông
-tư thế
+tư thế	2
 tư thục
-tư tưởng
-tư vấn
+tư tưởng	2
+tư vấn	9
 tưng bừng
 tưng hửng
 tưng tiu
 tưng tưng
-tươi cười
+tươi cười	3
 tươi rói
 tươi sáng
 tươi sống
 tươi trẻ
-tươi tắn
+tươi tắn	1
 tươi tốt
 tươm tất
 tương cà
@@ -16580,7 +16587,7 @@ tương hỗ
 tương khắc
 tương kị
 tương kỵ
-tương lai
+tương lai	9
 tương phản
 tương quan
 tương sinh
@@ -16589,35 +16596,35 @@ tương trợ
 tương tàn
 tương tác
 tương tư
-tương tự
+tương tự	5
 tương xứng
 tương đen
-tương đương
-tương đối
-tương đồng
+tương đương	3
+tương đối	1
+tương đồng	1
 tương ớt
 tương ứng
 tước vị
 tước đoạt
 tưới tiêu
-tướng lĩnh
+tướng lĩnh	1
 tướng mạo
-tướng quân
+tướng quân	1
 tướng tá
 tường lửa
 tường minh
 tường thuật
-tường trình
-tường tận
+tường trình	2
+tường tận	1
 tường vi
 tưởng bở
 tưởng nhớ
 tưởng niệm
 tưởng thưởng
-tưởng tượng
+tưởng tượng	2
 tượng hình
 tượng thanh
-tượng trưng
+tượng trưng	1
 tượng đài
 tạ lỗi
 tạ thế
@@ -16625,24 +16632,24 @@ tạ từ
 tạ ơn
 tạc đạn
 tại chỗ
-tại chức
+tại chức	3
 tại gia
 tại hạ
 tại ngoại
 tại ngoại hậu cứu
-tại sao
+tại sao	7
 tại vì
 tại vị
 tạm biệt
-tạm bợ
+tạm bợ	3
 tạm dịch
-tạm thời
-tạm trú
+tạm thời	2
+tạm trú	1
 tạm ứng
 tạo dựng
 tạo hoá
 tạo hình
-tạo hóa
+tạo hóa	1
 tạo lập
 tạo nên
 tạo phản
@@ -16680,18 +16687,18 @@ tảo hôn
 tảo mộ
 tảo tần
 tấm tắc
-tấn công
+tấn công	9
 tấn hóa
 tấn sĩ
 tấn tới
-tấp nập
+tấp nập	2
 tấp ta tấp tểnh
 tấp tênh
 tấp tảnh
 tấp tểnh
-tất bật
-tất cả
-tất nhiên
+tất bật	2
+tất cả	39
+tất nhiên	3
 tất niên
 tất thắng
 tất tả
@@ -16703,7 +16710,7 @@ tầm bậy
 tầm gửi
 tầm khảo
 tầm ma
-tầm mắt
+tầm mắt	1
 tầm nhìn
 tầm nã
 tầm phào
@@ -16715,7 +16722,7 @@ tầm xuân
 tần ngần
 tần ngự
 tần suất
-tần số
+tần số	1
 tần tiện
 tần tảo
 tần ô
@@ -16728,33 +16735,33 @@ tẩu thoát
 tẩy chay
 tẩy não
 tẫn mẫu
-tận cùng
-tận dụng
-tận hưởng
+tận cùng	1
+tận dụng	1
+tận hưởng	3
 tận lực
-tận mắt
+tận mắt	3
 tận số
 tận tay
 tận thế
 tận tuỵ
 tận tâm
-tận tình
+tận tình	1
 tận tụy
 tập dượt
-tập huấn
-tập hợp
+tập huấn	3
+tập hợp	1
 tập hợp rỗng
 tập kích
-tập kết
-tập luyện
+tập kết	2
+tập luyện	1
 tập lệnh
 tập quyền
 tập quán
 tập san
 tập sự
-tập thể
+tập thể	7
 tập tin
-tập trung
+tập trung	10
 tập trung dân chủ
 tập trung quan liêu
 tập tành
@@ -16763,7 +16770,7 @@ tập tạ
 tập tễnh
 tập tục
 tập xác định
-tập đoàn
+tập đoàn	5
 tật bệnh
 tắc kè
 tắc kè hoa
@@ -16775,7 +16782,7 @@ tắc xi
 tắc đường
 tắm rửa
 tắt điện
-tằn tiện
+tằn tiện	1
 tằng hắng
 tằng tịu
 tặng thưởng
@@ -16793,44 +16800,44 @@ tết nhất
 tề tựu
 tể tướng
 tệ bạc
-tệ hại
-tệ nạn
+tệ hại	1
+tệ nạn	1
 tệ nạn xã hội
 tệp tin
 tỉ dụ
-tỉ giá
+tỉ giá	1
 tỉ giá hối đoái
 tỉ khâu
 tỉ khâu ni
-tỉ lệ
+tỉ lệ	3
 tỉ lệ nghịch
 tỉ lệ xích
 tỉ mỉ
 tỉ như
-tỉ phú
+tỉ phú	2
 tỉ số
 tỉ trọng
 tỉnh bang
-tỉnh bơ
+tỉnh bơ	1
 tỉnh dậy
 tỉnh lược
 tỉnh lẻ
 tỉnh lị
 tỉnh lộ
 tỉnh lỵ
-tỉnh ngộ
+tỉnh ngộ	1
 tỉnh rượu
 tỉnh rụi
-tỉnh thành
-tỉnh táo
+tỉnh thành	1
+tỉnh táo	3
 tỉnh uỷ
-tỉnh ủy
+tỉnh ủy	1
 tị hiềm
 tị nạn
 tịch cốc
 tịch liêu
 tịch mịch
-tịch thu
+tịch thu	1
 tịnh thất
 tịnh tiến
 tịnh tâm
@@ -16848,7 +16855,7 @@ tỏ ý
 tỏa sáng
 tỏi tây
 tố chất
-tố cáo
+tố cáo	11
 tố giác
 tố hộ
 tố nga
@@ -16858,7 +16865,7 @@ tốc hành
 tốc kí
 tốc ký
 tốc kế
-tốc độ
+tốc độ	2
 tối cao
 tối cổ
 tối dạ
@@ -16867,7 +16874,7 @@ tối hậu thư
 tối kiến
 tối kị
 tối kỵ
-tối mật
+tối mật	1
 tối nghĩa
 tối ngày
 tối om
@@ -16876,49 +16883,49 @@ tối thượng
 tối tân
 tối tăm
 tối tăm mặt mũi
-tối đa
+tối đa	4
 tối đê
-tối ưu
+tối ưu	2
 tốn kém
 tống khứ
 tống tiền
 tống tình
 tốt bụng
 tốt lành
-tốt nghiệp
+tốt nghiệp	5
 tốt số
 tốt thông
-tốt đẹp
+tốt đẹp	1
 tồ tồ
-tồi tàn
-tồi tệ
+tồi tàn	1
+tồi tệ	2
 tồm tộp
 tồn kho
 tồn nghi
-tồn tại
+tồn tại	2
 tồn đọng
 tồng ngồng
 tổ bố
-tổ chức
+tổ chức	37
 tổ hợp
 tổ lái
 tổ ong
 tổ quốc
 tổ sư
-tổ tiên
-tổ trưởng
+tổ tiên	3
+tổ trưởng	1
 tổ tôm
 tổ ấm
 tổn hại
-tổn thương
-tổn thất
+tổn thương	1
+tổn thất	1
 tổn thọ
 tổng binh
 tổng biên tập
-tổng bí thư
+tổng bí thư	7
 tổng công ti
-tổng công ty
-tổng cộng
+tổng công ty	4
+tổng cộng	1
 tổng cục
 tổng duyệt
 tổng giám mục
@@ -16926,8 +16933,8 @@ tổng giáo phận
 tổng hoà
 tổng hành dinh
 tổng hòa
-tổng hợp
-tổng kết
+tổng hợp	2
+tổng kết	3
 tổng lãnh sự
 tổng lãnh sự quán
 tổng lãnh thiên thần
@@ -16936,9 +16943,9 @@ tổng quan
 tổng quát
 tổng số
 tổng thư kí
-tổng thư ký
-tổng thể
-tổng thống
+tổng thư ký	1
+tổng thể	2
+tổng thống	2
 tổng trưởng
 tổng tuyển cử
 tổng tư lệnh
@@ -16951,32 +16958,32 @@ tộc người
 tộc trưởng
 tội danh
 tội lỗi
-tội nghiệp
+tội nghiệp	4
 tội nhân
-tội phạm
+tội phạm	9
 tội phạm học
 tội trạng
-tội ác
+tội ác	1
 tội ác chiến tranh
 tột bậc
 tột bực
 tột độ
 tới bến
 tới lui
-tới nơi tới chốn
-tới tấp
+tới nơi tới chốn	1
+tới tấp	2
 tờ bướm
 tờ khai
 tờ mây
 tờ mờ
 tờ mục vụ
-tờ rơi
+tờ rơi	1
 tụ cầu
 tụ cầu khuẩn
 tụ cầu vàng
 tụ họp
 tụ hội
-tụ tập
+tụ tập	1
 tụ điểm
 tục biên
 tục lệ
@@ -17019,20 +17026,20 @@ tứ đại mĩ nhân
 tứ đức
 tức bực
 tức cười
-tức giận
-tức khắc
-tức là
+tức giận	1
+tức khắc	1
+tức là	4
 tức nhiên
 tức thì
 tức tưởi
-tức tốc
+tức tốc	1
 tức tối
 tức vị
 từ bi
 từ biệt
-từ bỏ
+từ bỏ	1
 từ chương
-từ chối
+từ chối	2
 từ chức
 từ ghép
 từ giã
@@ -17048,11 +17055,11 @@ từ mẫu
 từ ngoại lai
 từ nguyên
 từ nguyên học
-từ ngữ
+từ ngữ	4
 từ pháp
 từ phản nghĩa
 từ quyển
-từ thiện
+từ thiện	3
 từ trái nghĩa
 từ trường
 từ trần
@@ -17060,22 +17067,22 @@ từ tính
 từ tạ
 từ tố
 từ tốn
-từ từ
+từ từ	3
 từ vị
 từ vựng
 từ ái
-từ điển
-từ điển bách khoa
+từ điển	1
+từ điển bách khoa	1
 từ đầu đến chân
 từ đồng nghĩa
 từa lưa
 từa lưa tà la
 từng lớp
-từng trải
-tử chiến
+từng trải	1
+tử chiến	1
 tử cung
-tử huyệt
-tử hình
+tử huyệt	1
+tử hình	1
 tử ngoại
 tử ngữ
 tử nạn
@@ -17084,11 +17091,11 @@ tử sĩ
 tử số
 tử thi
 tử thù
-tử thần
+tử thần	2
 tử trận
 tử tù
 tử tước
-tử tế
+tử tế	4
 tử vi
 tử vong
 tử vong học
@@ -17103,7 +17110,7 @@ tự chủ
 tự cung tự cấp
 tự cường
 tự diễn biến
-tự do
+tự do	4
 tự do báo chí
 tự do chủ nghĩa
 tự do hoá
@@ -17111,7 +17118,7 @@ tự do hóa
 tự do ngôn luận
 tự dưng
 tự giác
-tự hào
+tự hào	2
 tự hồ
 tự khắc
 tự kỉ
@@ -17124,9 +17131,9 @@ tự lập
 tự lực
 tự miễn
 tự miễn dịch
-tự nguyện
+tự nguyện	4
 tự ngã
-tự nhiên
+tự nhiên	4
 tự nhục
 tự nhủ
 tự phong
@@ -17142,7 +17149,7 @@ tự sự
 tự thân vận động
 tự thú
 tự ti
-tự tin
+tự tin	2
 tự tiện
 tự truyện
 tự trị
@@ -17150,15 +17157,15 @@ tự trọng
 tự tung tự tác
 tự ty
 tự tôn
-tự túc
+tự túc	1
 tự tại
 tự tử
 tự viện
 tự vấn
-tự vẫn
+tự vẫn	1
 tự vệ
-tự xưng
-tự ái
+tự xưng	1
+tự ái	1
 tự ý
 tự điền
 tự điển
@@ -17168,7 +17175,7 @@ tự động hoá
 tự động hóa
 tự động từ
 tựa hồ
-tựa đề
+tựa đề	1
 tựu chung
 tựu trung
 tựu trường
@@ -17199,7 +17206,7 @@ um sùm
 um tùm
 ung dung
 ung nhọt
-ung thư
+ung thư	13
 ung thư gan
 uy danh
 uy hiếp
@@ -17207,11 +17214,11 @@ uy lực
 uy nghi
 uy nghiêm
 uy phong
-uy tín
+uy tín	2
 uyên bác
 uyên thâm
 uyên áo
-uyên ương
+uyên ương	1
 uyển chuyển
 uyển ngữ
 uý lạo
@@ -17224,23 +17231,23 @@ uốn lượn
 uốn nắn
 uốn ván
 uổng phí
-uỷ ban
+uỷ ban	3
 uỷ ban nhân dân
 uỷ mị
 uỷ nhiệm
 uỷ nhiệm chi
-uỷ viên
-va chạm
+uỷ viên	1
+va chạm	2
 va li
 va ni
-vai trò
+vai trò	1
 vai vế
 van vỉ
 vang dội
 vang lừng
 vang vọng
-vay mượn
-ve chai
+vay mượn	1
+ve chai	3
 ve sầu
 ve vãn
 ve vẩy
@@ -17260,7 +17267,7 @@ vi mạch
 vi mạch tích hợp
 vi nhung mao
 vi phân
-vi phạm
+vi phạm	16
 vi phạm kỷ luật
 vi phạm pháp luật
 vi phẫu
@@ -17277,8 +17284,8 @@ vi tảo
 vi vu
 vi xử lí
 vi xử lý
-vinh danh
-vinh dự
+vinh danh	1
+vinh dự	1
 vinh hiển
 vinh hạnh
 vinh quang
@@ -17317,7 +17324,7 @@ viết lách
 viết nhịu
 viết tắt
 viển vông
-viễn chinh
+viễn chinh	1
 viễn chí
 viễn cảnh
 viễn du
@@ -17328,15 +17335,15 @@ viễn thị
 viễn tưởng
 viễn xứ
 việc gì
-việc làm
+việc làm	11
 viện bảo tàng
 viện dưỡng lão
 viện dẫn
-viện hàn lâm
-viện kiểm sát
-viện phí
+viện hàn lâm	1
+viện kiểm sát	4
+viện phí	2
 viện sĩ
-viện trợ
+viện trợ	1
 việt quất
 việt vị
 vo vo
@@ -17347,21 +17354,21 @@ vong quốc
 vong thân
 vu cáo
 vu hích
-vu khống
+vu khống	1
 vu nữ
 vu oan
 vu vơ
 vua chúa
 vua cờ
-vui chơi
+vui chơi	1
 vui lòng
-vui mừng
+vui mừng	3
 vui nhộn
 vui sướng
 vui thú
 vui tính
 vui tươi
-vui vẻ
+vui vẻ	5
 vun trồng
 vun vén
 vun vút
@@ -17374,13 +17381,13 @@ vuông góc
 vuông vắn
 vuốt râu hùm
 vuốt ve
-vài ba
+vài ba	1
 vàng bạc
 vàng chanh
 vàng da
 vàng hoe
 vàng khè
-vàng mã
+vàng mã	1
 vàng mơ
 vàng ruộm
 vàng ròng
@@ -17415,11 +17422,11 @@ vê đúp
 vên vên
 vênh váo
 vì chưng
-vì sao
+vì sao	8
 vì thế
-vì vậy
+vì vậy	10
 ví bằng
-ví dụ
+ví dụ	1
 ví tiền
 vía van
 vò võ
@@ -17428,7 +17435,7 @@ vò đầu bứt tai
 vòi hoa sen
 vòi nhụy
 vòi nước
-vòi rồng
+vòi rồng	4
 vòi voi
 vòi vĩnh
 vòi vọi
@@ -17437,42 +17444,42 @@ vòm họng
 vòm miệng
 vòm muối
 vòng ba
-vòng hoa
+vòng hoa	1
 vòng quanh
 vòng tay
 vòng tránh thai
-vòng tròn
-vòng vây
+vòng tròn	1
+vòng vây	2
 vòng đu quay
 vòng đời
 vóc dáng
 vô biên
 vô bổ
 vô bờ
-vô can
+vô can	1
 vô chính phủ
 vô chủ
 vô công rồi nghề
-vô cùng
+vô cùng	5
 vô cùng tận
 vô căn
 vô căn cứ
 vô cơ
 vô cương
-vô cảm
-vô cớ
+vô cảm	2
+vô cớ	1
 vô cực
-vô danh
+vô danh	4
 vô danh tiểu tốt
 vô duyên
 vô dạng
 vô dụng
-vô gia cư
+vô gia cư	1
 vô giá
 vô giá trị
 vô giác
 vô giáo dục
-vô hiệu
+vô hiệu	1
 vô hình
 vô hình chung
 vô hình trung
@@ -17483,9 +17490,9 @@ vô hạnh
 vô hậu
 vô học
 vô hồn
-vô khối
+vô khối	1
 vô kế
-vô kể
+vô kể	1
 vô liêm sỉ
 vô loại
 vô luân
@@ -17520,7 +17527,7 @@ vô song
 vô sản
 vô sản lưu manh
 vô sỉ
-vô số
+vô số	3
 vô sự
 vô tang
 vô thanh
@@ -17544,24 +17551,24 @@ vô tuyến truyền hình
 vô tuyến điện
 vô tài
 vô tâm
-vô tình
+vô tình	2
 vô tích sự
 vô tính
-vô tư
+vô tư	2
 vô tư lự
 vô tướng
 vô tận
 vô tỉ
 vô tổ chức
-vô tội
+vô tội	2
 vô tội vạ
 vô tỷ
 vô vi
-vô vàn
+vô vàn	1
 vô vị
 vô vị lợi
 vô vọng
-vô ích
+vô ích	1
 vô ý
 vô ý thức
 vô điều kiện
@@ -17569,7 +17576,7 @@ vô đoan
 vô đáy
 vô đạo
 vô đề
-vô địch
+vô địch	1
 vô định
 vô định hình
 vô đối
@@ -17589,9 +17596,9 @@ võ hiệp
 võ lâm
 võ nghệ
 võ phục
-võ sĩ
+võ sĩ	9
 võ sĩ đạo
-võ thuật
+võ thuật	3
 võ tướng
 võ vàng
 võ đoán
@@ -17600,41 +17607,41 @@ võng mạc
 vùi dập
 vùi lấp
 vùn vụt
-vùng biên
-vùng biển
+vùng biên	2
+vùng biển	1
 vùng dưới đồi
 vùng miền
 vùng nhớ đệm
 vùng trời
 vùng vẫy
 vùng vằng
-vùng đất
+vùng đất	3
 vú sữa
 vú vê
 văn bia
-văn bản
+văn bản	4
 văn bằng
 văn chương
 văn cảnh
 văn hiến
-văn hoá
+văn hoá	1
 văn hoá phẩm
 văn hào
-văn hóa
-văn học
-văn khoa
+văn hóa	13
+văn học	2
+văn khoa	3
 văn kiện
 văn lí
 văn lý
-văn minh
+văn minh	1
 văn miếu
 văn mạch
-văn nghệ
+văn nghệ	2
 văn ngôn
 văn nhân
 văn phong
 văn pháp
-văn phòng
+văn phòng	13
 văn phòng phẩm
 văn phạm
 văn sĩ
@@ -17646,20 +17653,20 @@ văn xuôi
 văng tục
 văng vẳng
 vĩ cầm
-vĩ mô
+vĩ mô	1
 vĩ nhân
 vĩ tuyến
 vĩ đại
 vĩ độ
-vĩnh biệt
+vĩnh biệt	1
 vĩnh cửu
 vĩnh hằng
 vĩnh tồn
 vĩnh viễn
-vũ bão
+vũ bão	1
 vũ công
 vũ cầu
-vũ khí
+vũ khí	3
 vũ khí hạt nhân
 vũ kế
 vũ kịch
@@ -17696,7 +17703,7 @@ vương triều
 vương tử
 vương vấn
 vương đại phi
-vướng mắc
+vướng mắc	3
 vườn bách thú
 vườn bách thảo
 vườn không nhà trống
@@ -17718,7 +17725,7 @@ vạch trần
 vạm vỡ
 vạn bất đắc dĩ
 vạn chài
-vạn hạnh
+vạn hạnh	1
 vạn năng
 vạn quốc
 vạn sự
@@ -17735,14 +17742,14 @@ vải bố
 vải dù
 vải thiều
 vải vóc
-vấn nạn
+vấn nạn	1
 vấn vương
 vấn đáp
-vấn đề
+vấn đề	20
 vấp ngã
 vấp váp
 vất vưởng
-vất vả
+vất vả	6
 vần thơ
 vần vũ
 vần điệu
@@ -17750,29 +17757,29 @@ vẩn vơ
 vẩn đục
 vẫn còn
 vẫn thạch
-vận chuyển
-vận dụng
-vận hành
+vận chuyển	4
+vận dụng	1
+vận hành	1
 vận may
 vận mệnh
 vận mệnh hiển nhiên
 vận số
-vận tải
+vận tải	2
 vận tốc
-vận động
+vận động	5
 vận động trường
-vận động viên
-vật chất
+vận động viên	2
+vật chất	1
 vật chất tối
 vật chủ
 vật chứng
 vật cưng
 vật cản
 vật dục
-vật dụng
+vật dụng	3
 vật học
 vật kính
-vật liệu
+vật liệu	2
 vật lí
 vật lí cổ điển
 vật lí hoá học
@@ -17782,20 +17789,20 @@ vật lý
 vật lý cổ điển
 vật lý hoá học
 vật lý hóa học
-vật lý học
-vật lộn
+vật lý học	1
+vật lộn	1
 vật phẩm
 vật thể
-vật tư
+vật tư	1
 vật tổ
 vật tự thể
 vật vã
-vật vờ
+vật vờ	1
 vật đen
 vậy hả
-vậy mà
+vậy mà	5
 vậy vay
-vắn tắt
+vắn tắt	1
 vắng bóng
 vắng hoe
 vắng lặng
@@ -17813,10 +17820,10 @@ vẹo vọ
 vẻ mặt
 vẻ vang
 vẽ kiểu
-vẽ vời
+vẽ vời	1
 vế câu
 vết bẩn
-vết thương
+vết thương	1
 vết tích
 vết xe đổ
 vết xước
@@ -17828,9 +17835,9 @@ về phía
 vệ binh
 vệ sinh
 vệ sĩ
-vệ tinh
+vệ tinh	1
 vện vàng
-vỉa hè
+vỉa hè	1
 vị chi
 vị giác
 vị hôn phu
@@ -17841,10 +17848,10 @@ vị lợi
 vị ngã
 vị ngữ
 vị tha
-vị thành niên
+vị thành niên	2
 vị thế
 vị tinh
-vị trí
+vị trí	4
 vị trí cấu âm
 vị tất
 vịt bầu
@@ -17857,22 +17864,22 @@ vọng tưởng
 vỏ chuối
 vỏ lãi
 vỏn vẹn
-vốn dĩ
-vốn liếng
+vốn dĩ	1
+vốn liếng	1
 vốn từ
 vồ vập
-vồn vã
+vồn vã	1
 vỗ béo
 vỗ tay
 vỗ về
 vỗ yên
-vội vàng
-vội vã
+vội vàng	3
+vội vã	5
 vội vội vàng vàng
 vớ vẩn
 với chả
 với chẳng
-với lại
+với lại	1
 với nhau
 vờ vĩnh
 vờ vịt
@@ -17881,16 +17888,16 @@ vỡ chợ
 vỡ giọng
 vỡ lòng
 vỡ lẽ
-vỡ lở
+vỡ lở	1
 vỡ tan
 vợ bé
-vợ chồng
+vợ chồng	39
 vợ lớn
 vợ vua
 vụ kiện
 vụ lợi
 vụ mùa
-vụ việc
+vụ việc	7
 vụn vặt
 vụng chèo khéo chống
 vụng về
@@ -17901,13 +17908,13 @@ vừa mắt
 vừa mới
 vừa phải
 vừa sức
-vừa vặn
+vừa vặn	1
 vừa ý
 vững bền
-vững chãi
-vững chắc
-vững mạnh
-vững vàng
+vững chãi	1
+vững chắc	1
+vững mạnh	1
+vững vàng	1
 vực dậy
 word by word
 xa cách
@@ -17915,7 +17922,7 @@ xa giá
 xa hoa
 xa kê
 xa lánh
-xa lạ
+xa lạ	2
 xa lắc
 xa lắc xa lơ
 xa lộ
@@ -17923,7 +17930,7 @@ xa pô chê
 xa tít
 xa vắng
 xa xa
-xa xôi
+xa xôi	1
 xa xăm
 xa xưa
 xa xẩn
@@ -17945,13 +17952,13 @@ xanh nước biển
 xanh rì
 xanh rờn
 xanh tươi
-xanh xao
+xanh xao	1
 xao lãng
 xao xuyến
 xao xác
-xe ba gác
+xe ba gác	1
 xe ben
-xe buýt
+xe buýt	1
 xe bò
 xe bù ệt
 xe ca
@@ -17965,54 +17972,54 @@ xe goòng
 xe gắn máy
 xe hai bánh
 xe hon đa
-xe hơi
+xe hơi	3
 xe hợp đồng
-xe khách
-xe kéo
+xe khách	1
+xe kéo	1
 xe lam
 xe lu
 xe lôi
 xe lăn
-xe lửa
+xe lửa	6
 xe mui trần
-xe máy
+xe máy	9
 xe mô tô
 xe ngựa
 xe rùa
 xe tay ga
 xe than
 xe trượt tuyết
-xe tăng
-xe tải
+xe tăng	2
+xe tải	5
 xe tải van
 xe van
 xe xích lô
-xe ôm
+xe ôm	5
 xe điện
 xe điện bánh hơi
 xe điện đụng
-xe đò
-xe đạp
+xe đò	4
+xe đạp	6
 xe đẩy
-xem bói
+xem bói	1
 xem mặt
 xem ra
 xem thường
-xem xét
+xem xét	5
 xen kẽ
-xen lẫn
+xen lẫn	1
 xeo giấy
 xi măng
 xi nhan
 xi nhê
 xin chào
-xin lỗi
+xin lỗi	2
 xin việc
-xinh xắn
+xinh xắn	2
 xinh xẻo
-xinh đẹp
+xinh đẹp	1
 xiên bẩn
-xiêu lòng
+xiêu lòng	1
 xiềng xích
 xiển dương
 xiểng liểng
@@ -18034,15 +18041,15 @@ xu hướng
 xu thế
 xu xoa
 xua tan
-xua đuổi
+xua đuổi	1
 xui xẻo
 xum xuê
 xung khắc
 xung kích
-xung phong
-xung quanh
+xung phong	3
+xung quanh	10
 xung yếu
-xung đột
+xung đột	1
 xuyên khung
 xuyên qua
 xuyên quốc gia
@@ -18058,7 +18065,7 @@ xuân đào
 xuôi chiều
 xuôi xị
 xuýt xoa
-xuất bản
+xuất bản	1
 xuất chinh
 xuất chúng
 xuất cư
@@ -18066,13 +18073,13 @@ xuất cảng
 xuất cảnh
 xuất gia
 xuất giá
-xuất hiện
-xuất huyết
-xuất khẩu
+xuất hiện	15
+xuất huyết	1
+xuất khẩu	2
 xuất kì bất ý
 xuất nhập cảnh
 xuất nhập khẩu
-xuất phát
+xuất phát	6
 xuất quân
 xuất quỷ nhập thần
 xuất siêu
@@ -18083,7 +18090,7 @@ xuất thần
 xuất tinh
 xuất trận
 xuất viện
-xuất xứ
+xuất xứ	1
 xuất đầu lộ diện
 xuất ư ý ngoại
 xuề xoà
@@ -18099,7 +18106,7 @@ xuống tóc
 xuồng ba lá
 xuồng cứu sinh
 xà beng
-xà bông
+xà bông	1
 xà bần
 xà cột
 xà cừ
@@ -18121,17 +18128,17 @@ xá xíu
 xá xị
 xác chết
 xác lập
-xác minh
-xác nhận
+xác minh	3
+xác nhận	10
 xác pháo
 xác suất
 xác thịt
 xác thực
 xác đáng
-xác định
+xác định	14
 xác ướp
 xách tay
-xám xịt
+xám xịt	1
 xán lạn
 xáo trộn
 xáo động
@@ -18139,22 +18146,22 @@ xáp lá cà
 xâm chiếm
 xâm hại
 xâm lăng
-xâm lược
+xâm lược	1
 xâm lấn
-xâm nhập
+xâm nhập	3
 xâm phạm
 xâm thực
 xâm đoạt
-xâu chuỗi
-xâu xé
+xâu chuỗi	1
+xâu xé	1
 xây cất
-xây dựng
+xây dựng	30
 xây đắp
-xã giao
-xã hội
+xã giao	3
+xã hội	16
 xã hội chủ nghĩa
 xã hội hoá
-xã hội hóa
+xã hội hóa	1
 xã hội học
 xã hội đen
 xã tắc
@@ -18163,11 +18170,11 @@ xé xác
 xén tóc
 xéo xắt
 xét lại
-xét nghiệm
+xét nghiệm	3
 xét nét
-xét xử
+xét xử	2
 xét đoán
-xê dịch
+xê dịch	1
 xêm xêm
 xênh xang
 xì dách
@@ -18199,20 +18206,20 @@ xích đạo
 xíu mại
 xó xỉnh
 xóa bỏ
-xóa sổ
+xóa sổ	3
 xói mòn
-xóm làng
+xóm làng	1
 xóm nhà lá
 xót thương
-xót xa
+xót xa	1
 xô bồ
 xô rạp
 xô xát
 xô đùa
-xô đẩy
+xô đẩy	2
 xôi cadé
 xôi vò
-xôn xao
+xôn xao	3
 xông nhà
 xông pha
 xông xáo
@@ -18221,7 +18228,7 @@ xù lông nhím
 xù xì
 xùm xoà
 xùm xòa
-xú uế
+xú uế	1
 xú xuân
 xúc giác
 xúc phạm
@@ -18231,7 +18238,7 @@ xúc tu
 xúc tác
 xúc xích
 xúc xắc
-xúc động
+xúc động	4
 xúi giục
 xúi hẻo
 xúi quẩy
@@ -18244,11 +18251,11 @@ xăng xái
 xơ cua
 xơ cứng
 xơ cứng rải rác
-xơ gan
+xơ gan	2
 xơ hoá
 xơ múi
 xơ rơ
-xơ xác
+xơ xác	1
 xưa kia
 xưa lắc xưa lơ
 xưa nay
@@ -18281,7 +18288,7 @@ xương rồng
 xương sàng
 xương sên
 xương sườn
-xương sống
+xương sống	2
 xương thang
 xương thuyền
 xương thái dương
@@ -18313,11 +18320,11 @@ xảo thuật
 xảo trá
 xấc láo
 xấc xược
-xấp xỉ
+xấp xỉ	1
 xấu bụng
 xấu hoắc
-xấu hổ
-xấu số
+xấu hổ	1
+xấu số	2
 xấu tính
 xấu xa
 xấu xí
@@ -18328,7 +18335,7 @@ xập xí xập ngầu
 xập xòe
 xắc cốt
 xẹp lép
-xế chiều
+xế chiều	1
 xế hộp
 xế điếc
 xế độp
@@ -18348,50 +18355,50 @@ xốt vang
 xổ số
 xộ khám
 xờ nhẹ
-xởi lởi
+xởi lởi	1
 xủng xoảng
 xứ người
 xứ sở
-xứng đáng
+xứng đáng	3
 xứng đôi
 xử dụng
 xử lí
-xử lý
-xử phạt
+xử lý	17
+xử phạt	4
 xử trí
 xử tử
 y chang
 y cụ
-y dược
+y dược	2
 y hệt
-y học
-y khoa
+y học	2
+y khoa	1
 y lệnh
 y nghiệp
-y nguyên
+y nguyên	1
 y như
 y như rằng
 y phí
 y phục
 y sinh
-y sĩ
-y tá
-y tế
+y sĩ	1
+y tá	2
+y tế	2
 y viện
 y văn
 y xì
 y án
 y đạo
 y đức
-yên bình
+yên bình	1
 yên giấc
 yên lành
 yên lòng
 yên lặng
 yên nghỉ
-yên thân
+yên thân	1
 yên trí
-yên tâm
+yên tâm	4
 yên tĩnh
 yên vui
 yên ả
@@ -18399,7 +18406,7 @@ yên ắng
 yên ổn
 yêng hùng
 yêu chiều
-yêu cầu
+yêu cầu	10
 yêu dấu
 yêu kiều
 yêu mến
@@ -18425,9 +18432,9 @@ yếu chỉ
 yếu kém
 yếu lĩnh
 yếu thế
-yếu tố
+yếu tố	2
 yếu điểm
-yếu đuối
+yếu đuối	1
 yếu ớt
 yểm trợ
 yểu điệu
@@ -18435,7 +18442,7 @@ yểu điệu
 à uôm
 à ơi
 ào ào
-ào ạt
+ào ạt	1
 á cấp
 á hoá thạch
 á hóa thạch
@@ -18459,10 +18466,10 @@ yểu điệu
 ác hiểm
 ác hại
 ác khẩu
-ác liệt
+ác liệt	2
 ác là
 ác miệng
-ác mộng
+ác mộng	1
 ác nghiệt
 ác nhân
 ác quả
@@ -18482,7 +18489,7 @@ yểu điệu
 ác đức
 ách nô lệ
 ách nạn
-ách tắc
+ách tắc	4
 ách vận
 ái chà
 ái dà
@@ -18499,7 +18506,7 @@ yểu điệu
 ái quốc
 ái tình
 ái ân
-ám chỉ
+ám chỉ	1
 ám hiệu
 ám hại
 ám khí
@@ -18535,7 +18542,7 @@ yểu điệu
 ánh nhìn
 ánh nắng
 ánh sao
-ánh sáng
+ánh sáng	2
 ánh trăng
 ánh xạ
 ánh đèn
@@ -18543,13 +18550,13 @@ yểu điệu
 áo bà ba
 áo bào
 áo bù long
-áo choàng
+áo choàng	1
 áo chíp
 áo cổ cồn
-áo dài
+áo dài	1
 áo dầu
 áo gấm
-áo khoác
+áo khoác	1
 áo lót
 áo may ô
 áo mưa
@@ -18557,7 +18564,7 @@ yểu điệu
 áo ngực
 áo nậu
 áo nịt
-áo phao
+áo phao	2
 áo phông
 áo quan
 áo quần
@@ -18577,10 +18584,10 @@ yểu điệu
 áp chót
 áp chảo
 áp chế
-áp dụng
-áp giải
+áp dụng	4
+áp giải	1
 áp kế
-áp lực
+áp lực	3
 áp phe
 áp phích
 áp suất
@@ -18604,7 +18611,7 @@ yểu điệu
 âm li
 âm lượng
 âm lịch
-âm mưu
+âm mưu	2
 âm nhạc
 âm nhạc học
 âm phụt
@@ -18612,14 +18619,14 @@ yểu điệu
 âm quặt lưỡi
 âm sắc
 âm thanh
-âm thầm
+âm thầm	8
 âm ti
 âm tiết
 âm tính
 âm tường
 âm tắc
 âm tố
-âm u
+âm u	1
 âm vang
 âm vật
 âm vị
@@ -18631,11 +18638,11 @@ yểu điệu
 âm ấm
 âm ỉ
 âm ỷ
-ân cần
+ân cần	2
 ân huệ
-ân hận
+ân hận	1
 ân nghĩa
-ân nhân
+ân nhân	1
 ân sư
 ân sủng
 ân tình
@@ -18658,22 +18665,22 @@ yểu điệu
 ê chề
 ê hề
 ê ẩm
-êm dịu
+êm dịu	1
 êm ái
 êm đềm
 êm ả
 êm ấm
 ì oạp
 ì à ì ạch
-ì ạch
+ì ạch	1
 ích kỉ
 ích kỷ
 ích lợi
 ít khi
-ít nhiều
-ít nhất
+ít nhiều	1
+ít nhất	5
 ít nói
-ít ỏi
+ít ỏi	1
 ò ó o
 ó cá
 óc chó
@@ -18701,20 +18708,20 @@ yểu điệu
 ô văng
 ô ăn quan
 ôm đồm
-ôm ấp
+ôm ấp	1
 ôn dịch
 ôn hoà
 ôn hòa
-ôn tập
-ôn tồn
+ôn tập	1
+ôn tồn	1
 ôn đới
-ông bà
+ông bà	15
 ông can
 ông cha
 ông chủ
 ông cụ
 ông cụ non
-ông già
+ông già	2
 ông kẹ
 ông ngoại
 ông nội
@@ -18727,10 +18734,10 @@ yểu điệu
 õng à õng ẹo
 õng ẹo
 ù tai
-ùn tắc
+ùn tắc	1
 ùn ùn
 ú tim
-ú ớ
+ú ớ	1
 úa tàn
 út nam
 út nữ
@@ -18738,11 +18745,11 @@ yểu điệu
 ý chí
 ý dân
 ý dĩ
-ý kiến
+ý kiến	9
 ý kiến ý cò
-ý muốn
+ý muốn	2
 ý nghĩ
-ý nghĩa
+ý nghĩa	5
 ý nguyện
 ý nhị
 ý niệm
@@ -18750,11 +18757,11 @@ yểu điệu
 ý thức giai cấp
 ý thức hệ
 ý trí
-ý tưởng
+ý tưởng	3
 ý tại ngôn ngoại
-ý tứ
+ý tứ	1
 ý vị
-ý định
+ý định	3
 ý đồ
 ăn bám
 ăn bận
@@ -18764,7 +18771,7 @@ yểu điệu
 ăn chia
 ăn chiều
 ăn cháo đá bát
-ăn chơi
+ăn chơi	1
 ăn chắc
 ăn chặn
 ăn chẹt
@@ -18787,8 +18794,8 @@ yểu điệu
 ăn hoa hồng
 ăn hàng
 ăn hại
-ăn học
-ăn hỏi
+ăn học	1
+ăn hỏi	1
 ăn kem trước cổng
 ăn khao
 ăn khách
@@ -18805,9 +18812,9 @@ yểu điệu
 ăn mày
 ăn mòn
 ăn mảnh
-ăn mặc
+ăn mặc	1
 ăn mặn
-ăn mừng
+ăn mừng	1
 ăn nhậu
 ăn nhẹ
 ăn nên làm ra
@@ -18834,12 +18841,12 @@ yểu điệu
 ăn tạp
 ăn tết
 ăn tối
-ăn uống
+ăn uống	2
 ăn vã
 ăn vạ
 ăn vặt
 ăn vụng
-ăn xin
+ăn xin	2
 ăn xổi
 ăn yến
 ăn ý
@@ -18851,7 +18858,7 @@ yểu điệu
 ăn ở
 ăng ten
 đa chiều
-đa cảm
+đa cảm	1
 đa cấp
 đa di năng
 đa dạng
@@ -18871,7 +18878,7 @@ yểu điệu
 đa phần
 đa quốc gia
 đa sắc
-đa số
+đa số	4
 đa ta
 đa thê
 đa thức
@@ -18886,7 +18893,7 @@ yểu điệu
 đa đa
 đa đoan
 đai an toàn
-đam mê
+đam mê	2
 đam mỹ
 đan sĩ
 đan viện
@@ -18894,22 +18901,22 @@ yểu điệu
 đan điền
 đang không
 đang thì
-đanh thép
+đanh thép	1
 đanh đá
 đao to búa lớn
 đau buồn
 đau khổ
-đau lòng
+đau lòng	2
 đau nhức
 đau nửa đầu
-đau thương
+đau thương	1
 đau đáu
 đau đầu
-đau đớn
+đau đớn	3
 đau ốm
 đay nghiến
 đe doạ
-đe dọa
+đe dọa	7
 đem con bỏ chợ
 đem theo
 đen kịt
@@ -18922,7 +18929,7 @@ yểu điệu
 đen đỏ
 đen đủi
 đeo ba lô ngược
-đeo đuổi
+đeo đuổi	2
 đi bão
 đi bầu
 đi bậy
@@ -18934,7 +18941,7 @@ yểu điệu
 đi linh tinh
 đi làm
 đi lạc
-đi lại
+đi lại	6
 đi ngoài
 đi nhờ
 đi tu
@@ -18945,7 +18952,7 @@ yểu điệu
 đi đôi
 đi đồng
 đi đời nhà ma
-đi đứng
+đi đứng	1
 đi đứng chạy nhảy
 đinh ba
 đinh hương
@@ -18967,43 +18974,43 @@ yểu điệu
 điêu tàn
 điêu đứng
 điếu cày
-điềm nhiên
-điềm tĩnh
+điềm nhiên	2
+điềm tĩnh	2
 điềm đạm
 điền chủ
 điền khí
 điền kinh
 điều chế
-điều chỉnh
+điều chỉnh	2
 điều dưỡng
 điều dưỡng viên
 điều hoà
 điều hành
 điều hòa
 điều hợp
-điều khiển
+điều khiển	2
 điều khiển từ xa
-điều khoản
-điều kiện
+điều khoản	2
+điều kiện	14
 điều kiện cần
 điều kiện đủ
 điều lệ
 điều màu
 điều nghiên
-điều phối
+điều phối	1
 điều phối viên
 điều răn
 điều tiếng
 điều tiết
-điều tra
+điều tra	28
 điều tra dân số
 điều trần
-điều trị
+điều trị	2
 điều vị
-điều độ
+điều độ	1
 điều động
 điều ước
-điểm chỉ
+điểm chỉ	2
 điểm cực
 điểm danh
 điểm huyệt
@@ -19042,11 +19049,11 @@ yểu điệu
 điện năng
 điện phân
 điện quang
-điện thoại
+điện thoại	62
 điện thoại bàn
 điện thoại công cộng
 điện thoại cục gạch
-điện thoại di động
+điện thoại di động	10
 điện thoại niên giám
 điện thoại thông minh
 điện thoại viên
@@ -19062,7 +19069,7 @@ yểu điệu
 điện từ
 điện từ học
 điện từ trường
-điện tử
+điện tử	1
 điện tử học
 điện văn
 điện áp
@@ -19076,37 +19083,37 @@ yểu điệu
 điệu đà
 điệu đàng
 đo lường
-đo đạc
+đo đạc	1
 đo đạt
 đo đỏ
 đoan chính
 đoan trang
 đom đóm
-đon đả
+đon đả	1
 đon đản
 đoàn ca
 đoàn chủ tịch
-đoàn kết
+đoàn kết	2
 đoàn thể
-đoàn tụ
+đoàn tụ	2
 đoàn viên
 đoàn đại biểu
 đoàng hoàng
 đoái hoài
 đoạn thẳng
 đoạn trường
-đoạn tuyệt
+đoạn tuyệt	1
 đoạn đầu đài
 đoản mạch
 đoản mệnh
 đu càng
 đu quay
 đu đủ
-đua chen
+đua chen	1
 đua tranh
 đua ô tô
 đua đòi
-đung đưa
+đung đưa	1
 đuôi sam
 đuổi bắt
 đuổi theo
@@ -19119,11 +19126,11 @@ yểu điệu
 đài phát thanh
 đài quyền đạo
 đài thọ
-đài truyền hình
+đài truyền hình	1
 đàm phán
-đàm thoại
+đàm thoại	2
 đàm tiếu
-đàn bà
+đàn bà	3
 đàn bà con gái
 đàn bầu
 đàn cò
@@ -19136,11 +19143,11 @@ yểu điệu
 đàn tam
 đàn tranh
 đàn xếp
-đàn áp
-đàn ông
+đàn áp	3
+đàn ông	23
 đàn đáy
 đàn địch
-đàng hoàng
+đàng hoàng	5
 đàng điếm
 đành hanh
 đành rằng
@@ -19152,7 +19159,7 @@ yểu điệu
 đào ngũ
 đào thải
 đào thải tự nhiên
-đào tạo
+đào tạo	2
 đào tẩu
 đào vong
 đá banh
@@ -19173,17 +19180,17 @@ yểu điệu
 đá nhám
 đá ong
 đá quý
-đá vôi
+đá vôi	1
 đá vỏ chai
 đái dầm
 đái ra quần
 đái tháo đường
-đám cưới
-đám ma
+đám cưới	4
+đám ma	1
 đám tang
 đám đông
 đáng ghét
-đáng giá
+đáng giá	1
 đáng gờm
 đáng khinh
 đáng kiếp
@@ -19202,19 +19209,19 @@ yểu điệu
 đánh bật
 đánh bắt
 đánh chữ
-đánh cắp
-đánh dấu
-đánh ghen
-đánh giá
+đánh cắp	1
+đánh dấu	1
+đánh ghen	2
+đánh giá	7
 đánh giáp lá cà
 đánh gió
 đánh giặc
-đánh hơi
+đánh hơi	1
 đánh hội đồng
 đánh khăng
 đánh lộn
 đánh lừa
-đánh máy
+đánh máy	1
 đánh nhau
 đánh răng
 đánh rắm
@@ -19228,7 +19235,7 @@ yểu điệu
 đánh trống ngực
 đánh tỉa
 đánh võng
-đánh vần
+đánh vần	1
 đánh đu
 đánh đuổi
 đánh đòn
@@ -19237,19 +19244,19 @@ yểu điệu
 đánh địt
 đánh đố
 đánh đồng
-đánh đổi
+đánh đổi	1
 đáo hạn
 đáo để
 đáp trả
 đáp án
-đáp ứng
+đáp ứng	4
 đáy lòng
 đâm ra
 đâu có
 đâu ra đấy
 đâu vào đấy
 đâu đâu
-đâu đó
+đâu đó	1
 đã và đang
 đã đành
 đã đời
@@ -19264,7 +19271,7 @@ yểu điệu
 đèn kéo quân
 đèn lồng
 đèn pha
-đèn pin
+đèn pin	3
 đèn xanh
 đèn xanh đèn đỏ
 đèn xanh đỏ
@@ -19293,7 +19300,7 @@ yểu điệu
 đình đốn
 đìu hiu
 đích danh
-đích thân
+đích thân	1
 đích thị
 đích thực
 đích tôn
@@ -19305,7 +19312,7 @@ yểu điệu
 đính ước
 đít chai
 đòi cơn
-đòi hỏi
+đòi hỏi	2
 đòn bẩy
 đòn gánh
 đòng đong
@@ -19314,15 +19321,15 @@ yểu điệu
 đói meo
 đói nghèo
 đón chào
-đón nhận
+đón nhận	2
 đón tiếp
 đón đầu
 đóng băng
-đóng cửa
+đóng cửa	1
 đóng cửa dạy nhau
-đóng góp
+đóng góp	2
 đóng khung
-đóng kịch
+đóng kịch	2
 đóng thùng
 đô hộ
 đô hội
@@ -19330,22 +19337,22 @@ yểu điệu
 đô la hoá
 đô la hóa
 đô thành
-đô thị
+đô thị	2
 đô thị hoá
 đô thị hóa
 đô trưởng
 đô vật
 đô đốc
-đôi khi
+đôi khi	2
 đôi lúc
 đôi lứa
-đôi mươi
+đôi mươi	2
 đôla hoá
 đôla hóa
 đôm đốp
 đôn hậu
 đôn đốc
-đông bắc
+đông bắc	1
 đông chí
 đông lạnh
 đông nam
@@ -19354,14 +19361,14 @@ yểu điệu
 đông sương
 đông trùng hạ thảo
 đông y
-đông đúc
+đông đúc	1
 đông đảo
 đông đặc
 đùm bọc
 đúc kết
 đúc rút
 đúng giờ
-đúng mức
+đúng mức	1
 đúng mực
 đúng điệu
 đúng đắn
@@ -19376,7 +19383,7 @@ yểu điệu
 đăng cai
 đăng kiểm
 đăng kí
-đăng ký
+đăng ký	3
 đăng lục
 đăng nhập
 đăng quang
@@ -19400,38 +19407,38 @@ yểu điệu
 đĩnh đạc
 đũa cả
 đũa thần
-đơm đặt
+đơm đặt	1
 đơn bạc
 đơn ca
 đơn chiếc
 đơn cử
-đơn giản
+đơn giản	4
 đơn giản hoá
 đơn giản hóa
 đơn lẻ
 đơn nhất
-đơn phương
+đơn phương	1
 đơn sai
-đơn sơ
-đơn thuần
+đơn sơ	1
+đơn thuần	2
 đơn thuốc
 đơn thân
 đơn thương độc mã
 đơn thức
 đơn tiết
-đơn vị
+đơn vị	12
 đơn âm
 đơn đao
 đơn điệu
-đơn độc
+đơn độc	2
 đưa ma
 đưa ra
 đưa tình
 đưa đám
-đưa đẩy
-đương chức
+đưa đẩy	1
+đương chức	1
 đương kim
-đương nhiên
+đương nhiên	1
 đương nhiệm
 đương quy
 đương sự
@@ -19440,19 +19447,19 @@ yểu điệu
 đương đại
 đương đầu
 đười ươi
-đường biên
+đường biên	2
 đường băng
 đường bệ
-đường bộ
+đường bộ	2
 đường cao
-đường cao tốc
+đường cao tốc	2
 đường chim bay
 đường chéo
 đường cong
 đường cát
 đường cônic
 đường cùng
-đường dây
+đường dây	5
 đường dòng
 đường dẫn
 đường huyết
@@ -19460,21 +19467,21 @@ yểu điệu
 đường hô hấp dưới
 đường hô hấp trên
 đường hầm
-đường kính
+đường kính	1
 đường lang quyền
 đường lối
-đường mòn
+đường mòn	1
 đường mạch nha
 đường nét
 đường phân
 đường phân giác
 đường phèn
 đường phên
-đường phố
+đường phố	4
 đường phổi
 đường ranh
 đường sinh
-đường sá
+đường sá	1
 đường sắt
 đường sắt cao tốc
 đường sắt nhẹ
@@ -19497,23 +19504,23 @@ yểu điệu
 đường đi nước bước
 đường đường
 đường đột
-được cái
+được cái	1
 được voi đòi tiên
 đượm đà
 đạc điền
 đại bi
 đại biểu
 đại bàng
-đại bác
+đại bác	1
 đại bộ phận
-đại ca
+đại ca	1
 đại chiến
 đại chúng
 đại công quốc
 đại cương
 đại cục
 đại danh từ
-đại diện
+đại diện	11
 đại dương
 đại dịch
 đại gia
@@ -19522,12 +19529,12 @@ yểu điệu
 đại hiệp
 đại hoạ
 đại họa
-đại học
+đại học	23
 đại học sĩ
 đại học đường
 đại hồng thuỷ
 đại hồng thủy
-đại hội
+đại hội	4
 đại hội đồng
 đại khái
 đại kiện tướng
@@ -19536,7 +19543,7 @@ yểu điệu
 đại liên
 đại loại
 đại lí
-đại lý
+đại lý	1
 đại lượng
 đại lễ
 đại lộ
@@ -19557,7 +19564,7 @@ yểu điệu
 đại số
 đại số học
 đại số tuyến tính
-đại sứ
+đại sứ	1
 đại sứ quán
 đại sự
 đại thần
@@ -19573,7 +19580,7 @@ yểu điệu
 đại trượng phu
 đại tài
 đại tá
-đại tướng
+đại tướng	6
 đại từ
 đại từ nghi vấn
 đại từ nhân xưng
@@ -19587,16 +19594,16 @@ yểu điệu
 đại đồng
 đại đội
 đại đức
-đạm bạc
+đạm bạc	1
 đạn dược
 đạn pháo
 đạo chích
 đạo cụ
-đạo diễn
+đạo diễn	1
 đạo hàm
 đạo luật
 đạo lí
-đạo lý
+đạo lý	1
 đạo mạo
 đạo nhân
 đạo quán
@@ -19605,7 +19612,7 @@ yểu điệu
 đạo trường
 đạo tặc
 đạo văn
-đạo đức
+đạo đức	3
 đạo đức giả
 đạo đức học
 đạp xe
@@ -19616,20 +19623,20 @@ yểu điệu
 đả thương
 đả đảo
 đả động
-đảm bảo
+đảm bảo	10
 đảm nhiệm
 đảm nhận
 đảm phụ
 đảm đang
 đảm đương
-đảng bộ
+đảng bộ	3
 đảng cộng sản
 đảng phái
 đảng phí
 đảng uỷ
-đảng viên
+đảng viên	7
 đảng đối lập
-đảng ủy
+đảng ủy	1
 đảo chính
 đảo lộn
 đảo ngược
@@ -19641,10 +19648,10 @@ yểu điệu
 đất hiếm
 đất hứa
 đất khách quê người
-đất liền
+đất liền	3
 đất mặn
 đất nung
-đất nước
+đất nước	5
 đất phèn
 đất phù sa
 đất sét
@@ -19652,45 +19659,45 @@ yểu điệu
 đất thịt
 đất trời
 đất tổ
-đất đai
-đất đá
+đất đai	2
+đất đá	2
 đất đỏ
 đấu củng
 đấu giá
 đấu khẩu
 đấu kiếm
-đấu sĩ
-đấu thầu
+đấu sĩ	5
+đấu thầu	2
 đấu thủ
-đấu tranh
+đấu tranh	12
 đấu trí
-đấu trường
+đấu trường	1
 đấu tố
 đấu vật
 đấu xảo
 đấu đá
 đầm lầy
 đầm phá
-đầm đìa
+đầm đìa	1
 đầm ấm
 đần độn
 đầu buồi
 đầu bạc răng long
-đầu bếp
+đầu bếp	1
 đầu chôm chôm
 đầu cua tai nheo
 đầu cơ
 đầu gấu
-đầu gối
+đầu gối	2
 đầu hàng
 đầu khấc
 đầu lâu
 đầu lòng
-đầu mối
+đầu mối	4
 đầu não
 đầu nước
 đầu phiếu
-đầu quân
+đầu quân	2
 đầu ra
 đầu ruồi
 đầu rìu
@@ -19699,13 +19706,13 @@ yểu điệu
 đầu tay
 đầu thai
 đầu thú
-đầu tiên
+đầu tiên	39
 đầu têu
-đầu tư
+đầu tư	24
 đầu tắt mặt tối
 đầu voi đuôi chuột
 đầu vào
-đầu óc
+đầu óc	1
 đầu đinh
 đầu đuôi
 đầu đạn
@@ -19715,18 +19722,18 @@ yểu điệu
 đầu độc
 đầy bụng
 đầy nhóc
-đầy rẫy
+đầy rẫy	1
 đầy tháng
 đầy tớ
 đầy đặn
-đầy đủ
+đầy đủ	7
 đầy ắp
 đẩy lui
 đẩy lùi
-đẩy mạnh
+đẩy mạnh	2
 đẩy tạ
 đẫm máu
-đậm nét
+đậm nét	1
 đậm đà
 đậm đặc
 đập hộp
@@ -19739,7 +19746,7 @@ yểu điệu
 đậu dải áo
 đậu hoà lan
 đậu hòa lan
-đậu hũ
+đậu hũ	1
 đậu hủ
 đậu khấu
 đậu lăng
@@ -19767,9 +19774,9 @@ yểu điệu
 đậu đỏ
 đắc chí
 đắc cử
-đắc lực
+đắc lực	1
 đắc thắng
-đắc ý
+đắc ý	1
 đắc đạo
 đắm đuối
 đắn đo
@@ -19782,17 +19789,17 @@ yểu điệu
 đằm thắm
 đằng này
 đằng đằng
-đằng đẵng
+đằng đẵng	1
 đằng ấy
 đẳng chu
 đẳng cấp
 đẳng lập
 đẳng thức
 đẳng trương
-đặc biệt
+đặc biệt	12
 đặc cách
 đặc công
-đặc dụng
+đặc dụng	1
 đặc hiệu
 đặc hữu
 đặc khu
@@ -19801,12 +19808,12 @@ yểu điệu
 đặc mệnh
 đặc phái viên
 đặc quyền
-đặc sản
+đặc sản	7
 đặc sắc
 đặc sệt
 đặc thù
 đặc trách
-đặc trưng
+đặc trưng	1
 đặc tài
 đặc tính
 đặc tả
@@ -19815,14 +19822,14 @@ yểu điệu
 đặc ân
 đặc điểm
 đặc điểm nổi bật
-đặt chân
-đặt cọc
-đặt hàng
+đặt chân	2
+đặt cọc	1
+đặt hàng	4
 đặt nặng
 đặt ra
 đặt tên
 đặt vòng
-đẹp mắt
+đẹp mắt	2
 đẹp trai
 đẹp đẽ
 đẻ hoang
@@ -19837,43 +19844,43 @@ yểu điệu
 đến chốn
 đến mức
 đến nơi
-đến nơi đến chốn
+đến nơi đến chốn	1
 đến tuổi
 đến tận răng
-đề bạt
+đề bạt	1
 đề cao
 đề co
 đề cương
-đề cập
+đề cập	8
 đề cử
 đề cử viên
 đề huề
 đề kháng
-đề nghị
+đề nghị	21
 đề phòng
 đề ra
-đề tài
-đề xuất
-đề án
+đề tài	3
+đề xuất	4
+đề án	6
 đề đạt
 đề đốc
-đền bù
+đền bù	3
 đền thờ
 đền đáp
 đền ơn đáp nghĩa
-đều đặn
+đều đặn	2
 để bụng
-để dành
-để lại
+để dành	1
+để lại	1
 để lộ
 để mắt
 để mặc
 để nguyên
 để tâm
-để ý
+để ý	1
 đểu cáng
 đệ ngũ
-đệ nhất
+đệ nhất	1
 đệ nhất phu nhân
 đệ nhị
 đệ nhị cấp
@@ -19885,7 +19892,7 @@ yểu điệu
 đỉa trâu
 đỉnh cao
 đỉnh điểm
-địa bàn
+địa bàn	3
 địa bạ
 địa chánh
 địa chí
@@ -19894,18 +19901,18 @@ yểu điệu
 địa chấn
 địa chấn học
 địa chất học
-địa chỉ
+địa chỉ	20
 địa chỉ đỏ
 địa chủ
 địa cấp thị
 địa cầu
 địa cực
-địa danh
+địa danh	1
 địa danh học
 địa dư
 địa giới
 địa hoá học
-địa hình
+địa hình	1
 địa hình học
 địa hóa học
 địa hạt
@@ -19917,23 +19924,23 @@ yểu điệu
 địa lý học
 địa mạo
 địa mạo học
-địa ngục
-địa phương
+địa ngục	2
+địa phương	14
 địa phương chí
 địa phận
 địa quyển
 địa thế
 địa tâm
 địa tầng
-địa vị
+địa vị	3
 địa vực
 địa y
-địa điểm
+địa điểm	5
 địa đàng
-địa đạo
+địa đạo	14
 địa đầu
 địa đồ
-địa ốc
+địa ốc	1
 địch hoạ
 địch hậu
 địch họa
@@ -19941,17 +19948,17 @@ yểu điệu
 địch thủ
 địch tình
 địch vận
-định cư
+định cư	1
 định danh
 định hình
 định hướng
-định kiến
+định kiến	2
 định kì
-định kỳ
+định kỳ	2
 định luật
 định lí
 định lý
-định mệnh
+định mệnh	1
 định nghĩa
 định ngữ
 định rõ
@@ -19965,10 +19972,10 @@ yểu điệu
 đỏ choé
 đỏ choét
 đỏ chói
-đỏ chót
+đỏ chót	1
 đỏ con mắt
 đỏ cạch
-đỏ gay
+đỏ gay	1
 đỏ hoe
 đỏ hoen hoét
 đỏ hon hỏn
@@ -19985,7 +19992,7 @@ yểu điệu
 đỏ rực
 đỏ tía
 đỏ đen
-đỏ đèn
+đỏ đèn	1
 đỏ đòng đọc
 đỏ đắn
 đỏ đọc
@@ -20000,25 +20007,25 @@ yểu điệu
 đốc thúc
 đối chiếu
 đối chứng
-đối diện
+đối diện	2
 đối kháng
 đối lưu
 đối lập
-đối mặt
+đối mặt	2
 đối nghịch
 đối ngoại
 đối nhân xử thế
 đối nội
-đối phó
-đối phương
+đối phó	1
+đối phương	3
 đối sách
 đối sánh
 đối số
 đối thoại
-đối thủ
-đối tác
-đối tượng
-đối với
+đối thủ	3
+đối tác	3
+đối tượng	15
+đối với	22
 đối xứng
 đối xử
 đối đáp
@@ -20035,7 +20042,7 @@ yểu điệu
 đồ biển
 đồ bơi
 đồ chơi
-đồ dùng
+đồ dùng	1
 đồ gốm
 đồ hoạ
 đồ hàng
@@ -20045,18 +20052,18 @@ yểu điệu
 đồ lề
 đồ mã
 đồ ngủ
-đồ sộ
+đồ sộ	1
 đồ sứ
 đồ thị
 đồ tể
 đồ uống
-đồ vật
+đồ vật	2
 đồ án
 đồ ăn
 đồ ăn nhanh
 đồ đạc
 đồ đệ
-đồi mồi
+đồi mồi	3
 đồi não
 đồi truỵ
 đồi trụy
@@ -20066,14 +20073,14 @@ yểu điệu
 đồn đại
 đồn đột
 đồng biến
-đồng bào
+đồng bào	5
 đồng bóng
 đồng bạc
 đồng bằng
 đồng bằng duyên hải
 đồng bọn
-đồng bộ
-đồng chí
+đồng bộ	1
+đồng chí	15
 đồng cách ngữ
 đồng căn
 đồng cảm
@@ -20082,10 +20089,10 @@ yểu điệu
 đồng dạng
 đồng hao
 đồng hoá
-đồng hành
+đồng hành	3
 đồng hóa
 đồng hương
-đồng hồ
+đồng hồ	8
 đồng hồ cát
 đồng hồ quả quýt
 đồng hồ sinh học
@@ -20097,40 +20104,40 @@ yểu điệu
 đồng loạt
 đồng lòng
 đồng lõa
-đồng lương
-đồng minh
+đồng lương	1
+đồng minh	3
 đồng môn
-đồng nghiệp
+đồng nghiệp	12
 đồng nghĩa
 đồng nhất
 đồng phạm
 đồng phẳng
 đồng phục
-đồng quê
-đồng ruộng
+đồng quê	2
+đồng ruộng	1
 đồng rêu
 đồng rúp
-đồng thanh
+đồng thanh	1
 đồng thau
 đồng thoại
 đồng thuận
-đồng thời
-đồng tiền
+đồng thời	8
+đồng tiền	5
 đồng trinh
 đồng tâm
-đồng tình
+đồng tình	1
 đồng tính
 đồng tử
 đồng vị
 đồng xu
 đồng áng
 đồng âm
-đồng ý
+đồng ý	7
 đồng điệu
 đồng đại
-đồng đẳng
+đồng đẳng	1
 đồng đều
-đồng đội
+đồng đội	6
 đồng ứng cử viên
 đổ bê tông
 đổ bể
@@ -20140,48 +20147,48 @@ yểu điệu
 đổ nát
 đổ sập
 đổ thừa
-đổ vỡ
-đổ xô
+đổ vỡ	1
+đổ xô	2
 đổ đốn
 đổi chác
-đổi mới
-đổi thay
+đổi mới	5
+đổi thay	2
 đổi ý
-đổi đời
-độ lượng
+đổi đời	2
+độ lượng	1
 độ phân giải
 độ ẩm
 độc bản
 độc chiếm
-độc giả
+độc giả	2
 độc huyền cầm
 độc hành
 độc hại
-độc lập
+độc lập	2
 độc mồm độc miệng
 độc nhất
 độc nhất vô nhị
 độc quyền
 độc thoại
-độc thân
+độc thân	7
 độc tài
 độc tôn
 độc tấu
-độc tố
+độc tố	1
 độc ác
 độc đoán
-độc đáo
+độc đáo	1
 độc đạo
 độc đắc
 đội hình
 đội lốt
-đội ngũ
+đội ngũ	2
 đội quân
-đội trưởng
-đội tuyển
+đội trưởng	1
+đội tuyển	4
 độn thổ
-động chạm
-động cơ
+động chạm	1
+động cơ	1
 động danh từ
 động dục
 động kinh
@@ -20197,14 +20204,14 @@ yểu điệu
 động năng
 động phòng
 động sản
-động thái
+động thái	1
 động thực vật
 động trời
-động tác
-động tĩnh
+động tác	2
+động tĩnh	1
 động từ
-động viên
-động vật
+động viên	4
+động vật	9
 động vật học
 động vật nguyên sinh
 động đất
@@ -20212,18 +20219,18 @@ yểu điệu
 đột biến
 đột khởi
 đột kích
-đột ngột
-đột nhiên
-đột nhập
+đột ngột	3
+đột nhiên	2
+đột nhập	1
 đột phá
 đột quỵ
-đột tử
-đột xuất
-đớn đau
+đột tử	1
+đột xuất	1
+đớn đau	1
 đớp thính
 đời nào
-đời sống
-đời thường
+đời sống	2
+đời thường	1
 đời đời
 đờn ca tài tử
 đỡ đần
@@ -20235,7 +20242,7 @@ yểu điệu
 đụng đít
 đụng độ
 đủ ăn
-đủ đầy
+đủ đầy	1
 đủ đủ
 đứa bé
 đứa trẻ
@@ -20255,19 +20262,19 @@ yểu điệu
 đứng đắn
 đứt bóng
 đứt gãy
-đứt quãng
+đứt quãng	1
 đứt ruột
 đực rựa
 ơ hay
 ơn nghĩa
 ơn trên
 ơn xá
-ơn ớn
+ơn ớn	1
 ưa chuộng
 ưa nhìn
 ưa thích
 ưng biển
-ưng ý
+ưng ý	2
 ưu du
 ưu phiền
 ưu sinh
@@ -20275,23 +20282,23 @@ yểu điệu
 ưu thán
 ưu thắng
 ưu thế
-ưu tiên
+ưu tiên	4
 ưu trương
 ưu tú
 ưu tư
-ưu việt
-ưu ái
+ưu việt	1
+ưu ái	1
 ưu điểm
-ưu đãi
+ưu đãi	4
 ước ao
 ước chung lớn nhất
 ước hẹn
 ước lượng
 ước lệ
-ước muốn
-ước mơ
+ước muốn	1
+ước mơ	3
 ước thúc
-ước tính
+ước tính	1
 ướt nhẹp
 ướt sũng
 ướt át
@@ -20301,8 +20308,8 @@ yểu điệu
 ả đầu
 ải quan
 ải thâm
-ảm đạm
-ảnh hưởng
+ảm đạm	1
+ảnh hưởng	8
 ảnh thật
 ảnh âm
 ảnh ảo
@@ -20314,16 +20321,16 @@ yểu điệu
 ảo tưởng sức mạnh
 ảo tượng
 ảo ảnh
-ấm cúng
+ấm cúng	1
 ấm lòng
 ấm no
-ấm áp
+ấm áp	1
 ấm ức
 ấn chuột
 ấn chương
 ấn hành
 ấn loát
-ấn tượng
+ấn tượng	3
 ấn định
 ấp ôm
 ấp úng
@@ -20332,12 +20339,12 @@ yểu điệu
 ất ơ
 ấu chủ
 ấu nhi
-ấu thơ
+ấu thơ	1
 ấu trùng
 ấu trĩ
 ấu trĩ viên
 ầm vang
-ầm ĩ
+ầm ĩ	1
 ầm ầm
 ầm ỹ
 ầu ơ
@@ -20346,7 +20353,7 @@ yểu điệu
 ẩm thực phân tử
 ẩm trà
 ẩm ướt
-ẩn danh
+ẩn danh	1
 ẩn dật
 ẩn dụ
 ẩn giấu
@@ -20384,18 +20391,18 @@ yểu điệu
 ốc sên
 ốc vít
 ốc vú nàng
-ốc đảo
+ốc đảo	1
 ốm nheo
 ốm nhom
 ốm nhách
 ốm o
-ống bơ
+ống bơ	3
 ống bơm
 ống chân
 ống chích
 ống hút
 ống khói
-ống kính
+ống kính	1
 ống nghe
 ống nghiệm
 ống nhòm
@@ -20407,11 +20414,11 @@ yểu điệu
 ống xì đồng
 ốp la
 ốt dột
-ồ ạt
+ồ ạt	2
 ồ ồ
 ồm ồm
-ồn ào
-ồn ã
+ồn ào	2
+ồn ã	1
 ổ chuột
 ổ cắm
 ổ cứng
@@ -20429,7 +20436,7 @@ yểu điệu
 ổn thoả
 ổn thỏa
 ổn áp
-ổn định
+ổn định	5
 ộ ệ
 ớt bột
 ớt chuông
@@ -20441,7 +20448,7 @@ yểu điệu
 ở giá
 ở không
 ở lại
-ở riêng
+ở riêng	1
 ở rể
 ở đâu
 ở đợ
@@ -20453,8 +20460,8 @@ yểu điệu
 ủ su
 ủ ê
 ủn ỉn
-ủng hộ
-ủy ban
+ủng hộ	11
+ủy ban	12
 ủy ban nhân dân
 ủy mị
 ủy nhiệm
@@ -20462,7 +20469,7 @@ yểu điệu
 ứ đọng
 ức chế
 ứng biến
-ứng cứu
+ứng cứu	1
 ứng cử
 ứng cử viên
 ứng dụng
@@ -20474,9 +20481,1476 @@ yểu điệu
 ứng tuyển
 ứng tác
 ứng viên
-ứng xử
+ứng xử	1
 ửng hồng
 ỳ à ỳ ạch
 ỳ ạch
 ỷ lại
-ỷ y`;
+ỷ y
+ai	79
+aids	8
+amoro	2
+anh	280
+ao	2
+ba	85
+baht	4
+ban	22
+bangkok	4
+bao	16
+bay	5
+berlin	2
+bh	2
+bia	3
+biến	12
+biết	192
+biếu	2
+biển	25
+bom	5
+boong	3
+buôn	3
+buông	4
+buồn	9
+buồng	9
+buổi	34
+buộc	10
+bà	228
+bài	17
+bàn	14
+bày	2
+bác	7
+bám	24
+bán	65
+bánh	4
+báo	22
+bãi	7
+bão	2
+bèo	2
+bé	19
+béo	2
+bên	70
+bêtông	2
+bìa	2
+bình	22
+bò	3
+bó	2
+bóc	2
+bóng	7
+bùn	5
+bùng	2
+bút	6
+băng	9
+bưng	3
+bước	19
+bướm	2
+bưởi	4
+bạc	2
+bạn	48
+bạt	4
+bản	10
+bảng	9
+bảo	28
+bảy	9
+bấm	9
+bầy	2
+bẩn	2
+bẫy	2
+bắc	10
+bắn	5
+bắt	28
+bằng	55
+bến	4
+bếp	5
+bề	2
+bể	6
+bệnh	16
+bị	179
+bịch	2
+bịt	2
+bọc	5
+bọn	11
+bỏ	38
+bố	21
+bốc	3
+bốn	34
+bồ	3
+bồn	2
+bỗng	5
+bộ	36
+bớt	2
+bờ	20
+bởi	31
+bụi	3
+bụng	2
+bức	7
+bữa	11
+ca	7
+cai	2
+cam	2
+campuchia	5
+canh	2
+cao	39
+capability	2
+cc	2
+cha	23
+chai	4
+chao	2
+cheo	8
+chia	10
+chim	18
+chiếc	64
+chiếm	11
+chiến	2
+chiếu	2
+chiều	27
+cho	422
+chui	4
+chung	13
+chuyên	9
+chuyến	13
+chuyển	20
+chuyện	63
+chuông	6
+chuồng	2
+chà	2
+chàng	9
+chào	3
+chán	3
+cháu	36
+cháy	12
+chân	23
+chèn	2
+chèo	2
+chén	4
+chì	2
+chìm	4
+chín	4
+chính	42
+chòi	2
+chó	6
+chôn	2
+chùa	2
+chú	8
+chúng	26
+chút	5
+chăm	3
+chăn	2
+chơi	12
+chưa	100
+chương	77
+chạm	3
+chạy	35
+chảy	6
+chậm	6
+chắc	15
+chẳng	26
+chặn	6
+chặt	15
+chết	30
+chỉ	181
+chị	92
+chịu	19
+chọn	17
+chỏ	4
+chống	31
+chồng	62
+chỗ	24
+chớp	2
+chờ	24
+chở	15
+chợ	16
+chợt	6
+chục	19
+chụp	2
+chủ	35
+chứ	14
+chứa	6
+chức	2
+chừng	12
+chữ	40
+chữa	5
+cienco	2
+co	2
+coi	5
+con	205
+cpc	3
+csgt	8
+cua	5
+cung	3
+cuốc	4
+cuối	15
+cuốn	7
+cuộc	69
+càn	2
+càng	28
+càrem	2
+cày	2
+cá	16
+các	340
+cách	57
+cái	91
+cánh	2
+cát	29
+câm	2
+cân	4
+câu	19
+cây	26
+còn	158
+có	588
+cói	2
+cô	140
+công	7
+cùng	94
+cú	7
+cúi	6
+cút	2
+căn	27
+cũ	19
+cũng	325
+cơ	2
+cơm	21
+cơn	6
+cưa	4
+cước	4
+cưới	9
+cướp	2
+cười	16
+cường	19
+cạn	3
+cạnh	8
+cạp	4
+cả	109
+cảm	3
+cảng	3
+cảnh	10
+cấm	4
+cấp	36
+cất	11
+cầm	15
+cần	40
+cầu	20
+cập	2
+cậu	5
+cắm	2
+cắt	12
+cặp	10
+cọp	4
+cố	11
+cống	2
+cổ	9
+cổng	2
+cộng	6
+cột	10
+cụ	17
+cục	2
+cụt	3
+của	572
+cứ	51
+cứng	4
+cứu	11
+cử	9
+cửa	28
+cực	5
+da	5
+dao	7
+dezliangz	14
+diên	8
+diễn	10
+diện	7
+diệp	18
+dn	5
+do	39
+dài	18
+dành	9
+dày	3
+dám	10
+dâm	2
+dân	73
+dâu	3
+dây	25
+dãy	5
+dính	2
+dòng	18
+dù	13
+dùng	22
+dúi	2
+dương	2
+dưới	55
+dạng	2
+dạt	2
+dạy	22
+dấu	4
+dần	9
+dẫn	21
+dẫu	2
+dập	6
+dậy	9
+dắt	6
+dặn	8
+dẹp	2
+dẻ	2
+dễ	13
+dệt	2
+dịp	5
+dọc	8
+dọn	3
+dốc	2
+dồn	3
+dừa	3
+dừng	14
+dữ	4
+dự	4
+dựa	7
+dựng	13
+em	57
+fax	11
+g	22
+ga	5
+gai	3
+games	4
+gan	18
+ghe	9
+ghi	13
+ghé	8
+ghép	19
+ghê	3
+ghế	4
+giam	4
+gian	3
+gianh	2
+giao	21
+già	13
+giàn	3
+giành	4
+giá	25
+giây	4
+gió	2
+giúp	30
+giường	5
+giả	4
+giải	8
+giảm	3
+giấc	2
+giấu	15
+giấy	26
+giẫm	2
+giật	5
+giặt	2
+giếng	3
+giọng	19
+giọt	6
+giỏi	5
+giống	12
+giới	7
+giờ	48
+giở	3
+giữ	28
+giữa	27
+gom	9
+gà	4
+gàu	2
+gái	50
+gánh	7
+gây	11
+gã	4
+gãy	3
+gì	106
+gí	2
+góc	3
+gói	4
+góp	3
+gươl	2
+gạch	3
+gấp	14
+gấu	3
+gầm	2
+gần	88
+gập	3
+gật	2
+gắn	2
+gặng	2
+gặp	73
+gọi	69
+gọn	2
+gốc	8
+gối	3
+gồm	11
+gỗ	6
+gỡ	3
+gục	2
+gửi	37
+ha	7
+hai	239
+hang	11
+hay	51
+hcm	32
+hecta	3
+heo	10
+heroin	2
+hiv	19
+hiên	2
+hiếm	3
+hiến	2
+hiền	2
+hiểu	20
+hiện	31
+hiệp	5
+hiệu	3
+hoa	14
+hoàn	2
+hoặc	23
+huyện	40
+huế	4
+hà	4
+hàng	84
+hào	7
+hái	2
+hát	6
+hãng	16
+hãy	8
+hè	3
+hét	3
+hình	7
+hít	2
+hòa	2
+hóa	3
+hô	2
+hôm	38
+hông	2
+hùa	2
+hùng	81
+hút	3
+hănggô	2
+hđnd	3
+hđxx	9
+hơi	19
+hơn	115
+hương	2
+hướng	16
+hưởng	3
+hạ	2
+hạn	3
+hạng	2
+hạnh	12
+hạt	7
+hải	42
+hầm	13
+hậu	4
+hắn	15
+hằn	4
+hằng	15
+hẳn	9
+hẹn	9
+hết	48
+hề	3
+hễ	3
+họ	123
+học	100
+họp	8
+hỏi	62
+hỏng	2
+hốc	2
+hốt	2
+hồ	5
+hồi	13
+hồn	2
+hồng	18
+hộ	10
+hội	14
+hụt	3
+hứa	9
+ii	3
+im	2
+in	3
+james	9
+k	3
+kaki	2
+karaoke	9
+kem	2
+kg	10
+khai	5
+khi	234
+khiến	17
+kho	4
+khoa	7
+khoanh	3
+khoe	2
+khoán	5
+khoét	2
+khoản	9
+khoảng	46
+khu	22
+khuya	7
+khuyên	3
+khá	29
+khác	85
+khách	39
+khám	5
+khâu	7
+khí	3
+khó	19
+khóa	8
+khóc	14
+khói	4
+khô	2
+không	594
+khùng	2
+khúc	4
+khăn	9
+khẩu	2
+khắp	11
+khỏe	6
+khỏi	24
+khối	2
+khổ	9
+kia	26
+kilômet	3
+kim	46
+kiêm	3
+kiếm	16
+kiềng	7
+kiểu	8
+kiện	7
+km	11
+kredtrakarn	4
+kw	2
+kèm	10
+kèn	2
+kém	8
+kéo	16
+kênh	4
+kêu	10
+kín	3
+kính	2
+kíp	2
+ký	14
+kơtu	2
+kẹp	3
+kẹt	3
+kẻ	33
+kẽm	2
+kế	3
+kể	49
+kịp	8
+kỳ	9
+kỹ	10
+lan	55
+lao	6
+lau	5
+len	2
+leo	5
+liangz	2
+liên	22
+liền	16
+liễu	11
+liệm	3
+liệt	2
+liệu	6
+lo	19
+loan	18
+long	3
+loài	2
+loại	25
+loạt	2
+lui	2
+luo	3
+luyện	11
+luân	4
+luôn	34
+luật	9
+luồng	2
+là	596
+làm	180
+làng	26
+lành	3
+lào	7
+lá	18
+lái	3
+lát	2
+lâm	3
+lâu	13
+lãi	5
+lãnh	2
+lão	2
+lê	2
+lên	137
+lì	2
+lính	5
+lòng	27
+lót	2
+lúa	13
+lúc	95
+lý	5
+lũ	5
+lưng	5
+lưu	2
+lương	6
+lưới	16
+lưỡi	3
+lượm	2
+lượng	4
+lượt	3
+lạ	12
+lạc	5
+lạch	2
+lại	267
+lạnh	8
+lấp	4
+lấy	69
+lần	99
+lầu	4
+lầy	2
+lẫn	8
+lập	8
+lật	3
+lậu	10
+lắc	2
+lắm	27
+lắp	2
+lặn	13
+lặp	2
+lều	4
+lễ	4
+lệnh	2
+lọt	3
+lối	3
+lồng	2
+lỗ	2
+lỗi	4
+lộ	13
+lộc	4
+lớn	65
+lớp	23
+lời	24
+lỡ	3
+lợi	5
+lợn	5
+lứa	3
+lửa	4
+m	24
+ma	3
+mai	9
+malaysia	5
+mang	36
+marketing	2
+matiz	2
+matxcơva	2
+may	10
+men	3
+minh	6
+minsk	2
+miếng	6
+miết	2
+miền	25
+miệng	14
+miệt	3
+mong	6
+mua	55
+muôn	2
+muốn	75
+muộn	5
+mà	133
+màng	2
+mành	2
+màu	8
+mày	7
+mái	8
+mát	3
+máu	7
+máy	53
+mâm	2
+mãi	13
+mé	2
+mép	3
+mét	4
+mê	2
+mìn	3
+mình	171
+mòn	2
+móc	4
+món	9
+mô	2
+môn	9
+mù	10
+mùa	13
+mùi	3
+mũ	25
+mũi	14
+mơ	2
+mưa	13
+mướn	4
+mướp	3
+mười	14
+mượn	3
+mạng	5
+mạnh	16
+mảnh	10
+mất	43
+mấy	42
+mẩu	5
+mẫu	3
+mật	4
+mắc	2
+mắt	20
+mặc	13
+mặt	31
+mẹ	71
+mẻ	2
+mọc	2
+mọi	53
+mỏng	2
+mốc	2
+mối	13
+mồi	6
+mổ	5
+mỗi	66
+một	543
+mới	137
+mời	10
+mở	27
+mục	2
+mức	7
+mừng	5
+mực	2
+mỹ	37
+nai	2
+nam	54
+nay	53
+neo	2
+ngang	9
+ngay	69
+nghe	49
+nghi	7
+nghiêng	6
+nghiến	2
+nghiện	5
+nghèo	25
+nghĩ	28
+nghĩa	5
+nghề	25
+nghỉ	8
+ngoài	54
+ngoại	10
+ngoắt	3
+nguyên	9
+nguồn	14
+ngài	2
+ngàn	6
+ngành	15
+ngày	157
+ngách	2
+ngâm	2
+ngã	11
+ngói	2
+ngôi	28
+ngõ	13
+ngăn	2
+ngước	2
+người	556
+ngược	2
+ngại	3
+ngậm	3
+ngắm	2
+ngắn	6
+ngọ	4
+ngọc	2
+ngọn	3
+ngồi	39
+ngờ	8
+ngỡ	2
+ngụm	3
+ngụy	3
+ngủ	18
+ngửa	3
+ngựa	2
+nh	2
+nhanh	14
+nhau	81
+nhi	20
+nhiều	174
+nhiễm	14
+nhu	35
+nhuốm	2
+nhà	253
+nhàn	6
+nhá	2
+nhé	5
+nhét	3
+nhìn	38
+nhóm	27
+nhô	2
+như	186
+nhưng	237
+nhảy	7
+nhấc	3
+nhất	69
+nhầm	9
+nhận	62
+nhập	9
+nhật	4
+nhậu	10
+nhắc	13
+nhắn	6
+nhằm	6
+nhặt	5
+nhẹ	3
+nhỉ	3
+nhọn	2
+nhỏ	42
+nhớ	17
+nhờ	29
+những	363
+nilông	2
+ninh	3
+niềm	11
+nn	3
+nuôi	24
+nuốt	3
+nvơnn	9
+nàng	4
+nào	100
+này	255
+nát	2
+nâng	6
+ném	5
+nén	2
+nét	15
+nên	83
+nêu	7
+nó	47
+nóc	3
+nói	180
+nóng	4
+núi	14
+nút	3
+năm	174
+nơi	52
+nước	103
+nướng	2
+nạn	5
+nấu	3
+nắm	10
+nằm	37
+nặng	17
+nếu	84
+nền	5
+nọ	6
+nối	9
+nổ	7
+nổi	11
+nỗi	23
+nội	5
+nộp	6
+nợ	6
+nụ	8
+nứa	2
+nửa	8
+nữ	5
+nữa	51
+pakse	3
+pgs	3
+pha	2
+phao	4
+phim	2
+phiếu	4
+phong	16
+photo	2
+phá	9
+pháo	2
+pháp	23
+phát	13
+phèn	2
+phép	6
+phí	16
+phía	29
+phòng	36
+phó	10
+phóng	7
+phú	8
+phút	19
+phơi	3
+phương	8
+phường	10
+phượng	2
+phạm	5
+phải	253
+phần	15
+phận	2
+phố	21
+phở	4
+phụ	2
+ptnt	3
+qua	88
+quang	4
+quanh	9
+quay	33
+quen	11
+quyên	2
+quyền	11
+quyển	11
+quà	7
+quá	34
+quán	43
+quân	6
+quãng	2
+quê	29
+quên	5
+quí	3
+quý	3
+quả	10
+quấn	2
+quần	3
+quầng	2
+quận	18
+ra	251
+rajadamnoen	2
+rau	2
+reo	3
+riêng	29
+ron	2
+run	3
+rung	4
+ruộng	6
+ruột	3
+rách	4
+rõ	32
+rùa	2
+rùi	2
+rút	16
+răng	3
+rơi	6
+rưỡi	2
+rượt	5
+rượu	5
+rạch	3
+rải	2
+rảo	2
+rất	130
+rắn	3
+rằng	33
+rặng	2
+rẻ	3
+rẽ	3
+rể	3
+rối	2
+rồi	119
+rộng	17
+rời	8
+rủ	7
+rừng	50
+rửa	5
+rựa	2
+sa	3
+sai	9
+sang	58
+sao	35
+sau	185
+sea	4
+shazi	2
+sim	3
+singapore	2
+sinh	33
+siết	5
+so	7
+soi	3
+song	12
+soạn	3
+stadium	3
+susan	2
+suốt	24
+sv	17
+sàn	9
+sách	8
+sáng	40
+sát	13
+sáu	10
+sân	7
+sâu	14
+sóng	13
+sót	2
+sông	27
+súc	2
+săn	5
+sương	2
+sạch	2
+sập	4
+sắc	4
+sắm	5
+sắp	15
+sắt	7
+sẵn	6
+sẽ	169
+số	86
+sốc	2
+sống	67
+sổ	2
+sớm	14
+sở	6
+sợ	10
+sợi	6
+sức	17
+sửa	7
+sữa	3
+sững	3
+sự	58
+ta	34
+tai	5
+tao	2
+taxi	6
+tay	45
+tdtt	2
+teo	3
+thai	3
+than	2
+thang	8
+thanh	33
+thau	2
+thay	17
+theo	141
+thi	22
+thiếu	14
+thiện	3
+thiệt	3
+thoát	14
+thoại	3
+thoắt	2
+thu	57
+thua	3
+thuyền	7
+thuê	19
+thuế	2
+thuốc	9
+thuộc	19
+thuở	4
+thành	37
+thác	2
+thách	2
+thái	2
+tháng	62
+tháo	7
+tháp	2
+thâm	2
+thân	8
+thèm	2
+thép	4
+thêm	42
+thì	257
+thí	4
+thích	3
+thò	2
+thôi	25
+thôn	12
+thông	6
+thùng	3
+thùy	2
+thú	16
+thúng	5
+thăm	8
+thăng	2
+thư	73
+thưa	10
+thương	8
+thước	3
+thường	22
+thả	8
+thảo	5
+thấm	2
+thấp	3
+thấu	2
+thấy	99
+thầm	2
+thầy	8
+thật	43
+thắng	38
+thắp	2
+thằng	12
+thẳng	18
+thẻ	3
+thế	50
+thềm	2
+thịt	11
+thọ	49
+thổi	4
+thời	13
+thở	3
+thợ	16
+thủy	3
+thứ	57
+thừa	4
+thử	10
+tin	33
+tiên	8
+tiếc	6
+tiến	15
+tiếng	46
+tiếp	17
+tiền	85
+tiệc	2
+tiện	3
+tnhh	5
+to	9
+toàn	30
+tp	46
+trai	14
+trang	10
+tranh	6
+trao	2
+tre	3
+triệu	12
+trong	356
+trung	8
+truy	2
+truyền	4
+trà	6
+tràm	2
+tràn	5
+trái	13
+tránh	13
+trên	169
+trình	2
+trích	2
+trò	7
+tròn	5
+trôi	7
+trông	8
+trùm	6
+trùng	3
+trú	2
+trúc	2
+trúng	3
+trăm	11
+trưa	15
+trước	102
+trường	40
+trưởng	6
+trại	4
+trạm	19
+trả	26
+trải	4
+trần	3
+trận	14
+trắng	9
+trẻ	48
+trọ	2
+trọn	2
+trốn	10
+trồi	3
+trồng	4
+trổ	3
+trời	20
+trở	13
+trụ	2
+trừ	2
+trực	7
+tui	11
+tung	2
+tuy	8
+tuyến	5
+tuyết	5
+tuấn	53
+tuần	13
+tuổi	88
+tv	2
+tài	5
+tàu	41
+tách	3
+tái	5
+tám	15
+tây	7
+tên	75
+tìm	65
+tình	10
+tí	2
+tính	19
+tòa	5
+tóc	4
+tôi	292
+tôm	3
+tôn	2
+tù	7
+tùng	35
+túi	10
+tút	2
+tăng	15
+tđ	2
+tư	15
+tươi	2
+tường	3
+tưởng	3
+tượng	3
+tạ	2
+tại	121
+tạm	16
+tạo	16
+tảng	2
+tấc	4
+tấm	9
+tấn	4
+tầng	6
+tận	17
+tập	5
+tắm	9
+tắt	3
+tặng	8
+tết	15
+tỉ	7
+tỉa	2
+tỉnh	31
+tỏ	8
+tối	24
+tốn	3
+tốp	4
+tốt	25
+tổ	9
+tổng	2
+tội	13
+tới	56
+tờ	10
+tụi	3
+tủ	4
+tủi	2
+tức	2
+từ	190
+từng	56
+tự	27
+ubdul	2
+ubnd	23
+usd	15
+uống	18
+v	2
+vai	17
+vang	3
+vay	15
+ven	5
+video	4
+virus	2
+viết	59
+việc	106
+viện	11
+việt	34
+vks	2
+vn	89
+vua	2
+vui	9
+vy	26
+và	696
+vài	19
+vàng	10
+vành	18
+vào	278
+vá	4
+vác	6
+vách	6
+vé	9
+vì	110
+ví	3
+vòng	7
+vô	6
+võ	5
+võng	2
+vùng	25
+vườn	7
+vượng	2
+vượt	12
+vạch	2
+vải	2
+vẫn	113
+vật	6
+vậy	47
+vắng	5
+vẻ	6
+vẽ	6
+vết	5
+về	296
+vị	2
+vọng	3
+vọt	2
+vốn	27
+vỗ	2
+vội	4
+với	318
+vỡ	4
+vợ	73
+vụ	34
+vụn	2
+vứt	2
+vừa	68
+vực	2
+washington	2
+xa	14
+xe	66
+xem	32
+xii	2
+xin	35
+xinh	2
+xinmei	16
+xoan	2
+xong	21
+xuyên	3
+xuân	4
+xuôi	3
+xuất	4
+xuống	62
+xuồng	3
+xài	2
+xác	2
+xách	7
+xám	2
+xây	6
+xã	48
+xét	4
+xóa	2
+xóm	11
+xông	2
+xúc	2
+xăm	3
+xưa	5
+xưng	2
+xưởng	4
+xảy	18
+xấu	4
+xẻ	4
+xứ	5
+xử	5
+y	4
+yêu	6
+yếu	4
+zaosheng	5
+à	10
+ào	2
+án	4
+ánh	3
+áo	18
+ép	7
+ét	2
+êkip	2
+ít	19
+ô	4
+ôm	3
+ông	408
+ôtô	2
+ùa	2
+úc	2
+út	2
+ăcqui	5
+ăn	53
+đ	12
+đan	2
+đang	144
+đau	17
+đbscl	2
+đem	16
+đen	16
+đeo	12
+đi	245
+đinh	3
+điếc	2
+điếu	3
+điều	52
+điểm	24
+điện	23
+đoàn	20
+đoán	4
+đoạn	27
+đtdđ	2
+đu	4
+đua	3
+đuổi	11
+đà	2
+đài	3
+đàn	3
+đành	7
+đào	34
+đá	26
+đám	15
+đáng	12
+đánh	26
+đáy	5
+đâm	2
+đâu	32
+đây	126
+đã	457
+đè	3
+đèn	7
+đèo	5
+đêm	31
+đòi	15
+đòn	5
+đó	304
+đón	20
+đóng	16
+đô	2
+đôi	26
+đông	18
+đúng	35
+đđv	4
+đũa	2
+đơn	14
+đưa	79
+đường	101
+được	484
+đại	12
+đạn	3
+đạp	3
+đạt	3
+đảng	19
+đảo	6
+đất	70
+đấu	13
+đấy	17
+đầm	4
+đầu	58
+đầy	13
+đẩy	6
+đậm	5
+đập	9
+đậu	4
+đằng	6
+đặt	33
+đẹp	30
+đẻ	5
+đến	332
+đền	5
+đều	68
+để	254
+địch	10
+định	8
+đọc	19
+đỏ	2
+đốn	2
+đốt	2
+đồi	6
+đồng	37
+đổ	17
+đổi	14
+đỗ	3
+độ	7
+độc	4
+đội	17
+động	9
+đời	20
+đỡ	9
+đợi	12
+đợt	4
+đụn	2
+đụng	2
+đủ	33
+đứa	59
+đức	10
+đứng	30
+đứt	2
+đừng	7
+ơi	4
+ạ	3
+ảnh	13
+ấm	2
+ấp	5
+ấy	72
+ập	3
+ế	4
+ốm	6
+ống	16
+ốp	2
+ổn	3
+ở	339
+ụ	5
+ủi	3`;
