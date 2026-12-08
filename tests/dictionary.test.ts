@@ -8,7 +8,7 @@ import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeTarget } from '../src/dictionary/wiktionary-see';
-import type { DictionaryEntry } from '../src/types';
+import type { Definition, DictionaryEntry } from '../src/types';
 import { limiter } from '../src/dictionary/limit';
 import {
   isSplitPage,
@@ -346,7 +346,7 @@ describe('wiktionary parsing', () => {
 
   it('keeps every dictionary-form definition when those of the form\'s kind are only form lines (first-page check: im, in)', () => {
     const im: DictionaryEntry = { word: 'im', phonetic: '', lemma: 'in', definitions: [{ partOfSpeech: 'Contraction', text: 'contraction of in + dem', formOf: true, lemma: 'in' }] };
-    const inDefinitions = [
+    const inDefinitions: Definition[] = [
       { partOfSpeech: 'Preposition', text: 'in, inside' },
       { partOfSpeech: 'Contraction', text: 'contraction of in + den', formOf: true, lemma: 'in' },
     ];
