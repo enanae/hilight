@@ -53,51 +53,43 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
 
 /**
  * The word and its sentence. The definition under the word and the translation under the sentence are covered, each in
- * its own place, until the reader uncovers it (Ane, 8 Dec): the cover shows where the answer will be, so the eye knows
- * where to look, and guessing first stays a choice (D3).
+ * its own place, and one button under them uncovers both (Ane, 8 Dec): the covers show where the answers will be, so
+ * the eye knows where to look, and guessing first stays a choice (D3).
  */
 function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  const [definitionShown, setDefinitionShown] = useState(false);
-  const [translationShown, setTranslationShown] = useState(false);
+  const [shown, setShown] = useState(false);
   // The sentence's translation picks the sense that fits it, and stands in when the dictionary has nothing.
   const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
   return (
     <>
       <WordHead item={item}>
-        {definitionShown ? (
-          <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} />
-        ) : (
-          <Cover kind="definition" keyName="Space" onShow={() => setDefinitionShown(true)}>
-            Show the definition
-          </Cover>
-        )}
+        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
       {item.sentence &&
-        (translationShown ? (
+        (shown ? (
           <div class="sort-translation">
             <PhraseTranslation text={item.sentence} noun="sentence" language={lang} onResize={() => {}} compact />
           </div>
         ) : (
-          <Cover kind="translation" keyName="t" onShow={() => setTranslationShown(true)}>
-            Show the translation
-          </Cover>
+          <Cover kind="translation" />
         ))}
+      {!shown && (
+        <div class="sort-show">
+          <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setShown(true)}>
+            Show the definition
+            <Key>Space</Key>
+          </button>
+        </div>
+      )}
     </>
   );
 }
 
-/** A covered answer: a striped block the size of what it hides, in its place, that uncovers it when pressed. */
-function Cover({ kind, keyName, onShow, children }: { kind: 'definition' | 'translation'; keyName: string; onShow(): void; children: string }): JSX.Element {
-  return (
-    <button type="button" class={`sort-cover sort-cover-${kind}`} data-key={keyName} aria-keyshortcuts={keyName === 'Space' ? 'Space' : keyName.toUpperCase()} onClick={onShow}>
-      <span class="sort-cover-label">
-        {children}
-        <Key>{keyName === 'Space' ? 'Space' : keyName.toUpperCase()}</Key>
-      </span>
-    </button>
-  );
+/** A covered answer: a striped block about the size of what it hides, in its place. The button under them uncovers it. */
+function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
+  return <div class={`sort-cover sort-cover-${kind}`} aria-hidden="true" />;
 }
 
 /**
