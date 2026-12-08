@@ -46,4 +46,11 @@ describe('words the app may mark on its own', () => {
     expect(insideSentence(word(p, 'Luis'))).toBe(true);
     expect(insideSentence(word(p, 'Vamos'))).toBe(true);
   });
+
+  it('leaves out a word inside a saved phrase on the page, but counts the same word met outside it', () => {
+    const p = paragraph(`<span class="hl-chunk" data-level="2">${w('河馬')}${w('沒有')}</span>${w('沒有')}`);
+    const context = { language: 'zh', seenInLowerCase: () => true, capitalInsideSentence: () => false, ordinary: () => true };
+    const spans = [...p.querySelectorAll<HTMLElement>('.hl-word')];
+    expect(spans.map((s) => markableUnasked(s, context))).toEqual([false, false, true]);
+  });
 });
