@@ -193,8 +193,8 @@ export function Footline() {
         onClick={toggle}
       >
         <Position />
-        {/* How much the reader knows only when they asked for it while reading (story PG1). */}
-        {bottomBarKnown.value === 'show' && <KnownShare />}
+        {/* How much the reader knows only when they asked for it while reading (story PG1); not while another book opens. */}
+        {bottomBarKnown.value === 'show' && opening.value === null && <KnownShare />}
         {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
@@ -222,6 +222,9 @@ function Position() {
       </span>
     );
   }
+  // While another book opens over this one, the place and the pages left are this one's, not the opening book's: the
+  // bar names neither (the running head names the opening book, frameTitle).
+  if (opening.value !== null) return <span class="footline-place" />;
   const label = reader.partLabel.value;
   const story = storyProgress.value;
   // At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book.

@@ -169,6 +169,9 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   // The arrows point the way the text runs: next on the left.
   const arrows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .panel-nav-arrow')].map((b) => b.getAttribute('aria-label')));
   assert.deepEqual(arrows, ['Next word', 'Previous word']);
+  // Every tab's word whole, in the narrow panel too (finished edges): the tabs wrap rather than cut "Co…".
+  const cut = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .place-tab-label')].filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent));
+  assert.deepEqual(cut, [], `no tab name cut (${cut.join(', ')})`);
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('.hl-popup[role="dialog"]'), { message: 'the panel closed' });
   await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Menu' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
