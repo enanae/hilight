@@ -924,6 +924,56 @@
   margin: 0 0 var(--space-3) !important;
   font: 600 15px / 1.3 var(--font-ui);
 }
+/* "What you marked" with Open in History at its end (GC1). */
+.hl-end-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.hl-end-head-row > .hl-end-head {
+  margin: 0 !important;
+}
+.hl-end-head-row > .hl-end-small-button.hl-end-small-button {
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+}
+/* The list: Learning words as rows, then the Known words as plain words on one line, on the same paper. */
+.hl-end-list {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  background: var(--paper, var(--bg));
+}
+.hl-end-list > .hl-end-rows {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.hl-end-list > .hl-diary-more {
+  margin: 0 !important;
+}
+/* At most two lines of Known words, ending in "…" (EDGE-V3). */
+.hl-end-known {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0 !important;
+  padding: var(--space-3) 0;
+  font: 400 var(--text-xl) / 1.35 var(--font-book);
+  color: var(--text);
+  text-align: start !important;
+}
+.hl-end-list > * + .hl-end-known {
+  border-top: 1px solid var(--border);
+}
+.hl-end-known > .level-mark {
+  cursor: pointer;
+}
 /* The sitting's words as Vocabulary rows: the word in its mark, its short definition at the end. */
 .hl-end-rows {
   margin: 0 0 var(--space-3);
@@ -1000,20 +1050,131 @@
   display: none;
 }
 
-/* The end of the book: "Fin", the ornament, "End of <title>", then the two sentences, then or today (SP5). */
+/* The end of the book (GE1): "The End", the ornament and "End of <title>" on the page; under them a darker end, one step
+   darker than the desk (and than the page in dark), that runs down to the bottom bar, with two light cards on it: the
+   bar of how much of the book's text is Known, and its first lines when the reader began and today. The buttons sit
+   in a band at the foot of the screen, on the same tone, and the end scrolls above them. No lines anywhere. */
 .hl-end-fin {
   margin: var(--space-8) 0 0 !important;
   font: 400 28px / 1.2 var(--font-book);
   text-align: center !important;
 }
-:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end .hl-book-known {
-  margin: 0 var(--space-2) var(--space-6) !important;
-  font: 400 var(--text-lg) / 1.5 var(--font-book);
-  text-align: center !important;
+.hl-book-end-area {
+  /* The screen's whole width, under the column and its padding. */
+  margin: 0 calc(-1 * var(--book-pad));
+  padding: var(--space-4) var(--book-pad) 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--desk-deep);
 }
-.hl-book-end .hl-end-lead .hl-end-days {
-  text-align: center !important;
-  color: var(--ink2, var(--text));
+.hl-book-end-card {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.hl-book-known-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.hl-book-known-percent {
+  flex: none;
+  font: 500 30px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.hl-book-known-what {
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+}
+.hl-book-known-bar {
+  position: relative;
+  display: flex;
+  height: 18px;
+  margin: var(--space-4) 0 var(--space-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--unknown-line) 55%, var(--paper));
+}
+.hl-book-known-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px 0 0 999px;
+  background: var(--text);
+}
+/* Where the reader began: a short upright mark across the bar. */
+.hl-book-known-began {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.hl-book-known-then {
+  font: 400 var(--text-sm) / 1.4 var(--font-ui);
+}
+.hl-book-known-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-3) !important;
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+}
+.hl-book-known-sample {
+  font-family: var(--font-book);
+}
+.hl-book-known-sample.level-mark {
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+}
+/* The first lines when the reader began and today, one under the other, each stopping at three lines. */
+.hl-book-end-card.hl-first-page {
+  display: grid;
+  gap: var(--space-4);
+}
+.hl-book-end-card .hl-first-page-column {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.hl-book-end-card .hl-first-page-head {
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text);
+}
+.hl-book-end-card .hl-first-page-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--text-lg);
+}
+/* What "See what you marked" opens, on the same darker tone. */
+.hl-book-end .hl-end-open {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  background: none;
+}
+.hl-book-end .hl-first-page-again {
+  margin: 0 0 var(--space-6);
+}
+/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it, and a soft shadow
+   (no line) shows that it goes on under the band. */
+.hl-book-end .hl-end-band {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: var(--space-2) calc(-1 * var(--book-pad)) 0;
+  padding: var(--space-4) var(--book-pad) var(--space-5);
+  background: var(--desk-deep);
+  box-shadow: 0 -6px 12px -8px rgba(0, 0, 0, 0.18);
+}
+.hl-book-end .hl-end-band > .hl-end-toggle {
+  background: var(--paper);
+}
+.hl-book-end .hl-end-lead:empty {
+  display: none;
 }
 
 /* === The title page (story SP5, drawing 03) ===

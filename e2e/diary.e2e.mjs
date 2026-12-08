@@ -155,7 +155,8 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
     return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button:not(.panel-tap-hint-close)')].map((b) => b.textContent) };
   });
   assert.equal(card.words, 3, 'the three words of the sitting');
-  assert.deepEqual(card.buttons, ['Undo 3 words', 'Open in History']);
+  // Open in History beside the heading, Undo alone under the list (story GC1).
+  assert.deepEqual(card.buttons, ['Open in History', 'Undo all of these']);
   await page.settled({ atLeast: 300 });
   await shot(page, 'diary-chapter-end-dark');
   await page.close();

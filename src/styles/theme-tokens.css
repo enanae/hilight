@@ -138,6 +138,9 @@
   --surface-raised: #302a23;
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
   --desk: #1b1814;
+  /* One step darker than the desk, under paper cards (book end, GE1). In dark, darker than the book's own page too,
+     which is darker than the desk there: the end must still read as a darker area under the text. */
+  --desk-deep: #0f0d0b;
   --paper: #2a2520;
   /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
   --control: #2c2c31;
@@ -246,6 +249,7 @@
   --bg: #fbfaf7;
   --surface: #f9f4e9;
   --desk: #f4edde;
+  --desk-deep: #ebe2cd;
   --paper: #fffcf4;
   --surface-raised: #fffcf4;
   --control: #ffffff;
@@ -333,6 +337,7 @@
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --desk: #e7dcc1;
+  --desk-deep: #dbcdab;
   --paper: #f9f3e3;
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;

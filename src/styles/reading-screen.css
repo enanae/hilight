@@ -137,6 +137,12 @@
   border-top: 1px solid var(--border);
 }
 
+/* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
+:root[data-book-end-in-view] .footline {
+  background: var(--desk-deep);
+  border-top-color: transparent;
+}
+
 .footline-row {
   container-type: inline-size;
   display: flex;

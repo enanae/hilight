@@ -36,7 +36,7 @@
 import { storyEdges, storyLastSection } from './story-range';
 import { signal, useSignal, type Signal } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
-import { createContext, render } from 'preact';
+import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
@@ -64,7 +64,7 @@ import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
-import { daysRead, daysReadSaid, dateSaid, levelsThen } from '../diary/then-levels';
+import { daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
 import { firstPageOf, type PagePiece } from './first-page';
 import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
@@ -367,27 +367,56 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
   });
   if (!sitting || !inFullHere(sitting, section)) return null;
   const n = sitting.words.length;
-  const marks = marksOf(sitting).length;
+  const { rows, known } = splitKnown(sitting);
   return (
-    <div ref={seen} class="hl-this-sitting" role="group" aria-label="This reading session">
-      <p class="hl-end-head">
-        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
-      </p>
-      <PanelTapHint />
-      <ul class="hl-end-rows" lang={sitting.language}>
-        {sitting.words.slice(0, SHOWN_WORDS).map((w) => (
-          <SittingRow key={w.word} word={w.word} lang={sitting.language} />
-        ))}
-      </ul>
-      {n > SHOWN_WORDS && <p class="hl-diary-more">and {formatCount(n - SHOWN_WORDS)} more</p>}
-      <div class="hl-diary-buttons">
-        <UndoMarks key={sitting.id} sitting={sitting} look="book" label={`Undo ${marks === 1 ? '1 word' : `${formatCount(marks)} words`}`} onAsking={useQuestion} />
-        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+    <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
+      {/* Open in History beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
+      <div class="hl-end-head-row">
+        <p class="hl-end-head">What you marked</p>
+        <button type="button" class="hl-end-small-button hl-end-history" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
           Open in History
         </button>
       </div>
+      <PanelTapHint />
+      <div class="hl-end-list" lang={sitting.language}>
+        {rows.length > 0 && (
+          <ul class="hl-end-rows">
+            {rows.slice(0, SHOWN_WORDS).map((word) => (
+              <SittingRow key={word} word={word} lang={sitting.language} />
+            ))}
+          </ul>
+        )}
+        {rows.length > SHOWN_WORDS && <p class="hl-diary-more">and {formatCount(rows.length - SHOWN_WORDS)} more</p>}
+        {/* Known words as they look on the page: plain words on one line, cut at two lines (story GC1, finding 36). */}
+        {known.length > 0 && (
+          <p class="hl-end-known" aria-label={`${formatCount(known.length)} marked ${levels.value.at(-1)!.name}`}>
+            {known.map((word, i) => (
+              <Fragment key={word}>
+                {i > 0 && ' '}
+                <PanelWord word={word} level={KNOWN} lang={sitting.language} opens>
+                  {word}
+                </PanelWord>
+              </Fragment>
+            ))}
+          </p>
+        )}
+      </div>
+      {n > 0 && (
+        <div class="hl-diary-buttons">
+          <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+        </div>
+      )}
     </div>
   );
+}
+
+/** The reading session's words split into rows (every level but Known, in the order marked) and the words now Known. */
+function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
+  const config = levels.value;
+  const rows: string[] = [];
+  const known: string[] = [];
+  for (const { word } of sitting.words) (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  return { rows, known };
 }
 
 /** One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. */
@@ -793,6 +822,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const items = ahead ? warmUpItems(ahead, config, practicePhrases.value !== 'off', Date.now()) : [];
   const learning = words ? learningWords(words, lang) : 0;
   const from = entry?.start?.known ?? null;
+  const area = useEndInView();
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
@@ -802,43 +832,107 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
       <p class="hl-end-title">
         End of <bdi>{titleOf(book)}</bdi>
       </p>
-      {now && <p class="hl-book-known">{knownSaid(from, now.known)}</p>}
-      <EndSteps
-        place={markRestKey(sectionIndex)}
-        more
-        lead={<DaysRead book={book} />}
-        main={
-          <button type="button" class="hl-end-button hl-end-primary hl-end-next-book" tabIndex={-1} onClick={() => closeBook()}>
-            Choose your next book
-          </button>
-        }
-      >
-        {/* The book first (story PG7): the days it was read on, then its first page then and today. */}
-        <DaysRead book={book} />
+      {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
+          text is Known now and when the reader began, as a bar, then its first lines then and today. */}
+      <div ref={area} class="hl-book-end-area">
+        {now && <BookKnownBar start={from} now={now.known} />}
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
-        {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
-        <ThisSitting section={sectionIndex} />
-        <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
-        <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
-        {learning > 0 && items.length > 0 && ahead ? (
-          <div class="hl-end-card hl-book-practise">
-            <p>
-              {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
-            </p>
-            <button
-              type="button"
-              class="hl-end-button"
-              onClick={() => {
-                warmUpRequest.value = { ahead, size: sessionSize.value };
-                modal.value = 'practice';
-              }}
-            >
-              Practise them
+        <EndSteps
+          place={markRestKey(sectionIndex)}
+          more
+          lead={<></>}
+          main={
+            <button type="button" class="hl-end-button hl-end-primary hl-end-next-book" tabIndex={-1} onClick={() => closeBook()}>
+              Choose your next book
             </button>
-          </div>
-        ) : null}
-      </EndSteps>
+          }
+        >
+          {/* The days the book was read on, and the way back to its first page (story PG7). */}
+          <DaysRead book={book} />
+          <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={() => void readFirstPageAgain(storyEdges.peek()?.start ?? null)}>
+            Read its first page again
+          </button>
+          {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
+          <ThisSitting section={sectionIndex} />
+          <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
+          <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
+          {learning > 0 && items.length > 0 && ahead ? (
+            <div class="hl-end-card hl-book-practise">
+              <p>
+                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
+              </p>
+              <button
+                type="button"
+                class="hl-end-button"
+                onClick={() => {
+                  warmUpRequest.value = { ahead, size: sessionSize.value };
+                  modal.value = 'practice';
+                }}
+              >
+                Practise them
+              </button>
+            </div>
+          ) : null}
+        </EndSteps>
+      </div>
     </section>
+  );
+}
+
+/** Marks the document while the book's darker end is on screen, so that the footline below takes its tone (GE1). */
+function useEndInView(): { current: HTMLDivElement | null } {
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = element.current;
+    const root = document.documentElement;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => root.toggleAttribute('data-book-end-in-view', entries.some((entry) => entry.isIntersecting)));
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute('data-book-end-in-view');
+    };
+  }, []);
+  return element;
+}
+
+/**
+ * How much of the book's text the reader marked Known, as the Vocabulary bar (story GE1, option A): "41%" large with
+ * "of this book's text you marked Known", the bar with its Known part in ink and the rest underlined-word lilac, a
+ * mark where it stood when the reader began with "12% when you began", and a key of "Aa" samples: plain for Known,
+ * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
+ */
+export function BookKnownBar({ start, now }: { start: number | null; now: number }): JSX.Element {
+  const percent = (share: number) => Math.floor(share * 100);
+  const known = levels.value.at(-1)!.name;
+  const began = start !== null && percent(start) !== percent(now) ? start : null;
+  return (
+    <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now)}>
+      <p class="hl-book-known-head" aria-hidden="true">
+        <span class="hl-book-known-percent">{percent(now)}%</span>
+        <span class="hl-book-known-what">of this book’s text you marked {known}</span>
+      </p>
+      <div class="hl-book-known-bar" aria-hidden="true">
+        <i style={{ width: `${percent(now)}%` }} />
+        {began !== null && <b class="hl-book-known-began" style={{ insetInlineStart: `${percent(began)}%` }} />}
+      </div>
+      {began !== null && (
+        <p class="hl-book-known-then" aria-hidden="true">
+          {percent(began)}% when you began
+        </p>
+      )}
+      <p class="hl-book-known-key" aria-hidden="true">
+        <span>
+          <span class="hl-book-known-sample">Aa</span> {known}
+        </span>
+        <span>
+          <span class="hl-book-known-sample level-mark" data-level={UNKNOWN}>
+            Aa
+          </span>{' '}
+          {levels.value[0]!.name}
+        </span>
+      </p>
+    </div>
   );
 }
 
@@ -866,9 +960,9 @@ function DaysRead({ book }: { book: Book }): JSX.Element | null {
 const MIN_CHANGED_WORDS = 5;
 
 /**
- * The first page of the story twice (story PG7): "Then, 4 September", each word in the level it had at the book's
- * first opening (rebuilt from the diary, diary/then-levels.ts), and "Today", in its level now; a key, and "Read its
- * first page again", which opens the story's start. Left out unless at least MIN_CHANGED_WORDS words differ.
+ * The first lines of the story twice (stories PG7, GE1): "When you began", each word in the level it had at the book's
+ * first opening (rebuilt from the diary, diary/then-levels.ts), and "Today", in its level now, as one light card on
+ * the book's darker end. Left out unless at least MIN_CHANGED_WORDS words differ.
  */
 function FirstPageThenToday({ book, since }: { book: Book; since: number | null }): JSX.Element | null {
   const lang = language.value;
@@ -891,7 +985,6 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
   const thenOf = (word: string) => displayLevel(config, then.get(word) ?? today(word));
   const changed = page.filter((p) => p.word && thenOf(p.word) !== today(p.word)).length;
   if (changed < MIN_CHANGED_WORDS) return null;
-  const learning = config.length > 2 ? config[1]!.name : null;
   const column = (heading: string, levelOf: (word: string) => Level) => (
     <div class="hl-first-page-column">
       <p class="hl-first-page-head">{heading}</p>
@@ -908,18 +1001,11 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
       </p>
     </div>
   );
+  // The bar's key above says what the marks are, so no key here; each set of first lines stops at three lines (GE1).
   return (
-    <div class="hl-first-page" role="group" aria-label="The first page, then and today">
-      <div class="hl-first-page-columns">
-        {column(`Then, ${dateSaid(opened)}`, thenOf)}
-        {column('Today', today)}
-      </div>
-      <p class="hl-first-page-key">
-        Underlined: words you had not marked yet.{learning && ` Tinted: ${learning}.`}
-      </p>
-      <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={() => void readFirstPageAgain(edges?.start ?? null)}>
-        Read its first page again
-      </button>
+    <div class="hl-book-end-card hl-first-page" role="group" aria-label="The first lines, when you began and today">
+      {column('When you began', thenOf)}
+      {column('Today', today)}
     </div>
   );
 }

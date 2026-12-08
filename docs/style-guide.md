@@ -273,9 +273,11 @@ The placement register in the design synthesis has the full list, including what
   - The first time, step 2 shows without a press; after that it waits behind the button (part 9: the summary is shown in full once).
   - "Marked 20 Known" takes the place of the pressed button, with its own Undo. Only one Undo shows at a time.
   - On laptop the two offers are stacked too, never side by side.
-- **The book end** is plain sentences: "Fin", then "When you started, you knew 12% of the words in this book. Today you know 41%." No number tiles.
+  - Step 2 (guidelines round, GC1): the heading "What you marked" with "Open in History" beside it; the words at other levels as rows (12 at most, then "and 8 more"); the words now Known as one line of plain words, as the page shows them, cut at two lines; "Undo all of these" alone under the list. A request (backup, storage) is one sentence.
+- **The book end** (guidelines round, GE1, Ane's A and B, 8 Dec): "The End", the ornament and "End of" the title on the page; under them a darker end (`--desk-deep`, one step darker than the desk, and darker than the page in dark) that runs on into the band and the footline. On it, two light cards: the Vocabulary bar ("41% of this book's text you marked Known", Known in ink, a mark at "12% when you began", a key of "Aa" samples) and the book's first lines "When you began" and "Today", three lines each. "See what you marked" and "Choose your next book" sit in a band pinned at the foot of the screen; the end scrolls above it. The days read and "Read its first page again" wait behind See what you marked. No number tiles, no lines.
+- **The start page** (guidelines round, GS1, GS2): a new reader's four steps are one small drawn page with numbered markers, drawn at a fixed size (only the captions grow with the text size). The page's one main button ("Start with this book", "Continue reading") sits alone in a band pinned at the foot of the screen. "I am learning" follows the book read last once the reader has read in it. The Backups card says where the words are and has "Back up now".
 
-**Why:** Readers ranked the two-step chapter end first (1.63, against 5.00 for today's boxed cards). Today's chapter end mixes an uppercase label, two beige boxes and buttons in three sizes (brand inspector). Two buttons side by side were near misses in every round. Big percentage tiles at the book end were called "a dashboard".
+**Why:** Readers ranked the two-step chapter end first (1.63, against 5.00 for today's boxed cards). The book end's two sentences put two numbers in a sentence with no picture; the bar gives them one (design guidelines, principles 1 and 3). Today's chapter end mixes an uppercase label, two beige boxes and buttons in three sizes (brand inspector). Two buttons side by side were near misses in every round. Big percentage tiles at the book end were called "a dashboard".
 
 **From:** shared components round, part 5 (7 Dec); brand round INSPECT-3, -4, -28.
 
@@ -499,7 +501,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - One floating list shape for every menu: 48 px rows, groups split by an 8 px band, 14 px corners, the one shadow.
 - **A menu of places** (the tools menu) grows up from the bottom bar's ⋯, and ⋯ turns into Close in the same spot. Vocabulary and Practice sit nearest the thumb, Help at the far end. Each row is an icon, then the word. It mirrors to the left with the left-handed setting. On laptop each row shows its key.
 - **A menu of actions** on one thing (Vocabulary's ⋯: Choose several, Export your words) puts the word first and the icon after. Its ⋯ sits away from Close.
-- No drawn desk objects. The start page is the home: the "Hi" mark, "I am learning Spanish", "Go on reading" naming the book, Your books as rows with real covers and a thin reading-progress line, "Open an epub", Vocabulary and Practice as rows. No version number.
+- No drawn desk objects. The start page is the home: the "Hi" mark, "I am learning Spanish", "Continue reading" alone in the bottom band (the book is the first row just above), Your books as rows with real covers and a thin reading-progress line, "Open an epub", Vocabulary and Practice as rows. No version number.
 
 **Why:** The list growing from ⋯ ranked first (1.88). The desk was turned down by 8 of 8 readers. An always-on bar of places on the reading page was turned down by 3.
 
