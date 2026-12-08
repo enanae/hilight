@@ -124,7 +124,50 @@ app uses.
 
 ### Phrases
 
-- 20 of 21 phrase panels show "Downloading Japanese to English translation: 0%".
+- All 18 phrase panels show "Downloading Japanese to English translation: 0%".
 - 二三人, 日の目, 捨てて行く open a word panel, not a phrase panel.
 - Choosing 足ぶみをしない opens the phrase "しない事になってしまったのである".
 - 一通りでない, 元より and 何処からか list only their first word in the Words tab.
+
+## Arabic (233 printed forms, 230 keys, 21 phrases)
+
+All panels opened. Words come from chapters 0 to 5.
+
+### No entry: 50 of 230 words
+
+A word with a prefix (و, ل, ب, س), a possessive ending (ي, ه, ها) or a dual or plural ending gets
+no entry. Examples: سَأقْرَأُ, أُخْتِي, وَجَدَّتِي, لِنَفْسِي, لِشُرْبِ, زَرَافَتَانِ, ذَاهِبُونَ,
+سَمَكَاتٍ, بِبُطْءٍ, صَدِيقِي, كَلاَمَهَا, لِأَنَّهَا, شَعْرهَا. Some plain words also get none:
+يُرِيدُ (Forms names أَرَادَ, but Context is empty), تِمْسَاحٌ, التِّمْسَاحُ, سَعِيدًا, أُخْرَى,
+ثَمَانِي, تَشُدُّ. The Forms tab of most of these says "is the dictionary form".
+
+### Wrong dictionary form
+
+The lookup takes the letters without the vowel marks and picks another word with the same letters.
+
+- An offensive word: أَنَّكِ ("that you") goes to نَاكَ and shows "to fuck" (168).
+- مِنِّي ("from me") shows "conceptive fluid" (209).
+- فَرَس ("horse": فَرَسُ, أَفْرَاسُ, اَلْفَرَسُ, فَرَسِ, فَرَسَ) shows "to maul, to tear up" (126, 137, 149,
+  161, 165). The phrase فَرَسُ نَهْرٍ ("hippo") gives "to maul" + "river".
+- شَعْر ("hair": شَعْراً, شَعْرِ) shows "to know" (128, 218). شَعْري ("my hair") shows "poetic" (233).
+- اَلثَّمَنَ ("the price") shows "to kiss" (189).
+- تَمْلِكُ ("you own") shows "angel" (125). قَدَمِي ("my foot") shows "to precede" (171).
+  بِطَريقِ ("on the way") shows "patrician" (154). دُسْتِ ("you stepped") shows "boiler" (169).
+  أُجِيبُ ("I answer") shows "opening in a garment" (120). أُصَفِّقُ ("I clap") shows "to
+  transfuse" (117). تُعْطِينَا ("gives us") shows "to ask for a thing" (75). تُمَكِّنُنَا ("lets
+  us") shows "to mechanize" (71). يَسْبَحْنَ ("they swim") shows "praise" (49). الأَخْضَرِ ("the
+  green") shows "a male given name" (146). الأَسَدِ ("the lion") shows "Leo" (61).
+- بَعْدَ ("after") shows "to be distant" (102, 210). لَمْ (negative) shows "to gather" (99).
+  لِمَنْ ("for whom") goes to لَامَ "to blame" in Forms (6).
+- Small words get a verb in Forms although Context is right: فِي "imperative of وَفَى" (50, 140),
+  هُوَ "imperative of هَوَّى" (53), هِيَ (115), أَنَا "past of آنَ" (113, 176), أَنْتَ (122),
+  مَعَ "imperative of مَاعَ" (64), كُلّ "imperative of كَالَ" (227, 232), عَلَى "feminine
+  plural of أَعْلَى" (156, 170). وَأَرْبَعَةُ has "plural of رَبِيع" (30). وَتِسْعُ has سَعَى (47).
+- The Forms list joins many unrelated forms to the dictionary form, such as المستوى (4) and
+  لام (6).
+
+### Phrases
+
+- All 15 phrase panels show "Downloading Arabic to English translation: 0%".
+- 6 phrases were not reached: طَهْيِ الطَّعَامِ, يَبْحَثُ عَنِ الطَّعَامِ, فِي أَحَدِ اَلْأَيَّامِ,
+  حَافَةِ النَّهْرِ, خَنَازِيرَ بَرِّيَّةٍ, أَحْمِرَةٍ وَحْشِيَّةٍ.

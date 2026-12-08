@@ -6,29 +6,78 @@ import { ARABIC_MARKS } from '../text/word-key';
 import { koreanForms } from './korean-particles';
 
 const MIN_ARABIC_LETTERS = 2;
+/** The fewest letters a stem keeps once a particle, a joined pronoun or an ending is taken off: Arabic roots have three. */
+const MIN_ARABIC_STEM = 3;
 
 /** The conjunctions و and ف written onto the word. */
 const ARABIC_CONJUNCTION = /^[وف]/;
 /** The article ال, alone or after one of the particles و ب ف ك; ل followed by ال is written لل. */
 const ARABIC_ARTICLE = /^(?:[وبفك]?ال|لل)/;
-
-const ARABIC_RULES: ((word: string) => string)[] = [
-  (w) => w.replace(ARABIC_MARKS, ''),
-  (w) => w.replace(ARABIC_CONJUNCTION, ''),
-  (w) => w.replace(ARABIC_ARTICLE, ''),
+/** A preposition written onto a word without the article (بِبُطْءٍ, لِنَفْسِي, كَطِفْلٍ), or the future's سَ before a verb's present (سَأَقْرَأُ). */
+const ARABIC_PARTICLE = /^(?:[بلك]|س(?=[أاتين]))/;
+/** Pronouns written onto the end of a word (أُخْتِي "my sister", شَعْرُهَا "her hair", أَجَابَتْهُ "she answered him"), longest first. */
+const ARABIC_PRONOUNS = ['هما', 'كما', 'هم', 'هن', 'كم', 'كن', 'ها', 'نا', 'ني', 'ه', 'ك', 'ي'];
+/** Dual, plural and feminine endings, and the alef of a written tanween (سَعِيدًا), each with what the dictionary form ends in. */
+const ARABIC_ENDINGS: [RegExp, string][] = [
+  [/(?:تان|تين)$/, 'ة'],
+  [/ات$/, 'ة'],
+  [/(?:ان|ين|ون)$/, ''],
+  [/ة$/, ''],
+  [/ا$/, ''],
 ];
 
-/** Each Arabic rule applied to the form the rule before it produced, never leaving fewer than 2 letters. */
-function arabicForms(word: string): string[] {
-  const forms: string[] = [];
-  let current = word;
-  for (const rule of ARABIC_RULES) {
-    const next = rule(current);
-    if (next === current || [...next].length < MIN_ARABIC_LETTERS) continue;
-    current = next;
-    forms.push(next);
+const letters = (word: string) => [...word].length;
+
+/**
+ * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ. A
+ * feminine ending is written ت before a pronoun (صَدِيقَتِي), so a stem ending in ت is also given with ة after it.
+ */
+function withoutPronoun(word: string): string[] {
+  // The longest pronoun that leaves a stem: مِنِّي is مِنْ with ـي, not م with ـنِي.
+  const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
+  if (!pronoun) return [];
+  const stem = word.slice(0, -pronoun.length);
+  return stem.endsWith('ت') ? [stem, `${stem.slice(0, -1)}ة`] : [stem];
+}
+
+/** The word without its first dual, plural or feminine ending, or the word. */
+function withoutEnding(word: string): string {
+  for (const [ending, replacement] of ARABIC_ENDINGS) {
+    const stem = word.replace(ending, replacement);
+    if (stem !== word && letters(stem) >= MIN_ARABIC_STEM) return stem;
   }
-  return forms;
+  return word;
+}
+
+/** The word without the article, or else without a preposition or the future's س; the word when neither is there. */
+function withoutFront(word: string): string {
+  if (ARABIC_ARTICLE.test(word)) return word.replace(ARABIC_ARTICLE, '');
+  const stem = word.replace(ARABIC_PARTICLE, '');
+  return letters(stem) >= MIN_ARABIC_STEM ? stem : word;
+}
+
+/** The word, then its forms without a joined pronoun and without an ending, most likely first. */
+function withoutBack(word: string): string[] {
+  const forms = [word, ...withoutPronoun(word)];
+  const ended = withoutEnding(forms[forms.length - 1]!);
+  return ended === forms[forms.length - 1] ? forms : [...forms, ended];
+}
+
+/**
+ * Other forms of an Arabic word, most likely first: without its marks and a conjunction, then without what else is
+ * written onto its end (a pronoun, then an ending), and then the same again without the article, a preposition or
+ * the future's س at its front. A word in a book is often several of these at once (وَسَتَدْفَعِينَ, لِأَنَّهَا,
+ * زَرَافَتَانِ), and Wiktionary has a page for the bare word and many of its inflections, rarely for the word with what
+ * is written onto it (first-page check, 8 Dec 2026: 50 of the Arabic starter's first 230 words had no definition).
+ * The end goes before the front: كَلاَمَهَا is كلام with ـها, not ك with لامها.
+ */
+function arabicForms(word: string): string[] {
+  const bare = word.replace(ARABIC_MARKS, '');
+  const unjoined = bare.replace(ARABIC_CONJUNCTION, '');
+  const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
+  const front = withoutFront(base);
+  const forms = [bare, ...withoutBack(base), ...(front === base ? [] : withoutBack(front))];
+  return [...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS);
 }
 
 /** The word with its first letter in upper case: German nouns are written so, and Wiktionary's page names are case-sensitive. */
@@ -248,6 +297,11 @@ const FORMS: Record<string, (word: string) => string[]> = {
 };
 
 /** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
+/** The most other forms to look up for a word; Arabic writes up to five things onto a word, each taken off in turn. */
+export function fallbackLimit(language: string): number {
+  return language === 'ar' ? 5 : 3;
+}
+
 export function fallbackForms(language: string, word: string): string[] {
   const forms = FORMS[language]?.(word) ?? [];
   return [...new Set(forms)].filter((form) => form !== word);
