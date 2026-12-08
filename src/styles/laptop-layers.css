@@ -7,12 +7,9 @@
      slides left once to make room, as before (page-room.ts); the card covers nothing.
    The menu and Text are small cards that rise from the Menu button at the footline's end, and float (one shadow).
 
-   How things move (one rule, so a panel's direction says what it is):
-   - a place comes in from the right edge, while the page slides left once to make room; Contents and Vocabulary also
-     slide back out to it (the other places close at once, as dialogs do);
-   - a small card used while reading (the menu, Text) rises a little from the Menu button, which it sits above;
-   - the word card appears at once at the word: nothing travels under the pointer (style guide 2.1, 2.8).
-   With reduced motion nothing slides (style.css turns every transition off).
+   How things move is the app's one motion rule (motion.css, style guide 2.13): a place comes in from the right edge
+   while the page slides left to make room, and goes back out to it; the menu and Text rise a little from the Menu
+   button; the word card appears at once at the word.
 
    Every value is set on the element that reads it, never above the book (drag-lag rules): the column's own padding,
    corners and backgrounds, and the footline's own corners. */
@@ -126,33 +123,8 @@
     width: var(--layers-gap);
   }
 
-  /* --- Coming in from the right edge (a place), going back out to it --- */
-  .modal.frame-column[open] {
-    transition: translate var(--dur-panel) ease;
-  }
-  @starting-style {
-    .modal.frame-column[open] {
-      translate: 100% 0;
-    }
-  }
-  /* While its edge is dragged the card follows the pointer at once. */
-  .modal.frame-column.resizing,
-  .vocab-panel.resizing {
-    transition: none;
-  }
+  /* How a place comes in and goes, and how the menu and Text rise: motion.css, the one motion rule for the app. */
 
-  /* --- Rising a little from the Menu button: the menu and Text --- */
-  .desk.tools-menu,
-  .reader-area .text-sheet.frame-sheet.open {
-    transition: translate var(--dur-panel) ease, opacity var(--dur-panel) ease;
-  }
-  @starting-style {
-    .desk.tools-menu,
-    .reader-area .text-sheet.frame-sheet.open {
-      translate: 0 16px;
-      opacity: 0;
-    }
-  }
   /* Text: a small card with the same corners as every card, floating, so the one shadow and no line round it. */
   .reader-area .text-sheet.frame-sheet {
     border: 0;

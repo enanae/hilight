@@ -86,30 +86,7 @@
   font-weight: 600;
   color: var(--text);
 }
-.book-page-next {
-  animation: book-turn-next 0.18s ease-out;
-}
-.book-page-back {
-  animation: book-turn-back 0.18s ease-out;
-}
-@keyframes book-turn-next {
-  from {
-    opacity: 0.4;
-    transform: translateX(24px);
-  }
-}
-@keyframes book-turn-back {
-  from {
-    opacity: 0.4;
-    transform: translateX(-24px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .book-page-next,
-  .book-page-back {
-    animation: none;
-  }
-}
+/* A page turns from the side it comes from (turn-from-end, turn-from-start): motion.css, the one motion rule. */
 
 /* --- The contents page --- */
 .contents {

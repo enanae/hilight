@@ -8,6 +8,7 @@
  * screen would show past that gap is hidden by a mask, so the page's left edge is paper.
  */
 import { scrollAxis, smoothScroll } from './axis';
+import { motionEase, motionMs, motionToken } from '../motion';
 
 /** A run of ink across the page, in px from the text's start (its right edge in vertical text): `from` < `to`. */
 export interface Ink {
@@ -216,7 +217,11 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     const from = page > lastPage ? -1 : 1;
     lastPage = page;
     if (smoothScroll() === 'auto') return;
-    scroller.animate([{ transform: `translateX(${from * 24}%)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    // A page turn of the one motion rule (motion.css, 3): from --turn-shift away, over --dur-turn.
+    scroller.animate([{ transform: `translateX(calc(${from} * ${motionToken('--turn-shift', '24px')}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+      duration: motionMs('--dur-turn'),
+      easing: motionEase('--ease-arrive'),
+    });
   }
 
   function mask(offset: number): void {

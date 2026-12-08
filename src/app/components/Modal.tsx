@@ -6,7 +6,8 @@ import { focusedByKeyboard } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
-import { columnPlace, frameCloseIsMain, opensInColumn } from './frame/frame-place';
+import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
+import { leaveAfterRemoval } from '../../motion';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
 import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
@@ -33,7 +34,12 @@ interface ModalProps {
   place?: string;
   /** Room at the title row's end and before Close for the place's own controls, filled by FrameSlot (Sort, GR3). */
   slots?: boolean;
+  /** Whether it comes in and goes out with the one motion rule (motion.css); not a frame standing in while its place loads. */
+  moves?: boolean;
 }
+
+/** When a frame standing in for a loading place last went: the place that replaces it is there already, and does not come in again. */
+let standInLeftAt = -Infinity;
 
 /**
  * A place that is not a panel of its own (Settings, Help, the Diary, Practice and Sort, the language pack question,
@@ -53,11 +59,13 @@ interface ModalProps {
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place, slots = false }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [column] = useState(opensInColumn);
+  // Comes in as a place does (motion.css), unless it takes over from the frame that stood in while it loaded.
+  const [arrives] = useState(() => moves && performance.now() - standInLeftAt > 100);
   // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
   useSwipeDownToClose(dialog, onClose);
   // A low sheet (Sort) can be pulled up to the full height, for focus.
@@ -89,6 +97,9 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
     } else box.showModal();
     first?.focus({ preventScroll: true });
     return () => {
+      // Goes back out the way it came (motion.css): to the right edge on a computer, down on a phone.
+      if (moves) leaveAfterRemoval(box, column || wideScreen() ? 'right' : 'down');
+      else standInLeftAt = performance.now();
       box.close();
       if (column && columnPlace.value === title) columnPlace.value = null;
       giveBack();
@@ -96,7 +107,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   }, []);
   const showFocus = () => dialog.current?.querySelector('[data-quiet-focus]')?.removeAttribute('data-quiet-focus');
 
-  const classes = ['modal', 'frame', 'frame-page', column ? 'frame-column' : 'frame-modal', extraClass].filter(Boolean).join(' ');
+  const classes = ['modal', 'frame', 'frame-page', column ? 'frame-column' : 'frame-modal', arrives ? '' : 'arrived', extraClass].filter(Boolean).join(' ');
   return (
     <dialog
       ref={dialog}

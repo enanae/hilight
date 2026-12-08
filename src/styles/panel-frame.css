@@ -247,7 +247,7 @@
     box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
     transform: translateY(calc(100% + 24px));
     visibility: hidden;
-    transition: transform var(--dur-panel) ease, visibility 0s linear var(--dur-panel);
+    transition: transform var(--dur-leave) var(--ease-leave), visibility 0s linear var(--dur-leave);
   }
   .reader-area.open ~ .toc-panel,
   .reader-area.open ~ .toc-panel[dir='rtl'],
@@ -260,7 +260,7 @@
   .vocab-panel.open {
     transform: none;
     visibility: visible;
-    transition: transform var(--dur-panel) ease;
+    transition: transform var(--dur-panel) var(--ease-arrive);
   }
 }
 @media (max-height: 500px) {

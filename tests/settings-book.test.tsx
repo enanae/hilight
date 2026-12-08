@@ -79,10 +79,10 @@ describe('the settings tabs (SP2, SP3)', () => {
     const page = () => dialog().querySelector('.book-page')!;
     swipe(page(), [300, 400], [150, 410]);
     expect(openTab()).toBe('Edits');
-    expect(page().classList.contains('book-page-next')).toBe(true);
+    expect(page().classList.contains('turn-from-end')).toBe(true);
     swipe(page(), [100, 400], [260, 395]);
     expect(openTab()).toBe('Study');
-    expect(page().classList.contains('book-page-back')).toBe(true);
+    expect(page().classList.contains('turn-from-start')).toBe(true);
   });
 
   it('does not turn on a short or mostly up-and-down swipe', () => {

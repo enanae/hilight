@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { FingerSpeed, springFrames } from './drag-motion';
 import { PULLED_UP } from './pull-up';
+import { canAnimate } from '../motion';
 
 /** How far down a finger moves to close. */
 export const SWIPE_PX = 90;
@@ -38,8 +39,6 @@ function inField(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
 }
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-const canAnimate = (element: HTMLElement) => typeof element.animate === 'function' && !reducedMotion();
 const lowered = (px: number): Keyframe => ({ translate: `0 ${px}px` });
 
 /** Whether a release after a move `down` px, at `speed` px per ms, closes. */
