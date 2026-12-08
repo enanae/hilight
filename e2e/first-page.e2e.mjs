@@ -189,10 +189,9 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   await page.goto(ctx.appUrl);
   await page.evaluate((l) => {
     localStorage.setItem('hilight-tap-changes-level', 'off');
-    if (l === 'ja') {
-      localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
-      localStorage.setItem('hilight-japanese-word-data', 'ipadic');
-    }
+    // Languages written without spaces take their language pack without the question.
+    if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+    if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
   }, lang);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
