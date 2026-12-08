@@ -67,7 +67,7 @@ describe('telling the reader when the browser did not promise to keep the data',
     expect(localStorage.getItem(KEEP_DATA_NOTE_KEY)).toBe('shown');
   });
 
-  it('names Safari, its seven days and the Home Screen in a Safari tab on an iPhone', () => {
+  it('names Safari and its seven days in a Safari tab on an iPhone', () => {
     withUserAgent(IPHONE);
     countChanges(3, () => true, backUp);
     tellIfDataNotKept(false, backUp);

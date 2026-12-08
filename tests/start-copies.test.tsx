@@ -17,6 +17,8 @@ vi.mock('../src/app/actions', () => ({
   openShelfBook: vi.fn(async () => {}),
   removeFromShelf: vi.fn(async () => {}),
 }));
+const saveCopy = vi.fn(async () => {});
+vi.mock('../src/app/backup', () => ({ saveCopy }));
 vi.mock('../src/app/copies', async (actual) => ({ ...(await actual<typeof import('../src/app/copies')>()), openCopyFile: vi.fn(async () => true) }));
 
 const book: ShelfBook = { id: 'a', name: 'a.epub', title: 'Niebla', author: 'Someone', language: 'es', sectionIndex: 2, scrollFraction: 0.5, openedAt: 1 };
@@ -35,19 +37,20 @@ describe('the start page line (story KW6)', () => {
     shelf.value = [book];
   });
 
-  it('says when no copy was saved, and opens Copies of your words', () => {
+  it('says when no backup was made, with Back up now beside it (story GS2)', async () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    const line = screen.getByRole('button', { name: /^Backups/ });
-    expect(line.textContent).toContain('No backup yet. Your words are only on this computer.');
-    fireEvent.click(line);
-    expect(modal.value).toBe('copies');
+    const card = screen.getByRole('region', { name: 'Backups' });
+    expect(card.textContent).toContain('Your words are only on this computer.');
+    expect(card.textContent).not.toContain('No backup yet');
+    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
+    await vi.waitFor(() => expect(saveCopy).toHaveBeenCalled());
   });
 
-  it('says when the last copy was saved and how many words changed since', () => {
+  it('says when the last backup was made and how many words changed since', () => {
     backupMade(Date.now() - 9 * 86_400_000);
     countChanges(46, () => true, () => {});
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('button', { name: /^Backups/ }).textContent).toContain('Last backup 9 days ago. 46 words changed since.');
+    expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Last backup 9 days ago. 46 words changed since.');
   });
 
   it('counts days by the calendar', () => {

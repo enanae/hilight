@@ -103,6 +103,46 @@ export function sampleWords(code: string): { words: readonly [string, string]; l
   return { words, lang: code, dir: code === 'ar' ? 'rtl' : 'ltr' };
 }
 
+/** How fox and dog are written inside the font preview's sentence where it uses another form of the word. */
+const SAMPLE_FORMS_IN_SENTENCE: Record<string, readonly [string, string]> = {
+  ru: ['лиса', 'собаку'],
+  hi: ['लोमड़ी', 'कुत्ते'],
+  tr: ['tilki', 'köpeğin'],
+  pl: ['lis', 'psem'],
+  sv: ['räven', 'hunden'],
+  nb: ['reven', 'hunden'],
+  fi: ['kettu', 'koiran'],
+};
+
+/** The font preview's sentence cut around its fox and its dog, for the start page's small drawn page (story GS1). */
+export interface SamplePage {
+  before: string;
+  fox: string;
+  between: string;
+  dog: string;
+  after: string;
+  lang: string;
+  dir: 'ltr' | 'rtl';
+}
+
+/** The sentence of fontSample cut at its two sample words, the fox first; null when either is not found in it. */
+export function samplePage(code: string): SamplePage | null {
+  const { text, lang, dir } = fontSample(code);
+  const [fox, dog] = SAMPLE_FORMS_IN_SENTENCE[lang] ?? sampleWords(lang).words;
+  const foxAt = text.indexOf(fox);
+  const dogAt = foxAt < 0 ? -1 : text.indexOf(dog, foxAt + fox.length);
+  if (foxAt < 0 || dogAt < 0) return null;
+  return {
+    before: text.slice(0, foxAt),
+    fox,
+    between: text.slice(foxAt + fox.length, dogAt),
+    dog,
+    after: text.slice(dogAt + dog.length),
+    lang,
+    dir,
+  };
+}
+
 /** Codes books use for a language that LANGUAGES lists under another code. */
 const LANGUAGE_ALIASES: Record<string, string> = { no: 'nb', nn: 'nb' };
 

@@ -122,12 +122,140 @@
   visibility: hidden;
 }
 
-/* --- New reader: four steps on a 2 x 2 grid (GT4), a first book, their own book. Each step shows what the book
-   shows: centred, its number, its name in ink, then the picture. --- */
+/* --- New reader: the four steps drawn as one small page with numbered markers (GS1, Ane's option E), the steps in
+   words under it. The drawing is a picture: its sizes are in px, so it keeps its size at every text size and only the
+   captions grow. --- */
+.start-how {
+  margin-top: var(--space-5);
+}
+
+.start-drawing {
+  position: relative;
+  /* The page, and the word cards over its right edge. */
+  width: min(100%, 330px);
+  padding: 12px 0 0 10px;
+  box-sizing: border-box;
+}
+
+.start-drawn-page {
+  position: relative;
+  width: calc(100% - 64px);
+  min-height: 128px;
+  box-sizing: border-box;
+  padding: 26px 18px 18px;
+  border-radius: 6px;
+  background: var(--paper);
+  /* Two more pages under it: a book, not a card. */
+  box-shadow:
+    3px 3px 0 -0.5px var(--paper),
+    3px 3px 0 0 var(--separator),
+    6px 6px 0 -0.5px var(--paper),
+    6px 6px 0 0 var(--separator),
+    0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.start-drawn-text {
+  margin: 0;
+  font: 400 16px / 1.75 var(--font-book);
+  color: var(--text);
+  text-align: start;
+}
+
+/* Step 2: the underlined word with a small definition over it, as the word panel shows it. */
+.start-drawn-looked-up {
+  position: relative;
+  display: inline-block;
+}
+.start-drawn-definition {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px 1px 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0, 0, 0, 0.1);
+  font: 400 13px / 20px var(--font-ui);
+  white-space: nowrap;
+  color: var(--text);
+}
+.start-drawn-definition > .start-marker {
+  margin-inline-start: -10px;
+}
+
+/* Step 3: the number stays on its word's line. */
+.start-drawn-marked {
+  white-space: nowrap;
+}
+.start-drawn-marked > .start-marker {
+  margin-inline-start: 4px;
+  vertical-align: 1px;
+}
+
+/* Step 4: two word cards over the page's edge, the second in its level's mark. */
+.start-drawn-cards {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.start-drawn-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0, 0, 0, 0.12);
+  font: 400 17px / 1.2 var(--font-book);
+  color: var(--text);
+  transform: rotate(-4deg);
+}
+.start-drawn-card + .start-drawn-card {
+  transform: rotate(3deg);
+  margin-inline-end: -2px;
+}
+.start-drawn-card > .start-marker {
+  position: absolute;
+  top: -9px;
+  inset-inline-end: -9px;
+}
+
+/* The page's number sits at its top corner. */
+.start-marker-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* A step's number: a small ink circle, in the drawing and before each step's words. */
+.start-marker,
+.start-step::before {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font: 600 12px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The steps in words, two by two, under the drawing; these grow with the text size. */
 .start-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-4) var(--space-6);
   margin: var(--space-7) 0 0;
   padding: 0;
   list-style: none;
@@ -136,68 +264,17 @@
 
 .start-step {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-4);
-  border-color: transparent;
-  background: var(--fill);
-  text-align: center;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text);
   counter-increment: step;
 }
 
 .start-step::before {
   content: counter(step);
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--primary-fill);
-  color: var(--on-primary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.start-step > .start-tile-title {
-  font-size: var(--text-lg);
-  font-weight: 400;
-  line-height: 1.3;
-}
-
-.start-step-picture {
-  color: var(--text);
-}
-
-.start-step-word {
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  line-height: 1.2;
-  color: var(--text);
-}
-
-/* Step 2: the underlined word with a small definition card under it, as the word panel shows it. */
-.start-step-looked-up {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-}
-.start-step-definition {
-  padding: 3px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: var(--text-base);
-  color: var(--text);
-  white-space: nowrap;
-}
-
-/* Step 4: the cards' word wears the Learning colour. */
-.start-step-cards .icon-word {
-  fill: var(--level-band, currentColor);
-  fill-opacity: 1;
+  margin-top: 0.1em;
 }
 
 .start-first {
@@ -253,28 +330,6 @@
 }
 
 /* --- Returning reader --- */
-.start-current {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-6) var(--space-7);
-}
-
-.start-current .start-wide {
-  grid-column: 1 / -1;
-}
-
-.start-current .start-label {
-  margin-bottom: var(--space-3);
-  padding-inline-end: var(--target-min);
-}
-
-.start-current .start-book-remove {
-  position: absolute;
-  top: var(--space-3);
-  inset-inline-end: var(--space-3);
-}
 
 .start-book-remove {
   flex: none;
@@ -357,11 +412,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* When a copy of the words was last saved (KW6): the whole width under Practice and the words, a tile like them. */
-.start-copies {
-  width: 100%;
-  text-align: start;
-}
 
 /* The other recent books: a row each, the whole row opens the book. */
 .start-recent-list {
@@ -461,12 +511,6 @@
   margin-top: 0;
 }
 
-/* A narrow phone: the steps stay three across, with less room inside each. */
-@media (max-width: 380px) {
-  .start-step {
-    padding: var(--space-5) var(--space-4);
-  }
-}
 
 /* --- Moving words between Safari and the Home Screen app on an iPhone or iPad (HomeScreenMove.tsx) --- */
 .home-screen-move {
@@ -611,13 +655,8 @@
 .start-books .start-recent-list {
   margin: 0;
 }
-nav.start-group-card,
-.start-group-card.start-current {
+nav.start-group-card {
   margin-bottom: 0;
-}
-/* Go on reading has no hairline between the book and its button. */
-.start-current > * + *::before {
-  display: none;
 }
 .start-books .start-recent-book {
   padding-inline: 16px 4px;
@@ -675,36 +714,47 @@ nav.start-group-card,
   border-radius: 12px;
   background: var(--paper);
 }
-/* Go on reading: the book read last, kept at the foot of the screen while the page scrolls. */
-.start-books .start-current {
+/* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
+   it, on the desk tone of the page, the whole width of the screen. */
+.start-band {
   position: sticky;
-  bottom: 8px;
+  bottom: 0;
   z-index: 1;
-  display: block;
-  padding: 14px 16px 16px;
-  box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
+  margin-inline: calc(-1 * var(--space-8));
+  padding: var(--space-5) var(--space-8) max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--desk);
 }
-.start-current-book {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+@media (max-width: 600px) {
+  .start-band {
+    margin-inline: calc(-1 * var(--space-6));
+    padding-inline: var(--space-6);
+  }
 }
-.start-current-text {
-  min-width: 0;
-}
-.start-current-text .start-book-name {
+.start-current {
   margin: 0;
-  overflow: hidden;
-  font-size: var(--text-lg);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.start-current-text .start-book-meta {
-  margin: 2px 0 0;
-}
-.start-books .start-current .start-wide {
+
+/* Backups (GS2): what is kept where, with Back up now beside it. */
+.start-copies {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   width: 100%;
+}
+.start-copies-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.start-copies-text {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+.start-copies-now {
+  margin-top: var(--space-3);
 }
 
 /* The "Hi" mark (SP4, SP6): a serif "Hi" on a drawn stroke of yellow highlighter. */
@@ -718,10 +768,19 @@ nav.start-group-card,
   color: var(--text);
 }
 /* The returning reader's page lies on the desk, so that its paper cards stand out (as Settings and Help do). */
-body:has(#upload-area:not(.hidden) .start-books),
-body:has(#upload-area:not(.hidden) .start-books) .app-header {
+body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)),
+body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-header {
   background: var(--desk);
 }
-#upload-area:has(.start-books) {
+#upload-area:has(:is(.start-books, .start-welcome)) {
   background: var(--desk);
+}
+/* A new reader's page lies on the desk too (GS1), its parts on paper cards without an edge. */
+.start-welcome .start-tile {
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.start-welcome > * + * {
+  margin-top: var(--space-5);
 }
