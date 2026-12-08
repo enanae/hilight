@@ -33,6 +33,7 @@ import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
 import { HereView, type Waiting } from './word-panel/HereView';
+import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
@@ -1916,6 +1917,7 @@ function WordPanelBody(props: {
             waiting={waiting}
             like={likeAround(span)}
             machine={machine}
+            marked={markedLine(lang, popup.word)}
             onResize={onResize}
           />
         </>

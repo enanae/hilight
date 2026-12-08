@@ -54,6 +54,8 @@ import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { PickOne, type PickOneOption } from './PickOne';
+import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote } from './vocab/KnownNote';
 import { levelName } from './LevelMark';
 import { openBookStart } from '../book-words';
@@ -134,6 +136,8 @@ export function VocabPanel(): JSX.Element {
   const [openPhraseId, setOpenPhraseId] = useState<string | null>(null);
   // Choosing several words (VT8): the rows ticked, or null when not choosing; and whether Review before saving is up.
   const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
+  // Who marked the words (KW12): the reader, or the app in one of its ways; null shows them all.
+  const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
   const [reviewing, setReviewing] = useState(false);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
@@ -450,6 +454,13 @@ export function VocabPanel(): JSX.Element {
     }
     return newest;
   };
+  // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
+  const markedVersion = markedByVersion.value;
+  const marked = useMemo(() => appMarked(lang), [lang, version, markedVersion]);
+  const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
+  useEffect(() => {
+    if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
+  }, [anyMarked, markedFilter]);
   // Most frequent: how often each word comes up from the reader's place to the end of the book.
   const position = book ? reader.position() : null;
   const placeSection = position?.sectionIndex ?? 0;
@@ -458,7 +469,7 @@ export function VocabPanel(): JSX.Element {
   const view = useMemo(
     () =>
       listView({
-        rows: allGroups,
+        rows: markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups,
         levelOf: levelOfGroup,
         matchesText,
         sentenceWords,
@@ -472,7 +483,7 @@ export function VocabPanel(): JSX.Element {
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (neverMarkedRow).
-    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo],
+    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked],
   );
   const groups = view.rows;
   const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, version]);
@@ -906,6 +917,31 @@ export function VocabPanel(): JSX.Element {
               </button>
             ))}
           </div>
+        )}
+        {!showingPhrases && !search && anyMarked && (
+          <PickOne
+            class="vt-marked-by"
+            label="Marked"
+            value={markedFilter}
+            onChange={(value) => refilter(() => setMarkedFilter(markedFilter === value ? null : value))}
+            options={MARKED_FILTERS.filter((f) => f.value === 'you' || marked[f.value].size > 0)}
+          />
+        )}
+        {!showingPhrases && markedFilter !== null && (
+          <p class="vt-showing">
+            <span>
+              Showing only words <b>{MARKED_SAID[markedFilter]}</b> · {formatCount(groups.length)} {unitOf(groups.length, false)}
+            </span>
+            {/* Move to…: every word shown, chosen at once, to give them another level or ignore them (VT8's review). */}
+            {groups.length > 0 && chosen === null && (
+              <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
+                Move to…
+              </button>
+            )}
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setMarkedFilter(null))}>
+              Show all
+            </button>
+          </p>
         )}
         {filter !== 'all' && (
           <p class="vt-showing">
@@ -1373,4 +1409,34 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
   }
   if (query) return `No words matching “${query}” in this filter.`;
   return 'No words match the current filters.';
+}
+
+// ─── Who marked the words (story KW12) ────────────────────────────────
+
+type MarkedFilter = 'you' | MarkedHow;
+const MARKED_HOW: readonly MarkedHow[] = ['read-past', 'rest-of-chapter', 'copy'];
+const MARKED_FILTERS: readonly PickOneOption<MarkedFilter>[] = [
+  { value: 'you', label: 'By you' },
+  { value: 'read-past', label: 'Turned page', title: 'Marked when you turned the page' },
+  { value: 'rest-of-chapter', label: 'Rest of chapter', title: 'Marked with the rest of a chapter' },
+  { value: 'copy', label: 'Backup', title: 'Came from a backup' },
+];
+const MARKED_SAID: Record<MarkedFilter, string> = {
+  you: 'you marked',
+  'read-past': 'marked when you turned the page',
+  'rest-of-chapter': 'marked with the rest of a chapter',
+  copy: 'that came from a backup',
+};
+
+function appMarked(lang: string): Record<MarkedHow, Set<string>> {
+  return {
+    'read-past': wordsMarked(vocabulary, lang, 'read-past'),
+    'rest-of-chapter': wordsMarked(vocabulary, lang, 'rest-of-chapter'),
+    copy: wordsMarked(vocabulary, lang, 'copy'),
+  };
+}
+
+function markedAs(marked: Record<MarkedHow, Set<string>>, filter: MarkedFilter, lang: string, word: string): boolean {
+  if (filter !== 'you') return marked[filter].has(word);
+  return vocabulary.level(lang, word) !== 0 && !MARKED_HOW.some((how) => marked[how].has(word));
 }
