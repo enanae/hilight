@@ -816,9 +816,9 @@ input[type='range'] {
   }
 }
 
-/* Contents: the chapters are one card. */
+/* Contents: the chapters are one card, one tone off the paper sheet (layer look A, lines-compare-contents frame A). */
 .toc-list > .toc-entry {
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .toc-list > .toc-entry:first-child {
   border-start-start-radius: var(--radius-lg);
