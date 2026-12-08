@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
-import type { ActionToast, Toast } from '../state';
-import { answer, overdueRequest, putAway, type Request } from '../requests';
+import type { Toast } from '../state';
+import { overdueRequest } from '../requests';
+import { sheetOverSlip, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
@@ -88,34 +89,6 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
   return { lift, span };
 }
 
-/** A message with a button in the slip: the app's (actionToast), or a request about words at risk that waited too long. */
-interface Offer {
-  message: string;
-  detail?: string;
-  label: string;
-  act(): void;
-  dismiss(): void;
-}
-
-function offerOf(toast: ActionToast): Offer {
-  return {
-    ...toast,
-    act: () => {
-      actionToast.value = null;
-      toast.run();
-    },
-    dismiss: () => {
-      actionToast.value = null;
-      toast.dismissed?.();
-    },
-  };
-}
-
-/** A request that waited 30 minutes of reading for a chapter end (story MA6): above the bottom bar, until answered or ×. */
-function requestOffer(request: Request): Offer {
-  return { message: request.message, detail: request.detail, label: request.label, act: () => answer(request), dismiss: () => putAway(request) };
-}
-
 /** The desk, the shelf or the Text sheet takes the slip's place over an open book. */
 const slipTaken = (): boolean => reader.book.value !== null && toastsAside.value;
 
@@ -148,12 +121,13 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   void footersMoved.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
-  const action = overdue ? requestOffer(overdue) : app ? offerOf(app) : null;
+  const action = waitingOffer();
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;
   // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
   // the vocabulary panel is open, where it covered their last rows for minutes.
-  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null ? action : null;
+  // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
+  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
 
   // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
   useEffect(() => {

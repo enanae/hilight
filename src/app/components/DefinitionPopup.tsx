@@ -64,6 +64,7 @@ import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
+import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
 import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
@@ -759,7 +760,13 @@ export function DefinitionPopup() {
   });
 
   // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
-  useBackCloses(surface !== null && asSheet(), close);
+  const overSlip = surface !== null && asSheet();
+  useBackCloses(overSlip, close);
+  // The sheet lies over the page's slip: a message with a button shows above the sheet instead (offers.ts).
+  useEffect(() => {
+    sheetOverSlip.value = overSlip;
+  }, [overSlip]);
+  useEffect(() => () => void (sheetOverSlip.value = false), []);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
   useBackCloses(lowFits && popup !== null && isPage(sheetHeight), () => settleSheet('low'));
   // From the whole page, a step back first brings it to the stop under the word's line, where the book shows again.
