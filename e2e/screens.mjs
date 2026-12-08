@@ -1335,7 +1335,6 @@ const SCENES = [
         try {
           await fn();
           await pause(page, 350);
-          if (process.env.LAYERS_EVAL) console.log(key, await page.evaluate(process.env.LAYERS_EVAL));
           await ctx.capture(key);
         } catch (error) {
           ctx.skip(key, String(error.message).split('\n')[0]);
@@ -1366,7 +1365,6 @@ const SCENES = [
       await shot('layers-vocab', async () => {
         await page.openPlace('Vocabulary');
         await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'Vocabulary' });
-        if (process.env.LAYERS_DEBUG) console.log(await page.evaluate(() => { const p = document.querySelector('#vocab-panel'); const out = [['panel', p.getBoundingClientRect().width, p.scrollWidth, getComputedStyle(p).paddingLeft]]; const walk = (el, d) => { for (const c of el.children) { const r = c.getBoundingClientRect(); if (d < 4) out.push([' '.repeat(d) + c.className.toString().slice(0, 40), Math.round(r.left), Math.round(r.width), c.scrollWidth, getComputedStyle(c).position]); if (d < 3) walk(c, d + 1); } }; walk(p, 1); return JSON.stringify(out, null, 0); }));
       });
       await shot('layers-vocab-word', async () => {
         await page.openPlace('Vocabulary');
