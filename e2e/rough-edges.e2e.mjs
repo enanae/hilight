@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { cutShort } from './lib/full-reader.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -74,66 +75,6 @@ const closeAll = async (page) => {
   }
   await settle(page, 300);
 };
-
-/**
- * What is cut short in the open surfaces: a button, tab, label or line whose text is wider than its box and hidden,
- * or a control that runs past the edge of the surface it is in.
- */
-const cutShort = (page, within) =>
-  page.evaluate((sel) => {
-    const found = [];
-    const roots = [...document.querySelectorAll(sel)].filter((r) => r.getBoundingClientRect().height > 0);
-    for (const root of roots) {
-      const box = root.getBoundingClientRect();
-      for (const el of root.querySelectorAll('button, [role="tab"], label, a, h2, h3, .frame-title, .place-tab')) {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0 || el.closest('[hidden], [inert]')) continue;
-        // In a list that scrolls sideways (the shelf of books) a box at the edge is only scrolled past.
-        if (el.closest('.shelf-books, .vb-tree')) continue;
-        const style = getComputedStyle(el);
-        const name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-        // A name with no room from the surface's edge reads as cut off ("Fix" at the word panel's edge).
-        // Only the text that shows: a line kept for screen readers (clipped to 1 px) is left out.
-        const t = { left: Infinity, right: -Infinity, width: 0 };
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          const holder = node.parentElement;
-          if (!node.textContent.trim() || holder.getBoundingClientRect().width <= 1 || getComputedStyle(holder).clipPath !== 'none') continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          const b = range.getBoundingClientRect();
-          if (b.width === 0) continue;
-          t.left = Math.min(t.left, b.left);
-          t.right = Math.max(t.right, b.right);
-          t.width = t.right - t.left;
-        }
-        if (t.width > 0 && (t.right > box.right - 6 || t.left < box.left + 6) && !el.closest('[style*="overflow"]'))
-          found.push(
-            `${name}: its text touches the edge (${Math.round(t.left)} to ${Math.round(t.right)} in ${Math.round(box.left)} to ${Math.round(box.right)})`,
-          );
-        const hides = style.overflowX !== 'visible' || style.textOverflow === 'ellipsis';
-        if (hides && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('frame-back-label'))
-          found.push(`${name}: text cut (${el.scrollWidth} > ${el.clientWidth})`);
-        else if (r.right > box.right + 0.5 || r.left < box.left - 0.5) {
-          // Not inside a part that scrolls sideways itself.
-          let scroller = el.parentElement;
-          while (scroller && scroller !== root && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowX)) scroller = scroller.parentElement;
-          if (!scroller || scroller === root)
-            found.push(
-              `${name}: past the edge (${Math.round(r.left)} to ${Math.round(r.right)} in ${Math.round(box.left)} to ${Math.round(box.right)})`,
-            );
-        }
-      }
-      // A row that scrolls sideways when it was not made to (tabs, a row of buttons): something in it is off the edge.
-      for (const el of root.querySelectorAll('*')) {
-        if (el.closest('.shelf-books, .vb-tree, .epub-scroller') || el.getBoundingClientRect().height === 0) continue;
-        const ox = getComputedStyle(el).overflowX;
-        if ((ox === 'auto' || ox === 'scroll' || ox === 'hidden') && el.scrollWidth > el.clientWidth + 1 && el.children.length > 1)
-          found.push(`${el.className || el.tagName}: its row is wider than its box (${el.scrollWidth} > ${el.clientWidth})`);
-      }
-    }
-    return [...new Set(found)];
-  }, within);
 
 /** The colours of a page's parts and where it starts, for the surface rule. */
 const surfaces = (page, sel) =>

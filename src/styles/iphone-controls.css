@@ -56,7 +56,9 @@
   background-image: none;
 }
 
-input:is([type='text'], [type='search'], [type='url'], [type='email'], [type='number'], :not([type])):not(.joined-row input),
+/* A bare field gets the fill. An input inside a row or inside a field that has the fill itself (History's search) sits on
+   that fill: a second fill inside it shows as a box within the box (full-size book laptop scan, 8 Dec). */
+input:is([type='text'], [type='search'], [type='url'], [type='email'], [type='number'], :not([type])):not(.joined-row input, .diary-search input),
 select,
 textarea {
   border-color: transparent;

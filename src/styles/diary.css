@@ -336,7 +336,3 @@
   line-height: 1.35;
   color: var(--text-muted);
 }
-/* R19: a field's own input sits on the field's fill, not a second fill inside it (a square strip in the Diary search). */
-.diary-search input {
-  background-color: transparent;
-}

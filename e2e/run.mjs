@@ -26,6 +26,7 @@ import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
 import { writeBooks } from './fixtures/books.mjs';
+import { writeFullBook } from './fixtures/full-book.mjs';
 import { writeFormTables } from './fixtures/form-tables.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -260,7 +261,7 @@ async function main() {
   const work = mkdtempSync(join(tmpdir(), 'hilight-e2e-'));
   cleanups.push(async () => rmSync(work, { recursive: true, force: true }));
   lastResorts.push(() => rmSync(work, { recursive: true, force: true }));
-  const books = writeBooks(join(work, 'books'));
+  const books = { ...writeBooks(join(work, 'books')), ...writeFullBook(join(work, 'books')) };
   const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
 
   const chrome = await launchChrome(chromePath);
