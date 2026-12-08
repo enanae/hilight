@@ -1950,3 +1950,61 @@
   position: relative;
   border-bottom: none;
 }
+
+/* === Layer look A in Vocabulary (guidelines round GB2, Ane 8 Dec; sheet lines-compare-vocab.png, frame A) ===
+   Two tones and no rule, as every other page (panel-frame.css). The title row (Vocabulary, Words / Phrases) sits on
+   the desk tone with no line under it. Under it the list starts on one paper sheet with a rounded top: the search
+   field, the progress, the order row, the days and the bottom bar with the level row and Close are all on the paper,
+   with no line above the progress or above the level row. Each day's rows are a card in the card layer, one tone off
+   the paper, so they still show on it. A word's own page follows the same rule: its head on the desk, the page and
+   its bottom bar on the paper. */
+.vocab-panel {
+  --layer-radius: 20px;
+}
+.vocab-scroll > .vocab-header.frame-head,
+.vocab-panel > .vocab-header.frame-head {
+  border-bottom: 0;
+}
+.vocab-panel > .vocab-scroll.vt-paper,
+.vocab-panel .vt-top,
+.vocab-panel .vt-day-head,
+.vocab-panel > .vt-bottom,
+.vocab-panel > .frame-last,
+.vt-word-page,
+.vt-word-last {
+  border-top: 0;
+  border-bottom: 0;
+  background: var(--paper);
+}
+.vocab-panel .vb-list,
+.vocab-panel .vt-showing {
+  background: var(--layer-card);
+}
+/* The paper's rounded top: two desk-toned corners hung under the title row (and under a word's head), as
+   panel-frame.css draws them for the other pages. They stick with the title row while the list scrolls. */
+.vocab-scroll > .vocab-header.frame-head::before,
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::before,
+.vt-word-top::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+}
+.vocab-scroll > .vocab-header.frame-head::before,
+.vt-word-top::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.vt-word-top {
+  position: relative;
+  z-index: 3;
+  border-bottom: 0;
+}

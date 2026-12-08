@@ -2,7 +2,7 @@
  * Rough edges (Ane, 6 Dec 2026: "rough edges make the app look unfinished"). Every page wears layer look A (guidelines
  * GB2, 8 Dec): the title row on the desk tone, and under it one paper sheet with a rounded top for what scrolls and the
  * bands under it (Close), with no line between them. On a phone a page covers the whole screen, the book's name too, with the desk tone up behind the
- * iPhone's blur band and no handle. Nothing in a page, the word panel or the desk is cut short at 375 or 390 px, nor
+ * iPhone's blur band and its handle at the top (Contents has none). Nothing in a page, the word panel or the desk is cut short at 375 or 390 px, nor
  * in the column on a computer.
  *
  * With HILIGHT_EDGE_SHOTS=<folder> each test also saves a screenshot of every surface it opens there, in light,
@@ -112,7 +112,7 @@ const surfaces = (page, sel) =>
     };
   }, sel);
 
-/** On a phone every page covers the whole screen on the desk tone, square, with no handle; its body and Close's row are paper. */
+/** On a phone every page covers the whole screen on the desk tone, square, with its handle (not Contents); its body and Close's row are paper. */
 export async function phonePagesAreFullPages(ctx) {
   const problems = [];
   for (const theme of THEMES) {
@@ -131,13 +131,12 @@ export async function phonePagesAreFullPages(ctx) {
       if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
       if (s.bottom !== s.height) problems.push(`${name}: ends ${s.height - s.bottom} px above the bottom`);
       if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
-      if (s.handleShown) problems.push(`${name}: a handle on a full page`);
+      // Every place opened over the book opens pulled up with its handle at the top (guidelines GV1); Contents has none.
+      if (name === 'Contents' ? s.handleShown : !s.handleShown) problems.push(`${name}: handle ${s.handleShown ? 'shown' : 'missing'}`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-      // Layer look A: the body is the paper sheet, and Close's row is the same sheet. Vocabulary draws its own layers
-      // (vocab-panel.css) and still has its list on the desk until its layer look lands.
-      const sheet = name === 'Vocabulary' ? s.desk : s.paper;
-      if (s.body !== sheet) problems.push(`${name}: body ${s.body}, not ${sheet}`);
-      if (s.last && s.last !== sheet) problems.push(`${name}: Close row ${s.last}, not ${sheet}`);
+      // Layer look A: the body is the paper sheet, and Close's row is the same sheet (Vocabulary too, vocab-panel.css).
+      if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
+      if (s.last && s.last !== s.paper) problems.push(`${name}: Close row ${s.last}, not ${s.paper}`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
       await closeAll(page);
     }
@@ -155,10 +154,9 @@ export async function columnPagesWearTheSurfaces(ctx) {
     await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 10_000 }, sel);
     await settle(page, 500);
     const s = await surfaces(page, sel);
-    if (name !== 'Vocabulary' && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-    // Layer look A: the body is the paper sheet (Vocabulary draws its own layers, see above).
-    const body = name === 'Vocabulary' ? s.desk : s.paper;
-    if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
+    if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
+    // Layer look A: the body is the paper sheet.
+    if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
     await closeAll(page);
   }
   await page.close();
