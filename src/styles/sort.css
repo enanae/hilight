@@ -209,7 +209,6 @@
   padding: 40px var(--space-6) var(--space-6);
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 16px;
   background: var(--bg);
   box-shadow: var(--shadow);
   /* Up and down stays the page's scroll; sideways is the card's. */
@@ -376,7 +375,6 @@
   outline-offset: -2px;
 }
 .sort-end-row[aria-expanded='true'] {
-  outline: 2px solid var(--text);
   outline-offset: -2px;
   border-radius: var(--radius-lg);
 }
@@ -463,7 +461,6 @@ button.sort-list-row:focus-visible {
   outline-offset: -2px;
 }
 .sort-list li.now .sort-list-row {
-  outline: 2px solid var(--text);
   outline-offset: -2px;
   border-radius: var(--radius-lg);
 }

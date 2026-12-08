@@ -16,7 +16,6 @@
    wins over the rules it replaces without !important. */
 
 /* --- Pick-one rows: track and thumb --- */
-.joined-row,
 .level-band-row {
   gap: 0;
   padding: var(--track-inset);
@@ -25,7 +24,7 @@
   background-color: var(--fill);
 }
 
-:is(.joined-row, .level-band-row, .status-choice) > :is(button, label) {
+.level-band-row > :is(button, label) {
   border: none;
   border-radius: calc(var(--radius-track) - var(--track-inset));
   background-color: transparent;
@@ -33,7 +32,7 @@
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
 }
 @media (pointer: coarse), (max-width: 600px) {
-  :is(.joined-row, .level-band-row, .status-choice) > :is(button, label) {
+  .level-band-row > :is(button, label) {
     min-height: calc(var(--target-min) - 2 * var(--track-inset));
   }
 }
@@ -42,27 +41,17 @@
   min-height: calc(var(--target-min) - 2 * var(--track-inset));
   border-left: none;
 }
-.joined-row > :is(button, label) + :is(button, label),
-.joined-row.joined-column > :is(button, label) + :is(button, label) {
-  border: none;
-}
 
 /* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
-:is(.joined-row:not(.joined-column), .level-band-row, .status-choice) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: left center;
   background-size: 1px 50%;
   background-repeat: no-repeat;
 }
-.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *) {
-  background-image: linear-gradient(var(--separator), var(--separator));
-  background-position: center top;
-  background-size: calc(100% - 2 * var(--space-5)) 1px;
-  background-repeat: no-repeat;
-}
 
 /* The chosen cell: filled with ink. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)),
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)),
 .ink-menu-option[aria-checked='true'],
 .level-ring-label.current,
 .as-read-other.chosen,
@@ -75,7 +64,7 @@
   font-weight: 700;
 }
 /* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], .current) .level-mark,
+.level-band-row > :is(button[aria-pressed='true'], .current) .level-mark,
 .ink-menu-option[aria-checked='true'] .level-mark,
 .level-ring-label.current .level-mark {
   background-color: var(--bg);
@@ -83,30 +72,18 @@
   border-radius: var(--radius-sm);
 }
 /* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
   color: var(--on-chosen);
   opacity: 0.8;
 }
 
-/* No tick: the ink is the chosen look. (Selectors as specific as the ones that draw the tick, loaded after them.) */
-.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before,
-.ink-menu-option[aria-checked='true'] .cell-label::before,
-.level-ring-label.current:not(.hover) .level-ring-name::before,
-.as-read-other.chosen::before,
-.also-seen-same[aria-pressed='true']::before {
-  content: none;
-}
-.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
-  content: none;
-}
-
 /* Press: the cell darkens a little under the finger. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button, label):active:not(:disabled) {
+.level-band-row > :is(button, label):active:not(:disabled) {
   background-image: linear-gradient(var(--fill), var(--fill));
   background-size: 100% 100%;
 }
 @media (hover: hover) {
-  :is(.joined-row, .level-band-row, .status-choice) > :is(button, label):hover:not(:disabled) {
+  .level-band-row > :is(button, label):hover:not(:disabled) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-size: 100% 100%;
@@ -120,13 +97,11 @@
 }
 
 /* Focus inside the thumb, inside the track. */
-:is(.joined-row, .level-band-row, .status-choice) > button:focus-visible,
-.joined-row > label:has(> input:focus-visible) {
+.level-band-row > button:focus-visible {
   outline-offset: -3px;
 }
 /* On an ink cell the ring is drawn in the page colour, which stands out against the ink as its label does. */
-:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current):focus-visible,
-.joined-row > label:has(> input:checked:focus-visible) {
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current):focus-visible {
   outline-color: var(--on-chosen);
 }
 

@@ -274,7 +274,6 @@ input[type='range'] {
 }
 
 .upload-lead {
-  margin-top: var(--space-6);
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--text-muted);
@@ -396,7 +395,6 @@ input[type='range'] {
 
 .text-sheet.open {
   display: grid;
-  row-gap: var(--space-6);
   /* Given a height by fit-in-view.ts where the window is shorter than the sheet. */
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -655,9 +653,6 @@ input[type='range'] {
 }
 
 /* A closed panel's shadow would show at the screen's edge on a light page. */
-.toc-panel:not(.open) {
-  box-shadow: none;
-}
 
 .toc-panel.open {
   transform: translateX(0);
@@ -1170,13 +1165,6 @@ input[type='range'] {
 }
 
 /* Secondary, and danger, which is secondary with danger-coloured text. */
-.btn-secondary,
-.vb-show-more,
-.hl-popup-retry,
-.btn-danger {
-  border-color: var(--border-button);
-  background-color: var(--control);
-}
 
 .btn-danger {
   color: var(--danger);
@@ -1224,20 +1212,6 @@ input[type='range'] {
    a darker or a white fill would read as a hole or vanish. */
 .hl-popup :is(.btn-secondary, .hl-popup-retry) {
   border: 1px solid var(--border-control);
-  background-color: var(--surface-raised);
-  background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
-}
-
-@media (hover: hover) {
-  .hl-popup :is(.btn-secondary, .hl-popup-retry):hover:not(:disabled) {
-    background-color: var(--surface-raised);
-    background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
-  }
-}
-
-.hl-popup :is(.btn-secondary, .hl-popup-retry):active:not(:disabled) {
-  background-color: var(--surface-raised);
-  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 /* A quiet toggle that is on: Contents or Vocab with its panel open, More with its menu, Focus, Reference. */
@@ -3064,14 +3038,6 @@ kbd,
   font-size: var(--text-base);
 }
 /* The word's current level: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
-.level-ring-label.current {
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
-.level-ring-label.current:not(.hover) .level-ring-name::before {
-  content: '✓\00a0';
-  content: '✓\00a0' / '';
-}
 /* The level under the finger: the main button's ink. */
 .level-ring-label.hover {
   background: var(--primary-fill);

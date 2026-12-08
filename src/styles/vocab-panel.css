@@ -19,9 +19,6 @@
 }
 
 /* A closed panel's shadow would show at the screen's edge on a light page. */
-.vocab-panel:not(.open) {
-  box-shadow: none;
-}
 
 .vocab-panel.open {
   transform: translateX(0);
@@ -131,7 +128,6 @@
   min-height: var(--target-min);
   padding: 0 44px 0 calc(var(--space-5) + 18px + var(--space-4));
   margin-top: 0;
-  border-color: var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
   font-size: var(--text-base);
@@ -971,7 +967,6 @@
   border-radius: 10px;
 }
 .vt-orders > button {
-  min-height: 44px;
   padding: 0 4px;
   font-size: 14.5px;
 }
@@ -1006,9 +1001,6 @@
 }
 
 /* The paper: only the list scrolls. */
-.vocab-panel > .vocab-scroll.vt-paper {
-  background: var(--paper);
-}
 .vocab-panel > .vocab-scroll.vt-paper[hidden] {
   display: none;
 }
@@ -1084,7 +1076,6 @@
 }
 /* One thing per cell (SP2): All, then each level's "Aa" as the level row draws it, at the level row's size. */
 .vt-level-row > button {
-  min-height: 44px;
   padding: 0 2px;
   font-size: var(--text-base);
 }
