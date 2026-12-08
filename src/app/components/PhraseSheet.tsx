@@ -701,11 +701,14 @@ function lookupKey(span: HTMLElement): string {
   return piecesOf([span]).find((piece) => piece.dataset.lookup)?.dataset.lookup ?? span.dataset.word ?? '';
 }
 
-/** The first definition of an entry: its own, else its dictionary form's, else the form it is ("plural of casa"). */
+/**
+ * The first definition of an entry: its own, else its dictionary form's, else the form it is ("plural of casa").
+ * A dictionary form's own form-of lines are skipped too: Моя is мой "my", not "feminine nominative singular of мой".
+ */
 function firstDefinition(entry: DictionaryEntry): string | null {
   return (
     entry.definitions.find((d) => !d.formOf)?.text ??
-    entry.lemmaDefinitions?.[0]?.text ??
+    entry.lemmaDefinitions?.find((d) => !d.formOf)?.text ??
     entry.definitions[0]?.text ??
     null
   );
