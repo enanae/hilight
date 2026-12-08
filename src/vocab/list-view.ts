@@ -55,7 +55,8 @@ export interface ListView {
 
 export function listView(input: ListInput): ListView {
   const { levelOf, sentenceWords } = input;
-  const inSentence = (row: WordGroup) => sentenceWords !== null && levelOf(row) !== 0 && [row.key, ...row.words.map((w) => w.word)].some((w) => sentenceWords.has(w));
+  // The row's words are looked for first: its level costs more to read, and most rows are in no sentence found.
+  const inSentence = (row: WordGroup) => sentenceWords !== null && [row.key, ...row.words.map((w) => w.word)].some((w) => sentenceWords.has(w)) && levelOf(row) !== 0;
   let bySentence = 0;
   let found = input.rows.filter((row) => {
     if (input.matchesText(row)) return true;

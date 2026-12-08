@@ -9,6 +9,7 @@ import { getLemmas, putLemmas } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { forms } from '../../../phrases/forms';
 import { ROW_DWELL_MS } from './meaning';
+import { whenIdle } from '../../../reader/slices';
 
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
@@ -62,11 +63,25 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
         if (controller.signal.aborted) break;
         if (found.size === 0) continue;
         putLemmas(lang, found).catch(() => {});
-        // The saved levels follow the forms found (vocabulary.ts).
-        for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
-        setLemmas((current) => new Map([...current, ...found]));
+        take(found);
       }
       running = false;
+    };
+    // The forms found are taken in together once the page is idle: each one groups the whole list again, which held
+    // the keys typed in the search when it came between them.
+    const arrived = new Map<string, string | null>();
+    const take = (found: ReadonlyMap<string, string | null>) => {
+      const first = arrived.size === 0;
+      for (const [word, lemma] of found) arrived.set(word, lemma);
+      if (!first) return;
+      void whenIdle().then(() => {
+        if (controller.signal.aborted) return;
+        const taken = new Map(arrived);
+        arrived.clear();
+        // The saved levels follow the forms found (vocabulary.ts).
+        for (const [word, lemma] of taken) if (lemma) forms.learn(lang, word, lemma);
+        setLemmas((current) => new Map([...current, ...taken]));
+      });
     };
     const want = (row: Element) => {
       const word = (row as HTMLElement).dataset.word;

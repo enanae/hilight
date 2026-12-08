@@ -11,6 +11,7 @@
  * Also opens the diary book (DiaryBook.tsx), at its list or at one sitting, and
  * undoes the marks of a sitting.
  */
+import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -202,8 +203,10 @@ let lastNoted = 0;
 let pending: ReturnType<typeof setTimeout> | undefined;
 
 /** Reading noted at most every NOTE_EVERY_MS: the first sign at once, the last one a little later. */
-function onActivity(): void {
+function onActivity(event?: Event): void {
   if (!readerRef?.book.peek()) return;
+  // Typing in a field (Vocabulary's search, a note) is not reading: the place on the page is not read again at each key.
+  if (event?.type === 'keydown' && isTextField(event.target)) return;
   const now = Date.now();
   if (now - lastNoted >= NOTE_EVERY_MS) {
     lastNoted = now;
