@@ -8,9 +8,13 @@
  *   inside a sentence (a capital at a sentence's start says nothing), in a language whose capitals can show a name,
  *   and not an ordinary word of the language (Luis, Buby, the I of Buby I);
  * - a piece of a word glued to a picture: a book that prints a chapter's first letter as a picture leaves the rest of
- *   the word ("ntre" of "Entre") as text of its own.
+ *   the word ("ntre" of "Entre") as text of its own;
+ * - a word inside a saved phrase where the phrase is drawn: the page shows the phrase's mark there, not the word's, so
+ *   the reader cannot see that the word itself has no level (Ane, 8 Dec: "3 words in this chapter are still unknown"
+ *   while every word on the page wore a mark). The same word met outside the phrase still counts.
  */
 import { capitalsShowNames, startsWithCapital } from '../text/name-guess';
+import { CHUNK_CLASS } from '../phrases/chunks';
 import { isVocabularySpan } from './highlighter';
 
 export interface UnaskedContext {
@@ -27,7 +31,7 @@ export interface UnaskedContext {
 export function markableUnasked(span: HTMLElement, context: UnaskedContext): boolean {
   const word = span.dataset.word;
   if (!word || !isVocabularySpan(span)) return false;
-  if (gluedToPicture(span)) return false;
+  if (gluedToPicture(span) || insidePhrase(span)) return false;
   return !looksLikeName(span, word, context);
 }
 
@@ -35,6 +39,11 @@ function looksLikeName(span: HTMLElement, word: string, { language, seenInLowerC
   const printed = span.textContent ?? '';
   if (!capitalsShowNames(language) || !startsWithCapital(printed)) return false;
   return !seenInLowerCase(word) && capitalInsideSentence(word) && !ordinary(language, printed);
+}
+
+/** Whether the span is one of the words of a saved phrase drawn on the page (src/phrases/chunks.ts). */
+export function insidePhrase(span: HTMLElement): boolean {
+  return span.closest(`.${CHUNK_CLASS}`) !== null;
 }
 
 const BLOCKS = 'p, li, dd, dt, td, th, blockquote, h1, h2, h3, h4, h5, h6, figcaption, pre';

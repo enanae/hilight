@@ -135,7 +135,7 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
  * Rejects when a file cannot be fetched or checked, or the engine fails;
  * the next call then starts over.
  */
-export async function translateOnDevice(text: string, from: string, to: string, onProgress?: DownloadProgress): Promise<string> {
+export async function translateOnDevice(text: string, from: string, to: string, onProgress?: DownloadProgress, html = false): Promise<string> {
   const pair = `${from}>${to}`;
   if (engine?.pair !== pair) {
     stopEngine();
@@ -150,7 +150,7 @@ export async function translateOnDevice(text: string, from: string, to: string, 
   }
   const id = nextId++;
   const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-  const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from) };
+  const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from), ...(html && { html }) };
   current.worker.postMessage(request);
   return result;
 }

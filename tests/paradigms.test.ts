@@ -33,4 +33,23 @@ describe('parseParadigms (story VT15)', () => {
     expect(table.of('bueno').find((t) => t.kind === 'adj')?.cells.get('f.pl')).toBe('buenas');
     expect(table.of('grande').find((t) => t.kind === 'adj')?.cells.get('f.sg')).toBe('grande');
   });
+
+  it('reads the Korean file as built: verbs by speech level, adjectives as verbs, nouns with their particles', () => {
+    const text = new TextDecoder().decode(gunzipSync(readFileSync('public/forms/paradigms.ko.txt.gz')));
+    const table = parseParadigms(text);
+    const go = table.of('가다').find((t) => t.kind === 'verb')!;
+    expect(go.cells.get('st.now.plain')).toBe('간다');
+    expect(go.cells.get('st.now.casual')).toBe('가');
+    expect(go.cells.get('st.past.polite')).toBe('갔어요');
+    expect(go.cells.get('q.now.formal')).toBe('갑니까');
+    expect(go.cells.get('mod.past')).toBe('간');
+    // The honorific -시- forms of the page's second table are left out.
+    expect([...go.cells.values()].filter((form) => form.includes('시'))).toEqual(['갑시오', '가십시다']);
+    expect(table.of('크다').find((t) => t.kind === 'verb')?.cells.get('st.past.plain')).toBe('컸다');
+    const cloud = table.of('구름').find((t) => t.kind === 'noun')!;
+    expect([...cloud.cells.values()]).toEqual(['구름은', '구름이', '구름을', '구름의', '구름에', '구름에서', '구름으로', '구름과', '구름도', '구름만', '구름에게']);
+    // After a vowel, and 로 after ㄹ.
+    expect(table.of('바다').find((t) => t.kind === 'noun')?.cells.get('topic')).toBe('바다는');
+    expect(table.of('물').find((t) => t.kind === 'noun')?.cells.get('toward')).toBe('물로');
+  });
 });

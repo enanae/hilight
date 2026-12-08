@@ -128,6 +128,19 @@ function partsOf(paragraph: Element, language: string): HistoryPart[] {
   return parts.length >= 2 && /\+/.test(text) ? parts : [];
 }
 
+/**
+ * The steps of a history told as dates of first record, one paragraph each, oldest first (Korean native words: "First
+ * attested in the Jīlín lèishì, 1103, as Late Old Korean 屈林." then "In the hangul script, first attested in the Worin
+ * seokbo, 1459, as Middle Korean 구룸."). Each paragraph names the word as it was written then; together they are the
+ * word's way to today. Null when the history is not told this way.
+ */
+function attested(paragraphs: Element[]): HistoryStep[] | null {
+  const records = paragraphs.filter((p) => /\bfirst attested\b/i.test(plainText(p)));
+  if (records.length === 0 || records[0] !== paragraphs[0]) return null;
+  const steps = records.flatMap(stepsOf);
+  return steps.length > 0 ? steps : null;
+}
+
 /** A history from an Etymology section's paragraphs, or null when there is nothing Wiktionary drew without error. */
 function historyFrom(paragraphs: Element[], language: string): WordHistory | null {
   // A paragraph with a Lua error lost words in the middle ("From [error] 強"): leave it out rather than show half a sentence.
@@ -141,7 +154,7 @@ function historyFrom(paragraphs: Element[], language: string): WordHistory | nul
   return {
     first,
     more: rest.length > 0,
-    steps: stepsOf(firstParagraph).reverse(),
+    steps: attested(usable) ?? stepsOf(firstParagraph).reverse(),
     parts: partsOf(firstParagraph, language),
   };
 }

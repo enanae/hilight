@@ -34,6 +34,9 @@ import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
 import { SourceLabel } from '../word-panel/PhraseDefinition';
 import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
+import { standsFor } from '../../../vocab/stands-for';
+import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from './ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
@@ -266,8 +269,12 @@ export interface WordCardProps extends Answers {
 }
 
 export function WordCard(props: WordCardProps): JSX.Element {
-  const { lang, word, level, step, result } = props;
+  const { lang, word, level, step } = props;
   const sentence = useCardSentence(word, lang, props.findSentence);
+  // The sentence's translation puts the sense that fits it first, and stands in when the dictionary has nothing.
+  const translations = useSentenceTranslations(sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null, lang);
+  const result = props.result?.ok ? { ...props.result, entry: entryFittingSentence(props.result.entry, translations) } : props.result;
+  const fromSentence = result !== null && !result.ok ? wordFromSentence(translations) : null;
   const reading = readingOf(word, lang);
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
@@ -289,7 +296,15 @@ export function WordCard(props: WordCardProps): JSX.Element {
     );
   }
   const definitions =
-    result === null ? <CardPlaceholder /> : result.ok ? <CardDefinitions lang={lang} entry={result.entry} hide={[]} /> : <p class="practice-note">No definition found.</p>;
+    result === null ? <CardPlaceholder /> : result.ok ? (
+      <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
+    ) : fromSentence ? (
+      <p class="practice-def-main">
+        <FromSentence text={fromSentence} />
+      </p>
+    ) : (
+      <p class="practice-note">No definition found.</p>
+    );
   const inSentence = (blank: boolean) => sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} />;
   const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {

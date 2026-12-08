@@ -28,8 +28,8 @@ const sheet = (page) =>
       // The line under the level row that names the chosen level (Ane, 6 Dec, Row 3: it took the key's place).
       key: popup.querySelector('.level-band-chosen') ? popup.querySelector('.level-band-chosen').getBoundingClientRect().height : 0,
       low: popup.querySelector('.word-panel-low') !== null,
-      line: popup.querySelector('.word-panel-low')?.textContent ?? null,
-      lineBox: rect(popup.querySelector('.word-panel-low')),
+      line: (popup.querySelector('.word-panel-low-row') ?? popup.querySelector('.word-panel-low'))?.textContent ?? null,
+      lineBox: rect(popup.querySelector('.word-panel-low-row') ?? popup.querySelector('.word-panel-low')),
       tabs: popup.querySelector('[role="tablist"]') !== null,
       show: rect(popup.querySelector('.word-panel-low-show')),
       handle: rect(popup.querySelector('.hl-popup-handle')),
@@ -88,7 +88,8 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   // 10 px more since the iPhone-native round: the level row sits in a filled track (2 px inset each side)
   // and phone text is one step larger (17 px body), plus the gap above the line naming the chosen level.
   // 30 px less since 7 Dec (Ane: the gaps around the line were too big): a 24 px top row, a 44 px line, 8 px to the levels.
-  assert.ok(Math.abs(low.height - low.key - 189) <= 6, `about 189 px high with three levels, and the key (${low.height}, key ${low.key})`);
+  // 189 px, and since the word panel round (WP2) 47 px more for Listen, Translate the sentence and Fix.
+  assert.ok(Math.abs(low.height - low.key - 236) <= 6, `about 236 px high with three levels, and the key (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }

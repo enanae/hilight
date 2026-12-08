@@ -403,3 +403,53 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   assert.ok(Math.abs(closed.y - before.y) <= 2, `See what you marked stays under the finger (${before.y} -> ${closed.y})`);
   await page.close();
 }
+
+/**
+ * A word inside a saved phrase wears the phrase's mark, not its own, so the reader cannot see that it has no level:
+ * the chapter's count leaves it out where the phrase covers it, and counts it where it stands on its own (Ane, 8 Dec:
+ * "3 words in this chapter are still unknown" while every word on the page wore a mark).
+ */
+export async function phoneWordsInsideASavedPhraseAreNotCountedAsUnknown(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  const countAtEnd = async () => {
+    await scrollToEnd(page);
+    await page.waitFor(() => /^\d+ words? in this chapter (are|is) still unknown\.$/.test(window.__e2e.root().querySelector('.hl-mark-rest p')?.textContent ?? ''), { message: 'the count' });
+    return Number(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/^\d+/)[0]));
+  };
+  const before = await countAtEnd();
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await page.settled({ atLeast: 300 });
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
+    return words.slice(first, first + 3).map((s) => h.rect(s));
+  });
+  await page.touch('touchStart', [run[0]]);
+  for (let i = 1; i <= 12; i++) {
+    await new Promise((r) => setTimeout(r, 16));
+    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
+  }
+  await new Promise((r) => setTimeout(r, 16));
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  const learning = await page.waitFor(
+    () => {
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => x.getAttribute('aria-label')?.startsWith('Learning'));
+      return b ? window.__e2e.rect(b) : null;
+    },
+    { message: 'the Learning button' },
+  );
+  await page.click(learning.x, learning.y);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk'), { message: 'the phrase drawn on the page' });
+  await page.tapOutsidePopup();
+  // The unknown words the phrase covers everywhere they stand in the chapter.
+  const covered = await page.evaluate(() => {
+    const spans = [...window.__e2e.root().querySelectorAll('.hl-word[data-level="0"]:not([data-name]):not([data-grammar]):not([data-skip]):not([data-cont])')];
+    const inside = new Set(spans.filter((s) => s.closest('.hl-chunk')).map((s) => s.dataset.word));
+    return [...inside].filter((w) => spans.every((s) => s.dataset.word !== w || s.closest('.hl-chunk')));
+  });
+  assert.ok(covered.length > 0, 'the phrase covers an unknown word met nowhere else');
+  assert.equal(await countAtEnd(), before - covered.length, `the count leaves out ${covered.join(', ')}`);
+  await page.close();
+}

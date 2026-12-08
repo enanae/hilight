@@ -189,6 +189,14 @@ const SHAPES = {
       <path d="M12 12h8.75v6.17a2.57 2.57 0 0 1-2.57 2.57h-6.17z" fill="currentColor" fill-opacity=".3" stroke="none" />
     </>
   ),
+  // From the sentence translation: a word highlighted in a line of the translation, taken down out of it.
+  'from-sentence': (
+    <>
+      <path d="M3.25 5.5h5.15" />
+      <rect x="10.6" y="2.4" width="10.15" height="6.2" rx="1.9" fill="currentColor" fill-opacity=".14" />
+      <path d="M15.68 11v4.75a2 2 0 0 1-2 2H5.25M8.25 14.75l-3 3 3 3" />
+    </>
+  ),
   // Fix: a highlighted word and the pencil.
   'tab-fix': (
     <>

@@ -7,3 +7,12 @@ Before any design, mockup, build of a screen, or design audit, read:
 - [`docs/style-guide.md`](docs/style-guide.md): what HiLight looks like, where things go, and why. Where the two disagree on a detail, the style guide wins.
 
 Text a reader sees follows style guide 2.9 and [`docs/interface-text.md`](docs/interface-text.md): plain, familiar words in full sentences, and no coined labels.
+
+## Screenshots
+
+There is one shared library of current screenshots: `/mnt/project-files/current-screens/`. It holds the latest picture of every screen, on phone and laptop, in light, sepia and dark, and its `INDEX.md` says what each picture shows and the commit it was taken at.
+
+- To look at a screen, use its picture in the library. Take a new one only if the screen changed after the commit named in `INDEX.md`.
+- To check your own change, take only the screens it touched: `node tools/screen-library.mjs --only <scene or state,...> --by "<thread title>"` (the names are the scenes and states of `e2e/screens.mjs`). This replaces those pictures in the library and leaves the rest as they are.
+- Take the whole app again (`--all`) only after a change that reaches every screen, such as shared colours, type or spacing.
+- Walkthroughs and audits start from the library and walk by hand only the screens or steps that changed since their pictures were taken.

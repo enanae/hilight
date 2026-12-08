@@ -13,6 +13,7 @@ import { signal } from '@preact/signals';
 import { removeStored, storedData, type DownloadProgress, type StoredData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
+import { markedSentence, markedWords, withoutTags } from './marked';
 
 interface BrowserTranslator {
   translate(text: string): Promise<string>;
@@ -154,6 +155,41 @@ export async function translate(text: string, from: string, to: string, onProgre
   const result = await (await translator).translate(text);
   keep(key, result);
   return result;
+}
+
+/** The words each word turned into, by pair, sentence and place of the word, for the page's life (see marked.ts). */
+const wordParts = new Map<string, WordTranslation | null>();
+
+/** A word's part of its sentence's translation (marked.ts), and the whole translation it was read from, without tags. */
+export interface WordTranslation {
+  words: string[];
+  sentence: string;
+}
+
+/**
+ * The words of the translation that came from one word of the sentence, by the on-device engine's own word alignment
+ * (marked.ts): ["damp"] for húmedo, [] for a word that turned into no word of its own (的), with the translation they
+ * were read from. Null where this route
+ * cannot say: the browser's own translator keeps no alignment. Downloads nothing: call it once translationSupport is
+ * 'ready'.
+ */
+export async function translateWord(before: string, word: string, after: string, from: string, to: string): Promise<WordTranslation | null> {
+  const key = `${code(from)}>${code(to)}\n${before}\u0000${word}\u0000${after}`;
+  if (wordParts.has(key)) return wordParts.get(key)!;
+  if (!modelBase() || (await browserSupport(from, to)) !== 'none') return null;
+  const html = await (await onDevice()).translateOnDevice(markedSentence(before, word, after), from, to, undefined, true);
+  const words = markedWords(html);
+  const found = words === null ? null : { words, sentence: withoutTags(html) };
+  wordParts.set(key, found);
+  if (wordParts.size > TRANSLATED_MAX) wordParts.delete(wordParts.keys().next().value!);
+  translationsVersion.value++;
+  return found;
+}
+
+/** The words one word turned into, when translateWord already found them on this page; undefined until then. Reads translationsVersion. */
+export function knownWordTranslation(before: string, word: string, after: string, from: string, to: string): WordTranslation | null | undefined {
+  void translationsVersion.value;
+  return wordParts.get(`${code(from)}>${code(to)}\n${before}\u0000${word}\u0000${after}`);
 }
 
 /** Stop a download of on-device translation files that has not started to arrive; the next translation starts it again. */

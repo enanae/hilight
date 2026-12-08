@@ -11,18 +11,24 @@ export const MOST_WORDS = 4;
 
 const tokens = (text: string) => text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
 
-/** The words of `whole` that `without` does not have, in order; null when there are none or too many. */
-export function wordFromTranslations(whole: string, without: string): string | null {
+/** The words of `whole` that `without` does not have, in order: what the word adds to its sentence's translation. */
+export function wordsAdded(whole: string, without: string): string[] {
   const left = new Map<string, number>();
   for (const w of tokens(without)) left.set(w.toLowerCase(), (left.get(w.toLowerCase()) ?? 0) + 1);
-  const extra: string[] = [];
+  const added: string[] = [];
   for (const w of tokens(whole)) {
     const key = w.toLowerCase();
     const n = left.get(key) ?? 0;
     if (n > 0) left.set(key, n - 1);
-    else extra.push(w);
+    else added.push(w);
   }
-  return extra.length > 0 && extra.length <= MOST_WORDS ? extra.join(' ') : null;
+  return added;
+}
+
+/** The words of `whole` that `without` does not have, in order; null when there are none or too many. */
+export function wordFromTranslations(whole: string, without: string): string | null {
+  const added = wordsAdded(whole, without);
+  return added.length > 0 && added.length <= MOST_WORDS ? added.join(' ') : null;
 }
 
 /** The sentence without the word: its text before and after, with one space between. */

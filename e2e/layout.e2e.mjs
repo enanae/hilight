@@ -125,7 +125,8 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   // The word lowest in its column on screen.
   const low = await page.evaluate(() => {
     const h = window.__e2e;
-    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent));
+    // A word drawn on the page: a span cut by a column's end can have no height of its own.
+    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent) && s.getBoundingClientRect().height > 0);
     words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
     const r = words[0].getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, bottom: r.bottom };
@@ -283,7 +284,8 @@ export async function desktopVerticalCardBesideTheColumnInTheGaps(ctx) {
   const word = await page.evaluate(() => {
     const h = window.__e2e;
     const box = h.scroller().getBoundingClientRect();
-    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent));
+    // A word drawn on the page: a span cut by a column's end can have no height of its own.
+    const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent) && s.getBoundingClientRect().height > 0);
     words.sort((a, b) => Math.abs(a.getBoundingClientRect().left - (box.left + box.width * 0.45)) - Math.abs(b.getBoundingClientRect().left - (box.left + box.width * 0.45)));
     const r = words[0].getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right };

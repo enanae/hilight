@@ -14,6 +14,10 @@ import { lookupWord } from '../../../dictionary/lookup';
 import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
+import { standsFor } from '../../../vocab/stands-for';
+import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import type { SentenceTranslations } from '../../sense-fit';
+import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
@@ -54,9 +58,14 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
  */
 function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
   const [shown, setShown] = useState(false);
+  // The sentence's translation picks the sense that fits it, and stands in when the dictionary has nothing.
+  const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
+  const translations = useSentenceTranslations(around, lang);
   return (
     <>
-      <WordHead item={item}>{shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} /> : <Cover kind="definition" />}</WordHead>
+      <WordHead item={item}>
+        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} /> : <Cover kind="definition" />}
+      </WordHead>
       <CardSentence item={item} lang={lang} />
       {item.sentence &&
         (shown ? (
@@ -87,7 +96,8 @@ function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
  * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
  * where the Vocabulary word page and the word panel put a definition.
  */
-function Definition({ word, heading, lang }: { word: string; heading: string; lang: string }): JSX.Element {
+function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null }): JSX.Element {
+  const { word, heading, lang, translations } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
@@ -103,9 +113,9 @@ function Definition({ word, heading, lang }: { word: string; heading: string; la
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok ? (
-        <CardDefinitions lang={lang} entry={result.entry} hide={[]} heading={heading} />
+        <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations)} hide={[]} heading={heading} />
       ) : result.reason === 'not-found' ? (
-        <p class="sort-note">No definition found.</p>
+        <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (
         <>
           <p class="sort-note">Could not reach the dictionary.</p>
@@ -115,5 +125,16 @@ function Definition({ word, heading, lang }: { word: string; heading: string; la
         </>
       )}
     </div>
+  );
+}
+
+/** No dictionary entry: the word read off its sentence's translation when this device made one, else saying so. */
+function NotFound({ fromSentence }: { fromSentence: string | null }): JSX.Element {
+  return fromSentence ? (
+    <p class="practice-def-main">
+      <FromSentence text={fromSentence} />
+    </p>
+  ) : (
+    <p class="sort-note">No definition found.</p>
   );
 }
