@@ -40,7 +40,7 @@ export const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('\n');
 /**
  * An epub 3 file.
  * @param {{ id: string, title: string, author: string, lang: string, sections: { file: string, title: string, body: string, dir?: string }[],
- *   toc: { label: string, href: string }[], spineDir?: string, css?: string, dir?: string, extra?: [string, string][] }} book
+ *   toc: { label: string, href: string, children?: object[] }[], spineDir?: string, css?: string, dir?: string, extra?: [string, string][] }} book
  */
 export function epub(book) {
   const manifest = [
@@ -63,12 +63,14 @@ export function epub(book) {
   </manifest>
   <spine${book.spineDir ? ` page-progression-direction="${book.spineDir}"` : ''}>${spine}</spine>
 </package>`;
+  // An entry may hold entries of its own (a book's title holding its chapters, as many real downloads have).
+  const entries = (list) => list.map((t) => `  <li><a href="${t.href}">${escape(t.label)}</a>${t.children ? `<ol>\n${entries(t.children)}\n</ol>` : ''}</li>`).join('\n');
   const nav = xhtml({
     title: 'Contents',
     lang: book.lang,
     dir: book.dir ?? null,
     body: `<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>
-${book.toc.map((t) => `  <li><a href="${t.href}">${escape(t.label)}</a></li>`).join('\n')}
+${entries(book.toc)}
 </ol></nav>`,
   });
   const files = [

@@ -4,8 +4,8 @@
  * 2 chapters" beside a Contents of 17 were all missed because every test book was short and every test reader new).
  *
  * - The book: a Spanish novel of 17 chapters and about 80,000 words, made up for the tests. A title page and a
- *   dedication come before the chapters and an editor's note after them, as in real downloads, so that a chapter's
- *   number is never its place in the file. Chapter lengths vary from a page to about 8,000 words; one chapter is
+ *   dedication come before the chapters and an editor's note after them, and its Contents lists the chapters under
+ *   the book's title, as in many real downloads: a chapter's number is never its place in the file or in Contents. Chapter lengths vary from a page to about 8,000 words; one chapter is
  *   shorter than a phone's screen, one has sub-headings, and one has a long title. Its words are real Spanish
  *   (the test books' own sentences, and the most common short words) and made-up Spanish-looking words, about
  *   7,000 different ones, so the book has the spread of new words a real novel has.
@@ -226,7 +226,12 @@ export function makeFullBook() {
   const bytes = epub({
     ...FULL_BOOK,
     sections,
-    toc: chapters.map((c) => ({ label: c.title, href: c.file })),
+    // As many real downloads have it: the title page, then the book's title holding its chapters, then the note.
+    toc: [
+      { label: 'Portada', href: 'title.xhtml' },
+      { label: FULL_BOOK.title, href: 'dedicatoria.xhtml', children: chapters.map((c) => ({ label: c.title, href: c.file })) },
+      { label: 'Nota del editor', href: 'nota.xhtml' },
+    ],
   });
   return { bytes, chapters: chapters.map(({ html: _html, ...c }) => c), ranked };
 }
@@ -377,7 +382,8 @@ export function makeFullProfile({ now = Date.now(), withBook = true } = {}) {
     levels: FULL_LEVELS,
     bookLanguages: [{ book: FULL_BOOK_KEY, language: 'es' }],
     bookPositions: [position],
-    bookReading: { [FULL_BOOK_KEY]: { read: Array.from({ length: READER_PLACE.chapter }, (_, i) => String(i)) } },
+    // Contents keys its entries by their place in it: the chapters are under the book's title, its second entry.
+    bookReading: { [FULL_BOOK_KEY]: { read: ['0', ...Array.from({ length: READER_PLACE.chapter }, (_, i) => `1/${i}`)] } },
     diary,
   };
   const backup = {

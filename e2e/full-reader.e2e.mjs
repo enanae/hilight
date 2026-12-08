@@ -14,27 +14,24 @@
  * The same checks run nightly on the Mac with the rest of the suite (tools/nightly.mjs).
  */
 import assert from 'node:assert/strict';
-import { closeAll, cutShort, lastItemHidden, LAPTOP, mainScroller, openFullReader, openPlace, PHONE, PLACES, scrollBy, scrollerState, settle } from './lib/full-reader.mjs';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { closeAll, cutShort, lastItemHidden, LAPTOP, SMALL_LAPTOP, mainScroller, openFullReader, openPlace, PHONE, PLACES, scrollBy, scrollerState, settle } from './lib/full-reader.mjs';
 
 /** A list or page holds more than this many screens: then the reader scrolls it, and it must use the height it has. */
 const LONG = 2;
 /** The share of a place's height the scrolling part must have once the reader has scrolled down a long list. */
 const MOST = 0.6;
 
-export const knownDefects = {
-  laptopVocabularyScrolls:
-    'The Vocabulary header never folds on a laptop, so the list gets less than half the height (Ane, 8 Dec). Fixed in the thread "Fix Vocabulary header not folding on laptop".',
-  laptopVocabularyEdgeDragsBothWays:
-    'Vocabulary cannot be dragged narrower than the width it opens at (Ane, 8 Dec). Fixed in the thread "Fix Vocabulary header not folding on laptop".',
-};
+export const knownDefects = {};
 
 /**
  * Open a place, scroll it to its end and back, and say what went wrong: the list kept a small share of the height,
  * the end could not be reached or was covered, the top did not come back, something was cut short.
  */
-async function scrollsWell(ctx, size, [name, selector]) {
-  const page = await openFullReader(ctx, size);
+async function placeProblems(page, [name, selector], shot = async () => {}) {
   await openPlace(page, name, selector);
+  await shot('open');
   const problems = (await cutShort(page, selector)).map((p) => `on opening: ${p}`);
   let start = await mainScroller(page, selector);
   /**
@@ -74,6 +71,7 @@ async function scrollsWell(ctx, size, [name, selector]) {
         const hidden = await lastItemHidden(page);
         if (hidden) problems.push(`at the end: ${hidden}`);
       }
+      await shot('scrolled');
       for (const p of await cutShort(page, selector)) problems.push(`after scrolling: ${p}`);
       // And back up to the top, not much further: a long pull down at the top of a sheet closes it, as on an iPhone.
       // A finger moves at least 40 px: a shorter drag is not a scroll.
@@ -90,7 +88,12 @@ async function scrollsWell(ctx, size, [name, selector]) {
   await closeAll(page);
   const closed = await page.evaluate((s) => document.querySelector(s) === null, selector);
   if (!closed) problems.push('did not close');
-  assert.deepEqual(problems, [], `${name} at ${size.width} × ${size.height}`);
+  return problems;
+}
+
+async function scrollsWell(ctx, size, place) {
+  const page = await openFullReader(ctx, size);
+  assert.deepEqual(await placeProblems(page, place), [], `${place[0]} at ${size.width} × ${size.height}`);
 }
 
 const placeNamed = (name) => PLACES.find(([n]) => n === name);
@@ -159,16 +162,54 @@ export async function laptopTextScrolls(ctx) {
   await scrollsWell(ctx, LAPTOP, placeNamed('Text'));
 }
 
+// ─── The laptop scan ─────────────────────────────────────────────────
+
+/** Screenshots of the scan go here when set (the nightly run sets it), in light, sepia and dark. */
+const SHOTS = process.env.HILIGHT_FULL_SHOTS ?? null;
+const THEMES = SHOTS ? ['light', 'sepia', 'dark'] : ['light'];
+
+/** Every place at the laptop sizes other than the one above, and a large screen, in every theme when shots are kept. */
+const SCAN_SIZES = [
+  ['laptop-1280', SMALL_LAPTOP],
+  ['laptop-1024', { width: 1024, height: 768, mobile: false }],
+  ['desktop-1920', { width: 1920, height: 1080, mobile: false }],
+];
+
+/**
+ * The laptop scan (Ane, 8 Dec: "let's do the nightly run also on full laptop scan"): each place at each laptop size,
+ * scrolled to its end and back, cut-short checked, and in the nightly run photographed at its top and scrolled.
+ */
+export async function laptopScanEveryPlaceAtEverySize(ctx) {
+  const problems = [];
+  for (const [label, size] of SCAN_SIZES) {
+    const page = await openFullReader(ctx, size);
+    for (const theme of THEMES) {
+      if (theme !== 'light') {
+        await page.evaluate((t) => localStorage.setItem('hilight-theme', t), theme);
+        await page.reload();
+        await page.waitForBook({ timeout: 30_000 });
+        await settle(page, 800);
+      }
+      for (const place of PLACES) {
+        const shot = async (moment) => {
+          if (!SHOTS) return;
+          mkdirSync(SHOTS, { recursive: true });
+          await page.screenshot(join(SHOTS, `${label}-${theme}-${place[0].toLowerCase()}-${moment}.png`));
+        };
+        // The checks once, in the light theme; the other themes only photographed.
+        const found = await placeProblems(page, place, shot);
+        if (theme === 'light') problems.push(...found.map((p) => `${label} ${place[0]}: ${p}`));
+      }
+    }
+  }
+  assert.deepEqual(problems, [], 'every place at every laptop size');
+}
+
 // ─── A word's page in Vocabulary ─────────────────────────────────────
 
-/** A saved word's own page, opened from the list (a click beside the word, not on it, which changes its level). */
-async function wordPageScrolls(ctx, size) {
-  const page = await openFullReader(ctx, size);
-  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+/** Open the first word of the list on its own page (a click beside the word, not on it, which changes its level). */
+async function openFirstWordPage(page) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list' });
-  // The most frequent word: the longest page, with hundreds of sentences in many chapters.
-  await page.clickButton('Most frequent', { within: '#vocab-panel' });
-  await settle(page, 600);
   const row = await page.evaluate(() => {
     const r = document.querySelector('#vocab-panel .vb-row .vb-row-btn').getBoundingClientRect();
     return { x: r.right - 12, y: r.top + r.height / 2 };
@@ -176,6 +217,16 @@ async function wordPageScrolls(ctx, size) {
   await page.click(row.x, row.y);
   await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: "the word's page" });
   await settle(page, 600);
+}
+
+/** A saved word's own page, scrolled to its end. */
+async function wordPageScrolls(ctx, size) {
+  const page = await openFullReader(ctx, size);
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  // The most frequent word: the longest page, with hundreds of sentences in many chapters.
+  await page.clickButton('Most frequent', { within: '#vocab-panel' });
+  await settle(page, 600);
+  await openFirstWordPage(page);
   // The word's page: beside the list on a laptop, in its place on a phone. Its part of the panel is marked to be found.
   await page.evaluate(() => {
     let pane = document.querySelector('#vocab-panel .vt-word-head');
@@ -234,11 +285,12 @@ async function drag(page, from, dx) {
 }
 
 /**
- * Drag each edge of an open place wider, then narrower than it opened: a reader who wants more of the book beside it
- * drags it in, one who wants more of the list drags it out. Both must work. Returns what went wrong.
+ * Drag each edge of the open place out by 150 px and back in by 250: a reader who wants more of the list drags it
+ * out, one who wants more of the book beside it drags it in. Both must work. With `narrowerThanOpened`, the place
+ * opened wider than it has to be (a word's page beside the list), so the drag in must also take it narrower than it
+ * opened (Ane, 8 Dec: Vocabulary could not be dragged narrower). Returns what went wrong.
  */
-async function dragEachEdge(page, name, selector) {
-  await openPlace(page, name, selector);
+async function dragEachEdge(page, name, { narrowerThanOpened = false } = {}) {
   const problems = [];
   for (const edge of await edges(page)) {
     const widthOf = async () => (await edges(page)).find((e) => e.of === edge.of)?.width ?? 0;
@@ -248,9 +300,10 @@ async function dragEachEdge(page, name, selector) {
     const moved = (await edges(page)).find((e) => e.of === edge.of) ?? edge;
     await drag(page, moved, 250);
     const narrower = await widthOf();
-    if (narrower >= edge.width) problems.push(`${name} (${edge.of}): dragged 100 px in past where it opened, it is ${narrower} px (opened at ${edge.width} px)`);
+    if (narrower >= wider) problems.push(`${name} (${edge.of}): dragged 250 px back in, it stayed ${narrower} px`);
+    if (narrowerThanOpened && narrower >= edge.width)
+      problems.push(`${name} (${edge.of}): dragged 100 px in past where it opened, it is ${narrower} px (opened at ${edge.width} px)`);
   }
-  await closeAll(page);
   return problems;
 }
 
@@ -258,14 +311,22 @@ export async function laptopVocabularyEdgeDragsBothWays(ctx) {
   const page = await openFullReader(ctx, LAPTOP);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   assert.ok((await edges(page)).length > 0, 'Vocabulary has an edge to drag on a laptop');
-  assert.deepEqual(await dragEachEdge(page, ...placeNamed('Vocabulary')), [], 'the edge of Vocabulary');
+  const problems = await dragEachEdge(page, 'Vocabulary, the list');
+  // With a word's page open beside the list.
+  await openFirstWordPage(page);
+  problems.push(...(await dragEachEdge(page, "Vocabulary, a word's page", { narrowerThanOpened: true })));
+  assert.deepEqual(problems, [], 'the edge of Vocabulary');
 }
 
 /** Every other place: an edge it has drags both ways too. */
 export async function laptopOtherEdgesDragBothWays(ctx) {
   const page = await openFullReader(ctx, LAPTOP);
   const problems = [];
-  for (const [name, selector] of PLACES.filter(([n]) => n !== 'Vocabulary')) problems.push(...(await dragEachEdge(page, name, selector)));
+  for (const [name, selector] of PLACES.filter(([n]) => n !== 'Vocabulary')) {
+    await openPlace(page, name, selector);
+    problems.push(...(await dragEachEdge(page, name)));
+    await closeAll(page);
+  }
   assert.deepEqual(problems, [], 'the edges of every place');
 }
 
@@ -310,10 +371,11 @@ export const timeouts = Object.fromEntries(
   [
     ...['phone', 'laptop'].flatMap((size) => PLACES.map(([name]) => `${size}${name}Scrolls`)),
     'phoneWordPageScrolls',
+    'laptopScanEveryPlaceAtEverySize',
     'laptopWordPageScrolls',
     'laptopVocabularyEdgeDragsBothWays',
     'laptopOtherEdgesDragBothWays',
     'phonePlacesKeepTheBookWhereItWas',
     'laptopPlacesKeepTheBookWhereItWas',
-  ].map((name) => [name, 240_000]),
+  ].map((name) => [name, name === 'laptopScanEveryPlaceAtEverySize' ? 1_800_000 : 240_000]),
 );

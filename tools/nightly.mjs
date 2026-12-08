@@ -6,6 +6,9 @@
  *   2. The full browser suite, three runs side by side (npm run e2e -- --jobs=3). It includes the
  *      press sweep, the rough-edges check and the timing tests (lookups, responsiveness).
  *   3. The rough-edges check again in screenshot mode (light, sepia and dark), for a look by eye.
+ *   4. The full-size book scan in screenshot mode: a well-used reader with a 17-chapter book, every place at laptop
+ *      sizes from 1024 to 1920 px in light, sepia and dark, photographed at its top and scrolled
+ *      (e2e/full-reader.e2e.mjs). Its checks, and the phone-size ones, also run in step 2 with the rest of the suite.
  *
  * It then writes a report into <results>/<date>/: report.md for people, report.json for the next
  * night, the logs, the failure screenshots and the rough-edges shots. A failing test is called
@@ -181,6 +184,7 @@ async function main() {
   const startedAt = new Date();
   const out = join(RESULTS, startedAt.toISOString().slice(0, 10));
   mkdirSync(join(out, 'edge-shots'), { recursive: true });
+  mkdirSync(join(out, 'full-book-shots'), { recursive: true });
 
   const steps = [];
   const step = async (name, log, command, args, env) => {
@@ -198,10 +202,14 @@ async function main() {
     HILIGHT_EDGE_SHOTS: join(out, 'edge-shots'),
   });
 
+  await step('Full-size book laptop scan with screenshots', 'full-book.log', 'node', ['e2e/run.mjs', '--reuse', '--files=full-reader.e2e.mjs', 'laptopScan'], {
+    HILIGHT_FULL_SHOTS: join(out, 'full-book-shots'),
+  });
+
   const suiteLog = readFileSync(join(out, 'e2e.log'), 'utf8');
   const results = parseResults(suiteLog);
-  const edgeFailures = parseResults(readFileSync(join(out, 'edges.log'), 'utf8')).filter((r) => r.status === 'FAIL');
-  const allResults = [...results, ...edgeFailures.map((r) => ({ ...r, id: `${r.id} (screenshot mode)` }))];
+  const screenshotFailures = ['edges.log', 'full-book.log'].flatMap((log) => parseResults(readFileSync(join(out, log), 'utf8')).filter((r) => r.status === 'FAIL'));
+  const allResults = [...results, ...screenshotFailures.map((r) => ({ ...r, id: `${r.id} (screenshot mode)` }))];
 
   const previous = lastReport();
   const pullRequests = mergedPullRequests(previous?.commit);

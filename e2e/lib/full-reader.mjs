@@ -75,6 +75,8 @@ export async function closeAll(page) {
  */
 export const mainScroller = (page, selector) =>
   page.evaluate((sel) => {
+    // One marked scroller at a time: a place closed before keeps its elements, and their mark.
+    for (const old of document.querySelectorAll('[data-e2e-scroller]')) delete old.dataset.e2eScroller;
     const root = document.querySelector(sel);
     if (!root) return null;
     const candidates = [root, ...root.querySelectorAll('*')].filter((el) => {

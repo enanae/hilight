@@ -1,0 +1,244 @@
+/**
+ * The screens agree about the book (Ane, 8 Dec 2026: a word's page said "2 of the book's 2 chapters" beside a
+ * Contents of 17). With the full-size book open at chapter 9 (fixtures/full-book.mjs), every screen that names a
+ * chapter, counts chapters, counts pages left or says how far through the book or how much is known is read, and
+ * what each says is compared with the others:
+ *
+ * - Contents: the chapters, which one "You are here" is, its pages left, and the pages of the next one.
+ * - The bottom bar, in each of its settings: the chapter's name, pages left, "Chapter 9 of 17", "51% of the book",
+ *   "77% known".
+ * - Practice's warm-up for "the next 11 pages".
+ * - Vocabulary: "77% of this book's text you marked Known", the chapter its list groups are headed with, and a word's
+ *   page: "in 5 of the book's 17 chapters", its chapter bars, "you are in chapter 9", the chapter of each sentence.
+ * - History: the chapters its sessions were read in.
+ * - The shelf on the start page: "51% read".
+ * - The chapter's end: "End of IX. El reloj parado", "Next: X. La escalera".
+ *
+ * Each test collects every disagreement before it fails, so one run lists them all.
+ */
+import assert from 'node:assert/strict';
+import { FULL_CHAPTERS, READER_PLACE } from './fixtures/full-book.mjs';
+import { closeAll, LAPTOP, openFullReader, openPlace, PHONE, READER_CHAPTER, settle } from './lib/full-reader.mjs';
+
+export const knownDefects = {};
+
+export const timeouts = { phoneScreensAgreeAboutTheBook: 240_000, laptopScreensAgreeAboutTheBook: 240_000 };
+
+const CHAPTER_NAMES = FULL_CHAPTERS.map((c) => c.title);
+const NEXT_CHAPTER = CHAPTER_NAMES[READER_PLACE.chapter + 1];
+/** "1,234" or "12" as a number. */
+const number = (text) => (text === undefined || text === null ? null : Number(String(text).replace(/[,\s.]/g, '')));
+const flat = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+
+/** The bottom bar's text, and its parts. */
+const bottomBar = (page) =>
+  page.evaluate(() => ({
+    chapter: document.querySelector('#footline .footline-chapter')?.textContent.trim() ?? null,
+    how: document.querySelector('#footline .footline-how')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+    all: document.querySelector('#footline')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+  }));
+
+/** Contents: every entry's name, the one marked as the reader's, and what each says about its pages. */
+async function readContents(page) {
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  const entries = await page.evaluate(() =>
+    [...document.querySelectorAll('#toc-panel .toc-entry')].map((e) => ({
+      name: e.querySelector('.toc-name')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+      pages: e.querySelector('.toc-pages')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+      note: e.querySelector('.toc-note')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+      here: e.classList.contains('now') || e.querySelector('[aria-current="true"]') !== null || /You are here|Your place/.test(e.textContent),
+    })),
+  );
+  await closeAll(page);
+  return entries;
+}
+
+/** Bottom bar in one of its settings (Settings, Page), as the app keeps it; the page is reloaded to show it. */
+async function bottomBarShowing(page, shows, known = 'hide') {
+  await page.evaluate(
+    (s, k) => {
+      localStorage.setItem('hilight-bottom-bar', s);
+      localStorage.setItem('hilight-bottom-bar-known', k);
+    },
+    shows,
+    known,
+  );
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('#footline .footline-how') || null, { timeout: 15_000, message: `the bottom bar with ${shows}` });
+  await settle(page, 1000);
+  return bottomBar(page);
+}
+
+async function readVocabulary(page) {
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list' });
+  await settle(page, 600);
+  const list = await page.evaluate(() => ({
+    known: document.querySelector('#vocab-panel')?.textContent.match(/(\d+)%\s*of this book’s text\s*you marked Known/)?.[1] ?? null,
+    // Group headers such as "Chapter 9 · IX. El reloj parado".
+    groups: [...new Set([...document.querySelectorAll('#vocab-panel *')].map((e) => (e.children.length === 0 ? e.textContent.trim() : '')).filter((t) => /^Chapter \d+ · /.test(t)))],
+  }));
+  // A word's page: the first word of Most frequent, met in most chapters.
+  await page.clickButton('Most frequent', { within: '#vocab-panel' });
+  await settle(page, 600);
+  const row = await page.evaluate(() => {
+    const r = document.querySelector('#vocab-panel .vb-row .vb-row-btn').getBoundingClientRect();
+    return { x: r.right - 12, y: r.top + r.height / 2 };
+  });
+  await page.click(row.x, row.y);
+  // Its chapter bars show where the panel is wide (a laptop); a phone's word page has none.
+  await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry .vt-word-head'), { message: "the word's page", timeout: 15_000 });
+  await settle(page, 600);
+  const word = await page.evaluate(() => {
+    const panel = document.querySelector('#vocab-panel');
+    const line = panel.querySelector('.vt-chapters-line')?.textContent.replace(/\s+/g, ' ') ?? '';
+    const m = line.match(/in ([\d,]+) of the book’s ([\d,]+) chapters/);
+    const ends = [...panel.querySelectorAll('.vt-chapters span')].map((s) => s.textContent.trim());
+    return {
+      line,
+      met: m?.[1] ?? null,
+      of: m?.[2] ?? null,
+      bars: panel.querySelectorAll('.vt-chapter-bars > *').length,
+      lastBar: ends.find((t) => /^\d+$/.test(t)) ?? null,
+      here: panel.textContent.match(/you are in chapter (\d+)/)?.[1] ?? null,
+      // "Chapter 5 · V. La caja de madera" under each sentence, as a line of its own ("2 of 2 · Chapter 10 · …").
+      sentenceChapters: [...new Set(panel.innerText.split('\n').map((t) => t.trim().match(/(?:^|· )(Chapter \d+ · .+)$/)?.[1]).filter(Boolean))],
+      labels: [...panel.querySelectorAll('.vt-chapter-bar')].map((b) => b.getAttribute('aria-label')).filter(Boolean),
+    };
+  });
+  await closeAll(page);
+  return { ...list, word };
+}
+
+async function readHistory(page) {
+  await openPlace(page, 'History', '.diary-content[open]');
+  const text = await page.evaluate(() => document.querySelector('.diary-content').innerText);
+  await closeAll(page);
+  return [...new Set(text.split('\n').map((t) => t.trim()).filter((t) => /^[IVXL]+\. /.test(t)))];
+}
+
+async function readPractice(page) {
+  await openPlace(page, 'Practice', '.practice-content[open]');
+  const text = flat(await page.evaluate(() => document.querySelector('.practice-content').textContent));
+  await closeAll(page);
+  return { nextPages: text.match(/next ([\d,]+) pages?/)?.[1] ?? null, text: text.slice(0, 200) };
+}
+
+/** The start page, reached from the book's name (the shelf, then More books): "44% read" beside the book. */
+async function readStartPage(page) {
+  await page.moreBooks();
+  await page.waitFor(() => document.querySelector('.start-recent-book') || null, { message: 'the start page with the recent books', timeout: 10_000 });
+  await settle(page, 800);
+  const text = flat(await page.evaluate(() => document.querySelector('.start-recent-book')?.textContent ?? ''));
+  return { read: text.match(/(\d+)% read/)?.[1] ?? null, text: text.slice(0, 200) };
+}
+
+/** Read on to the chapter's end, as a reader scrolling does, and read what it says. */
+async function readChapterEnd(page) {
+  for (let i = 0; i < 30; i++) {
+    const done = await page.evaluate(() => {
+      const s = window.__e2e.scroller();
+      s.scrollTop = s.scrollHeight;
+      return window.__e2e.root().querySelector('.hl-chapter-end .hl-end-title') !== null;
+    });
+    if (done) break;
+    await settle(page, 300);
+  }
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-title'), { message: 'the chapter end', timeout: 15_000 });
+  await settle(page, 800);
+  return page.evaluate(() => {
+    const end = window.__e2e.root().querySelector('.hl-chapter-end');
+    const text = end.textContent.replace(/\s+/g, ' ');
+    return {
+      title: end.querySelector('.hl-end-title')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+      next: text.match(/Next: (.+?)(?=\d+%|$)/)?.[1]?.trim() ?? null,
+      goOn: [...window.__e2e.root().querySelectorAll('button')].map((b) => b.textContent.trim()).find((t) => t.startsWith('Go on to')) ?? null,
+    };
+  });
+}
+
+async function screensAgree(ctx, size) {
+  const page = await openFullReader(ctx, size);
+  const problems = [];
+  const differ = (what, a, b) => {
+    if (String(a) !== String(b)) problems.push(`${what}: ${JSON.stringify(a)} and ${JSON.stringify(b)}`);
+  };
+
+  // Contents is the reference for the chapters: it lists the book's own contents, the chapters under the book's title.
+  const all = await readContents(page);
+  const contents = all.filter((e) => CHAPTER_NAMES.includes(e.name));
+  differ('Contents lists the chapters of the book', JSON.stringify(contents.map((e) => e.name)), JSON.stringify(CHAPTER_NAMES));
+  const hereAt = contents.findIndex((e) => e.here);
+  differ('the chapter Contents marks as yours, and the chapter the book is open at', contents[hereAt]?.name, READER_CHAPTER);
+  const contentsLeft = number(`${contents[hereAt]?.pages} ${contents[hereAt]?.note}`.match(/([\d,]+) pages? left/)?.[1]);
+
+  // The bottom bar, as it opens (pages left in the chapter).
+  const bar = await bottomBar(page);
+  if (bar.chapter !== null) differ('the bottom bar\'s chapter, and Contents\' "You are here"', bar.chapter, contents[hereAt]?.name);
+  const barLeft = number(bar.how?.match(/([\d,]+) pages? left/)?.[1]);
+  differ('pages left in the chapter: the bottom bar and Contents', barLeft, contentsLeft);
+
+  const practice = await readPractice(page);
+  if (practice.nextPages !== null) differ('pages left in the chapter: the bottom bar and Practice\'s "next … pages"', barLeft, number(practice.nextPages));
+
+  const vocabulary = await readVocabulary(page);
+  for (const group of vocabulary.groups) {
+    const [, n, name] = group.match(/^Chapter (\d+) · (.+)$/);
+    differ(`Vocabulary's group "${group}": its chapter number and where Contents lists it`, Number(n), contents.findIndex((e) => e.name === name) + 1);
+  }
+  if (size !== PHONE) {
+    differ("a word's page: the book's chapters (\"of the book's N chapters\"), and Contents", number(vocabulary.word.of), contents.length);
+    differ("a word's page: chapter bars, and Contents' chapters", vocabulary.word.bars, contents.length);
+  }
+  if (vocabulary.word.lastBar !== null) differ("a word's page: the last bar's number, and Contents' chapters", number(vocabulary.word.lastBar), contents.length);
+  if (vocabulary.word.here !== null) differ('a word\'s page: "you are in chapter N", and Contents\' "You are here"', number(vocabulary.word.here), hereAt + 1);
+  for (const label of vocabulary.word.labels) {
+    const name = label.replace(/: [\d,]+ sentences?$/, '');
+    if (!contents.some((e) => e.name === name || name.endsWith(e.name))) problems.push(`a word's page names a chapter Contents does not have: "${name}"`);
+  }
+  for (const line of vocabulary.word.sentenceChapters) {
+    const m = line.match(/^Chapter (\d+) · (.+)$/);
+    if (m) differ(`a word's page, under a sentence: "${line}": its number and where Contents lists it`, Number(m[1]), contents.findIndex((e) => e.name === m[2].trim()) + 1);
+  }
+
+  for (const name of await readHistory(page)) if (!CHAPTER_NAMES.includes(name)) problems.push(`History names a chapter Contents does not have: "${name}"`);
+
+  // The bottom bar's other settings.
+  const of = await bottomBarShowing(page, 'chapter-of');
+  const chapterOf = of.how?.match(/Chapter ([\d,]+) of ([\d,]+)/);
+  differ('the bottom bar\'s "Chapter N of M": N, and Contents\' "You are here"', number(chapterOf?.[1]), hereAt + 1);
+  differ('the bottom bar\'s "Chapter N of M": M, and Contents\' chapters', number(chapterOf?.[2]), contents.length);
+  const book = await bottomBarShowing(page, 'book', 'show');
+  const bookShare = number(book.all.match(/([\d,]+)% of the book/)?.[1]);
+  const barKnown = number(book.all.match(/([\d,]+)% known/)?.[1]);
+  if (barKnown !== null) differ('known share of the book: the bottom bar and Vocabulary', barKnown, number(vocabulary.known));
+
+  // The start page, straight after: the book is where the bottom bar said.
+  const start = await readStartPage(page);
+  differ('how far through the book: the bottom bar ("% of the book") and the start page ("% read")', bookShare, number(start.read));
+  // Back to the book by its row in Recent books.
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-recent-open')));
+  await page.click(row.x, row.y);
+  await settle(page, 1500);
+  await page.waitForBook({ timeout: 30_000 });
+
+  // The chapter's end, back in the default setting.
+  await bottomBarShowing(page, 'pages-left');
+  const end = await readChapterEnd(page);
+  differ("the chapter's end: its title, and the chapter Contents marks as yours", end.title, `End of ${contents[hereAt]?.name}`);
+  if (end.next !== null) differ('the chapter\'s end: "Next:", and the next chapter in Contents', end.next, contents[hereAt + 1]?.name ?? NEXT_CHAPTER);
+  if (end.goOn !== null) differ('the chapter\'s end: "Go on to", and the next chapter in Contents', end.goOn, `Go on to ${contents[hereAt + 1]?.name}`);
+
+  ctx.measure(`${size.width} px: pages left (bottom bar)`, barLeft, 'pages');
+  ctx.measure(`${size.width} px: % of the book (bottom bar)`, bookShare, '%');
+  assert.deepEqual(problems, [], `the screens agree about the book at ${size.width} × ${size.height}`);
+}
+
+export async function phoneScreensAgreeAboutTheBook(ctx) {
+  await screensAgree(ctx, PHONE);
+}
+
+export async function laptopScreensAgreeAboutTheBook(ctx) {
+  await screensAgree(ctx, LAPTOP);
+}
