@@ -127,6 +127,8 @@ describe('VocabPanel with saved words', () => {
     expect([...screen.getByRole('group', { name: 'Show' }).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Words', 'Phrases']);
     expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
+    // Without a book the search looks through the saved words.
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 words');
     // Both saved just now: under Today (VT3).
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
@@ -381,6 +383,16 @@ describe('VocabPanel with a book open', () => {
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
     expect(rowWord('grande').dataset.level).toBe('0');
+  });
+
+  it('says in the search what it looks through: every word of the book, not only the saved ones (R21)', async () => {
+    await openPanel();
+    await scanned();
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    // One saved word of the book is listed, but the search finds its 9 words never marked too: no count of 10 to
+    // read as the saved words.
+    expect(listedWords()).toEqual(['casa']);
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search the book’s words');
   });
 
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {
