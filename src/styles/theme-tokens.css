@@ -15,8 +15,7 @@
   --link: var(--text);
   --focus-ring: var(--accent);
   /* The main button (round B, locked by Ane 6 Dec): ink by day, muted paper at night (open points P7, 7 Dec), each
-     scheme's --primary-fill and --on-primary below. A switch that is on takes the same fill. */
-  --switch-on: var(--primary-fill);
+     scheme's --primary-fill and --on-primary below. */
   /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a
      tick (joined-row.css). Every pick-one row, the level band, menus of options and toggle buttons wear it. */
   /* Since the iPhone-native round (Ane, 6 Dec, "Ink 3"): the chosen cell of a pick-one row is filled with ink (the
@@ -139,7 +138,7 @@
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
   --desk: #1b1814;
   --paper: #2a2520;
-  /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
+  /* Inside a control: fields, secondary buttons, key chips. */
   --control: #2c2c31;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
   --fill: rgba(255, 226, 186, 0.08);

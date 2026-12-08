@@ -1,4 +1,4 @@
-/** Pieces every page of Settings uses: a section of rows on a card, a row that opens a page, a row with a choice, and an on/off row. */
+/** Pieces every page of Settings uses: a section of rows on a card, a row that opens a page, a row with a choice, and a tick box row. */
 import type { ComponentChildren, JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { Icon } from '../Icon';
@@ -20,18 +20,22 @@ export function BookSection({ title, children, class: className }: { title: stri
 }
 
 /**
- * A setting that is on or off: its name, at most one short line in ink under it (rule GT5), and the switch. `sample`
- * draws what the setting does under the row, for a setting a picture shows better than words.
+ * A setting that is on or off: its name, at most one short line in ink under it (rule GT5), and the app's one tick box
+ * (guidelines round GB1). `beside`: a small button after the name, as Sound's play button. `sample` draws what the setting does under the row, for a setting a picture shows better
+ * than words.
  */
-export function BookSwitch(props: { label: string; hint?: ComponentChildren; sample?: ComponentChildren; checked: boolean; onChange(on: boolean): void }): JSX.Element {
+export function TickRow(props: { label: string; beside?: ComponentChildren; hint?: ComponentChildren; sample?: ComponentChildren; checked: boolean; onChange(on: boolean): void }): JSX.Element {
   const id = useId();
-  const { label, hint, sample, checked, onChange } = props;
+  const { label, beside, hint, sample, checked, onChange } = props;
   return (
     <div class="book-switch">
       <span class="book-switch-text">
-        <label class="book-switch-label" for={id}>
-          {label}
-        </label>
+        <span class="book-switch-name">
+          <label class="book-switch-label" for={id}>
+            {label}
+          </label>
+          {beside}
+        </span>
         {hint && (
           <span id={`${id}-hint`} class="book-switch-hint">
             {hint}
@@ -41,12 +45,11 @@ export function BookSwitch(props: { label: string; hint?: ComponentChildren; sam
       <input
         id={id}
         type="checkbox"
-        role="switch"
-        class="switch"
+        class="tick-box"
         checked={checked}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(event) => onChange(event.currentTarget.checked)}
-        // Enter flips it too, as Space does: a switch reads as a button (story RT7).
+        // Enter ticks it too, as Space does (story RT7).
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.repeat) return;
           event.preventDefault();

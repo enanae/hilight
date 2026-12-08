@@ -28,7 +28,7 @@ import { openCopies } from '../../copies';
 import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
 import { UNKNOWN, type Level } from '../../../types';
 import { usesOwnDictionary } from './DictionaryChoices';
-import { BookSection, BookSwitch, CardSection, SmallAction } from './parts';
+import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
 import { wifiHint } from './DictionaryChoices';
 import { WhereDataGoes } from './WhereDataGoes';
@@ -60,7 +60,6 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
       </div>
       <CardSection title="Your words">
         <div class="settings-row-block">
-          <p class="settings-row-hint">Back up your words to keep them safe or to move them to another device.</p>
           <div class="settings-row-actions">
             <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
               <Icon name="share" size={18} />
@@ -71,9 +70,9 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
           <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
         </div>
         {/* What a backup holds and the reminder are chosen here; saving and opening are in Backups (story KW15). */}
-        <BookSwitch label="Remind me to back up" hint="Once a week, when many words changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
-        <BookSwitch label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
-        <BookSwitch label="Include my reading times in backups" hint="When and how long you read, from the reading log" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
+        <TickRow label="Remind me to back up" hint="Once a week, when many of your words have changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
+        <TickRow label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
+        <TickRow label="Include my reading times in backups" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
       <ForgetCard />
       <DeleteEverythingCard />
@@ -456,7 +455,7 @@ function UseRecord(): JSX.Element {
   const kept = hasUseRecord();
   return (
     <>
-      <BookSwitch
+      <TickRow
         label="Keep usage statistics"
         hint="Counts how you use HiLight, on this device only, so you can look back at it"
         checked={useRecordOn.value}

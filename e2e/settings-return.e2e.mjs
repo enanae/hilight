@@ -175,7 +175,7 @@ export async function practiceSettingsFoldOutInPractice(ctx) {
       await page.clickButton('Any of my Spanish words', { within: '.practice-content', partial: true });
       const before = await buttonRect(page, 'Practice settings', '.practice-content');
       await page.clickButton('Practice settings', { within: '.practice-content' });
-      await page.waitFor(() => document.querySelector('#practice-settings .ink-pill'), { message: `${size}: the practice choices folded out` });
+      await page.waitFor(() => document.querySelector('#practice-settings .level-practice'), { message: `${size}: the practice choices folded out` });
       assertSamePlace(before, await buttonRect(page, 'Practice settings', '.practice-content'), `${size}: Practice settings`);
       if (shotsDir) await page.screenshot(`${shotsDir}/practice-settings-${size}-${theme}.png`);
       await page.clickButton('Practice settings', { within: '.practice-content' });

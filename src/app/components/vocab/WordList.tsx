@@ -60,9 +60,7 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
       >
         <span class="vb-row-line">
           {chosen && (
-            <span class="vt-tick" aria-hidden="true">
-              {chosen.has(group.key) && <Icon name="check" size={16} />}
-            </span>
+            <span class={chosen.has(group.key) ? 'tick-box vt-tick on' : 'tick-box vt-tick'} aria-hidden="true" />
           )}
           {chosen ? (
             // While choosing, a tap or a click only ticks the row: the word does not change level under the pointer.
