@@ -37,7 +37,7 @@ import './app/note-corrections';
 import { preloadLazyParts } from './app/lazy';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
-import { showError } from './app/state';
+import { reportFailure } from './app/async-errors';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
@@ -79,7 +79,7 @@ void countVisit();
 // The one place that reports failed async work; handlers do not catch their own errors.
 window.addEventListener('unhandledrejection', (event) => {
   console.error('[hilight] unhandled async error:', event.reason);
-  showError('Something went wrong. Please try again.');
+  reportFailure(event.reason);
 });
 
 // Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more
