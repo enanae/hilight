@@ -24,6 +24,9 @@
  * --css              a style sheet laid over the app's own, after it loads: for trying out a look on the real screens
  * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
  *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
+ * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
+ *                     for tools/fit-report.mjs
+ * --text-size        the book's text size (12 to 32), stored before the app loads
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -43,6 +46,7 @@ import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
 import { closeAll, mainScroller, PLACES, scrollBy } from './lib/full-reader.mjs';
 import { BOTH, CATALOG, catalogFileName } from './screens-catalog.mjs';
+import { fitProblems } from './lib/fit.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -75,6 +79,8 @@ function parseArgs(argv) {
     else if (arg === '--forced-colors') options.forcedColors = true;
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
+    else if (arg === '--fit') options.fit = true;
+    else if (arg === '--text-size') options.textSize = Number(value());
     else if (arg === '--css') options.css = readFileSync(resolve(value()), 'utf8');
     else if (arg === '--theme') {
       options.theme = value();
@@ -90,11 +96,13 @@ function parseArgs(argv) {
 
 const SIZES = {
   phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
+  'phone-320': { width: 320, height: 568, mobile: true, like: 'phone', extra: true, label: 'Small phone, 320 × 568 CSS px at scale 2, touch' },
   'phone-390': { width: 390, height: 844, mobile: true, like: 'phone', extra: true, label: 'Phone, 390 × 844 CSS px at scale 2, touch' },
   desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
   // The sizes in between (story 23.7), only with --sizes. `like` says which of the two sets of scenes they run: the
   // phone's (it has the phone-only scenes) or the desktop's (it has the reference pane).
   'phone-landscape': { width: 667, height: 375, mobile: true, like: 'phone', extra: true, label: 'Phone on its side, 667 × 375 at scale 2, touch' },
+  ipad: { width: 820, height: 1180, mobile: true, like: 'desktop', extra: true, label: 'iPad upright, 820 × 1180 at scale 2, touch' },
   tablet: { width: 768, height: 1024, mobile: true, like: 'desktop', extra: true, label: 'Tablet upright, 768 × 1024 at scale 2, touch' },
   'desktop-narrow': { width: 900, height: 700, mobile: false, like: 'desktop', extra: true, label: 'Narrow desktop window, 900 × 700 at scale 1, mouse' },
   'desktop-1024': { width: 1024, height: 768, mobile: false, like: 'desktop', extra: true, label: 'Small desktop, 1024 × 768 at scale 1, mouse' },
@@ -1734,6 +1742,7 @@ async function main() {
 
     rmSync(options.out, { recursive: true, force: true });
     const results = [];
+    const fitFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
@@ -1752,6 +1761,10 @@ async function main() {
         source: `try { if (localStorage.getItem('hilight-sort-first-shown') === null) localStorage.setItem('hilight-sort-first-shown', '["en","es","fr","de","it","pt","ko","ja","zh","ar","ru","hi","th","vi","tr","pl","nl","sv","nb","da","fi"]'); if (localStorage.getItem('hilight-title-page') === null) localStorage.setItem('hilight-title-page', 'off'); if (localStorage.getItem('hilight-test-learning-words') === null) localStorage.setItem('hilight-test-learning-words', 'on'); } catch (e) {}`,
       });
       // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
+      if (options.textSize) {
+        const source = `try { localStorage.setItem('hilight-text-size', ${JSON.stringify(String(options.textSize))}); } catch (e) {}`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
       if (options.theme) {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
@@ -1826,6 +1839,7 @@ async function main() {
             if (!quick) await settle(page);
             const file = fileName(key, part);
             await page.screenshot(join(dir, file), { clip });
+            if (options.fit) for (const problem of await fitProblems(page).catch(() => [])) fitFound.push({ size, file, ...problem });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -1902,6 +1916,7 @@ async function main() {
 
     const total = `${Math.round((Date.now() - started) / 1000)} s`;
     writeIndex(options, results, total, liveRequests);
+    if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;
     console.log(`${count} screenshots, ${skipped} states skipped, in ${total}${options.live ? `; ${liveRequests} Wiktionary requests` : ''}.`);

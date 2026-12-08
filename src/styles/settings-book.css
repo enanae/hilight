@@ -232,11 +232,12 @@
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+/* The drawing names the choice: it wraps onto a second line on a narrow phone rather than lose its end ("1 page left
+   in this ch…" could not be told from "Chapter 3 of 12"). */
 .bar-drawing-says {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 .bar-drawing-says b {
   font-weight: 600;
@@ -1759,7 +1760,8 @@ p.help-card-text {
    one joined track: pick one. */
 .level-practice > .joined-row {
   grid-auto-flow: row;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Never narrower than a step's name: on a 320 px phone "Recognise" ran out of its cell. Equal wherever they fit. */
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
 }
 .level-practice > .joined-row > button {
   padding-inline: var(--space-1);

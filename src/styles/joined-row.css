@@ -17,7 +17,9 @@
 .joined-row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  /* Equal cells while they fit; a cell is never narrower than its longest word, so on a 320 px phone a short choice
+     ("Off") gives room to a long one ("Recognise") instead of the long one running out of its cell. */
+  grid-auto-columns: minmax(min-content, 1fr);
   gap: 0;
   padding: var(--track-inset);
   border: none;
