@@ -39,6 +39,9 @@ const PAGES = [
   ['Sort', '.sort-column[open]'],
 ];
 
+/** Places opened while reading that sit low over the page on a phone, sized to their content (BEFORE/DURING/AFTER rule). */
+const LOW_SHEETS = new Set(['Contents', 'Sort']);
+
 /** As the Home Screen app on an iPhone: the top 24 px kept clear of content (style.css --top-blur). */
 const topBlur = (page) =>
   page.evaluate(() => {
@@ -112,7 +115,8 @@ const surfaces = (page, sel) =>
     };
   }, sel);
 
-/** On a phone every page covers the whole screen on the desk tone, square, with no handle; its body and Close's row are paper. */
+/** On a phone every page covers the whole screen on the desk tone, square, with its handle (Contents and Sort sit low
+ * instead, with rounded tops); its body and Close's row are paper. */
 export async function phonePagesAreFullPages(ctx) {
   const problems = [];
   for (const theme of THEMES) {
@@ -127,11 +131,18 @@ export async function phonePagesAreFullPages(ctx) {
         continue;
       }
       const s = await surfaces(page, sel);
-      // A panel in the app starts under the blur band and draws the band itself (::before); a dialog starts at 0.
-      if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
       if (s.bottom !== s.height) problems.push(`${name}: ends ${s.height - s.bottom} px above the bottom`);
-      if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
-      if (s.handleShown) problems.push(`${name}: a handle on a full page`);
+      if (LOW_SHEETS.has(name)) {
+        // A low sheet: the page shows above it, its top is rounded and it has a handle to pull it up.
+        if (s.top <= s.height / 4) problems.push(`${name}: starts ${s.top} px down, not low over the page`);
+        if (s.radius === '0px') problems.push(`${name}: square top corners on a low sheet`);
+      } else {
+        // A panel in the app starts under the blur band and draws the band itself (::before); a dialog starts at 0.
+        if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
+        if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
+      }
+      // Every place on a phone opens with its handle: a swipe down from it closes the place (full pages open pulled up, PR 414).
+      if (!s.handleShown) problems.push(`${name}: no handle`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
       // Layer look A: the body is the paper sheet, and Close's row is the same sheet. Vocabulary draws its own layers
       // (vocab-panel.css) and still has its list on the desk until its layer look lands.
