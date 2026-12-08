@@ -59,17 +59,18 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               class="sort-sources"
               value={source.id}
               onChange={onChoose}
-              options={sources.map(({ id }) => {
-                const about = SOURCES.find((s) => s.id === id)!;
-                const detail = id === 'tapped' ? tappedDetail(firstLevelName()) : about.detail;
-                return {
-                  value: id,
-                  label: id === 'tapped' ? `Marked ${firstLevelName()}` : about.name,
-                  labelClass: 'sort-source-name',
-                  detail: <span class="sort-source-detail">{detail}</span>,
-                };
-              })}
+              options={sources.map(({ id }) => ({
+                value: id,
+                label: id === 'tapped' ? `Marked ${firstLevelName()}` : (SOURCES.find((s) => s.id === id)?.name ?? id),
+                labelClass: 'sort-source-name',
+              }))}
             />
+            {/* What the chosen choice takes, in one line under the column, as the level row names its chosen level: one
+              grey line instead of one under every choice (design guidelines 9, 14 and 15). The choices keep their
+              height, so none moves under the finger when another is picked. */}
+            <p class="sort-source-detail" aria-live="polite">
+              {source.id === 'tapped' ? tappedDetail(firstLevelName()) : SOURCES.find((s) => s.id === source.id)?.detail}
+            </p>
             {/* "Most common in this book" takes 20 whatever the choice (SF2): How many is then hidden. The Sort button
               is in the bottom band, so it stays under the finger from one choice to the other (R19, GR2). */}
             <div class="sort-how-many" hidden={source.id === 'before'} inert={source.id === 'before'}>

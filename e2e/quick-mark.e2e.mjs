@@ -210,8 +210,9 @@ export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
   await page.waitFor(() => document.querySelector('.sort-sources') !== null, { message: 'the start screen' });
   const first = await page.evaluate(() => {
     const b = document.querySelector('.sort-sources button');
-    return { text: b.innerText, pressed: b.getAttribute('aria-pressed') };
+    return { text: `${b.innerText} ${document.querySelector('.sort-source-detail').innerText}`, pressed: b.getAttribute('aria-pressed') };
   });
+  // The chosen choice says what it takes in the one line under the column (design guidelines 14).
   assert.match(first.text, /Marked New\s+Words you tapped as New that don’t have a level yet/);
   assert.equal(first.pressed, 'true');
   await shot(page, 'qm6-sort');

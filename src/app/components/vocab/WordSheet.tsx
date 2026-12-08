@@ -11,7 +11,8 @@ import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
-import { loadParadigms, PARADIGM_LANGUAGES, type ParadigmTable } from '../../../forms/paradigms';
+import type { Paradigm, ParadigmTable } from '../../../forms/paradigms';
+import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -502,19 +503,16 @@ function SentenceMore(props: { occurrence: Occurrence; language: string; matches
   );
 }
 
-/** The language's table of a word's forms, or null while it loads or where it has none. */
-function useParadigms(language: string): ParadigmTable | null | 'loading' {
-  const [table, setTable] = useState<ParadigmTable | null | 'loading'>(PARADIGM_LANGUAGES.has(language) ? 'loading' : null);
-  useEffect(() => {
-    if (!PARADIGM_LANGUAGES.has(language)) return setTable(null);
-    let live = true;
-    setTable('loading');
-    void loadParadigms(language)
-      .catch(() => null)
-      .then((found) => live && setTable(found));
-    return () => void (live = false);
-  }, [language]);
-  return table;
+/**
+ * A word's tables: its own, or, for a word saved as printed whose dictionary form this device doesn't know yet (German
+ * "wartet" before its definition was read), those of the one dictionary word that has it as a form.
+ */
+function paradigmsOf(table: ParadigmTable | null, word: string): Paradigm[] {
+  if (!table) return [];
+  const own = table.of(word);
+  if (own.length > 0) return own;
+  const lemmas = table.lemmasOf(word);
+  return lemmas.length === 1 ? table.of(lemmas[0]!) : [];
 }
 
 /** Other forms (VT15): the conjugation table where the language has one; otherwise every known form in one list. */
@@ -536,8 +534,11 @@ function FormsTab({
     return count;
   }, [seen]);
   if (paradigms === 'loading') return <p class="vt-word-empty">Loading the table of forms…</p>;
-  const tables = (paradigms?.of(group.key) ?? [])
-    .map((p) => layParadigm(language, p, (form) => times.get(form) ?? 0))
+  // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule).
+  const timesOf = (form: string) => times.get(form) ?? times.get(form.toLowerCase()) ?? 0;
+  const pickForm = (form: string) => onPickForm(times.has(form) ? form : form.toLowerCase());
+  const tables = paradigmsOf(paradigms, group.key)
+    .map((p) => layParadigm(language, p, timesOf))
     .filter((t): t is LaidTable => t !== null);
   // An adjective that is also a noun (chico) shows the noun as one line under its grid: "As a noun: el chico, los chicos".
   const adjective = tables.find((t) => t.groups[0]?.cards[0]?.title === 'Adjective');
@@ -548,7 +549,7 @@ function FormsTab({
   const met = new Set(cells.filter((c) => c.met > 0).map((c) => c.form)).size;
   const unseen = cells.find((c) => c.met === 0)?.form ?? null;
   const key = seen ? (
-    <FormsKey seen={met} total={total} seenSample={cells.find((c) => c.met > 0)?.form ?? null} unseenSample={unseen} language={language} onPickForm={onPickForm} />
+    <FormsKey seen={met} total={total} seenSample={cells.find((c) => c.met > 0)?.form ?? null} unseenSample={unseen} language={language} onPickForm={pickForm} />
   ) : (
     <NoBookLine />
   );
@@ -557,10 +558,10 @@ function FormsTab({
     <div class="vt-forms">
       {key}
       {drawn.map((table, i) => (
-        <FormTable key={i} table={table} titled={drawn.length > 1} language={language} onPickForm={onPickForm} />
+        <FormTable key={i} table={table} titled={drawn.length > 1} language={language} onPickForm={pickForm} />
       ))}
-      {nounLine && <NounLine table={nounLine} language={language} onPickForm={onPickForm} />}
-      <OutsideTheTable forms={[...times.keys()].filter((form) => !cells.some((c) => c.form === form))} times={times} language={language} onPickForm={onPickForm} />
+      {nounLine && <NounLine table={nounLine} language={language} onPickForm={pickForm} />}
+      <OutsideTheTable forms={[...times.keys()].filter((form) => !cells.some((c) => c.form.toLowerCase() === form))} times={times} language={language} onPickForm={onPickForm} />
     </div>
   );
 }
@@ -643,7 +644,8 @@ function NounLine({ table, language, onPickForm }: { table: LaidTable; language:
       {pairs.map(({ article, cell }, i) => (
         <span key={cell.form} class="book-lang" lang={language}>
           {i > 0 && ', '}
-          {article && `${article} `}
+          {/* French and Italian l' joins its noun: l'arbre. */}
+          {article && (article.endsWith("'") ? article : `${article} `)}
           <FormCell form={cell.form} met={cell.met > 0} language={language} onPickForm={onPickForm} />
         </span>
       ))}
@@ -654,10 +656,11 @@ function NounLine({ table, language, onPickForm }: { table: LaidTable; language:
 
 /** One table: its groups (Indicative, Subjunctive, Other) as a pick-one row that sticks while the tables scroll. */
 function FormTable({ table, titled, language, onPickForm }: { table: LaidTable; titled: boolean; language: string; onPickForm(form: string): void }): JSX.Element {
-  const [shown, setShown] = useState(0);
   // A group with no name (a verb's infinitive, gerund and participle) is always shown, above the moods.
   const always = table.groups.filter((g) => g.name === '');
   const moods = table.groups.filter((g) => g.name !== '');
+  // The table opens on the first group with a form seen in the book (Polish "duża": the feminine).
+  const [shown, setShown] = useState(() => Math.max(0, moods.findIndex((g) => g.cards.some((c) => c.seen > 0))));
   const group = moods[Math.min(shown, moods.length - 1)];
   const cards = [...always.flatMap((g) => g.cards), ...(group?.cards ?? [])];
   const moodRow =

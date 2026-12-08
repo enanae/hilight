@@ -53,3 +53,64 @@ describe('parseParadigms (story VT15)', () => {
     expect(table.of('물').find((t) => t.kind === 'noun')?.cells.get('toward')).toBe('물로');
   });
 });
+
+describe('the form tables of story CH8, as built', () => {
+  const read = (language: string) => parseParadigms(new TextDecoder().decode(gunzipSync(readFileSync(`public/forms/paradigms.${language}.txt.gz`))));
+  const cell = (table: ReturnType<typeof read>, word: string, kind: string, name: string) => table.of(word).find((t) => t.kind === kind)?.cells.get(name);
+
+  // One irregular or telling form per language: if the build reads a table wrongly, one of these moves.
+  const EXPECTED: [language: string, word: string, kind: string, cell: string, form: string][] = [
+    ['fr', 'être', 'verb', 'ind.pres.1s', 'suis'],
+    ['fr', 'aller', 'verb', 'ind.fut.3p', 'iront'],
+    ['fr', 'beau', 'adj', 'f.pl', 'belles'],
+    // Italian tables mark the stress (pàrlo); books do not.
+    ['it', 'parlare', 'verb', 'ind.pres.1s', 'parlo'],
+    ['it', 'essere', 'verb', 'ind.past.3s', 'fu'],
+    ['pt', 'ser', 'verb', 'sub.fut.1s', 'for'],
+    ['de', 'gehen', 'verb', 'ind.pret.1s', 'ging'],
+    ['de', 'Haus', 'noun', 'dat.pl', 'Häusern'],
+    // The weak adjective without its article (der große).
+    ['de', 'groß', 'adj', 'weak.nom.m', 'große'],
+    ['nl', 'lopen', 'verb', 'past.sg', 'liep'],
+    ['sv', 'bil', 'noun', 'def.pl', 'bilarna'],
+    ['da', 'bil', 'noun', 'def.pl', 'bilerne'],
+    ['en', 'go', 'verb', 'past', 'went'],
+    ['en', 'mouse', 'noun', 'pl', 'mice'],
+    // Russian without its stress marks (говорю́).
+    ['ru', 'говорить', 'verb', 'pres.1s', 'говорю'],
+    ['ru', 'сказать', 'verb', 'fut.3p', 'скажут'],
+    ['ru', 'книга', 'noun', 'acc.sg', 'книгу'],
+    // Polish tables lose the first and second person: their order tells them apart.
+    ['pl', 'robić', 'verb', 'pres.1s', 'robię'],
+    ['pl', 'robić', 'verb', 'pres.2s', 'robisz'],
+    ['pl', 'duży', 'adj', 'nom.f', 'duża'],
+    ['fi', 'kirja', 'noun', 'gen.pl', 'kirjojen'],
+    ['fi', 'olla', 'verb', 'pres.3p', 'ovat'],
+    ['hi', 'बोलना', 'verb', 'hab.f.pl', 'बोलतीं'],
+    ['hi', 'लड़का', 'noun', 'obl.pl', 'लड़कों'],
+  ];
+
+  it.each(EXPECTED)('%s %s (%s): %s is %s', (language, word, kind, name, form) => {
+    expect(cell(read(language), word, kind, name)).toBe(form);
+  });
+
+  it('finds a German noun from its lower-case key and keeps its capital', () => {
+    const [house] = read('de').of('haus').filter((t) => t.kind === 'noun');
+    expect(house?.word).toBe('Haus');
+    expect(house?.gender).toBe('n');
+    expect(house?.cells.get('nom.pl')).toBe('Häuser');
+  });
+
+  it("names the dictionary words that have a form, for a printed word whose level follows nothing (French parlait)", () => {
+    const french = read('fr');
+    expect(french.lemmasOf('parlait')).toEqual(['parler']);
+    expect(french.lemmasOf('Parlait')).toEqual(['parler']);
+  });
+
+  it('gives nouns their gender where the language has one', () => {
+    expect(read('fr').of('maison').find((t) => t.kind === 'noun')?.gender).toBe('f');
+    expect(read('sv').of('hus').find((t) => t.kind === 'noun')?.gender).toBe('n');
+    expect(read('nl').of('tafel').find((t) => t.kind === 'noun')?.gender).toBe('c');
+    expect(read('ru').of('книга').find((t) => t.kind === 'noun')?.gender).toBe('f');
+  });
+});
