@@ -1,5 +1,5 @@
 /**
- * On a phone held upright, Vocabulary's title row (the title and Words / Phrases) sticks at the top of the list, and the
+ * Wherever Vocabulary's bars sit above its list (a phone held upright, a computer; not a short window), its title row (the title and Words / Phrases) sticks at the top of the list, and the
  * search field, the share line and the order row scroll away under it with the list (story VT17). Once the search
  * field has gone under the title row, the title fades out and Search and Choose fade in where it was. Nothing changes height and
  * nothing moves sideways, so the list never jumps under the finger: the button's opacity follows the scroll position,

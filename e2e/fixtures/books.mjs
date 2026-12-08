@@ -239,6 +239,26 @@ function chinese() {
   });
 }
 
+/** Traditional Chinese set top to bottom, as Taiwanese novels are (story VR5: the Unknown line on the column's right). */
+const CHINESE_VERTICAL = [
+  '早上，小明在公園裡散步。他看見一位老人坐在長椅上，手裡拿著一本舊書。',
+  '老人說，這本書是他父親留下的。書裡有很多小字，寫在每一頁的旁邊。',
+  '小明坐下來，和老人一起看書。天氣很好，樹上的鳥一直在唱歌。',
+];
+
+function chineseVertical() {
+  return epub({
+    id: 'e2e-zh-hant-vertical',
+    title: '公園裡的書',
+    author: '測試',
+    lang: 'zh-Hant',
+    spineDir: 'rtl',
+    css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
+    sections: [{ file: 'c1.xhtml', title: '第一章', body: `<h2>第一章</h2>\n${paragraphs(Array.from({ length: 8 }, () => CHINESE_VERTICAL).flat())}` }],
+    toc: [{ label: '第一章', href: 'c1.xhtml' }],
+  });
+}
+
 /** The Chinese book with a title page and a copyright page first: it opens at its chapter and says so in a line (RC3). */
 function chineseFront() {
   return epub({
@@ -430,6 +450,7 @@ export function writeBooks(dir) {
     arabicPlain: arabicPlain(),
     japanese: japanese(),
     chinese: chinese(),
+    chineseVertical: chineseVertical(),
     chineseFront: chineseFront(),
     large: large(),
     chapters: chapters(),

@@ -92,6 +92,7 @@ const SHAPES = {
   'chevron-right': <path d="M9.5 6l6 6-6 6" />,
   'chevron-left': <path d="M14.5 6l-6 6 6 6" />,
   'chevron-down': <path d="M6 9.5l6 6 6-6" />,
+  'chevron-up': <path d="M6 14.5l6-6 6 6" />,
   // An arrow up and out to the right: the button opens a web page outside the app, in a new tab.
   out: <path d="M7.5 16.5l9-9M9.5 7.5h7v7" />,
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,

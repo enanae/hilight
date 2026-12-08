@@ -127,7 +127,9 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
     if (!column) return schedule();
     if (column !== watched) {
       if (watched) resize.unobserve(watched);
-      resize.observe(column);
+      // Its outer width, which is what the room is worked out from: with a word open beside Vocabulary's list (VT10)
+      // the panel widens by its padding alone, and its content box keeps the list's width.
+      resize.observe(column, { box: 'border-box' });
       watched = column;
     }
     const vertical = host.dataset.writing === 'vertical-rl';

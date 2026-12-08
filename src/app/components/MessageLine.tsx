@@ -4,7 +4,9 @@
  * at the thumb end. With the left-handed setting it runs the other way.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { levels } from '../state';
+import { language, levels } from '../state';
+import { reader } from '../actions';
+import { levelSample } from '../../levels/sample';
 import type { Level } from '../../types';
 import { levelInMessage, wordAndState } from '../message-words';
 import { readingHand } from '../word-sheet';
@@ -45,8 +47,8 @@ function KindMark({ kind, text, level: given, tipMark }: Pick<MessageLineProps, 
   const level = given ?? levelInMessage(text, levels.value);
   if (level === null) return null;
   return (
-    <LevelMark level={level} class="message-line-mark message-line-sample">
-      Aa
+    <LevelMark level={level} class="message-line-mark message-line-sample book-lang" lang={language.value}>
+      {levelSample(language.value)}
     </LevelMark>
   );
 }
@@ -76,7 +78,7 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
 export function MessageLine(props: MessageLineProps): JSX.Element {
   const { text, kind, undo, action, onClose } = props;
   const mark = <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
-  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', props.class].filter(Boolean).join(' ');
+  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', reader.vertical?.value === true && 'message-line-vertical', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...props.rest}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>

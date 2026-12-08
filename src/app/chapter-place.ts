@@ -5,7 +5,8 @@
  */
 import { reader } from './actions';
 import { readingOf } from './book-reading';
-import { CHARS_PER_PAGE, entryBounds, entryFacts, pathTo, type EntryFacts, type StoryChars } from './contents';
+import { bookChapters, chapterKeyOf } from './book-chapters';
+import { CHARS_PER_PAGE, entryFacts, pathTo, type EntryFacts, type StoryChars } from './contents';
 import { formatCount } from './format';
 import { openStory } from './story-range';
 import type { TocItem } from '../types';
@@ -31,18 +32,16 @@ export function pagesLeftOnScreen(estimate: number | null): number | null {
   return screens === null ? estimate : Math.ceil(screens - 0.02);
 }
 
-/** The story's chapters as Contents lists them at the top level: those with text inside the story. */
+/** The story's chapters, keyed as Contents keys its entries: the one count of chapters (book-chapters.ts). */
 export function storyChapters(toc: readonly TocItem[], lengths: readonly number[], story: StoryChars): string[] {
-  return entryBounds(toc, lengths)
-    .filter((entry) => entry.depth === 0 && entry.end > entry.start && entry.start < story.end && entry.end > story.start)
-    .map((entry) => entry.key);
+  return bookChapters(toc, lengths, story);
 }
 
 export interface ChapterPlace {
   /** The Contents entry the reader is in, keyed as TocPanel keys them. */
   key: string | null;
   facts: EntryFacts | undefined;
-  /** The chapter's number among the story's top-level chapters, and how many there are; null outside them. */
+  /** The chapter's number among the story's chapters, and how many there are; null outside them. */
   number: { at: number; of: number } | null;
 }
 
@@ -64,7 +63,7 @@ export function chapterPlace(): ChapterPlace {
   }
   if (facts) facts = { ...facts, pagesLeft: pagesLeftOnScreen(facts.pagesLeft) };
   const chapters = lengths && story ? storyChapters(toc, lengths, story) : [];
-  const top = key?.split('/')[0];
-  const at = top === undefined ? -1 : chapters.indexOf(top);
+  const chapter = chapterKeyOf(chapters, key);
+  const at = chapter === null ? -1 : chapters.indexOf(chapter);
   return { key, facts, number: at < 0 ? null : { at: at + 1, of: chapters.length } };
 }

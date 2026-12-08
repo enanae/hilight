@@ -19,7 +19,9 @@
 import { displayLevel, type LevelDef } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
-import { levels } from '../../state';
+import { language, levels } from '../../state';
+import { reader } from '../../actions';
+import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
 import { hasDefaultLevels, LEVEL_PURPOSE } from '../../level-purpose';
 
@@ -90,9 +92,14 @@ export function LevelBand({
   // With the app's own levels, each button says what its level is for (study D3-A, on a computer).
   const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
   const chosenLevel = shown.find((level) => level.id === chosen) ?? null;
+  // In a Japanese or Chinese book each level wears its mark on 字, and in vertical text the line beside it, on the side
+  // the book draws it (VR4).
+  const lang = language.value;
+  const sample = levelSample(lang);
+  const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
   return (
-    <div class="level-band level-band-samples" role="group" aria-label={label}>
+    <div class="level-band level-band-samples" role="group" aria-label={label} data-mark-side={vertical ? markSide(lang) : undefined}>
       <div class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.
@@ -120,7 +127,9 @@ export function LevelBand({
                   {key}
                 </kbd>
               )}
-              <LevelMark level={level.id}>Aa</LevelMark>
+              <LevelMark level={level.id} lang={sample === 'Aa' ? undefined : lang} class="book-lang">
+                {sample}
+              </LevelMark>
             </button>,
           ];
         })}

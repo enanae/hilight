@@ -23,17 +23,23 @@ interface Props {
    * panel itself; its own width is the one its CSS gives it, and the narrowest unless PLACE_LIMITS_REM names the place. Without it, Vocabulary.
    */
   place?: string;
+  /**
+   * Set the kept width as this CSS property on the panel's parent, as Vocabulary's, instead of as the place's own width:
+   * Vocabulary with a word open beside its list (VT10), whose CSS lays out the list and the word from it.
+   */
+  property?: string;
 }
 
-export function PanelResizer({ panel, place }: Props): JSX.Element {
+export function PanelResizer({ panel, place, property }: Props): JSX.Element {
   const [width, setWidth] = useState<number | null>(() => readPanelWidth(place ?? null));
   const [dragging, setDragging] = useState(false);
   /** A place's own width, measured before any stored width is set on it. */
   const [own] = useState(() => ({ px: 0 }));
 
   // The stored width on the parent (Vocabulary) or on the place itself; none leaves the panel its own.
+  const onParent = place === undefined || property !== undefined;
   useEffect(() => {
-    if (place !== undefined) {
+    if (!onParent) {
       const box = panel.current;
       if (!box) return;
       if (!own.px) {
@@ -46,8 +52,9 @@ export function PanelResizer({ panel, place }: Props): JSX.Element {
     }
     const parent = panel.current?.parentElement;
     if (!parent) return;
-    if (width === null) parent.style.removeProperty(WIDTH_PROPERTY);
-    else parent.style.setProperty(WIDTH_PROPERTY, `${width}px`);
+    const name = property ?? WIDTH_PROPERTY;
+    if (width === null) parent.style.removeProperty(name);
+    else parent.style.setProperty(name, `${width}px`);
   }, [panel, width]);
 
   // While dragging, the panel follows the pointer without its sliding transition, and nothing is selected on the way.
@@ -57,7 +64,7 @@ export function PanelResizer({ panel, place }: Props): JSX.Element {
   }, [panel, dragging]);
 
   const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const ownPx = () => (place !== undefined && own.px > 0 ? own.px : undefined);
+  const ownPx = () => (!onParent && own.px > 0 ? own.px : undefined);
   const bounds = () => widthBounds(window.innerWidth, remPx(), ownPx(), place === undefined ? undefined : PLACE_LIMITS_REM[place]);
   const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
 
@@ -106,7 +113,7 @@ export function PanelResizer({ panel, place }: Props): JSX.Element {
       aria-label="Panel width"
       aria-valuemin={Math.round(min)}
       aria-valuemax={Math.round(max)}
-      aria-valuenow={clampWidth(width ?? ownPx() ?? min, { min, max })}
+      aria-valuenow={clampWidth(width ?? ownPx() ?? panel.current?.getBoundingClientRect().width ?? min, { min, max })}
       title="Drag to change the panel's width. Double-click for its usual width."
       tabIndex={0}
       onPointerDown={onPointerDown}
