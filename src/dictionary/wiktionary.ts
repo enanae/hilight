@@ -205,13 +205,13 @@ function wordsBeforeFormOf(body: HTMLElement): string {
   return /\p{L}{2,}/u.test(before) ? before : '';
 }
 
-/** Headings for a word as a piece of the writing system, not as a word: a Letter, or a kana Syllable. */
-const SCRIPT_PIECES = new Set(['letter', 'syllable']);
+/** Headings for a word as a piece of the writing system, not as a word: a Letter, a kana Syllable, or a numeral Symbol. */
+const SCRIPT_PIECES = new Set(['letter', 'syllable', 'symbol']);
 
 /**
  * The sections with a Letter or Syllable last: in running text "y" is the conjunction, not the letter Wiktionary
- * lists first (walk of 6 Dec), and Japanese で is the particle "at, in", not "the hiragana syllable で" (language
- * check of 7 Dec).
+ * lists first (walk of 6 Dec), Japanese で is the particle "at, in", not "the hiragana syllable で" (language
+ * check of 7 Dec), and Arabic لِ "for" is not "the twelfth numeral symbol" (first-page check of 8 Dec).
  */
 function inReadingOrder(sections: Section[]): Section[] {
   const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());

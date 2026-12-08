@@ -28,20 +28,25 @@ const ARABIC_ENDINGS: [RegExp, string][] = [
 
 const letters = (word: string) => [...word].length;
 
+/** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
+const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
+
 /**
  * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ.
  * Some last letters are written otherwise before a pronoun, so the stem is also given as the dictionary writes it:
  * - a feminine ending ة is written ت (صَدِيقَتِي), so a stem ending in ت is also given with ة;
  * - a final ى is written ي (عَلَيْهِ is عَلَى with ـهِ), and with the pronoun ـي the two are one doubled ي (عَلَيَّ).
  */
-function withoutPronoun(word: string): string[] {
+function withoutPronoun(word: string, doubledYa = false): string[] {
   // The longest pronoun that leaves a stem: مِنِّي is مِنْ with ـي, not م with ـنِي.
   const pronoun = ARABIC_PRONOUNS.find((p) => word.endsWith(p) && letters(word) - letters(p) >= MIN_ARABIC_LETTERS);
   if (!pronoun) return [];
   const stem = word.slice(0, -pronoun.length);
   if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
-  return pronoun === 'ي' ? [stem, `${stem}ى`] : [stem];
+  // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
+  if (pronoun === 'ي') return doubledYa ? [`${stem}ى`, stem] : [stem, `${stem}ى`];
+  return [stem];
 }
 
 /**
@@ -70,8 +75,8 @@ function withoutFront(word: string): string {
 }
 
 /** The word, then its forms without a joined pronoun and without an ending, most likely first. */
-function withoutBack(word: string): string[] {
-  const forms = [word, ...withoutPronoun(word)];
+function withoutBack(word: string, doubledYa = false): string[] {
+  const forms = [word, ...withoutPronoun(word, doubledYa)];
   const ended = withoutEnding(forms[forms.length - 1]!);
   return ended === forms[forms.length - 1] ? forms : [...forms, ended];
 }
@@ -85,11 +90,12 @@ function withoutBack(word: string): string[] {
  * The end goes before the front: كَلاَمَهَا is كلام with ـها, not ك with لامها.
  */
 function arabicForms(word: string): string[] {
+  const doubledYa = DOUBLED_YA_END.test(word.normalize('NFC'));
   const bare = word.replace(ARABIC_MARKS, '');
   const unjoined = bare.replace(ARABIC_CONJUNCTION, '');
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
   const front = withoutFront(base);
-  const forms = [bare, ...withoutBack(base), ...(front === base ? [] : withoutBack(front))];
+  const forms = [bare, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 

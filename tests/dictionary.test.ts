@@ -506,11 +506,21 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من', 'منى']);
     // A final ى is written ي before a pronoun, and with ـي the two are one doubled ي.
     expect(fallbackForms('ar', 'عَلَيْهِ')).toEqual(['عليه', 'علي', 'على']);
-    expect(fallbackForms('ar', 'عَلَيَّ')).toEqual(['علي', 'عل', 'على']);
+    expect(fallbackForms('ar', 'علي')).toEqual(['عل', 'على']);
+    // Printed with its doubled ي, the ى and the pronoun are one: that form first.
+    expect(fallbackForms('ar', 'عَلَيَّ')).toEqual(['علي', 'على', 'عل']);
     // A one-letter preposition with only a pronoun is the preposition.
     expect(fallbackForms('ar', 'لَهُمْ')).toEqual(['لهم', 'ل']);
     expect(fallbackForms('ar', 'بِهَا')).toEqual(['بها', 'ب']);
     expect(fallbackForms('ar', 'بِبُطْءٍ')).toEqual(['ببطء', 'بطء']);
+  });
+
+  it('puts a numeral Symbol after the word\'s own entries (first-page check: لِ "for" before the twelfth numeral symbol)', () => {
+    const sections = [
+      { partOfSpeech: 'Symbol', definitions: ['The twelfth numeral symbol of the Arabic alphabet'] },
+      { partOfSpeech: 'Preposition', definitions: ['to, for, belonging to'] },
+    ];
+    expect(entryFrom(sections, 'ل')?.definitions[0]?.text).toBe('to, for, belonging to');
   });
 
   it('never leaves fewer than 2 letters', () => {

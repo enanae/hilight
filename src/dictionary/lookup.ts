@@ -335,7 +335,8 @@ async function findAs(
     result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
     if (!notFound(result)) break;
   }
-  const otherForms = exact ? [] : fallbackForms(language, word).filter((form) => !firstForms.includes(form));
+  // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
+  const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
   if (notFound(result) && otherForms.length > 0) {
     result = await firstSettled(otherForms.slice(0, fallbackLimit(language)).map((form) => formLookup(language, form, template, limit)), signal);
   }
