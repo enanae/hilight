@@ -242,6 +242,8 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const reading = counted ? numberReading(pieces, text) : readingOf(pieces, text);
   if (reading) token.reading = reading;
   if (compound) token.parts = [field(head, 6) ?? head.surface, secondForm!];
+  // 二三人 and 四五日 have no entry of their own: the panel then shows each number and the counter.
+  if (counted) token.parts = pieces.map((piece) => piece.surface);
   if (isGrammarPiece(head)) token.isGrammar = true;
   return token;
 }

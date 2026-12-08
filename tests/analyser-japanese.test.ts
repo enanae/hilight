@@ -143,6 +143,11 @@ describe('japanese analyser', () => {
     expect(summary('二三人は')).toEqual([['二三人', '二三人'], ['は', 'は']]);
   });
 
+  it('gives a number and its counter their parts, for when the whole has no entry (first-page check: 二三人, 四五日)', async () => {
+    const tokens = await analyser.tokenize('二三人は四五日');
+    expect(tokens.filter((token) => token.isWord).map((token) => token.parts)).toEqual([['二', '三', '人'], undefined, ['四', '五', '日']]);
+  });
+
   it('reads a number and its counter with the sound changes between them (language check of 7 Dec: 一匹 was いちひき)', () => {
     const reading = (text: string) => words(text)[0]?.reading;
     const cases: [string, string | undefined][] = [

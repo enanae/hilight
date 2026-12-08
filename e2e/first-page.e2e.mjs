@@ -224,7 +224,8 @@ async function checkLanguage(ctx, lang, dictionary, out) {
         words.push({ n: words.length + 1, chapter, index: i, printed: s.text, key: s.key, sentence: s.sentence });
         continue;
       }
-      const opened = await openWord(page, i);
+      // A click can land while the panel before it is still closing: one more try.
+      const opened = (await openWord(page, i)) || (await closePanel(page), await sleep(300), await openWord(page, i));
       const record = { n: words.length + 1, chapter, chapterTitle, index: i, printed: s.text, key: s.key, sentence: s.sentence };
       if (!opened) record.error = 'the panel did not open';
       else Object.assign(record, await readPanel(page, dictionary));

@@ -244,6 +244,21 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(bleibt, 'de', 'bleibt')?.definitions[0]?.text).toBe('(he/she/it/one) stays/remains');
   });
 
+  it('keeps a word its own when a line only points to another word, listed after its meanings (日, Stufe; first-page check of 8 Dec)', () => {
+    const hi = { ja: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('short for', '日曜日')}: Sunday` }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'the sun' }, { definition: 'a day' }] }] };
+    const entry = entryFrom(sectionsFor(hi, 'ja'), '日', undefined, 'ja');
+    expect(entry?.lemma).toBeUndefined();
+    expect(entry?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['the sun', 'a day', 'Sunday']);
+    const stufe = { de: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'Jahrgangsstufe')}` }, { definition: 'step, tread' }] }] };
+    expect(parseWiktionary(stufe, 'de', 'Stufe')?.definitions[0]?.text).toBe('step, tread');
+    // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
+    const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
+    expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // A word with nothing but a pointer is still that word's other spelling (いる: 居る).
+    const iru = { ja: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('alternative spelling of', '居る') }] }] };
+    expect(entryFrom(sectionsFor(iru, 'ja'), 'いる', undefined, 'ja')?.lemma).toBe('居る');
+  });
+
   it("narrows a form's dictionary-form definitions to the form's part of speech (will: wollen's verb, not its adjective)", () => {
     const will: DictionaryEntry = { word: 'will', phonetic: '', lemma: 'wollen', definitions: [{ partOfSpeech: 'Verb', text: 'first/third-person singular present of wollen', formOf: true, lemma: 'wollen' }] };
     const wollen = [

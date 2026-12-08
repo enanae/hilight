@@ -57,7 +57,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   if (!lemma || lemma === entry.word) return;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
-  const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language));
+  const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language), language);
   if (lemmaEntry) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions);
 }
 
@@ -74,7 +74,7 @@ function formLookup(language: string, word: string, template: string | null, lim
     }
     const answer = await fetchWiktionary(language, word, { signal, limit });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
-    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
+    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language), language) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
 }
@@ -201,7 +201,7 @@ const compounds = new Map<string, DictionaryEntry[] | null>();
 async function searchLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
   const answer = await fetchBySearch(language, word, { signal, limit });
   if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
-  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language)) : null;
+  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language), language) : null;
   return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
 }
 
@@ -382,7 +382,7 @@ export async function fetchLemmas(
     MAX_CONCURRENT,
     async (word) => {
       const answer = await fetchWiktionary(language, word, { signal: options.signal, limit });
-      if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word) : word);
+      if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word, language) : word);
       else if (answer.kind === 'missing') lemmas.set(word, null);
     },
     options.signal,
