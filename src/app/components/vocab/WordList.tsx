@@ -4,6 +4,7 @@
  * with an ellipsis when long; in Most frequent, how often it comes up from the reader's place on ("46 times"). A tap on
  * the row opens the word. Every marked word in it answers as in the book (PanelWord).
  */
+import { shownForm } from '../../../vocab/shown-forms';
 import { PlacedMessage } from '../PlacedMessage';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
@@ -66,11 +67,11 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
           {chosen ? (
             // While choosing, a tap or a click only ticks the row: the word does not change level under the pointer.
             <LevelMark level={levelOf(group)} class="vb-row-word" lang={language}>
-              {group.key}
+              {shownForm(language, group.key)}
             </LevelMark>
           ) : (
             <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
-              {group.key}
+              {shownForm(language, group.key)}
             </PanelWord>
           )}
           {hasNote(group.key) && (

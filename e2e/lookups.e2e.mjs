@@ -195,3 +195,32 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   assert.ok(lift < 100, `under 100 ms after the finger lifts (was ${lift} ms)`);
 }
+
+/**
+ * A verb whose particle stands apart (RC4): "fängt" in "Die Schule fängt morgen an" opens as anfangen, its level is
+ * anfangen's, and the particle shows as part of it; "wartet" in "Lena wartet auf den Bus" stays warten (no aufwarten).
+ */
+export async function separableVerbOpensAsTheJoinedVerb(ctx) {
+  const page = await openPage(ctx);
+  await page.openBook(ctx.books.german);
+  const keyOf = (text) => page.evaluate((t) => window.__e2e.words(t).map((s) => s.dataset.word), text);
+  const fängt = await page.wordRect('fängt', 0, { scroll: true });
+  assert.ok(fängt, '"fängt" is on the first screen');
+  assert.deepEqual(await keyOf('fängt'), ['fängt'], 'fängt is its own word before it is opened');
+  await page.longPress(fängt.x, fängt.y);
+  await page.waitFor(() => window.__e2e.words('fängt')[0]?.dataset.word === 'anfangen', { message: 'fängt saved under anfangen' });
+  assert.deepEqual(await keyOf('an'), ['anfangen'], 'its particle is part of it');
+  await page.waitFor(() => /to begin/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition of anfangen' });
+  await page.waitFor(() => /fängt … an/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the verb shown with its particle' });
+
+  // Both words show anfangen's level, which the panel's levels set.
+  const levels = await page.evaluate(() => window.__e2e.levelsOf('anfangen'));
+  assert.equal(levels.length, 2, 'both words carry anfangen’s level');
+
+  const wartet = await page.wordRect('wartet', 0);
+  await page.longPress(wartet.x, wartet.y);
+  await page.waitFor(() => /to wait/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition of wartet' });
+  await page.settled({ atLeast: 500 });
+  assert.deepEqual(await keyOf('wartet'), ['wartet'], 'wartet keeps its own key: "auf den Bus" is a preposition with its noun');
+  assert.equal(await page.evaluate(() => window.__dict.words.has('aufwarten')), false, 'aufwarten is never asked for');
+}

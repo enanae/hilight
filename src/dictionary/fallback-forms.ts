@@ -2,12 +2,11 @@
  * Other forms of a word to look up when the dictionary has no entry for the
  * form found in the text: per language, most likely first.
  */
+import { ARABIC_MARKS } from '../text/word-key';
 import { koreanForms } from './korean-particles';
 
 const MIN_ARABIC_LETTERS = 2;
 
-/** Arabic vowel marks (fathatan to sukun, superscript alef) and tatweel. */
-const ARABIC_MARKS = /[ً-ْٰـ]/g;
 /** The conjunctions و and ف written onto the word. */
 const ARABIC_CONJUNCTION = /^[وف]/;
 /** The article ال, alone or after one of the particles و ب ف ك; ل followed by ال is written لل. */

@@ -1,4 +1,5 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
+import { searchFold } from '../text/word-key';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
@@ -94,37 +95,17 @@ export function countsFrom(index: Pick<BookIndex, 'sections'>, sectionIndex: num
 }
 
 /**
- * The words met in the book's sentences that hold the text (story VT5), by key. Found without case and without the
- * accents on Latin letters; a language written without spaces is matched inside words too, as every language is.
+ * The words met in the book's sentences that hold the text (story VT5), by key. Found by the search fold (case,
+ * accents on Latin letters, Arabic vowel marks set aside, see src/text/word-key.ts); a language written without spaces is matched inside words too, as every language is.
  */
-export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query: string): Set<string> {
+export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query: string, language: string): Set<string> {
   const found = new Set<string>();
-  const wanted = foldText(query.trim());
+  const wanted = searchFold(query, language);
   if (!wanted) return found;
-  for (const sentence of index.sentences) if (foldText(sentence.text).includes(wanted)) for (const key of sentence.keys) found.add(key);
+  for (const sentence of index.sentences) if (searchFold(sentence.text, language).includes(wanted)) for (const key of sentence.keys) found.add(key);
   return found;
 }
 
-/**
- * Latin letters that have no accent to take off, being letters of their own in Unicode, written as a reader without
- * them on the keyboard types them: Polish ł, Danish and Norwegian ø and æ, German ß.
- */
-const PLAIN_LETTERS: Record<string, string> = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ß: 'ss', ẞ: 'SS', đ: 'd', Đ: 'D' };
-const WITH_PLAIN_LETTER = new RegExp(`[${Object.keys(PLAIN_LETTERS).join('')}]`, 'gu');
-
-/** Text without the accents on its Latin letters (é → e, ç → c, å → a, ł → l, ø → o, ß → ss); other scripts are left whole. */
-export function withoutAccents(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
-    .normalize('NFC')
-    .replace(WITH_PLAIN_LETTER, (letter) => PLAIN_LETTERS[letter] ?? letter);
-}
-
-/** Lower case, without the accents on Latin letters (é → e, ł → l); other scripts are left whole. */
-export function foldText(text: string): string {
-  return withoutAccents(text).toLocaleLowerCase();
-}
 
 /** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */
 export function findExamples(book: Book, language: string, word: string, max: number, signal?: AbortSignal): Promise<string[]> {

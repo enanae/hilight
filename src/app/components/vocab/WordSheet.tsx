@@ -6,6 +6,7 @@
  * conjugation table where the language has one, seen forms wearing their highlight) and Family (the tree). The last
  * row steps to the words before and after it in the list's order, with Back to list between them.
  */
+import { shownForm } from '../../../vocab/shown-forms';
 import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -123,7 +124,7 @@ function WordHead({ group, language, note }: { group: WordGroup; language: strin
       <div class="vt-word-title">
         <h3 class="vt-word-word book-lang" lang={language}>
           <PanelWord word={group.key} level={level}>
-            {group.key}
+            {shownForm(language, group.key)}
           </PanelWord>
         </h3>
         <p class="vt-word-def vb-entry-meaning">
@@ -206,7 +207,7 @@ function ContextTab(props: {
       {onlyForm !== null && (
         <p class="vt-showing">
           <span>
-            Only <b lang={language}>{onlyForm}</b> · {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'}
+            Showing only <b lang={language}>{onlyForm}</b>: {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'}
           </span>
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAll}>
             Show all
@@ -624,7 +625,7 @@ function FormCell({ form, met, language, onPickForm }: { form: string; met: bool
   if (!met) return <span class="vt-form-unmet">{form}</span>;
   return (
     // A finger's tap is the button's (its sentences); the word itself answers a mouse and a hold as in the book (PanelWord).
-    <button type="button" class="vt-form-met" aria-label={`${form}: its sentences`} onClick={() => onPickForm(form)}>
+    <button type="button" class="vt-form-met" aria-label={`Show sentences with ${form}`} onClick={() => onPickForm(form)}>
       <PanelWord word={form} level={vocabulary.level(language, form)} onMeaning={() => onPickForm(form)}>
         {form}
       </PanelWord>

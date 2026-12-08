@@ -3,6 +3,7 @@
  * (story R6): about 13 words, the word among them, cut with "…" where the
  * sentence goes on. The panel then never scrolls in its first view.
  */
+import { findByKey, wordKeyOf } from '../../../text/word-key';
 import { wordPieces } from '../../actions';
 import { sentenceAround } from '../../sentence';
 
@@ -82,18 +83,18 @@ export function phraseWindow(spans: readonly HTMLElement[], language: string): S
 
 /**
  * The window over a saved sentence around `text` found in it (a saved phrase opened away from its page), cut to about
- * WINDOW_WORDS words; null when the sentence does not hold the text. Case is set aside by the language's rules
- * (Turkish İnek is inek, Işık is ışık).
+ * WINDOW_WORDS words; null when the sentence does not hold the text. Found by the word key (src/text/word-key.ts):
+ * Turkish İnek is inek, Işık is ışık, Arabic vowel marks and apostrophes set aside.
  */
 export function windowInText(sentence: string, text: string, language: string): SentenceWindow | null {
-  const at = sentence.toLocaleLowerCase(language).indexOf(text.toLocaleLowerCase(language));
-  if (at < 0) return null;
+  const found = findByKey(sentence, text, language);
+  if (!found) return null;
   const side = Math.max(2, Math.floor((WINDOW_WORDS - text.split(/\s+/).length) / 2));
-  const beforeWords = sentence.slice(0, at).split(/(?<=\s)/);
-  const afterWords = sentence.slice(at + text.length).split(/(?=\s)/);
+  const beforeWords = sentence.slice(0, found.start).split(/(?<=\s)/);
+  const afterWords = sentence.slice(found.end).split(/(?=\s)/);
   const before = (beforeWords.length > side ? '…' : '') + beforeWords.slice(-side).join('');
   const after = afterWords.slice(0, side).join('') + (afterWords.length > side ? '…' : '');
-  return { before, word: sentence.slice(at, at + text.length), after, sentence };
+  return { before, word: sentence.slice(found.start, found.end), after, sentence };
 }
 
 /** How many words Recall's hint shows on each side of the word. */
@@ -102,12 +103,12 @@ export const HINT_SIDE_WORDS = 4;
 /**
  * Recall's hint (story R7): the few words around the word in a sentence met before, the word as printed there. The
  * word is found by any of `forms` (as printed now, as saved), whole, else at the start of a word ("casas" for
- * "casa"), case set aside by the language's rules (Turkish İnek is inek); null when none is found.
+ * "casa"), compared by word key (src/text/word-key.ts: Turkish İnek is inek); null when none is found.
  */
 export function hintOver(text: string, forms: readonly string[], language: string, side = HINT_SIDE_WORDS): { before: string; word: string; after: string } | null {
   const words = text.trim().split(/\s+/);
-  const bare = (w: string) => w.toLocaleLowerCase(language).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  const wanted = forms.map((f) => f.toLocaleLowerCase(language)).filter(Boolean);
+  const bare = (w: string) => wordKeyOf(w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}\p{M}]+$/gu, ''), language);
+  const wanted = forms.map((f) => wordKeyOf(f, language)).filter(Boolean);
   let at = words.findIndex((w) => wanted.includes(bare(w)));
   if (at < 0) at = words.findIndex((w) => wanted.some((f) => bare(w).startsWith(f)));
   if (at < 0) return null;

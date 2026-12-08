@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside, sidePanelOpen } from '../side-panel';
 import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
@@ -919,7 +920,7 @@ export function DefinitionPopup() {
       {noting ? (
         <NoteView
           corner={corner}
-          title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? popup.word) : (phrase?.saved?.text ?? phrase?.text ?? '')}
+          title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? shownForm(language.value, popup.word)) : (phrase?.saved?.text ?? phrase?.text ?? '')}
           note={popup ? wordNote(popup.word) : phrase ? phraseNote(phrase) : null}
           bodyRef={body}
           onResize={settle}
@@ -1135,7 +1136,7 @@ function WordPanelBody(props: {
     const forms = nameFirst ? null : lineForms(popup, entry);
     return (
       <LowLine
-        word={printed}
+        word={popup.joined ?? printed}
         lang={lang}
         facts={lowFacts(popup, result, sense)}
         result={result}
@@ -1408,7 +1409,7 @@ function stepText(note: WordModeNote): string {
     case 'last':
       return `End of this ${noun}. Press Next again to go to the next ${noun}.`;
     case 'first':
-      return `Start of this ${noun}. Press again to go back to the previous ${noun}.`;
+      return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
     case 'book-end':
       return 'This is the last word in this book.';
     case 'book-start':
@@ -1426,11 +1427,12 @@ function lookupOutcome(result: LookupResult): string {
  * pronunciation when the entry is this word; or
  * "言い聞かせた · いいきかせた → 言い聞かせる · いいきかせる": the printed form,
  * its reading, and the dictionary form that is looked up, with its reading. A separate lookup form follows the
- * word in brackets: "电话 (電話) · diànhuà"; one that is the same as the word is not repeated.
+ * word in brackets: "电话 (電話) · diànhuà"; one that is the same as the word is not repeated. A verb saved under
+ * the verb it makes with its particle shows both as printed: "fängt … an → anfangen".
  */
 function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: string }) {
   // As printed: "Tomás", not the saved "tomás".
-  const shown = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
+  const shown = popup.joined ?? popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // Read so a level just set shows on the heading at once.
   void vocabularyVersion.value;
   return (

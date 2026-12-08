@@ -6,6 +6,8 @@
  *   contents point at them with fragments. Names (Marta, Tomás), inflected
  *   verbs (hablaba → hablar).
  * - arabic.epub: one right-to-left chapter (dir="rtl" on <html>, spine rtl).
+ * - arabicPlain.epub: Arabic with no direction set anywhere, front pages first, as real Arabic epubs are; chineseFront.epub
+ *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
  * - large.epub: a short first section, then one of about 30,000 words.
  * - chapters.epub: six chapters, long and shorter than a screen in turn,
@@ -193,6 +195,30 @@ function arabic() {
   });
 }
 
+/**
+ * An Arabic book as most real ones are made (language check of 8 Dec, RC5): no dir on <html> or <body>, no
+ * page-progression-direction in the spine, and a title page and a copyright page before the first chapter, so that
+ * HiLight opens it at the chapter and says so in its own line, in English, in the book's page.
+ */
+function arabicPlain() {
+  return epub({
+    id: 'e2e-ar-plain',
+    title: 'الخريطة القديمة',
+    author: 'اختبار',
+    lang: 'ar',
+    sections: [
+      { file: 'title.xhtml', title: 'الغلاف', body: '<h1>الخريطة القديمة</h1>\n<p>رواية</p>\n<p>القاهرة ١٩٥٠</p>' },
+      { file: 'rights.xhtml', title: 'الحقوق', body: '<p>© ١٩٥٠ دار الاختبار. جميع الحقوق محفوظة.</p>\n<p>طبع في القاهرة.</p>' },
+      { file: 'c1.xhtml', title: 'الفصل الأول', body: `<h2>الفصل الأول</h2>\n${paragraphs([...ARABIC, ...ARABIC, ...ARABIC])}` },
+      { file: 'c2.xhtml', title: 'الفصل الثاني', body: `<h2>الفصل الثاني</h2>\n${paragraphs([...ARABIC].reverse())}` },
+    ],
+    toc: [
+      { label: 'الفصل الأول', href: 'c1.xhtml' },
+      { label: 'الفصل الثاني', href: 'c2.xhtml' },
+    ],
+  });
+}
+
 // ─── Chinese ─────────────────────────────────────────────────────────
 
 const CHINESE = [
@@ -209,6 +235,22 @@ function chinese() {
     author: '测试',
     lang: 'zh',
     sections: [{ file: 'c1.xhtml', title: '第一章', body: `<h2>第一章</h2>\n${paragraphs([...CHINESE, ...CHINESE])}` }],
+    toc: [{ label: '第一章', href: 'c1.xhtml' }],
+  });
+}
+
+/** The Chinese book with a title page and a copyright page first: it opens at its chapter and says so in a line (RC3). */
+function chineseFront() {
+  return epub({
+    id: 'e2e-zh-front',
+    title: '公园里的书',
+    author: '测试',
+    lang: 'zh',
+    sections: [
+      { file: 'title.xhtml', title: '封面', body: '<h1>公园里的书</h1>\n<p>小说</p>' },
+      { file: 'rights.xhtml', title: '版权', body: '<p>© 2020 测试出版社。版权所有。</p>' },
+      { file: 'c1.xhtml', title: '第一章', body: `<h2>第一章</h2>\n${paragraphs([...CHINESE, ...CHINESE, ...CHINESE])}` },
+    ],
     toc: [{ label: '第一章', href: 'c1.xhtml' }],
   });
 }
@@ -361,19 +403,40 @@ function kindle() {
 }
 
 /** Write the books into dir; returns their paths. */
+/** German with a verb whose particle stands apart (RC4: fängt … an is anfangen) and a preposition with its noun (wartet auf den Bus). */
+function german() {
+  return epub({
+    id: 'e2e-de-0001',
+    title: 'Der erste Tag',
+    author: 'Test E2E',
+    lang: 'de',
+    sections: [
+      {
+        file: 'c1.xhtml',
+        title: 'Kapitel eins',
+        body: `<h2 id="k1">Kapitel eins</h2>\n${paragraphs(['Die Schule fängt morgen an. Lena wartet auf den Bus.'])}`,
+      },
+    ],
+    toc: [{ label: 'Kapitel eins', href: 'c1.xhtml' }],
+  });
+}
+
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
     spanish: spanish(),
     names: names(),
     arabic: arabic(),
+    arabicPlain: arabicPlain(),
     japanese: japanese(),
     chinese: chinese(),
+    chineseFront: chineseFront(),
     large: large(),
     chapters: chapters(),
     messy: messy(),
     locked: locked(),
     pictures: pictures(),
+    german: german(),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};

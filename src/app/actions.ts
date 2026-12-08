@@ -12,6 +12,8 @@ import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
 import { peekDefinition } from '../dictionary/definition-memory';
 import { lookupWord } from '../dictionary/lookup';
+import { learnParticleVerb } from './particle-verbs';
+import { hasParticleVerbs } from '../text/particle-verbs';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
@@ -28,7 +30,7 @@ import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { loadVietnameseWords } from '../text/vietnamese-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import { KNOWN, type Book, type Level } from '../types';
+import { KNOWN, type Book, type DictionaryEntry, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
@@ -47,7 +49,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
-import { joinApostropheSpellings } from './join-apostrophes';
+import { joinSameWords } from './join-words';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
@@ -835,7 +837,7 @@ async function useThaiWords(code: string): Promise<void> {
 async function useFormTable(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
-  await joinApostropheSpellings(code).catch((error: unknown) => console.error('[hilight] could not join apostrophe spellings:', error));
+  await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
 }
 
 export function closeBook(): void {
@@ -1012,6 +1014,7 @@ export function defineWord(span: HTMLElement): void {
   const reading = pieces.find((piece) => piece.dataset.reading)?.dataset.reading;
   const gloss = pieces.find((piece) => piece.dataset.gloss)?.dataset.gloss;
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
+  const joined = pieces.find((piece) => piece.dataset.joined)?.dataset.joined;
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
   if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
@@ -1026,6 +1029,7 @@ export function defineWord(span: HTMLElement): void {
     if (source) popup.glossSource = source;
   }
   if (lookup && lookup !== word) popup.lookup = lookup;
+  if (joined) popup.joined = joined;
   const parts = pieces.find((piece) => piece.dataset.parts)?.dataset.parts?.split(' ');
   if (parts && parts.length > 1) popup.parts = parts;
   const context = wordContext(pieces);
@@ -1184,8 +1188,10 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   const { signal } = controller;
   // An entry this session already has is shown with the panel's first drawing, not in a second one just after.
   const known = fresh ? null : peekDefinition(lang, popup.lookup ?? popup.word);
+  const span = pressed?.pieces[0];
   if (known) {
     definition.value = { ...popup, result: { ok: true, entry: known } };
+    joinParticleVerb(span, known, signal);
     return;
   }
   definition.value = popup;
@@ -1207,7 +1213,29 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
       return;
     }
     definition.value = { ...popup, result };
+    if (result.ok) joinParticleVerb(span, result.entry, signal);
   });
+}
+
+/**
+ * A verb whose particle stands apart from it in its clause ("fängt" in "Sie fängt morgen an", RC4): the joined verb
+ * (anfangen) is looked up, and when the dictionary has it the text is split again with the verb saved under it, and
+ * its panel opens on it (see keepOpenWordThrough).
+ */
+function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry, signal: AbortSignal): void {
+  const lang = language.value;
+  if (!span || !hasParticleVerbs(lang) || span.dataset.joined !== undefined) return;
+  const block = blockWordsAt(span.firstChild);
+  const word = block?.words.find((w) => w.spans.includes(span));
+  if (!block || !word) return;
+  const tokens = tokenize(block.text, lang);
+  let position = 0;
+  const index = tokens.findIndex((token) => {
+    const start = position;
+    position += token.text.length;
+    return start === word.start;
+  });
+  if (index >= 0) void learnParticleVerb(lang, tokens, index, entry, signal).catch(() => null);
 }
 
 /** How long Mark known may take before a message says it is working. */

@@ -3,7 +3,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { normalizeWord } from '../src/text/tokenizer';
 import { straightApostrophes } from '../src/text/apostrophes';
-import { apostropheJoins, withStraightApostrophes } from '../src/vocab/apostrophes';
+import { withWordKeys, wordJoins } from '../src/vocab/same-word';
 import type { Level } from '../src/types';
 
 const rank = (level: Level) => level;
@@ -25,21 +25,21 @@ describe('word keys', () => {
 
 describe('joining the two spellings', () => {
   it('keeps the level the reader set last', () => {
-    const joins = apostropheJoins([{ word: "don't", level: 1, changed: 100 }, { word: 'don’t', level: 3, changed: 200 }, { word: 'chat', level: 2 }], rank);
+    const joins = wordJoins([{ word: "don't", level: 1, changed: 100 }, { word: 'don’t', level: 3, changed: 200 }, { word: 'chat', level: 2 }], 'en', rank);
     expect(joins).toEqual([{ word: "don't", from: ['don’t'], row: { word: "don't", level: 3, changed: 200 }, keptFrom: 'don’t' }]);
   });
 
   it('keeps the level further along when neither has a date, and a level with a date over one without', () => {
-    expect(apostropheJoins([{ word: "l'eau", level: 4 }, { word: 'l’eau', level: 2 }], rank)[0]!.row).toEqual({ word: "l'eau", level: 4 });
-    expect(apostropheJoins([{ word: "l'eau", level: 4 }, { word: 'l’eau', level: 2, changed: 5 }], rank)[0]!.row).toEqual({ word: "l'eau", level: 2, changed: 5 });
+    expect(wordJoins([{ word: "l'eau", level: 4 }, { word: 'l’eau', level: 2 }], 'en', rank)[0]!.row).toEqual({ word: "l'eau", level: 4 });
+    expect(wordJoins([{ word: "l'eau", level: 4 }, { word: 'l’eau', level: 2, changed: 5 }], 'en', rank)[0]!.row).toEqual({ word: "l'eau", level: 2, changed: 5 });
   });
 
   it('moves a word saved only under the other apostrophe', () => {
-    expect(apostropheJoins([{ word: 'aujourd’hui', level: 2 }], rank)).toEqual([{ word: "aujourd'hui", from: ['aujourd’hui'], row: { word: "aujourd'hui", level: 2 }, keptFrom: 'aujourd’hui' }]);
+    expect(wordJoins([{ word: 'aujourd’hui', level: 2 }], 'en', rank)).toEqual([{ word: "aujourd'hui", from: ['aujourd’hui'], row: { word: "aujourd'hui", level: 2 }, keptFrom: 'aujourd’hui' }]);
   });
 
   it('makes the rows of an older file one row per word', () => {
-    expect(withStraightApostrophes([{ word: 'don’t', level: 2, changed: 9 }, { word: "don't", level: 1, changed: 3 }, { word: 'cat', level: 1 }], rank)).toEqual([
+    expect(withWordKeys([{ word: 'don’t', level: 2, changed: 9 }, { word: "don't", level: 1, changed: 3 }, { word: 'cat', level: 1 }], 'en', rank)).toEqual([
       { word: "don't", level: 2, changed: 9 },
       { word: 'cat', level: 1 },
     ]);
@@ -52,6 +52,7 @@ describe('in the app', () => {
     await closeDatabases();
     indexedDB = new IDBFactory();
     localStorage.clear();
+    (await import('../src/vocab/shown-forms')).forgetShownForms();
   });
 
   it('joins saved words, notes, practice and phrases once, with an undo that puts everything back', async () => {
@@ -61,7 +62,7 @@ describe('in the app', () => {
     const { phraseStore } = await import('../src/phrases/store');
     const { records, saveRecord, PRACTICE_KEY } = await import('../src/practice/store');
     const { placedMessage } = await import('../src/app/state');
-    const { joinApostropheSpellings, APOSTROPHES_JOINED_KEY } = await import('../src/app/join-apostrophes');
+    const { joinSameWords, WORDS_JOINED_KEY } = await import('../src/app/join-words');
     await putWords([
       { language: 'en', word: "don't", level: 1, changed: 1000 },
       { language: 'en', word: 'don’t', level: 3, changed: 2000 },
@@ -74,13 +75,13 @@ describe('in the app', () => {
     const phrase = { language: 'en', id: 'don’t worry', text: 'don’t worry', words: ['don’t', 'worry'], translation: null, sentence: null, book: null, level: 2 as Level, saved: '2026-01-01T00:00:00.000Z' };
     await phraseStore.put(phrase);
     // Not before the language's dictionary forms are final (no level moves before then).
-    expect(await joinApostropheSpellings('en')).toBe(0);
+    expect(await joinSameWords('en')).toBe(0);
     const { settleFormTable } = await import('../src/forms/registry');
     settleFormTable('en');
     const notesBefore = notes.list('en');
     const practiceBefore = records('en', PRACTICE_KEY);
 
-    expect(await joinApostropheSpellings('en')).toBe(1);
+    expect(await joinSameWords('en')).toBe(1);
     expect(vocabulary.level('en', "don't")).toBe(3);
     expect(vocabulary.changedAt('en', "don't")).toBe(2000);
     expect(vocabulary.level('en', "it's")).toBe(2);
@@ -92,7 +93,7 @@ describe('in the app', () => {
     expect(phraseStore.get('en', 'don’t worry')).toBeUndefined();
     expect(placedMessage.value?.place).toBe('what-changed');
     expect(placedMessage.value?.message).toBe('Joined 1 word written with different apostrophes (“don\'t”)');
-    expect(localStorage.getItem(APOSTROPHES_JOINED_KEY)).toContain('"en"');
+    expect(JSON.parse(localStorage.getItem(WORDS_JOINED_KEY)!).en.version).toBe(2);
 
     await placedMessage.value!.undo!();
     expect(vocabulary.saved('en').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
@@ -109,8 +110,61 @@ describe('in the app', () => {
     expect(phraseStore.get('en', "don't worry")).toBeUndefined();
 
     // Once only.
-    expect(await joinApostropheSpellings('en')).toBe(0);
+    expect(await joinSameWords('en')).toBe(0);
     expect(vocabulary.level('en', 'don’t')).toBe(3);
+  });
+
+  it('joins Arabic words saved with different vowel marks, shows the first vowels, and undoes exactly', async () => {
+    const { putWords } = await import('../src/vocab/db');
+    const { vocabulary } = await import('../src/vocab/vocabulary');
+    const { placedMessage } = await import('../src/app/state');
+    const { settleFormTable } = await import('../src/forms/registry');
+    const { joinSameWords } = await import('../src/app/join-words');
+    const { shownForm } = await import('../src/vocab/shown-forms');
+    await putWords([
+      { language: 'ar', word: 'كَتَبَ', level: 2, changed: 3000 },
+      { language: 'ar', word: 'كتب', level: 4, changed: 1000 },
+      { language: 'ar', word: 'الدَّرْسَ', level: 1 },
+    ]);
+    settleFormTable('ar');
+    expect(await joinSameWords('ar')).toBe(1);
+    expect(vocabulary.saved('ar').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
+      { word: 'الدرس', level: 1 },
+      { word: 'كتب', level: 2 },
+    ]);
+    expect(shownForm('ar', 'كتب')).toBe('كَتَبَ');
+    expect(shownForm('ar', 'الدرس')).toBe('الدَّرْسَ');
+    expect(placedMessage.value?.message).toBe('Joined 1 Arabic word written with different vowel marks (“كتب”)');
+    await placedMessage.value!.undo!();
+    expect(vocabulary.saved('ar').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
+      { word: 'الدَّرْسَ', level: 1 },
+      { word: 'كتب', level: 4 },
+      { word: 'كَتَبَ', level: 2 },
+    ].sort((a, b) => a.word.localeCompare(b.word)));
+    expect(vocabulary.changedAt('ar', 'كتب')).toBe(1000);
+    expect(shownForm('ar', 'كتب')).toBe('كتب');
+  });
+
+  it('runs again for a language joined by the apostrophe rule only, and never twice for one version', async () => {
+    const { APOSTROPHES_JOINED_KEY, joinedVersion } = await import('../src/app/join-words');
+    const { keyVersion } = await import('../src/text/word-key');
+    localStorage.setItem(APOSTROPHES_JOINED_KEY, JSON.stringify({ fr: '2026-12-07T13:50:00.000Z' }));
+    expect(joinedVersion('fr')).toBe(1);
+    expect(joinedVersion('de')).toBe(0);
+    expect(keyVersion('fr')).toBe(2);
+    const { settleFormTable } = await import('../src/forms/registry');
+    const { joinSameWords } = await import('../src/app/join-words');
+    settleFormTable('fr');
+    await joinSameWords('fr');
+    expect(joinedVersion('fr')).toBe(2);
+  });
+
+  it('maps an older backup’s vowel marks away, keeping the vowels to show', async () => {
+    const { vocabulary } = await import('../src/vocab/vocabulary');
+    // Another tag of Arabic: the module's vocabulary still holds the test above's words.
+    await vocabulary.importRows([{ language: 'ar-EG', word: 'كَتَبَ', level: 2 }]);
+    await vocabulary.load('ar-EG');
+    expect(vocabulary.saved('ar-EG')).toEqual([{ word: 'كتب', level: 2 }]);
   });
 
   it('maps an older backup’s apostrophes to the straight one', async () => {

@@ -16,7 +16,7 @@ interface Props {
 export function NothingSaved({ lang, onClose }: Props): JSX.Element {
   const starter = reader.book.value ? null : starterBook(lang);
   const button = reader.book.value
-    ? { label: 'Go on reading', onClick: onClose }
+    ? { label: 'Continue reading', onClick: onClose }
     : starter
       ? { label: 'Start with a book', onClick: () => (onClose(), void openStarterBook(starter)) }
       : null;

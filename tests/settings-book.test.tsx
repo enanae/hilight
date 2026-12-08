@@ -113,25 +113,25 @@ describe('what taps and clicks do, on Reading', () => {
   it('on a phone, asks only what a tap does (R18)', () => {
     pointers('coarse');
     render(<ReadingPage onGo={() => {}} />);
-    expect(group('Taps')).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Clicks' })).toBeNull();
+    expect(group('When you tap a word')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'When you click a word' })).toBeNull();
   });
 
   it('with a mouse and no touch screen, asks only what a click does (R18)', () => {
     pointers('fine');
     render(<ReadingPage onGo={() => {}} />);
-    expect(screen.queryByRole('group', { name: 'Taps' })).toBeNull();
-    expect(group('Clicks')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'When you tap a word' })).toBeNull();
+    expect(group('When you click a word')).toBeTruthy();
   });
 
   it('changes what a tap and a click do in place (QM2)', () => {
     render(<ReadingPage onGo={() => {}} />);
     const cell = (row: string, name: string) => within(group(row)).getByRole('button', { name });
-    expect(cell('Taps', 'Definition').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(cell('Taps', 'Level'));
+    expect(cell('When you tap a word', 'Show definition').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(cell('When you tap a word', 'Set level'));
     expect(gestureScheme.value).toBe('ring');
-    expect(cell('Taps', 'Level').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(cell('Clicks', 'Level'));
+    expect(cell('When you tap a word', 'Set level').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(cell('When you click a word', 'Set level'));
     expect(clickChangesLevel.value).toBe(true);
     expect(gestureScheme.value).toBe('ring');
   });
@@ -187,7 +187,7 @@ describe('what the pages show, as the mockups draw them', () => {
   it('asks on Edits what books that don’t say their language are read as, and opens such books in it', () => {
     requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
-    expect(dialog().textContent).toContain('Books that don\'t say are read as');
+    expect(dialog().textContent).toContain('Books that don\'t say their language are read as');
     act(() => void (defaultBookLanguage.value = 'fr'));
     expect(chooseBookLanguage({ remembered: null, tag: null, sample: '', current: defaultBookLanguage.value ?? 'es' })).toEqual({ language: 'fr', source: 'current' });
   });

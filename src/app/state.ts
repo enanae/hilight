@@ -589,6 +589,8 @@ export interface DefinitionPopup {
   glossSource?: string;
   /** The form the online dictionary is asked for, when it differs from `word` (Chinese: the traditional form). */
   lookup?: string;
+  /** A verb saved under the verb it makes with its particle (anfangen): the two as printed ("fängt … an"). */
+  joined?: string;
   /** Where the word is on screen; the popup is placed next to it. */
   anchor: DOMRect;
   /** The word is in vertical text: the card goes beside its column. */
@@ -782,7 +784,7 @@ export const actionToast = signal<ActionToast | null>(null);
 // ─── Storage problems (see storage.ts), each said once per page load ─
 
 export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
-  unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. Back up your words in Settings › Data to keep them.",
+  unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.",
   full: "Your browser's storage is full, so new changes may not be saved.",
   'words-not-saved': 'Could not save your words. Back up before you close HiLight, so that you keep them.',
   'phrases-not-saved': 'Could not save your phrases. Back up before you close HiLight, so that you keep them.',

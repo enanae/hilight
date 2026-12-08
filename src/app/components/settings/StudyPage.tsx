@@ -6,6 +6,7 @@
  * second switch says). Practice: one sentence with an ink pill for saved
  * phrases, and one for where each level's words start (FS3).
  */
+import { wordKeyOf } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
@@ -136,7 +137,7 @@ function sampleTokens(lang: string): Token[] {
     .filter(Boolean)
     .map((piece) => {
       const printed = piece.replace(/[.,!?;:«»"“”。、]+$/, '');
-      return { printed, word: printed.toLowerCase(), vocab: true, after: piece.slice(printed.length) + ' ' };
+      return { printed, word: wordKeyOf(printed, lang), vocab: true, after: piece.slice(printed.length) + ' ' };
     });
 }
 
@@ -214,7 +215,7 @@ function TracedSentence(): JSX.Element {
       </p>
       {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
       <p class="try-hint">
-        {definitionShown.value === 'tap' ? 'On a phone: the word, then Show definition' : 'On a phone: the word and its definition'}
+        {definitionShown.value === 'tap' ? 'On a phone, you see the word first, then tap Show definition.' : 'On a phone, you see the word and its definition together.'}
       </p>
     </div>
   );
@@ -235,7 +236,7 @@ export function PracticeSentence(): JSX.Element {
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
-        Include saved phrases in practice{' '}
+        Saved phrases in practice:{' '}
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
         .
       </p>

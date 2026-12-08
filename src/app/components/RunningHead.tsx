@@ -62,7 +62,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
         class="running-head-title"
         aria-expanded={open}
         aria-controls="shelf"
-        title={open ? 'Close your books' : 'Your books'}
+        title={open ? 'Close recent books' : 'Recent books'}
         onClick={() => (shelfOpen.value = !open)}
       >
         {/* The book's own text: read in its language, and run right to left where it is written so. */}
@@ -71,7 +71,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
         </span>
         <Icon name="chevron-down" class={open ? 'running-head-caret open' : 'running-head-caret'} />
       </button>
-      <div id="shelf" class="shelf" role="group" aria-label="Your books" hidden={!open}>
+      <div id="shelf" class="shelf" role="group" aria-label="Recent books" hidden={!open}>
         {open && (
           <ul class="shelf-row">
             {inShelfOrder(shelf.value).map((book) => (

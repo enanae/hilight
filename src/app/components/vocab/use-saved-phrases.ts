@@ -1,4 +1,5 @@
 /** Vocabulary's saved phrases (VT9): loaded when the panel opens, filtered by level, search and "No translation", in the list's order. */
+import { searchFold } from '../../../text/word-key';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import type { Level } from '../../../types';
@@ -39,8 +40,13 @@ export function useSavedPhrases({ open, lang, search, filter, config, order }: P
   useEffect(() => {
     if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
   }, [open, lang]);
-  const query = search.trim().toLowerCase();
-  const matches = (p: SavedPhrase) => !query || [p.text, p.translation, p.definition?.text, p.definition?.head, p.sentence, p.note].some((t) => t?.toLowerCase().includes(query));
+  // The phrase's own words by the language's search fold (src/text/word-key.ts), the translation and definition by no language's rules.
+  const query = searchFold(search, lang);
+  const ownQuery = searchFold(search, 'und');
+  const matches = (p: SavedPhrase) =>
+    !query ||
+    [p.text, p.sentence, p.definition?.head].some((t) => t && searchFold(t, lang).includes(query)) ||
+    [p.translation, p.definition?.text, p.note].some((t) => t && searchFold(t, 'und').includes(ownQuery));
   const saved = useMemo(() => phraseStore.list(lang), [lang, version]);
   // The phrases with no translation, and those filled in while this view is on, so that a row just filled stays under the finger.
   const [missingOnly, setMissingOnly] = useState<ReadonlySet<string> | null>(null);

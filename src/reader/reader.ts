@@ -3,6 +3,7 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
+import { rememberShownForm } from '../vocab/shown-forms';
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
@@ -19,7 +20,7 @@ import { watchScroller } from './scroller-watch';
 import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { createSectionView, partEndBox, type SectionView } from './section-view';
+import { appText, createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
@@ -1179,6 +1180,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const noun = sectionNoun(b);
     // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
     const backward = vertical.value || rtl.value;
+    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl.value ? 'rtl' : 'ltr');
     start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
     startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
     end.textContent = goOnLabel(b, null, noun, backward);
@@ -1294,7 +1296,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
     const word = span.dataset.word;
-    if (word) await vocabulary.set(language, [{ word, level }]);
+    if (!word) return;
+    // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
+    if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
+    await vocabulary.set(language, [{ word, level }]);
   }
 
   function followLink(href: string): void {
@@ -1307,9 +1312,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** onClick is given where the button was on screen when pressed (see keepOnScreen). */
   function banner(doc: Document, className: string, onClick: (pressed: { keep: HTMLElement; line: number }) => void): HTMLElement {
-    const button = doc.createElement('button');
+    // The app's words, in its direction and language (appText); the row they sit in runs the way the book's pages go.
+    const button = appText(doc.createElement('button'));
     button.type = 'button';
-    button.className = `hl-banner ${className}`;
+    button.classList.add('hl-banner', className);
     button.hidden = true;
     // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
     button.tabIndex = -1;

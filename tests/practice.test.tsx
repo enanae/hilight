@@ -152,7 +152,7 @@ describe('practice: the start', () => {
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
     expect(localStorage.getItem('hilight-practice-size')).toBe('12');
     // Why it is fewer, without a count of what is due (R17).
-    expect(screen.getByText('Shorter: fewer words due now')).toBeTruthy();
+    expect(screen.getByText('This session is shorter because fewer words are due now.')).toBeTruthy();
     // "Most overdue first" names the order (story GT1), not a count of words due.
     expect(document.body.textContent).not.toMatch(/\d[\d,]*\s*(words?\s*)?(ready|due|overdue|waiting)\b/);
   });
@@ -307,7 +307,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all three$/);
+    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all three steps$/);
   });
 
   it('Back takes the last answer back: the card, its dot and its record are as they were', async () => {
@@ -388,11 +388,11 @@ describe('practice: three steps', () => {
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
     expect(endRows()).toEqual([
       'a1stays at Recognise',
-      'a2Recognise → Remember',
-      'a3Recognise → Remember',
-      'a4Recognise → Remember',
-      'a5Recognise → Remember',
-      'a6Recognise → Remember',
+      'a2moved from Recognise to Remember',
+      'a3moved from Recognise to Remember',
+      'a4moved from Recognise to Remember',
+      'a5moved from Recognise to Remember',
+      'a6moved from Recognise to Remember',
     ]);
   });
 
@@ -628,14 +628,14 @@ describe('phrases in practice (P9)', () => {
     await open();
     await start();
     await answer(true);
-    expect(cardText()).toContain('Phrase · fill in the gap');
+    expect(cardText()).toContain('Phrase: fill in the gap');
     expect(cardText()).not.toContain('de vez');
     expect(document.querySelector('.practice-sentence .practice-blank')?.getAttribute('aria-label')).toBe('hidden phrase');
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Think of the phrase, then tap to show it' })));
     expect(cardText()).toContain('de vez en cuando');
-    expect(cardText()).toContain('No translation yet');
+    expect(cardText()).toContain('No definition yet');
     expect(cardText()).not.toContain('No definition was saved');
-    expect(screen.getByRole('button', { name: 'Get it' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Get definition' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     // The reader's own definition is kept with the phrase.
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Add a definition' })));

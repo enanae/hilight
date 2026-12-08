@@ -16,7 +16,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, withoutAccents, wordsInSentencesWith } from '../../vocab/book-scan';
+import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { searchFold } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -250,8 +251,9 @@ export function VocabPanel(): JSX.Element {
   const phrasesFound = phrases.found;
 
   const query = normalizeWord(search, lang);
-  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź".
-  const foldedQuery = withoutAccents(query);
+  // Found by the search fold (src/text/word-key.ts): "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź",
+  // Arabic typed without vowel marks finds the word.
+  const foldedQuery = searchFold(search, lang);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
@@ -265,9 +267,9 @@ export function VocabPanel(): JSX.Element {
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
-    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && withoutAccents(w).includes(foldedQuery)) || noteMatches(w));
+    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search) : null), [index, search]);
+  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;
@@ -648,7 +650,7 @@ export function VocabPanel(): JSX.Element {
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
-    ...(showingPhrases ? [] : [{ label: 'Choose several', icon: 'check' as const, run: () => startChoosing() }]),
+    ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: () => startChoosing() }]),
     // Words with notes (R16 V3): offered once any word has one.
     ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
@@ -683,7 +685,7 @@ export function VocabPanel(): JSX.Element {
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
             <b>
-              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} chosen` : `${formatCount(chosen.size)} chosen`}
+              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} selected` : `${formatCount(chosen.size)} selected`}
             </b>
           </p>
           {!reviewing && (
@@ -800,7 +802,7 @@ export function VocabPanel(): JSX.Element {
           </p>
         )}
         {!showingPhrases && !search && order === 'frequent' && (
-          <p class="vt-info">Unknown words, most frequent from your place on</p>
+          <p class="vt-info">Unknown words from your place on, most frequent first</p>
         )}
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>
@@ -1029,7 +1031,7 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
         <span class="cell-label">All</span>
       </button>
       <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
-        <span class="cell-label">No translation ({count})</span>
+        <span class="cell-label">No definition ({count})</span>
       </button>
     </div>
   );
@@ -1148,7 +1150,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 /** Why the phrase list is empty. Placeholder text, for the writer. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
   if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
-  if (query) return `No phrases matching “${query}” in this filter.`;
+  if (query) return `No phrases match “${query}” with these filters.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
 }
@@ -1186,7 +1188,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       ? 'Unknown words are not saved in your vocabulary list.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
-  if (query) return `No words matching “${query}” in this filter.`;
+  if (query) return `No words match “${query}” with these filters.`;
   return 'No words match the current filters.';
 }
 
@@ -1196,7 +1198,7 @@ type MarkedFilter = 'you' | MarkedHow;
 const MARKED_HOW: readonly MarkedHow[] = ['read-past', 'rest-of-chapter', 'copy'];
 const MARKED_FILTERS: readonly PickOneOption<MarkedFilter>[] = [
   { value: 'you', label: 'By you' },
-  { value: 'read-past', label: 'Turned page', title: 'Marked when you turned the page' },
+  { value: 'read-past', label: 'By turning the page', title: 'Marked when you turned the page' },
   { value: 'rest-of-chapter', label: 'Rest of chapter', title: 'Marked with the rest of a chapter' },
   { value: 'copy', label: 'Backup', title: 'Came from a backup' },
 ];

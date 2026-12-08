@@ -750,7 +750,7 @@ describe('The end of a chapter', () => {
     expect(row.nextElementSibling!.classList.contains('hl-banner-row-end')).toBe(true);
     expect(shown.at(-1)).toBe(0);
     // "Go on to …" is the only button below the text.
-    expect([...row.nextElementSibling!.querySelectorAll('button')].map((b) => b.className)).toEqual(['hl-banner hl-end-banner']);
+    expect([...row.nextElementSibling!.querySelectorAll('button')].map((b) => b.className)).toEqual(['hl-app-text hl-banner hl-end-banner']);
   });
 
   it('takes the bottom row away at the end of the book', async () => {

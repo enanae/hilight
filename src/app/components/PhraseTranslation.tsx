@@ -47,7 +47,7 @@ export const STALLED_MS = 15_000;
  * with Try again and the link (R17: "Translating..." stayed for minutes, and a phrase was saved with nothing).
  */
 export const TRANSLATING_MS = 20_000;
-export const TRANSLATION_TOO_SLOW = 'The translation did not come. Try again, or open it in Google Translate.';
+export const TRANSLATION_TOO_SLOW = 'Could not get a translation. Try again, or open it in Google Translate.';
 
 /**
  * What the sheet's live region says for a state of the translation, or null to say nothing new: the progress of a

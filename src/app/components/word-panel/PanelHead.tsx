@@ -95,7 +95,7 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
       {canSpeak() && (
-        <button type="button" class="word-panel-say" aria-label="Hear it" title="Hear it" onClick={() => speak(say, lang)}>
+        <button type="button" class="word-panel-say" aria-label="Listen" title="Listen" onClick={() => speak(say, lang)}>
           <span aria-hidden="true">▶</span>
         </button>
       )}

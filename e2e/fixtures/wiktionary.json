@@ -95,7 +95,12 @@
           ]
         }
       ]
-    }
+    },
+    "fängt": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/fangen#German\" title=\"fangen\">fangen</a></i></span></span>"}]}]},
+    "fangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to catch", "examples": []}]}]},
+    "anfangen": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to begin, to start", "examples": []}]}]},
+    "wartet": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "<span class=\"form-of-definition use-with-mention\">third-person singular present of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"de\"><a rel=\"mw:WikiLink\" href=\"/wiki/warten#German\" title=\"warten\">warten</a></i></span></span>"}]}]},
+    "warten": {"de": [{"partOfSpeech": "Verb", "language": "German", "definitions": [{"definition": "to wait", "examples": []}]}]}
   },
   "notFound": {
     "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",

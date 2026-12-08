@@ -2,11 +2,13 @@
  * Vietnamese words of more than one syllable. Vietnamese writes a space
  * between syllables, not between words, so the browser's splitter gives "xe
  * đạp" (bicycle) as the two words "xe" and "đạp". With the word list in use,
- * syllables that together make a word of the list become one word, the longest
- * first, as Chinese words are found in CC-CEDICT: "xe đạp" is one word, saved
- * and looked up on Wiktionary under that form.
+ * syllables that together make a word of the list become one word: "xe đạp"
+ * is one word, saved and looked up on Wiktionary under that form. Where words
+ * of the list overlap ("học sinh" student, "sinh học" biology), the split is
+ * the one whose words are the most usual in the UD Vietnamese treebank, not
+ * the longest first (best-split.ts).
  *
- * The list (vietnamese-words-list.ts, about 20,000 words, 85 kB compressed) is
+ * The list (vietnamese-words-list.ts, about 20,000 words with counts, about 100 kB compressed) is
  * its own chunk, loaded when a Vietnamese book opens; until then, and if it
  * fails to load, each syllable is a word as before. Levels saved for single
  * syllables stay where they are: a joined word is a new word.
@@ -14,6 +16,8 @@
  * Matching ignores case and how the marks are stored (NFC or NFD); the
  * printed text is kept as it is.
  */
+import { bestSplit, parseWordCounts, type WordCounts } from './best-split';
+import { wordKeyOf } from './word-key';
 import type { Token } from './tokenizer';
 
 /** The most syllables a word of the list has. */
@@ -24,11 +28,11 @@ const BETWEEN_SYLLABLES = /^[  \t\r\n]$|^\r\n$/u;
 /** A space other than the plain one. */
 const OTHER_SPACE = /[^\S ]/u;
 
-let words: ReadonlySet<string> | null = null;
+let words: WordCounts | null = null;
 let loading: Promise<boolean> | null = null;
 
 /** Use this word list from now on; null goes back to one word per syllable. */
-export function setVietnameseWords(list: ReadonlySet<string> | null): void {
+export function setVietnameseWords(list: WordCounts | null): void {
   words = list;
 }
 
@@ -37,9 +41,9 @@ export function hasVietnameseWords(): boolean {
   return words !== null;
 }
 
-/** The list's text (one word per line) as a set. */
-export function parseVietnameseWords(text: string): Set<string> {
-  return new Set(text.split('\n').filter(Boolean));
+/** The list's text: one word per line, with its count in the corpus after a tab when known (best-split.ts). */
+export function parseVietnameseWords(text: string): WordCounts {
+  return parseWordCounts(text);
 }
 
 /**
@@ -64,40 +68,52 @@ export function loadVietnameseWords(): Promise<boolean> {
   return loading;
 }
 
-const keyOf = (text: string) => text.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/gu, ' ');
+const keyOf = (text: string) => wordKeyOf(text, 'vi').replace(/\s+/gu, ' ');
 
-/** How many tokens from `start` make the longest word of the list (an odd count: syllables and the spaces between), or 1. */
-function longestWord(tokens: readonly Token[], start: number, list: ReadonlySet<string>): number {
-  let best = 1;
-  let text = tokens[start]!.text;
-  for (let syllables = 2, end = start + 2; syllables <= MAX_SYLLABLES && end < tokens.length; syllables++, end += 2) {
-    const gap = tokens[end - 1]!;
-    const next = tokens[end]!;
-    if (gap.isWord || !BETWEEN_SYLLABLES.test(gap.text) || !next.isWord) break;
-    text += gap.text + next.text;
-    if (list.has(keyOf(text))) best = end - start + 1;
+/** Whether the token joins the syllable before it to the one after it: one space between two syllables. */
+const isGapInRun = (tokens: readonly Token[], index: number): boolean => {
+  const gap = tokens[index]!;
+  return !gap.isWord && BETWEEN_SYLLABLES.test(gap.text) && tokens[index - 1]?.isWord === true && tokens[index + 1]?.isWord === true;
+};
+
+/** How many tokens from `start` belong to its run of syllables: syllables and the single spaces between them. */
+function runLength(tokens: readonly Token[], start: number): number {
+  let end = start + 1;
+  while (end + 1 < tokens.length && isGapInRun(tokens, end)) end += 2;
+  return end - start;
+}
+
+/** One word token of syllables and the spaces between them. */
+function wordOf(parts: readonly Token[]): Token {
+  const text = parts.map((part) => part.text).join('');
+  if (parts.length === 1) return parts[0]!;
+  // Saved and looked up with one plain space between the syllables, however the book spaces them.
+  return OTHER_SPACE.test(text) ? { text, isWord: true, lemma: keyOf(text) } : { text, isWord: true };
+}
+
+/** The words of a run of syllables (and the spaces between them), split the best way the list allows (best-split.ts). */
+function splitRun(run: readonly Token[], list: WordCounts): Token[] {
+  const syllables = run.filter((_, index) => index % 2 === 0).map((token) => keyOf(token.text));
+  const sizes = bestSplit(syllables.length, MAX_SYLLABLES, (start, end) => syllables.slice(start, end).join(' '), list);
+  const out: Token[] = [];
+  let syllable = 0;
+  for (const size of sizes) {
+    if (syllable > 0) out.push(run[syllable * 2 - 1]!);
+    out.push(wordOf(run.slice(syllable * 2, (syllable + size) * 2 - 1)));
+    syllable += size;
   }
-  return best;
+  return out;
 }
 
 /** The tokens with the syllables of each word of the list joined into one word token. */
-export function joinVietnameseWords(tokens: Token[], list: ReadonlySet<string> | null = words): Token[] {
+export function joinVietnameseWords(tokens: Token[], list: WordCounts | null = words): Token[] {
   if (!list) return tokens;
   const out: Token[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    const count = token.isWord ? longestWord(tokens, i, list) : 1;
-    if (count === 1) {
-      out.push(token);
-      continue;
-    }
-    const text = tokens
-      .slice(i, i + count)
-      .map((part) => part.text)
-      .join('');
-    // Saved and looked up with one plain space between the syllables, however the book spaces them.
-    out.push(OTHER_SPACE.test(text) ? { text, isWord: true, lemma: keyOf(text) } : { text, isWord: true });
-    i += count - 1;
+  for (let i = 0; i < tokens.length; ) {
+    const count = tokens[i]!.isWord ? runLength(tokens, i) : 1;
+    if (count === 1) out.push(tokens[i]!);
+    else out.push(...splitRun(tokens.slice(i, i + count), list));
+    i += count;
   }
   return out;
 }

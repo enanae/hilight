@@ -6,5 +6,8 @@ HiLight word lists (files <lang>.txt.gz)
    Licence: Creative Commons Zero 1.0 Universal Public Domain Dedication (CC0 1.0,
    https://creativecommons.org/publicdomain/zero/1.0/), as stated in pythainlp/corpus/corpus_license.md.
    (PyThaiNLP's code is under the Apache License 2.0; its own word lists are CC0.)
+   Counts: from tnc_freq.txt of PyThaiNLP (same place, same commit), how often each word is found in the
+   Thai National Corpus, made by the PyThaiNLP project; also CC0 1.0 (pythainlp/corpus/corpus_license.md).
    Changes: only entries written wholly in Thai letters and marks were kept (no spaces, digits or Latin);
-   spellings were normalised to NFC, sorted and gzipped (tools/build-thai-words.mjs).
+   spellings were normalised to NFC, sorted and gzipped; counts were rounded to two significant figures and
+   given only for listed words and single Thai letters (tools/build-thai-words.mjs).

@@ -42,7 +42,7 @@ export function PhraseList({
                     <span class="visually-hidden">Has a note</span>
                   </span>
                 )}
-                <span class={'vb-row-gloss' + (definition ? '' : ' vb-row-gloss-missing')}>{definition ? definition.text : 'No translation yet'}</span>
+                <span class={'vb-row-gloss' + (definition ? '' : ' vb-row-gloss-missing')}>{definition ? definition.text : 'No definition yet'}</span>
               </span>
             </button>
             {missingView && <PhraseDefinitionLine row={row} addAlways class="vb-phrase-translation vt-phrase-missing" />}

@@ -46,8 +46,8 @@ describe('the line under the next page', () => {
     await vocabulary.load('es');
     await vocabulary.set('es', [{ word: 'niño', level: 2 }]);
     const roundTook = (word: string) => vocabulary.levelWord('es', word) === 'niño';
-    expect(unmarkedLine(page('niños', 'casa'), 'es', roundTook)).toBe('1 word in these lines is still unknown, down from 2 before this round. Few enough to learn as you read.');
-    expect(unmarkedLine(page('niños', 'casa'), 'es')).toBe('1 word in these lines is still unknown. Few enough to learn as you read.');
+    expect(unmarkedLine(page('niños', 'casa'), 'es', roundTook)).toBe('1 word in these lines is still unknown, down from 2 before this round. That is few enough to learn as you read.');
+    expect(unmarkedLine(page('niños', 'casa'), 'es')).toBe('1 word in these lines is still unknown. That is few enough to learn as you read.');
     expect(unmarkedLine(page('niños'), 'es', roundTook)).toBe('Every word in these lines has a level now. 1 had none before this round.');
   });
 });

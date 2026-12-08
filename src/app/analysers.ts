@@ -291,7 +291,7 @@ function conversionKey(language: string): string {
 
 function conversionMessage(language: string, count: number): string {
   const words = count === 1 ? 'word' : 'words';
-  if (language === 'zh') return `Wrote ${count} Chinese ${words} in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters`;
+  if (language === 'zh') return `Changed ${count} Chinese ${words} to ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters`;
   return count === 1 ? `Updated ${count} ${languageName(language)} word to dictionary form` : `Updated ${count} ${languageName(language)} words to dictionary forms`;
 }
 

@@ -15,6 +15,7 @@ Status marks:
 - **(gap)**: the rule is settled, but some screens do not follow it yet. Part 14 lists these.
 
 Related files:
+- [`design-guidelines.md`](design-guidelines.md): the principles behind these rules (external cognition, Norman, information design, direct manipulation, embodied interaction and more), each with a check question. Read it before any design round or audit.
 - [`design.md`](design.md): the technical detail of word marks, reader-defined levels, book type per script and the level menu. Its sections on colour values, the toolbar and the buttons are older than this guide. Where the two disagree, this guide wins.
 - [`interface-text.md`](interface-text.md): every piece of interface text.
 - [`numbers.md`](numbers.md): what each count means.

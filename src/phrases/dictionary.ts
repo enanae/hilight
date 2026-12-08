@@ -5,6 +5,7 @@
  * Spanish reflexive verb the pronoun goes after it ("se dio cuenta" finds "darse cuenta"). Only an entry of the phrase
  * itself counts: no other forms, search or parts (lookupExact).
  */
+import { wordKeyOf } from '../text/word-key';
 import { writtenWithoutSpaces } from '../text/script';
 import { lookupExact } from '../dictionary/lookup';
 import type { DictionaryEntry } from '../types';
@@ -17,7 +18,7 @@ const VERB_END = /(?:ar|er|ir|ír)$/;
 
 /** The forms a phrase is looked up under, in order, each once. */
 export function phraseCandidates(language: string, printed: string, words: readonly string[], formOf: (word: string) => string): string[] {
-  const asPrinted = printed.normalize('NFC').toLocaleLowerCase(language).replace(/\s+/g, ' ').trim();
+  const asPrinted = wordKeyOf(printed, language).replace(/\s+/g, ' ');
   const lemmas = words.map(formOf);
   // Japanese and Chinese write a phrase without spaces: "で雨やみを待つ", never "で 雨 やみ を 待つ" (R18).
   if (writtenWithoutSpaces(language)) return [...new Set([asPrinted.replace(/ /g, ''), words.join(''), lemmas.join('')])];

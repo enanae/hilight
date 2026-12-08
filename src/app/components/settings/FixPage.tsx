@@ -22,8 +22,8 @@ import { BookSection } from './parts';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 const CHINESE_OPTIONS = [
-  { value: 'tw', label: 'as in Taiwan' },
-  { value: 'cn', label: 'as on the mainland' },
+  { value: 'tw', label: 'Traditional characters (Taiwan)' },
+  { value: 'cn', label: 'Simplified characters (mainland China)' },
 ] as const;
 /** The two Korean and the two Japanese language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [
@@ -92,9 +92,9 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
             <InkPill name="Book language" question="What language is this book in?" options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} />.{' '}
           </>
         )}
-        Books that don't say are read as{' '}
+        Books that don't say their language are read as{' '}
         <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} />.{' '}
-        Look words up in <DictionaryPill />, and fetch them <FetchAheadPill /> before you read.
+        Look words up in <DictionaryPill />, and download definitions <FetchAheadPill /> before you read.
         {language.value === 'zh' && (
           <>
             {' '}Write Chinese words{' '}
