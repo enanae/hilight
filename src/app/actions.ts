@@ -82,6 +82,7 @@ import {
   markLearningAsked,
   modal,
   panel,
+  openVocabularyAt,
   referenceOpen,
   referenceSplit,
   rememberBookLanguage,
@@ -932,6 +933,42 @@ effect(() => {
 effect(() => {
   if (panel.value === 'vocab' || definition.value) return;
   untracked(() => markPressed(null));
+});
+
+/** The word whose card opened its Vocabulary word page on a computer (WP12): its card opens again when Vocabulary closes. */
+let openedFromCard: HTMLElement | null = null;
+
+/**
+ * "Open in Vocabulary" on a computer's word card (WP12): the card closes and the word's Vocabulary word page opens in
+ * the right-hand column, the book staying still. Closing Vocabulary (Esc) comes back to the same word, its card open.
+ */
+export function openCardInVocabulary(): void {
+  const span = pressedWordSpan();
+  const word = definition.value?.word;
+  if (!word) return;
+  closePopup();
+  openedFromCard = span;
+  openVocabularyAt(word, true);
+}
+
+effect(() => {
+  if (panel.value !== null) return;
+  const span = openedFromCard;
+  openedFromCard = null;
+  if (!span?.isConnected) return;
+  // The book widens again as Vocabulary closes: the card opens once the word has stopped moving, so that it opens at it.
+  let last = '';
+  let frames = 0;
+  const settle = () => {
+    if (!span.isConnected || untracked(() => definition.value) || panel.peek() !== null) return;
+    const box = span.getBoundingClientRect();
+    const now = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)}`;
+    if (now === last || ++frames > 60) return defineWord(span);
+    last = now;
+    requestAnimationFrame(() => requestAnimationFrame(settle));
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settle);
+  else defineWord(span);
 });
 
 /**

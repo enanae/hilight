@@ -1730,6 +1730,19 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* A computer's word card ends its head with Open in Vocabulary (WP12), as the low word panel's line does (WP3). */
+.word-panel-head > .word-panel-open {
+  flex: none;
+  width: 36px;
+  min-height: 36px;
+  margin-inline-start: auto;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-head > .word-panel-open svg {
+  width: 18px;
+  height: 18px;
+}
 /* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
 .word-panel-low-open {
   flex: none;

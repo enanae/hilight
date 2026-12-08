@@ -499,3 +499,22 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   await page.click(open.x, open.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the page, with Back to the book' });
 }
+
+export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {
+  // Word panel round (WP12): the card's Open in Vocabulary opens the word's Vocabulary word page in the right-hand
+  // column, the book staying still; Escape closes Vocabulary and the same word's card opens again.
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card' });
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('.vt-word-sheet, .vocab-panel [aria-label="casa"], .vt-sheet') !== null, { message: 'the Vocabulary word page of casa' });
+  await wait(page, 500);
+  await page.screenshot('/tmp/wp12-laptop.png');
+  assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), before, 'the book stays still');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popupLabel?.() === 'Definition of casa' || window.__e2e.popup()?.textContent.includes('house'), { message: 'back on casa, its card open' });
+}
