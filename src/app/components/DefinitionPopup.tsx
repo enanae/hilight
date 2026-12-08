@@ -65,7 +65,7 @@ import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { useSheetDrag } from './use-sheet-drag';
-import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -167,7 +167,7 @@ export function DefinitionPopup() {
   if (phrase && spot) phraseLeft.current = chosenHere ? { spot, height: chosenHere } : null;
   lastSurface.current = surface ? { anchor: surface.anchor, spot, height: chosenHere } : null;
   // A word's sheet on a phone is low or the page it grows into (WP7): a size kept from before as the whole panel is the page.
-  const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : chosenHere === 'default' && popup ? 'large' : (chosenHere ?? 'low');
+  const sheetHeight: SheetHeight = chosenHere === 'full' && popup ? 'full' : chosenHere === 'large' ? 'large' : !lowFits ? 'default' : chosenHere === 'default' && popup ? 'large' : (chosenHere ?? 'low');
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   /**
    * `keepLow`: the drag began on the low line, which stays drawn until the finger lifts (see moveDrag).
@@ -240,7 +240,7 @@ export function DefinitionPopup() {
   /** The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low. */
   const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2]) => {
     const kept = pageFor.current;
-    if (kept && surface && kept.anchor === surface.anchor && sheetHeight === 'large') return kept.height;
+    if (kept && surface && kept.anchor === surface.anchor && isPage(sheetHeight)) return kept.height;
     const height = pageSheetHeight(room, area, word);
     if (surface) pageFor.current = { anchor: surface.anchor, height, revealed: false };
     return height;
@@ -292,7 +292,8 @@ export function DefinitionPopup() {
       // The low sheet (LP1): as tall as its line, its state line and its band, on the bottom of the room, so that a
       // state line coming makes it grow upwards only (LP5).
       const maxHeight = Math.max(0, room.bottom - room.top - GAP);
-      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet, cramped: false, large: keptPage(room, area, word), ...(restFloor.current > 0 && { rest: restFloor.current }) });
+      const large = keptPage(room, area, word);
+      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet, cramped: false, large, full: popup ? fullPageHeight(room, large) : undefined, ...(restFloor.current > 0 && { rest: restFloor.current }) });
     }
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
@@ -329,7 +330,8 @@ export function DefinitionPopup() {
       if (rest !== undefined) restFloor.current = rest;
       // A word's sheet on a phone grows into the page that stops under the word's line (WP8).
       const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word) : largeSheetHeight(room, area, maxHeight);
-      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, ...(rest !== undefined && { rest }) });
+      const full = !surface.vertical && lowFits && popup ? fullPageHeight(room, large) : undefined;
+      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, full, ...(rest !== undefined && { rest }) });
     } else {
       // A word's card asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
       // a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
@@ -648,7 +650,7 @@ export function DefinitionPopup() {
       page.revealed = true;
       reveal();
     }
-    if (sheetHeight === 'large' || pose || noting || placement.overKeyboard) return;
+    if (isPage(sheetHeight) || pose || noting || placement.overKeyboard) return;
     const height = el.getBoundingClientRect().height;
     const changed = drawnFor.current !== surface?.anchor || Math.abs(height - shownHeight.current) > 0.5;
     shownHeight.current = height;
@@ -735,7 +737,9 @@ export function DefinitionPopup() {
   // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
   useBackCloses(surface !== null && asSheet(), close);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
-  useBackCloses(lowFits && popup !== null && sheetHeight === 'large', () => settleSheet('low'));
+  useBackCloses(lowFits && popup !== null && isPage(sheetHeight), () => settleSheet('low'));
+  // From the whole page, a step back first brings it to the stop under the word's line, where the book shows again.
+  useBackCloses(lowFits && popup !== null && sheetHeight === 'full', () => settleSheet('large'));
 
   /** The word is above the screen's top or under the sheet's top. */
   const wordOutOfSight = () => {
@@ -753,7 +757,7 @@ export function DefinitionPopup() {
     const before = wasHeight.current;
     if (!anchor || !popup || !lowFits) cameBack.current = null;
     else if (before?.anchor !== anchor) cameBack.current = null;
-    else if (before.height === 'large' && sheetHeight === 'low') cameBack.current = anchor;
+    else if (isPage(before.height) && sheetHeight === 'low') cameBack.current = anchor;
     wasHeight.current = anchor ? { anchor, height: sheetHeight } : null;
   }, [surface?.anchor, sheetHeight, popup !== null, lowFits]);
   useEffect(() => {
@@ -893,7 +897,7 @@ export function DefinitionPopup() {
 
   // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
   // the page is open, so that a word looked up in passing costs no fetch.
-  const pageWord = popup !== null && lowFits && placement?.sheet && sheetHeight === 'large' && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
+  const pageWord = popup !== null && lowFits && placement?.sheet && isPage(sheetHeight) && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
   const extras = usePageExtras(language.value, pageWord, null);
   const page = pageWord !== null ? { word: pageWord, extras } : null;
 
@@ -934,7 +938,7 @@ export function DefinitionPopup() {
             // Not passed on to the shortcuts, which close the popup on any other key.
             event.preventDefault();
             event.stopPropagation();
-            const to = heightBeside(sheetHeight, event.key === 'ArrowUp' ? 1 : -1, lowFits, popup !== null);
+            const to = heightBeside(sheetHeight, event.key === 'ArrowUp' ? 1 : -1, lowFits, popup !== null, placement.full !== undefined);
             if (to !== sheetHeight) settleSheet(to);
           }}
         />
@@ -954,7 +958,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && isPage(sheetHeight) && 'hl-popup-sheet-large', placement?.sheet && sheetHeight === 'full' && 'hl-popup-sheet-full', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}

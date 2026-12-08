@@ -516,3 +516,41 @@ export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popupLabel?.() === 'Definition of casa' || window.__e2e.popup()?.textContent.includes('house'), { message: 'back on casa, its card open' });
 }
+
+export async function thePagePullsOnUpToTheWholeScreenAndBackStepsDown(ctx) {
+  // Ane, 8 Dec: "the word pane cannot be pulled up to fill the whole screen". The page stops first under the word's
+  // line; a further pull takes it up to the whole room between the bars, and the back gesture or a pull down comes
+  // back one stop at a time.
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 4);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const under = await sheet(page);
+  assert.equal(under.low, false, 'dragged up, the page');
+  const word = await page.wordRect('casa', 4);
+  assert.ok(word.y < under.top, `the page stops under the word's line (word ${word.y}, page top ${under.top})`);
+  await drag(page, under.handle.x, under.handle.y, -400);
+  const whole = await sheet(page);
+  assert.ok(whole.height > under.height + 40, `pulled on, the page grows past the word (${under.height} -> ${whole.height})`);
+  // The book's name keeps its bar (as Vocabulary's own page does on a phone); the page takes everything under it.
+  assert.ok(whole.top <= 48, `the page takes the whole room below the book's name (top ${whole.top})`);
+  assert.ok(await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-sheet-full')), 'the whole page is marked as such');
+  samePlace(under.levels, whole.levels, 'the levels stay put at the whole page');
+  await page.evaluate(() => history.back());
+  await wait(page, 700);
+  const stepped = await sheet(page);
+  assert.equal(stepped.low, false, 'one step back: still the page');
+  assert.ok(Math.abs(stepped.height - under.height) < 2, `one step back: the stop under the word's line (${stepped.height} vs ${under.height})`);
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'a second step back: low' });
+  // A pull down from the whole page comes back to the stop under the word.
+  const again = await sheet(page);
+  await drag(page, again.handle.x, again.handle.y, -1200);
+  const top = await sheet(page);
+  assert.ok(top.height > under.height + 40, `a long pull from low goes on to the whole page (${top.height})`);
+  await drag(page, top.handle.x, top.handle.y, (top.height - under.height) * 0.9);
+  const down = await sheet(page);
+  assert.ok(Math.abs(down.height - under.height) < 2 && !down.low, `pulled down from the whole page, the stop under the word (${down.height})`);
+}

@@ -589,6 +589,20 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* A definition takes two lines inside its circle before it is cut, so that "while colliding together" reads
+   "while colliding / together" and not "while col…" (Ane, 8 Dec). Within four fifths of the circle's width, where
+   the round edge still leaves room. */
+.vb-node-gloss {
+  display: -webkit-box;
+  max-width: 80%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .vb-node-hanja b {
   color: var(--text);
 }
