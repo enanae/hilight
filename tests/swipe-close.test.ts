@@ -24,7 +24,10 @@ describe('swipe down to close', () => {
   beforeEach(() => {
     root = document.createElement('div');
     list = document.createElement('div');
-    root.append(list);
+    // A panel shows its handle where it can be swiped down (a sheet on a phone).
+    const handle = document.createElement('div');
+    handle.className = 'frame-handle';
+    root.append(handle, list);
     document.body.append(root);
     close = vi.fn();
     stop = listenForSwipeDown(root, close);
@@ -32,6 +35,13 @@ describe('swipe down to close', () => {
   afterEach(() => {
     stop();
     root.remove();
+  });
+
+  it('leaves a panel with no handle shown (a column beside the book) to its scroll', () => {
+    root.querySelector('.frame-handle')!.remove();
+    swipe(list, { x: 100, y: 100 }, { x: 110, y: 100 + SWIPE_PX + 10 });
+    expect(close).not.toHaveBeenCalled();
+    expect(root.style.translate).toBe('');
   });
 
   it('closes on a straight swipe down from the top', () => {

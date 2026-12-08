@@ -162,3 +162,28 @@ export async function aSettingsPageTurnsWithASidewaysSwipeAndScrollsWithADragUp(
   await heldStill(page, 'Settings page');
   await page.close();
 }
+
+/**
+ * On an iPad Sort is a column beside the book, with no handle: a finger dragged down on its "Review before saving"
+ * list scrolls, and never closes Sort (R21, stefan-4: Sort closed while the list was being scrolled).
+ */
+export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
+  const page = await ctx.newPage({ width: 820, height: 1180, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await page.openPlace('Sort');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  for (let i = 0; i < 6; i++) await page.clickButton('Know it');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Review before saving'), { message: 'the check' });
+  await settle(page);
+  const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#practice-column .sort')));
+  await fingerDrag(page, { x: list.x, y: list.y - 150 }, 0, 300);
+  await settle(page, 800);
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')?.innerText.includes('Review before saving')), 'Sort is still open at the check');
+  await page.close();
+}
