@@ -7,8 +7,8 @@ import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 
 const KEY = 'hilight-low-panel-height';
-/** The low panel's height on a 375 × 812 phone with the default text size, until it has been drawn once. */
-const FIRST_GUESS = 206;
+/** The low panel's height on a 375 × 812 phone with the default text size, until it has been drawn once: 206 px, and 47 px more since the row of Listen, Translate the sentence and Fix (WP2). */
+const FIRST_GUESS = 253;
 /** A change smaller than this is the same height: the page is not laid out again for it. */
 const SAME = 1;
 
