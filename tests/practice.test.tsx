@@ -633,9 +633,9 @@ describe('phrases in practice (P9)', () => {
     expect(document.querySelector('.practice-sentence .practice-blank')?.getAttribute('aria-label')).toBe('hidden phrase');
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Think of the phrase, then tap to show it' })));
     expect(cardText()).toContain('de vez en cuando');
-    expect(cardText()).toContain('No translation yet');
+    expect(cardText()).toContain('No definition yet');
     expect(cardText()).not.toContain('No definition was saved');
-    expect(screen.getByRole('button', { name: 'Get it' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Get definition' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     // The reader's own definition is kept with the phrase.
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Add a definition' })));

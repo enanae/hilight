@@ -56,7 +56,7 @@ const assumedSlip = () => {
   };
 };
 
-/** The sheet "This book, as HiLight read it", as the reader sees it. */
+/** The sheet "Book details", as the reader sees it. */
 const sheet = () => {
   const root = document.querySelector('#book-as-read.open');
   if (!root) return null;
@@ -91,7 +91,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-change')));
   await page.click(change.x, change.y);
   assert.deepEqual(await page.waitFor(sheet, { message: 'the sheet' }), {
-    heading: 'This book, as HiLight read it',
+    heading: 'Book details',
     title: 'El reloj de la montaña',
     language: ['*Spanish', 'English'],
     other: 'Other…',

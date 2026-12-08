@@ -26,7 +26,7 @@ async function keep(row: SavedPhrase, found: Found): Promise<void> {
 /** Why the phrase has none, said in the list (the past offline reason is now's). */
 export function missingText(reason: NoTranslation | null, language: string): string {
   // Placeholder text, for the writer.
-  return reason ? `No translation yet: ${reasonText(reason, languageName(language))}` : 'No translation yet';
+  return reason ? `No definition yet: ${reasonText(reason, languageName(language))}` : 'No definition yet';
 }
 
 const stop = (event: Event) => event.stopPropagation();
@@ -121,7 +121,7 @@ export function PhraseDefinitionLine({
           {!box && (
             <span class="phrase-definition-actions" onClick={stop}>
               <button type="button" class="panel-button" disabled={getting.kind === 'looking'} onClick={() => void getIt()}>
-                Get it
+                Get definition
               </button>
               {(addAlways || nothing || getting.kind === 'offline') && add}
             </span>

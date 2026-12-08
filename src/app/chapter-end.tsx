@@ -795,7 +795,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const from = entry?.start?.known ?? null;
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
-      <p class="hl-end-fin">Fin</p>
+      <p class="hl-end-fin">The End</p>
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>

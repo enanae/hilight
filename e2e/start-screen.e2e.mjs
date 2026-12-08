@@ -41,7 +41,7 @@ export async function recentBookReopensWhereItWasLeft(ctx) {
   await closeBook(page);
 
   // The book read last is the large one, gone on with by Continue.
-  await page.clickButton('Go on reading', { within: '.start-current' });
+  await page.clickButton('Continue reading', { within: '.start-current' });
   await page.waitForBook();
   assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('#cap2') !== null), 'the book opens at chapter 2, where it was left');
 }
@@ -174,7 +174,7 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   const before = await firstWord(page);
   for (const time of ['first', 'second', 'third']) {
     await closeBook(page);
-    await page.clickButton('Go on reading', { within: '.start-current' });
+    await page.clickButton('Continue reading', { within: '.start-current' });
     await page.waitForBook();
     await tallWordBoxes();
     await new Promise((done) => setTimeout(done, 800));

@@ -1321,7 +1321,7 @@ const SCENES = [
         // The start page is behind the shelf's "More books" now (no Close book on the desk).
         await page.moreBooks();
         ctx.current = null;
-        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Go on reading' });
+        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
         await pause(page, 300);
         await ctx.capture('start-returning');
       } else {

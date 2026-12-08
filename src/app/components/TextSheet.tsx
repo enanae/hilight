@@ -89,8 +89,8 @@ function closeTextSheet(): void {
 }
 
 const DIRECTIONS: { value: Direction; label: string; word: string }[] = [
-  { value: 'down', label: 'Down, right to left', word: '縦書き' },
-  { value: 'across', label: 'Across', word: '横書き' },
+  { value: 'down', label: 'Vertical, right to left', word: '縦書き' },
+  { value: 'across', label: 'Horizontal', word: '横書き' },
 ];
 
 /**

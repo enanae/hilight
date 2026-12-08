@@ -116,7 +116,7 @@ describe('a returning reader', () => {
 
   it('goes on with the book read last with one tap, and reopens another from its row', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Go on reading' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);

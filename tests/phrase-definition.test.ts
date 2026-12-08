@@ -97,10 +97,10 @@ describe("a phrase's dictionary forms (PD2)", () => {
 
 describe('why there is no translation (PD3)', () => {
   it('says why in plain words, and after saving what happens next', () => {
-    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('No translation yet: download needed (42 MB).');
-    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('No translation yet: download needed (42 MB). It is added after the download.');
-    expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('No translation yet: you are offline. It is added when you are back online.');
-    expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('No translation yet: no translator for Norwegian in this browser.');
+    expect(noTranslationLine({ kind: 'download', mb: 42.1 }, 'Spanish', false)).toBe('No definition yet: download needed (42 MB).');
+    expect(noTranslationLine({ kind: 'download', mb: 42 }, 'Spanish', true)).toBe('No definition yet: download needed (42 MB). It is added after the download.');
+    expect(noTranslationLine({ kind: 'offline' }, 'Spanish', false)).toBe('No definition yet: you are offline. It is added when you are back online.');
+    expect(noTranslationLine({ kind: 'none' }, 'Norwegian', true)).toBe('No definition yet: no translator for Norwegian in this browser.');
     // The small panel's line: short enough for one phone line beside Ignore.
     expect(shortLine({ kind: 'download', mb: 42.1 }, 'Spanish')).toBe('Download needed (42 MB)');
     expect(shortLine({ kind: 'download', mb: null }, 'Spanish')).toBe('Download needed');

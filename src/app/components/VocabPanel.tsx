@@ -650,7 +650,7 @@ export function VocabPanel(): JSX.Element {
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
-    ...(showingPhrases ? [] : [{ label: 'Choose several', icon: 'check' as const, run: () => startChoosing() }]),
+    ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: () => startChoosing() }]),
     // Words with notes (R16 V3): offered once any word has one.
     ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
@@ -1076,7 +1076,7 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
         <span class="cell-label">All</span>
       </button>
       <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
-        <span class="cell-label">No translation ({count})</span>
+        <span class="cell-label">No definition ({count})</span>
       </button>
     </div>
   );
@@ -1243,7 +1243,7 @@ type MarkedFilter = 'you' | MarkedHow;
 const MARKED_HOW: readonly MarkedHow[] = ['read-past', 'rest-of-chapter', 'copy'];
 const MARKED_FILTERS: readonly PickOneOption<MarkedFilter>[] = [
   { value: 'you', label: 'By you' },
-  { value: 'read-past', label: 'Turned page', title: 'Marked when you turned the page' },
+  { value: 'read-past', label: 'By turning the page', title: 'Marked when you turned the page' },
   { value: 'rest-of-chapter', label: 'Rest of chapter', title: 'Marked with the rest of a chapter' },
   { value: 'copy', label: 'Backup', title: 'Came from a backup' },
 ];

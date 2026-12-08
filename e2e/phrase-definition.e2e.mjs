@@ -98,7 +98,7 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
     return { out, title: gloss.title };
   });
   assert.deepEqual(Object.values(fits.out), [true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
-  assert.match(fits.title, /^No translation yet: download needed \(\d+ MB\)\.$/, 'the whole line is kept as its title');
+  assert.match(fits.title, /^No definition yet: download needed \(\d+ MB\)\.$/, 'the whole line is kept as its title');
   assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
   // Picking a level saves it at once, and the line adds what happens next.
   await pickLevel(page, 'Learning');
@@ -217,28 +217,28 @@ export async function wordListShowsWhatIsMissing(ctx) {
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 4, { message: 'four phrases' });
   const rows = await listRows(page);
-  // One line per phrase (VT9): its definition, or "No translation yet"; why, and Get it, are in No translation.
+  // One line per phrase (VT9): its definition, or "No definition yet"; why, and Get it, are in No translation.
   assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite of', 'a filled row: the definition');
-  assert.equal(rows.find((r) => r.id === 'la sal del mar').line, 'No translation yet');
-  // "All | No translation (2)": only the two with none, each with Get it and Add a definition.
+  assert.equal(rows.find((r) => r.id === 'la sal del mar').line, 'No definition yet');
+  // "All | No definition (2)": only the two with none, each with Get it and Add a definition.
   const filter = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-missing-filter button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`));
-  assert.deepEqual(filter, ['All:true', 'No translation (2):false']);
-  const before = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No translation (2)', document.querySelector('#vocab-panel'))));
-  await page.clickButton('No translation (2)', { within: '#vocab-panel' });
+  assert.deepEqual(filter, ['All:true', 'No definition (2):false']);
+  const before = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No definition (2)', document.querySelector('#vocab-panel'))));
+  await page.clickButton('No definition (2)', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 2, { message: 'the two with none' });
-  const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No translation (2)', document.querySelector('#vocab-panel'))));
+  const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No definition (2)', document.querySelector('#vocab-panel'))));
   assert.ok(Math.abs(after.x - before.x) < 1 && Math.abs(after.y - before.y) < 1, 'the pressed button stays under the finger');
-  assert.match((await listRows(page)).find((r) => r.id === 'a menudo').line, /Get itAdd a definition$/);
+  assert.match((await listRows(page)).find((r) => r.id === 'a menudo').line, /Get definitionAdd a definition$/);
   // Get it on a phrase the dictionary has: its entry, labelled, and the row stays in the view.
   await page.evaluate(() => {
     const row = [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'a menudo');
-    [...row.querySelectorAll('button')].find((b) => b.textContent === 'Get it').click();
+    [...row.querySelectorAll('button')].find((b) => b.textContent === 'Get definition').click();
   });
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'a menudo')?.textContent.includes('Dictionary'), {
     message: 'a menudo got its entry',
   });
   assert.equal((await listRows(page)).find((r) => r.id === 'a menudo').line, 'often, frequentlyDictionary');
-  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vb-missing-filter button[aria-pressed="true"]')?.textContent), 'No translation (1)');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vb-missing-filter button[aria-pressed="true"]')?.textContent), 'No definition (1)');
   // Add a definition in the row: a box, kept as Yours.
   await page.evaluate(() => {
     const row = [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'la sal del mar');
@@ -290,8 +290,8 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   assert.ok(gap.includes('Think of the phrase, then tap to show it'));
   assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label')), 'hidden phrase');
   await page.clickButton('Think of the phrase, then tap to show it', { within: '.practice' });
-  await page.waitFor(() => document.querySelector('.practice-card')?.textContent.includes('No translation yet'), { message: 'the back' });
+  await page.waitFor(() => document.querySelector('.practice-card')?.textContent.includes('No definition yet'), { message: 'the back' });
   const back = await page.evaluate(() => document.querySelector('.practice-card').textContent);
-  assert.ok(back.includes('Get it') && back.includes('Add a definition'), back);
+  assert.ok(back.includes('Get definition') && back.includes('Add a definition'), back);
   assert.ok(!back.includes('No definition was saved'));
 }

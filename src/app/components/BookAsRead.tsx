@@ -18,7 +18,7 @@ import { PickOne } from './PickOne';
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
 /** Placeholder text, for the writer. */
-const TITLE = 'This book, as HiLight read it';
+const TITLE = 'Book details';
 const FIRST_PAGE = 'The first page';
 const STORY_START = 'Where the story starts';
 const LAST_PAGE = 'The last page';

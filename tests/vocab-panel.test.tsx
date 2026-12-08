@@ -131,7 +131,7 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Choose several', 'Export your words']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Export your words']);
   });
 
   it('filters by level', async () => {
