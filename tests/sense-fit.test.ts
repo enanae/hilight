@@ -21,6 +21,10 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(est, 'The wind came from the east.', 'en')).toBe(0);
   });
 
+  it('matches a meaning made only of small words by them: "Ein Elefant" is "An elephant", the article, not the numeral', () => {
+    expect(senseFittingTranslation(['one', 'the same', 'a, an'], 'An elephant wants to drink water.', 'en')).toBe(2);
+  });
+
   it('finds no fit when the translation shares no word', () => {
     expect(senseFittingTranslation(['house, home', 'household, family'], 'Marta lived by the river.', 'en')).toBe(-1);
   });

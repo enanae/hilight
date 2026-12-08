@@ -152,10 +152,40 @@ async function selectPhrase(page, phrase) {
   return found;
 }
 
+/** The checker's own translations of the book's sentences into English (tools/first-page-check/translations/<lang>.json), or null. */
+function translationsFor(lang) {
+  const path = new URL(`../tools/first-page-check/translations/${lang}.json`, import.meta.url).pathname;
+  return process.env.FIRST_PAGE_NO_TRANSLATIONS || !existsSync(path) ? null : JSON.parse(readFileSync(path, 'utf8'));
+}
+
+/**
+ * A stand-in for the browser's translator, ready without a download, that answers from the checker's translations,
+ * so that the panel picks the definition that fits the sentence as it does on a device that translates. Text it has
+ * no translation for is listed in window.__untranslated.
+ */
+function translatorStandIn(translations) {
+  return `(() => {
+    const pairs = Object.entries(${JSON.stringify(translations)}).sort((a, b) => b[0].length - a[0].length);
+    window.__untranslated = [];
+    const translate = async (text) => {
+      let out = text.replace(/\s+/g, ' ').trim();
+      for (const [from, to] of pairs) out = out.split(from).join(to);
+      if (out === text.replace(/\s+/g, ' ').trim()) window.__untranslated.push(text);
+      return out;
+    };
+    Object.defineProperty(globalThis, 'Translator', { configurable: true, value: {
+      availability: async () => 'available',
+      create: async () => ({ translate }),
+    } });
+  })();`;
+}
+
 async function checkLanguage(ctx, lang, dictionary, out) {
   const target = Number(process.env.FIRST_PAGE_WORDS ?? 230);
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
   page.answerOutside(dictionary.answerer());
+  const translations = translationsFor(lang);
+  if (translations) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: translatorStandIn(translations) });
   await page.goto(ctx.appUrl);
   await page.evaluate((l) => {
     localStorage.setItem('hilight-tap-changes-level', 'off');
@@ -251,7 +281,8 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   }
   for (const phrase of phrasesWanted) phrases.push({ phrase, error: 'not reached' });
   dictionary.save();
-  writeFileSync(join(out.dir, `${lang}.json`), JSON.stringify({ lang, keys: keys.size, words, phrases, missing: [...dictionary.missing], errors: page.errors }, null, 1));
+  const untranslated = await page.evaluate(() => [...new Set(window.__untranslated ?? [])]);
+  writeFileSync(join(out.dir, `${lang}.json`), JSON.stringify({ lang, keys: keys.size, words, phrases, missing: [...dictionary.missing], untranslated, errors: page.errors }, null, 1));
   console.log(`  ${lang}: done, ${words.length} printed forms, ${keys.size} keys, ${phrases.length} phrases, ${dictionary.missing.size} answers missing`);
   await page.close();
 }

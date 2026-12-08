@@ -57,12 +57,12 @@ function words(text: string): string[] {
   });
 }
 
-/** The words of a meaning that can be matched: what is outside brackets, without filler, as base forms. */
+/** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler, as base forms. */
 function meaningWords(meaning: string, english: boolean): string[] {
-  const outside = meaning.replace(/\([^)]*\)/g, ' ');
-  return words(outside)
-    .filter((w) => !english || !FILLER.has(w) || w === 'be')
-    .map((w) => (english ? englishBase(w) : w));
+  const outside = words(meaning.replace(/\([^)]*\)/g, ' '));
+  const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
+  // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
+  return (telling.length > 0 ? telling : outside).map((w) => (english ? englishBase(w) : w));
 }
 
 /**
