@@ -21,6 +21,7 @@
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
  * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (style.css --top-blur)
+ * --css              a style sheet laid over the app's own, after it loads: for trying out a look on the real screens
  * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
  *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
  *
@@ -71,6 +72,7 @@ function parseArgs(argv) {
     else if (arg === '--forced-colors') options.forcedColors = true;
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
+    else if (arg === '--css') options.css = readFileSync(resolve(value()), 'utf8');
     else if (arg === '--theme') {
       options.theme = value();
       if (!['light', 'sepia', 'dark'].includes(options.theme)) throw new Error('--theme: light, sepia or dark');
@@ -184,6 +186,17 @@ const CATALOG = [
   ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
   ['panel-low', 'panel-low', ['phone'], 'Story LP1: the low word sheet a phone opens with: one line (the word, its dictionary form, the definition), the levels and ‹ Close ›.'],
   ['panel-low-marked', 'panel-low-marked', ['phone'], "Story MA1: the low sheet after a mark has moved it on: the word just marked and Undo on the top row, the sheet's height unchanged."],
+  ['layers-reading', 'layers-reading', ['desktop'], 'Layers: the page with nothing open.'],
+  ['layers-menu', 'layers-menu', ['desktop'], 'Layers: the menu open from the footline.'],
+  ['layers-text', 'layers-text', ['desktop'], 'Layers: Text open.'],
+  ['layers-contents', 'layers-contents', ['desktop'], 'Layers: Contents open.'],
+  ['layers-sort', 'layers-sort', ['desktop'], 'Layers: Sort open.'],
+  ['layers-vocab', 'layers-vocab', ['desktop'], 'Layers: Vocabulary open on its list.'],
+  ['layers-vocab-word', 'layers-vocab-word', ['desktop'], 'Layers: a word opened from the Vocabulary list.'],
+  ['layers-settings', 'layers-settings', ['desktop'], 'Layers: Settings open.'],
+  ['layers-settings-inner', 'layers-settings-inner', ['desktop'], 'Layers: one step into Settings (Text).'],
+  ['layers-practice', 'layers-practice', ['desktop'], 'Layers: Practice open.'],
+  ['layers-word', 'layers-word', ['desktop'], 'Layers: the word card at a word.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -1314,6 +1327,76 @@ const SCENES = [
     },
   },
   {
+    name: 'layers',
+    keys: ['layers-reading', 'layers-menu', 'layers-text', 'layers-contents', 'layers-sort', 'layers-vocab', 'layers-vocab-word', 'layers-settings', 'layers-settings-inner', 'layers-practice', 'layers-word'],
+    sizes: ['desktop'],
+    async run(page, ctx) {
+      const shot = async (key, fn) => {
+        try {
+          await fn();
+          await pause(page, 350);
+          if (process.env.LAYERS_EVAL) console.log(key, await page.evaluate(process.env.LAYERS_EVAL));
+          await ctx.capture(key);
+        } catch (error) {
+          ctx.skip(key, String(error.message).split('\n')[0]);
+        }
+        for (let i = 0; i < 3; i++) {
+          await page.key('Escape');
+          await pause(page, 120);
+        }
+        await page.evaluate(() => document.querySelector('#footline .footline-row[aria-label="Close"]')?.click());
+        await pause(page, 200);
+      };
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await shot('layers-reading', async () => {});
+      await shot('layers-menu', () => page.openDesk());
+      await shot('layers-text', async () => {
+        await page.openPlace('Text');
+        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Text' });
+      });
+      await shot('layers-contents', async () => {
+        await page.openPlace('Contents');
+        await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents' });
+      });
+      await shot('layers-sort', async () => {
+        await openMenuItem(page, 'Sort');
+        await page.waitFor(() => document.querySelector('.modal.sort-column, .modal .sort-card, .modal'), { message: 'Sort' });
+      });
+      await shot('layers-vocab', async () => {
+        await page.openPlace('Vocabulary');
+        await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'Vocabulary' });
+        if (process.env.LAYERS_DEBUG) console.log(await page.evaluate(() => { const p = document.querySelector('#vocab-panel'); const out = [['panel', p.getBoundingClientRect().width, p.scrollWidth, getComputedStyle(p).paddingLeft]]; const walk = (el, d) => { for (const c of el.children) { const r = c.getBoundingClientRect(); if (d < 4) out.push([' '.repeat(d) + c.className.toString().slice(0, 40), Math.round(r.left), Math.round(r.width), c.scrollWidth, getComputedStyle(c).position]); if (d < 3) walk(c, d + 1); } }; walk(p, 1); return JSON.stringify(out, null, 0); }));
+      });
+      await shot('layers-vocab-word', async () => {
+        await page.openPlace('Vocabulary');
+        await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'a row' });
+        const r = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
+        await page.click(r.x, r.y);
+        await page.waitFor(() => document.querySelector('#vocab-panel .vt-word'), { timeout: 30_000, message: 'the word' });
+      });
+      await shot('layers-settings', async () => {
+        await openMenuItem(page, 'Settings');
+        await page.waitFor(() => document.querySelector('.modal .book-tabs, .modal .place-tabs'), { message: 'Settings' });
+      });
+      await shot('layers-settings-inner', async () => {
+        await openMenuItem(page, 'Settings');
+        await page.waitFor(() => document.querySelector('.modal .book-tabs, .modal .place-tabs'), { message: 'Settings' });
+        await turnSettingsTo(page, 'text');
+      });
+      await shot('layers-practice', async () => {
+        await openMenuItem(page, 'Practice');
+        await page.waitFor(() => document.querySelector('.modal'), { message: 'Practice' });
+      });
+      await shot('layers-word', async () => {
+        await ctx.chapterTop();
+        await openPopup(page, 'casa');
+        await waitForLookup(page);
+        await page.waitFor(() => window.__e2e.popup(), { message: 'the word card' });
+      });
+    },
+  },
+  {
     name: 'start-links',
     keys: ['start-returning', 'start-links', 'start-vocab', 'start-practice'],
     async run(page, ctx) {
@@ -1633,6 +1716,11 @@ async function main() {
       // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (style.css --top-blur).
       if (options.topBlur && size.mobile) {
         const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
+      // A look being tried out, laid over the app's own style sheets.
+      if (options.css) {
+        const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'tried-look'; s.textContent = ${JSON.stringify(options.css)}; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       // The whole list replaces the one Page.init set, so reduced motion is named again.

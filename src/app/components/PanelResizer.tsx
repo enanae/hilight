@@ -68,7 +68,10 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
   }, [panel, dragging]);
 
   const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const ownPx = () => (!asProperty && own.px > 0 ? own.px : undefined);
+  // Vocabulary's own width is the panel's CSS min-width: wider by the desk's gaps where the place is a card on the desk
+  // (laptop-layers.css).
+  const cssMinPx = () => (panel.current ? parseFloat(getComputedStyle(panel.current).minWidth) || undefined : undefined);
+  const ownPx = () => (!asProperty ? (own.px > 0 ? own.px : undefined) : place === undefined ? cssMinPx() : undefined);
   const bounds = () => widthBounds(window.innerWidth, remPx(), ownPx(), place === undefined ? undefined : PLACE_LIMITS_REM[place]);
   const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
 

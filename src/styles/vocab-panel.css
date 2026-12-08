@@ -1971,7 +1971,7 @@
 .vocab-panel > .vt-bottom,
 .vocab-panel > .frame-last,
 .vt-word-page,
-.vt-word-last {
+.vocab-panel .vt-word-last {
   border-top: 0;
   border-bottom: 0;
   background: var(--paper);

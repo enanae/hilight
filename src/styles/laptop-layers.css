@@ -1,0 +1,180 @@
+/* === Cards side by side on a laptop (layer look A carried to the laptop; Study A, 8 Dec) ===
+   Wider than a phone, with a book open, the screen is the desk: the book's name above, the footline below and a gap
+   between them are the desk tone. On it lie paper cards with rounded corners, side by side, never one over another:
+   - the book's page, a card rounded at all four corners;
+   - a place opened from the menu (Contents, Vocabulary, Settings, Help, History, Backups, Practice, Sort), a second
+     card beside the book, its title on the desk above its paper, as the book's name sits above the page. The page
+     slides left once to make room, as before (page-room.ts); the card covers nothing.
+   The menu and Text are small cards that rise from the Menu button at the footline's end, and float (one shadow).
+
+   How things move (one rule, so a panel's direction says what it is):
+   - a place comes in from the right edge, while the page slides left once to make room; Contents and Vocabulary also
+     slide back out to it (the other places close at once, as dialogs do);
+   - a small card used while reading (the menu, Text) rises a little from the Menu button, which it sits above;
+   - the word card appears at once at the word: nothing travels under the pointer (style guide 2.1, 2.8).
+   With reduced motion nothing slides (style.css turns every transition off).
+
+   Every value is set on the element that reads it, never above the book (drag-lag rules): the column's own padding,
+   corners and backgrounds, and the footline's own corners. */
+
+@media (min-width: 601px) and (min-height: 501px) {
+  /* Set on the parts that read them, not above the book. The gap is the desk tone between two cards. */
+  .footline,
+  .toc-panel,
+  .vocab-panel,
+  .modal.frame-column {
+    --layers-gap: 12px;
+    --layers-radius: 20px;
+  }
+
+  /* --- The book: a paper card with four rounded corners --- */
+  /* The running head already rounds the page's top (reading-screen.css). The footline joins the desk, and hangs the
+     page's two bottom corners over the page's last 20 px. */
+  .footline {
+    --foot-tone: var(--desk);
+    background: var(--foot-tone);
+  }
+  :root[data-book-end-in-view] .footline {
+    --foot-tone: var(--desk-deep);
+  }
+  .footline::before,
+  .footline::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    width: var(--layers-radius);
+    height: var(--layers-radius);
+    pointer-events: none;
+  }
+  .footline::before {
+    left: 0;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--layers-radius) - 0.5px), var(--foot-tone) var(--layers-radius));
+  }
+  .footline::after {
+    right: 0;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--layers-radius) - 0.5px), var(--foot-tone) var(--layers-radius));
+  }
+
+  /* --- A place: a second card on the desk, beside the book --- */
+  /* Also while closed, so that a column sliding out keeps its look all the way to the edge. */
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .toc-panel[dir='rtl'],
+  .reader-area.open ~ .vocab-panel,
+  .modal.frame-column {
+    box-sizing: border-box;
+    padding: 0 var(--layers-gap) var(--layers-gap) var(--layers-gap);
+    border: 0;
+    border-radius: 0;
+    background: var(--desk);
+    box-shadow: none;
+    overflow: visible;
+  }
+  /* The desk round the card takes its own room: the column is wider by the two gaps, so the card inside keeps the
+     place's own width (a dragged width is the column's outer width, as PanelResizer.tsx measures it). */
+  .reader-area.open ~ .toc-panel {
+    width: calc(21.25rem + 2 * var(--layers-gap));
+  }
+  .modal.frame-column {
+    width: calc(var(--frame-w) + 2 * var(--layers-gap));
+  }
+  .vocab-panel {
+    --layers-own-w: calc(21.25rem + 2 * var(--layers-gap));
+    --hl-vocab-w: clamp(var(--layers-own-w), var(--hl-vocab-width, var(--layers-own-w)), max(var(--layers-own-w), min(48rem, 100vw - 22.5rem)));
+    /* Read by PanelResizer.tsx as the narrowest a drag makes it. */
+    min-width: var(--layers-own-w);
+  }
+  .vocab-panel.side-by-side {
+    min-width: 0;
+  }
+  /* The card's two bottom corners, hung over the paper's last 20 px. */
+  .reader-area.open ~ .toc-panel::after,
+  .reader-area.open ~ .vocab-panel::after,
+  .modal.frame-column::after {
+    content: '';
+    position: absolute;
+    left: var(--layers-gap);
+    right: var(--layers-gap);
+    bottom: var(--layers-gap);
+    z-index: 25;
+    height: var(--layers-radius);
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 0, transparent calc(var(--layers-radius) - 0.5px), var(--desk) var(--layers-radius)) left bottom / var(--layers-radius) var(--layers-radius) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--layers-radius) - 0.5px), var(--desk) var(--layers-radius)) right bottom / var(--layers-radius) var(--layers-radius) no-repeat;
+  }
+  /* The book's own right-hand corners where the place's card meets it: drawn just outside the card, over the page. */
+  .reader-area.open ~ .toc-panel::before,
+  .reader-area.open ~ .vocab-panel::before,
+  .modal.frame-column::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--layers-radius));
+    z-index: 25;
+    width: var(--layers-radius);
+    height: auto;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0 100%, transparent calc(var(--layers-radius) - 0.5px), var(--desk) var(--layers-radius)) left top / var(--layers-radius) var(--layers-radius) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--layers-radius) - 0.5px), var(--desk) var(--layers-radius)) left bottom / var(--layers-radius) var(--layers-radius) no-repeat;
+  }
+  /* The column's edge to drag lies in the desk between the two cards. */
+  .reader-area.open ~ :is(.toc-panel, .vocab-panel) > .panel-resizer,
+  .modal.frame-column > .panel-resizer {
+    left: 0;
+    width: var(--layers-gap);
+  }
+
+  /* --- Coming in from the right edge (a place), going back out to it --- */
+  .modal.frame-column[open] {
+    transition: translate var(--dur-panel) ease;
+  }
+  @starting-style {
+    .modal.frame-column[open] {
+      translate: 100% 0;
+    }
+  }
+  /* While its edge is dragged the card follows the pointer at once. */
+  .modal.frame-column.resizing,
+  .vocab-panel.resizing {
+    transition: none;
+  }
+
+  /* --- Rising a little from the Menu button: the menu and Text --- */
+  .desk.tools-menu,
+  .reader-area .text-sheet.frame-sheet.open {
+    transition: translate var(--dur-panel) ease, opacity var(--dur-panel) ease;
+  }
+  @starting-style {
+    .desk.tools-menu,
+    .reader-area .text-sheet.frame-sheet.open {
+      translate: 0 16px;
+      opacity: 0;
+    }
+  }
+  /* Text: a small card with the same corners as every card, floating, so the one shadow and no line round it. */
+  .reader-area .text-sheet.frame-sheet {
+    border: 0;
+    border-radius: var(--layers-radius);
+  }
+}
+
+/* --- Vocabulary with a word open beside the list (VT10): two cards in the one column, the desk between them ---
+   The list card keeps the list's own width (--vt-list) from the column's left gap; the word's card takes the rest,
+   one gap further on, up to the column's right gap. */
+@media (min-width: 1100px) and (min-height: 500.02px) {
+  .reader-area.open ~ .vocab-panel.side-by-side {
+    --layers-list-end: calc(var(--vt-wide) - var(--layers-gap) - var(--vt-list));
+    padding: 0 var(--layers-list-end) var(--layers-gap) var(--layers-gap);
+  }
+  .reader-area.open ~ .vocab-panel.side-by-side > .vt-word {
+    inset: 0 var(--layers-gap) var(--layers-gap) calc(var(--vt-list) + 2 * var(--layers-gap));
+    border-left: 0;
+    border-radius: 0 0 var(--layers-radius) var(--layers-radius);
+  }
+  /* The list card's own bottom corners; the word's card is clipped round by its radius. */
+  .reader-area.open ~ .vocab-panel.side-by-side::after {
+    right: var(--layers-list-end);
+  }
+}

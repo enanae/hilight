@@ -459,6 +459,13 @@
   border-top: 0;
   background: var(--paper);
 }
+/* The tabs keep their 6 px above them as paper, not as a gap the desk tone shows through (a seam above Settings' and
+   Help's tabs). */
+.frame-page:not(.vocab-panel) > .place-tabs {
+  height: 66px;
+  margin-top: 0;
+  padding-top: 6px;
+}
 .toc-panel > :is(.toc-back, .toc-choosing) {
   background: var(--desk);
 }
