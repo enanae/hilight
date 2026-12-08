@@ -168,9 +168,9 @@ function translatorStandIn(translations) {
     const pairs = Object.entries(${JSON.stringify(translations)}).sort((a, b) => b[0].length - a[0].length);
     window.__untranslated = [];
     const translate = async (text) => {
-      let out = text.replace(/\s+/g, ' ').trim();
+      let out = text.replace(/\\s+/g, ' ').trim();
       for (const [from, to] of pairs) out = out.split(from).join(to);
-      if (out === text.replace(/\s+/g, ' ').trim()) window.__untranslated.push(text);
+      if (out === text.replace(/\\s+/g, ' ').trim()) window.__untranslated.push(text);
       return out;
     };
     Object.defineProperty(globalThis, 'Translator', { configurable: true, value: {
