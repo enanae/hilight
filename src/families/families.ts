@@ -7,7 +7,9 @@
  *   deshacer, rehacer, quehacer…), with the stem they share when the build
  *   was sure of it, and how each is built ("des-" + "hacer");
  * - syllables (Korean): the Sino-Korean words that share a syllable written
- *   with one Hanja character (학 學: 학교, 대학, 학생…).
+ *   with one Hanja character (학 學: 학교, 대학, 학생…); a native Korean word,
+ *   which has no Hanja, has a family of the words built from it, as a root
+ *   (구름: 먹구름, 비구름…).
  *
  * A file is fetched the first time an entry in its language opens, and kept
  * for the session (and by the browser's cache). A language without a file, or
@@ -45,6 +47,11 @@ export interface SyllablesData {
   syllables: Record<string, string[]>;
   /** A Hanja character's reading and meaning: "學": ["학", "to learn, to study"]. */
   hanja: Record<string, [string, string]>;
+  /**
+   * Native words, which have no Hanja: each root ("구름") with the words built from it (먹구름, 비구름), and a word
+   * built from a root, that root. Absent from files built before 8 Dec 2026.
+   */
+  native?: { families: Record<string, string[]>; roots: Record<string, string> };
 }
 
 export type FamilyData = RootsData | SyllablesData;
@@ -147,6 +154,10 @@ function rootFamily(data: RootsData, asked: string): Family | null {
 }
 
 function syllableFamily(data: SyllablesData, word: string, syllable?: string): Family | null {
+  if (!syllable && !data.words[word]?.h) {
+    const native = nativeFamily(data, word);
+    if (native) return native;
+  }
   const keys = syllable ? [syllable] : syllablesOf(data, word);
   for (const key of keys) {
     const members = (data.syllables[key] ?? []).filter((w) => w !== word);
@@ -163,6 +174,24 @@ function syllableFamily(data: SyllablesData, word: string, syllable?: string): F
     };
   }
   return null;
+}
+
+/** A native Korean word's family: the words built from it, or from the word it is built from (먹구름: 구름). */
+function nativeFamily(data: SyllablesData, word: string): Family | null {
+  const native = data.native;
+  if (!native) return null;
+  const root = native.families[word] ? word : native.roots[word];
+  if (!root) return null;
+  const members = [root, ...(native.families[root] ?? [])].filter((w) => w !== word);
+  if (members.length === 0) return null;
+  return {
+    kind: 'roots',
+    key: root,
+    centre: relative(data, word),
+    relatives: members.map((w) => relative(data, w)),
+    shared: root,
+    about: { root },
+  };
 }
 
 /** The syllable keys of a Korean word ("학교" written 學校: "학學", "교校"), of those with a family. */

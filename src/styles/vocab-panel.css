@@ -1535,6 +1535,16 @@
   font-weight: 600;
   color: var(--text);
 }
+.vt-form-grid-wide tbody th {
+  width: 20%;
+}
+.vt-form-grid-wide td {
+  font-size: var(--text-base);
+}
+/* A Korean form breaks between its syllables only where it must: never 가겠습니 / 다 while it fits. */
+.vt-form-grid td:lang(ko) {
+  word-break: keep-all;
+}
 .vt-noun-line {
   margin-top: 14px;
   font-size: var(--text-base);
