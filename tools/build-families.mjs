@@ -128,11 +128,22 @@ export function stemOf(base) {
   return stem.length >= 3 ? stem : base.length >= 3 ? base : null;
 }
 
+/** Languages whose Wiktionary lists mark the stressed vowel (молоко́), which the headwords and the app's word keys do not. */
+const STRESS_MARKED = new Set(['ru', 'uk', 'be']);
+
+/**
+ * A line of the export without stress marks (the combining acute and grave accents), in a language that writes them
+ * only as a reading aid. Without this, 26,205 of Russian's 28,400 derived words never matched a headword (WF1, 8 Dec).
+ */
+function withoutStressMarks(line) {
+  return STRESS_MARKED.has(language) ? line.replace(/[̀́]/g, '') : line;
+}
+
 async function* entries(path) {
   const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
   for await (const line of lines) {
     if (!line) continue;
-    const entry = JSON.parse(line);
+    const entry = JSON.parse(withoutStressMarks(line));
     if (entry.lang_code === language) yield entry;
   }
 }
