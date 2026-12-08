@@ -77,6 +77,9 @@ export const beforeYouStart = signal<BeforeYouStart | null>(null);
  */
 export async function offerSortFirst(lang: string, firstOpen = false): Promise<void> {
   const asks = !shownIn().includes(lang) && vocabulary.saved(lang).length < OFFER_BELOW;
+  // A reader who read Korean before the hanja question existed saw every word's hanja: they keep seeing them until they
+  // say otherwise in Settings, instead of losing them without a word (word parts walkthrough, root cause 3).
+  if (!asks && lang.split('-')[0] === 'ko' && showsHanja.peek() === null) showsHanja.value = true;
   if (!asks && !firstOpen) return;
   const book = reader.book.peek();
   await reader.whenMarked();
@@ -110,6 +113,8 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
       answer(knowsSome) {
         beforeYouStart.value = null;
         if (modal.peek() === 'before') modal.value = null;
+        // Closed without an answer to the hanja question: taken as no, so that it is not taken as a returning reader's yes.
+        if (asksHanja && showsHanja.peek() === null) showsHanja.value = false;
         markShown(lang);
         // Either way the slip saying that so many underlined words is normal is not needed (study D2-B, R18).
         beginnerSlipDone(lang);

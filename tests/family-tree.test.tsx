@@ -57,7 +57,8 @@ describe('a word\'s family tree', () => {
     fireEvent.click(circle('deshacer'));
     expect(circle('deshacer').getAttribute('aria-pressed')).toBe('true');
     expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('to undo');
-    expect(panel().querySelector('.vb-tp-how')?.textContent).toBe('des- "undoing" + hacer. ');
+    // Its parts as the low word panel shows them, one split and one look everywhere (walkthrough, root cause 5).
+    expect(panel().querySelector('.vb-tp-parts')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('des-reverse+hacerto do');
     fireEvent.click(screen.getByRole('button', { name: 'Open entry' }));
     expect(onOpenEntry).toHaveBeenCalledWith('deshacer');
     fireEvent.click(circle('hacer'));
@@ -104,7 +105,7 @@ describe('the parts above the tree (WP3)', () => {
 
   it("shows a split word's parts, its own family's part chosen, and a part no other word shares greyed out", () => {
     renderTree({ word: 'deshacer' });
-    expect(parts().map((part) => part.textContent)).toEqual(['des-undoing', 'hacerto do']);
+    expect(parts().map((part) => part.textContent)).toEqual(['des-reverse', 'hacerto do']);
     expect(parts().map((part) => part.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     expect(parts()[0]!.disabled).toBe(true);
     expect(circle('deshacer').classList.contains('vb-node-centre')).toBe(true);
@@ -112,6 +113,7 @@ describe('the parts above the tree (WP3)', () => {
 
   it('grows the family from a chosen Korean syllable, and leaves the word itself out', () => {
     renderTree({ data: KOREAN, word: '학생', language: 'ko', isMet: () => true });
+    // No hanja for a reader who has not said they read them, and no example while the reader has none.
     expect(parts().map((part) => part.textContent)).toEqual(['학', '생']);
     expect(parts()[0]!.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(parts()[1]!);

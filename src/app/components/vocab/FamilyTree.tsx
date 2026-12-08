@@ -33,7 +33,9 @@ import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { percentText } from '../../percent';
 import { pointsWithMouse, pressWord } from '../../input-modality';
-import { familyParts, type PartChoice } from '../../../families/word-parts';
+import { familyParts, sharedSyllable, wordParts, type PartChoice } from '../../../families/word-parts';
+import { WordPartsLine } from '../word-panel/WordPartsLine';
+import { UNKNOWN } from '../../../types';
 import { showsHanja } from '../../state';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
@@ -81,10 +83,13 @@ const NOTHING: Look = { word: null, more: false };
 export function FamilyTree({ data, word, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
-  const parts = familyParts(data, word, showsHanja.value === true);
+  const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
   const ownFamily = familyOf(data, word);
-  // A word with no family of its own starts on the first part that has one (WP3).
-  const firstPart = ownFamily ? null : (parts?.find((part) => part.family)?.family ?? null);
+  // A Korean word starts on the syllable the low word panel named ("관 as in 도서관"), so that the page goes on from
+  // where the panel left off (walkthrough, root cause 5); a word with no family of its own on its first part with one.
+  const named = data.kind === 'syllables' ? sharedSyllable(data, word, (other) => vocabulary.level(language, other) !== UNKNOWN) : null;
+  const namedPart = named ? (parts?.find((part) => part.family?.key === `${named.syllable}${named.hanja}`)?.family ?? null) : null;
+  const firstPart = namedPart && namedPart.key !== ownFamily?.key ? namedPart : ownFamily ? null : (parts?.find((part) => part.family)?.family ?? null);
   const [part, setPart] = useState<PartChoice['family']>(firstPart);
   useEffect(() => {
     setTrail([]);
@@ -464,6 +469,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
   const others = data.kind === 'syllables' ? syllablesOf(data, word).filter((key) => key !== family.key) : [];
+  const lineParts = wordParts(data, word, language);
 
   return (
     <>
@@ -478,8 +484,10 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         </span>
         <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
       </div>
+      {/* A relative's parts as the low word panel and Practice show them: one split, one look (walkthrough, root cause 5). */}
+      {lineParts && <WordPartsLine parts={{ kind: 'parts', parts: lineParts }} lang={language} class="vb-tp-parts" />}
       <p class="vb-tp-how">
-        <BuiltFrom data={data} word={word} family={family} />
+        {!lineParts && <BuiltFrom data={data} word={word} family={family} />}
         {others.map((key) => (
           <button key={key} type="button" class="vb-link vb-tp-syllable" onClick={() => onRecentre(key)}>
             All {syllableFacts(data, key).sound} words
@@ -518,7 +526,8 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
 
 /** How a relative is built: "des- (undoing) + hacer", or for Korean "대 大 big + 학 學 to learn". */
 function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; family: Family }): JSX.Element | null {
-  const parts = howBuilt(data, word);
+  // The roots' split shows as the parts line (WordPartsLine) where it can be trusted; else only the word it is built from.
+  const parts = data.kind === 'syllables' ? howBuilt(data, word) : [];
   if (parts.length === 0) {
     const root = family.about.root;
     if (!root || root === word) return null;
@@ -535,7 +544,7 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
           {i > 0 && ' + '}
           <b class="book-lang">
             {piece.part}
-            {piece.hanja ? ` ${piece.hanja}` : ''}
+            {piece.hanja && showsHanja.value === true ? ` ${piece.hanja}` : ''}
           </b>
           {piece.meaning ? ` "${circleGloss(piece.meaning)}"` : ''}
         </span>

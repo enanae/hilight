@@ -1,7 +1,7 @@
 /**
  * The word's parts on one line of plain text (word parts round, WP1 and WP5, combined check K1): each part in the
  * book's face with its meaning muted after it, joined by "+" (Tasche + Lampe), or the syllable a Sino-Korean word
- * shares with a word the reader has ("관 as in 도서관"). Plain text, not buttons: as pills they looked like the buttons
+ * shares with another word, and that word's definition ("관 as in 도서관 library"). Plain text, not buttons: as pills they looked like the buttons
  * under them. One line: a row that would not fit is left out rather than wrapped or cut. The low word panel shows it
  * above its buttons, Practice on the answer side of a card, so the word is split the same way on both.
  */
@@ -43,6 +43,7 @@ export function WordPartsLine({ parts, lang, class: extra }: { parts: NonNullabl
           <span class="book-lang word-panel-low-part-example" lang={lang}>
             {parts.shared.example}
           </span>
+          {parts.shared.exampleMeaning && <span class="word-panel-low-part-meaning">{parts.shared.exampleMeaning}</span>}
         </>
       )}
     </p>

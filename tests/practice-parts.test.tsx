@@ -36,6 +36,6 @@ describe("a word's parts in Practice (WP5)", () => {
     await act(async () => {});
     expect(parts()).toBeNull();
     await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
-    expect(parts()).toMatch(/des-\s*undoing\s*\+\s*hacer\s*to do/);
+    expect(parts()).toMatch(/des-\s*reverse\s*\+\s*hacer\s*to do/);
   });
 });

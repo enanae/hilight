@@ -178,7 +178,7 @@ export function LowLine(props: {
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
       {/* One row under the line at most: the name or the forms come first, as their choice is asked of the reader. */}
-      {parts && !name && !formsShown && <WordPartsLine parts={parts} lang={lang} />}
+      {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} lang={lang} />}
     </div>
   );
