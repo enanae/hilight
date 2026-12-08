@@ -60,7 +60,8 @@ const APP_FILES = ['src', 'index.html', 'public', 'package.json', 'package-lock.
 
 /**
  * Where the pictures come from: the commit, whether it is on main, and whether the app had changes not committed.
- * A branch whose app is the same as main's (it changed only tests or tools) counts as main's latest commit.
+ * A branch whose app is the same as at the commit it left main from (it changed only tests, tools or notes) counts as
+ * that commit of main.
  */
 function stamp(by) {
   // A fresh clone may not have main's latest commits: fetch them, so a commit on main is not called a branch.
@@ -68,10 +69,10 @@ function stamp(by) {
   const short = (ref) => git('rev-parse', '--short', ref).stdout.trim();
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.trim();
   const changed = git('status', '--porcelain', '--', ...APP_FILES).stdout.trim() !== '';
-  const sameAppAsMain = git('diff', '--quiet', 'origin/main', 'HEAD', '--', ...APP_FILES).status === 0;
-  const onMain = !changed && (sameAppAsMain || git('merge-base', '--is-ancestor', 'HEAD', 'origin/main').status === 0);
-  const commit = sameAppAsMain && !changed ? short('origin/main') : short('HEAD');
-  return { commit: changed ? `${commit}+uncommitted` : commit, onMain, branch, shotAt: new Date().toISOString(), by };
+  const base = git('merge-base', 'HEAD', 'origin/main').stdout.trim();
+  const sameAppAsBase = base !== '' && git('diff', '--quiet', base, 'HEAD', '--', ...APP_FILES).status === 0;
+  const commit = sameAppAsBase ? short(base) : short('HEAD');
+  return { commit: changed ? `${commit}+uncommitted` : commit, onMain: sameAppAsBase && !changed, branch, shotAt: new Date().toISOString(), by };
 }
 
 function readLibrary(library) {
