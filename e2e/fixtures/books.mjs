@@ -35,14 +35,14 @@ ${body}
 </html>`;
 }
 
-const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('\n');
+export const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('\n');
 
 /**
  * An epub 3 file.
  * @param {{ id: string, title: string, author: string, lang: string, sections: { file: string, title: string, body: string, dir?: string }[],
  *   toc: { label: string, href: string }[], spineDir?: string, css?: string, dir?: string, extra?: [string, string][] }} book
  */
-function epub(book) {
+export function epub(book) {
   const manifest = [
     '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
     ...book.sections.map((s, i) => `<item id="s${i}" href="${s.file}" media-type="application/xhtml+xml"/>`),
@@ -99,7 +99,7 @@ export const SPANISH_CHAPTER_ONE = [
   'En el camino que bajaba hacia el río vio una figura con una linterna. Era Tomás, y caminaba deprisa, como si alguien lo esperara al otro lado del puente.',
 ];
 
-const SPANISH_CHAPTER_TWO = [
+export const SPANISH_CHAPTER_TWO = [
   'Marta se puso el abrigo y salió detrás de él. El aire olía a tierra mojada y a leña quemada. Las calles del pueblo dormían con las ventanas cerradas.',
   'Cuando llegó al puente, Tomás ya estaba en la otra orilla, hablando con un hombre alto que llevaba un sombrero gris. Los dos miraban un papel a la luz de la linterna.',
   'Ella se escondió detrás de un muro de piedra. No entendía las palabras, pero el tono era serio, y el hombre del sombrero hablaba más que su hermano.',
@@ -109,7 +109,7 @@ const SPANISH_CHAPTER_TWO = [
   'Durante tres días Marta esperó una explicación. Su hermano trabajaba hasta tarde, comía poco y miraba a menudo por la ventana, como quien espera una visita.',
 ];
 
-const SPANISH_CHAPTER_THREE = [
+export const SPANISH_CHAPTER_THREE = [
   'Una semana después partieron hacia la montaña. Tomás cargaba la caja en una mochila y Marta llevaba el mapa que el desconocido había dibujado.',
   'Subieron por un sendero estrecho entre pinos. Arriba la nieve cubría las rocas y un lobo aullaba a lo lejos.',
   'En la cima encontraron una cabaña abandonada. Dentro había un reloj enorme, parado a las tres y cuarto.',
