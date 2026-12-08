@@ -1,8 +1,12 @@
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
 
-const MAX_PER_PART_OF_SPEECH = 3;
-const MAX_TOTAL = 6;
+/**
+ * The most definitions an entry keeps, against a page of hundreds. Every sense up to it is kept, whatever its word
+ * class: a sense left out cannot be chosen for the sentence or picked in the Define tab (pas "not" came fourth, 被 "by"
+ * after "quilt"). Cards show fewer (card-parts.tsx, SHOWN_SENSES).
+ */
+const MAX_TOTAL = 40;
 
 /** Wiktionary's English name for each of the app's languages: the heading of its entries on a page, and the `language` of its entries under "other" in a definition response. */
 export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
@@ -289,8 +293,8 @@ function isInflection(text: string, lemma: string | null): boolean {
 const ANALYSED = new Set(['ja', 'zh', 'ko']);
 
 /**
- * The entry made of a language's sections: at most 3 definitions per part of
- * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
+ * The entry made of a language's sections: every definition, as text, up to
+ * MAX_TOTAL. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
  * readings of the form nested in it (Arabic "inflection of فَخَرَ:", then
  * "non-past active:" and three moods) is kept as one line, without them.
@@ -308,8 +312,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     const group = sections.indexOf(section);
-    let taken = 0;
-    for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
+    for (let i = 0; i < section.definitions.length; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
       if (line.lemma && line.nested > 0) i += line.nested;
       // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
@@ -325,7 +328,6 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       } else {
         definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }) });
       }
-      taken++;
     }
   }
   if (definitions.length === 0) return null;

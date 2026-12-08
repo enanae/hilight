@@ -133,15 +133,33 @@ export function firstWordClass(entry: DictionaryEntry): string {
   return first ? partOfSpeechLabel(first.partOfSpeech) : '';
 }
 
+/** The most senses a card lists, and of one word class; the entry keeps them all, for choosing the one that fits. */
+const SHOWN_SENSES = 6;
+const SHOWN_PER_WORD_CLASS = 3;
+
+/**
+ * The senses a card lists: the first (the one that fits the sentence, when one was chosen), then the others in the
+ * dictionary's order, a few of each word class, so that a long list of one class does not hide the others.
+ */
+function shownSenses(definitions: readonly Definition[]): Definition[] {
+  const perClass = new Map<string, number>();
+  return definitions.filter((d, i) => {
+    const count = perClass.get(d.partOfSpeech) ?? 0;
+    if (i > 0 && count >= SHOWN_PER_WORD_CLASS) return false;
+    perClass.set(d.partOfSpeech, count + 1);
+    return true;
+  }).slice(0, SHOWN_SENSES);
+}
+
 /**
  * The answer, set like the word popup: the first definition at 18 px, the others smaller under it, without their
  * word class (the first one's sits beside the headword); then the dictionary form's and the forms' lines.
  * `heading`: the word the card is already headed with; the dictionary form's own heading is left out when it is that word.
  */
 export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; entry: DictionaryEntry; hide: readonly string[]; heading?: string }) {
-  const senses = entry.definitions.filter((d) => !d.formOf);
+  const senses = shownSenses(entry.definitions.filter((d) => !d.formOf));
   const forms = entry.definitions.filter((d) => d.formOf);
-  const lemma = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
+  const lemma = entry.lemma && entry.lemma !== entry.word ? shownSenses(entry.lemmaDefinitions ?? []) : [];
   const list = (definitions: Definition[], extra = '') =>
     definitions.length > 0 && (
       <ul class={`hl-popup-defs${extra}`}>
