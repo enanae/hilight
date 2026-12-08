@@ -13,9 +13,11 @@ const FLICK_SPEED = 0.6;
 const FLICK_MIN_PX = 30;
 /** Moved less than this, the press is still a tap. */
 const START_PX = 8;
+/** A move this many times longer up or down than sideways is not a swipe. */
+const VERTICAL_SHARE = 1.5;
 
 export function decideSwipe(dx: number, dy: number, ms: number, width: number): 'right' | 'left' | null {
-  if (Math.abs(dx) <= Math.abs(dy)) return null;
+  if (dx === 0 || Math.abs(dy) > Math.abs(dx) * VERTICAL_SHARE) return null;
   const fast = Math.abs(dx) / Math.max(1, ms) > FLICK_SPEED && Math.abs(dx) > FLICK_MIN_PX;
   if (Math.abs(dx) > width / 3 || fast) return dx > 0 ? 'right' : 'left';
   return null;
@@ -50,8 +52,9 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       const dy = e.clientY - start.y;
       if (!start.moving) {
         if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
-        // More up or down than sideways: the page's own scroll, not a swipe.
-        if (Math.abs(dy) >= Math.abs(dx)) {
+        // Clearly up or down: not a swipe. A sideways swipe that drifts up or down a little is still one (Ane, 8 Dec:
+        // a swipe right for Know it scrolled the sheet instead).
+        if (Math.abs(dy) > Math.abs(dx) * VERTICAL_SHARE) {
           start = null;
           return;
         }

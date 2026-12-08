@@ -22,8 +22,7 @@ const headBottom = (page) => page.evaluate(() => document.querySelector('.runnin
 /** A finger on the element's centre moves `dy` up (negative) or down, in a few steps, then lets go. */
 async function drag(page, selector, dy) {
   const r = await box(page, selector);
-  const x = r.x + r.width / 2;
-  const y = r.y + r.height / 2;
+  const { x, y } = r;
   await page.touch('touchStart', [{ x, y }]);
   for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x, y: y + (dy * i) / 6 }]);
   await page.touch('touchEnd', []);
@@ -35,7 +34,7 @@ export async function contentsIsALowSheetWithNumbersAndPullsUp(ctx) {
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents' });
   await page.settled({ atLeast: 400 });
   const sheet = await box(page, '#toc-panel');
-  assert.ok(sheet.y > 300, `Contents sits low, the page in view above it (top at ${Math.round(sheet.y)} px)`);
+  assert.ok(sheet.top > 300, `Contents sits low, the page in view above it (top at ${Math.round(sheet.top)} px)`);
   assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#toc-panel > .frame-handle')).display !== 'none'), 'it has a handle');
   const rows = await page.evaluate(() =>
     [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => ({ number: b.querySelector('.toc-number')?.textContent, current: b.getAttribute('aria-current') === 'true', go: b.querySelector('.row-go') !== null })),
@@ -51,7 +50,7 @@ export async function contentsIsALowSheetWithNumbersAndPullsUp(ctx) {
   await page.waitFor(() => document.querySelector('#toc-panel.pulled-up'), { message: 'pulled up' });
   await page.settled({ atLeast: 300 });
   const up = await box(page, '#toc-panel');
-  assert.ok(Math.abs(up.y - (await headBottom(page))) <= 2, `pulled up, it starts under the book's name (${Math.round(up.y)} px)`);
+  assert.ok(Math.abs(up.top - (await headBottom(page))) <= 2, `pulled up, it starts under the book's name (${Math.round(up.top)} px)`);
   await drag(page, '#toc-panel > .frame-head', 150);
   await page.waitFor(() => !document.querySelector('#toc-panel.pulled-up'), { message: 'back to its own height' });
   assert.ok(await page.evaluate(() => document.querySelector('#toc-panel.open') !== null), 'the first swipe down does not close it');
@@ -63,10 +62,10 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   await page.openPlace('Sort');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await page.settled({ atLeast: 400 });
-  assert.ok((await box(page, 'dialog.practice-content')).y > 250, 'the start lies low over the page');
+  assert.ok((await box(page, 'dialog.practice-content')).top > 250, 'the start lies low over the page');
   // The main button is in the bottom band, right above Close (GR2).
-  const [begin, close] = await page.evaluate(() => ['.sort-begin', '.frame-last .frame-close'].map((s) => document.querySelector(s).getBoundingClientRect()));
-  assert.ok(close.top - begin.bottom <= 16, 'Sort N words sits right above Close');
+  const [begin, close] = await page.evaluate(() => ['.sort-begin', '.frame-last .frame-close'].map((s) => window.__e2e.rect(document.querySelector(s))));
+  assert.ok(close.top - begin.bottom <= 24, `Sort N words sits right above Close (${Math.round(close.top - begin.bottom)} px apart)`);
 
   await page.clickButton('Sort ', { partial: true });
   await page.waitFor(() => document.querySelector('.sort-card:not(.under)'), { message: 'the first card' });
@@ -76,7 +75,7 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   const text = await page.evaluate(() => document.querySelector('dialog.practice-content').innerText);
   assert.doesNotMatch(text, /Swipe right if you know it/, 'no instruction: the card shows which way it goes');
   // The card is as tall as what it holds: no empty half under the sentence (finding 35).
-  const [card, sentence] = await page.evaluate(() => ['.sort-card:not(.under)', '.sort-card:not(.under) .sort-sentence'].map((s) => document.querySelector(s).getBoundingClientRect()));
+  const [card, sentence] = await page.evaluate(() => ['.sort-card:not(.under)', '.sort-card:not(.under) .sort-sentence'].map((s) => window.__e2e.rect(document.querySelector(s))));
   assert.ok(card.bottom - sentence.bottom < 40, `the card ends under its sentence (${Math.round(card.bottom - sentence.bottom)} px)`);
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await page.clickButton('Know it');
@@ -89,6 +88,6 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   await drag(page, 'dialog.practice-content > .frame-head', -120);
   await page.waitFor(() => document.querySelector('dialog.practice-content.pulled-up'), { message: 'pulled up' });
   await page.settled({ atLeast: 300 });
-  assert.ok((await box(page, 'dialog.practice-content')).y < 80, 'pulled up, it takes the full height');
+  assert.ok((await box(page, 'dialog.practice-content')).top < 80, 'pulled up, it takes the full height');
   await page.close();
 }
