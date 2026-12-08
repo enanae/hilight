@@ -127,6 +127,33 @@
   --book-align: start;
 }
 
+/* HiLight's own lines in a book page (appText in section-view.ts): the line under a chapter's heading, the ends of
+   chapters and tales, the buttons above and below the text. They sit in the book and would take its direction,
+   language, justified alignment, spacing, hyphenation and typeface; this one rule gives them the app's (language
+   check of 7 and 8 Dec). !important: the book's rules reach the box with it. In a box's own shadow root (:host) it
+   also outranks the reader's rules for the book's blocks, which the box is one of. The writing mode stays the book's:
+   vertical text sets its own (story V4). */
+.hl-app-text,
+:host(.hl-app-text) {
+  direction: ltr !important;
+  text-align-last: auto !important;
+  text-justify: auto !important;
+  text-indent: 0 !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  -webkit-hyphens: manual !important;
+  hyphens: manual !important;
+  line-break: auto !important;
+  word-break: normal !important;
+  font-family: var(--font-ui) !important;
+  font-style: normal !important;
+}
+/* A button keeps its own centred label. */
+.hl-app-text:not(button),
+:host(.hl-app-text) {
+  text-align: start !important;
+}
+
 /* The book's own paragraph styles give way to the reader's: alignment (except
    where the book centres or right-aligns, see section-view.ts), line height,
    hyphenation and, for Chinese and Japanese, line breaking. */
@@ -304,6 +331,11 @@
 /* "Next" keeps its side when there is no "Previous". */
 .hl-start-next {
   margin-inline-start: auto;
+}
+/* In a right-to-left book the row runs right to left (reader.ts), its buttons' words left to right (.hl-app-text):
+   "Next" keeps the far side, on the left. */
+.hl-banner-row[dir='rtl'] .hl-start-next {
+  margin-inline: 0 auto;
 }
 .hl-banner-row-end {
   padding-block: 0 var(--space-8);

@@ -21,7 +21,7 @@ describe('the Home Screen invitation', () => {
     save(FIRST_ASK_AFTER - 1);
     expect(shown()).toBeNull();
     save(1);
-    expect(shown()).toMatchObject({ message: INVITE, label: 'How' });
+    expect(shown()).toMatchObject({ message: INVITE, label: 'Show me how' });
   });
 
   it('Not now: it asks again after another 500 words, and never a third time', () => {

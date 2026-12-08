@@ -8,13 +8,13 @@ import { phrase } from '../../phrases/selection';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
-  { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind ⋯ in the bar at the bottom.' },
-  { picture: 'Name ▾', text: 'Tap the book’s name at the top to switch book.' },
+  { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
+  { picture: 'Name ▾', text: 'Tap the book’s name at the top to switch books.' },
   { picture: '‹ Close ›', text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
 /** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
-const KNOWN_HIDDEN = { picture: '2 pages left · ⋯', text: 'The bottom bar no longer shows how much you know while you read. Settings › Page can bring it back.' } as const;
+const KNOWN_HIDDEN = { picture: '2 pages left · ⋯', text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.' } as const;
 
 /** Every line the card showed is told: none of them shows again. */
 function seen(): void {

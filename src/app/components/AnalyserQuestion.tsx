@@ -22,7 +22,7 @@ export function AnalyserQuestion() {
 
   return (
     <Modal
-      title={onDevice ? `Better ${languageName(language)} language pack` : `Download ${languageName(language)} language pack?`}
+      title={onDevice ? `Turn on the better ${languageName(language)} language pack?` : `Download ${languageName(language)} language pack?`}
       class="question-content"
       openedByApp
       onClose={() => answer(null)}

@@ -20,6 +20,7 @@
  * MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
  * MAX_PHRASES phrases and MAX_BULK notes of at most MAX_PASSED words each.
  */
+import { searchFold } from '../text/word-key';
 import { readStored, writeStored } from '../storage';
 import { isStoredLevel, type Level } from '../types';
 
@@ -225,10 +226,10 @@ export function sittingsOf(all: readonly Sitting[], language: string, book?: str
 
 /** The sittings (newest first) holding a word that starts with `query`, case and accents ignored. */
 export function sittingsWith(all: readonly Sitting[], language: string, query: string): { sitting: Sitting; words: string[] }[] {
-  const q = fold(query.trim());
+  const q = searchFold(query, language);
   if (!q) return [];
   return sittingsOf(all, language).flatMap((sitting) => {
-    const words = sitting.words.map((w) => w.word).filter((w) => fold(w).startsWith(q));
+    const words = sitting.words.map((w) => w.word).filter((w) => searchFold(w, language).startsWith(q));
     return words.length > 0 ? [{ sitting, words }] : [];
   });
 }
@@ -245,7 +246,6 @@ export function dayOf(at: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
 
 /** A line kept short enough to store. */
 export const shortLine = (line: string | null | undefined): string | undefined => (line ? line.slice(0, MAX_LINE_CHARS) : undefined);

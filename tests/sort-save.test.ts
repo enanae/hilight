@@ -11,7 +11,8 @@ vi.mock('../src/vocab/vocabulary', async (actual) => {
   return { ...real, vocabulary: real.createVocabulary({ forms }) };
 });
 
-const { restoreWords, saveOutcomes } = await import('../src/app/sort');
+const { cardHeading, restoreWords, saveOutcomes } = await import('../src/app/sort');
+const { unmarkedLine } = await import('../src/app/components/sort/NextPage');
 const { vocabulary } = await import('../src/vocab/vocabulary');
 
 beforeEach(async () => {
@@ -28,5 +29,25 @@ describe('saving a sort', () => {
     expect(vocabulary.level('es', 'niño')).toBe(1);
     await restoreWords('es', { niños: { level: UNKNOWN, name: false, skip: false } }, ['niños']);
     expect(vocabulary.level('es', 'niños')).toBe(UNKNOWN);
+  });
+});
+
+describe('a card’s heading', () => {
+  it('is the dictionary form the level goes to, and nothing when the word is its own (Ane, 8 Dec: miró, mirar)', async () => {
+    await vocabulary.load('es');
+    expect(cardHeading('es', 'niños')).toBe('niño');
+    expect(cardHeading('es', 'casa')).toBeUndefined();
+  });
+});
+
+describe('the line under the next page', () => {
+  const page = (...words: string[]) => [words.map((word) => ({ text: `${word} `, word }))];
+  it('says how many were unknown before the round, counting a form by its dictionary form', async () => {
+    await vocabulary.load('es');
+    await vocabulary.set('es', [{ word: 'niño', level: 2 }]);
+    const roundTook = (word: string) => vocabulary.levelWord('es', word) === 'niño';
+    expect(unmarkedLine(page('niños', 'casa'), 'es', roundTook)).toBe('1 word in these lines is still unknown, down from 2 before this round. That is few enough to learn as you read.');
+    expect(unmarkedLine(page('niños', 'casa'), 'es')).toBe('1 word in these lines is still unknown. That is few enough to learn as you read.');
+    expect(unmarkedLine(page('niños'), 'es', roundTook)).toBe('Every word in these lines has a level now. 1 had none before this round.');
   });
 });

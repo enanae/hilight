@@ -50,7 +50,7 @@ export function StepLadder({ climbs }: { climbs: readonly Climb[] }): JSX.Elemen
               <span aria-hidden="true"> ✓</span>
             </Chip>
           ))}
-          <span>passed all three</span>
+          <span>passed all three steps</span>
         </p>
       )}
     </div>

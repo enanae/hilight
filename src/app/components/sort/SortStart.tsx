@@ -46,7 +46,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
       {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
       {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
       {!source ? (
-        <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Go on reading', onClick: onBack }} />
+        <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Continue reading', onClick: onBack }} />
       ) : (
         <>
           <p class="sort-label" id="sort-which">

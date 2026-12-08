@@ -53,7 +53,7 @@ export function shortLine(reason: NoTranslation, languageName: string): string {
 
 /** The whole line (PD3): why, and, for a saved phrase, what happens next. */
 export function noTranslationLine(reason: NoTranslation, languageName: string, saved: boolean): string {
-  const why = `No translation yet: ${reasonText(reason, languageName)}.`;
+  const why = `No definition yet: ${reasonText(reason, languageName)}.`;
   if (reason.kind === 'offline') return `${why} It is added when you are back online.`;
   if (reason.kind === 'download' && saved) return `${why} It is added after the download.`;
   return why;

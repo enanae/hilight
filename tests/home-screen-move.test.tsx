@@ -103,7 +103,7 @@ describe('a Safari tab on an iPhone, for a returning reader', () => {
     shelf.value = [book];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Adding HiLight to your Home Screen?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save words and books' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(downloadBackup).toHaveBeenCalledWith({ withBooks: true }));
   });
 
@@ -131,7 +131,7 @@ describe('Help', () => {
     placed('ios-browser');
     render(<HelpModal />);
     expect(screen.getByRole('heading', { name: 'On the Home Screen' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save words and books' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back up now' })).toBeTruthy();
     cleanup();
     placed('ios-home-screen');
     render(<HelpModal />);

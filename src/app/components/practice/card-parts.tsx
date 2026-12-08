@@ -134,8 +134,9 @@ export function firstWordClass(entry: DictionaryEntry): string {
 /**
  * The answer, set like the word popup: the first definition at 18 px, the others smaller under it, without their
  * word class (the first one's sits beside the headword); then the dictionary form's and the forms' lines.
+ * `heading`: the word the card is already headed with; the dictionary form's own heading is left out when it is that word.
  */
-export function CardDefinitions({ lang, entry, hide }: { lang: string; entry: DictionaryEntry; hide: readonly string[] }) {
+export function CardDefinitions({ lang, entry, hide, heading }: { lang: string; entry: DictionaryEntry; hide: readonly string[]; heading?: string }) {
   const senses = entry.definitions.filter((d) => !d.formOf);
   const forms = entry.definitions.filter((d) => d.formOf);
   const lemma = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
@@ -166,7 +167,7 @@ export function CardDefinitions({ lang, entry, hide }: { lang: string; entry: Di
       )}
       {lemma.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>
-          {hide.length === 0 && <div class="hl-popup-word book-lang" lang={lang}>{entry.lemma}</div>}
+          {hide.length === 0 && entry.lemma !== heading && <div class="hl-popup-word book-lang" lang={lang}>{entry.lemma}</div>}
           {list(lemma)}
         </div>
       )}

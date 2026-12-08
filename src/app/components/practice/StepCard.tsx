@@ -425,7 +425,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
         front={(shown) => (
           <>
             {/* Placeholder text, for the writer. */}
-            <p class="practice-kind">Phrase · fill in the gap</p>
+            <p class="practice-kind">Phrase: fill in the gap</p>
             <StepName step={step} />
             {inSentence(!shown)}
           </>

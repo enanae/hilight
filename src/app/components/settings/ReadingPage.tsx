@@ -58,10 +58,10 @@ function TapsRow(): JSX.Element {
   const marks = !tapGivesMeaning(gestureScheme.value);
   return (
     <ChoiceRow
-      label="Taps"
+      label="When you tap a word"
       options={[
-        { value: 'definition', label: 'Definition' },
-        { value: 'level', label: 'Level' },
+        { value: 'definition', label: 'Show definition' },
+        { value: 'level', label: 'Set level' },
       ]}
       value={marks ? 'level' : 'definition'}
       onChange={(value) => setTapMarks(value === 'level')}
@@ -73,10 +73,10 @@ function TapsRow(): JSX.Element {
 function ClicksRow(): JSX.Element {
   return (
     <ChoiceRow
-      label="Clicks"
+      label="When you click a word"
       options={[
-        { value: 'level', label: 'Level' },
-        { value: 'definition', label: 'Definition' },
+        { value: 'level', label: 'Set level' },
+        { value: 'definition', label: 'Show definition' },
       ]}
       value={clickChangesLevel.value ? 'level' : 'definition'}
       onChange={(value) => (clickChangesLevel.value = value === 'level')}
@@ -103,7 +103,7 @@ function SoundLabel(): ComponentChildren {
   return (
     <>
       Sound
-      <button type="button" class="settings-play" aria-label="Play the sound of a level set" onClick={() => void playClip('stroke', { share: 0.6 })}>
+      <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
         <Icon name="play" size={16} />
       </button>
     </>

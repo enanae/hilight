@@ -12,6 +12,7 @@
  * opens the strip of levels above it, or gives the meaning, and a right-click
  * does the opposite of a click. A level set here is the word's real level.
  */
+import { wordKeyOf } from '../../../text/word-key';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -199,7 +200,7 @@ function sampleBlock(lang: string): Node[] {
     }
     const span = document.createElement('span');
     span.className = 'hl-word';
-    span.dataset.word = word.toLowerCase();
+    span.dataset.word = wordKeyOf(word, lang);
     span.textContent = piece;
     p.append(span);
   }

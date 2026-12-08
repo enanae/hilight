@@ -1,0 +1,145 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import 'fake-indexeddb/auto';
+import type { DictionaryEntry, LookupResult } from '../src/types';
+
+const lookupExact = vi.fn<(language: string, forms: readonly string[]) => Promise<LookupResult>>();
+vi.mock('../src/dictionary/lookup', () => ({ lookupExact: (language: string, forms: readonly string[]) => lookupExact(language, forms) }));
+
+const { clauseParticle, joinedVerbForms, setParticleVerbs, particleVerbKey } = await import('../src/text/particle-verbs');
+const { normalizeWord, tokenize } = await import('../src/text/tokenizer');
+const { forgetParticleVerbs, learnParticleVerb, verbForms } = await import('../src/app/particle-verbs');
+
+/** The particle (and reflexive) found for `word` in `sentence`, as text; null when none. */
+function particleOf(language: string, sentence: string, word: string): string | null {
+  const tokens = tokenize(sentence, language);
+  const index = tokens.findIndex((token) => token.isWord && token.text === word);
+  const found = clauseParticle(tokens, index, language, (text) => normalizeWord(text, language));
+  return found ? [found.particle, found.reflexive].filter(Boolean).join(' ') : null;
+}
+
+/** Each word of the sentence with its key, "printed:key" where they differ. */
+function keys(language: string, sentence: string): string[] {
+  return tokenize(sentence, language)
+    .filter((token) => token.isWord)
+    .map((token) => (token.lemma ? `${token.text}:${token.lemma}` : token.text));
+}
+
+const verbEntry = (word: string, lemma: string): DictionaryEntry => ({
+  word,
+  phonetic: '',
+  definitions: [{ partOfSpeech: 'Verb', text: `third-person singular present of ${lemma}`, formOf: true, lemma }],
+});
+
+afterEach(() => {
+  forgetParticleVerbs();
+  for (const language of ['de', 'nl', 'sv', 'nb', 'da']) setParticleVerbs(language, new Map());
+  lookupExact.mockReset();
+});
+
+describe('the particle in a verb’s clause (RC4)', () => {
+  it('German: a particle alone at the end of the clause', () => {
+    expect(particleOf('de', 'Sie fängt morgen an.', 'fängt')).toBe('an');
+    expect(particleOf('de', 'Er kommt heute Abend mit.', 'kommt')).toBe('mit');
+    expect(particleOf('de', 'Ich rufe dich morgen an, wenn ich Zeit habe.', 'rufe')).toBe('an');
+    expect(particleOf('de', 'Wann kommst du zurück?', 'kommst')).toBe('zurück');
+  });
+
+  it('German: a preposition with its noun is not a particle', () => {
+    expect(particleOf('de', 'Er wartet auf den Bus.', 'wartet')).toBeNull();
+    expect(particleOf('de', 'Sie fängt mit der Arbeit an.', 'fängt')).toBe('an');
+    expect(particleOf('de', 'Sie geht mit ihm nach Hause.', 'geht')).toBeNull();
+    // The particle is in another clause.
+    expect(particleOf('de', 'Er wartet, bis sie ankommt.', 'wartet')).toBeNull();
+  });
+
+  it('German: the particle itself and a verb after it have none', () => {
+    expect(particleOf('de', 'Sie fängt morgen an.', 'an')).toBeNull();
+  });
+
+  it('Dutch: a particle at the end of the clause, not a stranded preposition', () => {
+    expect(particleOf('nl', 'Hij belt me morgen op.', 'belt')).toBe('op');
+    expect(particleOf('nl', 'Ze komt vanavond terug.', 'komt')).toBe('terug');
+    expect(particleOf('nl', 'Hij wacht op de bus.', 'wacht')).toBeNull();
+    expect(particleOf('nl', 'Waar wacht je op?', 'wacht')).toBeNull();
+    expect(particleOf('nl', 'Ik denk er niet aan.', 'denk')).toBeNull();
+  });
+
+  it('Norwegian, Swedish, Danish: the particle right after the verb, with a reflexive pronoun', () => {
+    expect(particleOf('nb', 'Han tok på seg jakka.', 'tok')).toBe('på seg');
+    expect(particleOf('nb', 'Hun fant ut hva som skjedde.', 'fant')).toBe('ut');
+    expect(particleOf('sv', 'Jag tycker om dig.', 'tycker')).toBe('om sig');
+    expect(particleOf('da', 'Han gav op.', 'gav')).toBe('op');
+    expect(particleOf('nb', 'Han tok bussen.', 'tok')).toBeNull();
+  });
+});
+
+describe('the joined verb to ask for', () => {
+  it('German and Dutch join particle and infinitive; Nordic writes words with spaces', () => {
+    expect(joinedVerbForms('de', 'fangen', { particle: 'an' })).toEqual(['anfangen']);
+    expect(joinedVerbForms('nl', 'bellen', { particle: 'op' })).toEqual(['opbellen']);
+    expect(joinedVerbForms('nb', 'ta', { particle: 'på', reflexive: 'seg' })).toEqual(['ta på seg', 'ta på']);
+  });
+
+  it('sein and zijn are never joined ("Die Tür ist zu")', () => {
+    expect(joinedVerbForms('de', 'sein', { particle: 'zu' })).toEqual([]);
+    expect(joinedVerbForms('nl', 'zijn', { particle: 'op' })).toEqual([]);
+  });
+
+  it('the verbs an entry is a form of, not an adverb', () => {
+    expect(verbForms(verbEntry('fängt', 'fangen'))).toEqual(['fangen']);
+    expect(verbForms({ word: 'morgen', phonetic: '', definitions: [{ partOfSpeech: 'Adverb', text: 'tomorrow' }] })).toEqual([]);
+  });
+});
+
+describe('a joined verb known to the tokenizer', () => {
+  it('saves the verb and its particle under the joined verb, here only', () => {
+    setParticleVerbs('de', new Map([[particleVerbKey('fängt', { particle: 'an' }), 'anfangen']]));
+    expect(keys('de', 'Sie fängt morgen an. Er fängt den Ball.')).toEqual(['Sie', 'fängt:anfangen', 'morgen', 'an:anfangen', 'Er', 'fängt', 'den', 'Ball']);
+    const verb = tokenize('Sie fängt morgen an.', 'de').find((token) => token.text === 'fängt');
+    expect(verb?.joined).toBe('fängt … an');
+  });
+
+  it('keeps an object pronoun out of a Nordic verb without one', () => {
+    setParticleVerbs('sv', new Map([[particleVerbKey('tycker', { particle: 'om', reflexive: 'sig' }), 'tycka om']]));
+    expect(keys('sv', 'Jag tycker om dig.')).toEqual(['Jag', 'tycker:tycka om', 'om:tycka om', 'dig']);
+    setParticleVerbs('nb', new Map([[particleVerbKey('tok', { particle: 'på', reflexive: 'seg' }), 'ta på seg']]));
+    const tokens = tokenize('Han tok på seg jakka.', 'nb');
+    expect(keys('nb', 'Han tok på seg jakka.')).toEqual(['Han', 'tok:ta på seg', 'på:ta på seg', 'seg:ta på seg', 'jakka']);
+    expect(tokens.find((token) => token.text === 'tok')?.joined).toBe('tok på seg');
+  });
+});
+
+describe('learning a joined verb from the dictionary', () => {
+  const learn = (language: string, sentence: string, word: string, entry: DictionaryEntry) => {
+    const tokens = tokenize(sentence, language);
+    return learnParticleVerb(language, tokens, tokens.findIndex((token) => token.text === word), entry);
+  };
+
+  it('asks for anfangen once and keeps it when the dictionary has it', async () => {
+    lookupExact.mockResolvedValue({ ok: true, entry: { word: 'anfangen', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to begin' }] } });
+    expect(await learn('de', 'Sie fängt morgen an.', 'fängt', verbEntry('fängt', 'fangen'))).toBe('anfangen');
+    expect(lookupExact).toHaveBeenCalledWith('de', ['anfangen']);
+    expect(keys('de', 'Morgen fängt sie wieder an.')).toContain('fängt:anfangen');
+  });
+
+  it('keeps the plain verb when the dictionary lacks the joined one, and does not ask again', async () => {
+    lookupExact.mockResolvedValue({ ok: false, reason: 'not-found' });
+    expect(await learn('de', 'Er sieht das Haus an.', 'sieht', verbEntry('sieht', 'sehen'))).toBeNull();
+    expect(await learn('de', 'Er sieht das Haus an.', 'sieht', verbEntry('sieht', 'sehen'))).toBeNull();
+    expect(lookupExact).toHaveBeenCalledTimes(1);
+    expect(keys('de', 'Er sieht das Haus an.')).toContain('sieht');
+  });
+
+  it('asks nothing for a preposition with its noun ("Er wartet auf den Bus" is not aufwarten)', async () => {
+    expect(await learn('de', 'Er wartet auf den Bus.', 'wartet', verbEntry('wartet', 'warten'))).toBeNull();
+    expect(lookupExact).not.toHaveBeenCalled();
+  });
+
+  it('Dutch opbellen and Norwegian "ta på seg"', async () => {
+    lookupExact.mockResolvedValueOnce({ ok: true, entry: { word: 'opbellen', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to phone' }] } });
+    expect(await learn('nl', 'Hij belt me morgen op.', 'belt', verbEntry('belt', 'bellen'))).toBe('opbellen');
+    lookupExact.mockResolvedValueOnce({ ok: true, entry: { word: 'ta på seg', phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'to put on' }] } });
+    expect(await learn('nb', 'Han tok på seg jakka.', 'tok', verbEntry('tok', 'ta'))).toBe('ta på seg');
+    expect(lookupExact).toHaveBeenLastCalledWith('nb', ['ta på seg', 'ta på']);
+  });
+});

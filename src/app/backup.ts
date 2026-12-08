@@ -4,6 +4,8 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
+import { spellingKeyOf } from '../text/word-key';
 import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
@@ -14,7 +16,7 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
-import { withStraightApostrophes } from '../vocab/apostrophes';
+import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
@@ -325,6 +327,8 @@ const SETTINGS: Setting[] = [
     clean: (v) => (Array.isArray(v) && v.some(isLanguage) ? v.filter(isLanguage) : undefined),
     merge: (v) => mergeShown(v as string[]),
   },
+  // The spelling each word was first met with, where its key leaves out vowel marks (Arabic): a word shown here keeps its own.
+  { name: 'shownForms', key: SHOWN_FORMS_KEY, format: 'json', clean: cleanShownForms, merge: (v) => mergeShownForms(v as Record<string, Record<string, string>>) },
   { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
   // Words a tap marked, still waiting for their own level (QM4): per word, the newer note wins.
   { name: 'quickMarks', key: QUICK_MARKS_KEY, format: 'json', clean: cleanQuickMarks, merge: (v) => mergeQuickMarks(v as Parameters<typeof mergeQuickMarks>[0]) },
@@ -577,8 +581,9 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
   const now = Date.now();
   for (const [language, languageRows] of byLanguage) {
     await vocabulary.load(language);
-    // An older file may have "don’t" where words are now kept as "don't" (src/vocab/apostrophes.ts).
-    const straight = withStraightApostrophes(languageRows, levelOrder).map((row): VocabRow => ({ language, ...row }));
+    // An older file may have "don’t" or Arabic كَتَبَ where words are now kept as "don't" and كتب (src/vocab/same-word.ts).
+    for (const row of languageRows) rememberShownForm(language, spellingKeyOf(row.word, language), row.word);
+    const straight = withWordKeys(languageRows, language, levelOrder).map((row): VocabRow => ({ language, ...row }));
     if (answer?.kind === 'replace' && answer.language === language) {
       const replace = planReplace(straight, wordsHere(language), vocabulary.saved(language), now);
       if (replace.entries.length === 0) continue;
@@ -748,7 +753,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.kind === 'words') {
     return summary.words === 0 ? 'No new words were found in that file.' : `Imported ${plural(summary.words, 'word')}.`;
   }
-  if (summary.replaced !== undefined) return `Your ${languageName(summary.replaced)} words now match the backup. Undo it under Changes.`;
+  if (summary.replaced !== undefined) return `Your ${languageName(summary.replaced)} words now match the backup. You can undo this under Recent changes.`;
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));

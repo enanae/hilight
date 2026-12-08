@@ -18,7 +18,7 @@ import { signal } from '@preact/signals';
 import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
-import { straightApostrophes } from '../text/apostrophes';
+import { spellingKeyOf } from '../text/word-key';
 
 export type { NoteRow } from './db';
 
@@ -84,7 +84,7 @@ export interface NoteStore {
   move(language: string, from: string, to: string): Promise<void>;
   /** Put notes back as they were, by the word they are kept under (null: none there): an undo. */
   restore(language: string, rows: readonly [string, NoteRow | null][]): Promise<void>;
-  /** Notes from a backup, merged (each word under its straight apostrophe, see src/text/apostrophes.ts): a note on a word that has one is joined to it (both texts kept when they differ). Skips malformed rows. Returns the number taken. */
+  /** Notes from a backup, merged (each word under its key's spelling, see src/text/word-key.ts): a note on a word that has one is joined to it (both texts kept when they differ). Skips malformed rows. Returns the number taken. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): NoteRow[];
@@ -280,7 +280,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
         const map = await notesOf(language);
         const changes = new Map<string, NoteRow>();
         for (const row of group) {
-          const key = keyOf(language, straightApostrophes(row.word));
+          const key = keyOf(language, spellingKeyOf(row.word, language));
           const there = changes.get(key) ?? map.get(key);
           const text = there ? joinNotes(there.text, row.text) : row.text;
           if (there?.text === text) continue;

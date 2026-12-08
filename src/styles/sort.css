@@ -304,6 +304,12 @@
 }
 
 /* --- A Not sure card (SP6) --- */
+/* The sentence's translation, shown with the definition, before it. */
+.sort-translation {
+  margin: 0 0 10px;
+  font-size: var(--text-base);
+  color: var(--text);
+}
 .sort-definition {
   display: flex;
   align-items: center;
@@ -745,4 +751,9 @@ button.sort-list-row:focus-visible {
 .sort-how-many[hidden] {
   display: block;
   visibility: hidden;
+}
+
+/* How much of the book's text is Known, before this round and now, above the next page (Ane, 8 Dec). */
+.sort-round-end .vt-share {
+  margin-bottom: var(--space-6);
 }

@@ -2,7 +2,8 @@
  * The start of the reader's next page (story SF2), at the end of a round of "Before you read": about two paragraphs in
  * the book's face and the reader's colours, each word still unknown wearing its mark as on the page, so that the reader
  * can see when the page looks like their own. It follows the book's direction (SF7). A line under it says how many of
- * its words are still unmarked, in the chapter end's words, so that the reader can tell when it is enough (study E1).
+ * its words are still unmarked, in the chapter end's words, so that the reader can tell when it is enough (study E1),
+ * and how many were before the round, so that the reader sees what the round did (Ane, 8 Dec).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -17,7 +18,7 @@ import { formatCount } from '../../format';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { isNameKey } from '../../corrections';
 
-export function NextPage({ lang }: { lang: string }): JSX.Element | null {
+export function NextPage({ lang, wasUnknown }: { lang: string; wasUnknown?: (word: string) => boolean }): JSX.Element | null {
   void vocabularyVersion.value;
   // Read from the page once, when the round ends: the page under Sort does not move meanwhile.
   const [blocks, setBlocks] = useState<PageSegment[][] | null>(null);
@@ -51,7 +52,7 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
         </p>
       ))}
       </div>
-      <p class="sort-next-left">{unmarkedLine(blocks, lang)}</p>
+      <p class="sort-next-left">{unmarkedLine(blocks, lang, wasUnknown)}</p>
     </>
   );
 }
@@ -60,14 +61,19 @@ export function NextPage({ lang }: { lang: string }): JSX.Element | null {
 const FEW_LEFT = 5;
 
 /**
- * "12 words in these lines are still unknown.": the preview's lines, not the whole screen (Priya, SF8b), names and
- * Not for me left out as on the page; or that every one has a level.
+ * "12 words in these lines are still unknown, down from 30 before this round.": the preview's lines, not the whole
+ * screen (Priya, SF8b), names and Not for me left out as on the page; or that every one has a level. `wasUnknown`
+ * says which words this round took from Unknown; without it, or when the round changed none here, only today's count.
  */
-export function unmarkedLine(blocks: readonly PageSegment[][], lang: string): string {
+export function unmarkedLine(blocks: readonly PageSegment[][], lang: string, wasUnknown?: (word: string) => boolean): string {
   const config = levels.value;
-  const left = new Set(blocks.flat().flatMap((piece) => (piece.word !== undefined && displayLevel(config, vocabulary.level(lang, piece.word)) === UNKNOWN && !isNameKey(lang, piece.word) && !isNotForMe(lang, piece.word) ? [piece.word] : [])));
-  if (left.size === 0) return 'Every word in these lines has a level now.';
-  const line = left.size === 1 ? '1 word in these lines is still unknown.' : `${formatCount(left.size)} words in these lines are still unknown.`;
+  const words = new Set(blocks.flat().flatMap((piece) => (piece.word !== undefined ? [piece.word] : [])));
+  const unknownNow = (word: string) => displayLevel(config, vocabulary.level(lang, word)) === UNKNOWN && !isNameKey(lang, word) && !isNotForMe(lang, word);
+  const left = [...words].filter(unknownNow).length;
+  const before = left + (wasUnknown ? [...words].filter((word) => !unknownNow(word) && wasUnknown(word)).length : 0);
+  const down = before > left ? `, down from ${formatCount(before)} before this round` : '';
+  if (left === 0) return before > 0 ? `Every word in these lines has a level now. ${formatCount(before)} had none before this round.` : 'Every word in these lines has a level now.';
+  const line = left === 1 ? `1 word in these lines is still unknown${down}.` : `${formatCount(left)} words in these lines are still unknown${down}.`;
   // Few enough left: said once it is so, as the readers asked (Priya, study E1); not as an order to stop.
-  return left.size <= FEW_LEFT ? `${line} Few enough to learn as you read.` : line;
+  return left <= FEW_LEFT ? `${line} That is few enough to learn as you read.` : line;
 }

@@ -10,12 +10,20 @@ import hoverCss from '../styles/hover.css?inline';
 import { DEFAULT_LEVELS } from '../levels/config';
 import { levelsCss } from '../levels/marks';
 import type { Section } from '../types';
+import { holdBack, isHeld, NOT_HELD, putBack } from './held-back';
 
 export interface SectionView {
   /** The element that holds the section's HTML (inside the shadow root). */
   readonly content: HTMLElement;
-  /** Replace the content and the book's CSS with the section's. */
-  show(section: Section): void;
+  /**
+   * Replace the content and the book's CSS with the section's. With firstChars, the blocks after about that many
+   * characters of text are left out of the layout (see held-back.ts) until putBack brings them in.
+   */
+  show(section: Section, firstChars?: number): void;
+  /** Bring about chars characters of text of the held blocks into the layout; returns whether any are still held. */
+  putBack(chars: number): boolean;
+  /** Whether the node is in a block still held out of the layout. */
+  holds(node: Node | undefined): boolean;
   clear(): void;
 }
 
@@ -50,66 +58,91 @@ export function createSectionView(host: HTMLElement): SectionView {
   content.className = 'book-content';
   shadow.replaceChildren(bookStyle, levelStyle, appStyle, content);
 
+  let held: Element[] = [];
+  let next = 0;
   return {
     content,
-    show(section) {
+    show(section, firstChars) {
       delete content.dataset.hlProbed;
       bookStyle.textContent = fallBackToBookFamily(relativeFontSizes(section.css));
       content.innerHTML = section.html;
+      // Held before the styles are read: reading one block's style works out every block's not held.
+      held = firstChars === undefined ? [] : holdBack(content, firstChars);
+      next = 0;
       markEmptyBlocks(content);
       probeBookStyles(content);
       markLineArt(content);
     },
+    putBack(chars) {
+      const from = next;
+      next = putBack(held, from, chars);
+      probeBookStyles(content, held.slice(from, next));
+      if (next < held.length) return true;
+      held = [];
+      next = 0;
+      return false;
+    },
+    holds(node) {
+      return held.length > 0 && isHeld(node);
+    },
     clear() {
+      held = [];
+      next = 0;
       bookStyle.textContent = '';
       content.replaceChildren();
     },
   };
 }
 
-/**
- * A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. Its alignment is
- * important: the box is a div of the book, which the rule that justifies the book's paragraphs (book-theme.css) reaches
- * with !important, and justified Chinese or Japanese spread "Opened at 我喜歡看書." letter by letter (language check of
- * 7 Dec). The same holds for a part end's box.
- */
-const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; text-indent: 0; text-align: start !important; }`;
+/** The language of HiLight's own words: every line it puts in a book page is in it, whatever the book's language. */
+export const APP_LANGUAGE = 'en';
 
 /**
- * A box placed in the book's text under a chapter's heading, with a shadow root of its own, as a part end's box is: the
- * word marking and the place by characters never see its text, and a tap in it is not a tap on the text around.
+ * Mark an element as HiLight's own, in a book page: a line under a chapter's heading, a chapter or a tale's end, the
+ * buttons above and below the text. book-theme.css (.hl-app-text) gives it, whatever the book's settings around it, the
+ * app's direction, language, alignment, letter and word spacing, hyphenation and typeface: an English line in an Arabic
+ * book took right to left, its full stop on the wrong side, and a justified Chinese book spread one letter by letter
+ * (language check of 7 and 8 Dec). Words of the book inside it keep their own direction: put them in a <bdi>.
  */
-export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
-  const host = doc.createElement('div');
-  host.className = 'hl-chapter-start-row';
+export function appText<T extends HTMLElement>(el: T): T {
+  el.classList.add('hl-app-text');
+  el.lang = APP_LANGUAGE;
+  el.dir = 'ltr';
+  return el;
+}
+
+/**
+ * A box placed in the book's text, with a shadow root of its own and HiLight's own text (appText): the word marking,
+ * the place by characters and the parts' ids never see its text, the book's styles do not reach inside it, and a tap
+ * in it is not a tap on the text around. `css` is the box's own rules after the app's.
+ */
+function appBox(doc: Document, className: string, css: string): { host: HTMLElement; body: HTMLElement } {
+  const host = appText(doc.createElement('div'));
+  host.classList.add(className);
   const shadow = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
-  style.textContent = `${themeCss}\n${CHAPTER_START_CSS}\n${hoverCss}`;
+  style.textContent = `${themeCss}\n${css}\n${hoverCss}`;
   const body = doc.createElement('div');
   shadow.replaceChildren(style, body);
   for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
   return { host, body };
 }
 
+/** A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. */
+const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; }`;
+
+/** A box placed in the book's text under a chapter's heading (appBox). */
+export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
+  return appBox(doc, 'hl-chapter-start-row', CHAPTER_START_CSS);
+}
+
 /** Inside a part-end box the card spans the text's column: the content has its padding already. */
-const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start !important; }
+const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; }
 .hl-chapter-end { padding: 0; max-width: none; }`;
 
-/**
- * A box placed in the book's text, between two of its parts, with a shadow root of its own (story: an end after each
- * tale in one file). Its text is not the book's: the word marking, the place by characters and the parts' ids never see
- * it, the book's styles do not reach it, and a tap in it is not a tap on the text around.
- */
+/** A box placed in the book's text between two of its parts (story: an end after each tale in one file; appBox). */
 export function partEndBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
-  const host = doc.createElement('div');
-  host.className = 'hl-part-end-row';
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = doc.createElement('style');
-  style.textContent = `${themeCss}\n${PART_END_CSS}\n${hoverCss}`;
-  const body = doc.createElement('div');
-  shadow.replaceChildren(style, body);
-  for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
-  return { host, body };
+  return appBox(doc, 'hl-part-end-row', PART_END_CSS);
 }
 
 const GENERIC_FAMILY = /\b(serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|inherit|initial|unset|revert|var)\b/i;
@@ -172,9 +205,10 @@ const TOP_DEPTH = 4;
  * 0.6em between them (data-hl-gap), leading elements with more than 2em
  * above them (data-hl-top), and blocks whose side margins leave a column
  * under 20em wide (data-hl-narrow). data-hl-probed on the content turns the reader's
- * alignment on once the book's has been read.
+ * alignment on once the book's has been read. With blocks, only those blocks are read (put back after being held);
+ * without, every block not held.
  */
-function probeBookStyles(content: HTMLElement): void {
+function probeBookStyles(content: HTMLElement, blocks?: Element[]): void {
   const view = content.ownerDocument.defaultView;
   if (!view || !content.isConnected) return;
   // Every element is read before any is marked: a mark changes the styles, and the next read
@@ -182,7 +216,11 @@ function probeBookStyles(content: HTMLElement): void {
   const keepAlign: HTMLElement[] = [];
   const gap: HTMLElement[] = [];
   const narrow: HTMLElement[] = [];
-  for (const el of content.querySelectorAll<HTMLElement>(ALIGNED)) {
+  const within = (selector: string) =>
+    blocks
+      ? blocks.flatMap((block) => [...(block.matches(selector) ? [block as HTMLElement] : []), ...block.querySelectorAll<HTMLElement>(selector)])
+      : [...content.querySelectorAll<HTMLElement>(`:is(${selector})${NOT_HELD}`)];
+  for (const el of within(ALIGNED)) {
     const style = view.getComputedStyle(el);
     if (squeezed(el, style)) narrow.push(el);
     const align = style.textAlign;
@@ -190,15 +228,15 @@ function probeBookStyles(content: HTMLElement): void {
     if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) keepAlign.push(el);
     if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) gap.push(el);
   }
-  const unfloat = picturesBesideText(content, view);
+  const unfloat = picturesBesideText(content, view, within('img, svg'));
   const top: HTMLElement[] = [];
-  capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
+  if (!blocks) capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
   for (const el of keepAlign) el.dataset.hlKeepAlign = '';
   for (const el of gap) el.dataset.hlGap = '';
   for (const el of top) el.dataset.hlTop = '';
   for (const el of narrow) el.dataset.hlNarrow = '';
   for (const el of unfloat) el.dataset.hlUnfloat = '';
-  content.dataset.hlProbed = '';
+  if (!blocks) content.dataset.hlProbed = '';
 }
 
 /**
@@ -225,11 +263,12 @@ const ROOM_BESIDE_EM = 30;
  * narrow to set text beside them: on a phone two of them leave the text one
  * word a line between them. book-theme.css puts each on a line of its own.
  */
-function picturesBesideText(content: HTMLElement, view: Window): HTMLElement[] {
+function picturesBesideText(content: HTMLElement, view: Window, pictures: HTMLElement[]): HTMLElement[] {
+  if (pictures.length === 0) return [];
   const size = Number.parseFloat(view.getComputedStyle(content).fontSize) || 16;
   if (content.getBoundingClientRect().width >= ROOM_BESIDE_EM * size) return [];
   const floated = new Set<HTMLElement>();
-  for (const picture of content.querySelectorAll<HTMLElement>('img, svg')) {
+  for (const picture of pictures) {
     // The picture, or the nearest block around it that holds no text, may be what floats.
     for (let el: HTMLElement | null = picture; el && el !== content && !el.textContent?.trim(); el = el.parentElement) {
       if (view.getComputedStyle(el).float !== 'none') floated.add(el);

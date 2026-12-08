@@ -16,7 +16,7 @@ import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
 import { cleanNoteText, joinNotes } from '../notes/store';
-import { hasTypographicApostrophe, straightApostrophes } from '../text/apostrophes';
+import { spellingKeyOf } from '../text/word-key';
 
 export type { PhraseDefinition, PhraseVariant, SavedPhrase } from './db';
 
@@ -26,15 +26,18 @@ export function phraseId(words: readonly string[]): string {
 }
 
 /**
- * The phrase with its words' saved forms under the straight apostrophe, as words are saved (src/text/apostrophes.ts):
- * "don’t worry" is "don't worry". The text as printed stays. The phrase itself when it has no other apostrophe.
+ * The phrase with its words' saved forms written as word keys write them (src/text/word-key.ts): "don’t worry" is
+ * "don't worry", Arabic vowel marks are left out. The text as printed stays. The phrase itself when nothing changes.
  */
-export function withStraightWords(row: SavedPhrase): SavedPhrase {
-  if (!hasTypographicApostrophe(JSON.stringify([row.words, row.variants ?? [], row.notSame ?? []]))) return row;
-  const words = row.words.map(straightApostrophes);
+export function withKeyedWords(row: SavedPhrase): SavedPhrase {
+  const key = (word: string) => spellingKeyOf(word, row.language);
+  const words = row.words.map(key);
+  const variants = row.variants?.map((v) => ({ ...v, words: v.words.map(key), forms: v.forms.map(key) }));
+  const notSame = row.notSame && [...new Set(row.notSame.map(key))];
+  if (JSON.stringify([words, variants ?? [], notSame ?? []]) === JSON.stringify([row.words, row.variants ?? [], row.notSame ?? []])) return row;
   const next: SavedPhrase = { ...row, id: phraseId(words), words };
-  if (row.variants) next.variants = row.variants.map((v) => ({ ...v, words: v.words.map(straightApostrophes), forms: v.forms.map(straightApostrophes) }));
-  if (row.notSame) next.notSame = [...new Set(row.notSame.map(straightApostrophes))];
+  if (variants) next.variants = variants;
+  if (notSame) next.notSame = notSame;
   return next;
 }
 
@@ -233,8 +236,8 @@ export function createPhraseStore(): PhraseStore {
       for (const value of rows as unknown[]) {
         const clean = cleanPhrase(value);
         if (!clean) continue;
-        // An older file may have "don’t worry": saved under the straight apostrophe, as words are.
-        const row = withStraightWords(clean);
+        // An older file may have "don’t worry": saved under the words' keys, as words are.
+        const row = withKeyedWords(clean);
         const group = byLanguage.get(row.language);
         if (group) group.push(row);
         else byLanguage.set(row.language, [row]);

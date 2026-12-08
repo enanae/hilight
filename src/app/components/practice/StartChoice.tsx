@@ -119,7 +119,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         // Why the start button names fewer than the size picked (R17: five of twelve readers were puzzled), without a
         // separate count of what is due (design rule 2).
         <p class="practice-note" role="status">
-          Shorter: fewer {unit} due now
+          This session is shorter because fewer {unit} are due now.
         </p>
       )}
       {available === 0 && source === 'ahead' && ahead && (

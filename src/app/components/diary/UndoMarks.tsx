@@ -40,7 +40,7 @@ export function UndoMarks({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
   const marks = marksOf(sitting);
-  if (done !== null) return <p class={c.said} role="status">{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back.`}</p>;
+  if (done !== null) return <p class={c.said} role="status">{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
   if (marks.length === 0) return null;
   if (!asking) {
     return (

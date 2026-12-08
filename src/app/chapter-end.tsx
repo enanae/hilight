@@ -20,7 +20,7 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * In two steps (story SP5): first a calm page (the title, "3 new words this sitting", Previous chapter), with "See
+ * In two steps (story SP5): first a calm page (the title, "3 new words this reading session", Previous chapter), with "See
  * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
  * button reads "Hide what you marked", kept under the finger. The first chapter end a reader sees starts open.
  *
@@ -42,6 +42,7 @@ import { displayLevel } from '../levels/config';
 import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
+import { appText } from '../reader/section-view';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
@@ -77,8 +78,9 @@ export const MIN_ITEMS = 3;
 const RECOUNT_MS = 400;
 
 export function createChapterEnd(doc: Document): ChapterEnd {
-  const row = doc.createElement('div');
-  row.className = 'hl-chapter-end-row';
+  // HiLight's own text, in the app's direction and language whatever the book's (appText).
+  const row = appText(doc.createElement('div'));
+  row.classList.add('hl-chapter-end-row');
   return {
     row,
     show(sectionIndex) {
@@ -125,7 +127,15 @@ function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number;
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">{title}</p>
+      <p class="hl-end-title">
+        {label ? (
+          <>
+            End of <bdi>{label}</bdi>
+          </>
+        ) : (
+          title
+        )}
+      </p>
       {unmarked === null ? (
         <MarkRestCard count={null} section={sectionIndex} part={part} where="" />
       ) : (
@@ -171,7 +181,15 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         <p class="hl-end-ornament" aria-hidden="true">
           ❦
         </p>
-        <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
+        <p class="hl-end-title">
+          {here ? (
+            <>
+              End of <bdi>{here}</bdi>
+            </>
+          ) : (
+            `End of this ${noun}`
+          )}
+        </p>
         <EndSteps
           place={markRestKey(sectionIndex)}
           more={hasMore(sectionIndex, unmarked, ahead)}
@@ -287,14 +305,14 @@ function keepAt(element: HTMLElement, top: number): void {
   scroller.scrollTop += element.getBoundingClientRect().top - top;
 }
 
-/** "3 new words this sitting", under the chapter end's title while its words are not shown (SP5, step 1). */
+/** "3 new words this reading session", under the chapter end's title while its words are not shown (SP5, step 1). */
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
   const n = sitting.words.length;
   return (
     <p class="hl-end-sub">
-      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
+      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
     </p>
   );
 }
@@ -353,7 +371,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="This reading session">
       <p class="hl-end-head">
-        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
+        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
       </p>
       <PanelTapHint />
       <ul class="hl-end-rows" lang={sitting.language}>
@@ -490,7 +508,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-note">
-        Look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”
+        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”.
       </p>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
@@ -728,7 +746,9 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   return (
     <div class="hl-end-card hl-warmup" role="group" aria-label={`Warm up for ${name}`}>
       {/* Where the warm-up is for, then one bar and its key in totals (grey-text story GT1). */}
-      <p class="hl-warmup-next">Next: {nameInSentence(name)}</p>
+      <p class="hl-warmup-next">
+        Next: <bdi>{nameInSentence(name)}</bdi>
+      </p>
       <KnownShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
@@ -775,11 +795,13 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const from = entry?.start?.known ?? null;
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
-      <p class="hl-end-fin">Fin</p>
+      <p class="hl-end-fin">The End</p>
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">End of {titleOf(book)}</p>
+      <p class="hl-end-title">
+        End of <bdi>{titleOf(book)}</bdi>
+      </p>
       {now && <p class="hl-book-known">{knownSaid(from, now.known)}</p>}
       <EndSteps
         place={markRestKey(sectionIndex)}
@@ -873,7 +895,7 @@ function FirstPageThenToday({ book, since }: { book: Book; since: number | null 
   const column = (heading: string, levelOf: (word: string) => Level) => (
     <div class="hl-first-page-column">
       <p class="hl-first-page-head">{heading}</p>
-      <p class="hl-first-page-text" lang={lang}>
+      <p class="hl-first-page-text" lang={lang} dir="auto">
         {page.map((piece, i) =>
           piece.word ? (
             <PanelWord key={i} word={piece.word} level={levelOf(piece.word)} lang={lang} opens>
@@ -939,7 +961,7 @@ function whileReadingLine(marked: number, bulk: number, phrases: number): string
   const byHand = Math.max(0, marked - bulk);
   const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  const all = bulk === 0 ? null : `${formatCount(bulk)} with Mark the rest known`;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark the rest known”`;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
   const line = [read, all].filter(Boolean).join(', and ');

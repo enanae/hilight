@@ -217,7 +217,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
     expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh' });
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟: one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now one word');
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] } });
     expect((await load()).corrections.value.zh?.joins).toEqual(['骆闻舟']);
   });
@@ -304,7 +304,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     splitWord('zh', '骆闻舟', ['骆闻', '舟']);
     expect(corrections.value.zh).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟: not one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is no longer one word');
   });
 
   it('keeps a split only when its parts make the word', async () => {
@@ -362,7 +362,7 @@ describe('stored corrections', () => {
     expect(toasts.value.at(-1)?.message).toBe('해리: Ignored');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리: Not ignored');
+    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer ignored');
   });
 
   it('removes a name from the list, and the message names the word', async () => {
@@ -381,7 +381,7 @@ describe('stored corrections', () => {
     addName('en', 'Dedalus', 'dedalus');
     removeCorrection('en', { kind: 'name', text: 'Dedalus' });
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Dedalus: Not ignored');
+    expect(toasts.value.at(-1)?.message).toBe('Dedalus is no longer ignored');
   });
 
   it("keeps another tab's name when this tab makes the next correction", async () => {
@@ -400,7 +400,7 @@ describe('stored corrections', () => {
     joinName('zh', '骆闻舟');
     expect(corrections.value.zh).toEqual({ joins: ['骆闻舟'], splits: [], forms: [], names: ['骆闻舟'] });
     // Quiet: the toast is still the join's.
-    expect(toasts.value.at(-1)?.message).toBe('骆闻: one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now one word');
   });
 
   it('removes a dictionary form set back to the printed word', async () => {

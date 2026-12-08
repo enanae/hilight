@@ -206,7 +206,10 @@ export interface SortItem extends Candidate {
   /** Where it is met in the book, 0 to 1, for the strip; and where the reader is. */
   places: number[];
   readTo: number | null;
-  /** The word as the book writes it when that differs from its key: a name keeps its capital (Walter, not walter). */
+  /**
+   * The card's heading when it differs from the key: a name keeps its capital (Walter, not walter), and a form whose
+   * dictionary form is known is headed with that form (miró: mirar), since the level is saved there.
+   */
   shown?: string;
 }
 
@@ -475,6 +478,6 @@ export function cleanSort(value: unknown): Sort | null {
 export function metLine(item: Pick<Candidate, 'met' | 'ahead' | 'looked'>): string {
   const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
   const met = item.met === 0 ? 'Not seen yet' : `Seen ${times(item.met)}`;
-  const ahead = item.ahead === 0 ? 'none ahead' : `${item.ahead} more ahead`;
+  const ahead = item.ahead === 0 ? 'none in the pages ahead' : `${item.ahead} more in the pages ahead`;
   return `${met}, ${ahead}${item.looked > 1 ? ` · looked up ${times(item.looked)}` : ''}`;
 }

@@ -4,14 +4,20 @@
  * from the Wiktextract export of the English Wiktionary (kaikki.org):
  *
  *   curl -O https://kaikki.org/dictionary/Vietnamese/kaikki.org-dictionary-Vietnamese.jsonl
- *   node scripts/build-vietnamese-words.mjs kaikki.org-dictionary-Vietnamese.jsonl
+ *   for part in train dev test; do curl -O https://raw.githubusercontent.com/UniversalDependencies/UD_Vietnamese-VTB/master/vi_vtb-ud-$part.conllu; done
+ *   node scripts/build-vietnamese-words.mjs kaikki.org-dictionary-Vietnamese.jsonl vi_vtb-ud-*.conllu
  *
  * Kept: entries in lower case, of two to four syllables of letters only, that
  * are words (nouns, verbs, adjectives and the like), not names, proverbs,
  * phrases or romanisations. Being Wiktionary's own headwords, each joined word
  * has an entry there under the same form.
+ *
+ * Each word is followed by how often the UD Vietnamese treebank (VTB, CC BY-SA
+ * 4.0, news text split into words by hand) has it, when it does; single
+ * syllables the treebank has twice or more are listed with their counts too.
+ * The tokenizer weighs splits by these counts (best-split.ts).
  */
-import { createReadStream, writeFileSync } from 'node:fs';
+import { createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
@@ -20,9 +26,9 @@ const SKIPPED_POS = new Set(['name', 'proverb', 'phrase', 'romanization', 'chara
 const MAX_SYLLABLES = 4;
 const SYLLABLE = /^\p{Ll}[\p{Ll}\p{M}]*$/u;
 
-const source = process.argv[2];
-if (!source) {
-  console.error('usage: node scripts/build-vietnamese-words.mjs <kaikki.org-dictionary-Vietnamese.jsonl>');
+const [source, ...treebank] = process.argv.slice(2);
+if (!source || treebank.length === 0) {
+  console.error('usage: node scripts/build-vietnamese-words.mjs <kaikki.org-dictionary-Vietnamese.jsonl> <vi_vtb-ud-*.conllu>...');
   process.exit(1);
 }
 
@@ -42,6 +48,26 @@ for await (const line of createInterface({ input: createReadStream(source, 'utf8
 }
 const sorted = [...words].sort();
 
+/** How often each word (lower case, NFC) is in the treebank's sentences, and how many words they have in all. */
+function treebankCounts(files) {
+  const counts = new Map();
+  let total = 0;
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const [id, form, , upos] = line.split('\t');
+      if (!form || line.startsWith('#') || !/^\d+$/u.test(id) || upos === 'PUNCT') continue;
+      const word = form.normalize('NFC').toLowerCase();
+      counts.set(word, (counts.get(word) ?? 0) + 1);
+      total++;
+    }
+  }
+  return { counts, total };
+}
+
+const { counts, total } = treebankCounts(treebank);
+const syllables = [...counts].filter(([word, count]) => count >= 2 && SYLLABLE.test(word) && !words.has(word)).map(([word]) => word).sort();
+const lines = [...sorted, ...syllables].map((word) => (counts.has(word) ? `${word}\t${counts.get(word)}` : word));
+
 writeFileSync(
   OUT,
   `/**
@@ -54,8 +80,15 @@ writeFileSync(
  * Wiktionary is licensed under the Creative Commons Attribution-ShareAlike 4.0
  * International License, https://creativecommons.org/licenses/by-sa/4.0/
  * (and the GNU Free Documentation License).
+ *
+ * After a tab, how often the word is in the UD Vietnamese treebank (VTB,
+ * https://github.com/UniversalDependencies/UD_Vietnamese-VTB, ${total} words in all),
+ * licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+ * License; then the ${syllables.length} single syllables the treebank has twice or more,
+ * with their counts.
  */
-export default \`${sorted.join('\n')}\`;
+export default \`#total\t${total}
+${lines.join('\n')}\`;
 `,
 );
 console.log(`${sorted.length} words written to ${OUT}`);

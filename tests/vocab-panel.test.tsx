@@ -131,7 +131,7 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Choose several', 'Export your words']);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Select', 'Export your words']);
   });
 
   it('filters by level', async () => {
@@ -150,7 +150,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'PER' } });
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
-    await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/No words match “xyz”/)).toBeTruthy());
   });
 
   it('says when saved phrases match the search too, with a button to show them', async () => {
@@ -429,7 +429,7 @@ describe('VocabPanel with a book open', () => {
     expect(document.querySelector('.vb-row .vb-row-times')?.textContent).toBe('4 times');
     expect(screen.getByRole('button', { name: 'Known, left out here' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'All but Known' }).textContent).toBe('All');
-    expect(screen.getByText('Unknown words, most frequent from your place on')).toBeTruthy();
+    expect(screen.getByText('Unknown words from your place on, most frequent first')).toBeTruthy();
   });
 
   it('keeps the chosen order after closing and reopening', async () => {

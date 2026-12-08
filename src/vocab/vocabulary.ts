@@ -24,7 +24,7 @@ import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type Voca
 import { onRetrySaving, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWords, putWords, writeWords } from './db';
 import { levelForms } from './level-forms';
-import { withStraightApostrophes } from './apostrophes';
+import { withWordKeys } from './same-word';
 
 /** A level with the date it was last set, where that is known (see Vocabulary.set's `dated`). */
 export type DatedWordLevel = WordLevel & { changed?: number };
@@ -80,7 +80,7 @@ export interface Vocabulary {
    * stored is kept in memory and reported, not thrown.
    */
   set(language: string, entries: DatedWordLevel[], options?: { exact?: boolean; dated?: boolean }): Promise<DatedWordLevel[]>;
-  /** Store rows from an export file, each word under its straight apostrophe (src/vocab/apostrophes.ts). Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored (in memory only, when the database refuses them). Notifies once per language. */
+  /** Store rows from an export file, each word under its key (src/vocab/same-word.ts). Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored (in memory only, when the database refuses them). Notifies once per language. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
@@ -453,8 +453,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
       let stored = 0;
       for (const [language, rowsAsGiven] of byLanguage) {
-        // An older file, or a device that saved both, may have "don’t" and "don't": one word, under the straight '.
-        const languageRows: VocabRow[] = withStraightApostrophes(rowsAsGiven, rank).map((row) => ({ language, ...row }));
+        // An older file, or a device that saved both, may have "don’t" and "don't", or Arabic كَتَبَ and كتب: one word, under its key.
+        const languageRows: VocabRow[] = withWordKeys(rowsAsGiven, language, rank).map((row) => ({ language, ...row }));
         const entries = languageRows.map(({ word, level }) => ({ word, level }));
         const known = datesOf(language);
         for (const row of languageRows) if (row.changed !== undefined) known.set(row.word, row.changed);

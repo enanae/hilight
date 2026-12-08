@@ -1,3 +1,4 @@
+import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
 
 const MAX_PER_PART_OF_SPEECH = 3;
@@ -116,7 +117,7 @@ interface Line {
 function linkedWord(link: Element): string | null {
   const text = link.textContent?.trim() ?? '';
   const title = link.getAttribute('title')?.trim() ?? '';
-  const bare = text.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+  const bare = withoutMarks(text);
   return (title !== '' && title === bare ? title : text) || null;
 }
 

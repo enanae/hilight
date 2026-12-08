@@ -76,9 +76,9 @@ describe('The Fix tab', () => {
     // The word-by-word mode stays on (no reader re-splits this page, so the same span is defined again).
     expect(definition.value?.word).toBe('骆');
     // One undo offer: in the popup's state line, not in a toast as well.
-    expect(popupUndo.value?.message).toBe('骆闻: one word');
+    expect(popupUndo.value?.message).toBe('骆闻 is now one word');
     expect(toasts.value).toEqual([]);
-    expect(panelLine()?.textContent).toBe('骆闻: one wordUndo 骆闻');
+    expect(panelLine()?.textContent).toBe('骆闻 is now one wordUndo 骆闻');
     // The tool closed: the word is shown again with its levels and moves.
     expect(popup.queryByRole('button', { name: 'Split' })).toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Undo 骆闻' }));
@@ -194,7 +194,7 @@ describe('The Fix tab', () => {
     expect(rows.queryAllByRole('button', { name: /^Ignore/ }).filter((button) => !button.closest('.level-band'))).toEqual([]);
     fireEvent.click(rows.getByRole('button', { name: /^Stop ignoring/ }));
     expect(corrections.value.en).toBeUndefined();
-    expect(popupUndo.value?.message).toBe('Albus: Not ignored');
+    expect(popupUndo.value?.message).toBe('Albus is no longer ignored');
   });
 
   it('offers Ignore once, beside the levels, when no definition is found', async () => {

@@ -49,7 +49,7 @@ export type LongWay = 'next-word-by-tap' | 'neighbours' | 'phrase-again';
 /** Dragging a phrase's ends, after the reader selected the phrase again with different ends. */
 const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag either end of a phrase to make it longer or shorter.', demo: 'drag-dot' };
 /** The arrows in an open word's panel (story R9), after three taps on the next new word. */
-const ARROWS: Tip = { event: 'word-by-word', text: 'In an open word, › goes on to the next new word.', demo: 'arrows' };
+const ARROWS: Tip = { event: 'word-by-word', text: 'When a word is open, the › arrow takes you to the next new word.', demo: 'arrows' };
 /** The keyboard way (seam fix Q5), after three clicks on the next new word. */
 const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open the first new word on screen.', demo: 'key' };
 

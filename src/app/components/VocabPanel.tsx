@@ -15,8 +15,9 @@ import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
-import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, withoutAccents, wordsInSentencesWith } from '../../vocab/book-scan';
+import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
+import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { searchFold } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -58,8 +59,8 @@ import { LevelFilter } from './vocab/LevelFilter';
 import { PickOne, type PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote } from './vocab/KnownNote';
-import { levelName } from './LevelMark';
 import { openBookStart } from '../book-words';
+import { KnownTextShare } from './vocab/KnownTextShare';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
@@ -250,8 +251,9 @@ export function VocabPanel(): JSX.Element {
   const phrasesFound = phrases.found;
 
   const query = normalizeWord(search, lang);
-  // Found without its accents too: "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź".
-  const foldedQuery = withoutAccents(query);
+  // Found by the search fold (src/text/word-key.ts): "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź",
+  // Arabic typed without vowel marks finds the word.
+  const foldedQuery = searchFold(search, lang);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
@@ -265,9 +267,9 @@ export function VocabPanel(): JSX.Element {
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
-    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && withoutAccents(w).includes(foldedQuery)) || noteMatches(w));
+    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search) : null), [index, search]);
+  const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;
@@ -648,7 +650,7 @@ export function VocabPanel(): JSX.Element {
   /** The title row and the bar under it (search, share line, order); on a phone held upright they scroll with the list. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
-    ...(showingPhrases ? [] : [{ label: 'Choose several', icon: 'check' as const, run: () => startChoosing() }]),
+    ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: () => startChoosing() }]),
     // Words with notes (R16 V3): offered once any word has one.
     ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
@@ -683,7 +685,7 @@ export function VocabPanel(): JSX.Element {
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
             <b>
-              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} chosen` : `${formatCount(chosen.size)} chosen`}
+              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} selected` : `${formatCount(chosen.size)} selected`}
             </b>
           </p>
           {!reviewing && (
@@ -800,7 +802,7 @@ export function VocabPanel(): JSX.Element {
           </p>
         )}
         {!showingPhrases && !search && order === 'frequent' && (
-          <p class="vt-info">Unknown words, most frequent from your place on</p>
+          <p class="vt-info">Unknown words from your place on, most frequent first</p>
         )}
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>
@@ -965,59 +967,14 @@ function unitOf(n: number, phrases: boolean): string {
   return phrases ? (n === 1 ? 'phrase' : 'phrases') : n === 1 ? 'word' : 'words';
 }
 
-/**
- * How much of this book's text the reader has marked Known, drawn (story GT3): a big "54%" with "of this book's text
- * you marked Known" beside it, a bar of Known over the Unknown tint with a thin ink notch and "40% when you began" under
- * it, and a key: "● Known" and an underlined "Aa" for "not marked yet". The label and key say what the number counts,
- * so no box explains it. Then how often the reader looks words up, and Sort this book's unknown words (story PG4).
- */
+/** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
-  const known = knownShare(coverage);
   const start = openBookStart();
-  const config = levels.value;
   return (
-    <div class="vt-share">
-      <p class="vt-share-line">
-        <b>{percentText(known)}</b>
-        <span>
-          of this book’s text
-          <br />
-          you marked {levelName(config, KNOWN)}
-        </span>
-      </p>
-      <div class="vt-share-track">
-        <div class="vt-share-bar" aria-hidden="true">
-          <i data-level={KNOWN} style={{ width: `${known * 100}%` }} />
-        </div>
-        {start && (
-          <>
-            <span class="vt-share-began" style={{ insetInlineStart: `${start.known * 100}%` }} aria-hidden="true" />
-            <span class="vt-share-began-label" data-edge={labelEdge(start.known)} style={{ insetInlineStart: `${start.known * 100}%` }}>
-              {percentText(start.known)} when you began
-            </span>
-          </>
-        )}
-      </div>
-      <p class="vt-share-key">
-        <span>
-          <span class="vt-share-dot" aria-hidden="true" />
-          {levelName(config, KNOWN)}
-        </span>
-        <span>
-          <span class="level-mark vt-share-aa" data-level={UNKNOWN} aria-hidden="true">
-            Aa
-          </span>
-          not marked yet
-        </span>
-      </p>
+    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }}>
       {book && <KnownNote book={book} />}
-    </div>
+    </KnownTextShare>
   );
-}
-
-/** Near an end of the bar the "when you began" label starts or ends at the notch, so it never runs off the panel. */
-function labelEdge(share: number): 'start' | 'end' | undefined {
-  return share < 0.2 ? 'start' : share > 0.8 ? 'end' : undefined;
 }
 
 /** Recent's days (VT3): a heading per day that sticks while its words scroll, with the day, its count and the chapters read. */
@@ -1074,7 +1031,7 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
         <span class="cell-label">All</span>
       </button>
       <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
-        <span class="cell-label">No translation ({count})</span>
+        <span class="cell-label">No definition ({count})</span>
       </button>
     </div>
   );
@@ -1193,7 +1150,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 /** Why the phrase list is empty. Placeholder text, for the writer. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
   if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
-  if (query) return `No phrases matching “${query}” in this filter.`;
+  if (query) return `No phrases match “${query}” with these filters.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
 }
@@ -1231,7 +1188,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       ? 'Unknown words are not saved in your vocabulary list.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
-  if (query) return `No words matching “${query}” in this filter.`;
+  if (query) return `No words match “${query}” with these filters.`;
   return 'No words match the current filters.';
 }
 
@@ -1241,7 +1198,7 @@ type MarkedFilter = 'you' | MarkedHow;
 const MARKED_HOW: readonly MarkedHow[] = ['read-past', 'rest-of-chapter', 'copy'];
 const MARKED_FILTERS: readonly PickOneOption<MarkedFilter>[] = [
   { value: 'you', label: 'By you' },
-  { value: 'read-past', label: 'Turned page', title: 'Marked when you turned the page' },
+  { value: 'read-past', label: 'By turning the page', title: 'Marked when you turned the page' },
   { value: 'rest-of-chapter', label: 'Rest of chapter', title: 'Marked with the rest of a chapter' },
   { value: 'copy', label: 'Backup', title: 'Came from a backup' },
 ];

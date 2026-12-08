@@ -233,7 +233,6 @@ function SortScreens(): JSX.Element | null {
             {...(current.source === 'before' && {
               round: {
                 harder: gettingHarder(current),
-                wide,
                 onStartReading: startReading,
                 atEnd: roundAtEnd.value && { where: roundAtEnd.value, goOn: roundAtEnd.value.part === true ? goOnHere() : null, onGoOn: goOnFromRound },
               },

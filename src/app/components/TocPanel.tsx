@@ -4,7 +4,7 @@ import { useFocusReturn } from '../focus';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
-import { pagesLeftText } from '../chapter-place';
+import { charsPerPage, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
 import { language, panel } from '../state';
@@ -95,7 +95,11 @@ export function TocPanel() {
     story: openStory.value,
     // Chapters that share the file on screen are measured there.
     shown: beside ? null : reader.screenSpan(),
+    charsPerPage: charsPerPage(),
   });
+  // The pages left in the chapter on screen, as the bottom bar counts them.
+  const placeFacts = !beside && placeKey ? facts.get(placeKey) : undefined;
+  if (placeKey && placeFacts?.state === 'here') facts.set(placeKey, { ...placeFacts, pagesLeft: pagesLeftOnScreen(placeFacts.pagesLeft) });
   // How far into its entry the reader is, when the entry's length is known (not for entries that share a file).
   const currentFacts = currentKey ? facts.get(currentKey) : undefined;
   const here = {
@@ -133,7 +137,7 @@ export function TocPanel() {
           <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
             {/* One piece of text: the button lays out its children with a gap. */}
             <span>
-              Back to my place · <bdi lang={language.value}>{placeName(kept)}</bdi>
+              Back to my place: <bdi lang={language.value}>{placeName(kept)}</bdi>
             </span>
           </button>
         </div>
