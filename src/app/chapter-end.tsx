@@ -483,10 +483,11 @@ const SHOWN_WORDS = 12;
 
 /**
  * The words of the chapter's last part (or of the given part) still unmarked, counted again a moment after levels
- * change; null until first counted.
+ * change or a phrase is saved (its words then wear its mark, not their own); null until first counted.
  */
 function useUnmarked(part?: number): number | null {
   const version = vocabularyVersion.value;
+  const phrases = phrasesVersion.value;
   const [count, setCount] = useState<number | null>(null);
   // At once when the chapter is shown, then a moment after each change.
   const first = useRef(true);
@@ -499,7 +500,7 @@ function useUnmarked(part?: number): number | null {
       live = false;
       clearTimeout(timer);
     };
-  }, [version]);
+  }, [version, phrases]);
   return count;
 }
 
