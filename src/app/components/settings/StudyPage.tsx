@@ -11,7 +11,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
-import { practicePhrases, type PhraseOrder } from '../../../practice/settings';
+import { practicePhrases } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { readerLevels } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -22,9 +22,8 @@ import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
-import { InkPill } from '../InkPill';
 import { PracticeStart } from './PracticeStart';
-import { BookChoice, BookSection, BookSwitch } from './parts';
+import { BookChoice, BookSection, TickRow } from './parts';
 import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
 import { readPastKnown } from '../../read-past';
 
@@ -47,22 +46,22 @@ export function StudyPage(): JSX.Element {
   return (
     <div class="book-page-body">
       <BookSection title="Next and previous word">
-        <BookSwitch label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
-        <BookSwitch label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
+        <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
+        <TickRow label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
         <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
         <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
       </BookSection>
       <BookSection title="While you read">
-        <BookSwitch
-          label="Turning the page marks new words known"
-          hint="You can undo each page"
+        <TickRow
+          label="When I turn the page, mark its underlined words Known"
+          hint="You can undo each page."
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}
         />
       </BookSection>
       <BookSection title="Test yourself">
-        <BookSwitch
+        <TickRow
           label="Cover the definition of Learning words"
           sample={coverLearning.value && <CoveredSample />}
           checked={coverLearning.value}
@@ -221,27 +220,18 @@ function TracedSentence(): JSX.Element {
   );
 }
 
-const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
-  { value: 'mixed', label: 'mixed in with words' },
-  { value: 'off', label: 'never' },
-];
-
 /**
- * Practice's choices here: whether saved phrases come up, and where each level's words start (only here, story
- * DD10), so a level can be kept out of practice from here. How many words a session
- * takes is chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
+ * Practice's choices here: whether saved phrases come up (a yes/no, so the one tick box), and where each level's words
+ * start (only here, story DD10), so a level can be kept out of practice from here. How many words a session takes is
+ * chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
 export function PracticeSentence(): JSX.Element {
   const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
   return (
-    <div class="ink-sentence">
-      <p class="ink-sentence-text">
-        Saved phrases in practice:{' '}
-        <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
-        .
-      </p>
+    <div class="practice-choices">
+      <TickRow label="Include saved phrases in practice" checked={practicePhrases.value === 'mixed'} onChange={(on) => (practicePhrases.value = on ? 'mixed' : 'off')} />
       {practisable.map((level) => (
-        <PracticeStart key={level.id} level={level} lead={<><LevelMark level={level.id}>{level.name}</LevelMark> words start at</>} />
+        <PracticeStart key={level.id} level={level} />
       ))}
     </div>
   );

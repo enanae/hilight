@@ -1683,25 +1683,10 @@
   margin: 0;
   font-size: 15px;
 }
+/* While choosing, each row's tick box is the app's one tick box (style.css .tick-box), drawn on a span. */
 .vt-tick {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 22px;
-  height: 22px;
   align-self: center;
   margin-inline-end: 4px;
-  border: 1.5px solid var(--text-muted);
-  border-radius: 5px;
-  background: var(--paper);
-  color: var(--paper);
-  vertical-align: middle;
-}
-.vb-row-btn[aria-checked='true'] .vt-tick {
-  border-color: var(--text);
-  background: var(--text);
 }
 .vt-give-level {
   width: 100%;

@@ -123,7 +123,8 @@ export async function colourCircleShowsTheShadeTheStyleDraws(ctx) {
 /**
  * Story M2: every option of every menu can be pressed where it opens, at phone size and held sideways: none sits
  * under the tab bar or past the screen's foot. Each pill is scrolled to the foot of what can be seen first, where the
- * menus used to open under the tab bar. The start page's languages, Settings › Study, and Practice settings.
+ * menus used to open under the tab bar. The start page's languages: Settings › Study and Practice settings have no menus since their choices became a
+ * tick box and joined rows (guidelines GB1).
  */
 export async function everyMenuOptionCanBePressedWhereItOpens(ctx) {
   for (const size of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
@@ -132,27 +133,7 @@ export async function everyMenuOptionCanBePressedWhereItOpens(ctx) {
     await page.goto(ctx.appUrl);
     await page.waitFor(() => document.querySelector('.ink-pill'), { message: `${where}: the start page's language menu` });
     await assertMenusPressable(page, 'body', `${where} start page`);
-    await page.openBook(ctx.books.spanish);
-    await openSettingsAt(page, 'study');
-    await assertMenusPressable(page, '.book-page', `${where} Study`);
-    await page.clickButton('Close', { within: '.modal' });
-    await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
-    for (const word of ['casa', 'hablaba']) {
-      const rect = await page.wordRect(word, 0, { scroll: true });
-      await page.click(rect.x, rect.y);
-      await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${where}: "${word}" set to learning` }, word);
-    }
-    await page.tapOutsidePopup().catch(() => {});
-    await page.key('l').catch(() => {});
-    await page.evaluate(() => {
-      if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
-    });
-    await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: `${where}: practice` });
-    // On a short screen Start stays at the dialog's foot (story M3): the button is scrolled up from under it first.
-    await page.evaluate(() => window.__e2e.button('Practice settings', '.practice-content').scrollIntoView({ block: 'center' }));
-    await page.clickButton('Practice settings', { within: '.practice-content' });
-    await page.waitFor(() => document.querySelector('#practice-settings .ink-pill'), { message: `${where}: practice settings` });
-    await assertMenusPressable(page, '#practice-settings', `${where} Practice settings`);
+    await page.close();
   }
 }
 

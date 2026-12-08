@@ -171,7 +171,7 @@ export async function marksTakeNoRoomWithFourLevels(ctx) {
 }
 
 /**
- * A level practice leaves out ("Not practised") is off the path: on the Marks
+ * A level practice leaves out ("Left out") is off the path: on the Marks
  * page it sits under Known, below "Other levels"; a tap moves a word along the
  * path past it; the popup lists it after Known, and its digit follows that order.
  */

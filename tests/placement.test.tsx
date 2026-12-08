@@ -202,7 +202,7 @@ describe('practice settings from the practice dialog', () => {
     expect(modal.value).toBe('practice');
     expect(button.getAttribute('aria-expanded')).toBe('true');
     // The Study page's practice choices, here.
-    expect(document.querySelector('#practice-settings .ink-pill[aria-label^="Saved phrases: "]')).toBeTruthy();
+    expect(within(document.getElementById('practice-settings')!).getByRole('checkbox', { name: 'Include saved phrases in practice' })).toBeTruthy();
     await act(() => void fireEvent.click(button));
     expect(document.getElementById('practice-settings')).toBeNull();
     await vocabulary.set('en', [{ word: 'house', level: 0 }]);

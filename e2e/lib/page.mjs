@@ -64,7 +64,7 @@ const PAGE_HELPERS = `(() => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;
       const labelledBy = (b) => b.getAttribute('aria-labelledby')?.split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
       const label = (b) => (b.getAttribute('aria-label') ?? labelledBy(b) ?? h.text(b)).replace(/\\s+/g, ' ').trim();
-      const buttons = [...(scope?.querySelectorAll('button, [role="button"], [role="switch"], [role^="menuitem"]') ?? [])].filter(h.visible);
+      const buttons = [...(scope?.querySelectorAll('button, [role="button"], input[type="checkbox"], [role^="menuitem"]') ?? [])].filter(h.visible);
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]'),

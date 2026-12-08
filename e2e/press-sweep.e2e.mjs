@@ -13,9 +13,10 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 /**
  * Buttons not pressed: they delete, download, leave the app, or open the system's file chooser. "Split" changes the
  * book's words for good (the word swept is gone after it). "Expand definition" is the sheet's own top edge: it rises
- * with the sheet, as a sheet's grabber does.
+ * with the sheet, as a sheet's grabber does. "Left out" takes a level's words out of practice: in Practice settings
+ * the cards above it then hold fewer words and grow shorter, so it moves with what it changed.
  */
-const SKIP = /forget|delete|clear|remove|reset|back up|open a backup|backup file|open an epub|choose|download|report|say hello|sign|google|wiktionary|online|start over|undo this sort|^split$|^expand definition$/i;
+const SKIP = /forget|delete|clear|remove|reset|back up|open a backup|backup file|open an epub|choose|download|report|say hello|sign|google|wiktionary|online|start over|undo this sort|^split$|^expand definition$|^left out$/i;
 
 /** How far a button may move, in CSS px, for rounding. */
 const TOLERANCE = 1;

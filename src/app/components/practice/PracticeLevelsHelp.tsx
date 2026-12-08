@@ -43,8 +43,8 @@ export function PracticeLevelsHelp(): JSX.Element {
         <dd>If you raise a word’s level while reading, practice moves it to that level’s step. Lowering it moves it back.</dd>
         <dt>Practice only suggests a new level</dt>
         <dd>When a word reaches the step of the next level, practice offers you that level at the end of the session. After Produce, it asks if you know the word now. Nothing changes until you choose.</dd>
-        <dt>Levels set to “Not practised” are left out of practice</dt>
-        <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Not practised for a level you keep for something else, such as names: it moves to Other levels, under Known, and its words are left out of how much of a book you know.</dd>
+        <dt>Levels you leave out of practice</dt>
+        <dd>In Settings, on the Study page, you can choose where each level’s words start in practice. Choose Left out for a level you keep for something else, such as names: it moves to Other levels, under Known, and its words are left out of how much of a book you know.</dd>
       </dl>
     </div>
   );

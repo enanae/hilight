@@ -557,8 +557,9 @@ describe('practice: levels set the starting step (P8)', () => {
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
-    await act(async () => void fireEvent.click(await screen.findByRole('button', { name: 'Seen in practice: Remember' })));
-    await act(() => void fireEvent.click(screen.getByRole('menuitemradio', { name: /Not practised/ })));
+    const seen = await screen.findByRole('group', { name: 'In practice, Seen words start at' });
+    expect(within(seen).getByRole('button', { name: 'Remember' }).getAttribute('aria-pressed')).toBe('true');
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Left out' })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');
   });
@@ -571,10 +572,10 @@ describe('practice settings', () => {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     await screen.findByRole('heading', { name: 'Practice' });
-    expect(screen.getByRole('button', { name: 'Saved phrases: mixed in with words' })).toBeTruthy();
+    const phrases = screen.getByRole('checkbox', { name: 'Include saved phrases in practice' });
+    expect((phrases as HTMLInputElement).checked).toBe(true);
     expect(screen.queryByRole('button', { name: /^Cards per session|^Front of a card|^Sentence on cards|^Answers change levels/ })).toBeNull();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Saved phrases: mixed in with words' })));
-    await act(() => void fireEvent.click(screen.getByRole('menuitemradio', { name: /never/ })));
+    await act(() => void fireEvent.click(phrases));
     expect(practicePhrases.value).toBe('off');
   });
 

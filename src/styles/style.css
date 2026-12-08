@@ -67,7 +67,7 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-/* The browser's own controls are ink, as a switch that is on; color-scheme (theme-tokens.css) does the rest. */
+/* The browser's own controls are ink; color-scheme (theme-tokens.css) does the rest. */
 input[type='checkbox'],
 input[type='radio'],
 input[type='range'] {
@@ -1068,62 +1068,55 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
-/* The switch, as the settings mockups draw it: a 52 by 32 px track, filled
-   with the control-border grey when off and with ink when on, and a round
-   26 px thumb, white when off and the page's colour when on. */
-.switch {
+/* The one tick box (guidelines round GB1): every on/off and yes/no in the app, and every row ticked while choosing,
+   is a rounded square with a soft edge, and an ink tick when it is on. No switches, circles or bare ticks. */
+.tick-box {
   appearance: none;
   -webkit-appearance: none;
-  position: relative;
-  flex-shrink: 0;
-  width: 3.25rem;
-  height: 2rem;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
   margin: 0;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: var(--border-control);
+  border: 0;
+  border-radius: 7px;
+  background: var(--paper, var(--surface-raised));
+  box-shadow: inset 0 0 0 1.5px var(--border-control);
+  color: var(--text);
   cursor: pointer;
-  transition: background var(--dur-fast);
+  vertical-align: middle;
 }
-
-.switch::before {
+.tick-box::after {
   content: '';
-  position: absolute;
-  top: 0.1875rem;
-  left: 0.1875rem;
-  width: 1.625rem;
-  height: 1.625rem;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform var(--dur-fast), background var(--dur-fast);
+  width: 13px;
+  height: 7px;
+  margin-top: -4px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+  opacity: 0;
 }
-
-/* On: ink, as the main button. */
-.switch:checked {
-  background: var(--switch-on, var(--text));
+.tick-box:checked::after,
+.tick-box.on::after {
+  opacity: 1;
 }
-
-.switch:checked::before {
-  transform: translateX(1.25rem);
-  background: var(--bg);
+.tick-box:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
-
-/* Forced colours draw no fills: give the track its edge back. */
-@media (forced-colors: active) {
-  .switch {
-    border: 1px solid CanvasText;
-  }
-  .switch::before {
-    background: CanvasText;
-  }
-  .switch:checked {
-    background: Highlight;
-  }
-}
-
-.switch:focus-visible {
+.tick-box:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+/* Forced colours draw no shadows: give the box its edge back. */
+@media (forced-colors: active) {
+  .tick-box {
+    border: 1.5px solid CanvasText;
+    box-shadow: none;
+  }
 }
 
 /* "Saved", for a moment, beside the dictionary field that was changed. */

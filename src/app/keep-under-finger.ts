@@ -17,7 +17,7 @@ const WATCH_MS = 600;
 /** Moves this small are rounding. */
 const TOLERANCE_PX = 1;
 
-const PRESSABLE = 'button, [role="button"], [role="radio"], [role="tab"], [role="switch"], label, input[type="radio"], input[type="checkbox"]';
+const PRESSABLE = 'button, [role="button"], [role="radio"], [role="tab"], label, input[type="radio"], input[type="checkbox"]';
 
 /** The nearest ancestor that scrolls up and down, or null. */
 function scrollerOf(element: Element): HTMLElement | null {
