@@ -42,6 +42,9 @@
  *
  * Names are not in the dictionary, so 骆闻舟 comes out as 骆, 闻, 舟, each a
  * known single character.
+ *
+ * Lindera cuts a run of characters into the fewest dictionary words, rare or not; once the word counts are
+ * loaded, each run is split again by how often its words are used (chinese-words.ts).
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -49,7 +52,8 @@ import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
-import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer } from './lindera';
+import { chineseWords, loadChineseWords, resplit } from './chinese-words';
+import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf, zhuyinOf } from './zhuyin';
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
@@ -187,9 +191,14 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
  * take their entry from `table` when given.
  */
 export function chineseTokens(text: string, pieces: readonly LinderaPiece[], table?: HanziTable): Token[] {
+  return placedTokens(text, place(text, pieces), table);
+}
+
+/** Tokens from pieces already placed in the text (see chineseTokens). */
+function placedTokens(text: string, placed: readonly Placed[], table?: HanziTable): Token[] {
   const tokens: Token[] = [];
   let position = 0;
-  for (const { start, end, piece } of place(text, pieces)) {
+  for (const { start, end, piece } of placed) {
     if (start > position) tokens.push({ text: text.slice(position, start), isWord: false });
     const pieceText = text.slice(start, end);
     tokens.push(/\p{L}/u.test(pieceText) ? wordToken(pieceText, piece, table) : { text: pieceText, isWord: false });
@@ -203,7 +212,10 @@ export function chineseTokens(text: string, pieces: readonly LinderaPiece[], tab
 export function chineseAnalyser(tokenizer: LinderaTokenizer, table?: HanziTable): Analyser {
   return {
     tokenize(text) {
-      return chineseTokens(text, readPieces(tokenizer, text), table);
+      // Once the word counts are loaded, runs of characters are split again by them (chinese-words.ts).
+      const placed = place(text, readPieces(tokenizer, text));
+      const words = chineseWords();
+      return placedTokens(text, words ? resplit(text, placed, tokenizer, words) : placed, table);
     },
   };
 }
@@ -221,6 +233,8 @@ async function loadHanziTable(): Promise<HanziTable | undefined> {
 /** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
 export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const tablePromise = loadHanziTable();
+  // Without the counts (offline before they were ever fetched), lindera's own split is used.
+  const wordsPromise = loadChineseWords();
   const bytes = await download(wasmUrl, onProgress);
   const lindera = await import('lindera-wasm-cc-cedict-web');
   await lindera.default({ module_or_path: bytes });
@@ -229,5 +243,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   builder.setMode('normal');
   // build() consumes the builder, so only the tokenizer needs freeing.
   const tokenizer = builder.build();
-  return { analyser: chineseAnalyser(tokenizer, await tablePromise), release: () => tokenizer.free() };
+  const table = await tablePromise;
+  await wordsPromise;
+  return { analyser: chineseAnalyser(tokenizer, table), release: () => tokenizer.free() };
 }
