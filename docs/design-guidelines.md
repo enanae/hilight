@@ -26,6 +26,12 @@ Ask these of every screen. Each one links to its principle further down.
 9. Is every explanatory sentence earning the attention it costs? ([9](#9-every-sentence-costs-attention))
 10. Can the reader pick from what they see, instead of having to remember it? ([10](#10-let-readers-recognise-instead-of-remember))
 11. Is there a reason the reader should slow down here? If so, is the design making them? ([11](#11-when-slower-is-better))
+12. Can you see which things belong together from the space alone, without lines or boxes? ([12](#12-group-with-space))
+13. Is there one thing on the screen that clearly leads, with everything else a step back? ([13](#13-one-thing-leads))
+14. How many choices does the reader face at once, and could the rarely used ones wait a step? ([14](#14-few-choices-at-a-time-in-small-groups))
+15. Does every line, box, shade, icon and text style on the screen carry information? ([15](#15-cut-visual-noise))
+
+Principles 12 to 15 are about **space, tidiness and mental effort**: how much a screen asks the reader to sort out before they can use it. The [clutter count](#the-clutter-count) after them turns them into numbers an audit can check.
 
 ---
 
@@ -256,6 +262,123 @@ Most of the principles above aim at instant reading. That is wrong in a few plac
 
 **Check:** is this a moment where the reader should think? If so, does the design give them room to, without making the interface itself slow (2.8 still holds: no lag)?
 
+## 12. Group with space
+
+**Where it comes from:** the Gestalt laws of grouping (Max Wertheimer, 1923): things that are near each other are seen as one group (proximity), and things inside one shared area are seen as one group (common region, Stephen Palmer, 1992). Whitespace in typography and layout design (Jan Tschichold; the iOS and Material layout guides).
+
+**What it says:**
+- The eye groups by distance before it reads anything. A layout that uses space well needs few lines and boxes to show what belongs together.
+- Space only groups if the gaps differ clearly: the gap between groups has to be visibly bigger than the gap inside a group, about twice as big or more.
+- When every gap is the same, the screen reads as one long list, and the reader has to work out the groups by reading.
+
+**Why it matters in HiLight:** a place such as Vocabulary or Settings has several kinds of things on it (tools, a summary, the list itself). If they sit at even distances, the reader cannot see where the tools end and the content begins.
+
+**Do:**
+- Use the spacing tokens (`--space-*` in `theme-tokens.css`): small steps inside a group, a clearly bigger step between groups.
+- Put a group on one rounded card when space alone is not enough (common region), as Settings and the start page do (style guide part 4).
+- Let content start where the eye expects it: the first word of a list or the first line of a page should not be pushed below the middle of the screen by tools.
+
+**Don't:**
+- Add a line or a box to separate things that more space would separate.
+- Stack two rows of the same shape for different jobs (two joined rows on top of each other read as one control).
+
+**Check:** blur the screen (or squint). Do the blobs you see match the groups the reader should see?
+
+**Style guide:** part 4 (surfaces and frames), rows and grouped sections in part 7.
+
+## 13. One thing leads
+
+**Where it comes from:** visual hierarchy and the focal point in graphic design; Anne Treisman's work on what the eye picks out before reading (preattentive features, see principle 3); "one primary action per screen" in the iOS and Material guides.
+
+**What it says:**
+- Every screen has a reason to exist. The thing that serves that reason should be the first thing the eye lands on, and the main action should be the one strongest button.
+- Strong colour, a filled block, size and weight all pull the eye. Each extra thing that pulls the eye competes with the one that should lead.
+- When several things pull equally, the reader has to decide where to look, which is work taken from the task.
+
+**Why it matters in HiLight:** the book leads (style guide part 1). On every other screen, one thing should lead in the same way: the word on the word panel, the card on a practice step, the list on Vocabulary.
+
+**Do:**
+- Decide what leads before drawing, and name it in the brief.
+- Keep one main button per screen (style guide part 3). Other actions are soft buttons or rows.
+- Give level colours to words only, so a filled colour block draws the eye to a word, not to a control.
+
+**Don't:**
+- Give a summary, a tip and a list equal weight on the same screen.
+- Add a second filled or ink element "for emphasis". Emphasis is relative: the more things are emphasised, the less any of them is.
+
+**Check:** look at the screen for one second and look away. What did you see first? Is that what the screen is for?
+
+**Style guide:** 2.5, 2.12, part 3 (one main button per screen).
+
+## 14. Few choices at a time, in small groups
+
+**Where it comes from:** the Hick-Hyman law (William Hick, 1952; Ray Hyman, 1953): the time to choose grows with the number of options. Chunking and the limits of working memory (George Miller, 1956; Nelson Cowan, 2001, who puts the limit at about four items). Progressive disclosure (John Carroll's minimal manual; Jakob Nielsen): show the common choices first and the rest one step away.
+
+**What it says:**
+- Every option on screen is weighed, even ones the reader never uses. More options at once means a slower, more tiring choice.
+- People handle about four things at a time. A long set of options is easier when it is broken into small, named groups.
+- Choices used rarely can wait behind a button or a menu, so long as the reader can still see that the button is there (principle 10).
+
+**Why it matters in HiLight:** the reader's working memory is busy with the language (principle 1). Choosing how to sort a list should not compete with it.
+
+**Do:**
+- Show the choices most readers use most of the time; put the rest one step away, in a menu or behind a button that says what it holds.
+- Break long sets into groups of about three to five, with a short heading or a gap between them (principle 12).
+- Order options by how often they are used, the most used nearest the thumb or pointer.
+
+**Don't:**
+- Put every way to sort, filter and act on a list above the list, all at once.
+- Hide a choice that most readers need on every visit. Progressive disclosure is for the rare ones only.
+
+**Check:** count the separate things the reader could press or choose on this screen before they reach its content. Could some wait a step?
+
+**Style guide:** part 7 (controls), part 3 (where things go).
+
+## 15. Cut visual noise
+
+**Where it comes from:** Edward Tufte's data-ink ratio and his warning against "chartjunk"; Ruth Rosenholtz's work on measuring visual clutter (2007), which found that a screen feels cluttered when it holds many different colours, sizes, edges and orientations in a small area.
+
+**What it says:**
+- Every mark on the screen either carries information or adds noise. Noise makes the useful marks harder to find.
+- Clutter is not only "too many things". It is also too many *different* things: many text sizes, weights, colours, corner shapes and lines in one view.
+- A screen feels tidy when its parts repeat the same few sizes, colours and shapes, so the differences that remain stand out and mean something.
+
+**Why it matters in HiLight:** the level colours are the app's most important visual signal (principle 3). Every extra colour, border or style on screen makes them harder to read at a glance.
+
+**Do:**
+- Use the shared parts and the type and spacing tokens, so a screen repeats a few styles instead of inventing new ones (style guide 2.4).
+- Remove a line, box, shade or icon when the screen reads the same without it.
+- Keep grey helper lines short (principle 9), and use them only where they change what the reader does.
+
+**Don't:**
+- Add a border, a background or a divider by habit.
+- Mix several text sizes in one group. Two sizes (a label and a value) are usually enough.
+
+**Check:** remove one decoration at a time in your head. If nothing is lost, leave it out.
+
+**Style guide:** 2.4, 2.11 (designed details stay: a detail that shows care is not noise), part 4.
+
+---
+
+## The clutter count
+
+These are rules of thumb, not hard limits. They make principles 12 to 15 checkable in an audit. Count them on a phone screenshot at the default text size, as the screen opens. A screen that breaks one needs a reason written in its brief.
+
+| What to count | Aim for | Principle |
+|---|---|---|
+| Things that pull the eye before reading (filled blocks, level colours on controls, the main button, big numbers), besides the content itself | 2 or fewer | 13 |
+| Main (ink or filled) buttons | 1 | 13 |
+| Separate choices and buttons the reader passes before the content starts | 7 or fewer | 14 |
+| Options in one group, without a gap or heading | 5 or fewer | 14 |
+| Where the content starts (the first list row, the first line of text, the card) | in the top half of the screen | 12, 14 |
+| Gap between groups compared with the gap inside a group | about 2 times or more | 12 |
+| Text sizes in one view | 4 or fewer | 15 |
+| Lines of small grey text in one place | 1 (about 8 words) | 9, 15 |
+
+The reading screen counts only the book's own frame (the title row and the bottom bar), because the page itself is the content.
+
+Designed details that show care (style guide 2.11: drawn line spacing, the "Aa" samples, the ornament) are not noise and do not count against a screen.
+
 ---
 
 ## Names of panels and screens
@@ -310,7 +433,11 @@ Many of HiLight's rules are these principles applied. When a rule is questioned,
 | Cohesion never costs craft; controls show what they do (2.11) | 1, 7 |
 | No text walls (2.12) | 1, 9 |
 | The joined row means "pick one" (part 7) | 3, 5 |
-| The book leads; the reading page and Vocabulary are the reference screens (part 1) | 9 (the interface stays out of the book's way) |
+| The book leads; the reading page and Vocabulary are the reference screens (part 1) | 9 (the interface stays out of the book's way), 13 |
+| One look per job; shared parts (2.4) | 15 (repeat a few styles) |
+| One main button per screen (part 3) | 13 |
+| Inset grouped sections (part 4, part 7) | 12 (common region) |
+| The low word panel; tall panels pulled up only when wanted (part 3) | 14 (progressive disclosure) |
 
 ## Further reading
 
@@ -333,3 +460,10 @@ Many of HiLight's rules are these principles applied. When a rule is questioned,
 - Treisman, A. and Gelade, G. (1980). A feature-integration theory of attention. *Cognitive Psychology*, 12(1).
 - Nielsen, J. (1994). Ten usability heuristics.
 - Bjork, E. L. and Bjork, R. A. (2011). Making things hard on yourself, but in a good way.
+- Wertheimer, M. (1923). Laws of organization in perceptual forms.
+- Palmer, S. E. (1992). Common region: a new principle of perceptual grouping. *Cognitive Psychology*, 24(3).
+- Hick, W. E. (1952). On the rate of gain of information. *Quarterly Journal of Experimental Psychology*, 4(1). Hyman, R. (1953). Stimulus information as a determinant of reaction time. *Journal of Experimental Psychology*, 45(3).
+- Miller, G. A. (1956). The magical number seven, plus or minus two. *Psychological Review*, 63(2).
+- Cowan, N. (2001). The magical number 4 in short-term memory. *Behavioral and Brain Sciences*, 24(1).
+- Carroll, J. M. (1990). *The Nurnberg Funnel: Designing Minimalist Instruction for Practical Computer Skill*.
+- Rosenholtz, R., Li, Y. and Nakano, L. (2007). Measuring visual clutter. *Journal of Vision*, 7(2).
