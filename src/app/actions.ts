@@ -1024,8 +1024,10 @@ export function defineWord(span: HTMLElement): void {
     const wordReading = readingOf(word);
     if (wordReading && wordReading !== word) popup.wordReading = wordReading;
   }
+  const senses = pieces.find((piece) => piece.dataset.senses)?.dataset.senses;
   if (gloss) {
     popup.gloss = gloss;
+    if (senses) popup.senses = senses.split('\n');
     const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
     if (source) popup.glossSource = source;
   }

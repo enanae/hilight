@@ -22,6 +22,17 @@ const lines = (character: string) => word(character).gloss?.split('\n').map((lin
 const pinyins = (character: string) => lines(character)?.map(([pinyin]) => pinyin);
 
 describe('chinese analyser', () => {
+  it('keeps every sense of the entry when the gloss shows only the first few (first-page check: 被 is also "by")', () => {
+    const bei = word('被');
+    expect(bei.gloss?.split('\t')[1]).not.toContain('by');
+    expect(bei.senses).toContain('by');
+    expect(bei.senses).toContain('(indicates passive-voice clauses)');
+    const yitou = words('一頭').find((t) => t.text === '一頭')!;
+    expect(yitou.senses?.length).toBeGreaterThan(yitou.gloss!.split('; ').length);
+    // Nothing more to give when the gloss holds every sense.
+    expect(word('我').senses).toBeUndefined();
+  });
+
   it('gives pinyin, a gloss and the traditional form to known words of two or more characters, saved in Traditional', () => {
     const text = '他给我打了一个电话。';
     const tokens = analyser.tokenize(text);

@@ -1030,7 +1030,7 @@ function wordMarks(word: string): boolean {
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, sentence: string | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
   if (picked === null && sentence && senses.length > 1) {
     const to = targetLanguage(lang);

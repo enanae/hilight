@@ -63,16 +63,20 @@ export function pinyinWithToneMarks(numbered: string): string {
   return out;
 }
 
-/**
- * The first senses joined with "; ": classifier items (CL:部[bu4]) dropped,
- * pinyin in square brackets given tone marks, and at most `maxSenses` senses
- * or about `maxLength` characters (the first sense is always kept).
- */
-export function glossOfSenses(senses: readonly string[], maxSenses: number, maxLength: number): string | undefined {
-  const cleaned = senses
+/** A CC-CEDICT entry's senses as shown: classifier items (CL:部[bu4]) dropped, pinyin in square brackets given tone marks. */
+export function shownSenses(senses: readonly string[]): string[] {
+  return senses
     .map((sense) => sense.trim())
     .filter((sense) => sense !== '' && !sense.startsWith('CL:'))
     .map((sense) => sense.replace(/\[([^\]]+)\]/g, (_, pinyin: string) => `[${pinyinWithToneMarks(pinyin)}]`));
+}
+
+/**
+ * The first senses joined with "; " (see shownSenses), at most `maxSenses` senses
+ * or about `maxLength` characters (the first sense is always kept).
+ */
+export function glossOfSenses(senses: readonly string[], maxSenses: number, maxLength: number): string | undefined {
+  const cleaned = shownSenses(senses);
   const kept: string[] = [];
   let length = 0;
   for (const sense of cleaned) {

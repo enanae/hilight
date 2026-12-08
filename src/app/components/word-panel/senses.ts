@@ -47,11 +47,16 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => ({ text: d.text, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) });
 
-/** Every meaning the panel can show for the word, with none twice. */
-export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense[] {
-  const senses = [...glossSenses(gloss)];
-  // What the gloss already says is not said twice.
-  const said = gloss ? glossSet(gloss) : null;
+/**
+ * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
+ * entry that the gloss leaves out (`more`, each on its own), then the dictionary's.
+ */
+export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: readonly string[] = []): Sense[] {
+  const glossed = gloss ? glossSet(gloss) : new Set<string>();
+  const extra = more.filter((text) => !glossed.has(plain(text)));
+  const senses = [...glossSenses(gloss), ...extra.map((text) => ({ text, partOfSpeech: '' }))];
+  // What the gloss and the entry's other senses already say is not said twice.
+  const said = gloss ? new Set([...glossed, ...extra.map(plain)]) : null;
   const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
