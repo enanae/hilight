@@ -22,10 +22,12 @@
 .running-head::after {
   content: '';
   position: absolute;
-  top: 100%;
+  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
+  top: calc(100% + var(--shelf-h, 0px));
   width: var(--layer-radius);
   height: var(--layer-radius);
   pointer-events: none;
+  transition: top var(--dur-panel, 0.2s) ease;
 }
 .running-head::before {
   left: 0;
@@ -60,16 +62,30 @@
   white-space: nowrap;
 }
 
-/* The shelf slides down over the page from under the name. */
+/* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
+   it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
 .shelf {
   position: absolute;
   top: 100%;
   inset-inline: 0;
   max-height: calc(100dvh - var(--hl-head-h));
   overflow-y: auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-menu);
+  background: var(--desk);
+}
+/* Only while the shelf is open: a transform makes the page a frame for what is fixed inside it, which the page turn
+   and the word's sheet measure against. */
+.reader-content-area {
+  transition: transform var(--dur-panel, 0.2s) ease;
+}
+.running-head.shelf-open ~ .reader-content-area {
+  transform: translateY(var(--shelf-h, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-content-area,
+  .running-head::before,
+  .running-head::after {
+    transition: none;
+  }
 }
 
 .shelf[hidden] {
