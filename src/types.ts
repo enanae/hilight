@@ -122,6 +122,12 @@ export interface Definition {
   formOf?: true;
   /** With formOf: the word it is a form of ("casa"), when the line links to it. Absent in entries cached before it was kept. */
   lemma?: string;
+  /**
+   * Which of the dictionary's entries on the page the line is from (its part of speech under one etymology): lines
+   * of one entry are about one word, so "plural of dan" is not about dans "in" (first-page check, 8 Dec 2026).
+   * Absent in entries cached before it was kept.
+   */
+  group?: number;
 }
 
 export interface DictionaryEntry {

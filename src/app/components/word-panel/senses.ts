@@ -109,9 +109,18 @@ export function hereIndex(senses: readonly Sense[], picked: string | null): numb
   return at >= 0 ? at : 0;
 }
 
-/** The lines that say what form of another word this is ("plural of casa"). */
-export function formLines(entry: DictionaryEntry | null): string[] {
-  return entry ? entry.definitions.filter((d) => d.formOf).map((d) => d.text) : [];
+/**
+ * The lines that say what form of another word this is ("plural of casa"). With `shown`, the meaning the panel shows:
+ * when it is the word's own, only the lines of its dictionary entry, since another entry on the page is another word
+ * written the same way (first-page check, 8 Dec 2026). French dans "in" is not the plural of dan, Russian мой "my"
+ * not a form of мыть "to wash", and porte "door" not a form of porter "to carry", though the page has all of them.
+ */
+export function formLines(entry: DictionaryEntry | null, shown: Sense | null = null): Definition[] {
+  if (!entry) return [];
+  const lines = entry.definitions.filter((d) => d.formOf);
+  const own = shown === null ? undefined : entry.definitions.find((d) => !d.formOf && d.text === shown.text);
+  if (own?.group === undefined) return lines;
+  return lines.filter((d) => d.group === own.group);
 }
 
 /** The dictionary form the word is a form of, when the entry names one other than the word. */

@@ -8,27 +8,28 @@ import { useEffect, useState } from 'preact/hooks';
 import { forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
 import { chunksDrawn } from '../../../phrases/recognise';
-import type { DictionaryEntry } from '../../../types';
+import type { Definition, DictionaryEntry } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { language } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';
-import { formLines, lemmaOf } from './senses';
+import { formLines, lemmaOf, type Sense } from './senses';
 
-export function FormsView(props: { word: string; printed: string; entry: DictionaryEntry | null }) {
-  const { word, printed, entry } = props;
+/** `shown`: the meaning the panel shows; the forms named are those of its dictionary entry (see formLines). */
+export function FormsView(props: { word: string; printed: string; entry: DictionaryEntry | null; shown?: Sense | null }) {
+  const { word, printed, entry, shown = null } = props;
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   chunksDrawn.value;
   const lang = language.value;
-  const lines = formLines(entry);
-  const lemma = lemmaOf(entry, word) ?? word;
+  const lines = formLines(entry, shown);
+  const lemma = linesLemma(entry, lines, word) ?? (lines.length < formLines(entry).length ? null : lemmaOf(entry, word)) ?? word;
   const known = [...new Set([lemma, ...forms.formsOf(lang, lemma), word])];
   return (
     <div class="forms-view">
       <p class="forms-what">
         {lines.length > 0 ? (
           <>
-            <span lang={lang}>{printed}</span>: {lines.join('; ')}
+            <span lang={lang}>{printed}</span>: {lines.map((line) => line.text).join('; ')}
           </>
         ) : normalizeWord(lemma, lang) !== word || normalizeWord(printed, lang) !== word ? (
           // The dictionary's lemma, or the analyser's (Korean 듣고 is saved as 듣다): the printed word is a form of it.
@@ -51,4 +52,10 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
       </div>
     </div>
   );
+}
+
+/** The dictionary form the lines name, other than the word: the entry's own pick when they name it (vive: vivir). */
+function linesLemma(entry: DictionaryEntry | null, lines: readonly Definition[], word: string): string | null {
+  const named = lines.flatMap((line) => (line.lemma && line.lemma !== word ? [line.lemma] : []));
+  return named.find((lemma) => lemma === entry?.lemma) ?? named[0] ?? null;
 }

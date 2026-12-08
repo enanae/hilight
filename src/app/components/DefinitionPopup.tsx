@@ -1164,7 +1164,7 @@ function WordPanelBody(props: {
       );
     case 'forms':
       return (
-        <FormsView word={popup.word} printed={printed} entry={entry} />
+        <FormsView word={popup.word} printed={printed} entry={entry} shown={senses[here] ?? null} />
       );
     case 'fix':
       return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
