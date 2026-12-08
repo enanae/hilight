@@ -55,6 +55,7 @@ import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phras
 import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
+import { useHeadFacts } from './word-panel/use-head-facts';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -1102,6 +1103,11 @@ function WordPanelBody(props: {
   const machine = result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
+  // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
+  // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
+  const lowSense = low ? (senses[here] ?? null) : null;
+  const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
+  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1110,11 +1116,12 @@ function WordPanelBody(props: {
     // A single guessed name's Ignore is beside the levels now (R18 Q7): it leaves the line to the forms.
     const nameFirst = name !== null && name.kind !== 'word';
     const forms = nameFirst ? null : lineForms(popup, entry);
+    const facts = lowFacts(popup, result, sense);
     return (
       <LowLine
         word={popup.joined ?? printed}
         lang={lang}
-        facts={lowFacts(popup, result, sense)}
+        facts={{ ...facts, ...head }}
         result={result}
         sense={sense}
         machine={machine}

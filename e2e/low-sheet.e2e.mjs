@@ -364,3 +364,12 @@ export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
   assert.ok(after.tabs && !after.low, 'let go: the whole panel');
   samePlace(low.levels, after.levels, 'the levels');
 }
+
+export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
+  // Word panel round (WP4): a noun's article comes from its Wiktionary headword line, kept on the device.
+  const kept = JSON.stringify({ 'es\ncasa': [{ partOfSpeech: 'Noun', genders: ['f'], plural: 'casas', hanja: null }] });
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-1', ${JSON.stringify(kept)});` });
+  await page.waitFor(() => /la\s*casa/.test(window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? ''), { message: 'la casa in the line' });
+  const line = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low').textContent);
+  assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
+}
