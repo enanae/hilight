@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
-import { OPENING_STEP_ORDER, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
+import { OPENING_STEP_ORDER, frameTitle, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';
 import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
@@ -61,7 +61,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
   const book = reader.book.value;
-  const title = (book && titleOf(book)) ?? opening.value?.title ?? null;
+  const title = frameTitle(book && titleOf(book), opening.value);
 
   return (
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>

@@ -194,6 +194,25 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   assert.equal(await page.evaluate(() => document.querySelector('.word-list-question')), null, 'not asked a second time');
 }
 
+/** Over a book already open, the question's frame names the Japanese book, not the one under it (guidelines audit, 8 Dec). */
+export async function phoneWordListQuestionOverAnotherBookNamesTheBookBeingOpened(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 500 });
+  const before = await page.evaluate(() => document.querySelector('#book-title').textContent);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 10_000, message: 'the word list question' });
+  const frame = await page.evaluate(() => ({
+    head: document.querySelector('#book-title').textContent,
+    place: document.querySelector('#footline .footline-place')?.textContent ?? '',
+  }));
+  assert.notEqual(frame.head, before, 'not the book under the question');
+  assert.equal(frame.head, '駅の地図', 'the running head names the book being opened');
+  assert.equal(frame.place, '', "the bottom bar shows no place or pages left of the book under it");
+}
+
 /** The failure screen as the reader sees it (story O4). */
 const failureScreen = () => {
   const root = document.querySelector('.open-failure');
