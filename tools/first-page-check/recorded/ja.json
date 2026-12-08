@@ -12,14 +12,14 @@
    "sentence": "羅生門",
    "head": "羅生門",
    "label": "Definition of 羅生門",
-   "context": "Rajōmon gate\nTranslate the sentence",
-   "define": "Rajōmon gatehere\nRashōmon, a Noh play by Kanze Nobumitsu\nRashomon, a 1950 film\nFrom Wiktionary",
+   "context": "Rashōmon, a Noh play by Kanze Nobumitsu\nTranslate the sentence",
+   "define": "Rashōmon, a Noh play by Kanze Nobumitsuhere\nRashomon, a 1950 film\nRajōmon gate\nFrom Wiktionary",
    "forms": "羅生門: alternative form of 羅城門 (“Rajōmon gate”)\n羅生門",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “羅生門”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n羅\n生\n門\n羅生門\nAs it is now\nSplit\nTap a gap first",
    "requests": 36,
-   "ms": 20703
+   "ms": 5775
   },
   {
    "n": 2,
@@ -38,7 +38,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “芥川”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n芥\n川\n芥川龍之介\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n芥川龍之介 ›",
    "requests": 34,
-   "ms": 19364
+   "ms": 5755
   },
   {
    "n": 3,
@@ -57,7 +57,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “龍之介”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n龍\n之\n介\n芥川龍之介\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 芥川龍之介",
    "requests": 0,
-   "ms": 5729
+   "ms": 5762
   },
   {
    "n": 4,
@@ -76,7 +76,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “或”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n或日 ›\n或日の ››",
    "requests": 44,
-   "ms": 27155
+   "ms": 5806
   },
   {
    "n": 5,
@@ -88,14 +88,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "日",
    "label": "Definition of 日",
-   "context": "Sunday\nTranslate the sentence",
-   "define": "Sundayhere\n陽: the sun\n陽: sunlight, sunshine\n陽: daytime, daylight\nFrom Wiktionary",
-   "forms": "日: short for 日曜日 (nichiyōbi): Sunday\n日曜日\n日",
+   "context": "陽: the sun\nTranslate the sentence",
+   "define": "陽: the sunhere\n陽: sunlight, sunshine\n陽: daytime, daylight\nSunday\nFrom Wiktionary",
+   "forms": "日: short for 日曜日 (nichiyōbi): Sunday\n日",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “日”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 或日\n日の ›\n日の暮方 ››",
    "requests": 0,
-   "ms": 5763
+   "ms": 5822
   },
   {
    "n": 6,
@@ -114,7 +114,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “の”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 日の\nの暮方 ›\nの暮方の ››",
    "requests": 2,
-   "ms": 6601
+   "ms": 5828
   },
   {
    "n": 7,
@@ -133,7 +133,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “暮方”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n暮\n方\n　或日の暮方の事である。一人の下人が、羅…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の暮方\n暮方の ›\n暮方の事 ››",
    "requests": 0,
-   "ms": 5770
+   "ms": 5821
   },
   {
    "n": 8,
@@ -152,7 +152,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “事”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の事\n事である ›",
    "requests": 0,
-   "ms": 5766
+   "ms": 5808
   },
   {
    "n": 9,
@@ -165,13 +165,13 @@
    "head": "である",
    "label": "Definition of である",
    "context": "Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.\nTranslate the sentence",
-   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix indicates a past or completed action\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nFrom Wiktionary",
-   "forms": "である: voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nた\nだ",
+   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nFrom Wiktionary",
+   "forms": "である is a form of だ.\nだ",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as だ\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “である”\nLook it up as\nだ\nた\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “である”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nで\nあ\nる\n　或日の暮方の事である。一人の下人が、羅生門の下で…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 事である",
-   "requests": 4,
-   "ms": 9754
+   "requests": 2,
+   "ms": 5808
   },
   {
    "n": 10,
@@ -185,12 +185,12 @@
    "label": "Definition of 一人",
    "context": "one person\nTranslate the sentence",
    "define": "Noun one personhere\nNoun singleness, singularity\nNoun one's own efforts or strengths\nAdverb solely\nAdverb only, simply\nAdverb alone, automatically, by itself, naturally\nFrom Wiktionary",
-   "forms": "一人 is the dictionary form.\n一人",
+   "forms": "一人: synonym of 右大臣 (udaijin): a minister of the right in the imperial Council of State\n一人",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “一人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n一\n人\n　或日の暮方の事である。一人の下人が、羅生門の下で雨やみ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n一人の ›\n一人の下人 ››",
    "requests": 0,
-   "ms": 5815
+   "ms": 5810
   },
   {
    "n": 11,
@@ -209,7 +209,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “下人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n下\n人\n…或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の下人\n下人が ›",
    "requests": 0,
-   "ms": 5815
+   "ms": 5807
   },
   {
    "n": 12,
@@ -228,7 +228,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “が”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 下人が",
    "requests": 2,
-   "ms": 6784
+   "ms": 5805
   },
   {
    "n": 13,
@@ -247,7 +247,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “下”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の下\n下で ›\n下で雨 ››",
    "requests": 0,
-   "ms": 5775
+   "ms": 5810
   },
   {
    "n": 14,
@@ -260,13 +260,13 @@
    "head": "で",
    "label": "Definition of で",
    "context": "at, in\nTranslate the sentence",
-   "define": "Particle at, inhere\nParticle indicating a location or duration at which something happens\nParticle indicating the carriage of something\nAdverb indicating the following sentence is a consequence of something previously stated: and then; therefore\nVerb is/am/are ... and: the て-form or conjunctive form of だ (da)\nSuffix the conjunctive ending, attaching to the ren'yōkei of verbs and adjectives.\nSuffix simply indicates separate actions or states that occur simultaneously; and\nSuffix indicates actions or states that occur successively; do something and\nParticle used anywhere\nSyllable The hiragana syllable て (te). Its equivalent in katakana is テ (te). It is the nineteenth syllable in the gojūon order; its position is た行え段 (ta-gyō e-dan, “row ta, section e”).\nFrom Wiktionary",
-   "forms": "で: voiced form of て (-te) used after 五(ご)段(だん)活(かつ)用(よう) (godan katsuyō) verbs ending in む (-mu), ぬ (-nu), ぶ (-bu), and ぐ (-gu): forms the conjunctive form\nて\nで",
+   "define": "Particle at, inhere\nParticle indicating a location or duration at which something happens\nParticle indicating the carriage of something\nAdverb indicating the following sentence is a consequence of something previously stated: and then; therefore\nVerb is/am/are ... and: the て-form or conjunctive form of だ (da)\nSuffix Attaches to the 未然形 (mizenkei, “irrealis or incomplete form”) of verbs to form the negative conjunctive, equivalent to the modern ないで (-naide) or ずに (-zuni).\nFrom Wiktionary",
+   "forms": "で: voiced form of て (-te) used after 五(ご)段(だん)活(かつ)用(よう) (godan katsuyō) verbs ending in む (-mu), ぬ (-nu), ぶ (-bu), and ぐ (-gu): forms the conjunctive form\nで",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “で”\nLook it up as\nで\nて\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “で”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 下で\nで雨 ›\nで雨やみ ››",
-   "requests": 4,
-   "ms": 8665
+   "requests": 2,
+   "ms": 5776
   },
   {
    "n": 15,
@@ -285,7 +285,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “雨”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ で雨\n雨やみ ›\n雨やみを ››",
    "requests": 0,
-   "ms": 5798
+   "ms": 5769
   },
   {
    "n": 16,
@@ -304,7 +304,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “やみ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nや\nみ\n…一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下に…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 雨やみ\nやみを ›\nやみを待っていた ››",
    "requests": 0,
-   "ms": 5749
+   "ms": 5759
   },
   {
    "n": 17,
@@ -323,7 +323,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “を”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ やみを\nを待っていた ›",
    "requests": 2,
-   "ms": 6933
+   "ms": 5824
   },
   {
    "n": 18,
@@ -342,7 +342,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “待っていた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n待\nっ\nて\nい\nた\n…下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を待っていた",
    "requests": 0,
-   "ms": 5772
+   "ms": 5818
   },
   {
    "n": 19,
@@ -361,7 +361,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “広い”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n広\nい\n…の下で雨やみを待っていた。　広い門の下には、この男の外に誰も…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n広い門 ›\n広い門の ››",
    "requests": 38,
-   "ms": 24131
+   "ms": 5804
   },
   {
    "n": 20,
@@ -380,7 +380,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “門”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 広い門\n門の ›\n門の下 ››",
    "requests": 0,
-   "ms": 5765
+   "ms": 5802
   },
   {
    "n": 21,
@@ -393,13 +393,13 @@
    "head": "に",
    "label": "Definition of に",
    "context": "marks the recipient of an action; to\nTranslate the sentence",
-   "define": "Particle marks the recipient of an action; tohere\nParticle marks the location at which something exists; in; at; see: で (de)\nParticle marks the direction or destination of a movement; to; toward; into\nVerb ren'yōkei of だ (da); used to form adverbs; -ly\nSuffix taking after\nVerb to resemble, look like\nVerb to be similar to\nFrom Wiktionary",
-   "forms": "に: imperfective and stem (or continuative) forms of にる (niru) [ichidan]\nにる\nに",
+   "define": "Particle marks the recipient of an action; tohere\nParticle marks the location at which something exists; in; at; see: で (de)\nParticle marks the direction or destination of a movement; to; toward; into\nVerb ren'yōkei of だ (da); used to form adverbs; -ly\nSuffix taking after\nVerb Continuative of ず (zu, “auxiliary verb of negation”)\nFrom Wiktionary",
+   "forms": "に is the dictionary form.\nに",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “に”\nLook it up as\nに\nにる\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “に”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 下に\nには ›",
-   "requests": 10,
-   "ms": 10075
+   "requests": 2,
+   "ms": 5823
   },
   {
    "n": 22,
@@ -418,7 +418,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “は”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ には",
    "requests": 2,
-   "ms": 6464
+   "ms": 5804
   },
   {
    "n": 23,
@@ -437,7 +437,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “この”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nこ\nの\n…っていた。　広い門の下には、この男の外に誰もいない。ただ、所…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nこの男 ›\nこの男の ››",
    "requests": 0,
-   "ms": 5748
+   "ms": 5804
   },
   {
    "n": 24,
@@ -456,7 +456,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “男”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ この男\n男の ›\n男の外 ››",
    "requests": 0,
-   "ms": 5796
+   "ms": 5808
   },
   {
    "n": 25,
@@ -475,7 +475,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “外”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の外\n外に ›\n外に誰 ››",
    "requests": 0,
-   "ms": 5777
+   "ms": 5799
   },
   {
    "n": 26,
@@ -494,7 +494,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “誰”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ に誰\n誰も ›\n誰もいない ››",
    "requests": 0,
-   "ms": 5774
+   "ms": 5822
   },
   {
    "n": 27,
@@ -513,7 +513,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “も”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 誰も\nもいない ›",
    "requests": 2,
-   "ms": 6545
+   "ms": 5800
   },
   {
    "n": 28,
@@ -532,7 +532,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “いない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nい\nな\nい\n…門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ もいない",
    "requests": 0,
-   "ms": 5786
+   "ms": 5818
   },
   {
    "n": 29,
@@ -551,7 +551,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ただ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nた\nだ\n…は、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円…\nAs it is now\nSplit\nTap a gap first",
    "requests": 0,
-   "ms": 5799
+   "ms": 5821
   },
   {
    "n": 30,
@@ -570,7 +570,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “所々”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n所\n々\n…の男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n所々丹塗 ›\n所々丹塗の ››",
    "requests": 0,
-   "ms": 5816
+   "ms": 5813
   },
   {
    "n": 31,
@@ -589,7 +589,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “丹塗”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n丹\n塗\n…の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きり…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 所々丹塗\n丹塗の ›\n丹塗の剥げた ››",
    "requests": 0,
-   "ms": 5799
+   "ms": 5791
   },
   {
    "n": 32,
@@ -608,7 +608,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “剥げた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n剥\nげ\nた\n…誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の剥げた",
    "requests": 0,
-   "ms": 5800
+   "ms": 5809
   },
   {
    "n": 33,
@@ -621,13 +621,13 @@
    "head": "大きな",
    "label": "Definition of 大きな",
    "context": "big, large\nTranslate the sentence",
-   "define": "big, largehere\n[from early 1800s] (regional\nFrom Wiktionary",
+   "define": "big, largehere\n[from early 1800s] (regional)\nFrom Wiktionary",
    "forms": "大きな: synonym of 大きい (ōkii, “big, large”) (all senses); [from early 1800s] (regional) alternative form of 大きな (ōkina, “big, large”) (all senses)\n大きな",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “大きな”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n大\nき\nな\n…い。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とま…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n大きな円柱 ›\n大きな円柱に ››",
    "requests": 0,
-   "ms": 5766
+   "ms": 5795
   },
   {
    "n": 34,
@@ -639,7 +639,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3174
+   "ms": 6580
   },
   {
    "n": 35,
@@ -658,7 +658,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “きりぎりす”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nき\nり\nぎ\nり\nす\n…丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nきりぎりすが ›\nきりぎりすが一匹 ››",
    "requests": 0,
-   "ms": 5780
+   "ms": 5763
   },
   {
    "n": 36,
@@ -677,7 +677,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “一匹”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n一\n匹\n…、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が一匹\n一匹とまっている ›",
    "requests": 0,
-   "ms": 5786
+   "ms": 5825
   },
   {
    "n": 37,
@@ -696,7 +696,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “とまっている”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nと\nま\nっ\nて\nい\nる\n…きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 一匹とまっている",
    "requests": 0,
-   "ms": 5801
+   "ms": 5827
   },
   {
    "n": 38,
@@ -715,7 +715,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “朱雀”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n朱\n雀\n…一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n朱雀大路 ›\n朱雀大路に ››",
    "requests": 0,
-   "ms": 5789
+   "ms": 5791
   },
   {
    "n": 39,
@@ -734,7 +734,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “大路”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n大\n路\n…とまっている。羅生門が、朱雀大路にある以上は、この男の外にも…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 朱雀大路\n大路に ›\n大路にある ››",
    "requests": 0,
-   "ms": 5765
+   "ms": 5784
   },
   {
    "n": 40,
@@ -753,7 +753,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ある”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nあ\nる\n…ている。羅生門が、朱雀大路にある以上は、この男の外にも、雨や…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ にある\nある以上 ›\nある以上は ››",
    "requests": 0,
-   "ms": 5772
+   "ms": 5766
   },
   {
    "n": 41,
@@ -772,7 +772,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “以上”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n以\n上\n…る。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみを…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ある以上\n以上は ›",
    "requests": 0,
-   "ms": 5787
+   "ms": 5807
   },
   {
    "n": 42,
@@ -791,7 +791,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “する”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nす\nる\n…は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ をする\nする市 ›\nする市女 ››",
    "requests": 0,
-   "ms": 5755
+   "ms": 5789
   },
   {
    "n": 43,
@@ -810,7 +810,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “市”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ する市\n市女 ›\n市女笠 ››",
    "requests": 0,
-   "ms": 5778
+   "ms": 5808
   },
   {
    "n": 44,
@@ -829,7 +829,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “女”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 市女\n女笠 ›\n女笠や ››",
    "requests": 0,
-   "ms": 5784
+   "ms": 5794
   },
   {
    "n": 45,
@@ -848,7 +848,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “笠”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 女笠\n笠や ›\n笠や揉 ››",
    "requests": 0,
-   "ms": 5780
+   "ms": 5805
   },
   {
    "n": 46,
@@ -861,13 +861,13 @@
    "head": "や",
    "label": "Definition of や",
    "context": "used to express a nonexhaustive list: and, or\nTranslate the sentence",
-   "define": "Particle used to express a nonexhaustive list: and, orhere\nParticle (immediately) upon\nParticle used to emphasise an imperative or hortative\nVerb to be\nAdjective disagreeable, unpleasant, disgusting, offensive, abhorrent\nInterjection yuck, ew\nInterjection no, incorrect\nInterjection Exclamation of surprise in contrast to expectations.\nInterjection Exclamation used when one finds it difficult to onboard.\nNoun the act of respecting one; reverence\nFrom Wiktionary",
-   "forms": "や: alternative form of いや (iya); alternative form of は (wa, topic marker)\nいや\nや",
+   "define": "Particle used to express a nonexhaustive list: and, orhere\nParticle (immediately) upon\nParticle used to emphasise an imperative or hortative\nVerb to be\nSyllable The hiragana syllable や (ya). Its equivalent in katakana is ヤ (ya). It is the thirty-sixth syllable in the gojūon order; its position is や行あ段 (ya-gyō a-dan, “row ya, section a”).\nAdjective alternative form of いや (iya)\nFrom Wiktionary",
+   "forms": "や is the dictionary form.\nや",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “や”\nLook it up as\nや\nいや\nは\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “や”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 笠や\nや揉 ›\nや揉烏帽子 ››",
-   "requests": 4,
-   "ms": 7163
+   "requests": 2,
+   "ms": 5795
   },
   {
    "n": 47,
@@ -886,7 +886,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “揉”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ や揉\n揉烏帽子 ›\n揉烏帽子が ››",
    "requests": 0,
-   "ms": 5784
+   "ms": 5811
   },
   {
    "n": 48,
@@ -905,7 +905,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “烏帽子”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n烏\n帽\n子\n…にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなも…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 揉烏帽子\n烏帽子が ›",
    "requests": 0,
-   "ms": 5778
+   "ms": 5813
   },
   {
    "n": 49,
@@ -924,7 +924,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “もう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nも\nう\n…みをする市女笠や揉烏帽子が、もう二三人はありそうなものである…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nもう二三人 ›\nもう二三人は ››",
    "requests": 0,
-   "ms": 5776
+   "ms": 5789
   },
   {
    "n": 50,
@@ -936,14 +936,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "二三人",
    "label": "Definition of 二三人",
-   "context": "No definition found for “二三人”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "二 two, 2 + 三 three, 3 + 人 a person, human\nTranslate the sentence",
+   "define": "No dictionary entry for “二三人” as a whole. Here are its parts:\n二 two, 2 + 三 three, 3 + 人 a person, humanhere\nNoun 二: two, 2\nNoun 二: second\nNumeral 二: two, 2\nNumeral 三: three, 3\nNumeral 三: third\nNumeral 三: three\nNoun 人: a person, human\nNoun 人: ヒト: Homo sapiens; human\nNoun 人: an individual",
    "forms": "二三人 is the dictionary form.\n二三人",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “二三人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n二\n三\n人\n…する市女笠や揉烏帽子が、もう二三人はありそうなものである。それ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ もう二三人\n二三人は ›\n二三人はあり ››",
-   "requests": 0,
-   "ms": 5746
+   "requests": 6,
+   "ms": 8878
   },
   {
    "n": 51,
@@ -962,7 +962,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “あり”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nあ\nり\n…笠や揉烏帽子が、もう二三人はありそうなものである。それが、こ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ はあり\nありそう ›\nありそうな ››",
    "requests": 0,
-   "ms": 5785
+   "ms": 5761
   },
   {
    "n": 52,
@@ -981,7 +981,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “そう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nそ\nう\n…揉烏帽子が、もう二三人はありそうなものである。それが、この男…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ありそう\nそうな ›\nそうなもの ››",
    "requests": 0,
-   "ms": 5781
+   "ms": 5757
   },
   {
    "n": 53,
@@ -994,13 +994,13 @@
    "head": "な",
    "label": "Definition of な",
    "context": "Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.\nTranslate the sentence",
-   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix indicates a past or completed action\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nFrom Wiktionary",
-   "forms": "な: voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nた\nだ",
+   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nFrom Wiktionary",
+   "forms": "な is a form of だ.\nだ",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as だ\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “な”\nLook it up as\nだ\nた\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “な”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ そうな\nなもの ›\nなものである ››",
    "requests": 0,
-   "ms": 5795
+   "ms": 5808
   },
   {
    "n": 54,
@@ -1019,7 +1019,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “もの”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nも\nの\n…子が、もう二三人はありそうなものである。それが、この男の外に…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ なもの\nものである ›",
    "requests": 0,
-   "ms": 5784
+   "ms": 5805
   },
   {
    "n": 55,
@@ -1038,7 +1038,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “それ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nそ\nれ\n…三人はありそうなものである。それが、この男の外に誰もいない。…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nそれが ›",
    "requests": 0,
-   "ms": 5791
+   "ms": 5801
   },
   {
    "n": 56,
@@ -1057,7 +1057,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “何故”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n何\n故\n…この男の外に誰もいない。 　何故かと云うと、この二三年、京都…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n何故か ›\n何故かと ››",
    "requests": 0,
-   "ms": 5769
+   "ms": 5817
   },
   {
    "n": 57,
@@ -1076,7 +1076,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “か”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 何故か\nかと ›\nかと云う ››",
    "requests": 2,
-   "ms": 6501
+   "ms": 5765
   },
   {
    "n": 58,
@@ -1089,13 +1089,13 @@
    "head": "と",
    "label": "Definition of と",
    "context": "with; marks a companion, partner, etc. that an action is done with\nTranslate the sentence",
-   "define": "Particle with; marks a companion, partner, etc. that an action is done withhere\nParticle can be optionally attached to some adverbs to (slightly) highlight the explanatory nature of the adverb\nParticle marks the result of a transformation; (turn) to, into\nConjunction thus; thereupon\nNoun pawn; gold general\nParticle indicates emphasis or a question\nFrom Wiktionary",
+   "define": "Particle with; marks a companion, partner, etc. that an action is done withhere\nParticle can be optionally attached to some adverbs to (slightly) highlight the explanatory nature of the adverb\nParticle marks the result of a transformation; (turn) to, into\nConjunction thus; thereupon\nParticle indicates emphasis or a question\nSyllable The hiragana syllable と (to). Its equivalent in katakana is ト (to). It is the twentieth syllable in the gojūon order; its position is た行お段 (ta-gyō o-dan, “row ta, section o”).\nFrom Wiktionary",
    "forms": "と: short for と金 (tokin): a promoted 歩兵 (fuhyō, “pawn”) that moves like a 金将 (kinshō, “gold general”)\nと",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “と”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ かと\nと云う ›\nと云うと ››",
    "requests": 2,
-   "ms": 7650
+   "ms": 5798
   },
   {
    "n": 59,
@@ -1114,7 +1114,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “云う”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n云\nう\n…外に誰もいない。 　何故かと云うと、この二三年、京都には、地…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ と云う\n云うと ›",
    "requests": 0,
-   "ms": 5798
+   "ms": 5811
   },
   {
    "n": 60,
@@ -1126,14 +1126,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "二三年",
    "label": "Definition of 二三年",
-   "context": "No definition found for “二三年”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "二 two, 2 + 三 three, 3 + 年 a year\nTranslate the sentence",
+   "define": "No dictionary entry for “二三年” as a whole. Here are its parts:\n二 two, 2 + 三 three, 3 + 年 a yearhere\nNoun 二: two, 2\nNoun 二: second\nNumeral 二: two, 2\nNumeral 三: three, 3\nNumeral 三: third\nNumeral 三: three\nNoun 年: a year\nSuffix 年: a grade, a school year\nSuffix 年: a year",
    "forms": "二三年 is the dictionary form.\n二三年",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “二三年”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n二\n三\n年\n…い。 　何故かと云うと、この二三年、京都には、地震とか辻風とか…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ この二三年",
-   "requests": 0,
-   "ms": 5769
+   "requests": 2,
+   "ms": 6832
   },
   {
    "n": 61,
@@ -1145,7 +1145,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3145
+   "ms": 6665
   },
   {
    "n": 62,
@@ -1164,7 +1164,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “地震”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n地\n震\n…うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n地震とか ›\n地震とか辻 ››",
    "requests": 0,
-   "ms": 5782
+   "ms": 5787
   },
   {
    "n": 63,
@@ -1183,7 +1183,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “とか”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nと\nか\n…、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云う…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 地震とか\nとか辻 ›\nとか辻風 ››",
    "requests": 2,
-   "ms": 6443
+   "ms": 5791
   },
   {
    "n": 64,
@@ -1196,13 +1196,13 @@
    "head": "辻",
    "label": "Definition of 辻",
    "context": "a crossroad, intersection\nTranslate the sentence",
-   "define": "Noun a crossroad, intersectionhere\nNoun a road, street, way\nProper noun a place name\nProper noun a surname\nNoun Same as つじ (tsuji) above\nFrom Wiktionary",
-   "forms": "辻: short for 辻番 (tsujiban): a type of town-watching guard most commonly found in the Edo period\n辻",
+   "define": "Noun a crossroad, intersectionhere\nNoun a road, street, way\nProper noun a place name\nProper noun a surname\nNoun Same as つじ (tsuji) above\nNoun short for 辻番 (tsujiban): a type of town-watching guard most commonly found in the Edo period\nFrom Wiktionary",
+   "forms": "辻 is the dictionary form.\n辻",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “辻”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ とか辻\n辻風 ›\n辻風とか ››",
    "requests": 0,
-   "ms": 5807
+   "ms": 5784
   },
   {
    "n": 65,
@@ -1221,7 +1221,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “風”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 辻風\n風とか ›\n風とか火事 ››",
    "requests": 0,
-   "ms": 5812
+   "ms": 5800
   },
   {
    "n": 66,
@@ -1240,7 +1240,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “火事”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n火\n事\n…、京都には、地震とか辻風とか火事とか饑饉とか云う災いがつづい…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ とか火事\n火事とか ›\n火事とか饑饉 ››",
    "requests": 0,
-   "ms": 5794
+   "ms": 5789
   },
   {
    "n": 67,
@@ -1259,7 +1259,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “饑饉”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n饑\n饉\n…は、地震とか辻風とか火事とか饑饉とか云う災いがつづいて起こっ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ とか饑饉\n饑饉とか ›\n饑饉とか云う ››",
    "requests": 0,
-   "ms": 5815
+   "ms": 5810
   },
   {
    "n": 68,
@@ -1278,7 +1278,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “災い”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n災\nい\n…辻風とか火事とか饑饉とか云う災いがつづいて起こった。そこで洛…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 云う災い\n災いが ›\n災いがつづいて ››",
    "requests": 0,
-   "ms": 5806
+   "ms": 5807
   },
   {
    "n": 69,
@@ -1297,7 +1297,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “つづいて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nつ\nづ\nい\nて\n…か火事とか饑饉とか云う災いがつづいて起こった。そこで洛中のさびれ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ がつづいて\nつづいて起こった ›",
    "requests": 0,
-   "ms": 5804
+   "ms": 5806
   },
   {
    "n": 70,
@@ -1316,7 +1316,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “起こった”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n起\nこ\nっ\nた\n…か饑饉とか云う災いがつづいて起こった。そこで洛中のさびれ方は一通…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ つづいて起こった",
    "requests": 0,
-   "ms": 5765
+   "ms": 5794
   },
   {
    "n": 71,
@@ -1328,7 +1328,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3182
+   "ms": 6573
   },
   {
    "n": 72,
@@ -1347,7 +1347,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “洛中”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n洛\n中\n…いがつづいて起こった。そこで洛中のさびれ方は一通りでない。旧…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ そこで洛中\n洛中の ›\n洛中のさびれ ››",
    "requests": 0,
-   "ms": 5782
+   "ms": 5804
   },
   {
    "n": 73,
@@ -1366,7 +1366,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “さびれ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nさ\nび\nれ\n…づいて起こった。そこで洛中のさびれ方は一通りでない。旧記による…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ のさびれ\nさびれ方 ›\nさびれ方は ››",
    "requests": 0,
-   "ms": 5805
+   "ms": 5787
   },
   {
    "n": 74,
@@ -1385,7 +1385,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “方”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ さびれ方\n方は ›\n方は一通り ››",
    "requests": 0,
-   "ms": 5805
+   "ms": 5793
   },
   {
    "n": 75,
@@ -1404,7 +1404,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “一通り”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n一\n通\nり\n…った。そこで洛中のさびれ方は一通りでない。旧記によると、仏像や…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ は一通り\n一通りでない ›",
    "requests": 2,
-   "ms": 6610
+   "ms": 5791
   },
   {
    "n": 76,
@@ -1417,13 +1417,13 @@
    "head": "でない",
    "label": "Definition of でない",
    "context": "Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.\nTranslate the sentence",
-   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix indicates a past or completed action\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nFrom Wiktionary",
-   "forms": "でない: voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nた\nだ",
+   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nFrom Wiktionary",
+   "forms": "でない is a form of だ.\nだ",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as だ\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “でない”\nLook it up as\nだ\nた\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “でない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nで\nな\nい\n…そこで洛中のさびれ方は一通りでない。旧記によると、仏像や仏具を…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 一通りでない",
    "requests": 0,
-   "ms": 5808
+   "ms": 5793
   },
   {
    "n": 77,
@@ -1442,7 +1442,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “旧記”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n旧\n記\n…中のさびれ方は一通りでない。旧記によると、仏像や仏具を打砕い…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n旧記に ›\n旧記による ››",
    "requests": 4,
-   "ms": 6764
+   "ms": 5796
   },
   {
    "n": 78,
@@ -1461,7 +1461,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “よる”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nよ\nる\n…びれ方は一通りでない。旧記によると、仏像や仏具を打砕いて、そ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ による\nよると ›",
    "requests": 8,
-   "ms": 8752
+   "ms": 5806
   },
   {
    "n": 79,
@@ -1480,7 +1480,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “仏像”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n仏\n像\n…一通りでない。旧記によると、仏像や仏具を打砕いて、その丹がつ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n仏像や ›\n仏像や仏具 ››",
    "requests": 2,
-   "ms": 6671
+   "ms": 5775
   },
   {
    "n": 80,
@@ -1499,7 +1499,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “仏具”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n仏\n具\n…でない。旧記によると、仏像や仏具を打砕いて、その丹がついたり…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ や仏具\n仏具を ›\n仏具を打砕いて ››",
    "requests": 4,
-   "ms": 7120
+   "ms": 5798
   },
   {
    "n": 81,
@@ -1518,7 +1518,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “打砕いて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n打\n砕\nい\nて\n…。旧記によると、仏像や仏具を打砕いて、その丹がついたり、金銀の箔…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を打砕いて",
    "requests": 4,
-   "ms": 6860
+   "ms": 5803
   },
   {
    "n": 82,
@@ -1537,7 +1537,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “その”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nそ\nの\n…ると、仏像や仏具を打砕いて、その丹がついたり、金銀の箔（はく…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nその丹 ›\nその丹が ››",
    "requests": 2,
-   "ms": 6406
+   "ms": 5795
   },
   {
    "n": 83,
@@ -1556,7 +1556,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “丹”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ その丹\n丹が ›\n丹がつい ››",
    "requests": 2,
-   "ms": 10030
+   "ms": 5771
   },
   {
    "n": 84,
@@ -1568,14 +1568,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "つい",
    "label": "Definition of つい",
-   "context": "spore stem of the common horsetail\nTranslate the sentence",
-   "define": "spore stem of the common horsetailhere\nThe meaning of this term is uncertain. Possibilities include\na rafter\na short pillar\nFrom Wiktionary",
-   "forms": "つい: 女房言葉 (nyobō kotoba) of 土筆 (tsukushi)\n土筆\nつく",
+   "context": "The meaning of this term is uncertain. Possibilities include\nTranslate the sentence",
+   "define": "The meaning of this term is uncertain. Possibilities includehere\na rafter\na short pillar\n女房言葉 (nyobō kotoba) of 土筆 (tsukushi)\nFrom Wiktionary",
+   "forms": "つい is a form of つく.\nつく",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as つく\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “つい”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nつ\nい\n…像や仏具を打砕いて、その丹がついたり、金銀の箔（はく）がつい…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ がつい\nついたり ›",
-   "requests": 4,
-   "ms": 7219
+   "requests": 2,
+   "ms": 5801
   },
   {
    "n": 85,
@@ -1594,7 +1594,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “たり”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nた\nり\n…仏具を打砕いて、その丹がついたり、金銀の箔（はく）がついたり…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ついたり",
    "requests": 2,
-   "ms": 7394
+   "ms": 5793
   },
   {
    "n": 86,
@@ -1613,7 +1613,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “金銀”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n金\n銀\n…打砕いて、その丹がついたり、金銀の箔（はく）がついたりした木…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n金銀の ›\n金銀の箔 ››",
    "requests": 2,
-   "ms": 7186
+   "ms": 5804
   },
   {
    "n": 87,
@@ -1632,7 +1632,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “箔”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の箔",
    "requests": 2,
-   "ms": 7537
+   "ms": 5789
   },
   {
    "n": 88,
@@ -1651,7 +1651,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “した”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nた\n…、金銀の箔（はく）がついたりした木を、路ばたにつみ重ねて薪の…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ たりした\nした木 ›\nした木を ››",
    "requests": 0,
-   "ms": 5759
+   "ms": 5796
   },
   {
    "n": 89,
@@ -1664,13 +1664,13 @@
    "head": "木",
    "label": "Definition of 木",
    "context": "a tree or shrub\nTranslate the sentence",
-   "define": "a tree or shrubhere\nwood, timber, lumber\na tree (data structure)\na tree\nFrom Wiktionary",
+   "define": "a tree or shrubhere\nwood, timber, lumber\na tree (data structure)\na tree\nwood grain\na tree; more specifically, a living tree\nFrom Wiktionary",
    "forms": "木: combining form of 木 (ki): tree, wood; short for 木曜日 (mokuyōbi): Thursday\n木",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “木”\nLook it up as\n木\n木曜日\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “木”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ した木\n木を ›",
    "requests": 2,
-   "ms": 6778
+   "ms": 5795
   },
   {
    "n": 90,
@@ -1689,7 +1689,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “路”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n路ば ›\n路ばた ››",
    "requests": 2,
-   "ms": 6573
+   "ms": 5798
   },
   {
    "n": 91,
@@ -1708,7 +1708,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ば”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 路ば\nばた ›\nばたに ››",
    "requests": 2,
-   "ms": 6873
+   "ms": 5769
   },
   {
    "n": 92,
@@ -1721,13 +1721,13 @@
    "head": "た",
    "label": "Definition of た",
    "context": "indicates a past or completed action\nTranslate the sentence",
-   "define": "Suffix indicates a past or completed actionhere\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nParticle indicates that a word or a phrase is to be defined or explained\nParticle with\nParticle did not think that ...\nFrom Wiktionary",
-   "forms": "た: contraction of とは (to wa); synonym of は (wa):\nとは\nた",
+   "define": "Suffix indicates a past or completed actionhere\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nPhrase contraction of とは (to wa)\nParticle synonym of は (wa):\nFrom Wiktionary",
+   "forms": "た is the dictionary form.\nた",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “た”\nLook it up as\nた\nとは\nは\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “た”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ ばた\nたに ›\nたにつみ ››",
-   "requests": 4,
-   "ms": 7021
+   "requests": 2,
+   "ms": 5773
   },
   {
    "n": 93,
@@ -1746,7 +1746,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “つみ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nつ\nみ\n…がついたりした木を、路ばたにつみ重ねて薪の料（しろ）に売って…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ につみ\nつみ重ねて ›\nつみ重ねて薪 ››",
    "requests": 2,
-   "ms": 6534
+   "ms": 5801
   },
   {
    "n": 94,
@@ -1765,7 +1765,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “重ねて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n重\nね\nて\n…いたりした木を、路ばたにつみ重ねて薪の料（しろ）に売っていたと…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ つみ重ねて\n重ねて薪 ›\n重ねて薪の ››",
    "requests": 2,
-   "ms": 8063
+   "ms": 5826
   },
   {
    "n": 95,
@@ -1784,7 +1784,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “薪”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 重ねて薪\n薪の ›\n薪の料 ››",
    "requests": 6,
-   "ms": 10205
+   "ms": 5816
   },
   {
    "n": 96,
@@ -1803,7 +1803,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “料”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の料",
    "requests": 2,
-   "ms": 8833
+   "ms": 5818
   },
   {
    "n": 97,
@@ -1822,7 +1822,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “売っていた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n売\nっ\nて\nい\nた\n…につみ重ねて薪の料（しろ）に売っていたと云うことである。洛中がその…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ に売っていた\n売っていたと ›\n売っていたと云う ››",
    "requests": 2,
-   "ms": 8322
+   "ms": 5814
   },
   {
    "n": 98,
@@ -1841,7 +1841,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “こと”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nこ\nと\n…料（しろ）に売っていたと云うことである。洛中がその始末である…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 云うこと\nことである ›",
    "requests": 2,
-   "ms": 5777
+   "ms": 5820
   },
   {
    "n": 99,
@@ -1860,7 +1860,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “始末”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n始\n末\n…と云うことである。洛中がその始末であるから、羅生門の修理など…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ その始末\n始末である ›\n始末であるから ››",
    "requests": 2,
-   "ms": 8051
+   "ms": 5812
   },
   {
    "n": 100,
@@ -1879,7 +1879,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “から”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nか\nら\n…である。洛中がその始末であるから、羅生門の修理などは、元より…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ であるから",
    "requests": 2,
-   "ms": 6586
+   "ms": 5825
   },
   {
    "n": 101,
@@ -1898,7 +1898,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “修理”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n修\n理\n…その始末であるから、羅生門の修理などは、元より誰も捨てて顧み…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の修理\n修理など ›\n修理などは ››",
    "requests": 2,
-   "ms": 7594
+   "ms": 5808
   },
   {
    "n": 102,
@@ -1917,7 +1917,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “など”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nど\n…始末であるから、羅生門の修理などは、元より誰も捨てて顧みる者…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 修理など\nなどは ›",
    "requests": 2,
-   "ms": 6630
+   "ms": 5825
   },
   {
    "n": 103,
@@ -1936,7 +1936,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “元”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n元より ›\n元より誰 ››",
    "requests": 2,
-   "ms": 6640
+   "ms": 5805
   },
   {
    "n": 104,
@@ -1949,13 +1949,13 @@
    "head": "より",
    "label": "Definition of より",
    "context": "than, rather than, more than, more so than\nTranslate the sentence",
-   "define": "Particle than, rather than, more than, more so thanhere\nParticle 自り: from, beyond, or past a point in space or time\nAdverb more\nNoun leaning\nNoun tending towards, leaning towards\nVerb to be based on, to depend on, to rely on\nVerb to be supported by\nVerb to be caused by\nFrom Wiktionary",
-   "forms": "より: stem or continuative form of よる (yoru) [godan]\nよる\nより",
+   "define": "Particle than, rather than, more than, more so thanhere\nParticle 自り: from, beyond, or past a point in space or time\nAdverb more\nNoun leaning\nNoun tending towards, leaning towards\nNoun twisting\nFrom Wiktionary",
+   "forms": "より is the dictionary form.\nより",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “より”\nLook it up as\nより\nよる\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “より”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nよ\nり\n…から、羅生門の修理などは、元より誰も捨てて顧みる者がなかった…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 元より\nより誰 ›\nより誰も ››",
-   "requests": 10,
-   "ms": 7190
+   "requests": 2,
+   "ms": 5831
   },
   {
    "n": 105,
@@ -1974,7 +1974,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “捨てて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n捨\nて\nて\n…生門の修理などは、元より誰も捨てて顧みる者がなかった。するとそ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ も捨てて\n捨てて顧みる ›\n捨てて顧みる者 ››",
    "requests": 2,
-   "ms": 6449
+   "ms": 5810
   },
   {
    "n": 106,
@@ -1993,7 +1993,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “顧みる”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n顧\nみ\nる\n…修理などは、元より誰も捨てて顧みる者がなかった。するとその荒れ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 捨てて顧みる\n顧みる者 ›\n顧みる者が ››",
    "requests": 2,
-   "ms": 6883
+   "ms": 5816
   },
   {
    "n": 107,
@@ -2012,7 +2012,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “者”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 顧みる者\n者が ›\n者がなかった ››",
    "requests": 2,
-   "ms": 6577
+   "ms": 5809
   },
   {
    "n": 108,
@@ -2031,7 +2031,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なかった”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nか\nっ\nた\n…、元より誰も捨てて顧みる者がなかった。するとその荒れ果てたのをよ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ がなかった",
    "requests": 2,
-   "ms": 8307
+   "ms": 5803
   },
   {
    "n": 109,
@@ -2050,7 +2050,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “すると”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nす\nる\nと\n…も捨てて顧みる者がなかった。するとその荒れ果てたのをよい事にし…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nするとその ›\nするとその荒れ果てた ››",
    "requests": 2,
-   "ms": 6972
+   "ms": 5818
   },
   {
    "n": 110,
@@ -2069,7 +2069,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “荒れ果てた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n荒\nれ\n果\nて\nた\n…みる者がなかった。するとその荒れ果てたのをよい事にして、狐狸（こり…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ その荒れ果てた\n荒れ果てたの ›\n荒れ果てたのを ››",
    "requests": 8,
-   "ms": 8873
+   "ms": 5817
   },
   {
    "n": 111,
@@ -2088,7 +2088,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “よい”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nよ\nい\n…た。するとその荒れ果てたのをよい事にして、狐狸（こり）が棲む…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ をよい\nよい事 ›\nよい事に ››",
    "requests": 8,
-   "ms": 8927
+   "ms": 5820
   },
   {
    "n": 112,
@@ -2107,7 +2107,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “して”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nて\n…とその荒れ果てたのをよい事にして、狐狸（こり）が棲む。盗人が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ にして",
    "requests": 0,
-   "ms": 5756
+   "ms": 5822
   },
   {
    "n": 113,
@@ -2126,7 +2126,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “狐狸”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n狐\n狸\n…荒れ果てたのをよい事にして、狐狸（こり）が棲む。盗人が棲む。…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 8719
+   "ms": 5770
   },
   {
    "n": 114,
@@ -2145,7 +2145,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “棲む”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n棲\nむ\n…よい事にして、狐狸（こり）が棲む。盗人が棲む。とうとうしまい…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が棲む",
    "requests": 4,
-   "ms": 7801
+   "ms": 5761
   },
   {
    "n": 115,
@@ -2164,7 +2164,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “盗人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n盗\n人\n…にして、狐狸（こり）が棲む。盗人が棲む。とうとうしまいには、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n盗人が ›\n盗人が棲む ››",
    "requests": 2,
-   "ms": 7108
+   "ms": 5788
   },
   {
    "n": 116,
@@ -2183,7 +2183,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “とうとう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nと\nう\nと\nう\n…（こり）が棲む。盗人が棲む。とうとうしまいには、引取り手のない死…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nとうとうしまいに ›\nとうとうしまいには ››",
    "requests": 8,
-   "ms": 8682
+   "ms": 5790
   },
   {
    "n": 117,
@@ -2202,7 +2202,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “しまいに”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nま\nい\nに\n…が棲む。盗人が棲む。とうとうしまいには、引取り手のない死人を、こ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ とうとうしまいに\nしまいには ›",
    "requests": 4,
-   "ms": 6762
+   "ms": 5774
   },
   {
    "n": 118,
@@ -2221,7 +2221,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “引”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n引取り ›\n引取り手 ››",
    "requests": 2,
-   "ms": 6567
+   "ms": 5792
   },
   {
    "n": 119,
@@ -2233,7 +2233,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3171
+   "ms": 6674
   },
   {
    "n": 120,
@@ -2252,7 +2252,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “手”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 取り手\n手の ›\n手のない ››",
    "requests": 2,
-   "ms": 6825
+   "ms": 5779
   },
   {
    "n": 121,
@@ -2271,7 +2271,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nい\n…うとうしまいには、引取り手のない死人を、この門へ持って来て、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ のない\nない死人 ›\nない死人を ››",
    "requests": 0,
-   "ms": 5794
+   "ms": 5791
   },
   {
    "n": 122,
@@ -2290,7 +2290,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “死人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n死\n人\n…うしまいには、引取り手のない死人を、この門へ持って来て、捨て…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ない死人\n死人を ›",
    "requests": 2,
-   "ms": 12427
+   "ms": 5785
   },
   {
    "n": 123,
@@ -2309,7 +2309,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “へ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 門へ\nへ持って来て ›",
    "requests": 2,
-   "ms": 7937
+   "ms": 5804
   },
   {
    "n": 124,
@@ -2328,7 +2328,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “持って来て”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n持\nっ\nて\n来\nて\n…取り手のない死人を、この門へ持って来て、捨てて行くと云う習慣さえ出…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ へ持って来て",
    "requests": 2,
-   "ms": 6369
+   "ms": 5779
   },
   {
    "n": 125,
@@ -2347,7 +2347,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “捨てて行く”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n捨\nて\nて\n行\nく\n…死人を、この門へ持って来て、捨てて行くと云う習慣さえ出来た。そこで…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n捨てて行くと ›\n捨てて行くと云う ››",
    "requests": 0,
-   "ms": 5806
+   "ms": 5786
   },
   {
    "n": 126,
@@ -2366,7 +2366,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “習慣”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n習\n慣\n…持って来て、捨てて行くと云う習慣さえ出来た。そこで、日の目が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 云う習慣\n習慣さえ ›\n習慣さえ出来た ››",
    "requests": 2,
-   "ms": 7689
+   "ms": 5805
   },
   {
    "n": 127,
@@ -2379,13 +2379,13 @@
    "head": "さえ",
    "label": "Definition of さえ",
    "context": "even\nTranslate the sentence",
-   "define": "Particle evenhere\nParticle as long as\nProper noun a female given name\nVerb be clear, vivid\nVerb be accomplished, have mastered\nVerb be mentally clear, sharp\nFrom Wiktionary",
-   "forms": "さえ: imperfective and stem (or continuative) forms of さえる (saeru) [ichidan]\nさえる\nさえ",
+   "define": "Particle evenhere\nParticle as long as\nProper noun a female given name\nVerb imperfective and stem (or continuative) forms of さえる (saeru) [ichidan]\nFrom Wiktionary",
+   "forms": "さえ is the dictionary form.\nさえ",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “さえ”\nLook it up as\nさえ\nさえる\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “さえ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nさ\nえ\n…て来て、捨てて行くと云う習慣さえ出来た。そこで、日の目が見え…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 習慣さえ\nさえ出来た ›",
-   "requests": 10,
-   "ms": 9229
+   "requests": 2,
+   "ms": 5810
   },
   {
    "n": 128,
@@ -2404,7 +2404,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “出来た”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n出\n来\nた\n…て、捨てて行くと云う習慣さえ出来た。そこで、日の目が見えなくな…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ さえ出来た",
    "requests": 8,
-   "ms": 9107
+   "ms": 5795
   },
   {
    "n": 129,
@@ -2423,7 +2423,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “日の目”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n日\nの\n目\n…云う習慣さえ出来た。そこで、日の目が見えなくなると、誰でも気味…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n日の目が ›\n日の目が見えなく ››",
    "requests": 4,
-   "ms": 6652
+   "ms": 5816
   },
   {
    "n": 130,
@@ -2442,7 +2442,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “見えなく”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n見\nえ\nな\nく\n…さえ出来た。そこで、日の目が見えなくなると、誰でも気味を悪がって…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が見えなく\n見えなくなる ›\n見えなくなると ››",
    "requests": 2,
-   "ms": 8717
+   "ms": 5817
   },
   {
    "n": 131,
@@ -2461,7 +2461,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なる”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nる\n…た。そこで、日の目が見えなくなると、誰でも気味を悪がって、こ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 見えなくなる\nなると ›",
    "requests": 2,
-   "ms": 7476
+   "ms": 5785
   },
   {
    "n": 132,
@@ -2480,7 +2480,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “でも”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nで\nも\n…、日の目が見えなくなると、誰でも気味を悪がって、この門の近所…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 誰でも\nでも気味 ›\nでも気味を ››",
    "requests": 2,
-   "ms": 6830
+   "ms": 5816
   },
   {
    "n": 133,
@@ -2499,7 +2499,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “気味”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n気\n味\n…の目が見えなくなると、誰でも気味を悪がって、この門の近所へは…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ でも気味\n気味を ›\n気味を悪がって ››",
    "requests": 2,
-   "ms": 6934
+   "ms": 5758
   },
   {
    "n": 134,
@@ -2518,7 +2518,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “悪がって”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n悪\nが\nっ\nて\n…見えなくなると、誰でも気味を悪がって、この門の近所へは足ぶみをし…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を悪がって",
    "requests": 2,
-   "ms": 6399
+   "ms": 5766
   },
   {
    "n": 135,
@@ -2537,7 +2537,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “近所”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n近\n所\n…でも気味を悪がって、この門の近所へは足ぶみをしない事になって…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の近所\n近所へ ›\n近所へは ››",
    "requests": 2,
-   "ms": 6970
+   "ms": 5735
   },
   {
    "n": 136,
@@ -2549,7 +2549,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3170
+   "ms": 6660
   },
   {
    "n": 137,
@@ -2568,7 +2568,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “しない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nな\nい\n…て、この門の近所へは足ぶみをしない事になってしまったのである。…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ をしない\nしない事 ›\nしない事に ››",
    "requests": 0,
-   "ms": 5815
+   "ms": 5777
   },
   {
    "n": 138,
@@ -2587,7 +2587,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なってしまった”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nっ\nて\nし\nま\nっ\nた\n…の近所へは足ぶみをしない事になってしまったのである。 　その代り又鴉が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ になってしまった\nなってしまったの ›\nなってしまったのである ››",
    "requests": 0,
-   "ms": 5825
+   "ms": 5801
   },
   {
    "n": 139,
@@ -2600,13 +2600,13 @@
    "head": "代り",
    "label": "Definition of 代り",
    "context": "substitution, substitute\nTranslate the sentence",
-   "define": "Noun substitution, substitutehere\nNoun substitute, deputy, proxy\nNoun compensation, exchange\nSuffix substitute, replacement\nVerb substitute, be substituted for, be substituted for a person, take the place of\nFrom Wiktionary",
-   "forms": "代り: stem or continuative form of 代わる (kawaru) [godan]\n代わる\n代り",
+   "define": "Noun substitution, substitutehere\nNoun substitute, deputy, proxy\nNoun compensation, exchange\nSuffix substitute, replacement\nVerb stem or continuative form of 代わる (kawaru) [godan]\nFrom Wiktionary",
+   "forms": "代り is a form of 代わり.\n代わり\n代り",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “代り”\nLook it up as\n代わり\n代わる\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “代り”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n代\nり\n…てしまったのである。 　その代り又鴉が何処からか、たくさん集…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ その代り\n代り又 ›\n代り又鴉 ››",
-   "requests": 10,
-   "ms": 10506
+   "requests": 8,
+   "ms": 5797
   },
   {
    "n": 140,
@@ -2625,7 +2625,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “又”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 代り又\n又鴉 ›\n又鴉が ››",
    "requests": 6,
-   "ms": 8010
+   "ms": 5792
   },
   {
    "n": 141,
@@ -2644,7 +2644,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “鴉”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 又鴉\n鴉が ›\n鴉が何処 ››",
    "requests": 6,
-   "ms": 8845
+   "ms": 5798
   },
   {
    "n": 142,
@@ -2657,13 +2657,13 @@
    "head": "何処",
    "label": "Definition of 何処",
    "context": "indefinite interrogative pronoun\nTranslate the sentence",
-   "define": "Pronoun indefinite interrogative pronounhere\nPronoun points to unknown or unspecified locations: where..., which [noun]...\nPronoun points to objects belonging to an uncertain group: which [collective noun]...\nAdverb Describes extent, degree, or nature of subject.\nSuffix expresses equivalence, worth, etc.: befitting..., deserving..., worthy of...\nParticle highlights that the marked entity is an extreme example and at odds with the true nature of the situation; the time for; the place for\nFrom Wiktionary",
-   "forms": "何処: short for どころ (dokoro): indicates rejection to an out of the question word or phrase: the extent of, the place of, the time of\nどころ\n何処",
+   "define": "Pronoun indefinite interrogative pronounhere\nPronoun points to unknown or unspecified locations: where..., which [noun]...\nPronoun points to objects belonging to an uncertain group: which [collective noun]...\nAdverb Describes extent, degree, or nature of subject.\nSuffix expresses equivalence, worth, etc.: befitting..., deserving..., worthy of...\nSuffix one's family, home, or household\nFrom Wiktionary",
+   "forms": "何処: short for どころ (dokoro): indicates rejection to an out of the question word or phrase: the extent of, the place of, the time of\nどこ\n何処",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “何処”\nLook it up as\nどこ\nどころ\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “何処”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n何\n処\n…のである。 　その代り又鴉が何処からか、たくさん集まって来た…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が何処\n何処から ›\n何処からか ››",
-   "requests": 10,
-   "ms": 10154
+   "requests": 8,
+   "ms": 5804
   },
   {
    "n": 143,
@@ -2675,7 +2675,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3184
+   "ms": 6624
   },
   {
    "n": 144,
@@ -2694,7 +2694,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “集まって来た”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n集\nま\nっ\nて\n来\nた\n…り又鴉が何処からか、たくさん集まって来た。昼間見ると、その鴉が何羽と…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ たくさん集まって来た",
    "requests": 6,
-   "ms": 8544
+   "ms": 5807
   },
   {
    "n": 145,
@@ -2713,7 +2713,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “昼間”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n昼\n間\n…らか、たくさん集まって来た。昼間見ると、その鴉が何羽となく輪…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n昼間見る ›\n昼間見ると ››",
    "requests": 2,
-   "ms": 6296
+   "ms": 5808
   },
   {
    "n": 146,
@@ -2732,7 +2732,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “見る”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n見\nる\n…、たくさん集まって来た。昼間見ると、その鴉が何羽となく輪を描…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 昼間見る\n見ると ›",
    "requests": 2,
-   "ms": 6391
+   "ms": 5808
   },
   {
    "n": 147,
@@ -2744,14 +2744,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "何羽",
    "label": "Definition of 何羽",
-   "context": "No definition found for “何羽”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "何 what?, huh? + 羽 the portion of a feather where the quill attaches to the skin\nTranslate the sentence",
+   "define": "No dictionary entry for “何羽” as a whole. Here are its parts:\n何 what?, huh? + 羽 the portion of a feather where the quill attaches to the skinhere\nInterjection 何: what?, huh?\nPronoun 何: what\nPronoun 何: that thing (used in place of words you can't remember at the moment.)\nNoun 羽: the portion of a feather where the quill attaches to the skin\nNoun 羽: a feather, down, plume\nNoun 羽: a wing (as of a bird, bat, insect, or airplane)",
    "forms": "何羽 is the dictionary form.\n何羽",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “何羽”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n何\n羽\n…て来た。昼間見ると、その鴉が何羽となく輪を描いて、高い鴟尾（…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が何羽\n何羽と ›\n何羽となく ››",
-   "requests": 4,
-   "ms": 6787
+   "requests": 8,
+   "ms": 7840
   },
   {
    "n": 148,
@@ -2770,7 +2770,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なく”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nく\n…。昼間見ると、その鴉が何羽となく輪を描いて、高い鴟尾（しび）…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ となく\nなく輪 ›\nなく輪を ››",
    "requests": 0,
-   "ms": 5761
+   "ms": 5811
   },
   {
    "n": 149,
@@ -2789,7 +2789,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “輪”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ なく輪\n輪を ›\n輪を描いて ››",
    "requests": 2,
-   "ms": 12142
+   "ms": 5798
   },
   {
    "n": 150,
@@ -2808,7 +2808,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “描いて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n描\nい\nて\n…ると、その鴉が何羽となく輪を描いて、高い鴟尾（しび）のまわりを…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を描いて",
    "requests": 2,
-   "ms": 6350
+   "ms": 5811
   },
   {
    "n": 151,
@@ -2827,7 +2827,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “高い”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n高\nい\n…の鴉が何羽となく輪を描いて、高い鴟尾（しび）のまわりを啼きな…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n高い鴟尾 ›",
    "requests": 2,
-   "ms": 6347
+   "ms": 5807
   },
   {
    "n": 152,
@@ -2846,7 +2846,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “鴟尾”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n鴟\n尾\n…が何羽となく輪を描いて、高い鴟尾（しび）のまわりを啼きながら…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 高い鴟尾",
    "requests": 2,
-   "ms": 7177
+   "ms": 5802
   },
   {
    "n": 153,
@@ -2865,7 +2865,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “まわり”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nま\nわ\nり\n…を描いて、高い鴟尾（しび）のまわりを啼きながら、飛びまわってい…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ のまわり\nまわりを ›\nまわりを啼き ››",
    "requests": 12,
-   "ms": 9928
+   "ms": 5812
   },
   {
    "n": 154,
@@ -2884,7 +2884,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “啼き”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n啼\nき\n…、高い鴟尾（しび）のまわりを啼きながら、飛びまわっている。殊…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を啼き\n啼きながら ›",
    "requests": 8,
-   "ms": 8776
+   "ms": 5774
   },
   {
    "n": 155,
@@ -2903,7 +2903,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ながら”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nが\nら\n…い鴟尾（しび）のまわりを啼きながら、飛びまわっている。殊に門の…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 啼きながら",
    "requests": 2,
-   "ms": 6995
+   "ms": 5783
   },
   {
    "n": 156,
@@ -2922,7 +2922,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “飛びまわっている”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n飛\nび\nま\nわ\nっ\nて\nい\nる\n…しび）のまわりを啼きながら、飛びまわっている。殊に門の上の空が、夕焼けで…\nAs it is now\nSplit\nTap a gap first",
    "requests": 4,
-   "ms": 6722
+   "ms": 5801
   },
   {
    "n": 157,
@@ -2941,7 +2941,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “殊に”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n殊\nに\n…きながら、飛びまわっている。殊に門の上の空が、夕焼けであかく…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n殊に門 ›\n殊に門の ››",
    "requests": 2,
-   "ms": 6708
+   "ms": 5806
   },
   {
    "n": 158,
@@ -2960,7 +2960,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “上の空”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n上\nの\n空\n…、飛びまわっている。殊に門の上の空が、夕焼けであかくなる時には…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の上の空\n上の空が ›",
    "requests": 2,
-   "ms": 6918
+   "ms": 5812
   },
   {
    "n": 159,
@@ -2979,7 +2979,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “夕焼け”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n夕\n焼\nけ\n…っている。殊に門の上の空が、夕焼けであかくなる時には、それが胡…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n夕焼けで ›\n夕焼けであかく ››",
    "requests": 2,
-   "ms": 7033
+   "ms": 5775
   },
   {
    "n": 160,
@@ -2991,7 +2991,7 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3151
+   "ms": 6671
   },
   {
    "n": 161,
@@ -3010,7 +3010,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “時”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ なる時\n時に ›\n時には ››",
    "requests": 10,
-   "ms": 9522
+   "ms": 5800
   },
   {
    "n": 162,
@@ -3029,7 +3029,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “胡麻”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n胡\n麻\n…けであかくなる時には、それが胡麻をまいたようにはっきり見えた…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が胡麻\n胡麻を ›\n胡麻をまいた ››",
    "requests": 2,
-   "ms": 7899
+   "ms": 5793
   },
   {
    "n": 163,
@@ -3041,14 +3041,14 @@
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "まいた",
    "label": "Definition of まいた",
-   "context": "A mumbling sound.\nTranslate the sentence",
-   "define": "Interjection A mumbling sound.here\nSuffix used to form the suppositional / volitional / hortative form of verbs, equivalent to modern う (-u > -ō) / よう (-yō); also used as a mild imperative\nSuffix forms verbs from adjective stems, denoting becoming (the state of an adjective), to act\nSyllable The hiragana syllable む (mu). Its equivalent in katakana is ム (mu). It is the thirty-third syllable in the gojūon order; its position is ま行う段 (ma-gyō u-dan, “row ma, section u”).\nFrom Wiktionary",
+   "context": "used to form the suppositional / volitional / hortative form of verbs, equivalent to modern う (-u > -ō) / よう (-yō); also used as a mild imperative\nTranslate the sentence",
+   "define": "used to form the suppositional / volitional / hortative form of verbs, equivalent to modern う (-u > -ō) / よう (-yō); also used as a mild imperativehere\nforms verbs from adjective stems, denoting becoming (the state of an adjective), to act\nFrom Wiktionary",
    "forms": "まいた: nominalization of む (auxilliary expressing conjecture, volition)\nむ\nまく",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as まく\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “まいた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nま\nい\nた\n…かくなる時には、それが胡麻をまいたようにはっきり見えた。鴉は、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ をまいた\nまいたよう ›\nまいたように ››",
    "requests": 4,
-   "ms": 9120
+   "ms": 5816
   },
   {
    "n": 164,
@@ -3061,13 +3061,13 @@
    "head": "よう",
    "label": "Definition of よう",
    "context": "volitional: expressing one's will or intention to do something\nTranslate the sentence",
-   "define": "Suffix volitional: expressing one's will or intention to do somethinghere\nSuffix hortative: inducing or stimulating other person to do something\nSuffix volitional: followed by とする (to suru): to try to do; to attempt to do\nInterjection a greeting; yo\nInterjection used to grab someone's attention; hey\nAdjective 良く, 善く, 克く\nAdjective 良く: frequently, often\nAdjective 良く, 善く: having astonishing ability or guts\nFrom Wiktionary",
-   "forms": "よう: alternative form of よく (yoku)\nよく\nよう",
+   "define": "Suffix volitional: expressing one's will or intention to do somethinghere\nSuffix hortative: inducing or stimulating other person to do something\nSuffix volitional: followed by とする (to suru): to try to do; to attempt to do\nInterjection a greeting; yo\nInterjection used to grab someone's attention; hey\nAdjective alternative form of よく (yoku)\nFrom Wiktionary",
+   "forms": "よう is the dictionary form.\nよう",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “よう”\nLook it up as\nよう\nよく\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “よう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nよ\nう\n…る時には、それが胡麻をまいたようにはっきり見えた。鴉は、勿論…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ まいたよう\nように ›\nようにはっきり ››",
-   "requests": 4,
-   "ms": 7953
+   "requests": 2,
+   "ms": 5808
   },
   {
    "n": 165,
@@ -3086,7 +3086,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “はっきり”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nは\nっ\nき\nり\n…は、それが胡麻をまいたようにはっきり見えた。鴉は、勿論、門の上に…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ にはっきり\nはっきり見えた ›",
    "requests": 2,
-   "ms": 7282
+   "ms": 5807
   },
   {
    "n": 166,
@@ -3105,7 +3105,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “見えた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n見\nえ\nた\n…が胡麻をまいたようにはっきり見えた。鴉は、勿論、門の上にある死…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ はっきり見えた",
    "requests": 0,
-   "ms": 5803
+   "ms": 5794
   },
   {
    "n": 167,
@@ -3124,7 +3124,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “勿論”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n勿\n論\n…ようにはっきり見えた。鴉は、勿論、門の上にある死人の肉を、啄…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 7276
+   "ms": 5773
   },
   {
    "n": 168,
@@ -3143,7 +3143,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “上”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の上\n上に ›\n上にある ››",
    "requests": 2,
-   "ms": 7022
+   "ms": 5782
   },
   {
    "n": 169,
@@ -3162,7 +3162,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “肉”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の肉\n肉を ›",
    "requests": 2,
-   "ms": 6762
+   "ms": 5791
   },
   {
    "n": 170,
@@ -3181,7 +3181,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “啄み”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n啄\nみ\n…論、門の上にある死人の肉を、啄みに来るのである。ーー尤も今日…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n啄みに ›\n啄みに来る ››",
    "requests": 2,
-   "ms": 6789
+   "ms": 5805
   },
   {
    "n": 171,
@@ -3200,51 +3200,51 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “来る”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n来\nる\n…の上にある死人の肉を、啄みに来るのである。ーー尤も今日は、刻…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ に来る\n来るの ›\n来るのである ››",
    "requests": 2,
-   "ms": 8843
+   "ms": 5810
   },
   {
    "n": 172,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
    "index": 309,
-   "printed": "尤",
-   "key": "尤",
+   "printed": "尤も",
+   "key": "尤も",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
-   "head": "尤",
-   "label": "Definition of 尤",
-   "context": "reasonable\nTranslate the sentence",
-   "define": "reasonablehere\njust\nnatural\nFrom Wiktionary",
-   "forms": "尤 is the dictionary form.\n尤",
+   "head": "尤も",
+   "label": "Definition of 尤も",
+   "context": "natural, understandable\nTranslate the sentence",
+   "define": "Adjective natural, understandablehere\nAdverb for good reason, naturally\nConjunction but; though; although; that said\nNoun something quite right, plausible, understandable\nFrom Wiktionary",
+   "forms": "尤も is the dictionary form.\n尤も",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “尤”\nLook it up as\nSave",
-   "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n尤も ›\n尤も今日 ››",
-   "requests": 6,
-   "ms": 7427
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “尤も”\nLook it up as\nSave",
+   "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n尤\nも\n…を、啄みに来るのである。ーー尤も今日は、刻限が遅いせいか、一…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n尤も今日 ›\n尤も今日は ››",
+   "requests": 2,
+   "ms": 7068
   },
   {
    "n": 173,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 311,
+   "index": 310,
    "printed": "今日",
    "key": "今日",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "今日",
    "label": "Definition of 今日",
    "context": "today, this day\nTranslate the sentence",
-   "define": "today, this dayhere\nnowadays\nFrom Wiktionary",
-   "forms": "今日: alternative form of こんにち (konnichi) above\nこんにち\n今日",
+   "define": "today, this dayhere\nnowadays\nalternative form of こんにち (konnichi) above\nFrom Wiktionary",
+   "forms": "今日 is the dictionary form.\n今日",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “今日”\nLook it up as\n今日\nこんにち\nOr another word\nSave",
-   "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n今\n日\n…啄みに来るのである。ーー尤も今日は、刻限が遅いせいか、一羽も…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ も今日\n今日は ›",
-   "requests": 9,
-   "ms": 8777
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “今日”\nLook it up as\nSave",
+   "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n今\n日\n…啄みに来るのである。ーー尤も今日は、刻限が遅いせいか、一羽も…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 尤も今日\n今日は ›",
+   "requests": 2,
+   "ms": 5817
   },
   {
    "n": 174,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 313,
+   "index": 312,
    "printed": "刻限",
    "key": "刻限",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3257,13 +3257,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “刻限”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n刻\n限\n…るのである。ーー尤も今日は、刻限が遅いせいか、一羽も見えない…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n刻限が ›\n刻限が遅い ››",
    "requests": 2,
-   "ms": 6622
+   "ms": 5804
   },
   {
    "n": 175,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 315,
+   "index": 314,
    "printed": "遅い",
    "key": "遅い",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3276,13 +3276,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “遅い”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n遅\nい\n…ある。ーー尤も今日は、刻限が遅いせいか、一羽も見えない。唯、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ が遅い\n遅いせい ›\n遅いせいか ››",
    "requests": 8,
-   "ms": 8760
+   "ms": 5810
   },
   {
    "n": 176,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 316,
+   "index": 315,
    "printed": "せい",
    "key": "せい",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3295,32 +3295,32 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “せい”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nせ\nい\n…。ーー尤も今日は、刻限が遅いせいか、一羽も見えない。唯、所々…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 遅いせい\nせいか ›",
    "requests": 2,
-   "ms": 6420
+   "ms": 5792
   },
   {
    "n": 177,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 318,
+   "index": 317,
    "printed": "一羽",
    "key": "一羽",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "一羽",
    "label": "Definition of 一羽",
-   "context": "No definition found for “一羽”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "一 one, 1 + 羽 the portion of a feather where the quill attaches to the skin\nTranslate the sentence",
+   "define": "No dictionary entry for “一羽” as a whole. Here are its parts:\n一 one, 1 + 羽 the portion of a feather where the quill attaches to the skinhere\nNumeral 一: one, 1\nNoun 一: one, 1\nNoun 一: term relating to the number one\nNoun 羽: the portion of a feather where the quill attaches to the skin\nNoun 羽: a feather, down, plume\nNoun 羽: a wing (as of a bird, bat, insect, or airplane)",
    "forms": "一羽 is the dictionary form.\n一羽",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “一羽”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n一\n羽\n…も今日は、刻限が遅いせいか、一羽も見えない。唯、所々、崩れか…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n一羽も ›\n一羽も見えない ››",
-   "requests": 12,
-   "ms": 9517
+   "requests": 14,
+   "ms": 7271
   },
   {
    "n": 178,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 320,
+   "index": 319,
    "printed": "見えない",
    "key": "見える",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3333,13 +3333,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “見えない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n見\nえ\nな\nい\n…は、刻限が遅いせいか、一羽も見えない。唯、所々、崩れかかった、そ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ も見えない",
    "requests": 0,
-   "ms": 5802
+   "ms": 5787
   },
   {
    "n": 179,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 321,
+   "index": 320,
    "printed": "唯",
    "key": "唯",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3352,13 +3352,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “唯”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nOne letter, and nothing next to it to join.",
    "requests": 2,
-   "ms": 8713
+   "ms": 5803
   },
   {
    "n": 180,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 323,
+   "index": 322,
    "printed": "崩れかかった",
    "key": "崩れかかる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3371,13 +3371,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “崩れかかった”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n崩\nれ\nか\nか\nっ\nた\n…、一羽も見えない。唯、所々、崩れかかった、そうしてその崩れ目に長い草…\nAs it is now\nSplit\nTap a gap first",
    "requests": 14,
-   "ms": 13149
+   "ms": 5804
   },
   {
    "n": 181,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 324,
+   "index": 323,
    "printed": "そうして",
    "key": "そうして",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3390,13 +3390,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “そうして”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nそ\nう\nし\nて\n…い。唯、所々、崩れかかった、そうしてその崩れ目に長い草のはえた石…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\nそうしてその ›\nそうしてその崩れ ››",
    "requests": 4,
-   "ms": 7343
+   "ms": 5788
   },
   {
    "n": 182,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 326,
+   "index": 325,
    "printed": "崩れ",
    "key": "崩れ",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3409,13 +3409,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “崩れ”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n崩\nれ\n…、崩れかかった、そうしてその崩れ目に長い草のはえた石段の上に…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ その崩れ\n崩れ目 ›\n崩れ目に ››",
    "requests": 2,
-   "ms": 6446
+   "ms": 5779
   },
   {
    "n": 183,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 327,
+   "index": 326,
    "printed": "目",
    "key": "目",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3428,13 +3428,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “目”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 崩れ目\n目に ›\n目に長い ››",
    "requests": 2,
-   "ms": 7008
+   "ms": 5787
   },
   {
    "n": 184,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 329,
+   "index": 328,
    "printed": "長い",
    "key": "長い",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3447,13 +3447,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “長い”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n長\nい\n…かった、そうしてその崩れ目に長い草のはえた石段の上に、鴉の糞…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ に長い\n長い草 ›\n長い草の ››",
    "requests": 2,
-   "ms": 6454
+   "ms": 5784
   },
   {
    "n": 185,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 330,
+   "index": 329,
    "printed": "草",
    "key": "草",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3466,13 +3466,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “草”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 長い草\n草の ›\n草のはえた ››",
    "requests": 2,
-   "ms": 12006
+   "ms": 5776
   },
   {
    "n": 186,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 332,
+   "index": 331,
    "printed": "はえた",
    "key": "はえる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3485,13 +3485,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “はえた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nは\nえ\nた\n…そうしてその崩れ目に長い草のはえた石段の上に、鴉の糞（くそ）が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ のはえた\nはえた石段 ›\nはえた石段の ››",
    "requests": 8,
-   "ms": 8325
+   "ms": 5773
   },
   {
    "n": 187,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 333,
+   "index": 332,
    "printed": "石段",
    "key": "石段",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3504,13 +3504,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “石段”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n石\n段\n…てその崩れ目に長い草のはえた石段の上に、鴉の糞（くそ）が、点…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ はえた石段\n石段の ›\n石段の上 ››",
    "requests": 2,
-   "ms": 6561
+   "ms": 5794
   },
   {
    "n": 188,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 339,
+   "index": 338,
    "printed": "糞",
    "key": "糞",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3523,32 +3523,32 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “糞”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の糞",
    "requests": 2,
-   "ms": 6769
+   "ms": 5777
   },
   {
    "n": 189,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 341,
+   "index": 340,
    "printed": "点々",
    "key": "点々",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "点々",
    "label": "Definition of 点々",
    "context": "dots; specks\nTranslate the sentence",
-   "define": "Noun dots; speckshere\nAdverb scattered here and there; dotted\nAdverb in drops\nNoun a voicing diacritical mark, such as ゛ on が, used to\nNoun derive the kana for a voiced-onsetted mora from the kana for a base voiceless-onsetted mora;\nNoun orthographically convey a guttural tone, such as that of a cry or scream\nFrom Wiktionary",
-   "forms": "点々: synonym of 濁点 (dakuten)\n濁点\n点々",
+   "define": "Noun dots; speckshere\nAdverb scattered here and there; dotted\nAdverb in drops\nNoun synonym of 濁点 (dakuten)\nFrom Wiktionary",
+   "forms": "点々 is the dictionary form.\n点々",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “点々”\nLook it up as\n点々\n濁点\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “点々”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n点\n々\n…段の上に、鴉の糞（くそ）が、点々と白くこびりついているのが見…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n点々と ›\n点々と白く ››",
-   "requests": 4,
-   "ms": 8113
+   "requests": 2,
+   "ms": 5756
   },
   {
    "n": 190,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 343,
+   "index": 342,
    "printed": "白く",
    "key": "白い",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3561,13 +3561,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “白く”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n白\nく\n…に、鴉の糞（くそ）が、点々と白くこびりついているのが見える。…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ と白く\n白くこびりついている ›\n白くこびりついているの ››",
    "requests": 2,
-   "ms": 7219
+   "ms": 5796
   },
   {
    "n": 191,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 344,
+   "index": 343,
    "printed": "こびりついている",
    "key": "こびりつく",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3580,44 +3580,44 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “こびりついている”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nこ\nび\nり\nつ\nい\nて\nい\nる\n…鴉の糞（くそ）が、点々と白くこびりついているのが見える。下人は七段ある石…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 白くこびりついている\nこびりついているの ›\nこびりついているのが ››",
    "requests": 8,
-   "ms": 8708
+   "ms": 5769
   },
   {
    "n": 192,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 347,
+   "index": 346,
    "printed": "見える",
    "key": "見える",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3139
+   "ms": 6662
   },
   {
    "n": 193,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 350,
+   "index": 349,
    "printed": "七段",
    "key": "七段",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "七段",
    "label": "Definition of 七段",
-   "context": "No definition found for “七段”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "七 seven, 7 + 段 steps (up and down); stairs\nTranslate the sentence",
+   "define": "No dictionary entry for “七段” as a whole. Here are its parts:\n七 seven, 7 + 段 steps (up and down); stairshere\nNumeral 七: seven, 7\nNoun 七: a seven\nNoun 七: a gambler\nNoun 段: steps (up and down); stairs\nNoun 段: rating; ranking\nNoun 段: row; line (of text)",
    "forms": "七段 is the dictionary form.\n七段",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “七段”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n七\n段\n…ついているのが見える。下人は七段ある石段の一番上の段に洗いざ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ は七段\n七段ある ›\n七段ある石段 ››",
-   "requests": 4,
-   "ms": 6674
+   "requests": 8,
+   "ms": 6700
   },
   {
    "n": 194,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 354,
+   "index": 353,
    "printed": "一番",
    "key": "一番",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3630,13 +3630,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “一番”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n一\n番\n…見える。下人は七段ある石段の一番上の段に洗いざらした紺の襖（…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の一番\n一番上 ›\n一番上の ››",
    "requests": 2,
-   "ms": 6459
+   "ms": 5788
   },
   {
    "n": 195,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 357,
+   "index": 356,
    "printed": "段",
    "key": "段",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3648,14 +3648,14 @@
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “段”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の段\n段に ›\n段に洗いざらし ››",
-   "requests": 2,
-   "ms": 9786
+   "requests": 0,
+   "ms": 5784
   },
   {
    "n": 196,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 359,
+   "index": 358,
    "printed": "洗いざらし",
    "key": "洗いざらし",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3668,13 +3668,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “洗いざらし”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n洗\nい\nざ\nら\nし\n…は七段ある石段の一番上の段に洗いざらした紺の襖（あお）の尻を据えて…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ に洗いざらし\n洗いざらした ›\n洗いざらした紺 ››",
    "requests": 4,
-   "ms": 6786
+   "ms": 5734
   },
   {
    "n": 197,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 361,
+   "index": 360,
    "printed": "紺",
    "key": "紺",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3687,13 +3687,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “紺”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ た紺\n紺の ›\n紺の襖 ››",
    "requests": 2,
-   "ms": 6462
+   "ms": 5771
   },
   {
    "n": 198,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 363,
+   "index": 362,
    "printed": "襖",
    "key": "襖",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3706,13 +3706,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “襖”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の襖",
    "requests": 2,
-   "ms": 8973
+   "ms": 5758
   },
   {
    "n": 199,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 365,
+   "index": 364,
    "printed": "尻",
    "key": "尻",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3725,25 +3725,25 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “尻”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の尻\n尻を ›\n尻を据えて ››",
    "requests": 2,
-   "ms": 6572
+   "ms": 5764
   },
   {
    "n": 200,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 367,
+   "index": 366,
    "printed": "据えて",
    "key": "据える",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3143
+   "ms": 6628
   },
   {
    "n": 201,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 368,
+   "index": 367,
    "printed": "右",
    "key": "右",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3756,13 +3756,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “右”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n右の ›\n右の頬 ››",
    "requests": 2,
-   "ms": 6555
+   "ms": 5744
   },
   {
    "n": 202,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 370,
+   "index": 369,
    "printed": "頬",
    "key": "頬",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3775,13 +3775,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “頬”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の頬\n頬に ›\n頬に出来た ››",
    "requests": 2,
-   "ms": 6446
+   "ms": 5774
   },
   {
    "n": 203,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 374,
+   "index": 373,
    "printed": "面皰",
    "key": "面皰",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3794,13 +3794,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “面皰”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n面\n皰\n…えて、右の頬に出来た、大きな面皰（にきび）を気にしながら、ぼ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 大きな面皰",
    "requests": 2,
-   "ms": 8212
+   "ms": 5756
   },
   {
    "n": 204,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 376,
+   "index": 375,
    "printed": "気",
    "key": "気",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3813,13 +3813,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “気”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ を気\n気に ›\n気にし ››",
    "requests": 2,
-   "ms": 6461
+   "ms": 5769
   },
   {
    "n": 205,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 378,
+   "index": 377,
    "printed": "し",
    "key": "する",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3832,13 +3832,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “し”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ にし\nしながら ›",
    "requests": 0,
-   "ms": 5807
+   "ms": 5760
   },
   {
    "n": 206,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 380,
+   "index": 379,
    "printed": "ぼんやり",
    "key": "ぼんやり",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3851,25 +3851,25 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ぼんやり”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nぼ\nん\nや\nり\n…皰（にきび）を気にしながら、ぼんやり、雨のふるのを眺めているので…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 6928
+   "ms": 5754
   },
   {
    "n": 207,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 383,
+   "index": 382,
    "printed": "ふる",
    "key": "ふる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3177
+   "ms": 6667
   },
   {
    "n": 208,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 386,
+   "index": 385,
    "printed": "眺めている",
    "key": "眺める",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3882,13 +3882,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “眺めている”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n眺\nめ\nて\nい\nる\n…がら、ぼんやり、雨のふるのを眺めているのである。 　作者はさっき、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を眺めている\n眺めているの ›\n眺めているのである ››",
    "requests": 2,
-   "ms": 7571
+   "ms": 5779
   },
   {
    "n": 209,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 389,
+   "index": 388,
    "printed": "作者",
    "key": "作者",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3901,13 +3901,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “作者”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n作\n者\n…のを眺めているのである。 　作者はさっき、「下人が雨やみを待…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n作者は ›\n作者はさっき ››",
    "requests": 2,
-   "ms": 6603
+   "ms": 5792
   },
   {
    "n": 210,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 391,
+   "index": 390,
    "printed": "さっき",
    "key": "さっき",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3920,13 +3920,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “さっき”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nさ\nっ\nき\n…めているのである。 　作者はさっき、「下人が雨やみを待っていた…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ はさっき",
    "requests": 4,
-   "ms": 7469
+   "ms": 5778
   },
   {
    "n": 211,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 399,
+   "index": 398,
    "printed": "書いた",
    "key": "書く",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3939,13 +3939,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “書いた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n書\nい\nた\n…下人が雨やみを待っていた」と書いた。しかし、下人は、雨がやんで…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ と書いた",
    "requests": 2,
-   "ms": 7184
+   "ms": 5785
   },
   {
    "n": 212,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 400,
+   "index": 399,
    "printed": "しかし",
    "key": "しかし",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3958,13 +3958,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “しかし”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nか\nし\n…やみを待っていた」と書いた。しかし、下人は、雨がやんでも格別ど…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 6280
+   "ms": 5785
   },
   {
    "n": 213,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 405,
+   "index": 404,
    "printed": "やんで",
    "key": "やむ",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3977,13 +3977,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “やんで”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nや\nん\nで\n…書いた。しかし、下人は、雨がやんでも格別どうしようと云う当ては…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ がやんで\nやんでも ›\nやんでも格別 ››",
    "requests": 8,
-   "ms": 8492
+   "ms": 5793
   },
   {
    "n": 214,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 407,
+   "index": 406,
    "printed": "格別",
    "key": "格別",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -3996,13 +3996,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “格別”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n格\n別\n…しかし、下人は、雨がやんでも格別どうしようと云う当てはない。…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ も格別\n格別どう ›\n格別どうしよう ››",
    "requests": 2,
-   "ms": 6922
+   "ms": 5759
   },
   {
    "n": 215,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 408,
+   "index": 407,
    "printed": "どう",
    "key": "どう",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4015,13 +4015,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “どう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nど\nう\n…し、下人は、雨がやんでも格別どうしようと云う当てはない。ふだ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 格別どう\nどうしよう ›\nどうしようと ››",
    "requests": 2,
-   "ms": 6391
+   "ms": 5776
   },
   {
    "n": 216,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 409,
+   "index": 408,
    "printed": "しよう",
    "key": "する",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4034,13 +4034,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “しよう”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nし\nよ\nう\n…下人は、雨がやんでも格別どうしようと云う当てはない。ふだんなら…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ どうしよう\nしようと ›\nしようと云う ››",
    "requests": 0,
-   "ms": 5760
+   "ms": 5778
   },
   {
    "n": 217,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 412,
+   "index": 411,
    "printed": "当て",
    "key": "当て",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4053,44 +4053,44 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “当て”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n当\nて\n…やんでも格別どうしようと云う当てはない。ふだんなら、勿論、主…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 云う当て\n当ては ›\n当てはない ››",
    "requests": 8,
-   "ms": 9264
+   "ms": 5754
   },
   {
    "n": 218,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 415,
+   "index": 414,
    "printed": "ふだん",
    "key": "ふだん",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3167
+   "ms": 6659
   },
   {
    "n": 219,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 416,
+   "index": 415,
    "printed": "なら",
    "key": "だ",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "なら",
    "label": "Definition of なら",
    "context": "Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.\nTranslate the sentence",
-   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix indicates a past or completed action\nSuffix indicates the realization of a situation that has not realized\nSuffix indicates the resulting state of an action\nSyllable The hiragana syllable た (ta). Its equivalent in katakana is タ (ta). It is the sixteenth syllable in the gojūon order; its position is た行あ段 (ta-gyō a-dan, “row ta, section a”).\nFrom Wiktionary",
-   "forms": "なら: voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nた\nだ",
+   "define": "Verb Following parts of speech that do not inflect by themselves, including nouns, na-adjectives, adverbs and postpositional phrases.here\nVerb to be\nVerb should; be obliged to; ought to\nPronoun who\nSyllable The hiragana syllable だ (da). Its equivalent in katakana is ダ (da).\nSuffix voiced form of た (-ta, past or perfective inflectional suffix), used with godan verbs ending in -bu, -gu, -mu and -nu\nFrom Wiktionary",
+   "forms": "なら is a form of だ.\nだ",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nNow looked up as だ\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
-   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なら”\nLook it up as\nだ\nた\nOr another word\nSave",
+   "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なら”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nら\n…ようと云う当てはない。ふだんなら、勿論、主人の家へ帰る可き筈…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ふだんなら",
    "requests": 2,
-   "ms": 6675
+   "ms": 5780
   },
   {
    "n": 220,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 418,
+   "index": 417,
    "printed": "主人",
    "key": "主人",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4103,13 +4103,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “主人”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n主\n人\n…てはない。ふだんなら、勿論、主人の家へ帰る可き筈である。所が…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n主人の ›\n主人の家 ››",
    "requests": 2,
-   "ms": 7952
+   "ms": 5758
   },
   {
    "n": 221,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 420,
+   "index": 419,
    "printed": "家",
    "key": "家",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4122,13 +4122,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “家”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の家\n家へ ›\n家へ帰る ››",
    "requests": 2,
-   "ms": 7088
+   "ms": 5758
   },
   {
    "n": 222,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 422,
+   "index": 421,
    "printed": "帰る",
    "key": "帰る",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4141,13 +4141,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “帰る”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n帰\nる\n…ふだんなら、勿論、主人の家へ帰る可き筈である。所がその主人か…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ へ帰る\n帰る可 ›\n帰る可き ››",
    "requests": 2,
-   "ms": 6312
+   "ms": 5790
   },
   {
    "n": 223,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 423,
+   "index": 422,
    "printed": "可",
    "key": "可",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4160,13 +4160,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “可”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 帰る可\n可き ›\n可き筈 ››",
    "requests": 2,
-   "ms": 6660
+   "ms": 5781
   },
   {
    "n": 224,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 424,
+   "index": 423,
    "printed": "き",
    "key": "き",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4179,13 +4179,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “き”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 可き\nき筈 ›\nき筈である ››",
    "requests": 2,
-   "ms": 6444
+   "ms": 5796
   },
   {
    "n": 225,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 425,
+   "index": 424,
    "printed": "筈",
    "key": "筈",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4198,51 +4198,51 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “筈”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ き筈\n筈である ›",
    "requests": 6,
-   "ms": 8708
+   "ms": 5785
   },
   {
    "n": 226,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 427,
+   "index": 426,
    "printed": "所",
    "key": "所",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "所",
    "label": "Definition of 所",
    "context": "forms passive participles\nTranslate the sentence",
-   "define": "Prefix forms passive participleshere\nSuffix place\nNoun a place, a scene, a site; an address\nNoun aspect, part\nNoun a figurative place that facilitates or promotes something; a point in time or state of affairs\nFrom Wiktionary",
-   "forms": "所: alternative form of 所 (tokoro)\n所",
+   "define": "Prefix forms passive participleshere\nSuffix place\nNoun a place, a scene, a site; an address\nNoun aspect, part\nNoun a figurative place that facilitates or promotes something; a point in time or state of affairs\nNoun alternative form of 所 (tokoro)\nFrom Wiktionary",
+   "forms": "所 is the dictionary form.\n所",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “所”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n所が ›\n所がその ››",
    "requests": 2,
-   "ms": 7812
+   "ms": 5801
   },
   {
    "n": 227,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 433,
+   "index": 432,
    "printed": "四五日",
    "key": "四五日",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "四五日",
    "label": "Definition of 四五日",
-   "context": "No definition found for “四五日”\nLook it up online\nAdd my own\nTranslate the sentence",
-   "define": "No definitions to show for this word.",
+   "context": "四 four, 4 + 五 five + 日 陽: the sun\nTranslate the sentence",
+   "define": "No dictionary entry for “四五日” as a whole. Here are its parts:\n四 four, 4 + 五 five + 日 陽: the sunhere\nNumeral 四: four, 4\nNumeral 四: four, 4\nNumeral 四: four, 4\nNoun 五: five\nNoun 五: five\nNoun 五: a name of a hole of a wind instrument\nNoun 日: 陽: the sun\nNoun 日: 陽: sunlight, sunshine\nNoun 日: 陽: daytime, daylight",
    "forms": "四五日 is the dictionary form.\n四五日",
-   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nWrite your own in a note\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
+   "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “四五日”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n四\n五\n日\n…である。所がその主人からは、四五日前に暇を出された。前にも書い…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n四五日前 ›\n四五日前に ››",
-   "requests": 4,
-   "ms": 6671
+   "requests": 8,
+   "ms": 7510
   },
   {
    "n": 228,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 434,
+   "index": 433,
    "printed": "前",
    "key": "前",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4255,13 +4255,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “前”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ 四五日前\n前に ›\n前に暇 ››",
    "requests": 2,
-   "ms": 7117
+   "ms": 5770
   },
   {
    "n": 229,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 436,
+   "index": 435,
    "printed": "暇",
    "key": "暇",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4274,13 +4274,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “暇”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ に暇\n暇を ›\n暇を出された ››",
    "requests": 10,
-   "ms": 11125
+   "ms": 5761
   },
   {
    "n": 230,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 438,
+   "index": 437,
    "printed": "出された",
    "key": "出す",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4293,13 +4293,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “出された”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n出\nさ\nれ\nた\n…の主人からは、四五日前に暇を出された。前にも書いたように、当時京…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ を出された",
    "requests": 2,
-   "ms": 6387
+   "ms": 5752
   },
   {
    "n": 231,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 445,
+   "index": 444,
    "printed": "当時",
    "key": "当時",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4312,13 +4312,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “当時”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n当\n時\n…された。前にも書いたように、当時京都の町は一通りならず衰微し…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n当時京都 ›\n当時京都の ››",
    "requests": 2,
-   "ms": 6217
+   "ms": 5760
   },
   {
    "n": 232,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 448,
+   "index": 447,
    "printed": "町",
    "key": "町",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4331,13 +4331,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “町”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n‹ の町\n町は ›\n町は一通り ››",
    "requests": 2,
-   "ms": 6476
+   "ms": 5758
   },
   {
    "n": 233,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 451,
+   "index": 450,
    "printed": "ならず",
    "key": "なる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4350,13 +4350,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ならず”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nら\nず\n…ように、当時京都の町は一通りならず衰微していた。今この下人が、…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 一通りならず\nならず衰微 ›\nならず衰微していた ››",
    "requests": 0,
-   "ms": 5758
+   "ms": 5745
   },
   {
    "n": 234,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 452,
+   "index": 451,
    "printed": "衰微",
    "key": "衰微",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4369,25 +4369,25 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “衰微”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n衰\n微\n…、当時京都の町は一通りならず衰微していた。今この下人が、永年…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ ならず衰微\n衰微していた ›",
    "requests": 4,
-   "ms": 7328
+   "ms": 5752
   },
   {
    "n": 235,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 453,
+   "index": 452,
    "printed": "していた",
    "key": "する",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "error": "the panel did not open",
    "requests": 0,
-   "ms": 3185
+   "ms": 6642
   },
   {
    "n": 236,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 454,
+   "index": 453,
    "printed": "今",
    "key": "今",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4400,13 +4400,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “今”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nJoin it with the word next to it\n今この ›\n今この下人 ››",
    "requests": 2,
-   "ms": 6567
+   "ms": 5768
   },
   {
    "n": 237,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 458,
+   "index": 457,
    "printed": "永年",
    "key": "永年",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4419,13 +4419,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “永年”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n永\n年\n…衰微していた。今この下人が、永年、使われていた主人から暇を出…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 7438
+   "ms": 5761
   },
   {
    "n": 238,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 459,
+   "index": 458,
    "printed": "使われていた",
    "key": "使う",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4438,13 +4438,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “使われていた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n使\nわ\nれ\nて\nい\nた\n…ていた。今この下人が、永年、使われていた主人から暇を出されたのも、こ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n使われていた主人 ›\n使われていた主人から ››",
    "requests": 2,
-   "ms": 6353
+   "ms": 5799
   },
   {
    "n": 239,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 470,
+   "index": 469,
    "printed": "小さな",
    "key": "小さな",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4457,32 +4457,32 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “小さな”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n小\nさ\nな\n…暇を出されたのも、この衰微の小さな余波に外ならない。だから、「…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の小さな\n小さな余波 ›\n小さな余波に ››",
    "requests": 14,
-   "ms": 10743
+   "ms": 5789
   },
   {
    "n": 240,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 471,
+   "index": 470,
    "printed": "余波",
    "key": "余波",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
    "head": "余波",
    "label": "Definition of 余波",
    "context": "aftermath; after-effect\nTranslate the sentence",
-   "define": "aftermath; after-effecthere\nwaves remaining after winds subside\nFrom Wiktionary",
-   "forms": "余波: synonym of 余波 (nagori)\n余波",
+   "define": "aftermath; after-effecthere\nwaves remaining after winds subside\nsynonym of 余波 (nagori)\nFrom Wiktionary",
+   "forms": "余波 is the dictionary form.\n余波",
    "fix": "The word is split in the wrong place\nSplit it, or join it with the word next to it\n›\nIt is looked up as the wrong word\nGive the dictionary form\n›\nThe definition does not fit this sentence\nPick another definition\n›\nIgnore\nFor names and words in other languages. They aren’t counted, and Next skips them.",
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “余波”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n余\n波\n…されたのも、この衰微の小さな余波に外ならない。だから、「下人…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 小さな余波\n余波に ›\n余波に外 ››",
    "requests": 2,
-   "ms": 6742
+   "ms": 5754
   },
   {
    "n": 241,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 474,
+   "index": 473,
    "printed": "ならない",
    "key": "なる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4495,13 +4495,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ならない”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nら\nな\nい\n…も、この衰微の小さな余波に外ならない。だから、「下人が雨やみを待…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ 外ならない",
    "requests": 0,
-   "ms": 5794
+   "ms": 5759
   },
   {
    "n": 242,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 475,
+   "index": 474,
    "printed": "だから",
    "key": "だから",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4514,13 +4514,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “だから”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nだ\nか\nら\n…微の小さな余波に外ならない。だから、「下人が雨やみを待っていた…\nAs it is now\nSplit\nTap a gap first",
    "requests": 2,
-   "ms": 6804
+   "ms": 5767
   },
   {
    "n": 243,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 488,
+   "index": 487,
    "printed": "ふりこめられた",
    "key": "ふりこめる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4533,13 +4533,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “ふりこめられた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nふ\nり\nこ\nめ\nら\nれ\nた\n…ていた」と云うよりも、「雨にふりこめられた下人が、行き所がなくて、途方…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ にふりこめられた\nふりこめられた下人 ›\nふりこめられた下人が ››",
    "requests": 4,
-   "ms": 7061
+   "ms": 5782
   },
   {
    "n": 244,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 491,
+   "index": 490,
    "printed": "行き",
    "key": "行く",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4552,13 +4552,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “行き”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n行\nき\n…「雨にふりこめられた下人が、行き所がなくて、途方にくれていた…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n行き所 ›\n行き所が ››",
    "requests": 2,
-   "ms": 6633
+   "ms": 5781
   },
   {
    "n": 245,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 494,
+   "index": 493,
    "printed": "なくて",
    "key": "ない",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4571,13 +4571,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “なくて”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nな\nく\nて\n…りこめられた下人が、行き所がなくて、途方にくれていた」と云う方…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ がなくて",
    "requests": 0,
-   "ms": 5735
+   "ms": 5776
   },
   {
    "n": 246,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 495,
+   "index": 494,
    "printed": "途方",
    "key": "途方",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4590,13 +4590,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “途方”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n途\n方\n…れた下人が、行き所がなくて、途方にくれていた」と云う方が、適…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n途方に ›\n途方にくれていた ››",
    "requests": 2,
-   "ms": 6850
+   "ms": 5768
   },
   {
    "n": 247,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 497,
+   "index": 496,
    "printed": "くれていた",
    "key": "くれる",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4609,13 +4609,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “くれていた”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\nく\nれ\nて\nい\nた\n…人が、行き所がなくて、途方にくれていた」と云う方が、適当である。そ…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ にくれていた",
    "requests": 2,
-   "ms": 6401
+   "ms": 5764
   },
   {
    "n": 248,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 502,
+   "index": 501,
    "printed": "適当",
    "key": "適当",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4628,13 +4628,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “適当”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n適\n当\n…方にくれていた」と云う方が、適当である。その上、今日の空模様…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n適当である ›",
    "requests": 2,
-   "ms": 6309
+   "ms": 5791
   },
   {
    "n": 249,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 508,
+   "index": 507,
    "printed": "空模様",
    "key": "空模様",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4647,13 +4647,13 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “空模様”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n空\n模\n様\n…、適当である。その上、今日の空模様も少なからずこの平安朝の下人…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ の空模様\n空模様も ›\n空模様も少なからず ››",
    "requests": 2,
-   "ms": 6730
+   "ms": 5757
   },
   {
    "n": 250,
    "chapter": 0,
    "chapterTitle": "RASHOMON",
-   "index": 510,
+   "index": 509,
    "printed": "少なからず",
    "key": "少ない",
    "sentence": "或日の暮方の事である。一人の下人が、羅生門の下で雨やみを待っていた。　広い門の下には、この男の外に誰もいない。ただ、所々丹塗の剥げた、大きな円柱に、きりぎりすが一匹とまっている。羅生門が、朱雀大路にある以上は、この男の外にも、雨やみをする市女笠や揉烏帽子が、もう二三人はありそうなものである。それが、この男の外に誰もいない。\n　何故かと云うと、この二三年、京都には、地震とか辻風とか火事とか饑饉とか云",
@@ -4666,7 +4666,7 @@
    "fixForm": "Looked up as\nWhere\nOnly here\nEvery “少なからず”\nLook it up as\nSave",
    "fixEdge": "Where the word starts and ends\nSplit it: tap between the letters\n少\nな\nか\nら\nず\n…ある。その上、今日の空模様も少なからずこの平安朝の下人の Sent…\nAs it is now\nSplit\nTap a gap first\nOr join it with the word next to it\n‹ も少なからず\n少なからずこの ›\n少なからずこの平安朝 ››",
    "requests": 2,
-   "ms": 6464
+   "ms": 5780
   }
  ],
  "phrases": [
@@ -4674,7 +4674,7 @@
    "phrase": "或日の暮方",
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
-   "words": "或\na certain ...; some ...​\n日\n日曜日: 陽: the sun\n暮方\nNo definition found\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
+   "words": "或\na certain ...; some ...​\n日\n陽: the sun\n暮方\nNo definition found\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
    "forms": "No other forms of this phrase in this book.",
    "label": "Phrase: 或日の暮方",
    "tabs": [
@@ -4689,7 +4689,7 @@
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
    "words": "雨\nrain, rainfall\nやみ\nthe dark, darkness\n待っていた\n待つ: to wait for, to await\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
-   "forms": "雨やみ\nRASHOMON\nSame phrase?\nSame phrase: it counts as this one everywhere",
+   "forms": "雨やみ\nRASHOMON\nSame phrase?\nMarked as the same phrase, so it counts as this phrase everywhere.",
    "label": "Phrase: 雨やみを待っていた",
    "tabs": [
     "Context",
@@ -4807,7 +4807,7 @@
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
    "words": "しない\nする: to do; to perform an action\n事\nbroadly, any abstract thing, affair, matter, or fact\nなってしまった\nなる: to be achieved; to be completed\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
-   "forms": "した事\nRASHOMON\nSame phrase?\nSame phrase: it counts as this one everywhere",
+   "forms": "した事\nRASHOMON\nSame phrase?\nMarked as the same phrase, so it counts as this phrase everywhere.",
    "label": "Phrase: しない事になってしまったのである",
    "tabs": [
     "Context",
@@ -4883,7 +4883,7 @@
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
    "words": "この\n(deictically) this ... (near the speaker)\n男\na male person\n外\n(the) outside\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
-   "forms": "この男\nRASHOMON\nSame phrase?\nSame phrase: it counts as this one everywhere",
+   "forms": "この男\nRASHOMON\nSame phrase?\nMarked as the same phrase, so it counts as this phrase everywhere.",
    "label": "Phrase: この男の外に",
    "tabs": [
     "Context",
@@ -4896,7 +4896,7 @@
    "phrase": "羅生門の下で",
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
-   "words": "羅生門\nRajōmon gate\n下\nthe underneath\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
+   "words": "羅生門\nRashōmon, a Noh play by Kanze Nobumitsu\n下\nthe underneath\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
    "forms": "No other forms of this phrase in this book.",
    "label": "Phrase: 羅生門の下で",
    "tabs": [
@@ -4931,7 +4931,7 @@
    "chapter": 0,
    "context": "Downloading Japanese to English translation: 0%\nTranslate the sentence",
    "words": "よい\ngood\n事\nbroadly, any abstract thing, affair, matter, or fact\nして\nする: to do; to perform an action\nTap a word to open it on its own.\nMake it one word\nThen it is looked up and counted as one word.",
-   "forms": "事を、されて\nRASHOMON\nSame phrase?\nSame phrase: it counts as this one everywhere",
+   "forms": "事を、されて\nRASHOMON\nSame phrase?\nMarked as the same phrase, so it counts as this phrase everywhere.",
    "label": "Phrase: よい事にして",
    "tabs": [
     "Context",
@@ -4942,6 +4942,7 @@
   }
  ],
  "missing": [],
+ "untranslated": [],
  "errors": [
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%88%96",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%9A%AE%E6%96%B9",
@@ -4958,18 +4959,15 @@
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E4%BA%8C%E4%B8%89%E5%B9%B4",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%A4%E3%81%A5%E3%81%8F",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%B4%9B%E4%B8%AD",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%AB%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%97%A7%E8%A8%98",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%82%88%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E4%BB%8F%E5%85%B7",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%89%93%E7%A0%95%E3%81%8F",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E8%96%AA",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%82%88%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E8%8D%92%E3%82%8C%E6%9E%9C%E3%81%A6%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%82%88%E3%81%84",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%A8%E3%81%86%E3%81%A8%E3%81%86",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%97%E3%81%BE%E3%81%84%E3%81%AB",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%95%E3%81%88%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E5%87%BA%E6%9D%A5%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%97%A5%E3%81%AE%E7%9B%AE",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E4%BB%A3%E3%82%8A",
@@ -4981,8 +4979,6 @@
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E5%95%BC%E3%81%8F",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E9%A3%9B%E3%81%B3%E3%81%BE%E3%82%8F%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%9F%E3%81%8F%E3%81%95%E3%82%93",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E5%B0%A4",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E9%81%85%E3%81%84",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E4%B8%80%E7%BE%BD",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E5%B4%A9%E3%82%8C%E3%81%8B%E3%81%8B%E3%82%8B",
@@ -5000,7 +4996,6 @@
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%B5%E3%81%A0%E3%82%93",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E3%81%B5%E3%82%8A%E3%81%93%E3%82%81%E3%82%8B",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%88%96%E6%97%A5%E3%81%AE%E6%9A%AE%E6%96%B9",
-  "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E6%88%96%E6%97%A5%E6%9B%9C%E6%97%A5%E3%81%AE%E6%9A%AE%E6%96%B9",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E9%9B%A8%E3%82%84%E3%81%BF%E3%82%92%E5%BE%85%E3%81%A3%E3%81%A6%E3%81%84%E3%81%9F",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E9%9B%A8%E3%82%84%E3%81%BF%E3%82%92%E5%BE%85%E3%81%A4",
   "log: Failed to load resource: the server responded with a status of 404 (Not Found) https://en.wiktionary.org/api/rest_v1/page/definition/%E9%9B%A8%E9%97%87%E3%82%92%E5%BE%85%E3%81%A4",
