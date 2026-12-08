@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { columnsOf, hiddenEdges, pageAt, pageStarts } from '../src/reader/vertical-pages';
+
+/** Columns 30 px wide with 10 px between them, from 16 px in: [16, 46], [56, 86], ... */
+const columns = (n: number) => Array.from({ length: n }, (_, i) => ({ from: 16 + i * 40, to: 46 + i * 40 }));
+
+describe('whole pages of vertical text (story VR7)', () => {
+  it('joins the ink of one column, a word and its reading beside it, into one', () => {
+    expect(columnsOf([{ from: 10, to: 30 }, { from: 28, to: 36 }, { from: 50, to: 70 }])).toEqual([
+      { from: 10, to: 36 },
+      { from: 50, to: 70 },
+    ]);
+  });
+
+  it('ends a page before the first column it cannot show whole', () => {
+    // 200 px holds the columns ending at 46, 86, 126, 166; the one from 176 to 206 starts the next page.
+    const starts = pageStarts(columns(10), 200);
+    expect(starts[1]).toBe(166);
+    expect(starts[1]! + 200).toBeGreaterThanOrEqual(206 + 120);
+  });
+
+  it('never cuts a column on any page', () => {
+    const all = columns(40);
+    const starts = pageStarts(all, 200);
+    starts.forEach((start, page) => {
+      const next = starts[page + 1] ?? Infinity;
+      const shown = all.filter((column) => column.from >= start && column.from < next);
+      for (const column of shown) expect(column.to).toBeLessThanOrEqual(start + 200 + 0.5);
+    });
+  });
+
+  it('gives a column wider than the screen a page of its own', () => {
+    const starts = pageStarts([{ from: 0, to: 30 }, { from: 40, to: 500 }, { from: 510, to: 540 }], 200);
+    expect(starts.length).toBeGreaterThan(2);
+    expect(new Set(starts).size).toBe(starts.length);
+  });
+
+  it('stops at the end of the scroll', () => {
+    const starts = pageStarts(columns(10), 200, 220);
+    expect(starts.at(-1)).toBeLessThanOrEqual(220 + 200);
+    expect(starts.filter((start) => start >= 220).length).toBeLessThanOrEqual(1);
+  });
+
+  it('knows the page at a place', () => {
+    expect(pageAt([0, 166, 326], 0)).toBe(0);
+    expect(pageAt([0, 166, 326], 167)).toBe(1);
+    expect(pageAt([0, 166, 326], 400)).toBe(2);
+  });
+
+  it('hides the next page’s column past the page’s end, and on a last page the page before’s', () => {
+    const all = columns(10);
+    const starts = pageStarts(all, 200);
+    // Page 0 shows up to 200; the next page's first column starts at 176.
+    expect(hiddenEdges(starts, all, 0, 0, 200).left).toBe(24);
+    // A last page the scroller cannot reach the start of: what lies right of its start is hidden.
+    expect(hiddenEdges([0, 166], all, 1, 150, 200).right).toBe(16);
+  });
+});
+
+import { bookPage } from '../src/app/vertical-foot';
+
+describe('the page through the book (story VR10)', () => {
+  it('counts the story in the reader’s pages', () => {
+    expect(bookPage(240 * 300, 0, 300)).toEqual({ at: 1, of: 240 });
+    expect(bookPage(240 * 300, 0.05, 300)).toEqual({ at: 13, of: 240 });
+    expect(bookPage(240 * 300, 1, 300)).toEqual({ at: 240, of: 240 });
+  });
+
+  it('says nothing while the book is not measured', () => {
+    expect(bookPage(null, 0.5, 300)).toBeNull();
+    expect(bookPage(1000, null, 300)).toBeNull();
+  });
+});
