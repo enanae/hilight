@@ -49,8 +49,14 @@ html[data-top='desk'] > body {
 body {
   box-sizing: border-box;
   padding-top: var(--top-blur);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+}
+/* Clear of a notch or a rounded corner at the sides (a phone on its side): the book's column, and each place that
+   covers the whole window, which the body's padding does not reach (it is drawn in the top layer). The word's card
+   keeps to the same room: popup-place.ts reads the body's padding. */
+body,
+.modal.frame-modal.frame-page {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* A quick second tap on a control, or between the controls of the toolbar and the sheet, is a second press,

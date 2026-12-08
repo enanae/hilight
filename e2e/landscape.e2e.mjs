@@ -182,6 +182,53 @@ export async function vocabularySidewaysWithManyWordsCanBeClosed(ctx) {
   }
 }
 
+/** The notch's side of an iPhone held sideways, and the home bar's strip, as Safari reports them. */
+const NOTCH_SIDES = { top: 0, left: 47, right: 47, bottom: 21 };
+
+/** The controls in `within` that reach into the screen's side insets, where a notch or a rounded corner hides them. */
+const underTheSides = (page, within, insets) =>
+  page.evaluate(
+    (w, ins) =>
+      [...document.querySelectorAll(`${w} :is(button, a[href], input, select, [role="tab"])`)]
+        .filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0)
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && (r.left < ins.left - 1 || r.right > innerWidth - ins.right + 1);
+        })
+        .map((el) => (el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)),
+    within,
+    insets,
+  );
+
+/**
+ * Bug check (8 Dec): on a phone held sideways, the word's card and the places that cover the whole screen reached
+ * the window's edges, so their tabs, Fix, Ignore, Next word, Start and Close sat partly under the notch. They now keep
+ * clear of the side insets, as the book's column does.
+ */
+export async function placesAndTheWordsCardKeepClearOfTheNotch(ctx) {
+  const page = await sidewaysBook(ctx, { width: 812, height: 375 });
+  await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: NOTCH_SIDES });
+  await settle(page, 300);
+  const word = await page.evaluate(() => {
+    const span = window.__e2e.words().find((w) => window.__e2e.inView(w) && w.dataset.word && w.getBoundingClientRect().top > innerHeight * 0.5);
+    return window.__e2e.rect(span);
+  });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: "the word's card" });
+  await settle(page, 400);
+  assert.deepEqual(await underTheSides(page, '.hl-popup', NOTCH_SIDES), [], "the word's card keeps clear of the notch");
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  for (const [name, selector] of [['Settings', '.settings-book[open]'], ['Help', '.help-content:not(.diary-content)[open]'], ['Practice', '.practice-content[open]']]) {
+    await page.openPlace(name);
+    await page.waitFor((s) => document.querySelector(s), { message: `${name} open` }, selector);
+    await settle(page, 400);
+    assert.deepEqual(await underTheSides(page, selector, NOTCH_SIDES), [], `${name} keeps clear of the notch`);
+    await page.key('Escape');
+    await settle(page, 300);
+  }
+}
+
 /**
  * Bug check (4 Dec): turning the phone sideways with a word's panel open kept the scroll in px, so the reflowed text
  * showed a later page and the panel, placed at its word, went off screen. The word stays on screen, the panel too,

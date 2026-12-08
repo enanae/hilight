@@ -330,9 +330,31 @@ export function keptCardGrowth(box: Box, needed: number, word: Box, room: Box, a
   return Math.max(0, Math.min(needed - held, box.top - ceiling, cap - held));
 }
 
-/** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
+/**
+ * The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in, and clear
+ * of a notch or rounded corner at the sides (a phone on its side).
+ */
 export function visibleArea(): Box {
-  return visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight);
+  return clearOfSides(visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight), safeSides());
+}
+
+/** The area less what the screen's sides take. */
+export function clearOfSides(area: Box, sides: { left: number; right: number }): Box {
+  return { ...area, left: area.left + sides.left, right: area.right - sides.right };
+}
+
+let sides: { left: number; right: number } | null = null;
+
+/**
+ * What a notch or rounded corner takes at each side, as the body keeps clear of it (style.css, the safe-area insets).
+ * Read once per window size: it changes only as the phone turns, and is not read again during a drag.
+ */
+function safeSides(): { left: number; right: number } {
+  if (sides) return sides;
+  const style = getComputedStyle(document.body);
+  sides = { left: parseFloat(style.paddingLeft) || 0, right: parseFloat(style.paddingRight) || 0 };
+  window.addEventListener('resize', () => (sides = null), { once: true });
+  return sides;
 }
 
 /**
