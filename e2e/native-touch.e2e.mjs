@@ -134,6 +134,9 @@ export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
+  // A card shows its answers once its definition is shown (GP4).
+  await page.waitFor(() => document.querySelector('.practice-content .practice-show'), { message: 'a card' });
+  await page.evaluate(() => document.querySelector('.practice-content .practice-show').click());
   await page.waitFor(() => document.querySelectorAll('.practice-content .practice-actions > button').length >= 2, { message: 'a card with its answers' });
   const misses = await page.evaluate(() => {
     const bar = document.querySelector('.practice-content .practice-actions');

@@ -1,0 +1,164 @@
+/**
+ * Sideways swipes on things the page can also scroll past (src/app/sideways-swipe.ts): a Sort card, a Practice card,
+ * the message line and a page of Settings. Ane, 8 Dec: a swipe right on a Sort card scrolled instead. Safari on an
+ * iPhone starts a scroll when a sideways swipe drifts up or down, unless the swipe cancels the touch's moves; Chrome,
+ * which runs these tests, does not, so each test checks both what the swipe did and that, once it was sideways, every
+ * move of the finger was cancelled (no scroll could start under it). A drag up or down on the same thing stays a
+ * scroll: none of its moves is cancelled.
+ */
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { openSettingsAt } from './lib/settings.mjs';
+
+export const knownDefects = {};
+
+const settle = (page, ms = 400) => page.settled({ atLeast: ms });
+
+/** Note, for every touchmove from now on, whether it was cancelled by the time it reached the window. */
+const recordMoves = (page) =>
+  page.evaluate(() => {
+    window.__moves = [];
+    if (window.__movesHeard) return;
+    window.__movesHeard = true;
+    window.addEventListener('touchmove', (event) => window.__moves.push(event.defaultPrevented), { passive: true });
+  });
+const moves = (page) => page.evaluate(() => window.__moves);
+
+/** A finger from `from` by (dx, dy) in eight even steps, and lifted. */
+async function fingerDrag(page, from, dx, dy) {
+  await page.touch('touchStart', [from]);
+  for (let i = 1; i <= 8; i++) {
+    await page.touch('touchMove', [{ x: from.x + (dx * i) / 8, y: from.y + (dy * i) / 8 }]);
+    await sleep(16);
+  }
+  await page.touch('touchEnd', []);
+}
+
+/** The swipe was the finger's alone: it moved, and every move was cancelled. */
+async function heldStill(page, what) {
+  const heard = await moves(page);
+  assert.ok(heard.length >= 6, `${what}: the moves were heard (${heard.length})`);
+  assert.deepEqual(heard.filter((cancelled) => !cancelled).length, 0, `${what}: every move of the sideways swipe was cancelled (${JSON.stringify(heard)})`);
+}
+
+/** A drag up or down was left to the browser: no move was cancelled. */
+async function leftToScroll(page, what) {
+  const heard = await moves(page);
+  assert.ok(heard.length >= 6, `${what}: the moves were heard (${heard.length})`);
+  assert.deepEqual(heard.filter(Boolean).length, 0, `${what}: a drag up or down keeps the page's scroll (${JSON.stringify(heard)})`);
+}
+
+async function openSpanish(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  return page;
+}
+
+export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openPlace('Sort');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under)')));
+  await recordMoves(page);
+  await fingerDrag(page, { x: card.x - 60, y: card.y - 20 }, 200, 110);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'the drifting swipe is Know it' }, word);
+  await heldStill(page, 'Sort card');
+  await page.close();
+}
+
+export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScrolls(ctx) {
+  const page = await openSpanish(ctx);
+  // Three words to practise: a hold opens each one's panel, where Learning is pressed.
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the panel of "${word}"` });
+    await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
+    await page.key('Escape');
+    await settle(page, 300);
+  }
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  // The first card that asks to show its definition: a card that asks to choose is answered first.
+  for (let i = 0; i < 3 && !(await page.evaluate(() => document.querySelector('.practice-show'))); i++) {
+    await page.key('1');
+    await page.key('Enter');
+    await settle(page, 500);
+  }
+  await page.evaluate(() => document.querySelector('.practice-show').click());
+  await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the answer shown' });
+  // A long answer, so that the card has its own scroll, as a word with many definitions has.
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '.practice-answer-room { min-height: 900px !important; }';
+    document.head.append(style);
+  });
+  await settle(page, 200);
+  const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-card')));
+  assert.ok(await page.evaluate(() => document.querySelector('.practice-card').scrollHeight > document.querySelector('.practice-card').clientHeight), 'the card scrolls');
+
+  await recordMoves(page);
+  await fingerDrag(page, { x: card.x, y: card.y + 100 }, 0, -200);
+  await settle(page, 300);
+  await leftToScroll(page, 'Practice card, a drag up');
+
+  const done = () => page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length);
+  const before = await done();
+  await recordMoves(page);
+  await fingerDrag(page, { x: card.x - 80, y: card.y }, 200, 110);
+  await page.waitFor((n) => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length !== n || document.querySelector('.practice-end-title'), { message: 'the drifting swipe answered the card' }, before);
+  await heldStill(page, 'Practice card');
+  await page.close();
+}
+
+export async function theMessageLineSwipedAwayWithADriftHoldsThePageStill(ctx) {
+  const page = await ctx.newPage();
+  // The word stays open after the mark, so that its message line shows over the panel.
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('hilight-word-mode-move-on', 'off')` });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  const line = await page.waitFor(() => {
+    const el = document.querySelector('.message-line');
+    return el && el.getBoundingClientRect().width > 0 ? window.__e2e.rect(el) : null;
+  }, { message: 'the message line' });
+  await settle(page, 300);
+  await recordMoves(page);
+  await fingerDrag(page, { x: line.x - 60, y: line.y }, 220, 30);
+  await page.waitFor(() => !document.querySelector('.message-line'), { message: 'the message swiped away' });
+  await heldStill(page, 'message line');
+  await page.close();
+}
+
+export async function aSettingsPageTurnsWithASidewaysSwipeAndScrollsWithADragUp(ctx) {
+  const page = await openSpanish(ctx);
+  await openSettingsAt(page, 'reading');
+  const tab = () => page.evaluate(() => document.querySelector('.book-tabs [aria-selected="true"], .book-tabs [aria-current="page"]')?.textContent.trim());
+  const first = await tab();
+  const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.settings-book .modal-body')));
+
+  await recordMoves(page);
+  await fingerDrag(page, { x: body.x, y: body.y + 80 }, 10, -200);
+  await settle(page, 300);
+  await leftToScroll(page, 'Settings page, a drag up');
+  assert.equal(await tab(), first, 'a drag up turns no page');
+
+  await recordMoves(page);
+  await fingerDrag(page, { x: body.x + 120, y: body.y }, -200, 40);
+  await page.waitFor((t) => document.querySelector('.book-tabs [aria-selected="true"], .book-tabs [aria-current="page"]')?.textContent.trim() !== t, { message: 'the next page' }, first);
+  await heldStill(page, 'Settings page');
+  await page.close();
+}

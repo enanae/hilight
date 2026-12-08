@@ -96,7 +96,7 @@ export function PanelMessage() {
         },
       })}
       onClose={(event) => {
-        keepFocusInPanel(event);
+        if (event) keepFocusInPanel(event);
         message.dismiss();
       }}
     />

@@ -7,13 +7,12 @@
  */
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../sideways-swipe';
 
 /** A flick this fast (px per ms) and this long answers however short it is. */
 const FLICK_SPEED = 0.6;
 const FLICK_MIN_PX = 30;
-/** Moved less than this, the press is still a tap. */
-const START_PX = 8;
-/** A move this many times longer up or down than sideways is not a swipe. */
+/** A move this many times longer up or down than sideways is not a swipe (a swipe may drift, Ane 8 Dec). */
 const VERTICAL_SHARE = 1.5;
 
 export function decideSwipe(dx: number, dy: number, ms: number, width: number): 'right' | 'left' | null {
@@ -51,10 +50,11 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (!start.moving) {
-        if (Math.abs(dx) < START_PX && Math.abs(dy) < START_PX) return;
         // Clearly up or down: not a swipe. A sideways swipe that drifts up or down a little is still one (Ane, 8 Dec:
-        // a swipe right for Know it scrolled the sheet instead).
-        if (Math.abs(dy) > Math.abs(dx) * VERTICAL_SHARE) {
+        // a swipe right for Know it scrolled the sheet instead), and from here the page does not scroll under it.
+        const kind = sidewaysOrScroll(dx, dy, VERTICAL_SHARE);
+        if (kind === 'undecided') return;
+        if (kind === 'scroll') {
           start = null;
           return;
         }
@@ -81,12 +81,14 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       start = null;
       reset();
     };
+    const unhold = keepSwipeFromScrolling(el, () => start?.moving === true);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', cancel);
     el.addEventListener('click', afterDrag, true);
     return () => {
+      unhold();
       el.removeEventListener('click', afterDrag, true);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);

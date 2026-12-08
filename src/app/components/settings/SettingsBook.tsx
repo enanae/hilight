@@ -8,6 +8,7 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
+import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../sideways-swipe';
 import { closeSettings } from '../../state';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
@@ -78,17 +79,28 @@ export function SettingsBook(): JSX.Element {
   );
 }
 
-/** A finger's sideways swipe across the page: `turn(1)` to the left (the next page), `turn(-1)` to the right. */
+/**
+ * A finger's sideways swipe across the page: `turn(1)` to the left (the next page), `turn(-1)` to the right. Its first
+ * few pixels decide (sideways-swipe.ts): up or down is the page's scroll, sideways is the swipe's, and the page does
+ * not scroll under it from then on.
+ */
 function useSwipeToTurn(body: { current: HTMLElement | null }, turn: (by: 1 | -1) => void): void {
   const turnRef = useRef(turn);
   turnRef.current = turn;
   useLayoutEffect(() => {
     const element = body.current;
     if (!element) return;
-    let start: { id: number; x: number; y: number } | null = null;
+    let start: { id: number; x: number; y: number; sideways: boolean } | null = null;
     const onDown = (event: PointerEvent) => {
       const own = event.target instanceof Element && event.target.closest(OWN_SWIPES);
-      start = event.pointerType === 'touch' && !own ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+      start = event.pointerType === 'touch' && !own ? { id: event.pointerId, x: event.clientX, y: event.clientY, sideways: false } : null;
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!start || start.id !== event.pointerId || start.sideways) return;
+      // A turn wants a clearly sideways move (twice as far sideways as up or down), so that a scroll is never one.
+      const kind = sidewaysOrScroll(event.clientX - start.x, event.clientY - start.y, 1 / 2);
+      if (kind === 'scroll') start = null;
+      else if (kind === 'sideways') start.sideways = true;
     };
     const onUp = (event: PointerEvent) => {
       if (!start || start.id !== event.pointerId) return;
@@ -98,11 +110,15 @@ function useSwipeToTurn(body: { current: HTMLElement | null }, turn: (by: 1 | -1
       if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) turnRef.current(dx < 0 ? 1 : -1);
     };
     const onCancel = () => void (start = null);
+    const unhold = keepSwipeFromScrolling(element, () => start?.sideways === true);
     element.addEventListener('pointerdown', onDown);
+    element.addEventListener('pointermove', onMove);
     element.addEventListener('pointerup', onUp);
     element.addEventListener('pointercancel', onCancel);
     return () => {
+      unhold();
       element.removeEventListener('pointerdown', onDown);
+      element.removeEventListener('pointermove', onMove);
       element.removeEventListener('pointerup', onUp);
       element.removeEventListener('pointercancel', onCancel);
     };

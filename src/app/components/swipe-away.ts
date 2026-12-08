@@ -1,57 +1,81 @@
 /**
  * A toast flicked sideways goes (Ane: "there should be a way to dismiss toasts like that"). It follows the finger or
  * pointer across, and past a third of its width, or a quick flick, it is put away; short of that it slides back.
- * A tap on its buttons is left alone: only a move sideways counts.
+ * A tap on its buttons is left alone: only a move sideways counts (sideways-swipe.ts), and once it is sideways the
+ * page does not scroll under it.
+ *
+ * The swipe's state is kept per element, not per call: the message is drawn again while a finger is on it (its words
+ * change, a timer runs out), and each drawing calls swipeAway anew. A swipe kept in the call's closure was forgotten
+ * at the next drawing, and the message stayed where the finger left it, pushed aside and faded.
  */
-const START_PX = 10;
+import { sidewaysOrScroll } from '../sideways-swipe';
+
 const FLICK_PX_PER_MS = 0.6;
 
-export function swipeAway(onGone: () => void) {
-  let from: { x: number; y: number; t: number; id: number } | null = null;
-  let sideways = false;
+interface Swipe {
+  x: number;
+  y: number;
+  t: number;
+  id: number;
+  sideways: boolean;
+}
 
+const swipes = new WeakMap<Element, Swipe>();
+
+export function swipeAway(onGone: () => void) {
   const reset = (el: HTMLElement) => {
     el.style.removeProperty('transform');
     el.style.removeProperty('opacity');
     el.style.removeProperty('transition');
-    from = null;
-    sideways = false;
+    swipes.delete(el);
   };
 
   return {
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
-      from = { x: event.clientX, y: event.clientY, t: event.timeStamp, id: event.pointerId };
-      sideways = false;
+      swipes.set(event.currentTarget as Element, { x: event.clientX, y: event.clientY, t: event.timeStamp, id: event.pointerId, sideways: false });
     },
     onPointerMove: (event: PointerEvent) => {
-      if (!from || event.pointerId !== from.id) return;
       const el = event.currentTarget as HTMLElement;
+      const from = swipes.get(el);
+      if (!from || event.pointerId !== from.id) return;
       const dx = event.clientX - from.x;
       const dy = event.clientY - from.y;
-      if (!sideways) {
-        if (Math.abs(dx) < START_PX || Math.abs(dx) < Math.abs(dy)) return;
-        sideways = true;
+      if (!from.sideways) {
+        const kind = sidewaysOrScroll(dx, dy);
+        if (kind === 'undecided') return;
+        // Up or down first: the page's scroll, not a swipe.
+        if (kind === 'scroll') return void swipes.delete(el);
+        from.sideways = true;
         el.setPointerCapture?.(event.pointerId);
         el.style.transition = 'none';
       }
       el.style.transform = `translateX(${dx}px)`;
       el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
     },
+    // Once sideways, the move is the swipe's alone: Safari on an iPhone would otherwise scroll the page under it.
+    onTouchMove: (event: TouchEvent) => {
+      if (event.cancelable && swipes.get(event.currentTarget as Element)?.sideways) event.preventDefault();
+    },
     onPointerUp: (event: PointerEvent) => {
-      if (!from || event.pointerId !== from.id) return;
       const el = event.currentTarget as HTMLElement;
-      if (!sideways) return void (from = null);
+      const from = swipes.get(el);
+      if (!from || event.pointerId !== from.id) return;
+      if (!from.sideways) return void swipes.delete(el);
       const dx = event.clientX - from.x;
       const speed = Math.abs(dx) / Math.max(1, event.timeStamp - from.t);
       const gone = Math.abs(dx) > el.offsetWidth / 3 || speed > FLICK_PX_PER_MS;
       reset(el);
+      // The click that ends the swipe comes after this: it is stopped by the mark below.
+      el.dataset.swiped = '';
+      setTimeout(() => delete el.dataset.swiped, 0);
       if (gone) onGone();
     },
     onPointerCancel: (event: PointerEvent) => reset(event.currentTarget as HTMLElement),
     // A swipe that started on a button must not also press it.
     onClickCapture: (event: MouseEvent) => {
-      if (sideways) event.stopPropagation();
+      const el = event.currentTarget as HTMLElement;
+      if (swipes.get(el)?.sideways || 'swiped' in el.dataset) event.stopPropagation();
     },
   };
 }
