@@ -9,11 +9,31 @@
   --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* --- The running head: the book's name in small type; it opens the shelf. --- */
+/* --- The running head: the book's name in small type; it opens the shelf. ---
+   Layer look A (guidelines GB2): the name sits on the desk tone with no line under it, and the page below is a sheet
+   of paper with a rounded top, drawn as two desk-toned corners hung under the head (as panel-frame.css does). */
 .running-head {
+  --layer-radius: 20px;
   position: relative;
   z-index: var(--z-menu);
   flex: none;
+}
+.running-head::before,
+.running-head::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+}
+.running-head::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.running-head::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
 
 .running-head-title {
@@ -25,8 +45,7 @@
   height: var(--hl-head-h);
   padding: 0 var(--space-6);
   border: 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--desk);
   color: var(--text-muted);
   font: inherit;
   font-size: var(--text-sm);
@@ -133,8 +152,8 @@
   position: relative;
   z-index: var(--z-menu);
   flex: none;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  /* The foot of the page's paper sheet: no line above it (layer look A). */
+  background: var(--bg);
 }
 
 /* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */

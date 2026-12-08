@@ -941,12 +941,13 @@
   min-height: 32px;
   border-radius: var(--radius-pill);
 }
-/* The list: Learning words as rows, then the Known words as plain words on one line, on the same paper. */
+/* The list: Learning words as rows, then the Known words as plain words on one line, on the card layer (layer look
+   A, guidelines GB2: lines-compare-chapter-end, frame A keeps the lines between its rows). */
 .hl-end-list {
   margin: 0 0 var(--space-3);
   padding: 0 var(--space-4);
   border-radius: var(--radius);
-  background: var(--paper, var(--bg));
+  background: var(--layer-card, var(--paper, var(--bg)));
 }
 .hl-end-list > .hl-end-rows {
   margin: 0;
@@ -980,7 +981,7 @@
   padding: 0 var(--space-4);
   list-style: none;
   border-radius: var(--radius);
-  background: var(--paper, var(--bg));
+  background: var(--layer-card, var(--paper, var(--bg)));
 }
 .hl-end-row {
   display: flex;

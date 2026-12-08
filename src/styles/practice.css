@@ -608,13 +608,22 @@
   /* Clear of the phone's home bar, as the other bars at the screen's foot (Ane, 4 Dec: the buttons sat in the strip
      where iOS takes a finger for its own swipe, so taps there were lost). */
   padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-  /* A bar that stays put, as Sort's band: the desk tone, one hard line where the paper ends, kept in view while a long
-     card scrolls under it (rough edges audit, 6 Dec). */
-  border-top: 1px solid var(--border-control);
-  background: var(--desk);
+  /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
+     GB2): it is the same paper sheet, with no line; what scrolls under it fades out above it (::before). */
+  background: var(--paper);
   position: sticky;
   bottom: calc(-1 * var(--practice-pad));
   z-index: 1;
+}
+.practice-content .practice-actions::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-6);
+  background: linear-gradient(to bottom, transparent, var(--paper));
+  pointer-events: none;
 }
 .practice-content .practice-actions > button {
   position: relative;
