@@ -8,6 +8,7 @@
 import { wordKeyOf } from './word-key';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
+import { withParticleVerbs } from './particle-verbs';
 import { withThaiCompounds } from './thai-words';
 
 export interface Token {
@@ -27,6 +28,8 @@ export interface Token {
   lookup?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
+  /** A verb or particle saved under the verb they make together (see particle-verbs.ts): the two as printed ("fängt … an"). */
+  joined?: string;
   /** The reader said the word is a name (see Corrections.names): not highlighted, not counted, not vocabulary. */
   isName?: true;
   /** The analyser said the word is grammar (Japanese particles and auxiliaries): not highlighted, not counted, not vocabulary. */
@@ -111,13 +114,16 @@ function elisionFor(locale: string): RegExp | null {
 /**
  * Split text into words and the gaps between them (spaces, punctuation),
  * with the language's analyser when one is registered, then apply the
- * reader's corrections for the language (see corrections.ts). A word
+ * reader's corrections for the language (see corrections.ts), then save a
+ * verb whose particle stands apart under the joined verb (particle-verbs.ts). A word
  * contains at least one letter, so numbers are gaps.
  */
 export function tokenize(text: string, locale: string): Token[] {
   const tokens = splitWords(text, locale);
   const corrections = correctionsFor(locale);
-  const corrected = corrections ? applyCorrections(tokens, corrections, (word) => normalizeWord(word, locale)) : tokens;
+  const normalize = (word: string) => normalizeWord(word, locale);
+  // The reader's corrections first, so that a word they gave a form keeps it; then verbs whose particle stands apart.
+  const corrected = withParticleVerbs(corrections ? applyCorrections(tokens, corrections, normalize) : tokens, locale, normalize);
   const skipped = skippedWords.get(primaryTag(locale));
   if (!skipped || skipped.size === 0) return corrected;
   return corrected.map((token) => (token.isWord && !token.isName && skipped.has(wordKey(token, locale)) ? { ...token, isSkipped: true } : token));

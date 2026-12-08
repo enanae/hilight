@@ -589,6 +589,8 @@ export interface DefinitionPopup {
   glossSource?: string;
   /** The form the online dictionary is asked for, when it differs from `word` (Chinese: the traditional form). */
   lookup?: string;
+  /** A verb saved under the verb it makes with its particle (anfangen): the two as printed ("fängt … an"). */
+  joined?: string;
   /** Where the word is on screen; the popup is placed next to it. */
   anchor: DOMRect;
   /** The word is in vertical text: the card goes beside its column. */
