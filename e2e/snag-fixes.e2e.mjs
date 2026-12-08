@@ -282,3 +282,41 @@ export async function phoneVocabularyListsTheWordsWithNotes(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="río"]'), { message: 'every word again' });
   await page.close();
 }
+
+/** R16 D3: Delete everything, after its question, leaves HiLight as new: no words, no books on the shelf. */
+export async function phoneDeleteEverythingStartsAfresh(ctx) {
+  const page = await openTestBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
+  await page.settled({ atLeast: 500 });
+  await openSettingsAt(page, 'data');
+  await page.clickButton('Delete everything', { within: '.modal', reveal: true });
+  await page.waitFor(() => /This can’t be undone/.test(document.querySelector('.delete-everything-card')?.textContent ?? ''), { message: 'the question' });
+  await shot(page, 'delete-everything-question');
+  await page.clickButton('Yes, delete everything', { within: '.modal', reveal: true });
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && !window.__e2e.busy?.(), { message: 'HiLight starts again', timeout: 15_000 });
+  await page.settled({ atLeast: 800 });
+  const left = await page.evaluate(async () => ({
+    shelf: document.querySelectorAll('.start-book, .shelf-book').length,
+    learning: (await new Promise((done) => {
+      const open = indexedDB.open('hilight-vocab');
+      open.onsuccess = () => {
+        const db = open.result;
+        const names = [...db.objectStoreNames];
+        if (names.length === 0) return done(0);
+        const count = db.transaction(names[0]).objectStore(names[0]).count();
+        count.onsuccess = () => done(count.result);
+        count.onerror = () => done(-1);
+      };
+      open.onerror = () => done(-1);
+    })),
+  }));
+  assert.equal(left.learning, 0, 'no saved word');
+  assert.equal(await page.evaluate(() => /La casa|El reloj/.test(document.querySelector('#upload-area').textContent)), false, 'the book is gone from the start page');
+  // The same book opened again: casa is unknown again.
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => window.__e2e.levelsOf('casa').length > 0, { message: 'the book again' });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'casa is unknown again');
+  await page.close();
+}

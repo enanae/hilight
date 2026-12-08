@@ -76,6 +76,37 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
         <BookSwitch label="Backups hold my reading times" hint="When and how long you read, from the reading log" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
       <ForgetCard />
+      <DeleteEverythingCard />
+    </div>
+  );
+}
+
+/**
+ * Delete everything HiLight keeps on this device (R16 D3), after a question: it cannot be undone, so the question says
+ * so, and the line under the button points to a backup first. HiLight then starts again as new.
+ */
+function DeleteEverythingCard(): JSX.Element {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <div class="card-section-card forget-card delete-everything-card">
+      {confirming ? (
+        <>
+          <p class="settings-row-hint forget-question">Delete everything HiLight keeps on this device? This can’t be undone.</p>
+          <SmallAction danger class="forget-button" onClick={() => void import('../../../delete-everything').then((m) => m.askToDeleteEverything())}>
+            Yes, delete everything
+          </SmallAction>
+          <SmallAction class="forget-button" onClick={() => setConfirming(false)}>
+            Cancel
+          </SmallAction>
+        </>
+      ) : (
+        <>
+          <SmallAction danger class="forget-button" onClick={() => setConfirming(true)}>
+            Delete everything
+          </SmallAction>
+          <p class="settings-row-hint forget-hint">Your words, phrases, notes, books, reading places and settings on this device. Back up first if you may want them again.</p>
+        </>
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+// First of all: a start after "Delete everything" deletes before any stored value is read (delete-everything.ts).
+import './delete-everything';
 // The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
