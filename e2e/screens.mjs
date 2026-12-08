@@ -663,10 +663,13 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       // Tips as for a new reader, then the card as for a reader from before (both stored before a reload).
-      await page.evaluate(() => {
+      // With a mouse a click marks a word unless the reader set clicks to open it (level-ring.ts, clickChangesLevel):
+      // the tip comes only after words opened one by one, so on a laptop the scene clicks the way such a reader does.
+      await page.evaluate((mouse) => {
         localStorage.removeItem('hilight-tips');
         localStorage.removeItem('hilight-first-hint');
-      });
+        if (mouse) localStorage.setItem('hilight-tap-changes-level', 'off');
+      }, ctx.size !== 'phone');
       await page.reload();
       await page.waitForBook();
       // A tip comes only after the long way (round A, MA8): three new words in a row opened by tapping each one.
