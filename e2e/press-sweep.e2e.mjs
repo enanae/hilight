@@ -10,8 +10,12 @@ import assert from 'node:assert/strict';
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 
-/** Buttons not pressed: they delete, download, leave the app, or open the system's file chooser. */
-const SKIP = /forget|delete|clear|remove|reset|back up|open a backup|backup file|open an epub|choose|download|report|say hello|sign|google|wiktionary|online|start over|undo this sort/i;
+/**
+ * Buttons not pressed: they delete, download, leave the app, or open the system's file chooser. "Split" changes the
+ * book's words for good (the word swept is gone after it). "Expand definition" is the sheet's own top edge: it rises
+ * with the sheet, as a sheet's grabber does.
+ */
+const SKIP = /forget|delete|clear|remove|reset|back up|open a backup|backup file|open an epub|choose|download|report|say hello|sign|google|wiktionary|online|start over|undo this sort|^split$|^expand definition$/i;
 
 /** How far a button may move, in CSS px, for rounding. */
 const TOLERANCE = 1;
@@ -21,9 +25,7 @@ const LATE_MS = 6000;
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
 
-export const knownDefects = {
-  phoneWordPanelButtonsStay: 'The low word panel grows 36 px for its state line after a mark and shrinks again: design round A',
-};
+export const knownDefects = {};
 
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
 const settle = (page, ms = 400) => page.settled({ atLeast: ms });
@@ -130,6 +132,30 @@ export async function phoneWordPanelButtonsStay(ctx) {
     late: true,
   });
   report('word panel', result);
+}
+
+/** After a mark, the level buttons, the arrows and Close stay put: at once, and once the message line has gone (round A). */
+export async function phoneWordPanelLevelsStayAfterAMark(ctx) {
+  const page = await openTestBook(ctx, PHONE);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  await settle(page, 600);
+  const places = () =>
+    page.evaluate(() =>
+      [...window.__e2e.popup().querySelectorAll('.level-band-row button, .panel-nav button')].map((b) => {
+        const r = b.getBoundingClientRect();
+        return `${b.getAttribute('aria-label') || b.textContent.trim()} ${Math.round(r.left)},${Math.round(r.top)}`;
+      }),
+    );
+  for (const level of ['Learning', 'Known', 'Unknown']) {
+    const before = await places();
+    await page.clickButton(level, { within: '.hl-popup' });
+    await settle(page, 400);
+    assert.deepEqual(await places(), before, `right after ${level}`);
+    await settle(page, LATE_MS);
+    assert.deepEqual(await places(), before, `a few seconds after ${level}`);
+  }
 }
 
 export async function phoneSettingsButtonsStay(ctx) {

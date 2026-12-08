@@ -85,6 +85,17 @@ const CLICK_AFTER_DRAG_MS = 400;
 const CARD_WIDTH = 360;
 /** The card's share of the visible height. */
 const CARD_SHARE = 0.6;
+/**
+ * The most a card may take of the visible height, so that Here shows whole (the meaning, and Translate the sentence with
+ * the room its translation takes) above the card's tabs, levels and ‹ Close › rather than cut off behind them.
+ */
+const CARD_MOST_SHARE = 0.75;
+
+/** How tall a card of content `height` may be: its usual share of the visible height, more where its content needs it. */
+function cardCap(area: Box, height: number): number {
+  const visible = area.bottom - area.top;
+  return Math.max(CARD_SHARE * visible, Math.min(height, CARD_MOST_SHARE * visible));
+}
 /** How far the pressed word's outline reaches beyond the word (2 px away, 2 px wide; book-words.css): the card's gap is measured from it. */
 const OUTLINE_REACH = 4;
 /** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
@@ -271,7 +282,7 @@ const linesOf = (word: Box, sentence: Box) => ({ top: Math.min(word.top, sentenc
  */
 export function cardSide(pressed: Box, room: Box, area: Box, height: number, sentence: Box, least = height): CardSide | null {
   const word = outlineOf(pressed);
-  const wanted = Math.min(height, CARD_SHARE * (area.bottom - area.top));
+  const wanted = Math.min(height, cardCap(area, height));
   const lines = linesOf(word, sentence);
   const rooms: [CardSide, number][] = [
     ['below-sentence', room.bottom - GAP - (lines.bottom + GAP)],
@@ -310,7 +321,7 @@ export function cardSide(pressed: Box, room: Box, area: Box, height: number, sen
  */
 export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0, sentence: Box | null = null, side?: CardSide | null): Placement {
   const word = outlineOf(pressed);
-  const cap = CARD_SHARE * (area.bottom - area.top);
+  const cap = cardCap(area, height);
   const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
   const roomBelow = room.bottom - GAP - (word.bottom + GAP);
   const roomAbove = word.top - GAP - (room.top + GAP);
@@ -338,7 +349,8 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   }
   // Lined up with the word itself, not its outline.
   const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
-  const below = roomBelow >= cap || roomBelow >= roomAbove;
+  // The side from the usual share, not the content's: content arriving does not move the card to the other side.
+  const below = roomBelow >= CARD_SHARE * (area.bottom - area.top) || roomBelow >= roomAbove;
   const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
@@ -764,7 +776,7 @@ export function DefinitionPopup() {
       const height = locked ?? Math.max(needed, cardLeast);
       // The side is kept while the word stays open and the card still fits there whole; chosen again when it no longer does.
       const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
-      const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, CARD_SHARE * (area.bottom - area.top));
+      const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, cardCap(area, height));
       if (sentence && !fits) sideOf.current = { anchor: surface.anchor, side: cardSide(word, room, area, height, sentence, least) };
       const placed = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
       // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
@@ -1020,7 +1032,12 @@ export function DefinitionPopup() {
       if (target instanceof Element && target.closest('.hl-word')) return;
       // The footline's Close beside the columns closes the panel on its click (Footline.tsx), not opening the desk after.
       if (sidePanelOpen.value && target instanceof Element && target.closest('#btn-desk')) return;
-      if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
+      // A press beside an end of the word's fill may be a drag of that end (end-handles.ts). Nothing is drawn there
+      // since 7 Dec, so a press lifted where it came down is a tap beside the word, which closes the panel as any tap does.
+      if (endHandleAt(event.clientX, event.clientY, event.pointerType)) {
+        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        return;
+      }
       // A finger on the page between words may be starting a scroll or a fling: the panel closes on a tap only, when
       // the finger lifts where it came down (bug check, 4 Dec: flings near the top of a book, which start on its title
       // or the space around it, closed the panel).
