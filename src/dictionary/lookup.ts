@@ -63,8 +63,18 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
 
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
-/** One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions. */
-function formLookup(language: string, word: string, template: string | null, limit: Limit, vowelled: string | null = null): FormLookup {
+/**
+ * One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions.
+ * `vowelled`: the word as printed with its vowels, read from the page first; `wholePage` keeps every line of it.
+ */
+function formLookup(
+  language: string,
+  word: string,
+  template: string | null,
+  limit: Limit,
+  vowelled: string | null = null,
+  wholePage = false,
+): FormLookup {
   return async (signal) => {
     if (template) {
       const fetched = await limit(() => fetchJson(customUrl(template, language, word), signal));
@@ -75,7 +85,7 @@ function formLookup(language: string, word: string, template: string | null, lim
     const answer = await fetchWiktionary(language, word, { signal, limit, headwords: vowelled !== null });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
-    const sections = answer.kind !== 'found' ? [] : vowelled ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
+    const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
@@ -330,6 +340,11 @@ async function findAs(
       .filter((form) => !firstForms.includes(form))
       .slice(0, fallbackLimit(language));
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
+  }
+  if (notFound(result) && vowelled) {
+    // No line of the page has the printed vowels and no other form has an entry: Wiktionary may just not list this
+    // form (أُحِبُّ "I love" is on أحب only as the verb أَحَبَّ "he loved"), so the whole page is better than nothing.
+    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);

@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
+import { lookupWord } from '../src/dictionary/lookup';
 import { sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
 import { entryFrom, type Section } from '../src/dictionary/wiktionary';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
+
+vi.mock('../src/vocab/db', () => ({
+  getDefinition: vi.fn(async () => null),
+  putDefinition: vi.fn(async () => {}),
+  deleteDefinitionsFrom: vi.fn(async () => {}),
+}));
 
 describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 2026)', () => {
   it('goes by the vowels only for an Arabic word printed with them', () => {
@@ -83,5 +90,40 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(sections[0]!.definitions[0]).not.toContain('jussive');
     expect(sectionsForPrint(sections, 'أَنَّكِ')).toEqual([]);
     expect(sectionsForPrint(sections, 'أَنِكْ')).toHaveLength(1);
+  });
+
+  it('reads a page in order when an element left open nests the rest of it', () => {
+    // تمساح's etymology tree leaves a div open: the browser puts the Noun heading and its list one level down.
+    const html = [
+      '<div class="mw-parser-output"><div id="toc"><h2>Contents</h2><ol><li>Arabic</li></ol></div>',
+      '<div class="mw-heading mw-heading2"><h2>Arabic</h2></div><div class="etytree"><ul><li>tree</li></ul><div>',
+      '<div class="mw-heading mw-heading3"><h3>Noun</h3></div>',
+      '<p><strong class="Arab headword" lang="ar">تِمْسَاح</strong></p><ol><li>crocodile<ol><li>a quotation</li></ol></li></ol>',
+      '<table><tr><td><ol><li>not a definition</li></ol></td></tr></table></div>',
+    ].join('');
+    const sections = sectionsFromPageHtml({ parse: { text: { '*': html } } });
+    expect(sections.map((s) => [s.partOfSpeech, s.headword, s.definitions.length])).toEqual([['Noun', 'تِمْسَاح', 1]]);
+    expect(sections[0]!.definitions[0]).not.toContain('quotation');
+    expect(sectionsForPrint(sections, 'تِمْسَاحٌ')).toHaveLength(1);
+  });
+
+  it('falls back to the whole page when no line has the printed vowels and no other form has an entry', async () => {
+    // أحب lists أَحَبَّ "he loved" but not أُحِبُّ "I love", the same letters: the verb is better than nothing.
+    const html =
+      '<div class="mw-parser-output"><h2>Arabic</h2><h4>Verb</h4><p><strong class="Arab headword" lang="ar">أَحَبَّ</strong></p><ol><li>to love, to like</li></ol></div>';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const page = url.searchParams.get('page');
+        if (page === 'أحب' && url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ parse: { sections: [{ index: '1', line: 'Arabic', level: '2' }] } }));
+        if (page === 'أحب' && url.searchParams.get('prop') === 'text') return new Response(JSON.stringify({ parse: { text: { '*': html } } }));
+        if (page) return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
+        return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
+      }),
+    );
+    const result = await lookupWord('ar', 'أحب', { printed: 'أُحِبُّ' });
+    vi.unstubAllGlobals();
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual(['to love, to like']);
   });
 });

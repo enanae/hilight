@@ -4,7 +4,8 @@
  * of a vulgar verb, and a children's book's أَنَّكِ "that you" (أَنَّ with ـكِ) landed on them. Learners' books print
  * the vowels, and the lines of a form's page name the vowelled form they are about, so a line whose forms all
  * disagree with the print is about another word and is left out. When no line is left, the page has no entry for the
- * word and the lookup goes on to its other forms (أن, with the joined pronoun taken off).
+ * word and the lookup goes on to its other forms (أن, with the joined pronoun taken off). When none of those has an
+ * entry either, the whole page is shown: Wiktionary may just not list the printed form (أُحِبُّ on أحب).
  *
  * The saved word keeps no vowel marks (word-key.ts); only the choice of entry goes by them, and the answers are
  * cached apart for each printed form (see vowelSource), so that a lookup without the print still sees the whole page.

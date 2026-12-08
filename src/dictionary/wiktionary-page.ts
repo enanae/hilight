@@ -128,6 +128,23 @@ export function sectionRoot(data: unknown): Element | null {
 }
 
 /**
+ * The elements that shape a section answer, in document order: headings, headwords and definition lists. They are
+ * not all children of the page's root: a page whose HTML leaves an element open (the etymology tree on تمساح) has the
+ * browser nest everything after it one level down, so the page is read in order, not by its top-level elements.
+ * Lists inside a definition (quotations, forms) and anything in the contents box or a table are not part of it.
+ */
+const PAGE_PARTS = 'div.mw-heading, h2, h3, h4, h5, h6, strong.headword, ol';
+
+function pageParts(root: Element): Element[] {
+  return [...root.querySelectorAll(PAGE_PARTS)].filter(
+    (element) =>
+      !element.closest('#toc, table') &&
+      !(element.tagName === 'OL' && element.parentElement?.closest('ol')) &&
+      !(/^H[2-6]$/.test(element.tagName) && element.parentElement?.classList.contains('mw-heading')),
+  );
+}
+
+/**
  * The parts of speech in a section answer's HTML. A part-of-speech heading is
  * followed by a headword line and an ordered list; each top-level item of the
  * first list is a definition. The headword is kept with its section.
@@ -139,7 +156,7 @@ export function sectionsFromPageHtml(data: unknown): Section[] {
   const sections: Section[] = [];
   let partOfSpeech: string | null = null;
   let headword: string | undefined;
-  for (const element of root.children) {
+  for (const element of pageParts(root)) {
     const heading = headingText(element);
     if (heading !== null) {
       partOfSpeech = PARTS_OF_SPEECH.has(heading) ? heading : null;
@@ -148,8 +165,8 @@ export function sectionsFromPageHtml(data: unknown): Section[] {
       const definitions = [...element.children].filter((li) => li.tagName === 'LI').map(definitionHtml);
       if (definitions.length > 0) sections.push({ partOfSpeech, definitions, ...(headword && { headword }) });
       partOfSpeech = null;
-    } else if (partOfSpeech && headword === undefined) {
-      headword = element.querySelector('strong.headword')?.textContent?.trim() || undefined;
+    } else if (partOfSpeech && headword === undefined && element.tagName === 'STRONG') {
+      headword = element.textContent?.trim() || undefined;
     }
   }
   return sections;
