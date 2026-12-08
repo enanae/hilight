@@ -391,6 +391,12 @@ export function VocabPanel(): JSX.Element {
   // Opening on the word looked at last (story VT7): its row in view, a few rows below the top. The rows change while
   // the book is read and dictionary forms load, so it goes there again until then.
   const listScroll = useRef<HTMLDivElement>(null);
+  // The panel stays mounted while closed, and Words and Phrases share one scroller: each opening, and each switch
+  // between the two, starts the list at its top, title in view (R21: graham-19, stefan-12, rosa-15). The word looked
+  // at last, or a phrase pointed at, then brings its row into view from there.
+  useLayoutEffect(() => {
+    if (open && listScroll.current) listScroll.current.scrollTop = 0;
+  }, [open, book, lang, kind]);
   const settled = !bookMode || (index !== null && lemmasLoaded);
   useLayoutEffect(() => {
     if (!open || goingTo === null || showingPhrases) return;

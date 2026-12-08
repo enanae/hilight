@@ -1106,7 +1106,7 @@ const MOVE_ON_MS = 1500;
 
 /**
  * The next word opened is the panel moving on after a mark (R18): it is not a lookup, so it does not go in the
- * reading diary as looked up, nor become the word's "last looked up" place.
+ * reading diary as looked up, nor become the word's "last looked up" place, nor the word Vocabulary opens on (R21).
  */
 export function nextOpenMovesOn(): void {
   movedOnUntil = performance.now() + MOVE_ON_MS;
@@ -1131,7 +1131,10 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
-  if (tookMoveOn()) return;
+  if (tookMoveOn()) {
+    popup.movedOn = true;
+    return;
+  }
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
