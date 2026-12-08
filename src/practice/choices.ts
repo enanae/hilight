@@ -15,10 +15,43 @@ export const MEANING_MAX = 80;
 export function shortMeaning(entry: DictionaryEntry): string | null {
   const sense = entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf);
   if (!sense) return null;
-  const first = sense.text.split(';')[0]!.trim();
+  const first = firstGloss(sense.text);
   if (first.length <= MEANING_MAX) return first || null;
   const cut = first.slice(0, MEANING_MAX);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), MEANING_MAX / 2)).trim()}…`;
+}
+
+/**
+ * A sense's first gloss: without the labels in brackets the dictionary puts before it, up to the first semicolon
+ * outside brackets. 他 "(chiefly Mandarin, Jin, Xiang, dialectal Wu, originally gender-neutral; now chiefly male) he;
+ * him" is "he", not the start of its label. A sense that is all label keeps it, without the brackets.
+ */
+export function firstGloss(text: string): string {
+  let rest = text.trim();
+  while (rest.startsWith('(')) {
+    const close = closingBracket(rest);
+    if (close < 0 || rest.slice(close + 1).trim() === '') break;
+    rest = rest.slice(close + 1).trim();
+  }
+  if (rest.startsWith('(') && closingBracket(rest) === rest.length - 1) rest = rest.slice(1, -1);
+  let depth = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const c = rest[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if (c === ';' && depth === 0) return rest.slice(0, i).trim();
+  }
+  return rest.trim();
+}
+
+/** Where the bracket that opens `text` closes; -1 when it does not. */
+function closingBracket(text: string): number {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
 }
 
 /** A number from a text, the same each time: picks and orders choices without chance. */
