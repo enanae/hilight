@@ -236,7 +236,12 @@ input[type='range'] {
 .main-area {
   flex: 1;
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden: a box that hides can still be scrolled by the browser (a row scrolled into view in Vocabulary
+     moved the whole app up 106 px on a 320 px phone, leaving a band of desk under the page). A box that clips is not
+     a scroll box, so it no longer shrinks below its content by itself: min-height 0 says so. */
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
 }
 
 /* === Upload Area === */

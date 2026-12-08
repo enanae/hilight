@@ -76,8 +76,10 @@
   overflow-wrap: anywhere;
 }
 
-/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. */
+/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. It asks for
+   its whole width (flex-basis auto), so that a too-narrow line shrinks the Undo beside it before the word. */
 .message-line-text-word {
+  flex: 1 1 auto;
   display: flex;
   align-items: baseline;
   white-space: nowrap;
@@ -87,6 +89,12 @@
 }
 .message-line-text-word > .message-line-sample {
   flex: none;
+  /* A sample standing alone, as on the level buttons (reading-screen.css .level-band .level-mark): the tint fills its
+     whole box, not the book's lower 60 %, which on a box trimmed to the capitals left the top of "Aa" bare. */
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
+  border-radius: var(--radius-sm);
   margin-inline-end: 8px;
   /* The highlight hugs the letters evenly, cap height to baseline, instead of hanging below them. */
   padding-block: 3px;
@@ -131,6 +139,30 @@
   max-width: 50%;
   font-weight: 600;
   white-space: nowrap;
+}
+/* Undo gives way before the message's word does (UndoButton.tsx): it shrinks first, down to "Undo" alone, and its
+   name wraps whole onto a line that does not show. Only then is the word cut. */
+.message-line .undo-button:has(.undo-label) {
+  flex: 0 1000 auto;
+  min-width: calc(3em + 2 * var(--space-5));
+}
+/* On the narrowest phones (320 px) the line holds an "Aa", a long word, its level and Undo only with a little less
+   room inside the Undo capsule. */
+@media (max-width: 359px) {
+  .message-line .undo-button:has(.undo-label) {
+    min-width: calc(3em + 2 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+}
+.undo-label {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+  height: 1lh;
+  overflow: clip;
+}
+.undo-label > span {
+  flex: none;
 }
 .message-line .btn-label {
   min-width: 0;

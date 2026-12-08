@@ -114,7 +114,8 @@
 }
 .frame-last > .frame-back {
   flex: 2 1 0;
-  min-width: 0;
+  /* Never narrower than its name: on a 320 px phone Close gives way, not "‹ Settin…". */
+  min-width: max-content;
 }
 .frame-back {
   gap: var(--space-2);

@@ -1231,6 +1231,10 @@
    (Ane, 6 Dec). */
 .level-band-row > .level-band-ignore {
   flex: 1 1 0;
+  /* An equal share, but never less than its word with a little room either side: with six levels on a 320 px phone
+     "Ignore" touched both edges of its cell. */
+  min-width: max-content;
+  padding-inline: 6px;
 }
 .level-band-row > .level-band-ignore:only-child {
   flex: 1 1 0;
@@ -2413,6 +2417,16 @@
 }
 .footline-page-named {
   padding: 0 12px 0 6px;
+}
+/* On the narrowest phones (320 px) the hint "Next page" would cut "26 pages left in this ch…" beside it: the round ‹
+   alone stays, as it does once pressed (RK2: "in this chapter" is never cut). */
+@media (max-width: 359px) {
+  .footline-page-named {
+    padding: 0;
+  }
+  .footline-page-named > span {
+    display: none;
+  }
 }
 /* The foot margin under the columns: the reading order once, then how far through the book. */
 .vertical-foot {

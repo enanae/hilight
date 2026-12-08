@@ -450,11 +450,20 @@
 }
 .step-ladder-steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Equal columns, but none narrower than its step's name ("Recognise", "Remember"), which ran together at 320 px. */
+  grid-template-columns: repeat(4, minmax(min-content, 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (max-width: 359px) {
+  .step-ladder-steps {
+    gap: 4px;
+  }
+  .step-ladder-name {
+    font-size: var(--text-sm);
+  }
 }
 .step-ladder-steps > li {
   display: flex;
