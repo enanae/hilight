@@ -76,10 +76,12 @@
   overflow-wrap: anywhere;
 }
 
-/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. It asks for
-   its whole width (flex-basis auto), so that a too-narrow line shrinks the Undo beside it before the word. */
+/* "Aa hermana: Learning" stays on one line, on one baseline: the word gives way first, never the state. It takes its
+   whole width and does not shrink (shrinking shared with Undo cut "hablar" by a fraction of a pixel into "habl…"):
+   Undo gives way instead, down to "Undo" alone. Only a word too long for what is left after × and "Undo" is cut. */
 .message-line-text-word {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
+  max-width: calc(100% - 28px - 3em - 2 * var(--space-5) - 16px);
   display: flex;
   align-items: baseline;
   white-space: nowrap;
@@ -149,6 +151,13 @@
 /* On the narrowest phones (320 px) the line holds an "Aa", a long word, its level and Undo only with a little less
    room inside the Undo capsule. */
 @media (max-width: 359px) {
+  .message-line {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .message-line-text-word > .message-line-sample {
+    margin-inline-end: 4px;
+  }
   .message-line .undo-button:has(.undo-label) {
     min-width: calc(3em + 2 * var(--space-4));
     padding-inline: var(--space-4);

@@ -85,7 +85,9 @@ input[type='range'] {
   flex-direction: column;
   height: calc(100vh - var(--top-blur));
   height: calc(100dvh - var(--top-blur)); /* dynamic viewport height — respects mobile browser chrome */
-  overflow: hidden;
+  /* clip, not hidden, as .main-area: the frame of the app is never scrolled, also not by the browser bringing
+     something into view (the start page's links scrolled the header away). */
+  overflow: clip;
 }
 
 /* The app's root element; its children lay out as #app's own. */
