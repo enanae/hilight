@@ -304,17 +304,14 @@
 }
 
 /* --- A Not sure card (SP6) --- */
-/* The sentence's translation, shown with the definition, before it. */
-.sort-translation {
-  margin: 0 0 10px;
-  font-size: var(--text-base);
-  color: var(--text);
-}
+/* The word's definition, once shown, sits right under the word (as on the Vocabulary word page and in the word panel):
+   its first sense in ink, a size up from the text, so it is what the eye finds first (Ane, 8 Dec). */
 .sort-definition {
   display: flex;
   align-items: center;
+  gap: var(--space-4);
   min-height: var(--target-min);
-  margin-bottom: 6px;
+  margin: 2px 0 var(--space-2);
   font-size: var(--text-base);
 }
 .sort-definition > * {
@@ -322,6 +319,32 @@
 }
 .sort-definition > .btn-secondary {
   flex: 0 0 auto;
+}
+.modal-body .sort-definition .practice-def-main {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.modal-body .sort-definition .practice-reading {
+  margin: 0;
+}
+/* The sentence's translation, under the sentence: smaller and muted, as in the word panel, so it reads as the
+   sentence's and not the word's. */
+.sort-translation {
+  margin: 0 0 10px;
+}
+.sort-translation .sentence-translation-text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* Show the definition: under the sentence, where it was, in the thumb's reach. */
+.sort-show {
+  display: flex;
+  min-height: var(--target-min);
+  margin-bottom: 6px;
 }
 .sort-outside {
   display: flex;

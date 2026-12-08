@@ -2,7 +2,7 @@
  * Parts shared by the screens of a sort (stories SP4 to SP7): the top line with its dots and Undo, the word's
  * sentence and a short piece of it, the strip of where it is met, and the row of answers outside the levels.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
 import { metLine, shownWord, type Outcome, type SortItem } from '../../../pile/pile';
@@ -94,11 +94,15 @@ export function pieceOf(sentence: string, lang: string, matches: (key: string) =
   return `${first > 0 ? '…' : ''}${text}${last < tokens.length - 1 ? '…' : ''}`;
 }
 
-/** The word in large type, how often it was met, and the strip of where. */
-export function WordHead({ item }: { item: SortItem }): JSX.Element {
+/**
+ * The word in large type, how often it was met, and the strip of where. `children` (a Not sure card's definition, once
+ * asked for) go right under the word, where the Vocabulary word page and the word panel put a definition.
+ */
+export function WordHead({ item, children }: { item: SortItem; children?: ComponentChildren }): JSX.Element {
   return (
     <>
       <div class="sort-word">{shownWord(item)}</div>
+      {children}
       <p class="sort-met">{metLine(item)}</p>
       {item.places.length > 0 && <BookTrack places={item.places} current={-1} readTo={item.readTo} onPick={() => {}} />}
     </>
