@@ -49,18 +49,31 @@ export function useSentenceTranslations(around: WordInSentence | null, from: str
   const to = targetLanguage(from);
   const key = around ? `${around.before}\u0000${around.word}\u0000${around.after}` : null;
   useEffect(() => {
-    if (!around) return;
-    let live = true;
-    void (async () => {
-      if ((await translationSupport(from, to)) !== 'ready' || !live) return;
-      const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
-      if (live && !trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
+    if (around) void translateAround(around, from).catch(() => {});
   }, [key, from, to]);
   return knownSentenceTranslations(around, from);
+}
+
+/**
+ * Translate the sentence and find the word's part of it, where this device can without a download or a question; the
+ * results stay on the page for knownSentenceTranslations. Null where it cannot.
+ */
+export async function translateAround(around: WordInSentence, from: string): Promise<SentenceTranslations | null> {
+  const to = targetLanguage(from);
+  if ((await translationSupport(from, to)) !== 'ready') return null;
+  const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
+  if (!trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
+  return knownSentenceTranslations(around, from);
+}
+
+/**
+ * The entry with the sense that fits the word in `sentence` first (entryFittingSentence), once the sentence is
+ * translated where this device can; the entry itself where it cannot, or when the word is not in the sentence.
+ */
+export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
+  const around = sentence ? splitAtWord(sentence, lang, matches) : null;
+  if (!around) return entry;
+  return entryFittingSentence(entry, await translateAround(around, lang).catch(() => null));
 }
 
 const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();

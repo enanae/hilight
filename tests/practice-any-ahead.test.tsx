@@ -65,13 +65,18 @@ afterEach(async () => {
   localStorage.clear();
 });
 
+/** The session's lookups, and the sense fitting each card's sentence, take a few promise steps to settle. */
+async function lookupsSettle(): Promise<void> {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
 async function runAnyOfMyWords(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Any of my Spanish words/ })));
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Start with/ })));
-  await act(async () => {});
+  await lookupsSettle();
   for (let i = 0; i < 3; i++) {
     const right = `${document.querySelector('.practice-card .practice-word')!.textContent}-meaning`;
     await act(() => void fireEvent.click(screen.getByRole('button', { name: new RegExp(right) })));
