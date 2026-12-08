@@ -378,6 +378,6 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
       ]),
     ),
   );
-  assert.deepEqual(rows.Taps, ['Definition: false', 'Level: true']);
-  assert.equal(rows.Clicks, undefined, 'no Clicks row on a phone');
+  assert.deepEqual(rows['When you tap a word'], ['Show definition: false', 'Set level: true']);
+  assert.equal(rows['When you click a word'], undefined, 'no Clicks row on a phone');
 }

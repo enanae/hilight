@@ -103,7 +103,7 @@ function DiaryList(): JSX.Element {
 /** An empty diary (story GT6): the drawing, one line, and the way back to reading. */
 function NothingYet({ hasBook }: { hasBook: boolean }): JSX.Element {
   const close = () => (modal.value = null);
-  return <EmptyPage drawing="diary" line="Each time you read, it’s added here." button={{ label: hasBook ? 'Go on reading' : 'Choose a book', onClick: close }} />;
+  return <EmptyPage drawing="diary" line="Each time you read, it’s added here." button={{ label: hasBook ? 'Continue reading' : 'Choose a book', onClick: close }} />;
 }
 
 function Days({ sittings: list, showBook }: { sittings: Sitting[]; showBook: boolean }): JSX.Element {

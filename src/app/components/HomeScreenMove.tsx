@@ -24,7 +24,7 @@ const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its own words 
 function MoveSteps() {
   return (
     <ol class="home-screen-steps start-tile-text">
-      <li>In Safari, open HiLight and tap Save words and books (on Home, or in Help).</li>
+      <li>In Safari, open HiLight and tap Back up now (on Home, or in Help).</li>
       <li>Choose Download. The file goes to Downloads in the Files app.</li>
       <li>Open HiLight from the Home Screen and tap Choose the backup file.</li>
     </ol>
@@ -171,10 +171,10 @@ export function HomeScreenNote() {
         Adding HiLight to your Home Screen?
       </h2>
       <p class="start-tile-text">
-        {`${WHY} The Home Screen app starts empty. Save your words and books to a file first, then open the file there.`}
+        {`${WHY} The Home Screen app starts empty. Back up your words and books first, then restore the backup there.`}
       </p>
       <button type="button" class="btn-secondary start-wide" onClick={saveWordsAndBooks}>
-        Save words and books
+        Back up now
       </button>
       <button type="button" class="icon-btn start-book-remove home-screen-note-hide" title="Hide this note" aria-label="Hide this note" onClick={hide}>
         <Icon name="close" size={18} />
@@ -195,7 +195,7 @@ export function HomeScreenHelp() {
       <p class="help-note">
         {place === 'ios-browser' ? (
           <button type="button" class="btn btn-secondary" onClick={saveWordsAndBooks}>
-            Save words and books
+            Back up now
           </button>
         ) : (
           <ChooseFileButton class="btn btn-secondary" onStartScreen={false} />

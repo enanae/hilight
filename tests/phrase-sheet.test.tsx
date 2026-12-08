@@ -434,7 +434,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   it('says why there is none, and keeps a definition written before the level is picked as Yours', async () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme mucho.');
-    await screen.findByText('No translation yet: no translator for Spanish in this browser.');
+    await screen.findByText('No definition yet: no translator for Spanish in this browser.');
     fireEvent.click(screen.getByRole('button', { name: 'Add a definition' }));
     fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: '  the  cat ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -471,7 +471,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     try {
       open(0, 1, 'El gato duerme mucho.');
-      await screen.findByText('No translation yet: you are offline. It is added when you are back online.');
+      await screen.findByText('No definition yet: you are offline. It is added when you are back online.');
       expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     } finally {
       online.mockRestore();
@@ -482,7 +482,7 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme mucho.');
     fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
-    await screen.findByText('No translation yet: download needed (42 MB).');
+    await screen.findByText('No definition yet: download needed (42 MB).');
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
     expect(screen.getByText('Open the phrase in Google Translate')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();

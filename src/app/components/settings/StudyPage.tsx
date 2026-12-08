@@ -236,7 +236,7 @@ export function PracticeSentence(): JSX.Element {
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
-        Include saved phrases in practice{' '}
+        Saved phrases in practice:{' '}
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
         .
       </p>

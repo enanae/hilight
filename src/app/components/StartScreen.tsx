@@ -299,7 +299,7 @@ function GoOnReading({ book }: { book: ShelfBook }) {
         </div>
       </div>
       <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
-        Go on reading
+        Continue reading
       </button>
     </section>
   );

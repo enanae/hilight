@@ -22,8 +22,8 @@ import { BookSection } from './parts';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 const CHINESE_OPTIONS = [
-  { value: 'tw', label: 'as in Taiwan' },
-  { value: 'cn', label: 'as on the mainland' },
+  { value: 'tw', label: 'Traditional characters (Taiwan)' },
+  { value: 'cn', label: 'Simplified characters (mainland China)' },
 ] as const;
 /** The two Korean and the two Japanese language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [

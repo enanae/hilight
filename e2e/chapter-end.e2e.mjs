@@ -271,7 +271,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     };
   });
   await shot(page, 'book-end');
-  assert.equal(calm.fin, 'Fin');
+  assert.equal(calm.fin, 'The End');
   assert.equal(calm.title, 'End of El reloj de la montaña');
   assert.match(calm.known, /^When you started, you knew \d+% of the words in this book\. Today you know \d+%\.$/);
   assert.match(calm.days, /^You read it on one day, \d+ \w+\.$/);
