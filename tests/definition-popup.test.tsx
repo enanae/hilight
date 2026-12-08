@@ -186,7 +186,10 @@ describe('placeCard', () => {
 
   it('goes above a word low on the screen, its bottom edge 8 px over the outline, and never reaches a bar', () => {
     const placed = placeCard(word(600), DESKTOP_ROOM, DESKTOP, 900);
-    expect(placed).toEqual({ left: 20, width: 360, bottom: 588, maxHeight: 480 });
+    // Content taller than 60 % of the screen may take up to 75 %, here all the room above the word.
+    expect(placed).toEqual({ left: 20, width: 360, bottom: 588, maxHeight: 528 });
+    // Content that fits in 60 % keeps that cap.
+    expect(placeCard(word(600), DESKTOP_ROOM, DESKTOP, 400).maxHeight).toBe(480);
     // Below, it stops 8 px over the bottom bar.
     expect(placeCard(word(380), DESKTOP_ROOM, DESKTOP, 900)).toMatchObject({ top: 412, maxHeight: 765 - 8 - 412 });
   });
