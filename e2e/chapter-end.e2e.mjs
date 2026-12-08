@@ -453,3 +453,37 @@ export async function phoneWordsInsideASavedPhraseAreNotCountedAsUnknown(ctx) {
   assert.equal(await countAtEnd(), before - covered.length, `the count leaves out ${covered.join(', ')}`);
   await page.close();
 }
+
+/**
+ * A word looked up, then given a level in its card, wears that level in "What you marked" (R21 kasia-2, lucia-4,
+ * daniel-11): its row was drawn when the word was looked up and was not drawn again when its level changed, so a
+ * Learning word stayed without its yellow until the chapter end was opened again.
+ */
+export async function phoneWhatYouMarkedShowsALevelGivenAfterALookUp(ctx) {
+  const page = await ctx.newPage({ ...PHONE, newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  // The first word looked up, then Learning, and the card moves on: the next two get Learning too.
+  const first = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
+  const at = await page.wordRect(first, 0, { scroll: true });
+  await page.click(at.x, at.y);
+  for (let i = 0; i < 3; i++) {
+    const learning = await page.waitFor(
+      () => {
+        const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => x.getAttribute('aria-label')?.startsWith('Learning'));
+        return b ? window.__e2e.rect(b) : null;
+      },
+      { message: 'the card with Learning' },
+    );
+    await page.click(learning.x, learning.y);
+    await page.settled({ atLeast: 400 });
+  }
+  await page.escapeOut({ message: 'the card closed' });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-end-row').length === 3, { message: 'three rows in What you marked' });
+  const rows = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => [w.textContent, w.dataset.level]));
+  assert.deepEqual(rows.filter(([, level]) => level !== '1'), [], 'every word wears Learning in What you marked, as in the book');
+  await page.close();
+}
