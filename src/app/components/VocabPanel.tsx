@@ -123,6 +123,8 @@ export function VocabPanel(): JSX.Element {
   const [chosen, setChosen] = useState<ReadonlySet<string> | null>(null);
   // Who marked the words (KW12): the reader, or the app in one of its ways; null shows them all.
   const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
+  // Words with notes only (R16 V3), from the ⋯ menu.
+  const [notesOnly, setNotesOnly] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
@@ -284,7 +286,9 @@ export function VocabPanel(): JSX.Element {
   const view = useMemo(
     () =>
       listView({
-        rows: markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups,
+        rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
+          (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
+        ),
         levelOf: levelOfGroup,
         matchesText,
         sentenceWords,
@@ -293,12 +297,12 @@ export function VocabPanel(): JSX.Element {
         dateOf: shown.dateOf,
         countFrom,
         pinned: isPinned,
-        hideUnmarked: bookMode && !query && !noteQuery,
+        hideUnmarked: bookMode && !query && !noteQuery && !notesOnly,
         neverMarked: shown.neverMarked,
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked],
+    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly],
   );
   const groups = view.rows;
   const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, version]);
@@ -645,6 +649,8 @@ export function VocabPanel(): JSX.Element {
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
     ...(showingPhrases ? [] : [{ label: 'Choose several', icon: 'check' as const, run: () => startChoosing() }]),
+    // Words with notes (R16 V3): offered once any word has one.
+    ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const topParts = (
@@ -752,6 +758,16 @@ export function VocabPanel(): JSX.Element {
               </button>
             )}
             <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setMarkedFilter(null))}>
+              Show all
+            </button>
+          </p>
+        )}
+        {!showingPhrases && notesOnly && (
+          <p class="vt-showing">
+            <span>
+              Showing only words <b>with notes</b> · {formatCount(groups.length)} {unitOf(groups.length, false)}
+            </span>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setNotesOnly(false))}>
               Show all
             </button>
           </p>
