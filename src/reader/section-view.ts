@@ -10,12 +10,20 @@ import hoverCss from '../styles/hover.css?inline';
 import { DEFAULT_LEVELS } from '../levels/config';
 import { levelsCss } from '../levels/marks';
 import type { Section } from '../types';
+import { holdBack, isHeld, NOT_HELD, putBack } from './held-back';
 
 export interface SectionView {
   /** The element that holds the section's HTML (inside the shadow root). */
   readonly content: HTMLElement;
-  /** Replace the content and the book's CSS with the section's. */
-  show(section: Section): void;
+  /**
+   * Replace the content and the book's CSS with the section's. With firstChars, the blocks after about that many
+   * characters of text are left out of the layout (see held-back.ts) until putBack brings them in.
+   */
+  show(section: Section, firstChars?: number): void;
+  /** Bring about chars characters of text of the held blocks into the layout; returns whether any are still held. */
+  putBack(chars: number): boolean;
+  /** Whether the node is in a block still held out of the layout. */
+  holds(node: Node | undefined): boolean;
   clear(): void;
 }
 
@@ -50,17 +58,36 @@ export function createSectionView(host: HTMLElement): SectionView {
   content.className = 'book-content';
   shadow.replaceChildren(bookStyle, levelStyle, appStyle, content);
 
+  let held: Element[] = [];
+  let next = 0;
   return {
     content,
-    show(section) {
+    show(section, firstChars) {
       delete content.dataset.hlProbed;
       bookStyle.textContent = fallBackToBookFamily(relativeFontSizes(section.css));
       content.innerHTML = section.html;
+      // Held before the styles are read: reading one block's style works out every block's not held.
+      held = firstChars === undefined ? [] : holdBack(content, firstChars);
+      next = 0;
       markEmptyBlocks(content);
       probeBookStyles(content);
       markLineArt(content);
     },
+    putBack(chars) {
+      const from = next;
+      next = putBack(held, from, chars);
+      probeBookStyles(content, held.slice(from, next));
+      if (next < held.length) return true;
+      held = [];
+      next = 0;
+      return false;
+    },
+    holds(node) {
+      return held.length > 0 && isHeld(node);
+    },
     clear() {
+      held = [];
+      next = 0;
       bookStyle.textContent = '';
       content.replaceChildren();
     },
@@ -172,9 +199,10 @@ const TOP_DEPTH = 4;
  * 0.6em between them (data-hl-gap), leading elements with more than 2em
  * above them (data-hl-top), and blocks whose side margins leave a column
  * under 20em wide (data-hl-narrow). data-hl-probed on the content turns the reader's
- * alignment on once the book's has been read.
+ * alignment on once the book's has been read. With blocks, only those blocks are read (put back after being held);
+ * without, every block not held.
  */
-function probeBookStyles(content: HTMLElement): void {
+function probeBookStyles(content: HTMLElement, blocks?: Element[]): void {
   const view = content.ownerDocument.defaultView;
   if (!view || !content.isConnected) return;
   // Every element is read before any is marked: a mark changes the styles, and the next read
@@ -182,7 +210,11 @@ function probeBookStyles(content: HTMLElement): void {
   const keepAlign: HTMLElement[] = [];
   const gap: HTMLElement[] = [];
   const narrow: HTMLElement[] = [];
-  for (const el of content.querySelectorAll<HTMLElement>(ALIGNED)) {
+  const within = (selector: string) =>
+    blocks
+      ? blocks.flatMap((block) => [...(block.matches(selector) ? [block as HTMLElement] : []), ...block.querySelectorAll<HTMLElement>(selector)])
+      : [...content.querySelectorAll<HTMLElement>(`:is(${selector})${NOT_HELD}`)];
+  for (const el of within(ALIGNED)) {
     const style = view.getComputedStyle(el);
     if (squeezed(el, style)) narrow.push(el);
     const align = style.textAlign;
@@ -190,15 +222,15 @@ function probeBookStyles(content: HTMLElement): void {
     if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) keepAlign.push(el);
     if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) gap.push(el);
   }
-  const unfloat = picturesBesideText(content, view);
+  const unfloat = picturesBesideText(content, view, within('img, svg'));
   const top: HTMLElement[] = [];
-  capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
+  if (!blocks) capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
   for (const el of keepAlign) el.dataset.hlKeepAlign = '';
   for (const el of gap) el.dataset.hlGap = '';
   for (const el of top) el.dataset.hlTop = '';
   for (const el of narrow) el.dataset.hlNarrow = '';
   for (const el of unfloat) el.dataset.hlUnfloat = '';
-  content.dataset.hlProbed = '';
+  if (!blocks) content.dataset.hlProbed = '';
 }
 
 /**
@@ -225,11 +257,12 @@ const ROOM_BESIDE_EM = 30;
  * narrow to set text beside them: on a phone two of them leave the text one
  * word a line between them. book-theme.css puts each on a line of its own.
  */
-function picturesBesideText(content: HTMLElement, view: Window): HTMLElement[] {
+function picturesBesideText(content: HTMLElement, view: Window, pictures: HTMLElement[]): HTMLElement[] {
+  if (pictures.length === 0) return [];
   const size = Number.parseFloat(view.getComputedStyle(content).fontSize) || 16;
   if (content.getBoundingClientRect().width >= ROOM_BESIDE_EM * size) return [];
   const floated = new Set<HTMLElement>();
-  for (const picture of content.querySelectorAll<HTMLElement>('img, svg')) {
+  for (const picture of pictures) {
     // The picture, or the nearest block around it that holds no text, may be what floats.
     for (let el: HTMLElement | null = picture; el && el !== content && !el.textContent?.trim(); el = el.parentElement) {
       if (view.getComputedStyle(el).float !== 'none') floated.add(el);
