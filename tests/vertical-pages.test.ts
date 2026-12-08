@@ -71,3 +71,22 @@ describe('the page through the book (story VR10)', () => {
     expect(bookPage(1000, null, 300)).toBeNull();
   });
 });
+
+import { cardBetweenColumns } from '../src/reader/vertical-pages';
+
+describe('a card beside a column (story VR11)', () => {
+  // Gaps every 40 px from 100 to 500; the rightmost column ends at 520.
+  const columns = { gaps: [100, 140, 180, 220, 260, 300, 340, 380, 420, 460, 500], end: 520 };
+
+  it('puts both edges in gaps between columns', () => {
+    const card = cardBetweenColumns({ left: 135, width: 300 }, 130, columns, 240);
+    expect(card.left).toBe(140);
+    expect(columns.gaps).toContain(card.left + card.width);
+    expect(card.width).toBeGreaterThanOrEqual(240);
+    expect(card.width).toBeLessThanOrEqual(300);
+  });
+
+  it('lets the far edge stand in the margin past the last column', () => {
+    expect(cardBetweenColumns({ left: 425, width: 300 }, 418, columns, 240)).toEqual({ left: 420, width: 300 });
+  });
+});

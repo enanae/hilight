@@ -15,6 +15,8 @@ export interface Ink {
   to: number;
 }
 
+/** Runs of ink this close are one column. */
+const TOUCHING_PX = 2;
 /** Room kept at a page's right, before its first column, when the gap allows it. */
 const PAGE_LEAD_PX = 16;
 /** A swipe shorter than this, across the columns, stays on the page. */
@@ -28,7 +30,8 @@ export function columnsOf(ink: readonly Ink[]): Ink[] {
   const columns: Ink[] = [];
   for (const run of sorted) {
     const last = columns[columns.length - 1];
-    if (last && run.from < last.to - 0.5) last.to = Math.max(last.to, run.to);
+    // Touching runs are one column too: a word and its reading set beside it.
+    if (last && run.from < last.to + TOUCHING_PX) last.to = Math.max(last.to, run.to);
     else columns.push({ ...run });
   }
   return columns;
@@ -102,10 +105,71 @@ interface Options {
   inFocus?: () => HTMLElement | null;
   /** A page was turned or settled. */
   onPage?: () => void;
+  /**
+   * Two pages side by side (story VR11, a computer): a thin line stands in the gap between columns nearest the middle,
+   * and the mouse wheel turns the spread.
+   */
+  spread?: () => boolean;
 }
+
+/** A wheel turn smaller than this, in px, turns no page; one turn per this many ms. */
+const WHEEL_PX = 24;
+const WHEEL_REST_MS = 450;
 
 /** Elements measured as one piece of ink, beside the text: pictures and buttons. */
 const SOLID = 'img, svg, video, canvas, button, hr';
+
+/** The runs of ink of the text in `root`, in px from the text's start, as `scroller` shows it now. */
+function inkOf(scroller: HTMLElement, root: ParentNode): Ink[] {
+  const axis = scrollAxis(true);
+  const box = scroller.getBoundingClientRect();
+  const offset = axis.offset(scroller);
+  const ink: Ink[] = [];
+  const add = (rect: DOMRect) => {
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const from = box.right - rect.right + offset;
+    ink.push({ from, to: from + rect.width });
+  };
+  const doc = scroller.ownerDocument;
+  const walker = doc.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
+  const range = doc.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) add(rect);
+  }
+  root.querySelectorAll?.(SOLID).forEach((element) => add(element.getBoundingClientRect()));
+  return ink;
+}
+
+/**
+ * The gaps between the columns on screen, as x positions in the window (the middle of each gap), left to right, and
+ * the right edge of the rightmost column: where a card beside a column may put its edges without cutting a column in
+ * half (story VR11).
+ */
+export function columnGapsOnScreen(scroller: HTMLElement, root: ParentNode): { gaps: number[]; end: number } {
+  const box = scroller.getBoundingClientRect();
+  const offset = scrollAxis(true).offset(scroller);
+  const columns = columnsOf(inkOf(scroller, root)).filter((column) => column.to > offset && column.from < offset + box.width);
+  const x = (at: number) => box.right - (at - offset);
+  const gaps: number[] = [];
+  for (let i = 1; i < columns.length; i++) gaps.push(x((columns[i - 1]!.to + columns[i]!.from) / 2));
+  return { gaps: gaps.sort((a, b) => a - b), end: columns.length ? x(columns[0]!.from) : box.right };
+}
+
+/**
+ * A card beside a column of vertical text, moved so that both its edges stand in gaps between columns (story VR11):
+ * its left edge in the first gap right of the word, its right edge in the last gap that leaves it at least `least`
+ * wide and at most as wide as it was. Past the rightmost column (`end`, the page's margin) its right edge may stand
+ * anywhere.
+ */
+export function cardBetweenColumns(card: { left: number; width: number }, wordRight: number, columns: { gaps: readonly number[]; end: number }, least: number): { left: number; width: number } {
+  const left = columns.gaps.find((x) => x >= wordRight - 0.5) ?? card.left;
+  const right = left + card.width;
+  if (right >= columns.end) return { left, width: card.width };
+  const fits = columns.gaps.filter((x) => x - left >= least && x <= right);
+  return { left, width: fits.length ? fits.at(-1)! - left : card.width };
+}
 
 /** Page the vertical text in `scroller` (story VR7); returns its controls. */
 export function startVerticalPages(scroller: HTMLElement, options: Options): VerticalPages {
@@ -117,6 +181,11 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   let placedAt: number | null = null;
   let settle = 0;
   scroller.dataset.pages = '';
+  // The line between the two pages of a spread: beside the scroller, so that it does not move with the text.
+  const rule = scroller.ownerDocument.createElement('div');
+  rule.className = 'hl-spread-rule';
+  rule.hidden = true;
+  scroller.after(rule);
 
   function width(): number {
     return scroller.clientWidth;
@@ -124,25 +193,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
 
   function measure(): void {
     const root = options.root();
-    const box = scroller.getBoundingClientRect();
-    const offset = axis.offset(scroller);
-    const ink: Ink[] = [];
-    const add = (rect: DOMRect) => {
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const from = box.right - rect.right + offset;
-      ink.push({ from, to: from + rect.width });
-    };
-    if (root) {
-      const doc = scroller.ownerDocument;
-      const walker = doc.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
-      const range = doc.createRange();
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.textContent?.trim()) continue;
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) add(rect);
-      }
-      root.querySelectorAll?.(SOLID).forEach((element) => add(element.getBoundingClientRect()));
-    }
+    const ink = root ? inkOf(scroller, root) : [];
     columns = columnsOf(ink);
     starts = pageStarts(columns, width(), axis.range(scroller));
     page = Math.min(page, starts.length - 1);
@@ -154,6 +205,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     placedAt = offset;
     mask(offset);
     axis.setOffset(scroller, offset);
+    placeRule(offset);
     if (behavior === 'smooth' && typeof scroller.animate === 'function') slideIn();
     options.onPage?.();
   }
@@ -171,6 +223,28 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     const { left, right } = hiddenEdges(starts, columns, page, offset, width());
     scroller.style.setProperty('--hl-page-hide-left', `${Math.round(left)}px`);
     scroller.style.setProperty('--hl-page-hide-right', `${Math.round(right)}px`);
+  }
+
+  /** The spread's middle line, in the gap between columns nearest the middle; none where one side is empty. */
+  function placeRule(offset: number): void {
+    const spread = options.spread?.() === true;
+    scroller.toggleAttribute('data-spread', spread);
+    const shown = spread ? columns.filter((column) => column.from >= offset - 0.5 && column.to <= offset + width() + 0.5) : [];
+    const middle = offset + width() / 2;
+    let best: number | null = null;
+    for (let i = 1; i < shown.length; i++) {
+      const gap = (shown[i - 1]!.to + shown[i]!.from) / 2;
+      if (best === null || Math.abs(gap - middle) < Math.abs(best - middle)) best = gap;
+    }
+    // Only a gap near the middle makes two pages: a chapter's last few columns are one page.
+    if (best === null || Math.abs(best - middle) > width() / 6) {
+      rule.hidden = true;
+      return;
+    }
+    rule.hidden = false;
+    const box = scroller.getBoundingClientRect();
+    const parent = (rule.offsetParent ?? scroller.parentElement)?.getBoundingClientRect();
+    rule.style.left = `${Math.round(box.right - (best - offset) - (parent?.left ?? 0))}px`;
   }
 
   /** Settle a scroll this module did not make on the page of the word in focus, else of the first column shown. */
@@ -221,12 +295,31 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     else pages.back();
   };
 
+  // A mouse wheel turns the spread, one page a turn, whichever way it rolls (down or left goes forward).
+  let wheelAt = 0;
+  let wheelSum = 0;
+  const onWheel = (event: WheelEvent) => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const now = Date.now();
+    if (now - wheelAt < WHEEL_REST_MS) return;
+    wheelSum += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : -event.deltaX;
+    if (Math.abs(wheelSum) < WHEEL_PX) return;
+    wheelAt = now;
+    const forward = wheelSum > 0;
+    wheelSum = 0;
+    if (forward) pages.forward();
+    else pages.back();
+  };
+
   const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     measure();
     show(page, 'auto');
   });
   resized?.observe(scroller);
   scroller.addEventListener('scroll', onScroll, { passive: true });
+  scroller.addEventListener('wheel', onWheel, { passive: false, capture: true });
   scroller.addEventListener('touchstart', onDown, { passive: true });
   scroller.addEventListener('touchmove', onMove, { passive: false });
   scroller.addEventListener('touchend', onUp, { passive: true });
@@ -258,7 +351,10 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       clearTimeout(settle);
       resized?.disconnect();
       scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('wheel', onWheel, { capture: true });
       scroller.removeEventListener('touchstart', onDown);
+      rule.remove();
+      delete scroller.dataset.spread;
       scroller.removeEventListener('touchmove', onMove);
       scroller.removeEventListener('touchend', onUp);
       scroller.removeEventListener('touchcancel', onUp);

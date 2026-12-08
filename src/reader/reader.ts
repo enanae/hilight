@@ -643,10 +643,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     applyPages();
   }
 
-  /** Vertical text on a phone turns whole pages (story VR7); anywhere else it scrolls. */
+  /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
   function applyPages(): void {
-    const phone = typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches;
-    if (!mounted || !vertical.value || !phone) {
+    if (!mounted || !vertical.value) {
       pages?.stop();
       pages = null;
       return;
@@ -655,6 +654,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       root: () => mounted?.host.shadowRoot ?? null,
       ...(inFocus && { inFocus }),
       onPage: () => updateProgress(),
+      // Wider than a phone, two pages side by side (story VR11).
+      spread: () => !(typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches),
     });
   }
 
@@ -1452,10 +1453,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
-      // A phone turned on its side, or a window made wider, scrolls again; narrower, it turns pages (story VR7).
+      // A phone turned on its side, or a window made wider, shows two pages side by side; narrower, one (VR7, VR11).
       const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
-      pagedScreen?.addEventListener?.('change', applyPages);
-      const stopPagedScreen = () => pagedScreen?.removeEventListener?.('change', applyPages);
+      const onScreenChange = () => pages?.measure();
+      pagedScreen?.addEventListener?.('change', onScreenChange);
+      const stopPagedScreen = () => pagedScreen?.removeEventListener?.('change', onScreenChange);
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),

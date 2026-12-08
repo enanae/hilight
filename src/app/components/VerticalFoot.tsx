@@ -13,10 +13,37 @@ import { openStory, storyProgress } from '../story-range';
 import { useMediaQuery } from '../use-media';
 import { bookPage, closeReadingOrder, PAGED_SCREEN, readingOrderSeen } from '../vertical-foot';
 import { Icon } from './Icon';
+import { pointsWithMouse } from '../input-modality';
+
+/**
+ * The page buttons beside a two-page spread (story VR11): ‹ at the left turns to the next spread, › at the right goes
+ * back, each with its key written under it.
+ */
+function SpreadTurns() {
+  const keys = pointsWithMouse();
+  return (
+    <>
+      <div class="spread-turn spread-turn-forward">
+        <button type="button" class="spread-turn-button" aria-label="Next page" aria-keyshortcuts="Space" onClick={() => void reader.pageForward()}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        {/* Space, not ←: the forward arrow selects the page's first word (seam fix Q5). */}
+        {keys && <kbd aria-hidden="true">Space</kbd>}
+      </div>
+      <div class="spread-turn spread-turn-back">
+        <button type="button" class="spread-turn-button" aria-label="Previous page" aria-keyshortcuts="ArrowRight" onClick={() => void reader.pageBack()}>
+          <Icon name="chevron-right" size={20} />
+        </button>
+        {keys && <kbd aria-hidden="true">→</kbd>}
+      </div>
+    </>
+  );
+}
 
 export function VerticalFoot() {
   const phone = useMediaQuery(PAGED_SCREEN);
-  if (!phone || !reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
+  if (!reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
+  if (!phone) return <SpreadTurns />;
   return <div class="vertical-foot">{readingOrderSeen.value ? <BookProgress /> : <ReadingOrder />}</div>;
 }
 

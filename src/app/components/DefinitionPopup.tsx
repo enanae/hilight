@@ -33,7 +33,8 @@ import { endHandleAt } from '../../phrases/end-handles';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
-import { PanelControls } from './word-panel/PanelControls';
+import { hasForms, PanelControls } from './word-panel/PanelControls';
+import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
 import { HereView, type Waiting } from './word-panel/HereView';
 import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
@@ -60,7 +61,7 @@ import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { useSheetDrag } from './use-sheet-drag';
-import { CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_SHARE, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_SHARE, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -106,6 +107,13 @@ export function DefinitionPopup() {
   const surface = popup ? { anchor: popup.anchor, vertical: popup.vertical === true } : phrase ? { anchor: phrase.anchorRect, vertical: phrase.vertical } : null;
   /** Where the word or the phrase is on screen now, and the scroller that holds it. */
   const liveRect = () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null);
+  /** The card moved so that its edges are in the gaps between the columns of vertical text (story VR11). */
+  const betweenColumns = (card: { left: number; width: number }, word: { right: number; left: number }) => {
+    const scroller = liveScroller();
+    const root = scroller?.querySelector('.book-host')?.shadowRoot;
+    if (!scroller || !root || card.left < word.left) return card;
+    return cardBetweenColumns(card, word.right, columnGapsOnScreen(scroller, root), CARD_LEAST_WIDTH);
+  };
   const liveScroller = () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null);
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -314,7 +322,9 @@ export function DefinitionPopup() {
       const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
       const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, cardCap(area, height));
       if (sentence && !fits) sideOf.current = { anchor: surface.anchor, side: cardSide(word, room, area, height, sentence, least) };
-      const placed = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
+      const beside = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
+      // Beside a column of vertical text, the card's edges stand in the gaps between columns (story VR11).
+      const placed = surface.vertical ? { ...beside, ...betweenColumns(beside, word) } : beside;
       // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
       // side); only where they do not fit does the whole card scroll.
       // Held where it was, too: its top as far from the word as it was when the height was held.
@@ -1125,7 +1135,8 @@ function WordPanelBody(props: {
       />
     );
   }
-  switch (wordTab.value) {
+  // A Chinese word has no Forms tab (hasForms): Forms picked for another book's word shows Here.
+  switch (wordTab.value === 'forms' && !hasForms(language.value) ? 'here' : wordTab.value) {
     case 'meanings':
       return (
         <MeaningsView

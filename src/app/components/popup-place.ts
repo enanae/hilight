@@ -49,7 +49,7 @@ export const OUTLINE_REACH = 4;
 /** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
 export const KEEP_CARD_MS = 2000;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
-const CARD_LEAST_WIDTH = 240;
+export const CARD_LEAST_WIDTH = 240;
 /** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
 const LEAST_BODY_LINES = 3;
 /** A phone's sheet grows beyond its usual share for the parts that do not scroll and three lines of body, up to this share of the visible height. */
@@ -235,7 +235,8 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
     const roomRight = room.right - GAP - (word.right + GAP);
     const roomLeft = word.left - GAP - (room.left + GAP);
     if (Math.max(roomRight, roomLeft) >= CARD_LEAST_WIDTH) {
-      const right = roomRight >= width || roomRight >= roomLeft;
+      // In vertical text the card is never over the columns still to read, on the left (story VR11).
+      const right = (vertical && roomRight >= CARD_LEAST_WIDTH) || roomRight >= width || roomRight >= roomLeft;
       const sideWidth = Math.min(width, right ? roomRight : roomLeft);
       const tallest = room.bottom - room.top - 2 * GAP;
       const maxHeight = Math.max(0, vertical ? Math.min(cap, tallest) : tallest);
