@@ -14,7 +14,8 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
-import { firstWordOnScreen, isOnScreen } from './screen-words';
+import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
+import { watchScroller } from './scroller-watch';
 import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
@@ -302,8 +303,6 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
-/** How far one line of a mouse wheel scrolls vertical text. */
-const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
@@ -841,27 +840,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** The runs to mark before the section is drawn, as a range [from, to): those on screen and a screen's worth either side. */
   function runsOnScreen(runs: TextRun[]): [number, number] {
     if (!mounted || marksAtOnce()) return [0, runs.length];
-    const { scroller, view } = mounted;
-    const box = scroller.getBoundingClientRect();
-    const rectOf = (run: TextRun) => {
-      const parent = run.nodes[0]?.parentElement;
-      return parent ? blockOf(parent, view.content).getBoundingClientRect() : null;
-    };
-    const v = vertical.value;
-    // Along the block direction: the top in horizontal text, the right edge in vertical text.
-    const screen = v ? box.width : box.height;
-    const before = (rect: DOMRect | null) => !!rect && (v ? rect.left >= box.right + screen : rect.bottom <= box.top - screen);
-    const after = (rect: DOMRect | null) => !!rect && (v ? rect.right <= box.left - screen : rect.top >= box.bottom + screen);
-    let low = 0;
-    let high = runs.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (before(rectOf(runs[middle]!))) low = middle + 1;
-      else high = middle;
-    }
-    let to = low;
-    while (to < runs.length && !after(rectOf(runs[to]!))) to++;
-    return [low, to];
+    return runsNearScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: vertical.value }, runs);
   }
 
   /**
@@ -1390,62 +1369,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
-      // Progress follows scrolling at most once per frame.
-      let frame = 0;
-      // Vertical text is measured from its right edge, the browser's scroll position from the left one. When the
-      // scroller's height changes (a bar appears or goes), the columns reflow, the text gets wider, and the
-      // browser keeps the distance to the left edge: the view lands thousands of pixels from where it was. The
-      // offset before the change is put back, and the word in focus is brought into view again.
-      let lastOffset = 0;
-      // Across, a change of width (the phone turned on its side, and back) rewraps the lines. Safari keeps the scroll
-      // in px, which then shows a later page and leaves an open word's panel off screen (bug check, 4 Dec): the word
-      // in focus is brought back to the middle, else the first word on screen to where it was.
-      let lastWidth = scroller.clientWidth;
-      let seen: { span: HTMLElement; from: number } | null = null;
-      const noteFirstWord = () => {
-        const span = firstVisibleWord(words.spans);
-        seen = span ? { span, from: span.getBoundingClientRect().top - scroller.getBoundingClientRect().top } : null;
-      };
-      const keepAcross = () => {
-        const screen = scroller.getBoundingClientRect();
-        if (seen?.span.isConnected) axis().setOffset(scroller, axis().offset(scroller) + seen.span.getBoundingClientRect().top - screen.top - seen.from);
-        const focus = inFocus?.();
-        const box = focus?.isConnected ? focus.getBoundingClientRect() : null;
-        if (box && (box.top < screen.top || box.bottom > screen.bottom)) axis().setOffset(scroller, axis().offset(scroller) + box.top + box.height / 2 - (screen.top + screen.height / 2));
-      };
-      const resized =
-        typeof ResizeObserver === 'undefined'
-          ? null
-          : new ResizeObserver(() => {
-              const width = scroller.clientWidth;
-              const across = width !== lastWidth;
-              lastWidth = width;
-              if (!vertical.value) {
-                if (across && width > 0) keepAcross();
-                return;
-              }
-              axis().setOffset(scroller, lastOffset);
-              inFocus?.()?.scrollIntoView?.({ block: 'center' });
-            });
-      resized?.observe(scroller);
-      const onScroll = () => {
-        lastOffset = axis().offset(scroller);
-        frame ||= requestAnimationFrame(() => {
-          frame = 0;
+      const stopWatching = watchScroller(scroller, {
+        vertical: () => vertical.value,
+        firstWord: () => firstVisibleWord(words.spans),
+        ...(inFocus && { inFocus }),
+        onScrolled: () => {
           updateProgress();
           updatePart();
-          if (!vertical.value) noteFirstWord();
-        });
-      };
-      scroller.addEventListener('scroll', onScroll, { passive: true });
-      // A mouse wheel turns downwards; vertical text scrolls sideways, so the wheel pages it forward to the left.
-      const onWheel = (event: WheelEvent) => {
-        if (!vertical.value || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-        event.preventDefault();
-        const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? axis().screen(scroller) : 1;
-        axis().scrollBy(scroller, event.deltaY * unit);
-      };
-      scroller.addEventListener('wheel', onWheel, { passive: false });
+        },
+      });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
         repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
@@ -1457,14 +1389,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
       return () => {
         if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset() };
-        scroller.removeEventListener('scroll', onScroll);
-        resized?.disconnect();
-        scroller.removeEventListener('wheel', onWheel);
+        stopWatching();
         scroller.style.writingMode = '';
         delete scroller.dataset.writing;
         delete host.dataset.writing;
         delete host.dataset.chapterRows;
-        cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();
         stopChunks?.();
