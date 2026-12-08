@@ -4,7 +4,7 @@
  * the place.
  */
 import { signal } from '@preact/signals';
-import type { CopyPreview } from './backup';
+import type { CopyAnswer, CopyPreview } from './backup';
 import { modal } from './state';
 
 /** Where the place says what Save a copy and Open a copy did. */
@@ -15,7 +15,8 @@ export const CHANGES_MESSAGE = { place: 'copies', key: 'changes' } as const;
 /** A copy waiting for the reader's answer, shown before anything changes. */
 export const copyQuestion = signal<{
   preview: CopyPreview;
-  answer(open: boolean): void;
+  /** How to open it, or null to leave it. */
+  answer(open: CopyAnswer | null): void;
 } | null>(null);
 
 export function openCopies(): void {
@@ -23,8 +24,8 @@ export function openCopies(): void {
 }
 
 /** Show what opening the copy would do, in the place, and wait for the reader's answer. */
-export function askInCopies(preview: CopyPreview): Promise<boolean> {
-  copyQuestion.peek()?.answer(false);
+export function askInCopies(preview: CopyPreview): Promise<CopyAnswer | null> {
+  copyQuestion.peek()?.answer(null);
   modal.value = 'copies';
   return new Promise((resolve) => {
     copyQuestion.value = {

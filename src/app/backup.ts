@@ -15,7 +15,7 @@ import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { withStraightApostrophes } from '../vocab/apostrophes';
-import { planImport, type WordsHere } from '../vocab/newer-wins';
+import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
@@ -77,6 +77,7 @@ import {
   sayErrorInPlace,
   sayInPlace,
   type MessagePlace,
+  languageName,
   theme,
   THEME_KEY,
   type BookPosition,
@@ -142,7 +143,15 @@ export interface RestoreSummary {
   language?: string;
   /** The file held custom dictionary addresses, which a restore leaves out. */
   dictionariesSkipped: boolean;
+  /** The language whose words were replaced with the file's (story KW9), when the reader chose Replace. */
+  replaced?: string;
 }
+
+/**
+ * The reader's answer to a backup's preview: add from it, with their picks in the list of words with another level
+ * (language to picks, KW10), or replace one language's words with it (KW9).
+ */
+export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | { kind: 'replace'; language: string };
 
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
 export class BackupError extends Error {}
@@ -554,7 +563,7 @@ function inKnownLanguage(rows: unknown[]): unknown[] {
  * `words` counts the words the file gave a level (new here, or newer in the file); `kept` those it held another level
  * for that changed later here, and stay.
  */
-async function importWords(rows: unknown[]): Promise<{ words: number; languages: number; kept: number }> {
+async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ words: number; languages: number; kept: number }> {
   const valid = inKnownLanguage(rows).filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of valid) {
@@ -569,7 +578,18 @@ async function importWords(rows: unknown[]): Promise<{ words: number; languages:
     await vocabulary.load(language);
     // An older file may have "don’t" where words are now kept as "don't" (src/vocab/apostrophes.ts).
     const straight = withStraightApostrophes(languageRows, levelOrder).map((row): VocabRow => ({ language, ...row }));
-    const plan = planImport(language, straight, wordsHere(language), now);
+    if (answer?.kind === 'replace' && answer.language === language) {
+      const replace = planReplace(straight, wordsHere(language), vocabulary.saved(language), now);
+      if (replace.entries.length === 0) continue;
+      await vocabulary.set(language, replace.entries, { exact: true, dated: true });
+      words += replace.added + replace.changeLevel;
+      languages.add(language);
+      continue;
+    }
+    // Replace touches one language: the others in the file are left as they are.
+    if (answer?.kind === 'replace') continue;
+    const picks = answer?.picks?.get(language);
+    const plan = picks ? withPicks(language, planImport(language, straight, wordsHere(language), now), picks) : planImport(language, straight, wordsHere(language), now);
     kept += plan.keptHere;
     if (plan.rows.length === 0) continue;
     await vocabulary.importRows(plan.rows);
@@ -649,14 +669,15 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
  * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
-export function restoreBackup(data: unknown): Promise<RestoreSummary> {
+export function restoreBackup(data: unknown, answer?: CopyAnswer): Promise<RestoreSummary> {
   // What a restore changes is not the reader's own use (see use-record.ts).
-  return withoutCounting(() => restore(data));
+  return withoutCounting(() => restore(data, answer));
 }
 
-async function restore(data: unknown): Promise<RestoreSummary> {
+async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSummary> {
+  const replaced = answer?.kind === 'replace' ? { replaced: answer.language } : {};
   if (Array.isArray(data)) {
-    return { kind: 'words', ...(await importWords(data)), phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
+    return { kind: 'words', ...(await importWords(data, answer)), ...replaced, phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
   if (data.backup !== 1) throw new BackupError('That backup was made by a newer or different version of HiLight and cannot be read here.');
@@ -664,7 +685,8 @@ async function restore(data: unknown): Promise<RestoreSummary> {
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {
     kind: 'backup',
-    ...(await importWords(Array.isArray(data.words) ? data.words : [])),
+    ...(await importWords(Array.isArray(data.words) ? data.words : [], answer)),
+    ...replaced,
     // A file made before phrases existed has no field: nothing to merge.
     phrases: await phraseStore.importRows(Array.isArray(data.phrases) ? data.phrases : []),
     // Notes are joined to the notes here: a word with a different note keeps both texts.
@@ -721,6 +743,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.kind === 'words') {
     return summary.words === 0 ? 'No new words were found in that file.' : `Imported ${plural(summary.words, 'word')}.`;
   }
+  if (summary.replaced !== undefined) return `Your ${languageName(summary.replaced)} words now match the backup. Undo it under Changes.`;
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));
@@ -866,6 +889,10 @@ export interface LanguagePreview {
   /** Known words here before and after. */
   knownBefore: number;
   knownAfter: number;
+  /** Words with another level in the backup than here, each with both sides (KW10): the reader may pick per word. */
+  clashes: Clash[];
+  /** What replacing this language's words with the backup's would do (KW9). */
+  replace: { changeLevel: number; added: number; removed: number; knownAfter: number };
 }
 
 /** What a copy is and what opening it would do, shown before anything changes (story KW3). */
@@ -881,8 +908,8 @@ export interface CopyPreview {
   lastChangeHere?: number;
 }
 
-/** The reader's answer to a preview: open it, or not. */
-export type AskToOpen = (preview: CopyPreview) => Promise<boolean>;
+/** The reader's answer to a preview: how to open it, or null to leave it. */
+export type AskToOpen = (preview: CopyPreview) => Promise<CopyAnswer | null>;
 
 function wordRowsOf(data: unknown): VocabRow[] {
   const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
@@ -916,7 +943,25 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
       if (was === known && row.level !== known) knownAfter--;
       else if (was !== known && row.level === known) knownAfter++;
     }
-    languages.push({ language, inCopy: new Set(languageRows.map((r) => here.key(r.word))).size, here: saved.length, added: plan.added, newer: plan.newer, keptHere: plan.keptHere, knownBefore, knownAfter });
+    const replace = planReplace(languageRows, here, saved, now);
+    let knownReplaced = knownBefore;
+    for (const entry of replace.entries) {
+      const was = here.level(entry.word);
+      if (was === known && entry.level !== known) knownReplaced--;
+      else if (was !== known && entry.level === known) knownReplaced++;
+    }
+    languages.push({
+      language,
+      inCopy: new Set(languageRows.map((r) => here.key(r.word))).size,
+      here: saved.length,
+      added: plan.added,
+      newer: plan.newer,
+      keptHere: plan.keptHere,
+      knownBefore,
+      knownAfter,
+      clashes: plan.clashes,
+      replace: { changeLevel: replace.changeLevel, added: replace.added, removed: replace.removed, knownAfter: knownReplaced },
+    });
   }
   const created = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
   const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
@@ -949,11 +994,12 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
     if (!Array.isArray(data) && (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number')) throw new BackupError(NOT_A_BACKUP);
     const preview = ask ? await previewCopy(data) : null;
-    if (ask && preview && !(await ask(preview))) return false;
+    const answer = ask && preview ? await ask(preview) : undefined;
+    if (answer === null) return false;
     const before = await levelsBefore(data);
     let summary: RestoreSummary;
     try {
-      summary = await restoreBackup(data);
+      summary = await restoreBackup(data, answer);
     } catch (error) {
       // A restore stopped halfway leaves no word changed.
       await putLevelsBack(before);
@@ -968,7 +1014,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     if (changed.length > 0) {
       const savedAt = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
       const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
-      const cause = { kind: 'copy' as const, ...(Number.isFinite(savedAt) && { savedAt }), ...(device && { device }) };
+      const cause = { kind: 'copy' as const, ...(Number.isFinite(savedAt) && { savedAt }), ...(device && { device }), ...(summary.replaced !== undefined && { replace: true }) };
       const ids = await Promise.all(
         changed.map(({ language, previous }) => {
           const now = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
@@ -1020,9 +1066,11 @@ async function putLevelsBack(before: SavedLevels): Promise<void> {
 /** Per language, the words whose level differs from `before`, each with its level there (0: not saved). */
 function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level }[] }[] {
   return [...before].flatMap(([language, levels]) => {
-    const previous = vocabulary.saved(language)
-      .filter(({ word, level }) => levels.get(word) !== level)
-      .map(({ word }) => ({ word, level: levels.get(word) ?? 0 }));
+    const now = vocabulary.saved(language);
+    const previous = now.filter(({ word, level }) => levels.get(word) !== level).map(({ word }) => ({ word, level: levels.get(word) ?? 0 }));
+    // A word that is gone now (Replace removes words the backup does not hold) had its level before.
+    const kept = new Set(now.map(({ word }) => word));
+    for (const [word, level] of levels) if (!kept.has(word)) previous.push({ word, level });
     return previous.length > 0 ? [{ language, previous }] : [];
   });
 }

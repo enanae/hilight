@@ -148,6 +148,61 @@ describe('Backups', () => {
     expect(vocabulary.level('es', 'casa')).toBe(1);
   });
 
+  it('lists words with another level, and the reader picks which level each keeps (KW10)', async () => {
+    const now = Date.now();
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'luna', level: 2 }]);
+    render(<CopiesPlace />);
+    choose(
+      copy([
+        { language: 'es', word: 'casa', level: 2, changed: now + 60_000 },
+        { language: 'es', word: 'luna', level: 1, changed: now - 86_400_000 },
+      ]),
+    );
+    await screen.findByRole('button', { name: 'Add from this backup' });
+    expect(screen.getByText('2 words have another level in the backup · Spanish')).toBeTruthy();
+    const pressed = () => [...document.querySelectorAll('.copies-clash')].map((c) => `${c.querySelector('.copies-clash-word')!.textContent}:${c.querySelector('[aria-pressed="true"] .cell-detail')!.textContent}`);
+    expect(pressed()).toEqual([expect.stringMatching(/^casa:In the backup/), expect.stringMatching(/^luna:On this computer/)]);
+    // The reader keeps luna from the backup too: the counts above follow.
+    const luna = document.querySelectorAll('.copies-clash')[1]!;
+    fireEvent.click(luna.querySelector('[aria-pressed="false"]')!);
+    expect(screen.getByText('2 words take the backup’s level, as counted above.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add from this backup' }));
+    await waitFor(() => expect(vocabulary.level('es', 'luna')).toBe(1));
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+  });
+
+  it('replaces one language’s words only after asking with numbers, and Undo brings them back (KW9)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'sol', level: 2 }]);
+    await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
+    render(<CopiesPlace />);
+    choose(
+      copy(
+        [
+          { language: 'es', word: 'casa', level: 3 },
+          { language: 'es', word: 'gato', level: 1 },
+          { language: 'fr', word: 'chien', level: 1 },
+        ],
+        { created: new Date(Date.UTC(2026, 9, 13, 8)).toISOString() },
+      ),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace my words with this backup…' }));
+    // Two languages in the backup: which one first.
+    fireEvent.click(await screen.findByRole('button', { name: 'Spanish' }));
+    expect(screen.getByText('Replace your Spanish words with the backup from 13 Oct?')).toBeTruthy();
+    expect(document.querySelector('.copies-replace-facts')?.textContent).toMatch(/^1 word changes level\. 1 word from the backup is added\. 1 word you added since is removed\. Known: \d+ → \d+\.$/);
+    expect(screen.getByText(/Your French words are not touched\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Replace with 13 Oct' }));
+    await waitFor(() => expect(said()).toBe('Your Spanish words now match the backup. Undo it under Changes.'));
+    expect([vocabulary.level('es', 'casa'), vocabulary.level('es', 'gato'), vocabulary.level('es', 'sol')]).toEqual([3, 1, 0]);
+    expect([vocabulary.level('fr', 'chat'), vocabulary.level('fr', 'chien')]).toEqual([2, 0]);
+    expect(await screen.findByText('Words replaced with the 13 Oct backup')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo 3' }));
+    await waitFor(() => expect(vocabulary.level('es', 'sol')).toBe(2));
+    expect([vocabulary.level('es', 'casa'), vocabulary.level('es', 'gato')]).toEqual([1, 0]);
+    await vocabulary.set('fr', [{ word: 'chat', level: 0 }]);
+  });
+
   it('adds from a copy, keeps the change in Changes, and its Undo asks with numbers', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     render(<CopiesPlace />);

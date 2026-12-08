@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planImport, type WordsHere } from '../src/vocab/newer-wins';
+import { planImport, planReplace, withPicks, type WordsHere } from '../src/vocab/newer-wins';
 import { deviceKindOf, withArticle, isDeviceKind } from '../src/app/device-kind';
 import { backupFileName } from '../src/app/backup';
 import type { Level, VocabRow } from '../src/types';
@@ -51,6 +51,47 @@ describe('planImport (story KW1: the level that changed last is kept)', () => {
     const plan = planImport('es', [row('corre', 2, NOW - 3 * DAY), row('corrió', 5, NOW - DAY), row('correr', 1)], here({}, { corre: 'correr', corrió: 'correr' }), NOW);
     expect(plan.rows).toEqual([row('correr', 5, NOW - DAY)]);
     expect(plan.added).toBe(1);
+  });
+});
+
+describe('words with another level (story KW10)', () => {
+  const words = { casa: { level: 2 as Level, changed: NOW - DAY }, perro: { level: 3 as Level, changed: NOW - 3 * DAY } };
+  const rows = [row('casa', 5, NOW - 2 * DAY), row('perro', 1, NOW - DAY), row('gato', 1)];
+
+  it('lists each word with another level, with both sides and the one the newer change keeps', () => {
+    const plan = planImport('es', rows, here(words), NOW);
+    expect(plan.clashes).toEqual([
+      { word: 'casa', copy: { level: 5, changed: NOW - 2 * DAY }, here: { level: 2, changed: NOW - DAY }, kept: 'here' },
+      { word: 'perro', copy: { level: 1, changed: NOW - DAY }, here: { level: 3, changed: NOW - 3 * DAY }, kept: 'copy' },
+    ]);
+  });
+
+  it('the reader can pick the other side of each, and the counts follow', () => {
+    const plan = withPicks('es', planImport('es', rows, here(words), NOW), new Map([['casa', 'copy'], ['perro', 'here']] as const));
+    expect(plan).toMatchObject({ added: 1, newer: 1, keptHere: 1 });
+    expect(plan.rows.map((r) => `${r.word}:${r.level}`).sort()).toEqual(['casa:5', 'gato:1']);
+  });
+});
+
+describe('planReplace (story KW9: replace one language with a backup)', () => {
+  it('gives every word the backup holds its level there, and removes words the backup does not hold', () => {
+    const words = { casa: { level: 2 as Level, changed: NOW - DAY }, perro: { level: 1 as Level }, sol: { level: 5 as Level } };
+    const plan = planReplace([row('casa', 5, NOW - 2 * DAY), row('perro', 1), row('gato', 3, NOW - DAY)], here(words), [
+      { word: 'casa', level: 2 },
+      { word: 'perro', level: 1 },
+      { word: 'sol', level: 5 },
+    ], NOW);
+    expect(plan).toMatchObject({ changeLevel: 1, added: 1, removed: 1 });
+    expect(plan.entries).toEqual([
+      { word: 'casa', level: 5, changed: NOW - 2 * DAY },
+      { word: 'gato', level: 3, changed: NOW - DAY },
+      { word: 'sol', level: 0 },
+    ]);
+  });
+
+  it('a form here of a word the backup holds is not removed', () => {
+    const plan = planReplace([row('correr', 5)], here({ correr: { level: 5 } }, { corrió: 'correr' }), [{ word: 'corrió', level: 5 }], NOW);
+    expect(plan).toMatchObject({ changeLevel: 0, added: 0, removed: 0, entries: [] });
   });
 });
 

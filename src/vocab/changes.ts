@@ -21,7 +21,7 @@ export const KEEP_CHANGES_MS = 30 * 24 * 60 * 60 * 1000;
 /** What made the change, in the reader's terms. */
 export type ChangeCause =
   /** A copy of the reader's words was opened here: when it was saved, and on what kind of device. */
-  | { kind: 'copy'; savedAt?: number; device?: string }
+  | { kind: 'copy'; savedAt?: number; device?: string; replace?: boolean }
   /** Printed forms now listed under their dictionary form: one word's (`into`, `forms`), or several words'. `kept` says which level stayed. */
   | {
       kind: 'forms';
