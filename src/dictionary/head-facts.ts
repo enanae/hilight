@@ -1,7 +1,8 @@
 /**
  * What a dictionary prints next to a noun, read from the headword line of the language's section of its Wiktionary
  * page (word panel round, story WP4): its gender, which gives the article the low word panel sets before it ("la
- * casa", "die Ausnahme"), its plural (German: "· plural Ausnahmen"), and a Korean word's hanja ("후회(後悔)").
+ * casa", "die Ausnahme"), its plural (German: "· plural Ausnahmen"), a Korean word's hanja ("후회(後悔)"), a Polish verb's
+ * aspect partner ("· perfective zrobić") and an Arabic word's root ("· ك ت ب").
  */
 import { sectionRoot } from './wiktionary-page';
 
@@ -13,14 +14,19 @@ export interface HeadFacts {
   genders: Gender[];
   plural: string | null;
   hanja: string | null;
+  /** A Polish verb's aspect partner: "perfective zrobić" for robić. Missing in facts kept before it was read. */
+  partner?: { aspect: 'perfective' | 'imperfective'; word: string } | null;
+  /** An Arabic word's root letters, from the section's root box: "ك ت ب". */
+  root?: string | null;
 }
 
-const GENDER_TITLES: Record<string, Gender> = {
-  'masculine gender': 'm',
-  'feminine gender': 'f',
-  'neuter gender': 'n',
-  'common gender': 'c',
-};
+/** A gender abbreviation's title starts with its gender: "masculine gender", Polish "masculine inanimate gender". */
+const GENDER_WORDS: Record<string, Gender> = { masculine: 'm', feminine: 'f', neuter: 'n', common: 'c' };
+
+function genderOf(title: string | null): Gender | undefined {
+  if (!title || !/\bgender$/.test(title)) return undefined;
+  return GENDER_WORDS[title.split(' ')[0] ?? ''];
+}
 
 function headingText(element: Element): string | null {
   if (/^H[2-6]$/.test(element.tagName)) return element.textContent?.trim() ?? '';
@@ -46,6 +52,8 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
   if (!root) return [];
   const facts: HeadFacts[] = [];
   let heading = '';
+  // The root box stands once in the section, beside the first headword (ar-rootbox: a link to the root's appendix page).
+  const rootLetters = root.querySelector('a[title^="Appendix:Arabic roots/"]')?.textContent?.trim() || null;
   for (const element of root.children) {
     const text = headingText(element);
     if (text !== null) {
@@ -54,9 +62,12 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
     }
     const line = element.querySelector('.headword-line') ?? (element.querySelector('.headword') ? element : null);
     if (!line) continue;
-    const genders = [...line.querySelectorAll('.gender abbr')].map((abbr) => GENDER_TITLES[abbr.getAttribute('title') ?? '']).filter((g): g is Gender => g !== undefined);
+    const genders = [...line.querySelectorAll('.gender abbr')].map((abbr) => genderOf(abbr.getAttribute('title'))).filter((g): g is Gender => g !== undefined);
     const plural = line.querySelector('b.p-form-of')?.textContent?.trim() || labelledForm(line, 'plural');
-    facts.push({ partOfSpeech: heading, genders, plural: plural || null, hanja: labelledForm(line, 'hanja') });
+    const perfective = labelledForm(line, 'perfective');
+    const imperfective = perfective ? null : labelledForm(line, 'imperfective');
+    const partner = perfective ? { aspect: 'perfective' as const, word: perfective } : imperfective ? { aspect: 'imperfective' as const, word: imperfective } : null;
+    facts.push({ partOfSpeech: heading, genders, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters });
   }
   return facts;
 }

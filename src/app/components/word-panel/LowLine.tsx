@@ -35,6 +35,8 @@ export interface LowFacts {
   plural?: string | null;
   /** A Korean word's hanja, in brackets after it, as Korean print sets them: 후회(後悔). */
   hanja?: string | null;
+  /** What a dictionary prints after the word: a Polish noun's gender, a Polish verb's aspect partner, an Arabic root. */
+  after?: string | null;
 }
 
 /** The row of small buttons under the line (WP2): Listen, Translate the sentence and Fix. */
@@ -125,6 +127,11 @@ export function LowLine(props: {
         {run === null && facts.plural && (
           <span class="word-panel-low-plural book-lang" lang={lang}>
             · plural {facts.plural}
+          </span>
+        )}
+        {run === null && facts.after && (
+          <span class="word-panel-low-plural book-lang" lang={lang} dir="auto">
+            · {facts.after}
           </span>
         )}
         {run !== null ? (
