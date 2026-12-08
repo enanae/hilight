@@ -624,6 +624,11 @@
 .book-host {
   /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
   translate: var(--hl-page-shift, none);
+  /* Back as the column leaves, with its time and curve (motion.css 1). */
+  transition: translate var(--dur-leave) var(--ease-leave);
+}
+/* Aside as the column comes in, with its time and curve. */
+.book-host[style*='--hl-page-shift'] {
   transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* While a column's edge is dragged the page moves with the pointer, not 0.3 s behind it. */

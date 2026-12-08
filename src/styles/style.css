@@ -451,6 +451,10 @@ input[type='range'] {
   right: 32px;
   /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
   translate: var(--hl-block-shift, none);
+  /* Back as the column leaves, and aside as it comes in, each with the column's time and curve (motion.css 1). */
+  transition: translate var(--dur-leave) var(--ease-leave);
+}
+.epub-scroller[data-writing='vertical-rl'][style*='--hl-block-shift'] {
   transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
