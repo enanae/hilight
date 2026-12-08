@@ -107,7 +107,8 @@ export async function fetchWordHistory(language: string, word: string, signal?: 
 }
 
 /** Head facts kept on the device (WP4), newest last; a word with none is kept as an empty list. About 60 bytes each. */
-const FACTS_KEY = 'hilight-head-facts-1';
+// -2 since the Polish aspect partner and the Arabic root were read too.
+const FACTS_KEY = 'hilight-head-facts-2';
 const KEEP_FACTS = 2000;
 
 function readFacts(): Record<string, HeadFacts[]> {
