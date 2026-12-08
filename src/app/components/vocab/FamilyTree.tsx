@@ -332,7 +332,8 @@ interface CircleProps {
 
 /** One word of the tree: the word with the shared part in bold, for Korean its Hanja, and a short meaning. */
 function Circle({ place, radius, relative, family, data, language, met, centre = false, pressed, onPress }: CircleProps): JSX.Element {
-  const hanja = data.kind === 'syllables' ? relative.h : undefined;
+  // Each circle's hanja only for a reader who reads them (WP2); the panel under the tree still says what the family shares.
+  const hanja = data.kind === 'syllables' && showsHanja.value === true ? relative.h : undefined;
   return (
     <button
       type="button"

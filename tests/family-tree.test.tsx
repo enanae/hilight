@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
 import type { RootsData } from '../src/families/families';
 import { KOREAN, SPANISH } from './family-fixtures';
+import { showsHanja } from '../src/app/state';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  showsHanja.value = null;
+});
 
 function renderTree(props: Partial<Parameters<typeof FamilyTree>[0]> = {}) {
   const onOpenEntry = vi.fn();
@@ -83,7 +87,8 @@ describe('a word\'s family tree', () => {
 });
 
 describe('a Korean family tree', () => {
-  it('shows each word\'s Hanja, and leads through a relative\'s other syllable to that family, with a trail back', () => {
+  it('shows each word\'s Hanja to a reader who reads them, and leads through a relative\'s other syllable to that family, with a trail back', () => {
+    showsHanja.value = true;
     renderTree({ data: KOREAN, word: '학교', language: 'ko', isMet: () => true });
     expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('학 學');
     expect(circle('학생').querySelector('.vb-node-hanja')?.textContent).toBe('學生');
@@ -97,6 +102,13 @@ describe('a Korean family tree', () => {
     fireEvent.click(screen.getByRole('button', { name: '학교' }));
     expect(circle('학교').classList.contains('vb-node-centre')).toBe(true);
     expect(screen.queryByRole('navigation', { name: 'Families you looked at' })).toBeNull();
+  });
+});
+
+describe("a Korean tree for a reader who doesn't read hanja", () => {
+  it('shows no hanja in the circles', () => {
+    renderTree({ data: KOREAN, word: '학교', language: 'ko', isMet: () => true });
+    expect(circle('학생').querySelector('.vb-node-hanja')).toBeNull();
   });
 });
 
