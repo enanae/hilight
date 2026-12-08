@@ -159,102 +159,6 @@ textarea {
   border-color: transparent;
 }
 
-/* --- Lists: rounded inset groups (Ane, 6 Dec: "I really liked the design of these edges") ---
-   A list is a card of the page's paper with 12 px corners, inset 16 px from the edges, on the desk tone. Its heading
-   (a day, a part) stands above the card, outside it, in small grey type. Between rows a thin line that starts where
-   the row's text starts. */
-
-/* Vocabulary: the list scrolls on the desk tone; each day is a card. */
-.vocab-panel > .vocab-scroll.vt-paper {
-  background: var(--desk);
-}
-.vocab-panel .vt-day-head {
-  padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
-  border-bottom: none;
-  background: var(--desk);
-}
-.vocab-panel .vb-list {
-  margin: 0 var(--space-6);
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-}
-.vocab-panel .vb-list > .vb-row {
-  position: relative;
-  border-bottom: none;
-}
-.vocab-panel .vb-list > .vb-row + .vb-row::before,
-.toc-list > .toc-entry + .toc-entry > .toc-row::before,
-.contents-group > .contents-line + .contents-line::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-6);
-  height: 1px;
-  background: var(--separator);
-  content: '';
-  pointer-events: none;
-}
-@media (min-resolution: 2dppx) {
-  .vocab-panel .vb-list > .vb-row + .vb-row::before,
-  .toc-list > .toc-entry + .toc-entry > .toc-row::before,
-  .contents-group > .contents-line + .contents-line::before {
-    transform: scaleY(0.5);
-    transform-origin: top;
-  }
-}
-
-/* Contents: the chapters are one card. */
-.toc-list {
-  background: var(--desk);
-}
-.toc-list > .toc-entry {
-  background: var(--paper);
-}
-.toc-list > .toc-entry:first-child {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-.toc-list > .toc-entry:last-child {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.toc-list > .toc-entry > .toc-row,
-.toc-list > .toc-entry.here > .toc-row {
-  margin-inline: 0;
-  position: relative;
-  /* The text set in from the card's edge, as Settings' rows (open points P3: the padding was lost with the mark). */
-  padding-inline: var(--space-6);
-  border-top: none;
-}
-
-/* Settings' contents page: each part is a card under its heading. */
-.contents-group > .contents-line {
-  position: relative;
-  padding-inline: var(--space-6);
-  border-bottom: none;
-  background: var(--paper);
-}
-.contents-group > .contents-heading + .contents-line {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-.contents-group > .contents-line:last-child {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.contents-group > .contents-heading {
-  padding-inline: var(--space-6);
-}
-/* The keyboard's ring inside the row: drawn outside, the next row's paper covered its lower edge on a laptop. */
-.contents-group > .contents-line:focus-visible {
-  outline-offset: -2px;
-}
-.book-page-body.contents {
-  background: var(--desk);
-}
-.toc-list > .toc-entry:is(:first-child, :last-child) { overflow: hidden; }
-
 /* --- Undo: one look everywhere (R18 Q6): a small filled capsule, 32 px drawn (44 px to the finger where the button
    has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages and Sort.
    --- */
@@ -271,22 +175,6 @@ textarea {
   color: var(--text);
   font-size: var(--text-base);
   font-weight: 600;
-}
-
-/* R19: a field's own input sits on the field's fill, not a second fill inside it (a square strip in the Diary search). */
-.diary-search input {
-  background-color: transparent;
-}
-/* R19: the Settings contents page is on the desk tone all the way down and under the scrollbar's room, not a paper
-   band under its last card and a paper strip down its right edge. */
-.settings-book .modal-body:has(> .book-page[data-page='contents']) {
-  background: var(--desk);
-}
-/* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
-.toc-panel:not(.open),
-.reader-area.open ~ .toc-panel:not(.open),
-.vocab-panel:not(.open) {
-  box-shadow: none;
 }
 
 /* === One button family (R19 walkthrough, Q6, 6 Dec) ===
@@ -389,18 +277,6 @@ textarea {
 .key-chip {
   border-color: transparent;
   background-color: var(--fill);
-}
-
-/* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
-   the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
-.toc-panel > .toc-list.toc-list {
-  padding-top: var(--space-6);
-  background: var(--desk);
-}
-/* The soft fill, not the stronger one: the grey "You are here" and pages keep 4.5:1 on it (4.0 to 4.3:1 before). */
-.toc-list > .toc-entry.here > .toc-row.toc-row {
-  background: var(--fill);
-  box-shadow: none;
 }
 
 /* --- A link on a line of its own wears the soft button look (open points P5, Ane 7 Dec): ink, no underline. A link

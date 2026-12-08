@@ -418,8 +418,7 @@
   background: var(--desk);
   border-bottom: 1px solid var(--border-control);
 }
-.frame-page:not(.vocab-panel) > .frame-body,
-.toc-panel > .toc-list {
+.frame-page:not(.vocab-panel) > .frame-body {
   background: var(--paper);
 }
 .frame-page:not(.vocab-panel) > .frame-last {
@@ -487,4 +486,10 @@
     min-height: 52px;
     padding-top: 6px;
   }
+}
+/* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
+.toc-panel:not(.open),
+.reader-area.open ~ .toc-panel:not(.open),
+.vocab-panel:not(.open) {
+  box-shadow: none;
 }
