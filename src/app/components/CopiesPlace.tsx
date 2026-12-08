@@ -9,6 +9,7 @@ import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
 import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
+import { backupNotes } from '../backup-settings';
 import { levelName as nameOfLevel } from './LevelMark';
 import type { Level } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
@@ -81,12 +82,42 @@ function CopiesMain(): JSX.Element {
           />
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
-        <p class="ink-note">
-          {`A backup holds your words, phrases, notes, practice and books, with your place in each. It is saved by you and never uploaded.${sendsCopies() ? ' On a phone, Back up now goes straight on to Send: email it to yourself, or put it in your cloud drive.' : ''}`}
-        </p>
+        <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each. It is saved by you and never uploaded.`}</p>
       </BookSection>
+      <MoveSection onSave={save} />
       <ChangesSection />
     </div>
+  );
+}
+
+/** What a backup holds, as the reader chose in Settings (KW15). */
+function holdsText(): string {
+  const parts = ['your words', 'phrases', ...(backupNotes.value ? ['notes'] : []), 'practice'];
+  return `${parts.join(', ')} and books`;
+}
+
+/**
+ * Moving to another device, for new-phone day (story KW13): three steps, and Back up now that sends on a phone (the
+ * share sheet, so the reader never needs that word). Before the old phone is reset.
+ */
+function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
+  const phone = sendsCopies();
+  return (
+    <BookSection title="Move to another device">
+      <ol class="copies-move-steps">
+        <li>{phone ? 'Back up and send: email it to yourself, or save it in iCloud Drive, Google Drive or AirDrop.' : 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.'}</li>
+        <li>On the other device, open HiLight and tap Restore from backup.</li>
+        <li>Do this before you reset the old device.</li>
+      </ol>
+      {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}
+      {phone && (
+        <div class="copies-actions">
+          <button type="button" class="btn btn-secondary" onClick={onSave}>
+            Back up and send
+          </button>
+        </div>
+      )}
+    </BookSection>
   );
 }
 

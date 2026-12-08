@@ -25,6 +25,7 @@ import { undoSet, vocabulary } from '../../../vocab/vocabulary';
 import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
 import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
+import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
 import { UNKNOWN, type Level } from '../../../types';
 import { usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, CardSection, SmallAction } from './parts';
@@ -69,6 +70,10 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
           </div>
           <PlacedMessage place="data" itemKey="copy" class="data-row-message" />
         </div>
+        {/* What a backup holds and the reminder are chosen here; saving and opening are in Backups (story KW15). */}
+        <BookSwitch label="Remind me to back up" hint="Once a week, when many words changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
+        <BookSwitch label="Backups hold my notes" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
+        <BookSwitch label="Backups hold my reading times" hint="When and how long you read, from the reading log" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
       <ForgetCard />
     </div>
