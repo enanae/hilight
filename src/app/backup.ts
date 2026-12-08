@@ -16,7 +16,7 @@ import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { withStraightApostrophes } from '../vocab/apostrophes';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
-import { deviceHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
+import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { notes } from '../notes/notes';
@@ -811,7 +811,7 @@ export async function downloadBackup(options: BackupOptions = { withBooks: true 
     const { backup, file } = await copyFile(options);
     download(file);
     backupMade();
-    notice(describeBackup(backup, file.name), at);
+    notice(`${downloadsHere()} ${describeBackup(backup, file.name)}`, at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure('Could not create the backup file.', at);
@@ -864,7 +864,8 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
   }
   download(file);
   backupMade();
-  notice(withSize(describeBackup(backup, file.name), file.size), at);
+  // Where it went (R16 D3), then what it holds.
+  notice(`${downloadsHere()} ${withSize(describeBackup(backup, file.name), file.size)}`, at);
 }
 
 /** "… holds 25 words, 1 phrase, 2 notes and 6 books (4.2 MB)." */

@@ -55,3 +55,13 @@ export function deviceHere(kind: DeviceKind = thisDevice()): string {
 export function sendsCopies(kind: DeviceKind = thisDevice()): boolean {
   return kind === 'iPhone' || kind === 'iPad' || kind === 'Android phone' || kind === 'Android tablet';
 }
+
+/**
+ * Where a downloaded file lands, as the reader finds it (R16 D3): the Files app's Downloads on an iPhone or iPad, the
+ * Downloads folder elsewhere. A browser set to ask where to save puts it where the reader chose.
+ */
+export function downloadsHere(kind: DeviceKind = thisDevice()): string {
+  if (kind === 'iPhone' || kind === 'iPad') return 'Saved in the Files app, in Downloads.';
+  if (kind === 'Android phone' || kind === 'Android tablet') return 'Saved in Downloads.';
+  return 'Saved in your Downloads folder.';
+}

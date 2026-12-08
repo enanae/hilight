@@ -261,7 +261,8 @@ export async function backupSaysWhatItSaved(ctx) {
   await page.clickButton('Back up now', { within: '.copies-place' });
   // Said under the buttons (round A, MA4), not as a toast.
   const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent, { message: 'the backup notice' });
-  assert.match(notice, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases, 0 notes and 1 book \(\d+ KB\)\.$/);
+  // Where it went first (R16 D3).
+  assert.match(notice, /^Saved in (the Files app, in Downloads|Downloads|your Downloads folder)\. HiLight words, .+, \d{1,2} \w{3} \d{4}\.json holds 2 words, 0 phrases, 0 notes and 1 book \(\d+ KB\)\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
   await page.settled({ atLeast: 300 });
