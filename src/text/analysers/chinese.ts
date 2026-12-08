@@ -42,6 +42,9 @@
  *
  * Names are not in the dictionary, so 骆闻舟 comes out as 骆, 闻, 舟, each a
  * known single character.
+ *
+ * Lindera cuts a run of characters into the fewest dictionary words, rare or not; once the word counts are
+ * loaded, each run is split again by how often its words are used (chinese-words.ts).
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -49,8 +52,9 @@ import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
-import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer } from './lindera';
-import { glossOfSenses, pinyinWithToneMarks } from './pinyin';
+import { chineseWords, loadChineseWords, resplit } from './chinese-words';
+import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
+import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf, zhuyinOf } from './zhuyin';
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
@@ -66,6 +70,17 @@ const MAX_GLOSS = 120;
  */
 export function glossOf(senseColumns: readonly string[]): string | undefined {
   return glossOfSenses(senseColumns.join(',').split('/'), MAX_SENSES, MAX_GLOSS);
+}
+
+/**
+ * Every sense of a CC-CEDICT entry, for the word's Definitions (first-page check, 8 Dec 2026): the gloss keeps only
+ * the first few, and a word's other uses come later in its entry (被 "quilt", then "by", the passive; 頭 "head", then
+ * the classifier for livestock). Undefined when the gloss already holds them all.
+ */
+export function allSensesOf(senseColumns: readonly string[]): string[] | undefined {
+  const senses = shownSenses(senseColumns.join(',').split('/'));
+  const gloss = glossOf(senseColumns) ?? '';
+  return senses.length > gloss.split('; ').length ? senses : undefined;
 }
 
 /** What the single-character table gives one character: the token fields it sets. */
@@ -110,6 +125,9 @@ export function readingText(numbered: string): string {
 /** A table reading, one tone-marked syllable per character ("diàn"), written as the reader chose. */
 const characterReading = (marked: string) => (chineseReading() === 'pinyin' ? marked : readingText(numberedOf(marked)));
 
+/** The table's first (commonest) reading of a character, tone-marked. */
+const firstReading = (entry: HanziEntry) => entry.gloss.split('\n')[0]?.split('\t')[0] ?? '';
+
 /** The table's entry for a character, its readings written as the reader chose. */
 function writtenEntry(entry: HanziEntry): HanziEntry {
   if (chineseReading() === 'pinyin') return entry;
@@ -146,7 +164,11 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   const lemma = (form: string) => normalizeWord(form, 'zh');
   if ([...text].length === 1) {
     const entry = table?.get(text);
-    return { text, isWord: true, ...(entry && writtenEntry(entry)), lemma: lemma(characterForm(text, entry)) };
+    const token: Token = { text, isWord: true, ...(entry && writtenEntry(entry)), lemma: lemma(characterForm(text, entry)) };
+    // The table keeps a short gloss per reading; the analyser's entry has all the senses of the reading it chose.
+    const senses = !piece.is_unknown && entry && firstReading(entry) === pinyinWithToneMarks(field(piece, 4) ?? '') ? allSensesOf(piece.details.slice(7)) : undefined;
+    if (senses) token.senses = senses;
+    return token;
   }
   const token: Token = { text, isWord: true, lemma: lemma(text) };
   if (piece.is_unknown) return token;
@@ -154,6 +176,8 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (pinyin) token.reading = readingText(pinyin);
   const gloss = glossOf(piece.details.slice(7));
   if (gloss) token.gloss = gloss;
+  const senses = allSensesOf(piece.details.slice(7));
+  if (senses) token.senses = senses;
   const traditional = field(piece, 5);
   if (traditional && traditional !== text) token.lookup = traditional;
   const saved = chineseScript() === 'traditional' ? traditional : field(piece, 6);
@@ -167,9 +191,14 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
  * take their entry from `table` when given.
  */
 export function chineseTokens(text: string, pieces: readonly LinderaPiece[], table?: HanziTable): Token[] {
+  return placedTokens(text, place(text, pieces), table);
+}
+
+/** Tokens from pieces already placed in the text (see chineseTokens). */
+function placedTokens(text: string, placed: readonly Placed[], table?: HanziTable): Token[] {
   const tokens: Token[] = [];
   let position = 0;
-  for (const { start, end, piece } of place(text, pieces)) {
+  for (const { start, end, piece } of placed) {
     if (start > position) tokens.push({ text: text.slice(position, start), isWord: false });
     const pieceText = text.slice(start, end);
     tokens.push(/\p{L}/u.test(pieceText) ? wordToken(pieceText, piece, table) : { text: pieceText, isWord: false });
@@ -183,7 +212,10 @@ export function chineseTokens(text: string, pieces: readonly LinderaPiece[], tab
 export function chineseAnalyser(tokenizer: LinderaTokenizer, table?: HanziTable): Analyser {
   return {
     tokenize(text) {
-      return chineseTokens(text, readPieces(tokenizer, text), table);
+      // Once the word counts are loaded, runs of characters are split again by them (chinese-words.ts).
+      const placed = place(text, readPieces(tokenizer, text));
+      const words = chineseWords();
+      return placedTokens(text, words ? resplit(text, placed, tokenizer, words) : placed, table);
     },
   };
 }
@@ -201,6 +233,8 @@ async function loadHanziTable(): Promise<HanziTable | undefined> {
 /** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
 export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const tablePromise = loadHanziTable();
+  // Without the counts (offline before they were ever fetched), lindera's own split is used.
+  const wordsPromise = loadChineseWords();
   const bytes = await download(wasmUrl, onProgress);
   const lindera = await import('lindera-wasm-cc-cedict-web');
   await lindera.default({ module_or_path: bytes });
@@ -209,5 +243,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   builder.setMode('normal');
   // build() consumes the builder, so only the tokenizer needs freeing.
   const tokenizer = builder.build();
-  return { analyser: chineseAnalyser(tokenizer, await tablePromise), release: () => tokenizer.free() };
+  const table = await tablePromise;
+  await wordsPromise;
+  return { analyser: chineseAnalyser(tokenizer, table), release: () => tokenizer.free() };
 }

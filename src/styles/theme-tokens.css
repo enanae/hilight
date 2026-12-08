@@ -82,8 +82,21 @@
   --z-modal: 1000;
   --z-toast: 2000;
   --z-popup: 10000;
+  /* Motion (style guide 2.13, motion.css). Four lengths of time and two curves, for the whole app:
+     --dur-fast   a change in place: a colour, a hover, an arrow turning, a message fading in;
+     --dur-panel  a place or a sheet coming in, and the book moving aside to make room for it;
+     --dur-leave  anything going away: a little quicker than it came, so the reader is not kept waiting;
+     --dur-turn   a page turning: the book's chapters and vertical pages, Settings' pages.
+     --ease-arrive starts quick and settles softly (coming in, and anything coming to rest);
+     --ease-leave  starts softly and speeds away (going off the screen). */
   --dur-fast: 0.15s;
   --dur-panel: 0.25s;
+  --dur-leave: 0.2s;
+  --dur-turn: 0.2s;
+  --ease-arrive: cubic-bezier(0.2, 0, 0, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
+  --turn-shift: 24px;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
   --target-min: 44px;
   /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a

@@ -119,14 +119,14 @@ describe('lookupWord through the search', () => {
         word: 'маленький',
         phonetic: '',
         definitions: [
-          { partOfSpeech: 'Adjective', text: 'small, little' },
-          { partOfSpeech: 'Adjective', text: 'young' },
+          { partOfSpeech: 'Adjective', text: 'small, little', group: 0 },
+          { partOfSpeech: 'Adjective', text: 'young', group: 0 },
         ],
         via: 'search',
       },
     });
     expect(String(searches()[0]?.[0])).toContain(encodeURIComponent('incategory:"Russian lemmas"').replace(/%20/g, '+'));
-    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:4', expect.objectContaining({ word: 'маленький', via: 'search' }));
+    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:6', expect.objectContaining({ word: 'маленький', via: 'search' }));
   });
 
   it('rejects a page that does not list the form', async () => {

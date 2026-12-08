@@ -43,6 +43,10 @@ import { labelOf } from '../warm-up';
 import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
 import { PhraseTranslation } from './PhraseTranslation';
+import { FromSentence } from './FromSentence';
+import { sentenceParts } from './word-panel/sentence-window';
+import { fittingSense, type SentenceTranslations } from '../sense-fit';
+import { entryFittingSentence, useSentenceTranslations, wordFromSentence } from '../sentence-help';
 import { definitionOf, NOTHING_FOUND, ownDefinition, shownOf, translationUnder, withFound, type Found, type ShownDefinition } from '../../phrases/definition';
 import type { PhraseDefinition } from '../../phrases/db';
 import { targetLanguage } from '../../translate/translator';
@@ -701,11 +705,14 @@ function lookupKey(span: HTMLElement): string {
   return piecesOf([span]).find((piece) => piece.dataset.lookup)?.dataset.lookup ?? span.dataset.word ?? '';
 }
 
-/** The first definition of an entry: its own, else its dictionary form's, else the form it is ("plural of casa"). */
+/**
+ * The first definition of an entry: its own, else its dictionary form's, else the form it is ("plural of casa").
+ * A dictionary form's own form-of lines are skipped too: Моя is мой "my", not "feminine nominative singular of мой".
+ */
 function firstDefinition(entry: DictionaryEntry): string | null {
   return (
     entry.definitions.find((d) => !d.formOf)?.text ??
-    entry.lemmaDefinitions?.[0]?.text ??
+    entry.lemmaDefinitions?.find((d) => !d.formOf)?.text ??
     entry.definitions[0]?.text ??
     null
   );
@@ -716,12 +723,25 @@ function printedOf(span: HTMLElement): string {
   return piecesOf([span]).map((piece) => piece.textContent ?? '').join('');
 }
 
-/** What a word's line says after the word: its first definition, why there is none, or a placeholder while it is looked up. */
-function lineDefinition(line: Line | null): ComponentChildren {
-  const shown = line?.gloss?.split('\n')[0]?.split('\t').at(-1) ?? (line?.entry ? firstDefinition(line.entry) : null);
+/**
+ * What a word's line says after the word: the definition that fits the word in this sentence (sentence-help.ts), the
+ * word's part of the sentence translation when the dictionary has none, why there is none, or a placeholder while it
+ * is looked up.
+ */
+function lineDefinition(line: Line | null, translations: SentenceTranslations | null): ComponentChildren {
+  const shown = (line?.gloss ? glossFitting(line.gloss, translations) : null) ?? (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations)) : null);
   if (shown) return shown;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
+  const fromSentence = line.missing ? wordFromSentence(translations) : null;
+  if (fromSentence) return <FromSentence text={fromSentence} short />;
   return line.missing ? 'No definition found' : 'Could not look up this word';
+}
+
+/** Of the analyser's gloss (one line per reading, "reading\tsense; sense"), the sense the sentence fits, else the first. */
+function glossFitting(gloss: string, translations: SentenceTranslations | null): string | null {
+  const senses = gloss.split('\n').flatMap((reading) => (reading.split('\t').at(-1) ?? '').split(/[;；]/).map((text) => ({ text: text.trim(), partOfSpeech: '' })));
+  const fitted = translations ? fittingSense(senses, translations) : -1;
+  return fitted >= 0 ? senses[fitted]!.text : (gloss.split('\n')[0]?.split('\t').at(-1) ?? null);
 }
 
 /** A word's line, on one line: the word as printed, then its dictionary form where that differs and its first definition, cut at the edge. */
@@ -732,6 +752,7 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
   // The dictionary form: the analyser's saved form (Japanese 食べる for 食べた), else the entry's lemma.
   const lemma = normalizeWord(printed, lang) !== word ? word : (line?.entry?.lemma ?? null);
   const showLemma = lemma !== null && lemma.toLowerCase() !== printed.toLowerCase();
+  const translations = useSentenceTranslations(sentenceParts(span, lang), lang);
   return (
     <button type="button" class="phrase-word" onClick={() => viewPhraseWord(span, defineWord)}>
       <span class="phrase-word-head" lang={lang} dir="auto">
@@ -744,7 +765,7 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
             {lemma}:{' '}
           </span>
         )}
-        {lineDefinition(line)}
+        {lineDefinition(line, translations)}
       </span>
     </button>
   );

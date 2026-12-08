@@ -8,7 +8,7 @@ import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeTarget } from '../src/dictionary/wiktionary-see';
-import type { DictionaryEntry } from '../src/types';
+import type { Definition, DictionaryEntry } from '../src/types';
 import { limiter } from '../src/dictionary/limit';
 import {
   isSplitPage,
@@ -99,10 +99,11 @@ const SPANISH_A_HTML = [
 ].join('\n');
 
 const SPANISH_A_DEFINITIONS = [
-  { partOfSpeech: 'Preposition', text: 'to' },
-  { partOfSpeech: 'Preposition', text: 'by' },
-  { partOfSpeech: 'Preposition', text: 'at' },
-  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true, lemma: 'haber' },
+  { partOfSpeech: 'Preposition', text: 'to', group: 0 },
+  { partOfSpeech: 'Preposition', text: 'by', group: 0 },
+  { partOfSpeech: 'Preposition', text: 'at', group: 0 },
+  { partOfSpeech: 'Preposition', text: 'personal a', group: 0 },
+  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true, lemma: 'haber', group: 1 },
 ];
 
 interface Routes {
@@ -174,8 +175,8 @@ describe('wiktionary parsing', () => {
       word: 'libro',
       phonetic: '',
       definitions: [
-        { partOfSpeech: 'Noun', text: 'a book' },
-        { partOfSpeech: 'Noun', text: 'a volume' },
+        { partOfSpeech: 'Noun', text: 'a book', group: 0 },
+        { partOfSpeech: 'Noun', text: 'a volume', group: 0 },
       ],
     });
   });
@@ -223,7 +224,7 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(lo, 'es', 'lo')?.definitions[0]?.text).toBe('him, you (formal), it, that');
     const hay = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('third-person singular present indicative', 'haber', ' <span class="mention-gloss-paren">(</span><span class="mention-gloss-double-quote">“</span><span class="mention-gloss">there is, there are</span><span class="mention-gloss-double-quote">”</span><span class="mention-gloss-paren">)</span>') }] }] };
     const entry = parseWiktionary(hay, 'es', 'hay');
-    expect(entry?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'there is, there are' });
+    expect(entry?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'there is, there are', group: 0 });
     expect(entry?.lemma).toBeUndefined();
   });
 
@@ -292,21 +293,21 @@ describe('wiktionary parsing', () => {
     const data = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: formOf('plural', 'casa') }] }] };
     const entry = parseWiktionary(data, 'es', 'casas');
     expect(entry?.lemma).toBe('casa');
-    expect(entry?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa' }]);
+    expect(entry?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa', group: 0 }]);
   });
 
-  it('takes at most 3 definitions per part of speech and 6 in all', () => {
+  it('keeps every definition of every part of speech, so the one a sentence needs is never cut, up to 40', () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => ({ definition: `d${i}` }));
     const data = {
       en: [
         { partOfSpeech: 'Noun', definitions: many(5) },
         { partOfSpeech: 'Verb', definitions: many(5) },
-        { partOfSpeech: 'Adjective', definitions: many(5) },
+        { partOfSpeech: 'Adjective', definitions: many(40) },
       ],
     };
     const entry = parseWiktionary(data, 'en', 'x');
-    expect(entry?.definitions).toHaveLength(6);
-    expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(3);
+    expect(entry?.definitions).toHaveLength(40);
+    expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(5);
   });
 
   it('takes Bokmål entries from "other" by language name', () => {
@@ -316,7 +317,7 @@ describe('wiktionary parsing', () => {
         { language: 'Norwegian Bokmål', partOfSpeech: 'Noun', definitions: [{ definition: 'bokmål sense' }] },
       ],
     };
-    expect(parseWiktionary(data, 'nb', 'bok')?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'bokmål sense' }]);
+    expect(parseWiktionary(data, 'nb', 'bok')?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'bokmål sense', group: 0 }]);
   });
 
   it('returns null when the response only has another language', () => {
@@ -337,11 +338,28 @@ describe('wiktionary parsing', () => {
     const yafkhar: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8'));
     const entry = parseWiktionary(yafkhar, 'ar', 'يفخر');
     expect(entry?.definitions).toEqual([
-      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true, lemma: 'فخر' },
-      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true, lemma: 'فخر' },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true, lemma: 'فخر', group: 0 },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true, lemma: 'فخر', group: 0 },
     ]);
     // The page the link leads to, without vowel marks, so that the lookup of the meaning finds it.
     expect(entry?.lemma).toBe('فخر');
+  });
+
+  it('keeps every dictionary-form definition when those of the form\'s kind are only form lines (first-page check: im, in)', () => {
+    const im: DictionaryEntry = { word: 'im', phonetic: '', lemma: 'in', definitions: [{ partOfSpeech: 'Contraction', text: 'contraction of in + dem', formOf: true, lemma: 'in' }] };
+    const inDefinitions: Definition[] = [
+      { partOfSpeech: 'Preposition', text: 'in, inside' },
+      { partOfSpeech: 'Contraction', text: 'contraction of in + den', formOf: true, lemma: 'in' },
+    ];
+    expect(lemmaDefinitionsOfItsKind(im, inDefinitions)).toEqual(inDefinitions);
+  });
+
+  it('offers the meanings of the word a pointer line names, after the word\'s own (first-page check: gerne, gern)', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+    const gerne: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-de-gerne.json', 'utf8'));
+    const entry = parseWiktionary(gerne, 'de', 'gerne');
+    expect(entry?.lemma).toBeUndefined();
+    expect(entry?.seeAlso).toBe('gern');
   });
 
   it('leads an Arabic form to its dictionary form\'s page when that starts with a hamza letter (first-page check, 8 Dec 2026)', async () => {
@@ -379,7 +397,7 @@ describe('wiktionary parsing', () => {
 
   it('does not take "Definitions" for a part of speech', () => {
     const data = { zh: [{ partOfSpeech: 'Definitions', definitions: [{ definition: 'to learn' }] }] };
-    expect(parseWiktionary(data, 'zh', '学')?.definitions).toEqual([{ partOfSpeech: '', text: 'to learn' }]);
+    expect(parseWiktionary(data, 'zh', '学')?.definitions).toEqual([{ partOfSpeech: '', text: 'to learn', group: 0 }]);
   });
 });
 
@@ -435,15 +453,15 @@ describe('wiktionary page parsing', () => {
   it('sets the lemma when the first definition is a form-of reference', () => {
     const html = `${heading(2, 'Spanish')}${heading(4, 'Noun')}<p><strong class="headword">casas</strong></p><ol><li><span class="form-of-definition use-with-mention">plural of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/casa#Spanish">casa</a></i></span></span></li></ol>`;
     const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'casas');
-    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa' }], lemma: 'casa' });
+    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa', group: 0 }], lemma: 'casa' });
   });
 
-  it('takes at most 3 definitions per part of speech and 6 in all', () => {
+  it('keeps every definition of every part of speech from the page, up to 40', () => {
     const list = (n: number) => `<ol>${Array.from({ length: n }, (_, i) => `<li>d${i}</li>`).join('')}</ol>`;
     const html = ['Noun', 'Verb', 'Adjective'].map((pos) => heading(4, pos) + list(5)).join('');
     const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'x');
-    expect(entry?.definitions).toHaveLength(6);
-    expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(3);
+    expect(entry?.definitions).toHaveLength(15);
+    expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(5);
   });
 
   it('reads nothing from an error answer', () => {
@@ -486,8 +504,24 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'كَلاَمَهَا')).toEqual(['كلامها', 'كلام', 'لامها', 'لام']);
     expect(fallbackForms('ar', 'وَسَتَدْفَعِينَ')).toEqual(['وستدفعين', 'ستدفعين', 'ستدفع', 'تدفعين', 'تدفع']);
     expect(fallbackForms('ar', 'أَنَّكِ')).toEqual(['أنك', 'أن']);
-    expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من']);
+    expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من', 'منى']);
+    // A final ى is written ي before a pronoun, and with ـي the two are one doubled ي.
+    expect(fallbackForms('ar', 'عَلَيْهِ')).toEqual(['عليه', 'علي', 'على']);
+    expect(fallbackForms('ar', 'علي')).toEqual(['عل', 'على']);
+    // Printed with its doubled ي, the ى and the pronoun are one: that form first.
+    expect(fallbackForms('ar', 'عَلَيَّ')).toEqual(['علي', 'على', 'عل']);
+    // A one-letter preposition with only a pronoun is the preposition.
+    expect(fallbackForms('ar', 'لَهُمْ')).toEqual(['لهم', 'ل']);
+    expect(fallbackForms('ar', 'بِهَا')).toEqual(['بها', 'ب']);
     expect(fallbackForms('ar', 'بِبُطْءٍ')).toEqual(['ببطء', 'بطء']);
+  });
+
+  it('puts a numeral Symbol after the word\'s own entries (first-page check: لِ "for" before the twelfth numeral symbol)', () => {
+    const sections = [
+      { partOfSpeech: 'Symbol', definitions: ['The twelfth numeral symbol of the Arabic alphabet'] },
+      { partOfSpeech: 'Preposition', definitions: ['to, for, belonging to'] },
+    ];
+    expect(entryFrom(sections, 'ل')?.definitions[0]?.text).toBe('to, for, belonging to');
   });
 
   it('never leaves fewer than 2 letters', () => {
@@ -665,14 +699,14 @@ describe('lookupWord', () => {
     const result = await lookupWord('es', 'libro');
     expect(result).toMatchObject({ ok: true, entry: { word: 'libro' } });
     expect(fetchMock).toHaveBeenCalledWith(wiktionaryUrl('libro'), expect.anything());
-    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:4', expect.objectContaining({ word: 'libro' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:6', expect.objectContaining({ word: 'libro' }));
   });
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinition).mockResolvedValue(entry);
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:4');
+    expect(getDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:6');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -777,7 +811,7 @@ describe('lookupWord on the whole page', () => {
     });
     const result = await lookupWord('es', 'a');
     expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
-    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:4', expect.objectContaining({ word: 'a' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:6', expect.objectContaining({ word: 'a' }));
   });
 
   it('does not read the page when the definition answer has the language', async () => {
@@ -852,7 +886,7 @@ describe('lookupWord with fallback forms', () => {
       'الكتاب',
       'كتاب',
     ]);
-    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:4', expect.objectContaining({ word: 'كتاب' }));
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:6', expect.objectContaining({ word: 'كتاب' }));
   });
 
   it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
@@ -899,7 +933,7 @@ describe('lookupWord with fallback forms', () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinition).mockResolvedValue(entry);
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary:4');
+    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary:6');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -923,7 +957,7 @@ describe('lookupWord in German and Korean', () => {
       sections: () => jsonResponse(MISSING_PAGE),
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:4', expect.objectContaining({ word: '돈' }));
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:6', expect.objectContaining({ word: '돈' }));
   });
 });
 
@@ -970,7 +1004,7 @@ describe('compounds without an entry', () => {
     });
     // The word, its 2 base forms, and at most 12 parts.
     expect(requested('rest').length).toBeLessThanOrEqual(15);
-    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:4', expect.objectContaining({ word: 'akademi' }));
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:6', expect.objectContaining({ word: 'akademi' }));
 
     fetchMock.mockClear();
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
@@ -1010,7 +1044,7 @@ describe('lookupWord through a "see" pointer', () => {
     });
     const result = await lookupWord('zh', '电话');
     expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:4', expect.objectContaining({ word: '電話' }));
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:6', expect.objectContaining({ word: '電話' }));
   });
 
   it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {
@@ -1235,5 +1269,31 @@ describe('Korean compounds', () => {
   it('leaves a two-syllable word whole', () => {
     expect(read('풍덩')).toEqual([]);
     expect(read('도끼를')).toEqual([]);
+  });
+});
+
+describe('labels, headings and references are not definitions (first-page check, 8 Dec)', () => {
+  const read = (definitions: string[], partOfSpeech = 'Preposition') => entryFrom(sectionsFor({ ru: [{ partOfSpeech, language: 'Russian', definitions: definitions.map((definition) => ({ definition })) }] }, 'ru'), 'на');
+
+  it('keeps the senses under a "[with accusative]" heading, not the heading', () => {
+    const heading =
+      '<span about="#mwt1">[</span><i about="#mwt1">with</i><span about="#mwt1"> </span><span class="object-usage-tag" about="#mwt1"><a href="/wiki/Appendix:Glossary#accusative_case">accusative</a></span><span about="#mwt1">]</span> <ol><li><a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a></li></ol>';
+    expect(read([heading, '<a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a>'])?.definitions.map((d) => d.text)).toEqual(['onto, on']);
+  });
+
+  it('keeps a label apart from the definition it stands before', () => {
+    const he =
+      '<span class="usage-label-sense"><span class="ib-brac">(</span><span class="ib-content">chiefly Mandarin, originally gender-neutral</span><span class="ib-brac">)</span></span> <a href="/wiki/he">he</a>; <a href="/wiki/him">him</a>';
+    expect(read([he], 'Pronoun')?.definitions[0]).toMatchObject({ text: 'he; him', labels: ['chiefly Mandarin, originally gender-neutral'] });
+  });
+
+  it('keeps a description in place of a gloss, but not one that heads nested senses, and no references', () => {
+    const pas = '<span class="use-with-mention" about="#mwt3">The most common adverb of negation, typically translating as <a href="/wiki/not">not</a></span>';
+    const heading = '<span class="use-with-mention" about="#mwt4">referring to physical place</span> <ol><li><a href="/wiki/there">there</a></li></ol>';
+    const reference = '<span class="mw-cite-backlink"><a href="#cite_ref-1"><span class="mw-linkback-text">↑</span></a></span> <span class="mw-reference-text">1868, A. Brachet, An etymological dictionary</span>';
+    expect(read([pas, heading, '<a href="/wiki/there">there</a>', reference], 'Adverb')?.definitions.map((d) => d.text)).toEqual([
+      'The most common adverb of negation, typically translating as not',
+      'there',
+    ]);
   });
 });

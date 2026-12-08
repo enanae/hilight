@@ -22,6 +22,14 @@ vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()), lookupExact: vi.fn(async () => ({ ok: false, reason: 'not-found' })), dictionaryAnsweredLately: () => false }));
 
+// Choose's form tables: a few Spanish words from the real file (tests/fixtures/paradigms-es-sample.txt).
+vi.mock('../src/forms/paradigms', async (actual) => {
+  const real = await actual<typeof import('../src/forms/paradigms')>();
+  const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+  const table = real.parseParadigms(readFileSync('tests/fixtures/paradigms-es-sample.txt', 'utf8'));
+  return { ...real, loadParadigms: vi.fn(async () => table) };
+});
+
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
@@ -91,6 +99,11 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
+/** The session's lookups, and the sense fitting each card's sentence, take a few promise steps to settle. */
+async function lookupsSettle(): Promise<void> {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
 async function save(words: string[], level: 1 | 2 | 3 | 4 = 1): Promise<void> {
   await vocabulary.set('es', words.map((word) => ({ word, level })));
 }
@@ -107,7 +120,7 @@ function currentWord(): string | null {
 async function start(): Promise<void> {
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^(Start|Warm up) with/ })));
   // Every word of the session is looked up when it starts.
-  await act(async () => {});
+  await lookupsSettle();
 }
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')].map((b) => b.textContent!.replace(/^\d\s*/, ''));
@@ -188,6 +201,40 @@ describe('practice: the start', () => {
   });
 });
 
+describe('practice: Choose (CH1-CH3)', () => {
+  it('asks a word at Choose to pick it, in the sentence\'s form, from the reader\'s own words; a right pick moves it to Produce', async () => {
+    await save(['hablar', 'vivir', 'mirar']);
+    saveRecord('es', 'hablar', { box: 2, due: NOW, step: 2, level: 1 });
+    for (const later of ['vivir', 'mirar']) saveRecord('es', later, { box: 3, due: NOW + 10 * DAY_MS, step: 0, level: 1 });
+    await open({ sentenceFor: () => 'Tomás quiere hablar poco.', bookWordsFor: async () => [] });
+    await start();
+    await waitFor(() => expect(document.querySelectorAll('.practice-choice')).toHaveLength(3));
+    // The card came after its words were found, outside a reader's action: its keys are listened for after a frame.
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(document.querySelector('.practice-step')?.textContent).toBe('Choose');
+    expect(dots()).toEqual(['now:2']);
+    expect(choices().sort()).toEqual(['hablar', 'mirar', 'vivir']);
+    const right = choices().indexOf('hablar') + 1;
+    await act(() => void fireEvent.keyDown(document.body, { key: String(right) }));
+    // The right word drops into the blank, wearing its level.
+    expect(document.querySelector('.practice-sentence .practice-mark')?.textContent).toBe('hablar');
+    await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
+    expect(records('es').hablar).toMatchObject({ step: 3, level: 1 });
+    // Produce is stored under the code it had before Choose came.
+    expect(JSON.parse(localStorage.getItem('hilight-practice')!).es.hablar.step).toBe(2);
+    expect([...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith('Produce'))?.textContent).toContain('hablar');
+  });
+
+  it('skips Choose for a phrase: it goes from Remember straight to Produce', async () => {
+    await phraseStore.put({ id: 'de nuevo', language: 'es', text: 'de nuevo', level: 1, sentence: 'Lo hizo de nuevo.', translation: 'again', created: NOW } as never);
+    saveRecord('es', 'de nuevo', { box: 1, due: NOW, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
+    await open();
+    await start();
+    await answer(true);
+    expect(records('es', PHRASE_PRACTICE_KEY)['de nuevo']).toMatchObject({ step: 3 });
+  });
+});
+
 describe('practice: three steps', () => {
   it('Recognise: the word and three meanings, two of them other saved words\'; the right pick moves it to Remember', async () => {
     await save(['casa', 'perro', 'gato']);
@@ -234,9 +281,9 @@ describe('practice: three steps', () => {
     expect(records('es').casa).toEqual({ box: 2, due: NOW + 3 * DAY_MS, step: 2, level: 1 });
   });
 
-  it('Say it: the meaning and the sentence with the word blanked; a tap fills it; a miss goes back to Remember', async () => {
+  it('Produce: the meaning and the sentence with the word blanked; a tap fills it; a miss goes back to Choose', async () => {
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
     await open({ sentenceFor: (word) => `La ${word} es grande.` });
     await start();
     expect(currentWord()).toBeNull();
@@ -247,7 +294,7 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-sentence')?.textContent).toContain('La casa es grande.');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeNull();
     await answer(false);
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 2, level: 1 });
   });
 
   it('1 on a card not yet turned over shows its meaning first, and grades nothing (FS6, GP4)', async () => {
@@ -302,17 +349,17 @@ describe('practice: three steps', () => {
     await start();
     await answer(true);
     const column = (name: string) => [...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith(name))!;
-    expect([...document.querySelectorAll('.step-ladder-name')].map((n) => n.textContent)).toEqual(['Recognise', 'Remember', 'Produce']);
-    // A Learning word starts at Remember: a right answer moves it up into Produce.
-    expect(column('Produce').querySelector('.step-ladder-chip')!.textContent).toMatch(/^casa ↑/);
+    expect([...document.querySelectorAll('.step-ladder-name')].map((n) => n.textContent)).toEqual(['Recognise', 'Remember', 'Choose', 'Produce']);
+    // A Learning word starts at Remember: a right answer moves it up into Choose.
+    expect(column('Choose').querySelector('.step-ladder-chip')!.textContent).toMatch(/^casa ↑/);
     expect(column('Remember').querySelector('.step-ladder-chip')).toBeNull();
     expect(document.querySelector('.practice-explain')).toBeNull();
     cleanup();
-    saveRecord('es', 'casa', { box: 1, due: NOW, step: 2, level: 1 });
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 3, level: 1 });
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all three steps$/);
+    expect(document.querySelector('.step-ladder-passed')!.textContent).toMatch(/^casa ✓passed all four steps$/);
   });
 
   it('Back takes the last answer back: the card, its dot and its record are as they were', async () => {
@@ -424,9 +471,9 @@ describe('practice: three steps', () => {
 });
 
 describe('practice: the end screen', () => {
-  it('a word that passed Say it once is not offered Known yet: it keeps coming back, spaced out', async () => {
+  it('a word that passed Produce once is not offered Known yet: it keeps coming back, spaced out', async () => {
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
     await open();
     await start();
     await answer(true);
@@ -434,21 +481,21 @@ describe('practice: the end screen', () => {
     expect(document.querySelector('.step-ladder-passed')?.textContent).toContain('casa');
     expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
-    expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1, passes: 1 });
+    expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1 });
   });
 
-  it('a miss at Say it starts the passes again', async () => {
+  it('a miss at Produce starts the passes again', async () => {
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 3, due: NOW, step: 2, level: 1, passes: 2 });
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1, passes: 2 });
     await open();
     await start();
     await answer(false);
     expect(records('es').casa?.passes).toBeUndefined();
   });
 
-  it('a word that passed Say it in three sessions gets Keep practising and Known; Known changes its level, and can be changed back', async () => {
+  it('a word that passed Produce in three sessions gets Keep practising and Known; Known changes its level, and can be changed back', async () => {
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 3, due: NOW, step: 2, level: 1, passes: 2 });
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1, passes: 2 });
     await open();
     await start();
     await answer(true);
@@ -491,13 +538,14 @@ describe('practice: levels set the starting step (P8)', () => {
     await save(['familiar'], 4);
     await open();
     await start();
-    // Oldest saved first: the New words at Recognise, then Seen at Remember, then Familiar at Say it.
+    // Oldest saved first: the New words at Recognise, then Seen at Choose, then Familiar at Produce. With no
+    // sentence to fill, Seen's Choose card has nothing fair to offer and is shown at Produce (CH3).
     expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
     cleanup();
     sessionSize.value = 20;
     await open();
     await start();
-    expect(dots().slice(-2)).toEqual(['ahead:1', 'ahead:2']);
+    await waitFor(() => expect(dots().slice(-2)).toEqual(['ahead:3', 'ahead:3']));
   });
 
   it('leaves a level set to Not practised out of practice', async () => {
@@ -510,8 +558,9 @@ describe('practice: levels set the starting step (P8)', () => {
 
   it('starts a word marked up or down in the book at its new level\'s step', async () => {
     levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
     await save(['casa'], 3);
-    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
     await open();
     await start();
     expect(dots()).toEqual(['now:1']);
@@ -519,6 +568,7 @@ describe('practice: levels set the starting step (P8)', () => {
 
   it('suggests the next level once a word climbs into its step, saying why; Move to changes the level and keeps the step', async () => {
     levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
     await save(['casa', 'perro', 'gato']);
     await open();
     await start();
@@ -540,7 +590,7 @@ describe('practice: levels set the starting step (P8)', () => {
     const { PracticeLevelsHelp } = await import('../src/app/components/practice/PracticeLevelsHelp');
     render(<PracticeLevelsHelp />);
     const cells = [...document.querySelectorAll('.help-levels-row:last-child .help-levels-cell')].map((c) => c.textContent);
-    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Remember', 'not practised', 'not practised']);
+    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Choose', 'not practised', 'not practised']);
   });
 
   it('leaves where a level starts in practice off its card in Marks: it is chosen on the Study page (DD10)', async () => {
@@ -560,10 +610,15 @@ describe('practice: levels set the starting step (P8)', () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
     const seen = await screen.findByRole('group', { name: 'In practice, Seen words start at' });
-    expect(within(seen).getByRole('button', { name: 'Remember' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(seen).getByRole('button', { name: 'Choose' }).getAttribute('aria-pressed')).toBe('true');
     await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Left out' })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');
+    // Produce is stored under the code it had before Choose came (2), Choose under 3.
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Produce' })));
+    expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":2}');
+    await act(() => void fireEvent.click(within(seen).getByRole('button', { name: 'Choose' })));
+    expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":3}');
   });
 });
 
@@ -726,7 +781,7 @@ describe('the warm-up (P4)', () => {
     warmUpRequest.value = { ahead, size: 6 };
     modal.value = 'practice';
     await open({}, 'Warm-up');
-    await act(async () => {});
+    await lookupsSettle();
     // Three of the saved words come up, the commonest first; sombrero does not.
     expect(dots()).toHaveLength(3);
     expect(currentWord()).toBe('rabo');

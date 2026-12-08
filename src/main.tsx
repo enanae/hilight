@@ -16,10 +16,14 @@ import './styles/sizes.css';
 import './styles/diary.css';
 import './styles/copies.css';
 import './styles/panel-frame.css';
+// After it: on a laptop, the book and the places as paper cards side by side on the desk.
+import './styles/laptop-layers.css';
 // Last: the iPhone-native controls (segmented rows, filled buttons, the one greyed-out look).
 import './styles/iphone-controls.css';
 // After it: one hover look for every control, with a mouse.
 import './styles/hover.css';
+// The one motion rule: how places, sheets, pages and screens come and go.
+import './styles/motion.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';

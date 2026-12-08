@@ -65,3 +65,9 @@ function examplesOf(book: Book, language: string): Promise<Map<string, string>> 
   if (!examples) byLanguage.set(language, (examples = firstExamples(book, language)));
   return examples;
 }
+
+/** The words of the open book, as word keys spell them (lower case); none when no book is open. For Choose's options (story CH3). */
+export async function bookWords(language: string): Promise<string[]> {
+  const book = reader.book.peek();
+  return book ? [...(await examplesOf(book, language)).keys()] : [];
+}

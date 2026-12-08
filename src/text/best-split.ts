@@ -17,9 +17,15 @@
 /** A language's word list with how often each word was found in a corpus. */
 export interface WordCounts {
   /** The listed words, and the single pieces with a count, by their key: how often each was found (0 when unknown). */
-  readonly counts: ReadonlyMap<string, number>;
+  readonly counts: Pick<ReadonlyMap<string, number>, 'get' | 'has'>;
   /** How many words the corpus has in all. */
   readonly total: number;
+  /**
+   * Added to the score of each word, in place of PER_WORD. Chinese takes a negative one: its pieces are single
+   * characters, each found far more often than any word, so words are joined unless the characters are clearly
+   * more usual apart (chinese-words.ts).
+   */
+  readonly perWord?: number;
 }
 
 /** Added to a word's count, so that a word the corpus lacks still scores as a rare word. */
@@ -66,7 +72,7 @@ export function wordCountsOf(words: Iterable<string>): WordCounts {
 
 /** How good a word is in a split: higher is better. */
 function scoreOf(key: string, list: WordCounts): number {
-  return Math.log(((list.counts.get(key) ?? 0) + UNSEEN) / list.total) + PER_WORD;
+  return Math.log(((list.counts.get(key) ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
 }
 
 /**

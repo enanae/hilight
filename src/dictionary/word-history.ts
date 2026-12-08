@@ -7,6 +7,7 @@
 import type { Fetched } from './fetch-json';
 import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
+import { headFactsFromSectionHtml, type HeadFacts } from './head-facts';
 import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-history';
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
 
@@ -17,7 +18,13 @@ export type HistoryAnswer =
   /** Not reachable now: offline, slow or busy. Nothing is shown, and the next opening asks again. */
   | { kind: 'failed' };
 
-const STORAGE_KEY = 'hilight-word-histories';
+/**
+ * Version 2 reads a history told as dates of first record as steps (Korean native words, 8 Dec 2026); histories kept
+ * under the first key were read without them, so they are dropped and fetched again. Version 3 leaves out Middle Korean
+ * pitch dots, which showed as an empty box (8 Dec 2026).
+ */
+const STORAGE_KEY = 'hilight-word-histories-3';
+const OLD_KEYS = ['hilight-word-histories', 'hilight-word-histories-2'];
 /** Histories kept on the device, newest last. About 300 bytes each, so about 150 KB at most. */
 const KEEP = 500;
 
@@ -27,6 +34,7 @@ const keyOf = (language: string, word: string) => `${language}\n${word}`;
 
 function readKept(): Kept {
   try {
+    for (const old of OLD_KEYS) localStorage.removeItem(old);
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === 'object' ? (parsed as Kept) : {};
@@ -55,25 +63,94 @@ export function keptHistory(language: string, word: string): HistoryGroup[] | un
 
 const failed = (fetched: Fetched): HistoryAnswer => (fetched.kind === 'status' && fetched.status === 404 ? { kind: 'none' } : { kind: 'failed' });
 
+type SectionAnswer = { kind: 'found'; data: unknown } | { kind: 'none' } | { kind: 'failed'; fetched: Fetched };
+
+/** The language's section of the word's page, asked for once even when the history and the head facts both want it. */
+const asking = new Map<string, Promise<SectionAnswer>>();
+
+function languageSection(language: string, word: string, signal?: AbortSignal): Promise<SectionAnswer> {
+  const key = keyOf(language, word);
+  const running = asking.get(key);
+  if (running) return running;
+  const ask = (async (): Promise<SectionAnswer> => {
+    const code = language.split('-')[0] ?? language;
+    const name = WIKTIONARY_LANGUAGE_NAMES[language] ?? WIKTIONARY_LANGUAGE_NAMES[code];
+    if (!name) return { kind: 'none' };
+    const sections = await fetchWiktionaryJson(pageSectionsUrl(word), signal);
+    if (sections.kind !== 'data') return { kind: 'failed', fetched: sections };
+    const index = languageSectionIndex(sections.data, name);
+    if (index === null) return { kind: 'none' };
+    const text = await fetchWiktionaryJson(sectionTextUrl(word, index), signal);
+    return text.kind === 'data' ? { kind: 'found', data: text.data } : { kind: 'failed', fetched: text };
+  })();
+  asking.set(key, ask);
+  void ask.finally(() => asking.delete(key));
+  return ask;
+}
+
 /** The word's histories in the language, from the device when it has them, else from Wiktionary. */
 export async function fetchWordHistory(language: string, word: string, signal?: AbortSignal): Promise<HistoryAnswer> {
   const key = keyOf(language, word);
   const known = keptHistory(language, word);
   if (known) return known.length > 0 ? { kind: 'found', groups: known } : { kind: 'none' };
-  const code = language.split('-')[0] ?? language;
-  const name = WIKTIONARY_LANGUAGE_NAMES[language] ?? WIKTIONARY_LANGUAGE_NAMES[code];
-  if (!name) return { kind: 'none' };
-
-  const sections = await fetchWiktionaryJson(pageSectionsUrl(word), signal);
-  if (sections.kind !== 'data') return failed(sections);
-  const index = languageSectionIndex(sections.data, name);
-  if (index === null) {
+  const section = await languageSection(language, word, signal);
+  if (section.kind === 'failed') return failed(section.fetched);
+  if (section.kind === 'none') {
     keep(key, []);
     return { kind: 'none' };
   }
-  const text = await fetchWiktionaryJson(sectionTextUrl(word, index), signal);
-  if (text.kind !== 'data') return failed(text);
-  const groups = historiesFromSectionHtml(text.data, code);
+  const code = language.split('-')[0] ?? language;
+  const groups = historiesFromSectionHtml(section.data, code);
   keep(key, groups);
+  keepFacts(key, headFactsFromSectionHtml(section.data));
   return groups.length > 0 ? { kind: 'found', groups } : { kind: 'none' };
+}
+
+/** Head facts kept on the device (WP4), newest last; a word with none is kept as an empty list. About 60 bytes each. */
+const FACTS_KEY = 'hilight-head-facts-1';
+const KEEP_FACTS = 2000;
+
+function readFacts(): Record<string, HeadFacts[]> {
+  try {
+    const raw = localStorage.getItem(FACTS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, HeadFacts[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function keepFacts(key: string, facts: HeadFacts[]): void {
+  try {
+    const kept = readFacts();
+    delete kept[key];
+    kept[key] = facts;
+    const keys = Object.keys(kept);
+    for (const old of keys.slice(0, Math.max(0, keys.length - KEEP_FACTS))) delete kept[old];
+    localStorage.setItem(FACTS_KEY, JSON.stringify(kept));
+  } catch {
+    // A full or blocked storage only means the facts are asked for again next time.
+  }
+}
+
+/** The word's head facts kept on this device, or undefined when they were never fetched. */
+export function keptHeadFacts(language: string, word: string): HeadFacts[] | undefined {
+  return readFacts()[keyOf(language, word)];
+}
+
+/** The word's head facts (WP4): its gender, plural and hanja, from the device when it has them, else from Wiktionary. */
+export async function fetchHeadFacts(language: string, word: string, signal?: AbortSignal): Promise<HeadFacts[] | null> {
+  const key = keyOf(language, word);
+  const known = keptHeadFacts(language, word);
+  if (known) return known;
+  const section = await languageSection(language, word, signal);
+  if (section.kind === 'failed') return null;
+  if (section.kind === 'none') {
+    keepFacts(key, []);
+    return [];
+  }
+  const facts = headFactsFromSectionHtml(section.data);
+  keepFacts(key, facts);
+  if (keptHistory(language, word) === undefined) keep(key, historiesFromSectionHtml(section.data, language.split('-')[0] ?? language));
+  return facts;
 }

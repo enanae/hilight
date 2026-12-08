@@ -247,7 +247,7 @@
     box-shadow: var(--shadow-up, 0 -6px 20px rgba(40, 30, 10, 0.12));
     transform: translateY(calc(100% + 24px));
     visibility: hidden;
-    transition: transform var(--dur-panel) ease, visibility 0s linear var(--dur-panel);
+    transition: transform var(--dur-leave) var(--ease-leave), visibility 0s linear var(--dur-leave);
   }
   .reader-area.open ~ .toc-panel,
   .reader-area.open ~ .toc-panel[dir='rtl'],
@@ -260,7 +260,7 @@
   .vocab-panel.open {
     transform: none;
     visibility: visible;
-    transition: transform var(--dur-panel) ease;
+    transition: transform var(--dur-panel) var(--ease-arrive);
   }
 }
 @media (max-height: 500px) {
@@ -459,6 +459,13 @@
   border-top: 0;
   background: var(--paper);
 }
+/* The tabs keep their 6 px above them as paper, not as a gap the desk tone shows through (a seam above Settings' and
+   Help's tabs). */
+.frame-page:not(.vocab-panel) > .place-tabs {
+  height: 66px;
+  margin-top: 0;
+  padding-top: 6px;
+}
 .toc-panel > :is(.toc-back, .toc-choosing) {
   background: var(--desk);
 }
@@ -555,4 +562,11 @@
   .modal.frame-low.pulled-up > .frame-body {
     flex: 1 1 auto;
   }
+}
+
+/* The page a phone's low word panel grew into (WP7, WP9): Back to the book alone, the whole width of ‹ Close ›, so
+   that it sits where Close was. */
+.hl-popup-moves.panel-nav.panel-nav-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }

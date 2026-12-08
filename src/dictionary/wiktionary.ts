@@ -1,8 +1,12 @@
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
 
-const MAX_PER_PART_OF_SPEECH = 3;
-const MAX_TOTAL = 6;
+/**
+ * The most definitions an entry keeps, against a page of hundreds. Every sense up to it is kept, whatever its word
+ * class: a sense left out cannot be chosen for the sentence or picked in the Define tab (pas "not" came fourth, 被 "by"
+ * after "quilt"). Cards show fewer (card-parts.tsx, SHOWN_SENSES).
+ */
+const MAX_TOTAL = 40;
 
 /** Wiktionary's English name for each of the app's languages: the heading of its entries on a page, and the `language` of its entries under "other" in a definition response. */
 export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
@@ -34,6 +38,8 @@ export interface Section {
   partOfSpeech: string;
   /** Definitions as HTML. */
   definitions: string[];
+  /** The headword as the page prints it (Arabic with its vowels: فَرَس, فَرَسَ); only read from the page itself. */
+  headword?: string;
 }
 
 /** The URL of the English Wiktionary definition endpoint; it answers for words of every language. */
@@ -111,6 +117,8 @@ interface Line {
   lemma: string | null;
   /** How many definitions are nested in this one; the endpoint lists each of them again after it. */
   nested: number;
+  /** The labels before or in the line, without their brackets: "chiefly Mandarin", "with accusative", "colloquial". */
+  labels: string[];
 }
 
 /**
@@ -133,19 +141,57 @@ function linkedWord(link: Element): string | null {
 const MAINTENANCE_NOTES = '.maintenance-line, .maintenance-box';
 
 /**
- * A definition's own text, without the definitions nested in it or editors'
- * notes. Wiktionary embeds <style> elements in definitions; their CSS is not text.
+ * What Wiktionary's label templates make: {{lb}} ("(chiefly Mandarin, …)", "(colloquial)"), {{q}} and {{+obj}}
+ * ("[with accusative]"). They say where or how a sense is used, not what it means.
+ */
+const LABELS = '.usage-label-sense, .ib-content, .qualifier-content, .object-usage-tag';
+
+/**
+ * A description in place of a gloss, from {{n-g}}: "The most common adverb of negation in French, typically translating
+ * into English as not" (pas) is a definition; "referring to physical place" over nested senses (là) is a heading.
+ */
+const DESCRIPTION = '.use-with-mention:not(.form-of-definition)';
+
+/** A reference under the senses ("↑ 1868, A. Brachet, An etymological dictionary …"), which the endpoint lists as one. */
+const REFERENCE = '.mw-reference-text, .mw-cite-backlink';
+
+/**
+ * The labels of a definition, taken out of it: each label element with everything its template made (Parsoid marks a
+ * template's output with one `about` id, which takes the brackets and "with" of "[with accusative]" too).
+ */
+function takeLabels(body: HTMLElement): string[] {
+  const labels: string[] = [];
+  for (const el of body.querySelectorAll(LABELS)) {
+    if (!el.isConnected) continue;
+    const about = el.getAttribute('about');
+    const own = about ? [...body.querySelectorAll('[about]')].filter((part) => part.getAttribute('about') === about) : [el];
+    const text = bare(own.map((part) => part.textContent ?? '').join('').replace(/^[\s([]+|[\s)\]]+$/gu, ''));
+    if (text) labels.push(text);
+    for (const part of own) part.remove();
+  }
+  // Brackets a label template left behind outside its marked parts.
+  for (const el of body.querySelectorAll('.ib-brac, .qualifier-brac, .label-brac')) el.remove();
+  return labels;
+}
+
+/**
+ * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
+ * elements in definitions; their CSS is not text.
  */
 function readDefinition(html: string): Line {
   const { body } = parseHtml(html);
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
+  const reference = body.querySelector(REFERENCE) !== null;
+  const labels = takeLabels(body);
+  // Over nested senses, a description alone is their heading, not a definition of its own.
+  const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
   const link = body.querySelector('.form-of-definition-link a');
-  let text = (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  let text = reference || heading ? '' : (body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim();
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
-  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested };
+  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels };
 }
 
 /** Whether every bracket in the text is closed after it is opened. */
@@ -203,13 +249,13 @@ function wordsBeforeFormOf(body: HTMLElement): string {
   return /\p{L}{2,}/u.test(before) ? before : '';
 }
 
-/** Headings for a word as a piece of the writing system, not as a word: a Letter, or a kana Syllable. */
-const SCRIPT_PIECES = new Set(['letter', 'syllable']);
+/** Headings for a word as a piece of the writing system, not as a word: a Letter, a kana Syllable, or a numeral Symbol. */
+const SCRIPT_PIECES = new Set(['letter', 'syllable', 'symbol']);
 
 /**
  * The sections with a Letter or Syllable last: in running text "y" is the conjunction, not the letter Wiktionary
- * lists first (walk of 6 Dec), and Japanese で is the particle "at, in", not "the hiragana syllable で" (language
- * check of 7 Dec).
+ * lists first (walk of 6 Dec), Japanese で is the particle "at, in", not "the hiragana syllable で" (language
+ * check of 7 Dec), and Arabic لِ "for" is not "the twelfth numeral symbol" (first-page check of 8 Dec).
  */
 function inReadingOrder(sections: Section[]): Section[] {
   const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());
@@ -247,8 +293,8 @@ function isInflection(text: string, lemma: string | null): boolean {
 const ANALYSED = new Set(['ja', 'zh', 'ko']);
 
 /**
- * The entry made of a language's sections: at most 3 definitions per part of
- * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
+ * The entry made of a language's sections: every definition, as text, up to
+ * MAX_TOTAL. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
  * readings of the form nested in it (Arabic "inflection of فَخَرَ:", then
  * "non-past active:" and three moods) is kept as one line, without them.
@@ -265,31 +311,35 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   const formsSaid: Definition[] = [];
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
-    let taken = 0;
-    for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
+    const group = sections.indexOf(section);
+    for (let i = 0; i < section.definitions.length; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
       if (line.lemma && line.nested > 0) i += line.nested;
-      if (!line.text) continue;
+      // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
+      // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
+      if (!/\p{L}/u.test(line.text)) continue;
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, ...(pointer && { pointer: true as const }) });
-        formsSaid.push({ partOfSpeech, text: line.text, formOf: true });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }) });
+        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
       } else if (line.formOf) {
-        definitions.push({ partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text });
+        definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }) });
       }
-      taken++;
     }
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text }) => ({ partOfSpeech, text }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group }) => ({ partOfSpeech, text, group }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".
+  const seeAlso = ownMeanings ? definitions.find((d) => d.pointer && d.lemma)?.lemma : undefined;
+  if (seeAlso && seeAlso !== word) entry.seeAlso = seeAlso;
   const first = kept[0];
   // Of several forms it may be (vive: vivar, vivir), a common one before Wiktionary's order (walk of 6 Dec).
   if (first?.formOf && first.lemma) entry.lemma = kept.flatMap((d) => (d.formOf && d.lemma ? [d.lemma] : [])).find(prefer) ?? first.lemma;
@@ -312,7 +362,8 @@ export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitio
   const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
   const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
   const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
-  return fitting.length > 0 ? fitting : [...lemmaDefinitions];
+  // Only meanings count: im, a contraction of in, would keep just in's own "contraction of in + den" line, and show none.
+  return fitting.some((d) => !d.formOf) ? fitting : [...lemmaDefinitions];
 }
 
 /** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */

@@ -23,6 +23,12 @@ html, body {
   color: var(--text);
   line-height: 1.5;
 }
+/* Under the reading screen's desk-toned top (theme.ts sets data-top): the band behind the status bar is the desk too.
+   Background is not inherited: setting it here restyles nothing inside the book (drag-lag rules). */
+html[data-top='desk'],
+html[data-top='desk'] > body {
+  background: var(--desk);
+}
 
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
 /* In an app opened from the iPhone's Home Screen, iOS draws a blur of its own over the top of the page, under the
@@ -438,7 +444,7 @@ input[type='range'] {
   right: 32px;
   /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
   translate: var(--hl-block-shift, none);
-  transition: translate 0.3s ease;
+  transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
    less the footline it lies over, so that the panel opens over empty paper and no text moves. The columns end 16 px
@@ -698,7 +704,7 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
   transform: translateX(-100%);
-  transition: transform var(--dur-panel) ease;
+  transition: transform var(--dur-leave) var(--ease-leave);
   pointer-events: none;
 }
 
@@ -706,6 +712,7 @@ input[type='range'] {
 
 .toc-panel.open {
   transform: translateX(0);
+  transition: transform var(--dur-panel) var(--ease-arrive);
   pointer-events: auto;
 }
 

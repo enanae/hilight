@@ -21,7 +21,7 @@ const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3'];
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -53,7 +53,7 @@ const cached = cachedEntry;
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
   // The entry's dictionary form; else the word another line names it a form of ("era": a noun, and a form of ser), so
   // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
-  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma;
+  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
   if (!lemma || lemma === entry.word) return;
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
@@ -63,8 +63,18 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
 
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
-/** One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions. */
-function formLookup(language: string, word: string, template: string | null, limit: Limit, vowelled: string | null = null): FormLookup {
+/**
+ * One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions.
+ * `vowelled`: the word as printed with its vowels, read from the page first; `wholePage` keeps every line of it.
+ */
+function formLookup(
+  language: string,
+  word: string,
+  template: string | null,
+  limit: Limit,
+  vowelled: string | null = null,
+  wholePage = false,
+): FormLookup {
   return async (signal) => {
     if (template) {
       const fetched = await limit(() => fetchJson(customUrl(template, language, word), signal));
@@ -72,10 +82,10 @@ function formLookup(language: string, word: string, template: string | null, lim
       const entry = fetched.kind === 'data' ? parseCustom(fetched.data, word) : null;
       return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
     }
-    const answer = await fetchWiktionary(language, word, { signal, limit });
+    const answer = await fetchWiktionary(language, word, { signal, limit, headwords: vowelled !== null });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
-    const sections = answer.kind !== 'found' ? [] : vowelled ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
+    const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
@@ -325,11 +335,16 @@ async function findAs(
     result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
     if (!notFound(result)) break;
   }
-  if (notFound(result) && !exact) {
-    const forms = fallbackForms(language, word)
-      .filter((form) => !firstForms.includes(form))
-      .slice(0, fallbackLimit(language));
-    result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
+  // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
+  const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
+  if (notFound(result) && otherForms.length > 0) {
+    result = await firstSettled(otherForms.slice(0, fallbackLimit(language)).map((form) => formLookup(language, form, template, limit)), signal);
+  }
+  if (notFound(result) && vowelled && !exact && otherForms.length === 0) {
+    // No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is
+    // still its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ
+    // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
+    result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);

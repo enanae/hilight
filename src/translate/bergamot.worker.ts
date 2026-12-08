@@ -55,7 +55,8 @@ export interface ModelData {
 }
 export type WorkerRequest =
   | { type: 'start'; glue: string; wasm: ArrayBuffer; models: ModelData[] }
-  | { type: 'translate'; id: number; text: string };
+  /** `html`: the text is HTML; the engine carries its tags over onto the translated words they wrap. */
+  | { type: 'translate'; id: number; text: string; html?: boolean };
 export type WorkerReply =
   | { type: 'started'; memoryBytes: number }
   | { type: 'translated'; id: number; text: string; memoryBytes: number }
@@ -146,7 +147,7 @@ function buildModel(bergamot: Bergamot, { from, to, files }: ModelData): Deletab
   return new bergamot.TranslationModel(from, to, settingsText(), model, aligned.get('lex') ?? null, vocabs, null);
 }
 
-function translate(text: string): string {
+function translate(text: string, html: boolean): string {
   if (!engine) throw new Error('The translation engine is not started');
   const { bergamot, service, models } = engine;
   const messages = new bergamot.VectorString();
@@ -154,7 +155,7 @@ function translate(text: string): string {
   let responses: Vector<TranslationResponse> | null = null;
   try {
     messages.push_back(text);
-    options.push_back({ qualityScores: false, alignment: false, html: false });
+    options.push_back({ qualityScores: false, alignment: html, html });
     const [first, second] = models;
     if (!first) throw new Error('No model is loaded');
     responses = second ? service.translateViaPivoting(first, second, messages, options) : service.translate(first, messages, options);
@@ -172,7 +173,7 @@ scope.onmessage = async ({ data }) => {
     if (data.type === 'start') {
       scope.postMessage({ type: 'started', memoryBytes: await start(data.glue, data.wasm, data.models) });
     } else {
-      const text = translate(data.text);
+      const text = translate(data.text, data.html === true);
       scope.postMessage({ type: 'translated', id: data.id, text, memoryBytes: engine?.memory.buffer.byteLength ?? 0 });
     }
   } catch (error) {

@@ -408,7 +408,12 @@ const sheetState = (page) =>
     return { ...window.__e2e.rect(popup), handle: handle && window.__e2e.rect(handle), expanded: handle?.getAttribute('aria-expanded'), headBottom: head.bottom };
   });
 
-export async function sheetHandleDragsBetweenHeights(ctx) {
+/**
+ * A word's sheet on a phone has two heights since the word panel round (stories WP1, WP7, WP9): low, and the page it
+ * grows into. A drag up opens the page, which stops under the word's line; a drag down from it goes low, and a drag
+ * down from low closes it. A tap on the handle switches between the two.
+ */
+export async function sheetHandleDragsBetweenLowAndThePage(ctx) {
   const page = await spanishBook(ctx);
   const open = async () => {
     const rect = await page.wordRect('casa', 0, { scroll: true });
@@ -420,55 +425,68 @@ export async function sheetHandleDragsBetweenHeights(ctx) {
   const low = await open();
   assert.equal(low.expanded, 'false', 'the sheet opens low (story LP1)');
 
-  // Up by 400 px, slowly: the large height, below the book's name.
+  // Up by 400 px, slowly: the page, below the book's name and under the word's line (WP8).
   await fingerDrag(page, low.handle.x, low.handle.y, -400);
-  const large = await page.waitFor(async () => window.__e2e.popup()?.querySelector('[role="tablist"]'), { message: 'the whole panel after a drag up' }).then(() => sheetState(page));
-  assert.ok(large.height > low.height + 300, `the large sheet is taller: ${low.height} → ${large.height}`);
-  assert.ok(large.top >= large.headBottom, `the large sheet stays below the book's name (${large.top} ≥ ${large.headBottom})`);
-  assert.ok(large.height >= 0.8 * 812 - 120, `the large sheet takes most of the screen (${large.height})`);
+  const large = await page.waitFor(async () => window.__e2e.popup()?.querySelector('[role="tablist"]'), { message: 'the page after a drag up' }).then(() => sheetState(page));
+  assert.equal(large.expanded, 'true', 'dragged up, the page');
+  assert.ok(large.height > low.height + 300, `the page is taller: ${low.height} → ${large.height}`);
+  assert.ok(large.top >= large.headBottom, `the page stays below the book's name (${large.top} ≥ ${large.headBottom})`);
+  assert.ok(large.height >= 0.6 * 812 - 120, `the page takes most of the screen (${large.height})`);
+  await expectPopupClear(page, 'the page');
 
-  // Down by 300 px: the whole panel at its default height.
+  // Down by 300 px: low again, with no height in between (WP9).
   await fingerDrag(page, large.handle.x, large.handle.y, 300);
-  const whole = await sheetState(page);
-  assert.equal(whole?.expanded, 'true', 'a drag down from the large height gives the whole panel');
-  assert.ok(whole.height < large.height - 200 && whole.height > low.height + 100, `the default height: ${large.height} → ${whole.height}`);
-
-  // Down to the low height: low again; and down by half of that, from the handle: it closes.
-  await fingerDrag(page, whole.handle.x, whole.handle.y, whole.height - low.height);
   const back = await sheetState(page);
-  assert.equal(back?.expanded, 'false', 'a drag down from the whole panel goes back low');
+  assert.equal(back?.expanded, 'false', 'a drag down from the page goes back low');
   assert.ok(Math.abs(back.height - low.height) < 2, `the low height again: ${low.height} → ${back.height}`);
+  // Down by half of that, from the handle: it closes.
   await fingerDrag(page, back.handle.x, back.handle.y, back.height / 2);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed by a drag down from low' });
 
-  // A tap on the handle switches between low and the whole panel; the word's level is untouched.
+  // A tap on the handle switches between low and the page; the word's level is untouched.
   const again = await open();
   const level = (await page.wordRect('casa', 0)).level;
   await page.click(again.handle.x, again.handle.y);
-  assert.equal((await sheetState(page))?.expanded, 'true', 'a tap on the handle opens the whole panel');
   const tapped = await sheetState(page);
+  assert.equal(tapped?.expanded, 'true', 'a tap on the handle opens the page');
+  assert.ok(tapped.height > again.height + 300, `the page, not a height between (${again.height} → ${tapped.height})`);
   await page.click(tapped.handle.x, tapped.handle.y);
   const after = await sheetState(page);
   assert.equal(after?.expanded, 'false', 'a second tap takes it low again');
+  assert.ok(Math.abs(after.height - again.height) < 2, `the low height again: ${again.height} → ${after.height}`);
   assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the handle does not change the word');
 }
 
-/** Bug check (4 Dec): the sheet at its large height shows the whole definition and sentence, not three lines of each. */
-export async function theLargeSheetShowsTheWholeDefinition(ctx) {
+/**
+ * Bug check (4 Dec): the sheet at its large height shows the whole definition and sentence, not three lines of each.
+ * Since the word panel round (WP7) the large height is the page that the low panel grows into, and it is the only
+ * height with the definition: a tap on the handle opens it, and the definition and sentence are whole there.
+ */
+export async function thePageShowsTheWholeDefinition(ctx) {
   const page = await spanishBook(ctx);
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
-  // The whole panel at its default height: a phone's sheet opens low (story LP1).
+  // A phone's sheet opens low (story LP1); a tap on its handle opens the page.
   await page.wholeSheet();
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the page' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sense'), { message: 'the definition' });
   const clamp = () => page.evaluate(() => ['.here-sense', '.here-context'].map((sel) => getComputedStyle(window.__e2e.popup().querySelector(sel)).webkitLineClamp));
-  assert.deepEqual(await clamp(), ['3', '3'], 'at the default height, three lines each');
-  // Up one height from the whole panel: its handle's arrow key (a tap on it takes the sheet low).
+  assert.deepEqual(await clamp(), ['none', 'none'], 'on the page, no cut');
+  // Nothing is cut by the box either: each shows all its lines.
+  const cut = await page.evaluate(() => ['.here-sense', '.here-context'].filter((sel) => {
+    const el = window.__e2e.popup().querySelector(sel);
+    return el.scrollHeight > el.clientHeight + 1;
+  }));
+  assert.deepEqual(cut, [], 'the definition and the sentence are whole');
+  // Its handle's arrow keys go low and back to the page: still no cut.
+  await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
+  await page.key('ArrowDown');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'low again' });
   await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
   await page.key('ArrowUp');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the large height' });
-  assert.deepEqual(await clamp(), ['none', 'none'], 'at the large height, no cut');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true' && window.__e2e.popup().querySelector('.here-sense'), { message: 'the page again' });
+  assert.deepEqual(await clamp(), ['none', 'none'], 'on the page again, no cut');
   await page.close();
 }
 

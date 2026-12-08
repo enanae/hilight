@@ -11,3 +11,11 @@ HiLight word lists (files <lang>.txt.gz)
    Changes: only entries written wholly in Thai letters and marks were kept (no spaces, digits or Latin);
    spellings were normalised to NFC, sorted and gzipped; counts were rounded to two significant figures and
    given only for listed words and single Thai letters (tools/build-thai-words.mjs).
+
+2. Chinese (zh.txt.gz)
+   Word counts from dict.txt.big of jieba (https://github.com/fxsjy/jieba, extra_dict/dict.txt.big, branch
+   master, fetched 2026-12-08), how often each word was found in jieba's corpus.
+   Licence: MIT License, Copyright (c) 2013 Sun Junyi (https://github.com/fxsjy/jieba/blob/master/LICENSE).
+   Changes: entries were filed under their Simplified spelling with their counts added up; words of two or
+   more characters were kept only when lindera's CC-CEDICT dictionary also has them; counts were rounded to
+   two significant figures; sorted and gzipped (tools/build-chinese-words.mjs).

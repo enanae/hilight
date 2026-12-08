@@ -94,9 +94,10 @@ export async function theListStillFoldsWithAWordOpenBesideIt(ctx) {
   const word = await page.evaluate(() => {
     const pane = document.querySelector('#vocab-panel > .vt-word').getBoundingClientRect();
     const list = document.querySelector('#vocab-panel .vocab-scroll').getBoundingClientRect();
-    return { overlap: pane.left < list.right - 1, height: pane.height };
+    // The word's card lies over the list card's edge like the next card of a deck (laptop-layers.css), by 12 px at most.
+    return { overlap: pane.left < list.right - 13, height: pane.height };
   });
-  assert.equal(word.overlap, false, 'the word sits beside the list, not over it');
+  assert.equal(word.overlap, false, 'the word covers no more than the edge of the list');
   await page.close();
 }
 

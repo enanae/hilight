@@ -1,0 +1,24 @@
+#hilight-paradigms 1 es
+@verb ind.pres.1s ind.pres.2s ind.pres.3s ind.pres.1p ind.pres.2p ind.pres.3p ind.pret.1s ind.pret.2s ind.pret.3s ind.pret.1p ind.pret.2p ind.pret.3p ind.impf.1s ind.impf.2s ind.impf.3s ind.impf.1p ind.impf.2p ind.impf.3p ind.fut.1s ind.fut.2s ind.fut.3s ind.fut.1p ind.fut.2p ind.fut.3p ind.cond.1s ind.cond.2s ind.cond.3s ind.cond.1p ind.cond.2p ind.cond.3p sub.pres.1s sub.pres.2s sub.pres.3s sub.pres.1p sub.pres.2p sub.pres.3p sub.impf.1s sub.impf.2s sub.impf.3s sub.impf.1p sub.impf.2p sub.impf.3p imp.2s imp.3s imp.1p imp.2p imp.3p inf ger part
+@noun sg pl f.sg f.pl
+@adj m.sg f.sg m.pl f.pl
+bonito	adj	= 5a 6s 5as
+bonito	noun	= 6s - -	m
+carta	noun	= 5s - -	f
+casa	noun	= 4s - -	f
+comer	noun	= 5es - -	m
+comer	verb	3o 4s 4 4mos 3éis 4n 3í 3iste 3ió 3imos 3isteis 3ieron 3ía 3ías 3ía 3íamos 3íais 3ían 5é 5ás 5á 5emos 5éis 5án 5ía 5ías 5ía 5íamos 5íais 5ían 3a 3as 3a 3amos 3áis 3an 3iera 3ieras 3iera 3iéramos 3ierais 3ieran 4 3a 3amos 4d 3an = 3iendo 3ido
+grande	adj	= = 6s 6s
+grande	noun	= 6s - -	mf
+hablar	verb	4o 5s 5 5mos 4áis 5n 4é 5ste 4ó 5mos 5steis 6on 5ba 5bas 5ba 4ábamos 5bais 5ban 6é 6ás 6á 6emos 6éis 6án 6ía 6ías 6ía 6íamos 6íais 6ían 4e 4es 4e 4emos 4éis 4en 6a 6as 6a 4áramos 6ais 6an 5 4e 4emos 5d 4en = 5ndo 5do
+hallar	verb	4o 5s 5 5mos 4áis 5n 4é 5ste 4ó 5mos 5steis 6on 5ba 5bas 5ba 4ábamos 5bais 5ban 6é 6ás 6á 6emos 6éis 6án 6ía 6ías 6ía 6íamos 6íais 6ían 4e 4es 4e 4emos 4éis 4en 6a 6as 6a 4áramos 6ais 6an 5 4e 4emos 5d 4en = 5ndo 5do
+libro	noun	= 5s - -	m
+llegar	verb	4o 5s 5 5mos 4áis 5n 4ué 5ste 4ó 5mos 5steis 6on 5ba 5bas 5ba 4ábamos 5bais 5ban 6é 6ás 6á 6emos 6éis 6án 6ía 6ías 6ía 6íamos 6íais 6ían 4ue 4ues 4ue 4uemos 4uéis 4uen 6a 6as 6a 4áramos 6ais 6an 5 4ue 4uemos 5d 4uen = 5ndo 5do
+mirar	verb	3o 4s 4 4mos 3áis 4n 3é 4ste 3ó 4mos 4steis 5on 4ba 4bas 4ba 3ábamos 4bais 4ban 5é 5ás 5á 5emos 5éis 5án 5ía 5ías 5ía 5íamos 5íais 5ían 3e 3es 3e 3emos 3éis 3en 5a 5as 5a 3áramos 5ais 5an 4 3e 3emos 4d 3en = 4ndo 4do
+pequeño	adj	= 6a 7s 6as
+ser	noun	= 3es - -	m
+ser	verb	1oy 0eres 0es 1omos 1ois 1on 0fui 0fuiste 0fue 0fuimos 0fuisteis 0fueron 0era 0eras 0era 0éramos 0erais 0eran 3é 3ás 3á 3emos 3éis 3án 3ía 3ías 3ía 3íamos 3íais 3ían 2a 2as 2a 2amos 2áis 2an 0fuera 0fueras 0fuera 0fuéramos 0fuerais 0fueran 1é 2a 2amos 2d 2an = 1iendo 1ido
+ventana	noun	= 7s - -	f
+vivir	noun	= 5es - -	m
+vivir	verb	3o 3es 3e 4mos 3ís 3en 3í 4ste 4ó 4mos 4steis 4eron 3ía 3ías 3ía 3íamos 3íais 3ían 5é 5ás 5á 5emos 5éis 5án 5ía 5ías 5ía 5íamos 5íais 5ían 3a 3as 3a 3amos 3áis 3an 4era 4eras 4era 4éramos 4erais 4eran 3e 3a 3amos 4d 3an = 4endo 4do
+árbol	noun	= 5es - -	m

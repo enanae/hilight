@@ -1,9 +1,10 @@
 /**
- * A word's history on its page in Vocabulary (story WH3, study B with the five changes, picked 8 Dec): drawn, not
- * told, under the definition in the top bar.
+ * A word's history on its page in Vocabulary: drawn, not told (story WH3, study B), in its own History tab (option C of
+ * the Context tab round, picked 8 Dec: the top bar holds only the word, so it stays short at every text size). The tab
+ * is there only when the word has a history (useWordHistory).
  *
- * - Steps back in time: one row, oldest on the left, each step a dot on a line with the word in the book's typeface
- *   and its language under it, ending at the word itself, filled. A long chain keeps its last steps.
+ * - Steps back in time: a path down the page, oldest at the top, each step a dot on a line with the word in the book's
+ *   typeface and its language beside it, ending at the word itself, filled.
  * - Built from parts (un- + glauben + -lich): each part a button with its short definition under it; a press opens
  *   the part's own page, as a relative in the family tree does.
  * - Chinese and Japanese words of several characters: each character a button with its definition, then the page's
@@ -19,14 +20,12 @@ import { historyFor, type HistoryPart, type WordHistory as History } from '../..
 import { fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
 import { shortGloss, useLookup } from './meaning';
 
-/** Steps shown before the word itself: three fit a phone's width with their language names. */
-const MAX_STEPS = 3;
 /** Languages whose words are drawn as their characters, when the page names no steps or parts. */
 const CHARACTER_LANGUAGES = /^(ja|zh)/;
 const HAN = /\p{Script=Han}/u;
 
 /** The history above the shown definition, or null while it is fetched and when there is none. */
-function useHistory(language: string, word: string, shownPartOfSpeech: string | null): History | null {
+export function useWordHistory(language: string, word: string, shownPartOfSpeech: string | null): History | null {
   const pick = (groups: ReturnType<typeof keptHistory>) => (groups ? historyFor(groups, headingOf(shownPartOfSpeech)) : null);
   const [history, setHistory] = useState<History | null>(() => pick(keptHistory(language, word)));
   useEffect(() => {
@@ -45,10 +44,9 @@ function headingOf(partOfSpeechName: string | null): string | null {
   return partOfSpeechName ? partOfSpeechName.charAt(0).toUpperCase() + partOfSpeechName.slice(1) : null;
 }
 
-export function WordHistory(props: { language: string; word: string; shownPartOfSpeech: string | null; onOpenWord(word: string): void }): JSX.Element | null {
-  const { language, word } = props;
-  const history = useHistory(language, word, props.shownPartOfSpeech);
-  if (!history) return null;
+/** The History tab's page: the drawing, the page's first sentence where the drawing does not say it, and the link to the rest. */
+export function WordHistory(props: { history: History; language: string; word: string; onOpenWord(word: string): void }): JSX.Element {
+  const { history, language, word } = props;
   const characters = history.parts.length === 0 && history.steps.length === 0 && CHARACTER_LANGUAGES.test(language) ? [...word].filter((c) => HAN.test(c)) : [];
   let picture: JSX.Element | null = null;
   if (history.parts.length >= 2) picture = <Parts parts={history.parts} language={language} onOpenWord={props.onOpenWord} />;
@@ -59,7 +57,7 @@ export function WordHistory(props: { language: string; word: string; shownPartOf
       {picture}
       {(!picture || characters.length >= 2) && <p class="vt-history-line">{history.first}</p>}
       {history.more && (
-        <a class="btn btn-small btn-secondary vt-history-more" href={`${wiktionaryPageUrl(word, language).split('#')[0]}#Etymology`} target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-secondary vt-history-more" href={`${wiktionaryPageUrl(word, language).split('#')[0]}#Etymology`} target="_blank" rel="noopener noreferrer">
           Read more on Wiktionary
         </a>
       )}
@@ -69,7 +67,7 @@ export function WordHistory(props: { language: string; word: string; shownPartOf
 
 /** Oldest on the left, the word itself last. */
 function Steps({ history, word, language }: { history: History; word: string; language: string }): JSX.Element {
-  const steps = history.steps.slice(-MAX_STEPS);
+  const steps = history.steps;
   return (
     <ol class="vt-history-steps" aria-label={history.first}>
       {steps.map((step) => (

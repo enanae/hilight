@@ -27,7 +27,7 @@
   width: var(--layer-radius);
   height: var(--layer-radius);
   pointer-events: none;
-  transition: top var(--dur-panel, 0.2s) ease;
+  transition: top var(--dur-panel) var(--ease-arrive);
 }
 .running-head::before {
   left: 0;
@@ -75,7 +75,7 @@
 /* Only while the shelf is open: a transform makes the page a frame for what is fixed inside it, which the page turn
    and the word's sheet measure against. */
 .reader-content-area {
-  transition: transform var(--dur-panel, 0.2s) ease;
+  transition: transform var(--dur-panel) var(--ease-arrive);
 }
 .running-head.shelf-open ~ .reader-content-area {
   transform: translateY(var(--shelf-h, 0px));
@@ -406,12 +406,12 @@
     box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
     transform: translateY(calc(100% + var(--hl-foot-h)));
     visibility: hidden;
-    transition: transform var(--dur-panel) ease, visibility 0s linear var(--dur-panel);
+    transition: transform var(--dur-leave) var(--ease-leave), visibility 0s linear var(--dur-leave);
   }
   .reader-area.open ~ .toc-panel.open {
     transform: none;
     visibility: visible;
-    transition: transform var(--dur-panel) ease;
+    transition: transform var(--dur-panel) var(--ease-arrive);
   }
 }
 
@@ -624,7 +624,7 @@
 .book-host {
   /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
   translate: var(--hl-page-shift, none);
-  transition: translate 0.3s ease;
+  transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* While a column's edge is dragged the page moves with the pointer, not 0.3 s behind it. */
 :root.resizing-panel .book-host,
@@ -2506,4 +2506,24 @@ body:has(.message-line) .vertical-foot {
 .desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
   border-start-start-radius: 10px;
   border-start-end-radius: 10px;
+}
+
+/* The noun's article before it, its German plural after it, and a Korean word's hanja in brackets (WP4): in ink and in
+   the book's face, as a dictionary prints them. The article is not bold, the word is. */
+.word-panel-low-article {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+  color: var(--text);
+  margin-inline-end: -4px;
+}
+.word-panel-low-hanja {
+  font-weight: 400;
+  margin-inline-start: 1px;
+}
+.word-panel-low-plural {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(15px * var(--book-lang-scale, 1));
+  color: var(--text);
 }

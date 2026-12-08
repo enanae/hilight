@@ -44,6 +44,7 @@ import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { forgetChange, recordChange, rowLevels } from '../vocab/changes';
 import { moveRecords } from '../practice/store';
+import { characterParts } from '../text/character-parts';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
@@ -1024,8 +1025,10 @@ export function defineWord(span: HTMLElement): void {
     const wordReading = readingOf(word);
     if (wordReading && wordReading !== word) popup.wordReading = wordReading;
   }
+  const senses = pieces.find((piece) => piece.dataset.senses)?.dataset.senses;
   if (gloss) {
     popup.gloss = gloss;
+    if (senses) popup.senses = senses.split('\n');
     const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
     if (source) popup.glossSource = source;
   }
@@ -1201,9 +1204,12 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   definition.value = popup;
   lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal, ...printedAs }).then(async (result) => {
     if (definition.value !== popup) return;
-    // A compound without an entry of its own: its parts usually have one.
-    if (!result.ok && result.reason === 'not-found' && popup.parts) {
-      const looked = await Promise.all(popup.parts.map((part) => lookupWord(lang, part, { fresh, signal })));
+    // A compound without an entry of its own: its parts usually have one. A Japanese or Chinese word written only in
+    // characters is made of them (暮方: 暮 + 方, 洛中: 洛 + 中), each with an entry of its own (first-page check).
+    // Not when the analyser's dictionary already gave a gloss (电话: "telephone").
+    const parts = popup.parts ?? (popup.gloss ? undefined : characterParts(lang, popup.word));
+    if (!result.ok && result.reason === 'not-found' && parts) {
+      const looked = await Promise.all(parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;
       const partEntries = looked.flatMap((part) => (part.ok ? [part.entry] : []));
       definition.value = { ...popup, result, partEntries };

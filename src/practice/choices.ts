@@ -22,36 +22,19 @@ export function shortMeaning(entry: DictionaryEntry): string | null {
 }
 
 /**
- * A sense's first gloss: without the labels in brackets the dictionary puts before it, up to the first semicolon
- * outside brackets. 他 "(chiefly Mandarin, Jin, Xiang, dialectal Wu, originally gender-neutral; now chiefly male) he;
- * him" is "he", not the start of its label. A sense that is all label keeps it, without the brackets.
+ * A sense's first gloss: up to the first semicolon outside brackets ("bright; clear" is "bright", "time (progress;
+ * duration)" stays whole). Labels such as "(chiefly Mandarin…)" are not in the sense: the dictionary reader keeps them
+ * apart (Definition.labels).
  */
 export function firstGloss(text: string): string {
-  let rest = text.trim();
-  while (rest.startsWith('(')) {
-    const close = closingBracket(rest);
-    if (close < 0 || rest.slice(close + 1).trim() === '') break;
-    rest = rest.slice(close + 1).trim();
-  }
-  if (rest.startsWith('(') && closingBracket(rest) === rest.length - 1) rest = rest.slice(1, -1);
-  let depth = 0;
-  for (let i = 0; i < rest.length; i++) {
-    const c = rest[i];
-    if (c === '(') depth++;
-    else if (c === ')') depth = Math.max(0, depth - 1);
-    else if (c === ';' && depth === 0) return rest.slice(0, i).trim();
-  }
-  return rest.trim();
-}
-
-/** Where the bracket that opens `text` closes; -1 when it does not. */
-function closingBracket(text: string): number {
   let depth = 0;
   for (let i = 0; i < text.length; i++) {
-    if (text[i] === '(') depth++;
-    else if (text[i] === ')' && --depth === 0) return i;
+    const c = text[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if (c === ';' && depth === 0) return text.slice(0, i).trim();
   }
-  return -1;
+  return text.trim();
 }
 
 /** A number from a text, the same each time: picks and orders choices without chance. */
@@ -81,7 +64,14 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
     if (others.length === 2) break;
   }
   if (others.length < 2) return null;
-  // A step of one or two places: never zero, so the right answer moves each time the card comes back.
+  return placeRight(right, others, seed, shownBefore);
+}
+
+/**
+ * `right` placed among the two `others`: at a place `seed` sets, moved one or two places on each time the card comes
+ * back (`shownBefore`), never zero, so that the right answer moves each time (Recognise, FS11; Choose, CH2).
+ */
+export function placeRight(right: string, others: readonly string[], seed: string, shownBefore = 0): string[] {
   const at = (hash(seed) + shownBefore * (1 + (hash(`${seed}/step`) % 2))) % 3;
   const choices = [...others];
   choices.splice(at, 0, right);

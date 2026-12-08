@@ -1,11 +1,12 @@
 /**
  * What a session did to the words' steps, drawn (grey-text story GT2, in place of the paragraph that explained the
- * three steps): three columns, Recognise, Remember and Produce, each under its step circle (a quarter, a half, full),
- * holding the words that climbed INTO that step today as chips with ↑. A word that passed all three is listed under
- * the ladder with "passed all three". A chip is the word wearing its level, and answers a tap like any such word.
+ * steps): four columns in one row (story CH6), Recognise, Remember, Choose and Produce, each under its step circle (a
+ * quarter, a half, three quarters, full), holding the words that climbed INTO that step today as chips with ↑. A word
+ * that passed all four is listed under the ladder with "passed all four steps". A chip is the word wearing its level,
+ * and answers a tap like any such word.
  */
 import type { JSX } from 'preact';
-import { RECOGNISE, SAY_IT, STEP_NAMES, type Step } from '../../../practice/steps';
+import { RECOGNISE, STEP_NAMES, type Step } from '../../../practice/steps';
 import type { Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
@@ -16,15 +17,17 @@ export interface Climb {
   lang: string;
   phrase: boolean;
   level: Level;
-  /** The step of its first answer, and whether that answer was right. */
+  /** The step of its first answer, whether that answer was right, the step it went to, and whether it passed Produce. */
   before: Step;
   correct: boolean;
+  after: Step;
+  passed: boolean;
 }
 
 export function StepLadder({ climbs }: { climbs: readonly Climb[] }): JSX.Element | null {
   const right = climbs.filter((climb) => climb.correct);
-  const into = (step: Step) => right.filter((climb) => climb.before + 1 === step);
-  const passed = right.filter((climb) => climb.before === SAY_IT);
+  const into = (step: Step) => right.filter((climb) => !climb.passed && climb.after === step);
+  const passed = right.filter((climb) => climb.passed);
   if (right.length === 0) return null;
   return (
     <div class="step-ladder">
@@ -50,7 +53,7 @@ export function StepLadder({ climbs }: { climbs: readonly Climb[] }): JSX.Elemen
               <span aria-hidden="true"> ✓</span>
             </Chip>
           ))}
-          <span>passed all three steps</span>
+          <span>passed all four steps</span>
         </p>
       )}
     </div>
@@ -72,9 +75,12 @@ function Chip({ climb, children }: { climb: Climb; children: JSX.Element | JSX.E
   );
 }
 
-/** A step's circle, filled a quarter, a half or fully: the same fills as the session's dots. */
+/** Each step's fill as a path inside the circle, clockwise from the top: a quarter, a half, three quarters; Produce is full. */
+const FILLS = ['M12 12V3A9 9 0 0 1 21 12Z', 'M12 3A9 9 0 0 1 12 21Z', 'M12 12V3A9 9 0 1 1 3 12Z', null] as const;
+
+/** A step's circle, filled a quarter, a half, three quarters or fully: the same fills as the session's dots. */
 function StepCircle({ step }: { step: Step }): JSX.Element {
-  const fill = step === 0 ? 'M12 12V3A9 9 0 0 1 21 12Z' : step === 1 ? 'M12 3A9 9 0 0 1 12 21Z' : null;
+  const fill = FILLS[step];
   return (
     <svg class="step-ladder-circle" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" fill={fill ? 'none' : 'currentColor'} stroke="currentColor" stroke-width="1.75" />

@@ -6,7 +6,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
-import { isStartStep, type StartStep } from './steps';
+import { readStartStep, writeStartStep, type StartStep } from './steps';
 
 /** Saved phrases in practice: mixed in with the words, or not at all. */
 export const PHRASE_ORDERS = ['mixed', 'off'] as const;
@@ -63,12 +63,20 @@ export function sizeCells(available: number, size: SessionSize): { cells: SizeCe
 /** The starting step the reader chose for a level, by level id; a level not listed takes the spread (steps.ts). */
 export const START_STEPS_KEY = 'hilight-practice-start-steps';
 
-/** Stored starting steps, cleaned: level ids 1, 3, 4, 5 with a step or 'off'. */
+/** Stored starting steps, cleaned and read as steps: level ids 1, 3, 4, 5 with a step or 'off'. */
 export function cleanStartSteps(value: unknown): Record<string, StartStep> {
   const result: Record<string, StartStep> = {};
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return result;
-  for (const [id, step] of Object.entries(value)) if (['1', '3', '4', '5'].includes(id) && isStartStep(step)) result[id] = step;
+  for (const [id, code] of Object.entries(value)) {
+    const step = readStartStep(code);
+    if (['1', '3', '4', '5'].includes(id) && step !== undefined) result[id] = step;
+  }
   return result;
+}
+
+/** Starting steps as stored: each step under its code (steps.ts, storedStep). */
+export function storedStartSteps(steps: Readonly<Record<string, StartStep>>): Record<string, number | 'off'> {
+  return Object.fromEntries(Object.entries(steps).map(([id, step]) => [id, writeStartStep(step)]));
 }
 
 function readStartSteps(): Record<string, StartStep> {
@@ -80,5 +88,5 @@ function readStartSteps(): Record<string, StartStep> {
 }
 
 export const chosenStartSteps = signal<Readonly<Record<string, StartStep>>>(readStartSteps());
-effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(chosenStartSteps.value)));
+effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(storedStartSteps(chosenStartSteps.value))));
 

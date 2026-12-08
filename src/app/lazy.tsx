@@ -80,7 +80,7 @@ export function lazyComponent<P extends object>(
 /** A dialog's title bar and close button over a body of grey bars (style.css, .hl-ph-line), for a screen reader "Loading". */
 function FramePlaceholder({ title, onClose }: DialogFrame) {
   return (
-    <Modal title={title} class="modal-frame" onClose={onClose}>
+    <Modal title={title} class="modal-frame" onClose={onClose} moves={false}>
       <div class="modal-frame-body">
         {/* Placeholder text, for the writer. */}
         <span class="visually-hidden">Loading…</span>

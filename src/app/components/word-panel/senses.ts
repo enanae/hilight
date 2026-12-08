@@ -47,11 +47,16 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => ({ text: d.text, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) });
 
-/** Every meaning the panel can show for the word, with none twice. */
-export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense[] {
-  const senses = [...glossSenses(gloss)];
-  // What the gloss already says is not said twice.
-  const said = gloss ? glossSet(gloss) : null;
+/**
+ * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
+ * entry that the gloss leaves out (`more`, each on its own), then the dictionary's.
+ */
+export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: readonly string[] = []): Sense[] {
+  const glossed = gloss ? glossSet(gloss) : new Set<string>();
+  const extra = more.filter((text) => !glossed.has(plain(text)));
+  const senses = [...glossSenses(gloss), ...extra.map((text) => ({ text, partOfSpeech: '' }))];
+  // What the gloss and the entry's other senses already say is not said twice.
+  const said = gloss ? new Set([...glossed, ...extra.map(plain)]) : null;
   const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
@@ -109,9 +114,18 @@ export function hereIndex(senses: readonly Sense[], picked: string | null): numb
   return at >= 0 ? at : 0;
 }
 
-/** The lines that say what form of another word this is ("plural of casa"). */
-export function formLines(entry: DictionaryEntry | null): string[] {
-  return entry ? entry.definitions.filter((d) => d.formOf).map((d) => d.text) : [];
+/**
+ * The lines that say what form of another word this is ("plural of casa"). With `shown`, the meaning the panel shows:
+ * when it is the word's own, only the lines of its dictionary entry, since another entry on the page is another word
+ * written the same way (first-page check, 8 Dec 2026). French dans "in" is not the plural of dan, Russian мой "my"
+ * not a form of мыть "to wash", and porte "door" not a form of porter "to carry", though the page has all of them.
+ */
+export function formLines(entry: DictionaryEntry | null, shown: Sense | null = null): Definition[] {
+  if (!entry) return [];
+  const lines = entry.definitions.filter((d) => d.formOf);
+  const own = shown === null ? undefined : entry.definitions.find((d) => !d.formOf && d.text === shown.text);
+  if (own?.group === undefined) return lines;
+  return lines.filter((d) => d.group === own.group);
 }
 
 /** The dictionary form the word is a form of, when the entry names one other than the word. */

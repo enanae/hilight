@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { OPENING_STEP_ORDER, frameTitle, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';
-import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
+import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, practiceAnswerHidden, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
 import { columnPlace } from './frame/frame-place';
 import { RunningHead } from './RunningHead';
@@ -81,7 +81,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
         style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
       >
         <div class="main-reader-pane" style={split === null ? undefined : { flex: `0 0 ${split * 100}%` }}>
-          <div class="epub-viewer">
+          <div class={practiceAnswerHidden.value ? 'epub-viewer answer-hidden' : 'epub-viewer'}>
             {/* Focused by a click in the text, so that Shift+Tab goes from there to the footline; not a Tab stop of its own. */}
             <div ref={scroller} class="epub-scroller" tabIndex={-1}>
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}

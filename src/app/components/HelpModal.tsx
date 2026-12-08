@@ -237,6 +237,10 @@ function Credits(): JSX.Element {
         <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0)
       </li>
       <li>
+        Chinese word counts (to split Chinese text into the words people use most): dict.txt.big from{' '}
+        <a href="https://github.com/fxsjy/jieba" target="_blank" rel="noopener noreferrer">jieba</a>, under the MIT License
+      </li>
+      <li>
         Word families (the tree on a word's page, in the languages that have one): built from <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>{' '}
         through the Wiktextract export (<a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps single words and cuts definitions short. The Norwegian compounds also come

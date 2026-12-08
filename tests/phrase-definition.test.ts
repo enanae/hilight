@@ -87,6 +87,17 @@ describe("a phrase's dictionary forms (PD2)", () => {
     expect(phraseCandidates('fr', 'se dio cuenta', ['se', 'dio', 'cuenta'], formOf)).not.toContain('darse cuenta');
   });
 
+  it('looks a phrase up as dictionaries list it: verb in its dictionary form, no subject, reflexive where listed (first-page check)', () => {
+    const fr: Record<string, string> = { ai: 'avoir', allons: 'aller', promener: 'promener', ma: 'mon', assis: 'asseoir', est: 'être' };
+    const frOf = (w: string) => fr[w] ?? w;
+    expect(phraseCandidates('fr', "J'ai faim", ["j'", 'ai', 'faim'], frOf)).toContain('avoir faim');
+    expect(phraseCandidates('fr', 'Allons nous promener', ['allons', 'nous', 'promener'], frOf)).toContain('aller se promener');
+    expect(phraseCandidates('fr', 'Ma mère', ['ma', 'mère'], frOf)).not.toContain('mon mère');
+    const ru: Record<string, string> = { машет: 'махать', рукой: 'рука' };
+    expect(phraseCandidates('ru', 'машет рукой', ['машет', 'рукой'], (w) => ru[w] ?? w)).toContain('махать рукой');
+    expect(phraseCandidates('ru', 'машет рукой', ['машет', 'рукой'], (w) => ru[w] ?? w)).not.toContain('махать рука');
+  });
+
   it('joins a Japanese or Chinese phrase without spaces, as it is written (R18)', () => {
     const forms: Record<string, string> = { 待っ: '待つ', て: 'て', い: 'いる', た: 'た' };
     const candidates = phraseCandidates('ja', '雨やみを待っていた', ['雨', 'やみ', 'を', '待っ', 'て', 'い', 'た'], (w) => forms[w] ?? w);

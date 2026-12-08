@@ -195,7 +195,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     // The whole panel's height as last placed, or measured; when neither is known yet (pulled from the low line, the
     // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
     const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large }), shownPose, velocity);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large, page: popup }), shownPose, velocity);
   };
 
   /**

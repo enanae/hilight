@@ -522,9 +522,17 @@ export const textLengthStore: TextLengthStore = {
 
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
+
+/** Whether the reading screen is shown (a book open, opening, or one that did not open), not the start page: its top is the desk tone (theme.ts). */
+export const readingScreen = signal(false);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);
+/**
+ * A practice card is asking for the word itself (Choose before a pick, Produce before the word shows): on a laptop the
+ * book beside Practice is blurred meanwhile, so that the word's highlight on the page doesn't give the answer away (F1).
+ */
+export const practiceAnswerHidden = signal(false);
 /**
  * One step back inside the open dialog place (a Settings page to its contents, a sitting to the Diary), while there is
  * one: Escape and the phone's back take it before closing the place (round E, story CF8).
@@ -630,6 +638,8 @@ export interface DefinitionPopup {
    * entry's reading and a tab ("le\t(completed action marker)").
    */
   gloss?: string;
+  /** Every sense of the analyser's dictionary entry, when the gloss leaves some out (see Token.senses). */
+  senses?: string[];
   /** The dictionary the gloss comes from, shown as its source ("CC-CEDICT"). */
   glossSource?: string;
   /** The form the online dictionary is asked for, when it differs from `word` (Chinese: the traditional form). */

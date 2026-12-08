@@ -63,11 +63,22 @@ function headingOf(element: Element): string | null {
   return null;
 }
 
-/** A paragraph's text in plain words, without the marks Wiktionary hides inside it (left-to-right marks). */
+/**
+ * Middle Korean pitch dots (U+302E, U+302F), written beside a syllable as in 구〮룸. Phone fonts have no shape for them, so
+ * they showed as an empty box; Wiktionary's own page for the word leaves them out of its title (구룸), and so do we.
+ */
+const PITCH_DOTS = /[\u302E\u302F]/g;
+
+/** An element's text as shown: trimmed, without marks no font can draw. */
+function shownText(el: Element): string | undefined {
+  return el.textContent?.replace(PITCH_DOTS, '').trim();
+}
+
+/** A paragraph's text in plain words, without the marks Wiktionary hides inside it (left-to-right marks, pitch dots). */
 function plainText(paragraph: Element): string {
   const copy = paragraph.cloneNode(true) as Element;
   for (const el of copy.querySelectorAll(NOT_TEXT)) el.remove();
-  let text = (copy.textContent ?? '').replace(/[‎‏]/g, '').replace(/\s+/g, ' ').trim();
+  let text = (copy.textContent ?? '').replace(/[‎‏]/g, '').replace(PITCH_DOTS, '').replace(/\s+/g, ' ').trim();
   for (const [pattern, plain] of PLAIN_WORDS) text = text.replace(pattern, plain);
   return text;
 }
@@ -100,7 +111,7 @@ function stepsOf(paragraph: Element): HistoryStep[] {
     if (!el.matches('.etyl')) return;
     const mention = elements[i + 1];
     if (!mention || !isMention(mention)) return;
-    const word = mention.textContent?.trim();
+    const word = shownText(mention);
     const language = el.textContent?.trim();
     if (!word || !language) return;
     const gloss = glossAfter(mention);
@@ -119,13 +130,26 @@ function partsOf(paragraph: Element, language: string): HistoryPart[] {
   for (const el of paragraph.children) {
     if (el.matches('.etyl')) break;
     if (!isMention(el) || el.getAttribute('lang') !== language) continue;
-    const word = el.textContent?.trim();
+    const word = shownText(el);
     if (!word) continue;
     const gloss = glossAfter(el);
     parts.push(gloss ? { word, gloss } : { word });
   }
   const text = paragraph.textContent ?? '';
   return parts.length >= 2 && /\+/.test(text) ? parts : [];
+}
+
+/**
+ * The steps of a history told as dates of first record, one paragraph each, oldest first (Korean native words: "First
+ * attested in the Jīlín lèishì, 1103, as Late Old Korean 屈林." then "In the hangul script, first attested in the Worin
+ * seokbo, 1459, as Middle Korean 구룸."). Each paragraph names the word as it was written then; together they are the
+ * word's way to today. Null when the history is not told this way.
+ */
+function attested(paragraphs: Element[]): HistoryStep[] | null {
+  const records = paragraphs.filter((p) => /\bfirst attested\b/i.test(plainText(p)));
+  if (records.length === 0 || records[0] !== paragraphs[0]) return null;
+  const steps = records.flatMap(stepsOf);
+  return steps.length > 0 ? steps : null;
 }
 
 /** A history from an Etymology section's paragraphs, or null when there is nothing Wiktionary drew without error. */
@@ -141,7 +165,7 @@ function historyFrom(paragraphs: Element[], language: string): WordHistory | nul
   return {
     first,
     more: rest.length > 0,
-    steps: stepsOf(firstParagraph).reverse(),
+    steps: attested(usable) ?? stepsOf(firstParagraph).reverse(),
     parts: partsOf(firstParagraph, language),
   };
 }

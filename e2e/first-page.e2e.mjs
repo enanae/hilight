@@ -119,13 +119,15 @@ async function selectPhrase(page, phrase) {
   const found = await page.evaluate((text) => {
     const h = window.__e2e;
     const words = h.words();
-    const parts = text.split(/\s+/);
     for (let i = 0; i < words.length; i++) {
       // A phrase given with spaces matches word by word; one without (Japanese) matches joined spans.
+      // Letters only: apostrophes and hyphens (J’ai, Жил-был) sit between the word spans, and books curl them.
+      const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+      const wanted = letters(text);
       let joined = '';
-      for (let j = i; j < words.length && joined.length < text.replace(/\s+/g, '').length; j++) {
-        joined += words[j].textContent;
-        if (joined === text.replace(/\s+/g, '') && (parts.length === 1 || j - i + 1 === parts.length || true)) {
+      for (let j = i; j < words.length && joined.length < wanted.length; j++) {
+        joined += letters(words[j].textContent);
+        if (joined === wanted) {
           words[i].scrollIntoView({ block: 'center' });
           return { first: i, last: j };
         }
@@ -189,10 +191,9 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   await page.goto(ctx.appUrl);
   await page.evaluate((l) => {
     localStorage.setItem('hilight-tap-changes-level', 'off');
-    if (l === 'ja') {
-      localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
-      localStorage.setItem('hilight-japanese-word-data', 'ipadic');
-    }
+    // Languages written without spaces take their language pack without the question.
+    if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+    if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
   }, lang);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -212,7 +213,9 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
     );
     const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
-    for (let i = 0; i < spans.length && keys.size < target; i++) {
+    // The book opens where its story starts (past a Gutenberg notice and title pages): the check starts there too.
+    const opensAt = chapter > 0 ? 0 : await page.evaluate(() => Math.max(0, window.__e2e.words().findIndex((s) => s.getBoundingClientRect().bottom > 0)));
+    for (let i = opensAt; i < spans.length && keys.size < target; i++) {
       const s = spans[i];
       const printed = s.text.toLowerCase();
       keys.add(s.key);
@@ -241,8 +244,8 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     // Phrases on this chapter's page.
     const text = spans.map((s) => s.text).join(' ');
     for (const phrase of process.env.FIRST_PAGE_SPANS_ONLY ? [] : [...phrasesWanted]) {
-      const flat = phrase.replace(/\s+/g, '');
-      if (!spans.map((s) => s.text).join('').includes(flat) && !text.includes(phrase)) continue;
+      const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+      if (!letters(spans.map((s) => s.text).join('')).includes(letters(phrase))) continue;
       phrasesWanted.delete(phrase);
       const found = await selectPhrase(page, phrase);
       const record = { phrase, chapter };

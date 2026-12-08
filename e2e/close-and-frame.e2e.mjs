@@ -125,11 +125,13 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
       const footline = document.querySelector('#footline').getBoundingClientRect();
       return { right: Math.round(innerWidth - r.right), width: Math.round(r.width), aboveFootline: r.bottom <= footline.top + 1, modal: el.matches(':modal'), title: el.querySelector('.frame-title, .panel-title')?.textContent };
     }, shown);
-    if (box.right !== 0) problems.push(`${name} is ${box.right} px from the right edge`);
+    // A card laid over the book's card, 12 px in from the screen's right edge (laptop-layers.css).
+    if (box.right !== 12) problems.push(`${name} is ${box.right} px from the right edge, not 12`);
     if (!box.aboveFootline) problems.push(`${name} covers the footline`);
     if (box.modal) problems.push(`${name} is a modal dialog over a dimmed page`);
-    if (['Settings', 'Help'].includes(name) && Math.abs(box.width - 480) > 2) problems.push(`${name} is ${box.width} px wide, not 480`);
-    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(box.width - 340) > 2) problems.push(`${name} is ${box.width} px wide, not 340`);
+    const card = box.width;
+    if (['Settings', 'Help'].includes(name) && Math.abs(card - 480) > 2) problems.push(`${name}'s card is ${card} px wide, not 480`);
+    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(card - 340) > 2) problems.push(`${name}'s card is ${card} px wide, not 340`);
     await page.clickButton('Close', { within: '#footline' });
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed` }, shown);
     await settle(page, 400);

@@ -29,6 +29,12 @@ export interface LowFacts {
   reading?: string;
   base?: string;
   baseReading?: string;
+  /** The noun's article, set before its dictionary form ("la casa", "die Ausnahme"). */
+  article?: string | null;
+  /** A German noun's plural, after it: "· plural Ausnahmen". */
+  plural?: string | null;
+  /** A Korean word's hanja, in brackets after it, as Korean print sets them: 후회(後悔). */
+  hanja?: string | null;
 }
 
 /** The row of small buttons under the line (WP2): Listen, Translate the sentence and Fix. */
@@ -89,6 +95,8 @@ export function LowLine(props: {
     <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} onClick={onOpen}>
       <div class="word-panel-low-row">
         {/* It names the sheet, as the heading of the full panel does. */}
+        {/* A noun as printed in its dictionary form takes its article before it; an inflected one has it before its form. */}
+        {run === null && facts.article && !facts.base && <span class="word-panel-low-article book-lang" lang={lang}>{facts.article}</span>}
         <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
           {run === null && facts.reading ? (
             <ruby>
@@ -98,9 +106,11 @@ export function LowLine(props: {
           ) : (
             (run ?? word)
           )}
+          {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
         </span>
         {run === null && facts.base && (
           <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
+            {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
             {facts.baseReading ? (
               <ruby>
                 {facts.base}
@@ -109,6 +119,12 @@ export function LowLine(props: {
             ) : (
               facts.base
             )}
+            {facts.hanja && <span class="word-panel-low-hanja">({facts.hanja})</span>}
+          </span>
+        )}
+        {run === null && facts.plural && (
+          <span class="word-panel-low-plural book-lang" lang={lang}>
+            · plural {facts.plural}
           </span>
         )}
         {run !== null ? (
@@ -142,7 +158,7 @@ export function LowLine(props: {
 /**
  * Listen, Translate the sentence and Fix under the line (WP2): the three things readers said they would miss while
  * reading, now that the low word panel is the whole word panel. Each is its own press, which does not open the page.
- * Translate the sentence shows the translation under the row; pressed again, it hides it.
+ * Translate the sentence shows the translation above the row, which stays put; pressed again, it hides it.
  */
 function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   const [translating, setTranslating] = useState(false);
@@ -151,6 +167,12 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   useEffect(onResize, [translating]);
   return (
     <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
+      {/* Above the row, so that the sheet grows upwards for it and the buttons stay under the finger (press in place). */}
+      {translating && sentence !== null && (
+        <div class="word-panel-low-translation">
+          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
+        </div>
+      )}
       <div class="word-panel-low-actions">
         <button type="button" class="panel-button word-panel-low-listen" aria-label="Listen" title="Listen" onClick={() => speak(say, lang)}>
           <Icon name="play" />
@@ -164,11 +186,6 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
           Fix
         </button>
       </div>
-      {translating && sentence !== null && (
-        <div class="word-panel-low-translation">
-          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
-        </div>
-      )}
     </div>
   );
 }

@@ -24,8 +24,15 @@ export interface Token {
    * per entry, each starting with the entry's reading and a tab.
    */
   gloss?: string;
+  /** Every sense of the analyser's dictionary entry, when the gloss leaves some out (Chinese: 被 "quilt", "by", ...). */
+  senses?: string[];
   /** The form to ask the online dictionary for, when it differs from the saved key (Chinese: the traditional form). */
   lookup?: string;
+  /**
+   * The word under the suffixes the analyser found on it, which a dictionary lists less often than the word itself:
+   * Korean 해님 (해 + the polite 님) is 해. Looked up when the word has no entry of its own.
+   */
+  head?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
   /** A verb or particle saved under the verb they make together (see particle-verbs.ts): the two as printed ("fängt … an"). */
@@ -59,6 +66,15 @@ export function setAnalyser(language: string, analyser: Analyser | null): void {
   const key = primaryTag(language);
   if (analyser) analysers.set(key, analyser);
   else analysers.delete(key);
+}
+
+/**
+ * The word under the suffixes the language's analyser finds on it (Token.head: Korean 해님 is 해), for looking up when
+ * the word has no entry of its own; undefined without an analyser or such a suffix.
+ */
+export function analysedHead(word: string, language: string): string | undefined {
+  const words = analysers.get(primaryTag(language))?.tokenize(word).filter((token) => token.isWord) ?? [];
+  return words.length === 1 ? words[0]!.head : undefined;
 }
 
 export function hasAnalyser(language: string): boolean {
