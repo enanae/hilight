@@ -315,6 +315,21 @@ export function fixGrowth(top: number, held: number, needed: number, word: Box, 
   return Math.max(0, Math.min(needed - held, top - (room.top + GAP), cap - held));
 }
 
+/**
+ * How much taller a laptop card grows when Previous or Next moved it to a word whose body needs more room than the
+ * box it keeps from the last word (fit check, 8 Dec: "No definition found… Look it up online / Add my own" half under
+ * the fade). Only upwards: its bottom, with the tabs, the levels and ‹ Close ›, stays where it was, so that the button
+ * just pressed is still under the pointer (press in place). Up to the room above it, clear of the word when the card
+ * is under it, and 60 % of the visible height.
+ */
+export function keptCardGrowth(box: Box, needed: number, word: Box, room: Box, area: Box): number {
+  const held = box.bottom - box.top;
+  const under = box.top >= word.bottom;
+  const ceiling = under ? word.bottom + OUTLINE_REACH + GAP : room.top + GAP;
+  const cap = CARD_SHARE * (area.bottom - area.top);
+  return Math.max(0, Math.min(needed - held, box.top - ceiling, cap - held));
+}
+
 /** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
 export function visibleArea(): Box {
   return visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight);
