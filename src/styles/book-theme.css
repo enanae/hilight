@@ -760,6 +760,28 @@
   flex-wrap: wrap;
   gap: var(--gap-buttons);
 }
+/* A request answered or put away keeps its room, with what came of it and its × in the top corner (press in place). */
+.hl-request-done {
+  box-sizing: border-box;
+}
+/* Put away, or its message gone with the next step: only the room is kept, no empty card. */
+.hl-chapter-end .hl-end-open > .hl-end-card.hl-request-done:empty,
+.hl-end-card.hl-request-done:empty {
+  border-color: transparent;
+  background: none;
+}
+.hl-request-done > .placed-message {
+  position: relative;
+}
+.hl-request-done > .placed-message > p {
+  margin: 0 !important;
+  padding-inline-end: 32px;
+}
+.hl-request-done > .placed-message > .hl-message-close {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -8px;
+}
 /* Where a request would stand: no room, only a place to know when the chapter end is reached. */
 .hl-request-place {
   height: 0;

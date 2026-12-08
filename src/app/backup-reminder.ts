@@ -8,7 +8,7 @@
  */
 import { readStored, writeStored } from '../storage';
 import { signal } from '@preact/signals';
-import { ask, withdraw } from './requests';
+import { ask, withdraw, type RequestAnswerAt } from './requests';
 import { backupRemind } from './backup-settings';
 import { formatCount } from './format';
 
@@ -76,7 +76,7 @@ export function changesSinceBackup(): number {
  * Count `n` changed words, then show the reminder if it is due and `busy()`
  *  (a dialog open, the word-by-word mode on) is false. `backUp` starts the download.
  */
-export function countChanges(n: number, busy: () => boolean, backUp: () => void): void {
+export function countChanges(n: number, busy: () => boolean, backUp: (at?: RequestAnswerAt) => void): void {
   if (n <= 0) return;
   const tally = read();
   write({ ...tally, changed: tally.changed + n, since: tally.since ?? Date.now() });
@@ -91,7 +91,7 @@ export function isDue(tally: Tally, now: number): boolean {
 }
 
 /** Show the reminder if it is due and nothing is in the way. Also called when the app starts, so that a return after days is reminded. */
-export function remindIfDue(busy: () => boolean, backUp: () => void): void {
+export function remindIfDue(busy: () => boolean, backUp: (at?: RequestAnswerAt) => void): void {
   const tally = read();
   const now = Date.now();
   if (!backupRemind.peek() || !isDue(tally, now) || busy()) return;

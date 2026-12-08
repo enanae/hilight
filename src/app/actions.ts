@@ -51,6 +51,7 @@ import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { joinSameWords } from './join-words';
 import { countChanges, remindIfDue } from './backup-reminder';
+import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
@@ -334,7 +335,7 @@ let ringWord: HTMLElement | null = null;
 const defining = computed(() => definition.value !== null);
 const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
-const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
+const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
 // Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
 // last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
 vocabulary.subscribe(({ entries, moved, merged }) => {
