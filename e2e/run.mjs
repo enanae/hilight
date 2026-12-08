@@ -196,6 +196,8 @@ async function loadTests() {
   for (const file of files) {
     const path = join(E2E, file);
     const mod = await import(pathToFileURL(path).href);
+    // `export const onlyWhenNamed = true`: a measuring run, not a test (drag-probe.e2e.mjs); run only when named in --files.
+    if (mod.onlyWhenNamed === true && !ONLY_FILES) continue;
     const source = readFileSync(path, 'utf8');
     const position = (name) => source.search(new RegExp(`export\\s+async\\s+function\\s+${name}\\b`));
     const names = Object.keys(mod)

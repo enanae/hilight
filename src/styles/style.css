@@ -231,9 +231,6 @@ input[type='range'] {
   flex: 1;
   position: relative;
   overflow: hidden;
-  /* The vocabulary panel's width: the one its edge was dragged to (--hl-vocab-width, PanelResizer.tsx), never narrower
-     than its own 21.25rem, never wider than 48rem, and leaving the book at least 22.5rem (panel-width.ts). */
-  --hl-vocab-w: clamp(21.25rem, var(--hl-vocab-width, 21.25rem), max(21.25rem, min(48rem, 100vw - 22.5rem)));
 }
 
 /* === Upload Area === */

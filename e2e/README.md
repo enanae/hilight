@@ -14,6 +14,10 @@ E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command
 
 The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
 
+## Measuring drags
+
+`node e2e/run.mjs --files=drag-probe.e2e.mjs` drags every edge, sheet, panel and handle with a 30,000-word chapter open and 3,000 saved words, on a laptop (mouse) and a phone (touch, processor slowed 4×), and prints one `PROBE` line per drag: the main thread's work, layouts and style recalculations per pointer move, the longest gap between frames, and how far the dragged thing still moved after the pointer stopped. `PROBE_PROFILE=1` adds the busiest functions of each drag. It is a measuring run, not a test (`export const onlyWhenNamed = true`), so a full run leaves it out.
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

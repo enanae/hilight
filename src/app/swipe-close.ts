@@ -51,10 +51,17 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   /** The press: where it came down, and once it goes down straight, the panel follows it. */
   let press: { x: number; y: number; following: boolean; down: number; speed: FingerSpeed } | null = null;
 
-  /** The panel `down` px below its place, and the dimmed page behind a dialog lighter by as much (style.css). */
+  /** A dialog dims the page behind it (style.css, .modal::backdrop); a panel does not. */
+  const dims = root instanceof HTMLDialogElement;
+  /** The panel's height, measured once a drag starts: measured at each move, the browser laid the page out each time. */
+  let height = 1;
+  /**
+   * The panel `down` px below its place, and the dimmed page behind a dialog lighter by as much. Only a dialog is given
+   * the share: set on a panel, the property was inherited by everything in it, and restyled it at each move.
+   */
   const follow = (down: number) => {
     root.style.translate = `0 ${down}px`;
-    root.style.setProperty('--swipe-down', String(Math.min(1, down / Math.max(1, root.getBoundingClientRect().height))));
+    if (dims) root.style.setProperty('--swipe-down', String(Math.min(1, down / height)));
   };
   const rest = () => {
     root.style.translate = '';
@@ -81,6 +88,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
       // Up or sideways first: not a swipe to close.
       if (down < across * STRAIGHTNESS) return void (press = null);
       press.following = true;
+      height = Math.max(1, root.getBoundingClientRect().height);
     }
     // The panel is the finger's now: the list under it does not also bounce.
     if (event.cancelable) event.preventDefault();
@@ -111,7 +119,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     const { frames, duration } = springFrames(from, from + (off - from) / LEAVE_SHARE, speed, lowered, LEAVE_SHARE);
     rest();
     // The page behind a dialog shows undimmed as the dialog goes.
-    root.style.setProperty('--swipe-down', '1');
+    if (dims) root.style.setProperty('--swipe-down', '1');
     const out = root.animate(frames, { duration, fill: 'forwards' });
     out.onfinish = () => {
       close();

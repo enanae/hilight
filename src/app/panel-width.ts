@@ -2,11 +2,15 @@
  * The vocabulary panel's width, chosen by dragging its edge wider than a
  * phone, and kept for next time. Stored in CSS pixels; null means the panel's
  * own width (21.25rem). The CSS keeps the book at least BOOK_ROOM_REM wide
- * however wide the stored width is (style.css, --hl-vocab-w).
+ * however wide the stored width is (vocab-panel.css, --hl-vocab-w).
  */
 import { readStored, writeStored } from '../storage';
 
 export const PANEL_WIDTH_KEY = 'hilight-vocab-width';
+/** Set on the root while an edge of a column is dragged (PanelResizer.tsx). */
+export const RESIZING_CLASS = 'resizing-panel';
+/** Sent on the window when a drag of an edge ends, so that what waited for it (the page's rewrap, page-room.ts) happens once. */
+export const PANEL_RESIZED = 'hl-panel-resized';
 
 /** The panel's own width, which is also the narrowest a drag makes it. */
 export const DEFAULT_WIDTH_REM = 21.25;

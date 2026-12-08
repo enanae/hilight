@@ -2,14 +2,18 @@
  * The vocabulary panel's left edge, which a drag moves to make the panel
  * wider or narrower, wider than a phone (vocab-panel.css hides it on one).
  * The width is kept for next time (panel-width.ts) and set as --hl-vocab-width
- * on the panel's parent, where both the panel and, from 1100 px, the book's
- * margin read it (style.css). From the keyboard the edge is a separator:
+ * on the panel itself, where vocab-panel.css reads it. Not on a parent: a
+ * custom property is inherited, and set above the book it made the browser
+ * work out the style of every word of the chapter again at each move of the
+ * pointer (thread "Find why dragging feels laggy", 8 Dec 2026). While the edge
+ * is dragged the page beside it does not rewrap: page-room.ts waits for the
+ * release, which this edge tells it with PANEL_RESIZED. From the keyboard the edge is a separator:
  * Left widens, Right narrows, Home goes back to the panel's own width; so
  * does a double click.
  */
 import type { JSX, RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { clampWidth, KEY_STEP_PX, PLACE_LIMITS_REM, readPanelWidth, savePanelWidth, widthBounds } from '../panel-width';
+import { clampWidth, KEY_STEP_PX, PANEL_RESIZED, PLACE_LIMITS_REM, readPanelWidth, RESIZING_CLASS, savePanelWidth, widthBounds } from '../panel-width';
 
 const WIDTH_PROPERTY = '--hl-vocab-width';
 /** What each arrow key does to the width: the panel sits at the right, so Left widens it. */
@@ -24,7 +28,7 @@ interface Props {
    */
   place?: string;
   /**
-   * Set the kept width as this CSS property on the panel's parent, as Vocabulary's, instead of as the place's own width:
+   * Set the kept width as this CSS property on the panel, as Vocabulary's, instead of as the place's own width:
    * Vocabulary with a word open beside its list (VT10), whose CSS lays out the list and the word from it.
    */
   property?: string;
@@ -36,10 +40,10 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
   /** A place's own width, measured before any stored width is set on it. */
   const [own] = useState(() => ({ px: 0 }));
 
-  // The stored width on the parent (Vocabulary) or on the place itself; none leaves the panel its own.
-  const onParent = place === undefined || property !== undefined;
+  // The stored width as a property read by the panel's CSS (Vocabulary) or as the place's own width; none leaves the panel its own.
+  const asProperty = place === undefined || property !== undefined;
   useEffect(() => {
-    if (!onParent) {
+    if (!asProperty) {
       const box = panel.current;
       if (!box) return;
       if (!own.px) {
@@ -50,26 +54,26 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
       else box.style.setProperty('width', `${width}px`);
       return;
     }
-    const parent = panel.current?.parentElement;
-    if (!parent) return;
+    const box = panel.current;
+    if (!box) return;
     const name = property ?? WIDTH_PROPERTY;
-    if (width === null) parent.style.removeProperty(name);
-    else parent.style.setProperty(name, `${width}px`);
+    if (width === null) box.style.removeProperty(name);
+    else box.style.setProperty(name, `${width}px`);
   }, [panel, width]);
 
   // While dragging, the panel follows the pointer without its sliding transition, and nothing is selected on the way.
   useEffect(() => {
     panel.current?.classList.toggle('resizing', dragging);
-    document.documentElement.classList.toggle('resizing-panel', dragging);
+    document.documentElement.classList.toggle(RESIZING_CLASS, dragging);
   }, [panel, dragging]);
 
   const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const ownPx = () => (!onParent && own.px > 0 ? own.px : undefined);
+  const ownPx = () => (!asProperty && own.px > 0 ? own.px : undefined);
   const bounds = () => widthBounds(window.innerWidth, remPx(), ownPx(), place === undefined ? undefined : PLACE_LIMITS_REM[place]);
   const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
 
-  const resizeTo = (next: number | null, keep: boolean) => {
-    const chosen = next === null ? null : clampWidth(next, bounds());
+  const resizeTo = (next: number | null, keep: boolean, within = bounds()) => {
+    const chosen = next === null ? null : clampWidth(next, within);
     setWidth(chosen);
     if (keep) savePanelWidth(chosen, place ?? null);
   };
@@ -81,15 +85,21 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
     handle.setPointerCapture?.(event.pointerId);
     const startX = event.clientX;
     const startWidth = shownWidth();
+    // Read once: the window and the text size do not change under a drag, and reading the root's style at each move
+    // made the browser lay out the page before it could answer the pointer.
+    const within = bounds();
     setDragging(true);
     // The panel sits at the right: moving the pointer left widens it.
-    const move = (e: PointerEvent) => resizeTo(startWidth + (startX - e.clientX), false);
+    const move = (e: PointerEvent) => resizeTo(startWidth + (startX - e.clientX), false, within);
     const end = (e: PointerEvent) => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', end);
       handle.removeEventListener('pointercancel', end);
       setDragging(false);
-      resizeTo(startWidth + (startX - e.clientX), true);
+      resizeTo(startWidth + (startX - e.clientX), true, within);
+      // At once, not with the next render: the page measures its room as soon as it hears the drag is over.
+      document.documentElement.classList.remove(RESIZING_CLASS);
+      window.dispatchEvent(new Event(PANEL_RESIZED));
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', end);

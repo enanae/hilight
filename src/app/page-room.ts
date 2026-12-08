@@ -6,6 +6,7 @@
  * is covered. The page moves as one piece (a transform), so no line rewraps and the text keeps its size.
  * Closing the column slides the page back.
  */
+import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
 const WIDE = '(min-width: 600px)';
@@ -122,6 +123,10 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
 
   const measure = () => {
     frame = 0;
+    // While an edge is dragged the text is not rewrapped at each move: a rewrap lays out the whole chapter, which in a
+    // long one took the browser longer than a frame (thread "Find why dragging feels laggy", 8 Dec 2026). The page
+    // slides clear of the column meanwhile, and rewraps once, when the edge is let go (PANEL_RESIZED).
+    const dragging = doc.documentElement.classList.contains(RESIZING_CLASS);
     const column = openColumn(doc);
     // The column is lazy: it may take a few frames to arrive.
     if (!column) return schedule();
@@ -136,7 +141,7 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
     const target = vertical ? blockTarget : pageTarget;
     const scrollerLeft = scroller.getBoundingClientRect().left;
     const space = doc.documentElement.clientWidth - column.offsetWidth - scrollerLeft - 2 * MIN_LEFT_GAP;
-    rewrap(!vertical && win.matchMedia(WIDE).matches && column.classList.contains('side-by-side') && space >= MIN_ROOM ? Math.floor(space) : 0);
+    if (!dragging) rewrap(!vertical && win.matchMedia(WIDE).matches && column.classList.contains('side-by-side') && space >= MIN_ROOM ? Math.floor(space) : 0);
     const text = vertical ? blockBox(scroller) : textBox(scroller, host);
     if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
     // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.
@@ -160,12 +165,14 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, hold
   const content = host.shadowRoot?.querySelector('.book-content');
   if (content) resize.observe(content);
   win.addEventListener('resize', schedule);
+  win.addEventListener(PANEL_RESIZED, schedule);
   schedule();
 
   return () => {
     if (frame) win.cancelAnimationFrame(frame);
     resize.disconnect();
     win.removeEventListener('resize', schedule);
+    win.removeEventListener(PANEL_RESIZED, schedule);
     apply(0);
     rewrap(0);
   };
