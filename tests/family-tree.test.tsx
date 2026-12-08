@@ -52,7 +52,8 @@ describe('a word\'s family tree', () => {
     const { onOpenEntry } = renderTree();
     expect(panel().textContent).toContain('What the family shares');
     expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('hac');
-    expect(panel().textContent).toContain('From Old Spanish fazer.');
+    // Where the word came from is drawn in the page's top bar now (WH3), so the family panel does not say it again.
+    expect(panel().textContent).not.toContain('From Old Spanish fazer.');
     fireEvent.click(circle('deshacer'));
     expect(circle('deshacer').getAttribute('aria-pressed')).toBe('true');
     expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('to undo');

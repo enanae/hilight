@@ -371,16 +371,12 @@ function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX
             , most of them with <b class="book-lang">{family.shared}</b> in them
           </>
         ) : null}
-        .{family.about.etymology ? ` ${sentence(family.about.etymology)}` : ''}
+        .
       </p>
     </>
   );
 }
 
-/** "From Latin pōnere" → "From Latin pōnere." */
-function sentence(text: string): string {
-  return /[.!?…]$/.test(text) ? text : `${text}.`;
-}
 
 /** The relatives beyond the tree, each a tap away. */
 function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; rest: Relative[]; language: string; isMet: (word: string) => boolean; onLook: (word: string) => void }): JSX.Element {

@@ -177,13 +177,10 @@ export function historiesFromSectionHtml(data: unknown, language: string): Histo
 }
 
 /**
- * The history above the definition being shown: the first history whose parts of speech include it, else the page's
- * only history. With several histories and no match, none: a wrong history is worse than none.
+ * The history above the definition being shown: the first history whose parts of speech include it. Without a part of
+ * speech, the page's only history. Anything else gets none: a wrong history is worse than none.
  */
 export function historyFor(groups: HistoryGroup[], partOfSpeech: string | null): WordHistory | null {
-  if (partOfSpeech) {
-    const match = groups.find((g) => g.partsOfSpeech.includes(partOfSpeech));
-    if (match) return match.history;
-  }
+  if (partOfSpeech) return groups.find((g) => g.partsOfSpeech.includes(partOfSpeech))?.history ?? null;
   return groups.length === 1 ? (groups[0]?.history ?? null) : null;
 }

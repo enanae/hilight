@@ -60,7 +60,7 @@ describe('placeholders while a definition loads', () => {
   });
 
   it('are a quiet line in a word\'s entry, which is skipped for a remembered entry', async () => {
-    const props = { language: 'es', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, steps: { previous: null, next: null, orderName: 'Recent', onStep: () => {} }, backLabel: 'Back to list', onBack: () => {} };
+    const props = { language: 'es', book: null, splitting: 0, note: null, chapterOf: null, onReadThere: () => {}, family: null, steps: { previous: null, next: null, orderName: 'Recent', onStep: () => {} }, backLabel: 'Back to list', onBack: () => {}, onOpenWord: () => {} };
     const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();

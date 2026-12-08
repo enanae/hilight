@@ -214,6 +214,12 @@ function Credits(): JSX.Element {
         Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the popup; each popup links to the full entry.
       </li>
+      <li>
+        Word histories (on a word's page in Vocabulary): the Etymology section of the word's page on{' '}
+        <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows its first sentence or draws it; "Read more on Wiktionary" opens the
+        whole history.
+      </li>
       {allAnalysers().map((info) => (
         <li key={info.credit}>
           {info.name} language pack: {info.credit}

@@ -1125,6 +1125,105 @@
 .vt-word-pos {
   color: var(--text-muted);
 }
+
+/* A word's history, drawn under its definition (story WH3, study B): one row, so the top bar stays short. */
+.vt-history {
+  margin: 0 0 var(--space-4);
+}
+/* Steps back in time, oldest first, as a time line: a dot on one line for each, the word under its dot and the
+   language under the word; the word itself last, its dot filled. */
+.vt-history-steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-history-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline-end: var(--space-6);
+}
+/* The line from this dot to the next one. */
+.vt-history-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  inset-inline: 12px 0;
+  height: 2px;
+  background: var(--separator);
+}
+.vt-history-dot {
+  width: 14px;
+  height: 14px;
+  margin-bottom: var(--space-1);
+  border: 2px solid var(--ink2);
+  border-radius: 50%;
+  background: var(--desk);
+}
+.vt-history-step.now .vt-history-dot {
+  background: var(--text);
+  border-color: var(--text);
+}
+.vt-history-word {
+  font: 17px / 1.25 var(--font-book);
+  overflow-wrap: anywhere;
+}
+.vt-history-step.now .vt-history-word {
+  font-weight: 600;
+}
+.vt-history-language {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+/* The parts a word is built from, or its characters: each a button that opens its own page. */
+.vt-history-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-history-parts > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vt-history-plus {
+  color: var(--ink2);
+}
+.vt-history-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+}
+.vt-history-part-word {
+  font: 17px / 1.25 var(--font-book);
+}
+.vt-history-part-gloss {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.vt-history-line {
+  margin: var(--space-2) 0 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text);
+}
+.vt-history-more {
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
 .vt-word-note {
   margin: 2px 0 8px;
   padding: 2px 10px;

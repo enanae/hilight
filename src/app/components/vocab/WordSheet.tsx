@@ -30,6 +30,7 @@ import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame, type SheetSteps } from './SheetFrame';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
+import { WordHistory } from './WordHistory';
 
 export type WordTab = 'context' | 'forms' | 'family';
 
@@ -51,6 +52,8 @@ interface Props {
   /** "Back to list", or "Back to hacer" for a relative opened from a family. */
   backLabel: string;
   onBack(): void;
+  /** Opens another word's page over this one: a part of the word or one of its characters, from its history. */
+  onOpenWord(word: string): void;
 }
 
 export function WordSheet(props: Props): JSX.Element {
@@ -72,7 +75,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} note={props.note} />}
+      head={<WordHead group={group} language={language} note={props.note} onOpenWord={props.onOpenWord} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -112,8 +115,8 @@ export function WordSheet(props: Props): JSX.Element {
   );
 }
 
-/** The word in its mark, "to have · verb" on the line under it, and the reader's note. */
-function WordHead({ group, language, note }: { group: WordGroup; language: string; note: string | null }): JSX.Element {
+/** The word in its mark, "to have · verb" on the line under it, its history drawn under that, and the reader's note. */
+function WordHead({ group, language, note, onOpenWord }: { group: WordGroup; language: string; note: string | null; onOpenWord(word: string): void }): JSX.Element {
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
@@ -146,6 +149,7 @@ function WordHead({ group, language, note }: { group: WordGroup; language: strin
           )}
         </p>
       </div>
+      <WordHistory language={language} word={group.key} shownPartOfSpeech={definition?.[1] || null} onOpenWord={onOpenWord} />
       {result !== null && !result.ok && (
         <button type="button" class="btn btn-small btn-secondary vb-refetch" onClick={() => setAttempt((n) => n + 1)}>
           Look up again

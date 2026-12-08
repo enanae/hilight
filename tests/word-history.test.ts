@@ -48,6 +48,8 @@ describe('word history from a Wiktionary page (WH2)', () => {
     expect(historyFor(groups, 'Noun')?.first).toBe('From Old High German banc.');
     expect(historyFor(groups, 'Adjective')).toBeNull();
     expect(historyFor(groups.slice(0, 1), null)?.first).toBe('From Old High German banc.');
+    // The page's only history, but above another part of speech (強: the kanji's definition, a name's history).
+    expect(historyFor(groups.slice(0, 1), 'Verb')).toBeNull();
   });
 
   it('gives nothing for a section without a history', () => {
