@@ -949,6 +949,7 @@ export function VocabPanel(): JSX.Element {
             steps={steps}
             backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
             onBack={() => setEntries(entries.slice(0, -1))}
+            onOpenWord={(word) => setEntries([...entries, word])}
           />
         </>
       )}

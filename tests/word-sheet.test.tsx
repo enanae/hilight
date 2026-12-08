@@ -44,6 +44,7 @@ function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | 
       steps={NO_STEPS}
       backLabel="Back to list"
       onBack={() => {}}
+      onOpenWord={() => {}}
       {...props}
     />,
   );
