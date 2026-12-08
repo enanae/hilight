@@ -59,7 +59,10 @@ export function bothCasings(lower: DictionaryEntry | null, capital: DictionaryEn
   const [first, second] = ownMeanings(lower) ? [lower, capital] : [capital, lower];
   const seen = new Set([...first.definitions, ...(first.lemmaDefinitions ?? [])].map((d) => d.text));
   const fresh = (d: Definition) => !seen.has(d.text) && (seen.add(d.text), true);
+  // The other casing's lines are from other entries than the first's, whatever their place on its own page.
+  const apart = Math.max(-1, ...first.definitions.map((d) => d.group ?? -1)) + 1;
+  const regroup = (d: Definition): Definition => (d.group === undefined ? d : { ...d, group: d.group + apart });
   const meanings = [...second.definitions.filter((d) => !d.formOf), ...(second.lemma !== second.word ? (second.lemmaDefinitions ?? []).filter((d) => !d.formOf) : [])];
-  const definitions = [...first.definitions, ...meanings.filter(fresh), ...second.definitions.filter((d) => d.formOf).filter(fresh)];
+  const definitions = [...first.definitions, ...[...meanings.filter(fresh), ...second.definitions.filter((d) => d.formOf).filter(fresh)].map(regroup)];
   return { ...first, definitions };
 }

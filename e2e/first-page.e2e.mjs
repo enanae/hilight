@@ -189,10 +189,9 @@ async function checkLanguage(ctx, lang, dictionary, out) {
   await page.goto(ctx.appUrl);
   await page.evaluate((l) => {
     localStorage.setItem('hilight-tap-changes-level', 'off');
-    if (l === 'ja') {
-      localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
-      localStorage.setItem('hilight-japanese-word-data', 'ipadic');
-    }
+    // Languages written without spaces take their language pack without the question.
+    if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+    if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
   }, lang);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -212,7 +211,9 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       window.__e2e.words().map((s) => ({ text: s.textContent, key: s.dataset.word, level: s.dataset.level, sentence: (s.closest('p,h1,h2,h3,h4,li,div')?.textContent ?? '').trim().slice(0, 200) })),
     );
     const chapterTitle = await page.evaluate(() => document.querySelector('#footline')?.innerText.split('\n')[0] ?? '');
-    for (let i = 0; i < spans.length && keys.size < target; i++) {
+    // The book opens where its story starts (past a Gutenberg notice and title pages): the check starts there too.
+    const opensAt = chapter > 0 ? 0 : await page.evaluate(() => Math.max(0, window.__e2e.words().findIndex((s) => s.getBoundingClientRect().bottom > 0)));
+    for (let i = opensAt; i < spans.length && keys.size < target; i++) {
       const s = spans[i];
       const printed = s.text.toLowerCase();
       keys.add(s.key);

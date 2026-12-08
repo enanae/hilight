@@ -122,6 +122,12 @@ export interface Definition {
   formOf?: true;
   /** With formOf: the word it is a form of ("casa"), when the line links to it. Absent in entries cached before it was kept. */
   lemma?: string;
+  /**
+   * Which of the dictionary's entries on the page the line is from (its part of speech under one etymology): lines
+   * of one entry are about one word, so "plural of dan" is not about dans "in" (first-page check, 8 Dec 2026).
+   * Absent in entries cached before it was kept.
+   */
+  group?: number;
 }
 
 export interface DictionaryEntry {
@@ -133,6 +139,11 @@ export interface DictionaryEntry {
   /** Set when the word is an inflected form: its dictionary form and that form's definitions. */
   lemma?: string;
   lemmaDefinitions?: Definition[];
+  /**
+   * The word a line of the entry points to without making this word its form ("alternative form of gern", "short for
+   * 日曜日"), when the entry has meanings of its own: its definitions come as lemmaDefinitions, after the word's own.
+   */
+  seeAlso?: string;
 }
 
 export type LookupResult =

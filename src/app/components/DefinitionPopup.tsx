@@ -1018,7 +1018,7 @@ function wordMarks(word: string): boolean {
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
   const translations = picked === null && senses.length > 1 ? knownSentenceTranslations(around, lang) : null;
   const fitted = translations ? fittingSense(senses, translations) : -1;
@@ -1110,7 +1110,7 @@ function WordPanelBody(props: {
       );
     case 'forms':
       return (
-        <FormsView word={popup.word} printed={printed} entry={entry} />
+        <FormsView word={popup.word} printed={printed} entry={entry} shown={senses[here] ?? null} />
       );
     case 'fix':
       return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;

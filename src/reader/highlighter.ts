@@ -70,6 +70,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
         else {
           if (token.reading) span.dataset.reading = token.reading;
           if (token.gloss) span.dataset.gloss = token.gloss;
+          if (token.senses) span.dataset.senses = token.senses.join('\n');
           if (token.lookup) span.dataset.lookup = token.lookup;
           if (token.joined) span.dataset.joined = token.joined;
           if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');

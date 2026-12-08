@@ -34,6 +34,8 @@ export interface Section {
   partOfSpeech: string;
   /** Definitions as HTML. */
   definitions: string[];
+  /** The headword as the page prints it (Arabic with its vowels: فَرَس, فَرَسَ); only read from the page itself. */
+  headword?: string;
 }
 
 /** The URL of the English Wiktionary definition endpoint; it answers for words of every language. */
@@ -203,13 +205,13 @@ function wordsBeforeFormOf(body: HTMLElement): string {
   return /\p{L}{2,}/u.test(before) ? before : '';
 }
 
-/** Headings for a word as a piece of the writing system, not as a word: a Letter, or a kana Syllable. */
-const SCRIPT_PIECES = new Set(['letter', 'syllable']);
+/** Headings for a word as a piece of the writing system, not as a word: a Letter, a kana Syllable, or a numeral Symbol. */
+const SCRIPT_PIECES = new Set(['letter', 'syllable', 'symbol']);
 
 /**
  * The sections with a Letter or Syllable last: in running text "y" is the conjunction, not the letter Wiktionary
- * lists first (walk of 6 Dec), and Japanese で is the particle "at, in", not "the hiragana syllable で" (language
- * check of 7 Dec).
+ * lists first (walk of 6 Dec), Japanese で is the particle "at, in", not "the hiragana syllable で" (language
+ * check of 7 Dec), and Arabic لِ "for" is not "the twelfth numeral symbol" (first-page check of 8 Dec).
  */
 function inReadingOrder(sections: Section[]): Section[] {
   const piece = (section: Section) => SCRIPT_PIECES.has(section.partOfSpeech.trim().toLowerCase());
@@ -265,6 +267,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   const formsSaid: Definition[] = [];
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
+    const group = sections.indexOf(section);
     let taken = 0;
     for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
@@ -273,12 +276,12 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, ...(pointer && { pointer: true as const }) });
-        formsSaid.push({ partOfSpeech, text: line.text, formOf: true });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }) });
+        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
       } else if (line.formOf) {
-        definitions.push({ partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text });
+        definitions.push({ partOfSpeech, text: line.text, group });
       }
       taken++;
     }
@@ -286,10 +289,13 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text }) => ({ partOfSpeech, text }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group }) => ({ partOfSpeech, text, group }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  // The word a pointer names still offers its meanings, after the word's own: gerne is also gern's "willingly, gladly".
+  const seeAlso = ownMeanings ? definitions.find((d) => d.pointer && d.lemma)?.lemma : undefined;
+  if (seeAlso && seeAlso !== word) entry.seeAlso = seeAlso;
   const first = kept[0];
   // Of several forms it may be (vive: vivar, vivir), a common one before Wiktionary's order (walk of 6 Dec).
   if (first?.formOf && first.lemma) entry.lemma = kept.flatMap((d) => (d.formOf && d.lemma ? [d.lemma] : [])).find(prefer) ?? first.lemma;
@@ -312,7 +318,8 @@ export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitio
   const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
   const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
   const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
-  return fitting.length > 0 ? fitting : [...lemmaDefinitions];
+  // Only meanings count: im, a contraction of in, would keep just in's own "contraction of in + den" line, and show none.
+  return fitting.some((d) => !d.formOf) ? fitting : [...lemmaDefinitions];
 }
 
 /** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */

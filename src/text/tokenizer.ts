@@ -24,6 +24,8 @@ export interface Token {
    * per entry, each starting with the entry's reading and a tab.
    */
   gloss?: string;
+  /** Every sense of the analyser's dictionary entry, when the gloss leaves some out (Chinese: 被 "quilt", "by", ...). */
+  senses?: string[];
   /** The form to ask the online dictionary for, when it differs from the saved key (Chinese: the traditional form). */
   lookup?: string;
   /**
