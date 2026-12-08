@@ -475,6 +475,6 @@ export function cleanSort(value: unknown): Sort | null {
 export function metLine(item: Pick<Candidate, 'met' | 'ahead' | 'looked'>): string {
   const times = (n: number) => (n === 1 ? 'once' : `${n} times`);
   const met = item.met === 0 ? 'Not seen yet' : `Seen ${times(item.met)}`;
-  const ahead = item.ahead === 0 ? 'none ahead' : `${item.ahead} more ahead`;
+  const ahead = item.ahead === 0 ? 'none in the pages ahead' : `${item.ahead} more in the pages ahead`;
   return `${met}, ${ahead}${item.looked > 1 ? ` · looked up ${times(item.looked)}` : ''}`;
 }

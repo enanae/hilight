@@ -169,7 +169,7 @@ export function PhraseSheet({
   async function forget(): Promise<void> {
     const removed = await phraseStore.remove(lang, id);
     if (!removed) return;
-    say(`${removed.text}: forgotten`);
+    say(`${removed.text} was forgotten.`);
     offerUndo('Phrase forgotten', () => phraseStore.put(removed), { quiet: true });
   }
 
@@ -656,7 +656,7 @@ function AlsoSeen({ phrase, row, lang, onResize, saveFirst }: { phrase: Phrase; 
           );
         })}
       </ul>
-      <p class="panel-small-line">Same phrase: it counts as this one everywhere</p>
+      <p class="panel-small-line">Marked as the same phrase, so it counts as this phrase everywhere.</p>
     </div>
   );
 }

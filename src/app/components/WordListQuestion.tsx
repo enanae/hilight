@@ -34,7 +34,7 @@ export function WordListQuestion() {
   const kept = analyserDownloaded.value[question.language] === true;
   const name = languageName(question.language);
   const { why, to } = WHY[question.language] ?? { why: `${name} is written without spaces between some words.`, to: 'find where each word begins and ends' };
-  const size = kept ? 'already on this device' : `about ${Math.round(info?.sizeMb ?? 0)} MB, once`;
+  const size = kept ? 'already on this device' : `a one-time download of about ${Math.round(info?.sizeMb ?? 0)} MB`;
   return (
     <section ref={page} class="word-list-question" aria-labelledby={headingId}>
       <BookCover title={question.title} author={question.author} language={question.language} size="large" />

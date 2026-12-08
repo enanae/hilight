@@ -103,7 +103,7 @@ function SoundLabel(): ComponentChildren {
   return (
     <>
       Sound
-      <button type="button" class="settings-play" aria-label="Play the sound of a level set" onClick={() => void playClip('stroke', { share: 0.6 })}>
+      <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
         <Icon name="play" size={16} />
       </button>
     </>

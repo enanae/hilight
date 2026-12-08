@@ -187,7 +187,7 @@ describe('what the pages show, as the mockups draw them', () => {
   it('asks on Edits what books that don’t say their language are read as, and opens such books in it', () => {
     requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
-    expect(dialog().textContent).toContain('Books that don\'t say are read as');
+    expect(dialog().textContent).toContain('Books that don\'t say their language are read as');
     act(() => void (defaultBookLanguage.value = 'fr'));
     expect(chooseBookLanguage({ remembered: null, tag: null, sample: '', current: defaultBookLanguage.value ?? 'es' })).toEqual({ language: 'fr', source: 'current' });
   });

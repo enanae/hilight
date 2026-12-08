@@ -25,7 +25,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         <p class="data-device-head">
           <DeviceIcon />
           <b>On this {noun}</b>
-          <span class="data-ink2">· stored here only</span>
+          <span class="data-ink2">Stored only on this device</span>
         </p>
         <ul class="data-device-items">
           <li>
@@ -36,7 +36,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
             <span class="data-word" aria-hidden="true">
               Aa
             </span>
-            Words, levels
+            Your words and their levels
           </li>
           <li>
             <NoteIcon />
@@ -62,8 +62,8 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
       {controls && (
         <div class="data-ahead">
           <span class="data-ahead-text">
-            Look up words ahead of time
-            <span class="data-ahead-hint">New words on your page, a few at a time</span>
+            Download definitions ahead
+            <span class="data-ahead-hint">HiLight looks up the new words on your page, a few at a time.</span>
           </span>
           <FetchAheadPill />
         </div>

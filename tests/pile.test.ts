@@ -123,8 +123,8 @@ describe('the pile (SP3)', () => {
   });
 
   it('says how often a word was met', () => {
-    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Seen 6 times, 2 more ahead · looked up 2 times');
-    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Seen once, none ahead');
+    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Seen 6 times, 2 more in the pages ahead · looked up 2 times');
+    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Seen once, none in the pages ahead');
   });
 });
 

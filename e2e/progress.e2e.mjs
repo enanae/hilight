@@ -183,13 +183,13 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
     el.closest('.start-starter, .start-recent-open').scrollIntoView({ block: 'center' });
     return { text: el.textContent, note: document.querySelector('.start-compared-note')?.lastChild?.textContent ?? null };
   });
-  assert.match(line.text, /^(Easier for you than El reloj|Like El reloj for you|Harder for you than El reloj)$/);
+  assert.match(line.text, /^(Easier for you than El reloj|About as hard as El reloj for you|Harder for you than El reloj)$/);
   assert.equal(line.note, 'Hold a cover to see its number');
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg6-start');
   const cover = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-compared').closest('.start-starter, .start-recent-open').querySelector('.book-cover')));
   await page.longPress(cover.x, cover.y);
-  await page.waitFor(() => /^You know \d+% of its text\. El reloj: \d+%\.$/.test(document.querySelector('.start-compared').textContent), { message: 'the numbers in place' });
+  await page.waitFor(() => /^You know \d+% of its text, and \d+% of El reloj\.$/.test(document.querySelector('.start-compared').textContent), { message: 'the numbers in place' });
   assert.ok(await page.evaluate(() => document.querySelector('#upload-area:not(.hidden)') !== null), 'the long press opened nothing');
   await page.close();
 }

@@ -137,8 +137,8 @@ describe('Backups', () => {
       'Words in it: 3',
       'Words on this computer: 2',
       'New words from the backup: 1',
-      'Newer in the backup, take its level: 1',
-      'Changed here after the backup was made, stay as they are: 1',
+      'Newer in the backup, so they take its level: 1',
+      'Changed here since the backup, so they stay as they are: 1',
       'Known: 1 → 3',
     ]);
     expect(screen.getByText('Saved 3 days before your last change here.')).toBeTruthy();
@@ -192,7 +192,7 @@ describe('Backups', () => {
     expect(document.querySelector('.copies-replace-facts')?.textContent).toMatch(/^1 word changes level\. 1 word from the backup is added\. 1 word you added since is removed\. Known: \d+ → \d+\.$/);
     expect(screen.getByText(/Your French words are not touched\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Replace with 13 Oct' }));
-    await waitFor(() => expect(said()).toBe('Your Spanish words now match the backup. Undo it under Changes.'));
+    await waitFor(() => expect(said()).toBe('Your Spanish words now match the backup. You can undo this under Recent changes.'));
     expect([vocabulary.level('es', 'casa'), vocabulary.level('es', 'gato'), vocabulary.level('es', 'sol')]).toEqual([3, 1, 0]);
     expect([vocabulary.level('fr', 'chat'), vocabulary.level('fr', 'chien')]).toEqual([2, 0]);
     expect(await screen.findByText('Words replaced with the 13 Oct backup')).toBeTruthy();

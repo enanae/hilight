@@ -39,7 +39,7 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
   assert.deepEqual(finding, {
     title: 'Ratón Pérez: cuento infantil',
     from: 'from Files · 477 KB',
-    steps: ['done:Unpacked', 'now:Finding where the story starts', 'todo:Marking the words you know'],
+    steps: ['done:Book opened', 'now:Finding where the story starts', 'todo:Marking the words you know'],
   });
   await page.waitForBook();
 }
@@ -180,7 +180,7 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   );
   assert.equal(asked.cover, '駅の地図');
   assert.equal(asked.lead, 'This book is in Japanese.');
-  assert.match(asked.why, /^Japanese has no spaces between words\. HiLight needs a language pack \(about \d+ MB, once\) to find where each word begins and ends\.$/);
+  assert.match(asked.why, /^Japanese has no spaces between words\. HiLight needs a language pack \(a one-time download of about \d+ MB\) to find where each word begins and ends\.$/);
   assert.equal(asked.note, 'Long books open slower on older phones');
   assert.deepEqual(asked.buttons, ['Download and start reading', 'Start without it']);
   assert.equal(asked.words, 0, 'asked before the first page');
@@ -295,7 +295,7 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
     },
     { message: 'the invitation at the chapter end' },
   );
-  assert.deepEqual(card, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', buttons: ['How', 'Not now'] });
+  assert.deepEqual(card, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', buttons: ['Show me how', 'Not now'] });
   const how = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-request button')));
   await page.click(how.x, how.y);
   const sheet = await page.waitFor(
@@ -307,7 +307,7 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
   );
   assert.deepEqual(sheet, {
     title: 'HiLight on your Home Screen',
-    steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open it there, and bring your words with the file HiLight makes now'],
+    steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open HiLight from your Home Screen, and restore your words from the backup file HiLight saves now'],
     button: 'Back up my words',
   });
   await page.key('Escape');

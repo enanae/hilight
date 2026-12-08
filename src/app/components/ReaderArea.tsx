@@ -20,7 +20,7 @@ import { LastTime } from './diary/LastTime';
 
 /** The steps of opening a book, as the page names them (story O1). */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
-  unpack: 'Unpacked',
+  unpack: 'Book opened',
   start: 'Finding where the story starts',
   mark: 'Marking the words you know',
 };
@@ -159,7 +159,7 @@ function OpeningPage({ open }: { open: Opening }) {
       <ol class="hl-opening-steps">
         {OPENING_STEP_ORDER.map((step, i) => (
           <li key={step} class={i < at ? 'done' : i === at ? 'now' : undefined} aria-current={i === at ? 'step' : undefined}>
-            {step === 'unpack' && i === at ? 'Unpacking' : OPENING_STEPS[step]}
+            {step === 'unpack' && i === at ? 'Opening the book' : OPENING_STEPS[step]}
           </li>
         ))}
       </ol>

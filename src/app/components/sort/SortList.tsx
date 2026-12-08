@@ -44,7 +44,7 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
   // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
   useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
   return (
-    <ul ref={list} class="sort-list" aria-label="This sort">
+    <ul ref={list} class="sort-list" aria-label="Words to sort">
       {folded.size > 0 && (
         <li>
           <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>

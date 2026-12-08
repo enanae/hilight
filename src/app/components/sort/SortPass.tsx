@@ -57,7 +57,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
     <>
       <div ref={body} class="sort-body sort-pass">
         <TopLine
-          label={sort.at === 0 && touchFirst() ? 'Swipe right: know it' : ''}
+          label={sort.at === 0 && touchFirst() ? 'Swipe right if you know it' : ''}
           count={sort.items.length}
           done={sort.at}
           last={last}

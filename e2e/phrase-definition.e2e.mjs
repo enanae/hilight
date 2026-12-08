@@ -278,7 +278,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   for (let i = 0; i < 4 && !gap; i++) {
     await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
     const kind = await page.evaluate(() => document.querySelector('.practice-card .practice-kind')?.textContent);
-    if (kind === 'Phrase · fill in the gap') {
+    if (kind === 'Phrase: fill in the gap') {
       gap = await page.evaluate(() => document.querySelector('.practice-card').textContent);
       break;
     }

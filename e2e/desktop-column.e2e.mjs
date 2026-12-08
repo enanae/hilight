@@ -288,7 +288,7 @@ export async function contentsStaysOpenBesideThePage(ctx) {
   await settle(page);
   const after = await contentsState(page);
   assert.ok(after.open, 'Contents stays open');
-  assert.match(after.back.text, /^Back to my place · /, `the button (${after.back.text})`);
+  assert.match(after.back.text, /^Back to my place: /, `the button (${after.back.text})`);
   assert.match(after.entries[0].cls, /\bhere\b/, 'the entry left keeps its mark');
   assert.match(after.entries[0].note, /^Your place/, `the entry left (${after.entries[0].note})`);
   assert.match(after.entries[2].cls, /\bnow\b/, 'the entry looked at has the blue edge');

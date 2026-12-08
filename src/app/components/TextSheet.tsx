@@ -68,7 +68,7 @@ export function TextSheet() {
             <ColourChoice />
             <SpacingChoice />
             <p class="text-sheet-more">
-              <span>More for the page</span>
+              <span>More page settings</span>
               <button type="button" class="btn btn-secondary" onClick={openPageSettings}>
                 Settings ›
               </button>

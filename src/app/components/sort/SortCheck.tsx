@@ -47,7 +47,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
       <div class="sort-body sort-check sort-check-compact">
         <TopLine label="" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
         <h3 class="sort-heading">Review before saving</h3>
-        <p class="sort-hint">Click a word to switch Know it and Not sure</p>
+        <p class="sort-hint">Click a word to switch it between Know it and Not sure.</p>
         <p class="sort-summary" role="status">
           {summaryLine(count, cutCount(sort), chosenLevels(sort))}
         </p>

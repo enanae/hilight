@@ -253,7 +253,7 @@ describe('App', () => {
     // The reading screen is one step in: its map with four pins, and back to Help.
     fireEvent.click(within(dialog).getByRole('button', { name: 'The reading screen' }));
     const pins = [...dialog.querySelectorAll<HTMLElement>('button')].filter((b) => b.classList.contains('help-pin'));
-    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Your books', '2. A marked word', '3. The bottom bar', '4. The menu']);
+    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Recent books', '2. A marked word', '3. The bottom bar', '4. The menu']);
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^2\. A marked word\./);
     fireEvent.click(pins[2]!);
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);

@@ -309,7 +309,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   const how = await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked').textContent);
-  assert.match(how, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
+  assert.match(how, /\d+ words marked while you read it, and \d+ marked known with “Mark the rest known”\./);
   await page.settled({ atLeast: 200 });
   await shot(page, 'book-end-marked');
   await scrollToEnd(page);
@@ -371,7 +371,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   });
   await shot(page, 'chapter-end-calm');
   assert.equal(calm.open, false, 'a later chapter end starts calm');
-  assert.equal(calm.sub, '1 new word this sitting');
+  assert.equal(calm.sub, '1 new word in this reading session');
   // The first chapter has none before it: no Previous chapter.
   assert.deepEqual(calm.buttons, ['See what you marked']);
   const before = await rectOf(page, '.hl-end-toggle');

@@ -60,7 +60,7 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
       </div>
       <CardSection title="Your words">
         <div class="settings-row-block">
-          <p class="settings-row-hint">To keep, or to move to another device</p>
+          <p class="settings-row-hint">Back up your words to keep them safe or to move them to another device.</p>
           <div class="settings-row-actions">
             <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
               <Icon name="share" size={18} />
@@ -72,8 +72,8 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
         </div>
         {/* What a backup holds and the reminder are chosen here; saving and opening are in Backups (story KW15). */}
         <BookSwitch label="Remind me to back up" hint="Once a week, when many words changed" checked={backupRemind.value} onChange={(on) => (backupRemind.value = on)} />
-        <BookSwitch label="Backups hold my notes" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
-        <BookSwitch label="Backups hold my reading times" hint="When and how long you read, from the reading log" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
+        <BookSwitch label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
+        <BookSwitch label="Include my reading times in backups" hint="When and how long you read, from the reading log" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
       <ForgetCard />
       <DeleteEverythingCard />
@@ -251,8 +251,8 @@ function Downloads(): JSX.Element {
                   Remove
                 </SmallAction>
               ) : row.get ? (
-                <SmallAction label={`Get ${row.name}`} onClick={row.get}>
-                  Get
+                <SmallAction label={`Download ${row.name}`} onClick={row.get}>
+                  Download
                 </SmallAction>
               ) : (
                 <span />
@@ -358,7 +358,7 @@ function MoreAboutEach(): JSX.Element {
   return (
     <details class="data-sources data-more">
       <summary>
-        More about each
+        More about each service
         <Icon name="chevron-down" class="fold-chevron" />
       </summary>
       <p>
@@ -370,7 +370,7 @@ function MoreAboutEach(): JSX.Element {
       </p>
       <p>{`Looking words up ahead of time sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</p>
       <p>
-        Share anonymous usage data tells{' '}
+        The Share anonymous usage data setting tells{' '}
         <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
           GoatCounter
         </a>{' '}

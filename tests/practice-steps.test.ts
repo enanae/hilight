@@ -39,7 +39,7 @@ describe('steps', () => {
     expect(stepAfter(RECOGNISE, false)).toEqual({ step: RECOGNISE, passed: false });
     expect(stepAfter(SAY_IT, false)).toEqual({ step: REMEMBER, passed: false });
     expect(stepAfter(SAY_IT, true)).toEqual({ step: SAY_IT, passed: true });
-    expect(stepChangeText(RECOGNISE, true)).toBe('Recognise → Remember');
+    expect(stepChangeText(RECOGNISE, true)).toBe('moved from Recognise to Remember');
     expect(stepChangeText(REMEMBER, false)).toBe('back to Recognise');
     expect(stepChangeText(SAY_IT, true)).toBe('passed Produce');
   });

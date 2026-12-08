@@ -13,7 +13,7 @@ const WHY = "It opens like an app, full screen. Safari can clear a site's data w
 const STEPS: { icon: IconName; text: string }[] = [
   { icon: 'share', text: 'In Safari, tap Share' },
   { icon: 'add-square', text: 'Choose Add to Home Screen' },
-  { icon: 'move', text: 'Open it there, and bring your words with the file HiLight makes now' },
+  { icon: 'move', text: 'Open HiLight from your Home Screen, and restore your words from the backup file HiLight saves now' },
 ];
 export const MAKE_THE_FILE = 'Back up my words';
 

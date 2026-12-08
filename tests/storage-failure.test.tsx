@@ -5,7 +5,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const UNAVAILABLE = "HiLight can't save on this device right now, so changes you make now may be lost when you close it. Back up your words in Settings › Data to keep them.";
+const UNAVAILABLE = "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.";
 const FULL = "Your browser's storage is full, so new changes may not be saved.";
 const NOT_SAVED = 'Could not save your words. Back up before you close HiLight, so that you keep them.';
 const BLOCKED = 'Close any other open HiLight tabs, then reload this page to load your saved words.';
