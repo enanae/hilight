@@ -191,3 +191,58 @@ export async function phoneLongEntryStaysInsideVocabulary(ctx) {
   assert.deepEqual(over, [], 'nothing runs past the panel edge');
   await page.close();
 }
+
+/** Answer the practice card on screen, one press at a time, until the session has one more answer kept. */
+async function answerOneCard(page) {
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-practice-paused') ?? '{}').es?.session.log.length ?? 0);
+  for (let i = 0; i < 6; i++) {
+    const state = await page.waitFor(
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-knew') ? 'answer' : null),
+      { timeout: 10_000, message: 'a card or the end' },
+    );
+    if (state === 'end') return;
+    const selector = { pick: '.practice-choice', next: '.practice-next', answer: '.practice-knew' }[state];
+    const rect = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), selector);
+    await page.click(rect.x, rect.y);
+    await page.settled({ atLeast: 200 });
+    const now = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-practice-paused') ?? '{}').es?.session.log.length ?? 0);
+    if (now > before) return;
+  }
+}
+
+async function closePractice(page) {
+  await page.clickButton('Close', { within: '.practice-content' });
+  await page.waitFor(() => !document.querySelector('.practice-content[open], .practice-column'), { message: 'practice closed' });
+}
+
+/** R16 P1: a practice session left halfway can be gone on with, from the next card, and is forgotten at its end. */
+export async function phonePracticeLeftHalfwayGoesOn(ctx) {
+  const page = await openTestBook(ctx);
+  for (const word of ['casa', 'río', 'hablaba']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'nothing to go on with yet');
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await answerOneCard(page);
+  await closePractice(page);
+
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-resume'), { message: 'Go on where you stopped' });
+  assert.match(await page.evaluate(() => document.querySelector('.practice-resume').textContent), /Go on where you stopped1 of 3 words done/);
+  await shot(page, 'practice-resume');
+  await page.clickButton('Go on where you stopped', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-card'), { message: 'the next card' });
+  for (let i = 0; i < 6 && !(await page.evaluate(() => document.querySelector('.practice-end'))); i++) await answerOneCard(page);
+  await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
+  assert.match(await page.evaluate(() => document.querySelector('.practice-end').textContent), /3 words/, 'the end counts all three words, before and after the break');
+  await closePractice(page);
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen again' });
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'a finished session is not offered again');
+  await page.close();
+}

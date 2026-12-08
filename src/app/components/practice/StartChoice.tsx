@@ -36,9 +36,12 @@ interface Props {
   /** How many items the chosen source has now (only whether there are any is said). */
   available: number;
   onStart(): void;
+  /** A session left halfway, to go on with (R16 P1): how many of its items were answered, out of how many. */
+  paused?: { done: number; total: number; source: Source } | null;
+  onResume?(): void;
 }
 
-export function StartChoice({ lang, source, onSource, ahead, phrases, available, onStart }: Props): JSX.Element {
+export function StartChoice({ lang, source, onSource, ahead, phrases, available, onStart, paused = null, onResume }: Props): JSX.Element {
   const size = sessionSize.value;
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
@@ -47,6 +50,15 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   useEnterStarts(available > 0, onStart);
   return (
     <>
+      {paused && (
+        // A button, not a choice in the row below: it takes the reader into the session (pick-one rows never do).
+        <button type="button" class="btn-secondary practice-resume" onClick={onResume}>
+          <span class="practice-resume-name">Go on where you stopped</span>
+          <span class="practice-resume-detail">
+            {formatCount(paused.done)} of {formatCount(paused.total)} {paused.source === 'phrases' ? 'phrases' : 'words'} done
+          </span>
+        </button>
+      )}
       <PickOne
         label="What to practise"
         column
