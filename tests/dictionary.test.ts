@@ -344,6 +344,15 @@ describe('wiktionary parsing', () => {
     expect(entry?.lemma).toBe('فخر');
   });
 
+  it('keeps every dictionary-form definition when those of the form\'s kind are only form lines (first-page check: im, in)', () => {
+    const im: DictionaryEntry = { word: 'im', phonetic: '', lemma: 'in', definitions: [{ partOfSpeech: 'Contraction', text: 'contraction of in + dem', formOf: true, lemma: 'in' }] };
+    const inDefinitions = [
+      { partOfSpeech: 'Preposition', text: 'in, inside' },
+      { partOfSpeech: 'Contraction', text: 'contraction of in + den', formOf: true, lemma: 'in' },
+    ];
+    expect(lemmaDefinitionsOfItsKind(im, inDefinitions)).toEqual(inDefinitions);
+  });
+
   it('offers the meanings of the word a pointer line names, after the word\'s own (first-page check: gerne, gern)', async () => {
     const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
     const gerne: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-de-gerne.json', 'utf8'));

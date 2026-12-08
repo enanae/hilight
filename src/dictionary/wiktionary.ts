@@ -317,7 +317,8 @@ export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitio
   const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
   const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
   const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
-  return fitting.length > 0 ? fitting : [...lemmaDefinitions];
+  // Only meanings count: im, a contraction of in, would keep just in's own "contraction of in + den" line, and show none.
+  return fitting.some((d) => !d.formOf) ? fitting : [...lemmaDefinitions];
 }
 
 /** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */
