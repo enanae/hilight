@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { shelfReadText } from '../shelf';
@@ -14,14 +15,15 @@ import { ComparisonLine, ComparisonNote, useComparison, useHoldToShow } from './
 import { currentBookOf, notStarted, shelfLoader, urlLoader, wordsReady } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, language, learningLanguage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, language, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { openCopies, openCopyFile } from '../copies';
+import { COPY_MESSAGE, openCopyFile } from '../copies';
 import { deviceHere } from '../device-kind';
 import { InkPill } from './InkPill';
+import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
 
@@ -37,10 +39,14 @@ import { LevelMark } from './LevelMark';
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
   const returning = shelf.value.length > 0;
-  // Back on the start page after a book in another language: the page is about the language being learned again.
+  // Back on the start page: the page is about the language of the book in progress (story GS2, findings-practice-sort
+  // 1), else the language being learned. A book only opened, not read in yet, leaves it as it was (R16 T6, R17 F4).
   useEffect(() => {
-    if (!hidden && language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
-  }, [hidden]);
+    if (hidden) return;
+    const followed = languageInProgress(shelf.peek());
+    if (followed !== null) learningLanguage.value = followed;
+    if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
+  }, [hidden, languageInProgress(shelf.value)]);
   // Back from a book (More books, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -73,11 +79,18 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   );
 }
 
+/** The language of the book read last, once the reader has read in it; null when there is none, or none started. */
+export function languageInProgress(books: readonly ShelfBook[]): string | null {
+  const [current] = books;
+  if (!current || notStarted(current)) return null;
+  return appLanguage(current.language);
+}
+
 /** For a reader with no books yet: what HiLight does in three steps, a first book, and their own file. */
 function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
-    <>
+    <div class="start-welcome">
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read epub books in the language you are learning
@@ -101,12 +114,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             </div>
           </div>
         )}
-        {starter && (
-          <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
-            Start with this book
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        )}
         <FreeBooks language={language.value} />
       </section>
       <section class="start-tile start-own" aria-labelledby="start-own-title">
@@ -125,8 +132,22 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
         </button>
       </section>
       <BringWordsBack />
-    </>
+      {/* The main button in the bottom band, always in sight while the page scrolls above it (story GS1). */}
+      {starter && (
+        <BottomBand>
+          <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
+            Start with this book
+            <Icon name="chevron-right" class="btn-arrow" />
+          </button>
+        </BottomBand>
+      )}
+    </div>
   );
+}
+
+/** The start page's bottom band: its one main button, pinned at the foot of the screen in thumb reach, on the desk tone. */
+function BottomBand({ children }: { children: ComponentChildren }) {
+  return <div class="start-band">{children}</div>;
 }
 
 /**
@@ -162,41 +183,59 @@ function BringWordsBack() {
 }
 
 /**
- * What reading in HiLight is, in four steps on a 2 × 2 grid (GT4), each showing what the book shows rather than
- * explaining it: a book, an underlined word with its definition, the word in its level's mark, and word cards.
+ * What reading in HiLight is, in four steps (GT4), drawn as one small page with numbered markers (story GS1, Ane's
+ * option E): a page of the book (1), an underlined word with its definition (2), a word in its level's mark (3) and
+ * word cards (4), then the four steps in words under it with the same numbers. The page is a picture: it keeps its
+ * size at every text size, and only the captions grow. Step cards were taken for buttons (findings-places 01-2).
  */
 function Steps() {
   const learning = readerLevels(levels.value)[0]?.id ?? KNOWN;
+  const page = samplePage(language.value);
   const sample = sampleWords(language.value);
-  const [newWord, learnedWord] = sample.words;
+  const [fox, dog] = page ? [page.fox, page.dog] : sample.words;
+  const lang = page?.lang ?? sample.lang;
+  const dir = page?.dir ?? sample.dir;
   return (
-    <ol class="start-steps">
-      <li class="start-tile start-step">
-        <p class="start-tile-title">Open a book</p>
-        <Icon name="open-book" size={24} class="start-step-picture" />
-      </li>
-      <li class="start-tile start-step">
-        <p class="start-tile-title">{pressWord()} an underlined word</p>
-        <span class="start-step-picture start-step-looked-up">
-          <span class="start-step-word" lang={sample.lang} dir={sample.dir}>
-            <LevelMark level={UNKNOWN}>{newWord}</LevelMark>
+    <div class="start-how">
+      <div class="start-drawing" aria-hidden="true">
+        <span class="start-marker start-marker-page">1</span>
+        <div class="start-drawn-page" lang={lang} dir={dir}>
+          <p class="start-drawn-text">
+            {page?.before}
+            <span class="start-drawn-looked-up">
+              <span class="start-drawn-definition" dir="ltr" lang="en">
+                <span class="start-marker">2</span>a wild animal
+              </span>
+              <span class="start-step-word" lang={lang}>
+                <LevelMark level={UNKNOWN}>{fox}</LevelMark>
+              </span>
+            </span>
+            {page ? page.between : ' '}
+            {/* The number stays on its word's line, in every direction (EDGE-V3, option E). */}
+            <span class="start-drawn-marked">
+              <span class="start-step-word" lang={lang}>
+                <LevelMark level={learning}>{dog}</LevelMark>
+              </span>
+              <span class="start-marker">3</span>
+            </span>
+            {page?.after}
+          </p>
+        </div>
+        <span class="start-drawn-cards" lang={lang} dir={dir}>
+          <span class="start-drawn-card">{fox}</span>
+          <span class="start-drawn-card">
+            <LevelMark level={learning}>{dog}</LevelMark>
+            <span class="start-marker">4</span>
           </span>
-          <span class="start-step-definition">a wild animal</span>
         </span>
-      </li>
-      <li class="start-tile start-step">
-        <p class="start-tile-title">Mark how well you know it</p>
-        <p class="start-step-picture start-step-word" lang={sample.lang} dir={sample.dir}>
-          <LevelMark level={learning}>{learnedWord}</LevelMark>
-        </p>
-      </li>
-      <li class="start-tile start-step">
-        <p class="start-tile-title">Practise them later, from every book</p>
-        <span class="start-step-picture start-step-cards" data-level={learning}>
-          <Icon name="word-cards" size={28} />
-        </span>
-      </li>
-    </ol>
+      </div>
+      <ol class="start-steps">
+        <li class="start-step">Open a book</li>
+        <li class="start-step">{pressWord()} an underlined word</li>
+        <li class="start-step">Mark how well you know it</li>
+        <li class="start-step">Practise your words later</li>
+      </ol>
+    </div>
   );
 }
 
@@ -285,23 +324,19 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
   );
 }
 
-/** The book read last, at the foot of the screen where the thumb is: its cover, where the reader is, and Go on reading. */
+/**
+ * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
+ * Recent books just above, so the band does not name it again (findings-practice-sort 2).
+ */
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
-    <section class="start-group-card start-current" aria-labelledby="start-current-title">
-      <div class="start-current-book">
-        <BookCover title={book.title} author={book.author} language={book.language} size="small" />
-        <div class="start-current-text">
-          <h2 id="start-current-title" class="start-book-name start-book-title" lang={book.language}>
-            {book.title}
-          </h2>
-          <p class="start-book-meta">{placeKnown(book) ? `${languageName(book.language)} · ${howFar(book)}` : languageName(book.language)}</p>
-        </div>
-      </div>
-      <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
-        Continue reading
-      </button>
-    </section>
+    <BottomBand>
+      <section class="start-current" aria-label={`Continue reading ${book.title}`}>
+        <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
+          Continue reading
+        </button>
+      </section>
+    </BottomBand>
   );
 }
 
@@ -404,8 +439,9 @@ function useLanguageLoaded(): void {
 }
 
 /**
- * When a copy of the words was last saved, where the reader already looks (story KW6): "Last copy saved 9 days ago. 46
- * words changed since." It opens Copies of your words. No coloured dot: readers took one for a level's colour.
+ * When a backup was last made, where the reader already looks (story KW6), with Back up now beside the state (story
+ * GS2, findings-practice-sort 3): "Your words are only on this phone." or "Last backup 9 days ago. 46 words changed
+ * since." No coloured dot: readers took one for a level's colour.
  */
 function CopiesLine() {
   void vocabularyVersion.value;
@@ -414,13 +450,20 @@ function CopiesLine() {
   const changed = changesSinceBackup();
   const text =
     saved === undefined
-      ? `No backup yet. Your words are only on ${deviceHere()}.`
+      ? `Your words are only on ${deviceHere()}.`
       : `Last backup ${daysAgo(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
+  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
-    <button type="button" class="start-tile start-stat start-copies" onClick={openCopies}>
-      <span class="start-label">Backups</span>
-      <span class="start-tile-text">{text}</span>
-    </button>
+    <section class="start-tile start-copies" aria-labelledby="start-copies-title">
+      <h2 id="start-copies-title" class="start-copies-title">
+        Backups
+      </h2>
+      <p class="start-copies-text">{text}</p>
+      <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
+        Back up now
+      </button>
+      <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="start-copies-message" />
+    </section>
   );
 }
 

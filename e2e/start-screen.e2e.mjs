@@ -96,7 +96,7 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   // Past the English notes for the teacher, on the first sentence of the first story.
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Il', { timeout: 10_000, message: 'the book open on "Il y avait une fois"' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-current .start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
+  await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'fr', { message: 'the book listed as French' });
 }
 
 export async function arabicStarterBookOpensRightToLeft(ctx) {
@@ -127,7 +127,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
   await page.waitFor(() => window.__e2e.words().length > 50, { timeout: 30_000, message: 'the first tale with its words marked' });
   await closeBook(page);
-  await page.waitFor(() => document.querySelector('.start-current .start-book-meta')?.textContent.includes('Korean'), { message: 'the book listed as Korean' });
+  await page.waitFor(() => document.querySelector('.start-recent-list .start-book-title')?.lang === 'ko', { message: 'the book listed as Korean' });
 }
 
 /** Continue from the start page, again and again, comes back to the same first word: the place does not creep up a line each time. */
