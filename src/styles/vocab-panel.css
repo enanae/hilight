@@ -1147,7 +1147,6 @@
 .vt-word-levels > button {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
   padding: 0 4px;
 }
 /* The tabs (In context, Forms, Family): the tab look (place-tabs.css), first in the bottom bar, in thumb reach. */
