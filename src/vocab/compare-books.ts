@@ -17,7 +17,7 @@ export function compareShares(other: number, current: number): Comparison {
 
 /** "Easier for you than El reloj", "Like El reloj for you", "Harder for you than El reloj". */
 export function comparisonSaid(comparison: Comparison, current: string): string {
-  if (comparison === 'like') return `Like ${current} for you`;
+  if (comparison === 'like') return `About as hard as ${current} for you`;
   return `${comparison === 'easier' ? 'Easier' : 'Harder'} for you than ${current}`;
 }
 

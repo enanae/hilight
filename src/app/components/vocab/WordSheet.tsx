@@ -206,7 +206,7 @@ function ContextTab(props: {
       {onlyForm !== null && (
         <p class="vt-showing">
           <span>
-            Only <b lang={language}>{onlyForm}</b> · {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'}
+            Showing only <b lang={language}>{onlyForm}</b>: {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'}
           </span>
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAll}>
             Show all
@@ -624,7 +624,7 @@ function FormCell({ form, met, language, onPickForm }: { form: string; met: bool
   if (!met) return <span class="vt-form-unmet">{form}</span>;
   return (
     // A finger's tap is the button's (its sentences); the word itself answers a mouse and a hold as in the book (PanelWord).
-    <button type="button" class="vt-form-met" aria-label={`${form}: its sentences`} onClick={() => onPickForm(form)}>
+    <button type="button" class="vt-form-met" aria-label={`Show sentences with ${form}`} onClick={() => onPickForm(form)}>
       <PanelWord word={form} level={vocabulary.level(language, form)} onMeaning={() => onPickForm(form)}>
         {form}
       </PanelWord>

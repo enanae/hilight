@@ -118,7 +118,7 @@ describe('PhraseTranslation while files are fetched', () => {
       await vi.advanceTimersByTimeAsync(19_000);
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       await vi.advanceTimersByTimeAsync(1_500);
-      await screen.findByText('The translation did not come. Try again, or open it in Google Translate.');
+      await screen.findByText('Could not get a translation. Try again, or open it in Google Translate.');
       expect(route.stopTranslationDownload).not.toHaveBeenCalled();
       route.translationSupport.mockResolvedValueOnce('ready');
       fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -136,7 +136,7 @@ describe('PhraseTranslation while files are fetched', () => {
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
       await screen.findByText('Translating...');
       await vi.advanceTimersByTimeAsync(20_500);
-      await screen.findByText('The translation did not come. Try again, or open it in Google Translate.');
+      await screen.findByText('Could not get a translation. Try again, or open it in Google Translate.');
       route.translationSupport.mockResolvedValueOnce('ready');
       fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
       await screen.findByText('The cat sleeps.');

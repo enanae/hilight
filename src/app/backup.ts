@@ -748,7 +748,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.kind === 'words') {
     return summary.words === 0 ? 'No new words were found in that file.' : `Imported ${plural(summary.words, 'word')}.`;
   }
-  if (summary.replaced !== undefined) return `Your ${languageName(summary.replaced)} words now match the backup. Undo it under Changes.`;
+  if (summary.replaced !== undefined) return `Your ${languageName(summary.replaced)} words now match the backup. You can undo this under Recent changes.`;
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));

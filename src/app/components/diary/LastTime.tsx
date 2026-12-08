@@ -54,7 +54,7 @@ export function LastTime(): JSX.Element | null {
           Read on
         </button>
         <button type="button" class="btn btn-secondary" onClick={() => openDiary(sitting.id)}>
-          Open in the diary
+          Open in the reading log
         </button>
       </div>
       <p class="diary-ornament" aria-hidden="true">

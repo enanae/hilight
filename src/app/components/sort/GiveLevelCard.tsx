@@ -72,7 +72,7 @@ export function GiveLevelsDone({ given, total, onBack }: { given: number; total:
         <p class="give-done-line">{given === total ? `All ${total} have a level.` : `${given} of ${total} have a level.`}</p>
         {/* Where Not now was, under the finger. */}
         <button type="button" class="btn-primary sort-wide give-done-back" data-key="Enter" aria-keyshortcuts="Enter" onClick={onBack}>
-          Back to the chapter end
+          Back to the end of the chapter
         </button>
       </div>
     </>

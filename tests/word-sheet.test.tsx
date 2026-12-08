@@ -92,10 +92,10 @@ describe('Forms', () => {
     expect(document.querySelector('.vt-tense-seen')?.textContent).toBe('1 seen');
     expect(document.querySelectorAll('.vt-form-unmet').length).toBeGreaterThan(0);
     // The form in the table (the key shows the same form as its sample of a seen one, and answers the same way).
-    const inTable = [...document.querySelectorAll<HTMLButtonElement>('.vt-tense-table .vt-form-met')].find((b) => b.getAttribute('aria-label') === 'canto: its sentences');
+    const inTable = [...document.querySelectorAll<HTMLButtonElement>('.vt-tense-table .vt-form-met')].find((b) => b.getAttribute('aria-label') === 'Show sentences with canto');
     fireEvent.click(inTable!);
     await screen.findByText('1 of 2');
-    expect(document.querySelector('.vt-showing')?.textContent).toContain('Only canto · 2 sentences');
+    expect(document.querySelector('.vt-showing')?.textContent).toContain('Showing only canto: 2 sentences');
     expect(screen.getByRole('tab', { name: 'Context' }).getAttribute('aria-selected')).toBe('true');
   });
 });

@@ -53,10 +53,10 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to Home.` },
+    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. More books, at the end of that list, takes you to Home.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, Page, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort. Each of them has Close at its foot. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, under Reading, then Text, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort. Each of them has a Close button at the bottom. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
 
@@ -408,7 +408,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
         </h3>
         <WhereDataGoes />
         <div class="card-section-card">
-          <p class="help-card-text">Only the words you look up go to Wiktionary, and once a day HiLight counts that someone opened it.</p>
+          <p class="help-card-text">Only the words you look up go to Wiktionary. Once a day, HiLight also counts that the app was opened.</p>
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>

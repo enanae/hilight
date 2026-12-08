@@ -182,7 +182,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
           </div>
         )}
       </div>
-      <p class="before-note">Every word is underlined until you mark it. With "I know some", you can mark the most used words Known in one go.</p>
+      <p class="before-note">Every word is underlined until you mark it. With "I know some", you can mark the most common words as Known all at once.</p>
       {asked.asksTap && (
         <>
           <h3 class="before-heading" id="before-tap">

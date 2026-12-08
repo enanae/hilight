@@ -137,7 +137,7 @@ export function TocPanel() {
           <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
             {/* One piece of text: the button lays out its children with a gap. */}
             <span>
-              Back to my place · <bdi lang={language.value}>{placeName(kept)}</bdi>
+              Back to my place: <bdi lang={language.value}>{placeName(kept)}</bdi>
             </span>
           </button>
         </div>

@@ -1408,7 +1408,7 @@ function stepText(note: WordModeNote): string {
     case 'last':
       return `End of this ${noun}. Press Next again to go to the next ${noun}.`;
     case 'first':
-      return `Start of this ${noun}. Press again to go back to the previous ${noun}.`;
+      return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
     case 'book-end':
       return 'This is the last word in this book.';
     case 'book-start':

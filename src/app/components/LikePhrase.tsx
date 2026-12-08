@@ -37,7 +37,7 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
     const before = phraseStore.get(lang, match.id);
     if (!before) return;
     await phraseStore.put(withDeclined(before, match.key));
-    offerUndo('Not suggested here again', () => phraseStore.put(before));
+    offerUndo('This won’t be suggested here again', () => phraseStore.put(before));
   }
 
   return (

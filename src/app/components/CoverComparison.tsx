@@ -31,7 +31,7 @@ export function useComparison(id: string, load: () => Promise<Book | null>, want
   const mine = shareKnown(counts, lang);
   const now = shareKnown(currentCounts, lang);
   const name = shortTitle(current.title);
-  return { line: comparisonSaid(compareShares(mine, now), name), numbers: `You know ${percentText(mine)} of its text. ${name}: ${percentText(now)}.` };
+  return { line: comparisonSaid(compareShares(mine, now), name), numbers: `You know ${percentText(mine)} of its text, and ${percentText(now)} of ${name}.` };
 }
 
 /**

@@ -71,7 +71,7 @@ describe('a word\'s family tree', () => {
     const chips = [...panel().querySelectorAll('.vb-chip')].map((chip) => chip.textContent);
     expect(chips).toEqual(['a6', 'a7']);
     fireEvent.click(panel().querySelector('.vb-chip')!);
-    expect(screen.getByRole('button', { name: '‹ All 2 more' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to all 2 more' })).toBeTruthy();
   });
 
   it('says so for a word without a family', () => {
@@ -90,10 +90,10 @@ describe('a Korean family tree', () => {
     fireEvent.click(screen.getByRole('button', { name: 'All 생 words' }));
     expect(circle('학생').classList.contains('vb-node-centre')).toBe(true);
     expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toEqual(['생일']);
-    const trail = screen.getByRole('navigation', { name: 'Families looked at' });
+    const trail = screen.getByRole('navigation', { name: 'Families you looked at' });
     expect(trail.textContent).toBe('학교 › 학생 (생)');
     fireEvent.click(screen.getByRole('button', { name: '학교' }));
     expect(circle('학교').classList.contains('vb-node-centre')).toBe(true);
-    expect(screen.queryByRole('navigation', { name: 'Families looked at' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Families you looked at' })).toBeNull();
   });
 });

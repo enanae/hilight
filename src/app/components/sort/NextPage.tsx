@@ -69,5 +69,5 @@ export function unmarkedLine(blocks: readonly PageSegment[][], lang: string): st
   if (left.size === 0) return 'Every word in these lines has a level now.';
   const line = left.size === 1 ? '1 word in these lines is still unknown.' : `${formatCount(left.size)} words in these lines are still unknown.`;
   // Few enough left: said once it is so, as the readers asked (Priya, study E1); not as an order to stop.
-  return left.size <= FEW_LEFT ? `${line} Few enough to learn as you read.` : line;
+  return left.size <= FEW_LEFT ? `${line} That is few enough to learn as you read.` : line;
 }

@@ -252,7 +252,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
       <LanguageQuestion />
       <section class="start-group start-recent" aria-labelledby="start-recent-title">
         <h2 id="start-recent-title" class="start-group-title">
-          Your books
+          Recent books
         </h2>
         <ul class="start-group-card start-recent-list">
           {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}

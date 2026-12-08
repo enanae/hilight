@@ -120,7 +120,7 @@ describe('covers compared with the book being read (PG6)', () => {
     expect(shortTitle('Niebla')).toBe('Niebla');
     expect(shortTitle('Platero y yo')).toBe('Platero y');
     expect(comparisonSaid('easier', 'El reloj')).toBe('Easier for you than El reloj');
-    expect(comparisonSaid('like', 'El reloj')).toBe('Like El reloj for you');
+    expect(comparisonSaid('like', 'El reloj')).toBe('About as hard as El reloj for you');
     expect(comparisonSaid('harder', 'El reloj')).toBe('Harder for you than El reloj');
   });
 });

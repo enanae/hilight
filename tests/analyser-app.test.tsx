@@ -176,7 +176,7 @@ describe('asking whether to download the word list (story O3)', () => {
 
     void openTestBook('ja', JAPANESE);
     const page = await question();
-    expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a language pack (about 18 MB, once)');
+    expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a language pack (a one-time download of about 18 MB)');
     expect(page.textContent).toContain('Long books open slower on older phones');
     expect(loadAnalyser).not.toHaveBeenCalled();
     expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
@@ -301,7 +301,7 @@ describe('word data on the Data page', () => {
     language.value = 'ja';
     render(<DataPage />);
     await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese language pack' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
@@ -321,7 +321,7 @@ describe('word data on the Data page', () => {
 
     act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
     expect(row().textContent).toContain('Could not be loaded');
-    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese language pack' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
 });
@@ -466,12 +466,12 @@ describe('Chinese words in the script the reader chose', () => {
     await vocabulary.set('zh', [{ word: '电话', level: 1 }]);
     render(<Screen />);
     act(() => setAnalyserEnabled('zh', true));
-    expect(await screen.findByText('Wrote 1 Chinese word in Traditional characters')).toBeTruthy();
+    expect(await screen.findByText('Changed 1 Chinese word to Traditional characters')).toBeTruthy();
     expect(vocabulary.level('zh', '電話')).toBe(1);
     expect(vocabulary.level('zh', '电话')).toBe(0);
 
     act(() => void (chineseVariant.value = 'cn'));
-    expect(await screen.findByText('Wrote 1 Chinese word in Simplified characters')).toBeTruthy();
+    expect(await screen.findByText('Changed 1 Chinese word to Simplified characters')).toBeTruthy();
     expect(vocabulary.level('zh', '电话')).toBe(1);
     expect(vocabulary.level('zh', '電話')).toBe(0);
 

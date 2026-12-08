@@ -20,7 +20,7 @@ const MOST_ASKS = 2;
 /** Placeholder text, for the writer. */
 export const INVITE = 'Keep HiLight on your Home Screen?';
 const INVITE_DETAIL = 'It opens like an app and keeps your words safer.';
-const HOW = 'How';
+const HOW = 'Show me how';
 
 interface Tally {
   /** Words saved in Safari on this device, counted from the first. */
