@@ -3,8 +3,11 @@
   position: absolute;
   top: 0;
   right: 0;
-  /* Its own 21.25rem, or the width its edge was dragged to (style.css, .main-area). */
-  width: var(--hl-vocab-w, 21.25rem);
+  /* Its own 21.25rem, or the width its edge was dragged to (--hl-vocab-width, set on the panel by PanelResizer.tsx), never
+     wider than 48rem, and leaving the book at least 22.5rem (panel-width.ts). Set on the panel and not above it, so that
+     a drag of the edge does not make the browser work out the book's style again. */
+  --hl-vocab-w: clamp(21.25rem, var(--hl-vocab-width, 21.25rem), max(21.25rem, min(48rem, 100vw - 22.5rem)));
+  width: var(--hl-vocab-w);
   max-width: 100vw;
   height: 100%;
   background: var(--surface);

@@ -570,10 +570,25 @@
 
 /* --- Room for the column (story W1, Ane's pick 1B): when Contents or Vocabulary would cover the ends of the lines,
    the whole page slides left once, as one piece, so nothing rewraps (page-room.ts sets --hl-page-shift). --- */
+/* Read by the element they are set on, and by nothing inside it. Registered as not inherited, a change of the shift
+   (at each move of a dragged column edge) restyles that one element, not every word of the chapter under it. */
+@property --hl-page-shift {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-block-shift {
+  syntax: '*';
+  inherits: false;
+}
 .book-host {
   /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
   translate: var(--hl-page-shift, none);
   transition: translate 0.3s ease;
+}
+/* While a column's edge is dragged the page moves with the pointer, not 0.3 s behind it. */
+:root.resizing-panel .book-host,
+:root.resizing-panel .epub-scroller {
+  transition: none;
 }
 
 /* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */

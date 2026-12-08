@@ -3,6 +3,11 @@ import { scrollAxis } from './axis';
 
 /** How far one line of a mouse wheel scrolls vertical text. */
 const WHEEL_LINE_PX = 40;
+/**
+ * The first word on screen is noted once the scroll has rested this long, not at every frame: finding it measures words
+ * on the page, a few milliseconds a frame on a phone in a long chapter (thread "Find why dragging feels laggy").
+ */
+const NOTE_AFTER_MS = 120;
 
 export interface ScrollerWatch {
   /** The text runs top to bottom, right to left. */
@@ -56,13 +61,17 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
           watch.inFocus?.()?.scrollIntoView?.({ block: 'center' });
         });
   resized?.observe(scroller);
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
   const onScroll = () => {
     lastOffset = axis().offset(scroller);
     frame ||= requestAnimationFrame(() => {
       frame = 0;
       watch.onScrolled();
-      if (!watch.vertical()) noteFirstWord();
     });
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      if (!watch.vertical()) noteFirstWord();
+    }, NOTE_AFTER_MS);
   };
   scroller.addEventListener('scroll', onScroll, { passive: true });
   // A mouse wheel turns downwards; vertical text scrolls sideways, so the wheel pages it forward to the left.
@@ -78,5 +87,6 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
     resized?.disconnect();
     scroller.removeEventListener('wheel', onWheel);
     cancelAnimationFrame(frame);
+    clearTimeout(noteTimer);
   };
 }

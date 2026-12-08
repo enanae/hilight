@@ -88,18 +88,26 @@ export function TocPanel() {
   const beside = kept !== null && contentsStaysOpen();
   const placeKey = beside ? (pathTo(toc, kept.place.sectionIndex, null)?.join('/') ?? null) : currentKey;
   const lookingKey = beside && currentKey !== placeKey ? currentKey : null;
-  const facts = entryFacts(toc, reader.sectionLengths.value, {
-    currentKey: placeKey,
-    progress: beside ? (kept.progress ?? null) : reader.progress.value,
-    read: new Set(readingOf(book).read),
-    story: openStory.value,
-    // Chapters that share the file on screen are measured there.
-    shown: beside ? null : reader.screenSpan(),
-    charsPerPage: charsPerPage(),
-  });
-  // The pages left in the chapter on screen, as the bottom bar counts them.
-  const placeFacts = !beside && placeKey ? facts.get(placeKey) : undefined;
-  if (placeKey && placeFacts?.state === 'here') facts.set(placeKey, { ...placeFacts, pagesLeft: pagesLeftOnScreen(placeFacts.pagesLeft) });
+  // Closed, Contents keeps the facts it last worked out, and does not read the reader's place: read, every frame of a
+  // scroll drew the closed panel again and measured the whole chapter's text (thread "Find why dragging feels laggy").
+  const lastFacts = useRef<Map<string, EntryFacts> | null>(null);
+  const workOutFacts = () => {
+    const worked = entryFacts(toc, reader.sectionLengths.value, {
+      currentKey: placeKey,
+      progress: beside ? (kept.progress ?? null) : reader.progress.value,
+      read: new Set(readingOf(book).read),
+      story: openStory.value,
+      // Chapters that share the file on screen are measured there.
+      shown: beside ? null : reader.screenSpan(),
+      charsPerPage: charsPerPage(),
+    });
+    // The pages left in the chapter on screen, as the bottom bar counts them.
+    const placeFacts = !beside && placeKey ? worked.get(placeKey) : undefined;
+    if (placeKey && placeFacts?.state === 'here') worked.set(placeKey, { ...placeFacts, pagesLeft: pagesLeftOnScreen(placeFacts.pagesLeft) });
+    return worked;
+  };
+  const facts = open || lastFacts.current === null ? workOutFacts() : lastFacts.current;
+  lastFacts.current = facts;
   // How far into its entry the reader is, when the entry's length is known (not for entries that share a file).
   const currentFacts = currentKey ? facts.get(currentKey) : undefined;
   const here = {
