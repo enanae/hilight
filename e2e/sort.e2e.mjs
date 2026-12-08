@@ -276,8 +276,14 @@ export async function desktopSortWithKeys(ctx) {
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   await page.key(' ');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Show the definition'), { message: 'Space shows the definition' });
-  // The sentence's translation comes with the definition, above it, with no button of its own (Ane, 8 Dec).
-  await page.waitFor(() => document.querySelector('.sort-translation + .sort-definition'), { message: 'the translation above the definition' });
+  // The definition sits right under the word; the sentence's translation comes with it, under the sentence, with no
+  // button of its own (Ane, 8 Dec).
+  await page.waitFor(() => document.querySelector('.sort-word + .sort-definition'), { message: 'the definition under the word' });
+  await page.waitFor(() => document.querySelector('.sort-sentence + .sort-translation'), { message: 'the translation under the sentence' });
+  const fontSize = (selector) => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize), selector);
+  if (await page.evaluate(() => document.querySelector('.sort-definition .practice-def-main'))) {
+    assert.ok((await fontSize('.sort-definition .practice-def-main')) > (await fontSize('.sort-translation .sentence-translation-text, .sort-translation .hint')), 'the definition is larger than the translation');
+  }
   assert.ok(!(await page.evaluate(() => document.querySelector('.sort').innerText)).includes('Translate the sentence'), 'no button of its own');
   await shot(page, 'sort-desktop-keys-definition');
   await page.key('2');
