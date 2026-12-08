@@ -94,49 +94,55 @@ export function createSectionView(host: HTMLElement): SectionView {
   };
 }
 
-/**
- * A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. Its alignment is
- * important: the box is a div of the book, which the rule that justifies the book's paragraphs (book-theme.css) reaches
- * with !important, and justified Chinese or Japanese spread "Opened at 我喜歡看書." letter by letter (language check of
- * 7 Dec). The same holds for a part end's box.
- */
-const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; text-indent: 0; text-align: start !important; }`;
+/** The language of HiLight's own words: every line it puts in a book page is in it, whatever the book's language. */
+export const APP_LANGUAGE = 'en';
 
 /**
- * A box placed in the book's text under a chapter's heading, with a shadow root of its own, as a part end's box is: the
- * word marking and the place by characters never see its text, and a tap in it is not a tap on the text around.
+ * Mark an element as HiLight's own, in a book page: a line under a chapter's heading, a chapter or a tale's end, the
+ * buttons above and below the text. book-theme.css (.hl-app-text) gives it, whatever the book's settings around it, the
+ * app's direction, language, alignment, letter and word spacing, hyphenation and typeface: an English line in an Arabic
+ * book took right to left, its full stop on the wrong side, and a justified Chinese book spread one letter by letter
+ * (language check of 7 and 8 Dec). Words of the book inside it keep their own direction: put them in a <bdi>.
  */
-export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
-  const host = doc.createElement('div');
-  host.className = 'hl-chapter-start-row';
+export function appText<T extends HTMLElement>(el: T): T {
+  el.classList.add('hl-app-text');
+  el.lang = APP_LANGUAGE;
+  el.dir = 'ltr';
+  return el;
+}
+
+/**
+ * A box placed in the book's text, with a shadow root of its own and HiLight's own text (appText): the word marking,
+ * the place by characters and the parts' ids never see its text, the book's styles do not reach inside it, and a tap
+ * in it is not a tap on the text around. `css` is the box's own rules after the app's.
+ */
+function appBox(doc: Document, className: string, css: string): { host: HTMLElement; body: HTMLElement } {
+  const host = appText(doc.createElement('div'));
+  host.classList.add(className);
   const shadow = host.attachShadow({ mode: 'open' });
   const style = doc.createElement('style');
-  style.textContent = `${themeCss}\n${CHAPTER_START_CSS}\n${hoverCss}`;
+  style.textContent = `${themeCss}\n${css}\n${hoverCss}`;
   const body = doc.createElement('div');
   shadow.replaceChildren(style, body);
   for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
   return { host, body };
 }
 
+/** A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. */
+const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; }`;
+
+/** A box placed in the book's text under a chapter's heading (appBox). */
+export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
+  return appBox(doc, 'hl-chapter-start-row', CHAPTER_START_CSS);
+}
+
 /** Inside a part-end box the card spans the text's column: the content has its padding already. */
-const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start !important; }
+const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; }
 .hl-chapter-end { padding: 0; max-width: none; }`;
 
-/**
- * A box placed in the book's text, between two of its parts, with a shadow root of its own (story: an end after each
- * tale in one file). Its text is not the book's: the word marking, the place by characters and the parts' ids never see
- * it, the book's styles do not reach it, and a tap in it is not a tap on the text around.
- */
+/** A box placed in the book's text between two of its parts (story: an end after each tale in one file; appBox). */
 export function partEndBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
-  const host = doc.createElement('div');
-  host.className = 'hl-part-end-row';
-  const shadow = host.attachShadow({ mode: 'open' });
-  const style = doc.createElement('style');
-  style.textContent = `${themeCss}\n${PART_END_CSS}\n${hoverCss}`;
-  const body = doc.createElement('div');
-  shadow.replaceChildren(style, body);
-  for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
-  return { host, body };
+  return appBox(doc, 'hl-part-end-row', PART_END_CSS);
 }
 
 const GENERIC_FAMILY = /\b(serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|inherit|initial|unset|revert|var)\b/i;
