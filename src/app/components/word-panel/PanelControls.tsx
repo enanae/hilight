@@ -192,16 +192,19 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
       </div>
     );
   }
+  // A right-to-left book reads on to the left, as its ← key, its swipes and its "← Next chapter" do: the row is mirrored,
+  // Next word on the left pointing left (motion.css point 3: the next comes from the end of the line).
+  const rtl = !vertical && reader.rtl?.value === true;
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
-      <Icon name={vertical ? 'chevron-up' : 'chevron-left'} size={20} />
+      <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
       {vertical && <StepWord dir={-1} />}
     </button>
   );
   const next = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
       {vertical && <StepWord dir={1} />}
-      <Icon name={vertical ? 'chevron-down' : 'chevron-right'} size={20} />
+      <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>
   );
   const close = (
@@ -212,7 +215,7 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
   // Held in the left hand, › and ‹ swap ends on a phone's sheet (story LP7, style.css); the order read stays the same.
   const classes = ['hl-popup-moves', 'panel-nav', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
-    <div class={classes} role="group" aria-label="Step through words">
+    <div class={classes} role="group" aria-label="Step through words" dir={rtl ? 'rtl' : undefined}>
       {back}
       {close}
       {next}

@@ -161,6 +161,39 @@ export async function arrowsInRightToLeftText(ctx) {
   assert.ok(up.rect.top < down.rect.top - 2, 'up goes back a line');
 }
 
+/**
+ * In right-to-left text the panel's row is mirrored (readers finding 3): Next word sits on the left and points left,
+ * the way the ← key, the swipes and "← Next chapter" go on, and pressing it moves to a word further along, on the left
+ * on the same line. On a laptop and on a phone.
+ */
+export async function nextWordPointsTheWayRightToLeftTextRuns(ctx) {
+  for (const size of [DESKTOP, {}]) {
+    const page = await openBook(ctx, ctx.books.arabic, size);
+    const start = await page.evaluate(() => {
+      const h = window.__e2e;
+      return h.words().filter((s) => h.inView(s))[1].textContent;
+    });
+    const from = await define(page, start);
+    const buttons = await page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const box = (name) => {
+        const b = popup.querySelector(`[aria-label="${name}"]`);
+        const r = b.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, icon: b.querySelector('path')?.getAttribute('d') };
+      };
+      return { next: box('Next word'), previous: box('Previous word') };
+    });
+    assert.ok(buttons.next.x < buttons.previous.x, `Next word is left of Previous word (${buttons.next.x} < ${buttons.previous.x})`);
+    // chevron-left is drawn from 14.5 to 8.5: it points left.
+    assert.equal(buttons.next.icon, 'M14.5 6l-6 6 6 6', 'Next word points left');
+    await page.click(buttons.next.x, buttons.next.y);
+    const moved = await movedFrom(page, from.index, 'Next word');
+    assert.ok(moved.index > from.index, 'Next word goes on along the text');
+    if (Math.abs(moved.rect.top - from.rect.top) < 2) assert.ok(moved.rect.left < from.rect.left, 'on the same line, the next word is to the left');
+    await page.close();
+  }
+}
+
 /** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. */
 export async function arrowsInVerticalText(ctx) {
   const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
