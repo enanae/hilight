@@ -48,6 +48,10 @@
   .place-tab:not([aria-current='page'], [aria-selected='true'], [aria-pressed='true']):hover > .place-tab-icon {
     background: var(--fill);
   }
+  /* Sideways the pill is around the whole tab, icon and word (Vocabulary's Words / Phrases): under the pointer it is too. */
+  .place-tabs-sideways > .place-tab:not([aria-current='page'], [aria-selected='true'], [aria-pressed='true']):hover {
+    background: var(--fill);
+  }
 }
 
 .place-tab-label {
