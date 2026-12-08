@@ -88,18 +88,6 @@
   opacity: 0.8;
 }
 
-/* No tick: the ink is the chosen look. (Selectors as specific as the ones that draw the tick, loaded after them.) */
-.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before,
-.ink-menu-option[aria-checked='true'] .cell-label::before,
-.level-ring-label.current:not(.hover) .level-ring-name::before,
-.as-read-other.chosen::before,
-.also-seen-same[aria-pressed='true']::before {
-  content: none;
-}
-.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
-  content: none;
-}
-
 /* Press: the cell darkens a little under the finger. */
 :is(.joined-row, .level-band-row, .status-choice) > :is(button, label):active:not(:disabled) {
   background-image: linear-gradient(var(--fill), var(--fill));

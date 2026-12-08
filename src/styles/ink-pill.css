@@ -88,12 +88,6 @@
 }
 .ink-menu-option[aria-checked='true'] {
   /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
-.ink-menu-option[aria-checked='true'] .cell-label::before {
-  content: '✓\00a0';
-  content: '✓\00a0' / '';
 }
 /* Only a row that deletes is red. */
 .ink-menu-option.ink-menu-delete {

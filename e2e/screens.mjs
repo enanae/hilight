@@ -21,6 +21,8 @@
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
  * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (style.css --top-blur)
+ * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
+ *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -68,6 +70,7 @@ function parseArgs(argv) {
     else if (arg === '--contrast') options.contrast = value();
     else if (arg === '--forced-colors') options.forcedColors = true;
     else if (arg === '--top-blur') options.topBlur = true;
+    else if (arg === '--styles') options.styles = true;
     else if (arg === '--theme') {
       options.theme = value();
       if (!['light', 'sepia', 'dark'].includes(options.theme)) throw new Error('--theme: light, sepia or dark');
@@ -213,7 +216,7 @@ function freePort() {
 
 async function startPreview(port) {
   const url = `http://127.0.0.1:${port}${BASE}`;
-  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1'], {
+  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
     cwd: ROOT,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -243,6 +246,48 @@ function withTimeout(promise, ms, what) {
 // ─── Page helpers ──────────────────────────────────────────────────────
 
 /** Wait for fonts, images and finite animations, then two frames, so that a capture shows the settled screen. */
+/**
+ * Every element's computed style in the page (open shadow roots included), keyed by its place in the tree, with its
+ * ::before and ::after when they have content. Runs in the page. Values that follow the clock or the pointer are left
+ * out: animations and transitions in flight.
+ */
+function computedStyles() {
+  const SKIP = /^(animation|transition)/;
+  const styleOf = (element, pseudo) => {
+    const style = getComputedStyle(element, pseudo);
+    if (pseudo && (style.content === 'none' || style.content === 'normal')) return null;
+    const out = {};
+    for (const name of style) if (!SKIP.test(name)) out[name] = style.getPropertyValue(name);
+    return out;
+  };
+  // Most elements share their style with many others (the words of a book): each style is kept once, by number.
+  const styles = [];
+  const numbers = new Map();
+  const elements = {};
+  const keep = (key, style) => {
+    const text = JSON.stringify(style);
+    if (!numbers.has(text)) {
+      numbers.set(text, styles.length);
+      styles.push(style);
+    }
+    elements[key] = numbers.get(text);
+  };
+  const walk = (root, path) => {
+    [...root.children].forEach((element, i) => {
+      const here = `${path}/${element.localName}${element.id ? '#' + element.id : ''}[${i}]`;
+      keep(here, styleOf(element, null));
+      for (const pseudo of ['::before', '::after']) {
+        const style = styleOf(element, pseudo);
+        if (style) keep(here + pseudo, style);
+      }
+      if (element.shadowRoot) walk(element.shadowRoot, here + '/#shadow');
+      walk(element, here);
+    });
+  };
+  walk(document, '');
+  return { styles, elements };
+}
+
 async function settle(page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -1661,6 +1706,7 @@ async function main() {
             if (!quick) await settle(page);
             const file = fileName(key, part);
             await page.screenshot(join(dir, file), { clip });
+            if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
               return false;

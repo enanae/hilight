@@ -4,11 +4,8 @@
    Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 6/12/20,
    the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
 
-   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input. The chosen cell wears the
-   app's one chosen look (round B, Ane 6 Dec): a 2 px outline in the text colour, bold text and a tick. The tick sits
-   before the label, which a cell wraps in .cell-label; in a row of pictures (.icon-cells: colours, line spacing,
-   writing direction) it sits in the cell's top-right corner. The look is drawn by shape, not by a shade of grey, so
-   it reads the same in every scheme and without colour.
+   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
+   The chosen cell is filled with ink, with no tick (iphone-controls.css, "Ink 3", Ane 6 Dec).
 
    Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
    same row. */
@@ -16,9 +13,6 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background-color: var(--control);
   overflow: hidden;
 }
 
@@ -93,24 +87,6 @@
   box-shadow: var(--chosen-outline);
   color: var(--text);
   font-weight: 700;
-}
-
-.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before {
-  content: '✓\00a0';
-  content: '✓\00a0' / '';
-}
-
-.joined-row.icon-cells > :is(button, label)::after {
-  position: absolute;
-  top: 2px;
-  inset-inline-end: 6px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.25;
-}
-.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
-  content: '✓';
-  content: '✓' / '';
 }
 
 /* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */

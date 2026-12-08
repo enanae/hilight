@@ -354,14 +354,6 @@
   height: auto;
 }
 
-/* A phone held sideways: the panel takes the running head's room too, for a list of five rows; the footline's Close stays. */
-@media (max-height: 500px) {
-  .reader-area.open ~ .toc-panel,
-  .reader-area.open ~ .vocab-panel {
-    top: 0;
-  }
-}
-
 /* Contents on a phone (story D2, mockup C1): a sheet rising from the footline, the top of the page left in view. */
 @media (max-width: 599.98px) and (min-height: 500.02px) {
   .reader-area.open ~ .toc-panel,
@@ -508,14 +500,6 @@
   font-size: var(--text-sm);
 }
 /* Another language chosen: the pill wears the one chosen look (round B), as the row beside it does. */
-.as-read-other.chosen {
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
-.as-read-other.chosen::before {
-  content: '✓';
-  content: '✓' / '';
-}
 
 /* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
 .home-screen-how.open {
@@ -952,10 +936,6 @@
 .panel-button {
   height: 36px;
 }
-.panel-button[aria-pressed='true'] {
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
 .here-note {
   margin: 0 0 8px;
   font-size: var(--text-base);
@@ -1101,18 +1081,14 @@
 }
 .level-band-row {
   display: flex;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
   overflow: hidden;
 }
 .level-band-row > button {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 44px;
   padding: 0 4px;
   border: none;
-  border-left: 1px solid var(--border-control);
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -1153,8 +1129,6 @@
 .level-band-gap {
   flex: none;
   width: 8px;
-  border-left: 1px solid var(--border-control);
-  background: var(--surface);
 }
 .level-band-off {
   font-style: italic;
@@ -1358,14 +1332,6 @@ span.panel-nav-close {
   flex: none;
 }
 /* A toggle that is on: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
-.also-seen-same[aria-pressed='true'] {
-  box-shadow: var(--chosen-outline);
-  font-weight: 700;
-}
-.also-seen-same[aria-pressed='true']::before {
-  content: '✓\00a0';
-  content: '✓\00a0' / '';
-}
 .also-seen .panel-small-line {
   margin-top: var(--space-4);
 }
