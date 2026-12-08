@@ -2,7 +2,7 @@
  * The end of a session (story P7): for a warm-up, how much more of the
  * pages ahead the reader knows now, and how the saved phrases went; then
  * what the session did to the steps, drawn as a ladder, and a row for each
- * word missed (where it went back to) or ready for a new level. A word that passed Say it gets "Keep practising" and "Known"; a word
+ * word missed (where it went back to) or ready for a new level. A word that passed Produce gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. Practice
@@ -12,7 +12,7 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { stepChangeText, type Step } from '../../../practice/steps';
+import { missedText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { languageName, levels, vocabularyVersion } from '../../state';
@@ -37,9 +37,11 @@ export interface EndRow {
   lang: string;
   /** The level the item had when the session took it. */
   level: Level;
-  /** The step its first answer was given at, and whether it was right. */
+  /** The step its first answer was given at, whether it was right, the step it went to, and whether it passed Produce. */
   before: Step;
   correct: boolean;
+  after: Step;
+  passed: boolean;
   /** The level the end screen offers, or null. */
   offer: Level | null;
 }
@@ -176,7 +178,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       </PanelWord>
                     )}
                   </span>
-                  {!row.correct && <span class="practice-end-change">{stepChangeText(row.before, row.correct)}</span>}
+                  {!row.correct && <span class="practice-end-change">{missedText(row.after)}</span>}
                 </div>
                 {row.offer !== null && (
                   <>

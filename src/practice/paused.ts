@@ -8,6 +8,7 @@
  */
 import { readStored, writeStored } from '../storage';
 import type { Session } from './schedule';
+import { storedStep } from './steps';
 
 export const PAUSED_KEY = 'hilight-practice-paused';
 
@@ -47,12 +48,22 @@ function isPaused(value: unknown): value is PausedRun {
 export function pausedRun(lang: string, now: number): PausedRun | null {
   const run = readAll()[lang];
   if (!isPaused(run) || run.session.queue.length === 0 || now - run.at > KEEP_MS) return null;
-  return run;
+  return withSteps(run);
 }
 
 /** Keep `run` as the session left halfway in `lang`. */
 export function keepPaused(lang: string, run: PausedRun): void {
-  writeStored(PAUSED_KEY, JSON.stringify({ ...readAll(), [lang]: run }));
+  writeStored(PAUSED_KEY, JSON.stringify({ ...readAll(), [lang]: withSteps(run) }));
+}
+
+/** A run with its steps turned to or from their stored codes (steps.ts, storedStep: the same swap both ways). */
+function withSteps(run: PausedRun): PausedRun {
+  const turn = (code: number): number => storedStep(code);
+  return {
+    ...run,
+    shownSteps: (run.shownSteps ?? []).map(turn),
+    firstSteps: (run.firstSteps ?? []).map(([item, step]) => [item, turn(step)]),
+  };
 }
 
 /** Forget the session left halfway in `lang` (finished, or a new one started). */

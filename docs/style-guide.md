@@ -534,7 +534,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
   - a guessed name keeps a dashed outline
 
   **From:** selection Study 3, locked 7 Dec.
-- **Practice progress dots** fill in three steps and grow when a word is missed. Keep them as they are (Ane, 2, 3 and 7 Dec).
+- **Practice progress dots** fill in quarters, one for each of the four steps (Recognise, Remember, Choose, Produce), and grow when a word is missed. Ane agreed to four fills when Choose came (8 Dec); otherwise keep them as they are (Ane, 2, 3 and 7 Dec).
 
 ---
 

@@ -1,14 +1,19 @@
 /**
- * The three steps of a practised word or phrase (story P1): Recognise (pick
- * its meaning from three), Remember (recall the meaning), Say it (recall the
- * word from its meaning). A right first answer in a session moves it one
- * step up, a wrong one one step down; past Say it there is no further step,
- * only the reader's own choice to call the word known.
+ * The four steps of a practised word or phrase (story P1, Choose story CH1): Recognise (pick its definition from
+ * three), Remember (recall the definition), Choose (pick the word, in the form the sentence needs, from three), and
+ * Produce (recall the word from its definition). A right first answer in a session moves it one step up, a wrong one
+ * one step down; past Produce there is no further step, only the reader's own choice to call the word known.
+ *
+ * Choose is on a word's path only in languages where fair options can be found (story CH4), and never on a phrase's
+ * for now (CH3): there the path goes from Remember straight to Produce, both ways.
  *
  * Where a word starts is set by the reader's level (story P8): each level
  * between Unknown and Known has a starting step, or is left out of practice.
  * Practice never changes a level; it suggests the next level up once a word
  * has climbed into that level's starting step, one level at a time.
+ *
+ * Steps are numbered in their order here. They are stored under codes that never change meaning (storedStep):
+ * records kept before Choose came hold 2 for Produce, and still do.
  *
  * Pure: levels and starting steps are passed in.
  */
@@ -17,15 +22,20 @@ import { KNOWN, type Level } from '../types';
 
 export const RECOGNISE = 0;
 export const REMEMBER = 1;
-export const SAY_IT = 2;
-export type Step = typeof RECOGNISE | typeof REMEMBER | typeof SAY_IT;
+export const CHOOSE = 2;
+export const PRODUCE = 3;
+export type Step = typeof RECOGNISE | typeof REMEMBER | typeof CHOOSE | typeof PRODUCE;
 /** Where a level's words start in practice, or 'off': the level is not practised (names, say). */
 export type StartStep = Step | 'off';
 
-export const STEP_NAMES = ['Recognise', 'Remember', 'Produce'] as const;
+export const STEP_NAMES = ['Recognise', 'Remember', 'Choose', 'Produce'] as const;
+/** The steps in order, all four. */
+export const ALL_STEPS: readonly Step[] = [RECOGNISE, REMEMBER, CHOOSE, PRODUCE];
+/** The path without Choose: a phrase's, and a word's in a language Choose can't serve yet. */
+export const WITHOUT_CHOOSE: readonly Step[] = [RECOGNISE, REMEMBER, PRODUCE];
 
 export function isStep(value: unknown): value is Step {
-  return value === RECOGNISE || value === REMEMBER || value === SAY_IT;
+  return value === RECOGNISE || value === REMEMBER || value === CHOOSE || value === PRODUCE;
 }
 
 export function isStartStep(value: unknown): value is StartStep {
@@ -33,13 +43,31 @@ export function isStartStep(value: unknown): value is StartStep {
 }
 
 /**
+ * A step's stored code, and back (the same swap both ways): Produce keeps the code 2 it had before Choose came, and
+ * Choose takes 3, so records, settings and backups kept by an earlier version keep their meaning.
+ */
+export function storedStep(value: number): Step {
+  return (value === 2 ? 3 : value === 3 ? 2 : value) as Step;
+}
+
+/** A stored starting step, as this version reads it; undefined when it is none. */
+export function readStartStep(value: unknown): StartStep | undefined {
+  if (value === 'off') return 'off';
+  return typeof value === 'number' && isStep(value) ? storedStep(value) : undefined;
+}
+
+/** A starting step as stored. */
+export function writeStartStep(step: StartStep): number | 'off' {
+  return step === 'off' ? 'off' : storedStep(step);
+}
+
+/**
  * The starting steps of `count` levels between Unknown and Known, spread over
- * the three steps: 1 level: Recognise; 2: Recognise, Remember; 3: one each;
- * 4: Recognise, Remember, Remember, Say it.
+ * the four steps: 1 level: Recognise; 2: Recognise, Remember; 3: Recognise, Choose, Produce; 4: one each.
  */
 export function spreadSteps(count: number): Step[] {
   if (count <= 2) return ([RECOGNISE, REMEMBER] as Step[]).slice(0, Math.max(0, count));
-  return Array.from({ length: count }, (_, i) => Math.round((i * SAY_IT) / (count - 1)) as Step);
+  return Array.from({ length: count }, (_, i) => Math.round((i * PRODUCE) / (count - 1)) as Step);
 }
 
 /** Each reader level's starting step: the reader's own choice where there is one, else the spread. */
@@ -64,17 +92,26 @@ export function stepNow(record: StepRecord | undefined, level: Level, start: Ste
   return record?.step !== undefined && record.level === level ? record.step : start;
 }
 
-/** The step after an answer, and whether a right answer was given at Say it (the word passed its last step). */
-export function stepAfter(step: Step, correct: boolean): { step: Step; passed: boolean } {
-  if (!correct) return { step: Math.max(RECOGNISE, step - 1) as Step, passed: false };
-  if (step === SAY_IT) return { step: SAY_IT, passed: true };
-  return { step: (step + 1) as Step, passed: false };
+/** Where `step` stands on `path`: itself, or, for a step the path leaves out (Choose), the next one up. */
+function onPath(step: Step, path: readonly Step[]): number {
+  const at = path.findIndex((s) => s >= step);
+  return at < 0 ? path.length - 1 : at;
 }
 
-/** How the end screen says what an answer did: "Recognise → Remember", "back to Recognise", "passed Produce". */
-export function stepChangeText(before: Step, correct: boolean): string {
-  if (correct) return before === SAY_IT ? 'passed Produce' : `moved from ${STEP_NAMES[before]} to ${STEP_NAMES[before + 1]}`;
-  return before === RECOGNISE ? 'stays at Recognise' : `back to ${STEP_NAMES[before - 1]}`;
+/**
+ * The step after an answer on `path`, and whether a right answer was given at Produce (the word passed its last step).
+ * A step the path leaves out counts as the next one up.
+ */
+export function stepAfter(step: Step, correct: boolean, path: readonly Step[] = ALL_STEPS): { step: Step; passed: boolean } {
+  const at = onPath(step, path);
+  if (!correct) return { step: path[Math.max(0, at - 1)]!, passed: false };
+  if (at === path.length - 1) return { step: path[at]!, passed: true };
+  return { step: path[at + 1]!, passed: false };
+}
+
+/** How the end screen says what a missed answer did: "back to Remember", or "stays at Recognise". */
+export function missedText(after: Step): string {
+  return after === RECOGNISE ? 'stays at Recognise' : `back to ${STEP_NAMES[after]}`;
 }
 
 /** What the end screen offers for a word after a right answer: the next level up, Known, or nothing. */
@@ -82,7 +119,7 @@ export type Suggestion = { to: Level } | null;
 
 /**
  * The level to suggest after a right answer that left a word at `step`
- * (`passed`: it passed Say it). Known, once it passed Say it; else the next
+ * (`passed`: it passed Produce). Known, once it passed Produce; else the next
  * practised level up, once the word has climbed past its own level's starting
  * step and into that level's. Levels left out of practice (off the path) are
  * passed over.
@@ -95,7 +132,7 @@ export function suggestion(config: LevelConfig, starts: ReadonlyMap<Level, Start
     const start = starts.get(l.id);
     return start !== undefined && start !== 'off';
   });
-  // Past Say it, the reader is asked whether the word is known, whatever levels lie between (fix story FS1).
+  // Past Produce, the reader is asked whether the word is known, whatever levels lie between (fix story FS1).
   if (passed) return { to: KNOWN };
   if (!next) return null;
   const start = starts.get(next.id) as Step;

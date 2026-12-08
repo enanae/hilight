@@ -2,7 +2,9 @@
  * Each saved word's place in practice (see schedule.ts), per language, in
  * localStorage under one key:
  *
- *   hilight-practice: { "<language>": { "<word>": { "box": 0-5, "due": <ms>, "missed"?: true } } }
+ *   hilight-practice: { "<language>": { "<word>": { "box": 0-5, "due": <ms>, "missed"?: true, "step"?: 0-3, "level"?: <level> } } }
+ *
+ * A step is stored under its code (storedStep in steps.ts), and read and written here as a step.
  *
  * Kept on this device only and not part of a backup. When storage cannot be
  * read or written, practice works for the page's lifetime (storage.ts keeps
@@ -11,6 +13,7 @@
  */
 import { readStored, writeStored } from '../storage';
 import { isRecord, type PracticeRecord } from './schedule';
+import { storedStep } from './steps';
 
 export const PRACTICE_KEY = 'hilight-practice';
 /** The saved phrases' places in practice, in the same shape by phrase id (its words joined by a space). */
@@ -32,12 +35,19 @@ export function records(language: string, key = PRACTICE_KEY): Record<string, Pr
   const words = stored(key)[language];
   const result: Record<string, PracticeRecord> = Object.create(null);
   if (typeof words !== 'object' || words === null) return result;
-  for (const [word, record] of Object.entries(words)) if (isRecord(record)) result[word] = record;
+  for (const [word, record] of Object.entries(words)) if (isRecord(record)) result[word] = withStep(record, storedStep);
   return result;
 }
 
+/** A record with its step turned to or from its stored code (the same swap both ways). */
+function withStep(record: PracticeRecord, turn: (code: number) => number): PracticeRecord {
+  return record.step === undefined ? record : { ...record, step: turn(record.step) as PracticeRecord['step'] };
+}
+
+/** Write a language's records, read as steps, with their steps as stored codes. */
 function write(all: Stored, language: string, words: Record<string, PracticeRecord>, key = PRACTICE_KEY): void {
-  writeStored(key, JSON.stringify({ ...all, [language]: words }));
+  const coded = Object.fromEntries(Object.entries(words).map(([word, record]) => [word, withStep(record, storedStep)]));
+  writeStored(key, JSON.stringify({ ...all, [language]: coded }));
 }
 
 const savedListeners = new Set<() => void>();
