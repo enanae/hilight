@@ -25,6 +25,8 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 const app = value('--app', 'http://localhost:4173/hilight/');
 const engine = value('--engine', 'webkit');
 const slower = Number(value('--slower', '1'));
+/** --only laptop|phone: one of the two parts. */
+const only = value('--only', null);
 const books = writeBooks(mkdtempSync(join(tmpdir(), 'hilight-books-')));
 
 const browser = await playwright[engine].launch();
@@ -78,8 +80,10 @@ async function openPlace(page, name) {
 /** The gaps between frames drawn while `drag` runs. */
 async function frames(page, drag) {
   await page.evaluate(() => {
-    const w = { frames: [], on: true };
+    const w = { frames: [], on: true, down: null, up: null };
     window.__frames = w;
+    addEventListener('pointerdown', () => (w.down ??= performance.now()), { capture: true, once: true });
+    addEventListener('pointerup', () => (w.up ??= performance.now()), { capture: true, once: true });
     const tick = (t) => {
       w.frames.push(t);
       if (w.on) requestAnimationFrame(tick);
@@ -91,7 +95,9 @@ async function frames(page, drag) {
     const w = window.__frames;
     w.on = false;
     const gaps = w.frames.slice(1).map((t, i) => t - w.frames[i]).sort((a, b) => a - b);
-    return { frames: w.frames.length, medianGap: Math.round(gaps[gaps.length >> 1] ?? 0), worstGap: Math.round(gaps.at(-1) ?? 0), over34: gaps.filter((g) => g > 34).length };
+    // Where each long gap starts, in ms from the press (and from the release), to tell a stall at either from one between.
+    const long = w.frames.slice(1).flatMap((t, i) => (t - w.frames[i] > 34 ? [{ gap: Math.round(t - w.frames[i]), afterPress: Math.round(w.frames[i] - (w.down ?? 0)), afterRelease: w.up === null ? null : Math.round(w.frames[i] - w.up) }] : []));
+    return { frames: w.frames.length, medianGap: Math.round(gaps[gaps.length >> 1] ?? 0), worstGap: Math.round(gaps.at(-1) ?? 0), over34: gaps.filter((g) => g > 34).length, long };
   });
 }
 
@@ -110,6 +116,7 @@ async function drag(page, name, selector, dx, dy, steps = 30) {
       await sleep(16);
     }
     await page.mouse.up();
+    await sleep(300);
   });
   results.push({ drag: name, ...seen });
   await sleep(800);
@@ -128,7 +135,7 @@ async function wheel(page, name, x, y, deltaY, steps = 40) {
 }
 
 // A laptop.
-{
+if (only !== 'phone') {
   const page = await openLongChapter({ width: 1440, height: 900 }, false);
   await wheel(page, 'laptop: book, mouse wheel', 600, 450, 80);
   await openPlace(page, 'Vocabulary');
@@ -144,7 +151,7 @@ async function wheel(page, name, x, y, deltaY, steps = 40) {
 }
 
 // A phone-size page (touch emulated; the drags are done with the mouse, which the app's pointer handlers take alike).
-{
+if (only !== 'laptop') {
   const page = await openLongChapter({ width: 393, height: 852 }, true);
   await wheel(page, 'phone: book, scrolled', 200, 500, 60);
   await dismiss(page);
