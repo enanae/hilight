@@ -4,7 +4,8 @@ import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf
 import { tableForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
-import { fallbackForms } from './fallback-forms';
+import { fallbackForms, fallbackLimit } from './fallback-forms';
+import { sectionsForPrint, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
@@ -15,7 +16,6 @@ import { straightApostrophes } from '../text/apostrophes';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
-const MAX_FALLBACKS = 3;
 /** The most forms looked up to find a compound's parts. */
 const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
@@ -64,7 +64,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
 
 /** One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions. */
-function formLookup(language: string, word: string, template: string | null, limit: Limit): FormLookup {
+function formLookup(language: string, word: string, template: string | null, limit: Limit, vowelled: string | null = null): FormLookup {
   return async (signal) => {
     if (template) {
       const fetched = await limit(() => fetchJson(customUrl(template, language, word), signal));
@@ -74,7 +74,9 @@ function formLookup(language: string, word: string, template: string | null, lim
     }
     const answer = await fetchWiktionary(language, word, { signal, limit });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
-    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language), language) : null;
+    // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
+    const sections = answer.kind !== 'found' ? [] : vowelled ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
+    const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
 }
@@ -262,6 +264,8 @@ async function find(
   word: string,
   options: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined },
 ): Promise<LookupResult> {
+  const vowelled = vowelledPrint(language, options.printed);
+  if (vowelled) return findAs(language, word, null, { ...options, vowelled });
   const casing = lookupCasing(language, word, options.printed, options.opening);
   if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, options);
   // At the start of a sentence a capitalised German word may be either word (see casing.ts): both are looked up.
@@ -298,10 +302,11 @@ async function findAs(
     signal,
     onRequest,
     exact = false,
-  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean },
+    vowelled = null,
+  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean; vowelled?: string | null },
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
-  const source = casingSource(plainSource, first?.source ?? null);
+  const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled);
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
@@ -317,13 +322,13 @@ async function findAs(
   const firstForms = withStraightApostrophes(first ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
-    result = await firstSettled([formLookup(language, form, template, limit)], signal);
+    result = await firstSettled([formLookup(language, form, template, limit, vowelled)], signal);
     if (!notFound(result)) break;
   }
   if (notFound(result) && !exact) {
     const forms = fallbackForms(language, word)
       .filter((form) => !firstForms.includes(form))
-      .slice(0, MAX_FALLBACKS);
+      .slice(0, fallbackLimit(language));
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && !template && !exact) {

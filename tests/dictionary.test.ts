@@ -344,6 +344,14 @@ describe('wiktionary parsing', () => {
     expect(entry?.lemma).toBe('فخر');
   });
 
+  it('leads an Arabic form to its dictionary form\'s page when that starts with a hamza letter (first-page check, 8 Dec 2026)', async () => {
+    // The live answer for يريد: "inflection of أَرَادَ", whose page is أراد. Taking every mark off the link text alone
+    // dropped the hamza too (اراد), so the vowelled text was asked for and had no page.
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+    const yurid: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yurid.json', 'utf8'));
+    expect(parseWiktionary(yurid, 'ar', 'يريد')?.lemma).toBe('أراد');
+  });
+
   it('gives the vocabulary list the same dictionary form as the popup', async () => {
     const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
     const yafkhar: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8'));
@@ -460,13 +468,26 @@ describe('fallback forms', () => {
   it('strips Arabic vowel marks, then a conjunction, then the article', () => {
     expect(fallbackForms('ar', 'وَالْكِتَابُ')).toEqual(['والكتاب', 'الكتاب', 'كتاب']);
     expect(fallbackForms('ar', 'فالكتاب')).toEqual(['الكتاب', 'كتاب']);
-    expect(fallbackForms('ar', 'كـتاب')).toEqual(['كتاب']);
+    // تاب (ك as a particle) comes after كتاب, which is found first.
+    expect(fallbackForms('ar', 'كـتاب')).toEqual(['كتاب', 'تاب']);
   });
 
   it('strips the article after a particle', () => {
     expect(fallbackForms('ar', 'بالكتاب')).toEqual(['كتاب']);
     expect(fallbackForms('ar', 'كالبيت')).toEqual(['بيت']);
     expect(fallbackForms('ar', 'للبيت')).toEqual(['بيت']);
+  });
+
+  it('takes a joined pronoun and an ending off an Arabic word, the end before the front (first-page check, 8 Dec 2026)', () => {
+    expect(fallbackForms('ar', 'أُخْتِي')).toEqual(['أختي', 'أخت', 'أخة']);
+    expect(fallbackForms('ar', 'زَرَافَتَانِ')).toEqual(['زرافتان', 'زرافة']);
+    expect(fallbackForms('ar', 'سَعِيدًا')).toEqual(['سعيدا', 'سعيد']);
+    expect(fallbackForms('ar', 'صَدِيقَتِي')).toEqual(['صديقتي', 'صديقت', 'صديقة', 'صديق']);
+    expect(fallbackForms('ar', 'كَلاَمَهَا')).toEqual(['كلامها', 'كلام', 'لامها', 'لام']);
+    expect(fallbackForms('ar', 'وَسَتَدْفَعِينَ')).toEqual(['وستدفعين', 'ستدفعين', 'ستدفع', 'تدفعين', 'تدفع']);
+    expect(fallbackForms('ar', 'أَنَّكِ')).toEqual(['أنك', 'أن']);
+    expect(fallbackForms('ar', 'مِنِّي')).toEqual(['مني', 'من']);
+    expect(fallbackForms('ar', 'بِبُطْءٍ')).toEqual(['ببطء', 'بطء']);
   });
 
   it('never leaves fewer than 2 letters', () => {

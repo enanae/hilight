@@ -113,12 +113,16 @@ interface Line {
   nested: number;
 }
 
-/** The page a form-of link leads to when its title is the link text without accents or vowel marks (فَخَرَ leads to فخر); the link text otherwise. */
+/**
+ * The page a form-of link leads to when its title is the link text without accents or vowel marks (فَخَرَ leads to
+ * فخر); the link text otherwise. Both sides are compared without marks: a page name keeps the marks that make a letter
+ * of its own, as Arabic hamza and madda do (أَرَادَ leads to أراد, آخَر to آخر), which a plain strip would take off
+ * the link text alone (first-page check, 8 Dec 2026: every Arabic dictionary form with أ or آ had no definitions).
+ */
 function linkedWord(link: Element): string | null {
   const text = link.textContent?.trim() ?? '';
   const title = link.getAttribute('title')?.trim() ?? '';
-  const bare = withoutMarks(text);
-  return (title !== '' && title === bare ? title : text) || null;
+  return (title !== '' && withoutMarks(title) === withoutMarks(text) ? title : text) || null;
 }
 
 /**
