@@ -139,7 +139,10 @@ describe('VocabPanel with saved words', () => {
     await openPanel();
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
-    expect(document.querySelector('.vt-showing')?.textContent).toContain('Showing only Learning · 1 word');
+    // The level wears its mark, with no count, and the search names it (GV2).
+    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Learning wordsShow all');
+    expect(document.querySelector('.vt-showing .level-mark')?.getAttribute('data-level')).toBe('1');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning words');
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
@@ -346,10 +349,12 @@ describe('VocabPanel with a book open', () => {
     await openPanel();
     await scanned();
     expect(orders()).toEqual({ labels: ['Recent', 'Most frequent', 'A to Z'], chosen: 'Recent' });
-    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('9 words in this book not marked yet'));
+    // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    expect(document.querySelector('.vt-unmarked')).toBeNull();
     expect(listedWords()).toEqual(['casa']);
     expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Today']);
-    fireEvent.click(screen.getByRole('button', { name: 'Show them' }));
+    fireEvent.click(filterButton('Unknown'));
     // One row per dictionary word: "casas" is listed under "casa".
     await waitFor(() => expect(listedWords()).toHaveLength(9));
     expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Not marked yet']);
@@ -363,7 +368,9 @@ describe('VocabPanel with a book open', () => {
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {
     await openPanel();
     await scanned();
-    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('9 words in this book not marked yet'));
+    // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    expect(document.querySelector('.vt-unmarked')).toBeNull();
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toHaveLength(9));
     const before = listedWords();
@@ -408,7 +415,7 @@ describe('VocabPanel with a book open', () => {
     lastLooked.value = { language: 'es', word: 'perro' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
     expect(listedWords()).toEqual(['casa']);
     expect(allLevelsListed()).toBe(true);
     expect(document.querySelector('.vb-row.kb')).toBeNull();
@@ -418,7 +425,7 @@ describe('VocabPanel with a book open', () => {
     lastLooked.value = { language: 'es', word: 'nunca' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
     expect(document.querySelector('.vb-row.kb')).toBeNull();
   });
 
@@ -469,9 +476,11 @@ describe('VocabPanel with a book open', () => {
     await act(() => {
       panel.value = 'vocab';
     });
-    await waitFor(() => expect(document.querySelector('.vt-unmarked p')?.textContent).toBe('3 words in this book not marked yet'));
+    // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 3'));
+    expect(document.querySelector('.vt-unmarked')).toBeNull();
     expect(allLevelsListed()).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Show them' }));
+    fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toEqual(['duerme', 'el', 'gato']));
   });
 
@@ -533,7 +542,7 @@ describe('VocabPanel with names', () => {
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = fakeBook;
     await openPanel();
-    await waitFor(() => expect(document.querySelector('.vt-unmarked')).toBeTruthy());
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toHaveLength(8));
     expect(listedWords()).not.toContain('perro');

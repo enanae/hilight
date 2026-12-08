@@ -71,13 +71,18 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   // Answer the rest with taps; the answers are two equal ordinary buttons, never main ones.
   for (let i = 0; i < 12; i++) {
     const state = await page.waitFor(
-      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-knew') ? 'answer' : null),
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-show') ? 'show' : document.querySelector('.practice-knew') ? 'answer' : null),
       { timeout: 10_000, message: 'a card or the end' },
     );
     if (state === 'end') break;
     if (state === 'pick') await tap(page, '.practice-choice');
     else if (state === 'next') await tap(page, '.practice-next');
-    else {
+    else if (state === 'show') {
+      // Before the answer shows, its button is the band's one main button and nothing grades yet (GP4).
+      assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), [await page.evaluate(() => document.querySelector('.practice-show').textContent)], 'Show is the one main button');
+      assert.equal(await page.evaluate(() => document.querySelector('.practice-knew, .practice-missed')), null, 'no grading before the answer shows');
+      await tap(page, '.practice-show');
+    } else {
       const answers = await page.evaluate(() => ['.practice-missed', '.practice-knew'].map((s) => document.querySelector(s)).map((b) => ({ main: b.classList.contains('btn-primary'), width: Math.round(b.getBoundingClientRect().width) })));
       assert.deepEqual(answers.map((a) => a.main), [false, false], 'Did not know and Knew it are ordinary buttons');
       assert.ok(Math.abs(answers[0].width - answers[1].width) <= 1, 'Did not know and Knew it are as wide as each other');

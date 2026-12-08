@@ -20,6 +20,8 @@ export interface PickOneOption<T> {
   labelClass?: string;
   /** Said and shown when the cell is held or hovered, for a cell that is a picture. */
   title?: string;
+  /** Greyed out: picking it would change nothing now (a session size larger than the words waiting). */
+  disabled?: boolean;
 }
 
 /**
@@ -54,6 +56,7 @@ export function PickOne<T>(props: PickOneProps<T>): JSX.Element {
             class={option.class}
             title={option.title}
             aria-pressed={option.value === value}
+            disabled={option.disabled}
             onClick={() => onChange(option.value)}
           >
             <span class={option.labelClass ? `${option.labelClass} cell-label` : 'cell-label'}>{option.label}</span>

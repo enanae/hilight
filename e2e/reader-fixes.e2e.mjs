@@ -594,8 +594,8 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // A visit: the book's words listed, then scrolled to the end.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
-  // The book's words are not marked yet: they wait behind "Show them" (R19 Q2), which lists them.
-  await page.clickButton('Show them', { within: '#vocab-panel' });
+  // The book's words are not marked yet: they wait behind the underlined "Aa" of the level row (R19 Q2, GV1).
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-list li'), { message: 'the book\'s words listed' });
   await page.settled({ atLeast: 3000 });
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;

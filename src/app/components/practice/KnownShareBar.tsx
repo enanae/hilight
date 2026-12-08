@@ -1,17 +1,18 @@
 /**
- * How much of some pages the reader knows, drawn (grey-text stories GT1 and GT2): one bar, Known in its green, then
- * the Learning words got right last time in the first middle level's colour, the rest the Unknown tint; and a key of
- * two lines in ink, each a TOTAL: "● 54% Known" and "● 57% with the Learning words you got right". Never "+3%":
- * 8 of 8 readers read a plus as a gain.
+ * How much of some pages the reader knows, drawn (grey-text stories GT1 and GT2): one bar, Known in ink, then the
+ * Learning words got right last time in the first middle level's colour, the rest the Unknown tint; and a key of two
+ * lines, each a TOTAL after an "Aa" in the level's own look: "Aa 54% Known" and "Aa 57% with the Learning words you got
+ * right" (guidelines round GP1: a level is shown as a word wearing its mark, and green is not a level colour). Never
+ * "+3%": 8 of 8 readers read a plus as a gain.
  */
 import type { JSX } from 'preact';
 import type { Readiness } from '../../../practice/ahead';
-import { KNOWN, UNKNOWN } from '../../../types';
+import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { middleLevels, middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
 import { percentText } from '../../percent';
 import { levels } from '../../state';
-import { levelName } from '../LevelMark';
+import { LevelMark, levelName } from '../LevelMark';
 
 interface Props {
   readiness: Readiness;
@@ -34,12 +35,12 @@ export function KnownShareBar({ readiness }: Props): JSX.Element {
       </div>
       <ul class="known-share-key">
         <li>
-          <span class="known-share-dot" data-level={KNOWN} aria-hidden="true" />
+          <Sample level={KNOWN} />
           <b>{percentText(known)}</b> {levelName(config, KNOWN)}
         </li>
         {names && (
           <li>
-            <span class="known-share-dot" data-level={middleLevel} aria-hidden="true" />
+            <Sample level={middleLevel} />
             <b>{percentText(withMiddle)}</b>{' '}
             with the {names} words you got right
           </li>
@@ -49,3 +50,12 @@ export function KnownShareBar({ readiness }: Props): JSX.Element {
   );
 }
 
+
+/** The key's sample: "Aa" as a word at that level looks on the page. */
+function Sample({ level }: { level: Level }): JSX.Element {
+  return (
+    <span class="known-share-sample" aria-hidden="true">
+      <LevelMark level={level}>Aa</LevelMark>
+    </span>
+  );
+}

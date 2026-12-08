@@ -126,7 +126,8 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   // GT3: the number, what it counts, the notch's "when you began" and a key; no box of grey text.
   assert.match(note.share, /^\d+%of this book’s textyou marked Known$/);
   assert.match(note.began, /^\d+% when you began$/);
-  assert.equal(note.key, 'KnownAanot marked yet');
+  // The key: two "Aa" samples, as words at those levels look on the page (GV1).
+  assert.equal(note.key, 'AaKnownAaUnknown');
   assert.equal(note.box, null, 'no "What this counts" box');
   // "Now" also holds the words read in this test's own sitting, so about 90.
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, 1 in every 25\.$/);

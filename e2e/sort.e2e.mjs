@@ -344,6 +344,9 @@ export async function phonePracticeCardSwipes(ctx) {
       await page.key('1');
       await page.key('Enter');
     } else {
+      // A card answers a swipe once its answer shows (GP4).
+      await page.evaluate(() => document.querySelector('.practice-show')?.click());
+      await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the answer shown' });
       await swipe(page, '.practice-card', 200);
       swiped++;
     }

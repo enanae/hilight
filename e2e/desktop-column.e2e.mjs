@@ -91,9 +91,9 @@ const vocabState = (page) =>
 export async function vocabularyListWorksFromTheKeyboard(ctx) {
   const page = await openBook(ctx, WIDE);
   await openColumn(page, 'Vocabulary', '#vocab-panel');
-  // A new reader's words are all not marked yet: listed behind Unknown (R19 Q2).
-  await page.waitFor(() => document.querySelector('#vocab-panel .vt-unmarked'), { message: 'the line on words not marked yet' });
-  await page.clickButton('Show them', { within: '#vocab-panel' });
+  // A new reader's words are all not marked yet: listed behind the underlined "Aa" of the level row (R19 Q2, GV1).
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
   await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
   const step = async (key) => {
     await page.key(key);

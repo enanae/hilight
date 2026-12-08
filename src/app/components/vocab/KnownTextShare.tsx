@@ -44,16 +44,14 @@ export function KnownTextShare({ known, before, children }: Props): JSX.Element 
         )}
       </div>
       <p class="vt-share-key">
-        <span>
-          <span class="vt-share-dot" aria-hidden="true" />
-          {levelName(config, KNOWN)}
-        </span>
-        <span>
-          <span class="level-mark vt-share-aa" data-level={UNKNOWN} aria-hidden="true">
-            Aa
+        {([KNOWN, UNKNOWN] as const).map((level) => (
+          <span key={level}>
+            <span class="level-mark vt-share-aa" data-level={level} aria-hidden="true">
+              Aa
+            </span>
+            {levelName(config, level)}
           </span>
-          not marked yet
-        </span>
+        ))}
       </p>
       {children}
     </div>

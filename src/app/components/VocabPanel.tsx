@@ -35,6 +35,7 @@ import { offPath, shownLevels } from '../level-order';
 import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
+import { LevelMark } from './LevelMark';
 import { ActionMenu, type MenuAction } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
 import { VOCAB_WORD_PLACE } from '../panel-width';
@@ -586,7 +587,6 @@ export function VocabPanel(): JSX.Element {
   useCompactBar(listScroll, shortcuts, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
-  const shownCount = showingPhrases ? visiblePhrases.length : groups.length;
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
@@ -599,17 +599,6 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
-  // The book's words never marked, left out of the list with no level picked (R19 Q2): one press lists them.
-  const unmarkedNote = (
-    <div class="vt-unmarked">
-      <p>
-        {formatCount(view.unmarked)} {view.unmarked === 1 ? 'word' : 'words'} in this book not marked yet
-      </p>
-      <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter(0))}>
-        Show them
-      </button>
-    </div>
-  );
   // Words / Phrases: the tab look, sideways in the title row (shared parts SP2): a 22 px icon beside the word, the soft
   // pill around both on the one chosen.
   const kindRow = (
@@ -625,9 +614,18 @@ export function VocabPanel(): JSX.Element {
             ))}
           </div>
         );
-  // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words".
+  // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
+  // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
+  const searchHint =
+    filter !== 'all'
+      ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
+      : listed > 0
+        ? `Search ${formatCount(listed)} ${noun}`
+        : showingPhrases
+          ? 'Search your phrases'
+          : 'Search your words';
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
@@ -686,7 +684,7 @@ export function VocabPanel(): JSX.Element {
             <input
               type="search"
               class="vocab-search input-full"
-              placeholder={listed > 0 ? `Search ${formatCount(listed)} ${noun}` : showingPhrases ? 'Search your phrases' : 'Search your words'}
+              placeholder={searchHint}
               aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
               value={search}
               onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
@@ -757,10 +755,9 @@ export function VocabPanel(): JSX.Element {
         )}
         {filter !== 'all' && (
           <p class="vt-showing">
+            {/* The level wears its mark and no count is said: the list under it shows the words (GV2). */}
             <span>
-              {/* The list opened from a book holds that book's words only: the count says so (R20, updater-2: 572 here, 602 on the start page). */}
-              Showing only <b>{levelNameOf(filter)}</b> · {formatCount(shownCount)} {unitOf(shownCount, showingPhrases)}
-              {bookMode && !showingPhrases ? ' in this book' : ''}
+              Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
             </span>
             <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter('all'))}>
               Show all
@@ -823,7 +820,8 @@ export function VocabPanel(): JSX.Element {
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
-            unmarkedNote
+            // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
+            <div class="vb-empty vt-none-marked">You have not marked any words in this book yet.</div>
           ) : groups.length === 0 ? (
             <div class="vb-empty">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}
@@ -846,7 +844,6 @@ export function VocabPanel(): JSX.Element {
                   Show more ({formatCount(groups.length - limit)} remaining)
                 </button>
               )}
-              {groups.length <= limit && view.unmarked > 0 && unmarkedNote}
             </>
           )}
         </div>

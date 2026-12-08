@@ -110,15 +110,6 @@ export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases:
   return inTurn(words, phrases);
 }
 
-/**
- * Why a warm-up has nothing to practise (story RT3): none of the reader's practised words or phrases are on
- * those pages ('none saved'), or the reader has practised them all lately ('practised').
- */
-export function warmUpEmptyReason(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean): 'none saved' | 'practised' {
-  const practised = practisedAhead(ahead, config, withPhrases);
-  return practised.words.size + practised.phrases.length === 0 ? 'none saved' : 'practised';
-}
-
 /** Where a figure about the pages ahead counts, for its label (FS7): "in Capítulo III", or "on the next pages". */
 export function scopeOf(ahead: PagesAhead): string {
   return ahead.kind === 'next' ? `in ${ahead.label ?? 'the next chapter'}` : 'on the next pages';

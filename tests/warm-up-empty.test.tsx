@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// RT3: a warm-up with nothing to practise says why, in words that agree with the line above it, and offers the reader's other words.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+// GP1 (after RT3): a warm-up with nothing to practise is not offered; any of the reader's words is chosen instead.
+import { act, cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findDialog } from './find-dialog';
 import { PracticeView } from '../src/app/components/PracticeView';
@@ -61,30 +61,28 @@ afterEach(async () => {
   localStorage.clear();
 });
 
-async function openWarmUp(): Promise<void> {
+async function openPractice(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Warm up for the next pages/ })));
 }
 
-describe('a warm-up with nothing to practise (RT3)', () => {
-  it('says none of the saved words are on those pages, and offers any of my words', async () => {
+describe('a warm-up with nothing to practise (GP1)', () => {
+  it('is not offered: any of my words is chosen, ready to start', async () => {
     await vocabulary.set('es', ['rabo', 'regalo'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
-    await openWarmUp();
-    expect(screen.getByRole('status').textContent).toContain('None of your saved words are on those pages yet');
-    expect(screen.queryByText(/You know every saved word/)).toBeNull();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Practise any of my Spanish words' })));
+    await openPractice();
+    expect(screen.queryByRole('button', { name: /^Warm up for the next pages/ })).toBeNull();
     expect(screen.getByRole('button', { name: /^Any of my Spanish words/ }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('starts when saved words are on those pages', async () => {
+  it('is offered and chosen when saved words are on those pages, with no How many row', async () => {
     await vocabulary.set('es', ['rabo', 'regalo'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
-    await openWarmUp();
-    expect((screen.getByRole('button', { name: /^Warm up with/ }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Practise any of my Spanish words' })).toBeNull();
+    await openPractice();
+    expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('group', { name: 'How many words?' })).toBeNull();
+    expect((screen.getByRole('button', { name: 'Warm up with 2 words' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

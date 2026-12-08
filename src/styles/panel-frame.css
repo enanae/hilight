@@ -479,12 +479,15 @@
   html:has(#toc-panel.open) body {
     background: var(--desk);
   }
-  .frame-page > .frame-handle {
+  /* A full page opened over the book (Settings, Help, History, Backups, Practice, Vocabulary) opens pulled up, with its
+     handle at the top: a swipe down from it closes the place (guidelines round, placement rule). Contents, a low
+     sheet of its own, keeps its own rule. */
+  .toc-panel.frame-page > .frame-handle {
     display: none;
   }
   .frame-page:not(.vocab-panel) > .frame-head {
     min-height: 52px;
-    padding-top: 6px;
+    padding-top: 0;
   }
 }
 /* R19: a closed column (Contents, Vocabulary) parked past the screen's right edge casts no shadow onto the page. */
