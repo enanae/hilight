@@ -413,7 +413,9 @@ async function waitForLookup(page) {
 
 async function closePopup(page) {
   if (!(await page.evaluate(() => window.__e2e.popup() !== null))) return;
-  await page.clickButton('Close', { within: '.hl-popup' });
+  // The panel's own Close where it shows one; else Escape, which every panel takes (the low panel may have no Close).
+  if (await page.evaluate(() => window.__e2e.button('Close', '.hl-popup') !== null)) await page.clickButton('Close', { within: '.hl-popup' });
+  else await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 
