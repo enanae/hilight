@@ -55,7 +55,7 @@ import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
-import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
+import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -943,6 +943,10 @@ export function DefinitionPopup() {
               onOpen: () => {
                 if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet('default');
               },
+              onFix: () => {
+                wordTab.value = 'fix';
+                settleSheet('default');
+              },
             }}
           />
         </PopupLayout>
@@ -1097,7 +1101,7 @@ function WordPanelBody(props: {
   waiting: Waiting;
   onResize(): void;
   /** The low sheet's one line in place of a tab (LP2): whether its definition is covered, and what its taps do. */
-  low?: { covered: boolean; onShow(): void; onOpen(): void };
+  low?: { covered: boolean; onShow(): void; onOpen(): void; onFix(): void };
   /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
   card?: boolean;
 }) {
@@ -1132,6 +1136,7 @@ function WordPanelBody(props: {
         onOpen={low.onOpen}
         name={forms ? null : name}
         forms={forms}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
       />
     );
   }
@@ -1230,10 +1235,10 @@ function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>
  * What the low line says about the word before its definition (LP2): the reading of a Japanese or Chinese word, and
  * the dictionary form when it is not the word as printed (Spanish vivía: vivir), with that form's reading.
  */
-function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sense: Sense | null): string[] {
+function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sense: Sense | null): LowFacts {
   const inflected = popup.printed !== undefined;
   const base = inflected ? popup.word : shownLemma(entryOf(result), popup.lookup ?? popup.word, sense);
-  return [popup.reading, base, inflected ? popup.wordReading : undefined].filter((fact): fact is string => !!fact);
+  return { reading: popup.reading || undefined, base: base || undefined, baseReading: (inflected && popup.wordReading) || undefined };
 }
 
 /** What the header says at a chapter's edge (story Q11): "End of chapter II". Placeholder text, for the writer. */

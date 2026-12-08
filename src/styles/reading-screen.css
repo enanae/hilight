@@ -1721,6 +1721,80 @@
 .word-panel-low-fact {
   color: var(--text-muted);
 }
+/* The dictionary form after the word, as a dictionary prints it: in ink and in the book's face (WP4). */
+.word-panel-low-base {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+/* The reading over the word, as furigana or pinyin are printed: in ink and large enough to read (WP4). */
+.word-panel-low-word rt,
+.word-panel-low-base rt {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  ruby-position: over;
+}
+.word-panel-low:has(rt) {
+  padding-top: 8px;
+}
+/* The definition takes up to two lines, then ends with three dots (WP5): the sheet grows upwards for it. */
+.word-panel-low-sheet .word-panel-low-row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  /* As tall as a button, so that Show definition fits without the line growing (LP2). */
+  min-height: var(--target-min);
+  align-content: center;
+}
+.word-panel-low-sheet .word-panel-low-gloss {
+  flex: 1 1 12rem;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
+.word-panel-low:has(.word-panel-low-actions-wrap) {
+  flex-wrap: wrap;
+}
+.word-panel-low-actions-wrap {
+  flex: 1 0 100%;
+  cursor: auto;
+}
+.word-panel-low-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0 4px;
+  white-space: nowrap;
+}
+.word-panel-low-actions > .panel-button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+.word-panel-low-actions > .word-panel-low-listen {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-actions > .word-panel-low-listen svg {
+  width: 18px;
+  height: 18px;
+}
+/* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
+.word-panel-low-actions > .word-panel-low-fix {
+  margin-inline-start: 4px;
+}
+@media (max-width: 340px) {
+  .word-panel-low-actions > .panel-button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+.word-panel-low-translation {
+  padding: 2px 0 6px;
+}
 .word-panel-low-show {
   flex: none;
   padding: 0 14px;
