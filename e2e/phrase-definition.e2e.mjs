@@ -279,9 +279,12 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
     await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
     const kind = await page.evaluate(() => document.querySelector('.practice-card .practice-kind')?.textContent);
     if (kind === 'Phrase: fill in the gap') {
-      gap = await page.evaluate(() => document.querySelector('.practice-card').textContent);
+      // The card, and the band's button that shows the answer (GP4).
+      gap = await page.evaluate(() => document.querySelector('.practice-card').textContent + document.querySelector('.practice-show').textContent);
       break;
     }
+    // The answer shows first; then Knew it takes its button's place (GP4).
+    await page.evaluate(() => document.querySelector('.practice-show')?.click());
     await page.clickButton('Knew it', { within: '.practice', partial: true });
     await page.settled({ atLeast: 300 });
     if (await page.evaluate(() => !!window.__e2e.button('Next', document.querySelector('.practice')))) await page.clickButton('Next', { within: '.practice' });

@@ -86,7 +86,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   await page.clickButton('Start with 6 words', { within: '.practice' });
   for (let i = 0; i < 40; i++) {
     const state = await page.waitFor(
-      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? '.practice-next' : document.querySelector('.practice-choice:not(:disabled)') ? '.practice-choice' : document.querySelector('.practice-knew') ? '.practice-knew' : null),
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? '.practice-next' : document.querySelector('.practice-choice:not(:disabled)') ? '.practice-choice' : document.querySelector('.practice-show') ? '.practice-show' : document.querySelector('.practice-knew') ? '.practice-knew' : null),
       { timeout: 10_000, message: 'a card or the end' },
     );
     if (state === 'end') break;
@@ -94,10 +94,11 @@ export async function laptopPracticeEndScrolls(ctx) {
     await page.click(rect.x, rect.y);
     await new Promise((r) => setTimeout(r, 150));
   }
-  await page.waitFor(() => document.querySelector('.practice-end-rows > li:last-child'), { message: "the session's end" });
+  await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
   const where = () => {
-    const last = document.querySelector('.practice-end-rows > li:last-child').getBoundingClientRect();
-    const row = document.querySelector('.practice-end-rows > li').getBoundingClientRect();
+    // The end's last part (its rows, or the ladder when every word went up: GP5) and its first.
+    const last = document.querySelector('.practice-end').lastElementChild.getBoundingClientRect();
+    const row = document.querySelector('.practice-end').firstElementChild.getBoundingClientRect();
     // The wheel goes over the end page where it shows: since the step ladder (GT2) sits above the list, the list's first
     // row starts below a short laptop window.
     return { lastBottom: Math.round(last.bottom), x: Math.round(row.x + row.width / 2), y: Math.round(Math.min(row.y + row.height / 2, innerHeight / 2)), height: innerHeight };
@@ -111,7 +112,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   }
   const after = await page.evaluate(where);
   await shot(page, 'practice-end-after');
-  assert.ok(after.lastBottom < before.lastBottom - 100, `the wheel scrolls the end's list (last row from ${before.lastBottom} to ${after.lastBottom})`);
+  assert.ok(after.lastBottom < before.lastBottom - 100, `the wheel scrolls the end (its last part from ${before.lastBottom} to ${after.lastBottom})`);
   // One scroller, and no scroll bar across (a rough edge).
   const boxes = await page.evaluate(() =>
     ['.practice-content > .modal-body', '.practice-end'].map((s) => {
@@ -197,11 +198,11 @@ async function answerOneCard(page) {
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-practice-paused') ?? '{}').es?.session.log.length ?? 0);
   for (let i = 0; i < 6; i++) {
     const state = await page.waitFor(
-      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-knew') ? 'answer' : null),
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-show') ? 'show' : document.querySelector('.practice-knew') ? 'answer' : null),
       { timeout: 10_000, message: 'a card or the end' },
     );
     if (state === 'end') return;
-    const selector = { pick: '.practice-choice', next: '.practice-next', answer: '.practice-knew' }[state];
+    const selector = { pick: '.practice-choice', next: '.practice-next', show: '.practice-show', answer: '.practice-knew' }[state];
     const rect = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), selector);
     await page.click(rect.x, rect.y);
     await page.settled({ atLeast: 200 });

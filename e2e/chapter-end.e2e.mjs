@@ -211,8 +211,8 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
     };
   });
   assert.equal(card.text, 'Next: El puente');
-  // One bar and its key in totals, never a difference (GT1).
-  assert.match(card.key[0], /^\d+% Known$/);
+  // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
+  assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');

@@ -916,7 +916,7 @@
 }
 .vt-share-bar > i {
   display: block;
-  background: var(--known);
+  background: var(--text);
 }
 .vt-share-began {
   position: absolute;
@@ -961,12 +961,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.vt-share-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--known);
 }
 .vt-share-aa {
   padding: 0 3px;
@@ -1581,7 +1575,8 @@
 
 /* === On a phone, Vocabulary is a full page (VT17) ===
    It covers the whole screen, the book's name too; the desk tone runs up behind the status bar (the Home Screen
-   app's --top-blur band) with nothing in it; no handle, since a full page is not a sheet to drag down. */
+   app's --top-blur band) with nothing in it. It opens pulled up, with the handle at its top (guidelines round GV1):
+   a swipe down from it closes Vocabulary, as from any place opened over the book. */
 @media (max-width: 600px), (max-height: 500px) {
   .reader-area.open ~ .vocab-panel.frame,
   .vocab-panel.frame {
@@ -1605,11 +1600,8 @@
     height: var(--top-blur);
     background: var(--desk);
   }
-  .vocab-panel.frame > .frame-handle {
-    display: none;
-  }
   .vocab-panel > .vocab-header.frame-head {
-    padding-top: 12px;
+    padding-top: 2px;
   }
 }
 
@@ -1884,19 +1876,6 @@
 }
 
 /* The book's words never marked, left out of the list with no level picked (R19 Q2): a line and one button. */
-.vt-unmarked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  margin: var(--space-4) var(--space-4) var(--space-6);
-  color: var(--text-muted);
-}
-.vt-unmarked > p {
-  margin: 0;
-}
-
 /* === Large text on a phone (a11y): the title row in two lines ===
    With the system text 125 % and up, "Vocabulary" (or Search and Choose, once the list has scrolled) and Words /
    Phrases no longer fit in one row: Choose ran under Words at 150 %. When the list is narrower than 22 of the

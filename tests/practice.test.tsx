@@ -120,10 +120,10 @@ async function answer(knew: boolean): Promise<void> {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: new RegExp(pick) })));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
   } else {
+    // The answer shows first; only then do Did not know and Knew it take the band (GP4).
+    const show = document.querySelector<HTMLButtonElement>('.practice-actions .practice-show');
+    if (show) await act(() => void fireEvent.click(show));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: knew ? /^Knew it/ : /^Did not know/ })));
-    // Did not know on a card not yet turned over shows its answer first, with Next (FS6).
-    const next = screen.queryByRole('button', { name: /^Next/ });
-    if (!knew && next) await act(() => void fireEvent.click(next));
   }
 }
 
@@ -146,13 +146,14 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Any of my Spanish words/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
-    expect([...sizes.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['6', '12', '20']);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: '12' })));
-    // Three are waiting: Start says 3, not the 12 chosen.
+    // Three are waiting: the first cell takes them all and says so; the larger ones would give no more (GP2).
+    const cells = [...sizes.querySelectorAll('button')];
+    expect(cells.map((b) => b.textContent)).toEqual(['All 3', '12', '20']);
+    expect(cells.map((b) => b.disabled)).toEqual([false, true, true]);
+    expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
-    expect(localStorage.getItem('hilight-practice-size')).toBe('12');
-    // Why it is fewer, without a count of what is due (R17).
-    expect(screen.getByText('This session is shorter because fewer words are due now.')).toBeTruthy();
+    // No sentence explains it: the row agrees with the button (GP2).
+    expect(screen.queryByText(/This session is shorter/)).toBeNull();
     // "Most overdue first" names the order (story GT1), not a count of words due.
     expect(document.body.textContent).not.toMatch(/\d[\d,]*\s*(words?\s*)?(ready|due|overdue|waiting)\b/);
   });
@@ -219,10 +220,16 @@ describe('practice: three steps', () => {
     await start();
     expect(currentWord()).toBe('casa');
     expect(screen.queryByText('casa-meaning')).toBeNull();
-    // The answer buttons are there from the start, in the place they keep.
-    expect(screen.getByRole('button', { name: /^Knew it/ })).toBeTruthy();
+    // Before the answer shows, the band holds only the button that shows it: no grading yet (GP4).
+    expect(screen.getByRole('button', { name: 'Show the definition' }).classList.contains('btn-primary')).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Did not know/ })).toBeNull();
+    await act(() => void fireEvent.keyDown(document.body, { key: '2' }));
+    expect(records('es').casa?.step).toBe(1);
     await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
     expect(screen.getByText('casa-meaning')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show the definition' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Knew it/ })).toBeTruthy();
     await act(() => void fireEvent.keyDown(document.body, { key: '2' }));
     expect(records('es').casa).toEqual({ box: 2, due: NOW + 3 * DAY_MS, step: 2, level: 1 });
   });
@@ -243,19 +250,17 @@ describe('practice: three steps', () => {
     expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
   });
 
-  it('Did not know on a card not yet turned over shows its meaning first, then Next goes on (FS6)', async () => {
+  it('1 on a card not yet turned over shows its meaning first, and grades nothing (FS6, GP4)', async () => {
     await save(['casa', 'perro']);
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     await open();
     await start();
     expect(currentWord()).toBe('casa');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Did not know/ })));
+    await act(() => void fireEvent.keyDown(document.body, { key: '1' }));
     expect(screen.getByText('casa-meaning')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
-    const next = screen.getByRole('button', { name: /^Next/ });
-    expect(document.activeElement).toBe(next);
     expect(records('es').casa?.step).toBe(1);
-    await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
+    expect(screen.getByRole('button', { name: /^Did not know/ })).toBeTruthy();
+    await act(() => void fireEvent.keyDown(document.body, { key: '1' }));
     expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
     expect(currentWord()).not.toBe('casa');
   });
@@ -386,14 +391,8 @@ describe('practice: three steps', () => {
     expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
     expect(practiceRoundDone).toHaveBeenCalledTimes(1);
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
-    expect(endRows()).toEqual([
-      'a1stays at Recognise',
-      'a2moved from Recognise to Remember',
-      'a3moved from Recognise to Remember',
-      'a4moved from Recognise to Remember',
-      'a5moved from Recognise to Remember',
-      'a6moved from Recognise to Remember',
-    ]);
+    // The words that went up are on the ladder; only the missed one keeps a row, saying where it stays (GP5).
+    expect(endRows()).toEqual(['a1stays at Recognise']);
   });
 
   it('wraps the dots of twenty words and three misses rather than shrinking them', async () => {
@@ -431,7 +430,9 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(endRows()).toEqual(['casapassed Produce']);
+    // The ladder shows it passed; with no new level to offer it has no row of its own (GP5).
+    expect(document.querySelector('.step-ladder-passed')?.textContent).toContain('casa');
+    expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
     expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1, passes: 1 });
   });
@@ -452,7 +453,8 @@ describe('practice: the end screen', () => {
     await start();
     await answer(true);
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(endRows()).toEqual(['casapassed Produce']);
+    // A row only to offer the new level: the ladder already says it passed (GP5).
+    expect(endRows()).toEqual(['casa']);
     const keep = screen.getByRole('button', { name: 'Keep practising' });
     expect(keep.getAttribute('aria-pressed')).toBe('true');
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Known' })));
@@ -668,7 +670,7 @@ describe('phrases in practice (P9)', () => {
     await answer(true);
     await answer(true);
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(endRows()).toHaveLength(2);
+    expect(document.querySelectorAll('.step-ladder-chip')).toHaveLength(2);
   });
 
   it('My phrases says why it has nothing: all known today', async () => {
@@ -732,8 +734,9 @@ describe('the warm-up (P4)', () => {
     // GT2: the chapter with the share before → now, and a key of two totals.
     expect(document.querySelector('.practice-end-share-head')!.textContent).toMatch(/^Chapter III\d+% → \d+%$/);
     const [known, withLearning] = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);
-    expect(known).toMatch(/^\d+% Known$/);
-    expect(withLearning).toMatch(/^\d+% with the Learning words you got right$/);
+    // Each total after an "Aa" in its level's look (GP1).
+    expect(known).toMatch(/^Aa\d+% Known$/);
+    expect(withLearning).toMatch(/^Aa\d+% with the Learning words you got right$/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });

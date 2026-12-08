@@ -1,10 +1,13 @@
 /**
  * The start of a session from the menu (stories P2 and P6): two large
  * choices, a warm-up for the next pages of the open book (with how much of
- * them the reader knows, in words) and any of the reader's words; how many words, 6, 12
+ * them the reader knows, drawn) and any of the reader's words; how many words, 6, 12
  * or 20; and a start button that names the session with the number it will
  * give: the size chosen, or fewer when fewer are waiting, and no number when
- * there is nothing (story M8). No separate count of words due is shown (design rule 2). "My phrases", the saved
+ * there is nothing (story M8). The warm-up takes the Learning words of the pages ahead, so it has no How many row,
+ * and it is offered only when those pages have words to practise (guidelines round GP1). When fewer words are waiting
+ * than a cell asks for, that cell says "All 5" and the larger ones are dimmed, so the row agrees with the button
+ * (GP2); with nothing to practise, the rows that choose words are not shown. No separate count of words due is shown (design rule 2). "My phrases", the saved
  * phrases alone, is reached from "Any of my words" and says how many there
  * are, or why it has nothing (fix story FS4). "Practice settings" folds out
  * the practice choices of Settings' Study page here (pattern B8), so the
@@ -15,7 +18,7 @@ import { PickOne } from '../PickOne';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
+import { WARM_UP_MOST, sessionSize, sizeCells } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
 import { languageName } from '../../state';
 import { ReasonLine } from './ReasonLine';
@@ -29,8 +32,8 @@ interface Props {
   lang: string;
   source: Source;
   onSource(source: Source): void;
-  /** The pages ahead in the open book, and how much of them the reader knows; null without a book (or at its end). */
-  ahead: { title: string; scope: string; readiness: Readiness; emptyReason: 'none saved' | 'practised' } | null;
+  /** The pages ahead in the open book, and how much of them the reader knows; null when they have nothing to practise. */
+  ahead: { title: string; scope: string; readiness: Readiness } | null;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
@@ -93,7 +96,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           },
         ]}
       />
-      {any && (
+      {any && (available > 0 || phrases.saved > 0) && (
         <PickOne
           label="Session"
           class="practice-type"
@@ -109,24 +112,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
       {source === 'phrases' && phrases.saved > 0 && available > 0 && (
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
       )}
-      <div class="practice-size">
-        <p class="practice-size-label" id="practice-size-label">
-          How many {unit}?
-        </p>
-        <PickOne labelledBy="practice-size-label" value={size} onChange={(n) => (sessionSize.value = n)} options={SESSION_SIZES.map((n) => ({ value: n, label: n }))} />
-      </div>
-      {available > 0 && available < size && (
-        // Why the start button names fewer than the size picked (R17: five of twelve readers were puzzled), without a
-        // separate count of what is due (design rule 2).
-        <p class="practice-note" role="status">
-          This session is shorter because fewer {unit} are due now.
-        </p>
-      )}
-      {available === 0 && source === 'ahead' && ahead && (
-        <button type="button" class="btn-secondary practice-any" onClick={() => onSource('any')}>
-          Practise any of my {languageName(lang)} words
-        </button>
-      )}
+      {any && available > 0 && <SizeRow unit={unit} available={available} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -136,24 +122,40 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           <PracticeSentence />
         </div>
       )}
-      <ReasonLine reason={available === 0 ? emptyReason(source, ahead?.emptyReason ?? null, phrases.reason) : null} />
+      <ReasonLine reason={available === 0 ? emptyReason(source, phrases.reason) : null} />
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
-          {startLabel(verb, Math.min(size, available), unit)}
+          {startLabel(verb, Math.min(source === 'ahead' ? WARM_UP_MOST : size, available), unit)}
         </button>
       </div>
     </>
   );
 }
 
+/** How many words? 6, 12 or 20, the cell that takes every word waiting saying "All 5" (GP2). */
+function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: number }): JSX.Element {
+  const { cells, chosen } = sizeCells(available, sessionSize.value);
+  return (
+    <div class="practice-size">
+      <p class="practice-size-label" id="practice-size-label">
+        How many {unit}?
+      </p>
+      <PickOne
+        labelledBy="practice-size-label"
+        value={chosen}
+        onChange={(n) => (sessionSize.value = n)}
+        options={cells.map((cell) => ({ value: cell.size, label: cell.all ? `All ${formatCount(cell.count)}` : cell.size, disabled: cell.dimmed }))}
+      />
+    </div>
+  );
+}
+
 /**
- * Why Start is greyed out (story RT3, round B S4), in one short line that agrees with the choice above it: the
- * warm-up's pages, My phrases, or any of the reader's words.
+ * Why Start is greyed out (story RT3, round B S4), in one short line that agrees with the choice above it: My phrases,
+ * or any of the reader's words. A warm-up with nothing to practise is not offered at all (GP1).
  */
-function emptyReason(source: Source, warmUp: 'none saved' | 'practised' | null, phrases: string | null): string {
+function emptyReason(source: Source, phrases: string | null): string {
   if (source === 'phrases') return phrases ?? 'No phrases to practise right now.';
-  if (source === 'ahead' && warmUp === 'none saved') return 'None of your saved words are on those pages yet.';
-  if (source === 'ahead') return 'You have practised every saved word on those pages lately.';
   return 'Nothing to practise right now.';
 }
 

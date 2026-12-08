@@ -8,12 +8,12 @@
  * - Say it: the meaning, and the sentence with the word blanked; a tap fills
  *   the blank.
  *
- * Did not know and Knew it (or Next) sit at the bottom of the dialog on every
- * card, so that they stay under the finger (design rule 5). The word wears
- * its level's mark and answers tap and hold as in the book (design rule 8).
- * Keys: 1, 2, 3 pick a meaning and Enter or Space goes on; Space or Enter
- * shows the answer, 1 did not know, 2 knew it. Did not know before the answer
- * shows turns the card over first, and Next goes on (fix story FS6).
+ * The card's main button sits at the bottom of the dialog on every card (Show
+ * the definition, then Did not know and Knew it; or Next), so that it stays
+ * under the finger (design rule 5). The word wears its level's mark and
+ * answers tap and hold as in the book (design rule 8). Keys: 1, 2, 3 pick a
+ * meaning and Enter or Space goes on; Space, Enter or 1 shows the answer, then
+ * 1 did not know, 2 knew it.
  */
 import { PlacedMessage } from '../PlacedMessage';
 import { Reading } from '../Reading';
@@ -82,19 +82,20 @@ function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
 }
 
 /**
- * The room the card keeps for the answer (design rule 7): a white button that says what it shows (Show the
- * definition) until the answer shows there. A tap anywhere on the card does the same.
+ * The room the card keeps for the answer (design rule 7): empty until the answer shows there, so that the card does
+ * not move when it does. A tap anywhere on the card, or the band's main button, shows it.
  */
-function AnswerRoom({ shown, hint, onShow, children }: { shown: boolean; hint: string; onShow(): void; children: ComponentChildren }): JSX.Element {
+function AnswerRoom({ shown, children }: { shown: boolean; children: ComponentChildren }): JSX.Element {
+  return <div class="practice-answer-room">{shown && <div class="practice-answer">{children}</div>}</div>;
+}
+
+/** The band before the answer shows (guidelines round GP4): its one main button, which says what it shows. */
+function ShowButton({ hint, onShow }: { hint: string; onShow(): void }): JSX.Element {
   return (
-    <div class="practice-answer-room">
-      {shown ? (
-        <div class="practice-answer">{children}</div>
-      ) : (
-        <button type="button" class="btn-secondary practice-show" onClick={onShow}>
-          {hint}
-        </button>
-      )}
+    <div class="practice-actions">
+      <button type="button" class="btn-primary practice-show" onClick={onShow}>
+        {hint}
+      </button>
     </div>
   );
 }
@@ -156,59 +157,41 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
 }
 
 /**
- * A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it
- * went. Did not know on a card not yet turned over turns it over first, with Next in place of the answer row, so a
- * missed card always shows its meaning before the next one (fix story FS6).
+ * A card whose answer is recalled: the band holds only the button that shows the answer (a tap of the card does the
+ * same); once the answer shows in the card, Did not know and Knew it take that button's place, so the reader says how
+ * it went only after checking (guidelines round GP4, finding 19). A swipe of the card answers only then too: right
+ * Knew it, left Did not know.
  */
 function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
   const [shown, setShown] = useState(false);
-  const [missed, setMissed] = useState(false);
-  const next = useRef<HTMLButtonElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  useSwipe(card, (side) => {
-    if (missed) return;
-    if (side === 'right') onAnswer(true);
-    else didNotKnow();
-  });
+  const swipeCard = useRef<HTMLDivElement>(null);
+  useSwipe(swipeCard, (side) => onAnswer(side === 'right'), shown);
   const show = () => {
     if (shown) return;
     setShown(true);
     onShown();
   };
-  const didNotKnow = () => {
-    if (shown) return onAnswer(false);
-    setMissed(true);
-    show();
-  };
-  useLayoutEffect(() => {
-    if (missed) next.current?.focus({ preventScroll: true });
-  }, [missed]);
   useCardKeys((key) => {
-    if (missed && (key === ' ' || key === 'Enter' || key === '1')) {
-      onAnswer(false);
-      return true;
+    if (!shown) {
+      // Space, Enter or 1 shows the answer; nothing is graded before it shows.
+      if (key === ' ' || key === 'Enter' || key === '1') {
+        show();
+        return true;
+      }
+      return false;
     }
-    if (missed) return false;
-    if (!shown && (key === ' ' || key === 'Enter')) {
-      show();
-      return true;
-    }
-    if (key === '1') {
-      didNotKnow();
-      return true;
-    }
-    if (key === '2') {
-      onAnswer(true);
+    if (key === '1' || key === '2') {
+      onAnswer(key === '2');
       return true;
     }
     return false;
   });
   return (
     <>
-      {/* A tap anywhere on the card shows the answer; the button in its room does the same for keys and screen readers.
-          On a touch screen the card is also swiped: right Knew it, left Did not know (story SP13), as in Sort. */}
-      <div ref={card} class="practice-card practice-swipe" onClick={show}>
-        {!missed && (
+      {/* A tap anywhere on the card shows the answer. Once it shows, on a touch screen the card is also swiped (story
+          SP13), as in Sort: the swipe is bound only then (the ref is set only then). */}
+      <div ref={shown ? swipeCard : undefined} class="practice-card practice-swipe" onClick={show}>
+        {shown && (
           <>
             <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
               Knew it
@@ -219,19 +202,9 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
           </>
         )}
         {front(shown)}
-        <AnswerRoom shown={shown} hint={hint} onShow={show}>
-          {answer}
-        </AnswerRoom>
+        <AnswerRoom shown={shown}>{answer}</AnswerRoom>
       </div>
-      {missed ? (
-        <div class="practice-actions">
-              <button ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(false)}>
-            Next <kbd>Enter</kbd>
-          </button>
-        </div>
-      ) : (
-        <AnswerButtons onAnswer={(correct) => (correct ? onAnswer(true) : didNotKnow())} />
-      )}
+      {shown ? <AnswerButtons onAnswer={onAnswer} /> : <ShowButton hint={hint} onShow={show} />}
     </>
   );
 }

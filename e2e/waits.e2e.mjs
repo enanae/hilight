@@ -725,8 +725,8 @@ export async function phone7VocabInBook(ctx) {
     {
       done: fn(() => {
         const p = document.querySelector('#vocab-panel');
-        // A new reader's words are not marked yet: they sit behind "Show them" (R19 Q2), which is there in the rows' place.
-        return !!p?.querySelector('.vb-list li, .vt-unmarked') && !!p.querySelector('.vt-share-line');
+        // A new reader's words are not marked yet: the list's empty line is there in the rows' place (R19 Q2, GV1).
+        return !!p?.querySelector('.vb-list li, .vt-none-marked') && !!p.querySelector('.vt-share-line');
       }),
       frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
       tracked: [

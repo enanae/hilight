@@ -1,7 +1,7 @@
 /* Shared by the app and the book's shadow root (section-view.ts), as the chapter end's Warm up card draws it too. */
 /* How much of some pages the reader knows, drawn (KnownShareBar.tsx, stories GT1 and GT2): one bar and a key of two
-   totals in ink. Known in its green, the Learning words got right in the first middle level's colour, the rest the
-   Unknown tint. */
+   totals. Known in ink (the text's own colour, so cream on a chosen ink card), the Learning words got right in the
+   first middle level's colour, the rest the Unknown tint; each total after an "Aa" in its level's look (GP1). */
 .known-share {
   align-self: stretch;
 }
@@ -13,8 +13,7 @@
   overflow: hidden;
   background: color-mix(in srgb, var(--unknown) 22%, transparent);
 }
-.known-share-bar i,
-.known-share-dot {
+.known-share-bar i {
   display: block;
   /* The level's highlight made solid and bright, as a highlighter pen (the mockup's #f8cf4a for Learning), so that a
      small dot and a thin bar show on paper and on ink alike, in every scheme. */
@@ -24,8 +23,8 @@
 .known-share-bar i {
   height: 100%;
 }
-.known-share :is(.known-share-bar i, .known-share-dot)[data-level='2'] {
-  background-color: var(--known);
+.known-share .known-share-bar i[data-level='2'] {
+  background-color: currentColor;
 }
 .modal-body .known-share-key,
 .known-share-key {
@@ -49,10 +48,28 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.known-share-dot {
+/* The key's "Aa", in the book's face, as a word at that level looks on the page; a fixed width keeps the totals in line. */
+.known-share-sample {
   flex: none;
-  align-self: center;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  min-width: 1.75em;
+  font: 400 var(--text-base) / 1.2 var(--font-book);
+}
+.known-share-sample > .level-mark {
+  padding: 1px 3px;
+  /* As style.css draws .level-mark, repeated here for the book's own shadow root (the chapter end's warm-up card). */
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 100% no-repeat;
+  border-radius: var(--radius-sm, 3px);
+  color: var(--mark-text, inherit);
+}
+/* In a chosen (ink) cell a mark sits on a small piece of page (joined-row.css); Known has no mark, so its "Aa" is the
+   cell's own text, as a Known word is plain text (GP1). */
+.joined-row > [aria-pressed='true'] .known-share-sample > .level-mark[data-level='2'] {
+  background-color: transparent;
+  color: inherit;
 }
