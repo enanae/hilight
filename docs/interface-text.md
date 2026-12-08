@@ -1671,12 +1671,16 @@ Source `src/app/shortcuts.ts`. Section headings `Reading`, `Review Mode`, `Gener
 - Known problems: "the console" means the browser's developer tools, which readers do not normally open.
 
 #### `error.generic`
-- Text: `Something went wrong. Check the console for details.`
-- Where: `src/main.tsx:20`; error toast.
-- When: Any unexpected failure in the background.
-- Job: Says something failed without saying what.
-- Limits: Error toast.
-- Known problems: As `error.undo-failed`.
+- Text, by what failed (`src/app/async-errors.ts`, told from the error):
+  - a part of the app could not load: `Part of HiLight could not load, perhaps because a new version just came out. Reload to get it.` with a **Reload** button;
+  - no internet: `HiLight could not reach the internet just now. Check your connection, then try again.`;
+  - storage full: as `STORAGE_MESSAGES.full`;
+  - storage lost (Safari, after a phone puts the app away): `HiLight lost its link to the storage on this device. Reload to keep saving your words.` with a **Reload** button;
+  - anything else: `Something went wrong. If it happens again, please tell us what you were doing.` with a **Report a problem** button, which opens a GitHub issue with the error filled in.
+- Where: `src/main.tsx` (unhandledrejection); the message slip.
+- When: Any failure in the background that no handler caught.
+- Job: Says what kind of thing failed and offers the one step that helps.
+- Limits: One line; at most one button.
 
 #### `error.lazy-load`
 - Text: `Part of the app could not be loaded. Check the connection and try again.`
