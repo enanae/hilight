@@ -76,6 +76,76 @@ describe('layParadigm (story VT15)', () => {
   });
 
   it('has no table for a language without a layout', () => {
-    expect(layParadigm('fr', TENER, () => 0)).toBeNull();
+    expect(layParadigm('ja', TENER, () => 0)).toBeNull();
+  });
+});
+
+describe('layParadigm for more languages (story CH8)', () => {
+  const paradigm = (word: string, kind: Paradigm['kind'], cells: Record<string, string>, gender?: Paradigm['gender']): Paradigm => ({
+    word,
+    kind,
+    cells: new Map(Object.entries(cells)),
+    ...(gender && { gender }),
+  });
+
+  it('lays a French verb out by mood, with French pronouns, and pt-BR reads Portuguese', () => {
+    const table = layParadigm('fr', paradigm('parler', 'verb', { 'ind.pres.1s': 'parle', 'ind.past.3s': 'parla', 'sub.pres.1p': 'parlions', inf: 'parler' }), () => 0)!;
+    expect(table.groups.map((g) => g.name)).toEqual(['Indicative', 'Subjunctive', '']);
+    expect(table.groups[0]!.cards.map((c) => [c.title, c.cells.map((cell) => [cell.label, cell.form])])).toEqual([
+      ['Present', [['je', 'parle']]],
+      ['Simple past', [['il, elle, on', 'parla']]],
+    ]);
+    expect(layParadigm('pt-BR', paradigm('falar', 'verb', { 'ind.pres.1s': 'falo' }), () => 0)!.groups[0]!.cards[0]!.cells[0]!.label).toBe('eu');
+  });
+
+  it("names a French or Italian noun's row by its articles, l' before a vowel and lo before s and a consonant", () => {
+    const row = (language: string, word: string, gender: 'm' | 'f') =>
+      layParadigm(language, paradigm(word, 'noun', { sg: word, pl: `${word}s` }, gender), () => 0)!.groups[0]!.cards[0]!.grid!.rows[0]!.label;
+    expect(row('fr', 'chat', 'm')).toBe('le / les');
+    expect(row('fr', 'arbre', 'm')).toBe("l' / les");
+    expect(row('fr', 'homme', 'm')).toBe('');
+    expect(row('it', 'studente', 'm')).toBe('lo / gli');
+    expect(row('it', 'libro', 'm')).toBe('il / i');
+    expect(row('it', 'casa', 'f')).toBe('la / le');
+    expect(row('pt', 'casa', 'f')).toBe('a / as');
+  });
+
+  it('lays a German adjective out by gender, each with its three declensions in one column, its comparison above them', () => {
+    const table = layParadigm('de', paradigm('groß', 'adj', { pred: 'groß', comp: 'größer', 'strong.nom.m': 'großer', 'weak.nom.m': 'große', 'mixed.nom.m': 'großer', 'strong.dat.f': 'großer' }), () => 0)!;
+    // Four gender columns don't fit a phone: genders are a pick-one row, groups with no form left out.
+    // The buttons are the articles: "Masculine, Feminine, Neuter, Plural" don't fit a small phone.
+    expect(table.groups.map((g) => g.name)).toEqual(['', 'der', 'die']);
+    expect(table.groups[1]!.cards.map((c) => [c.title, c.cells.map((cell) => [cell.label, cell.form])])).toEqual([
+      ['Masculine, no article', [['nominative', 'großer']]],
+      ['Masculine, after der, die, das', [['nominative', 'große']]],
+      ['Masculine, after ein, kein, mein', [['nominative', 'großer']]],
+    ]);
+  });
+
+  it('gives a Russian adjective a column of cases per gender, with both accusatives where living beings differ', () => {
+    const table = layParadigm('ru', paradigm('большой', 'adj', { 'nom.m': 'большой', 'acc.m': 'большой', 'acc.m.anim': 'большого', 'nom.f': 'большая', 'short.f': 'велика' }), () => 0)!;
+    expect(table.groups.map((g) => g.name)).toEqual(['он', 'она']);
+    expect(table.groups[0]!.cards[0]!.title).toBe('Masculine');
+    expect(table.groups[0]!.cards[0]!.cells.map((c) => c.label)).toEqual(['nominative', 'accusative (inanimate)', 'accusative (animate)']);
+    expect(table.groups[1]!.cards[0]!.cells.map((c) => c.label)).toEqual(['nominative', 'short form']);
+  });
+
+  it('draws a Russian or Polish noun as cases down the side, singular and plural across the top', () => {
+    const grid = layParadigm('ru', paradigm('дом', 'noun', { 'nom.sg': 'дом', 'nom.pl': 'дома', 'gen.sg': 'дома', 'gen.pl': 'домов' }, 'm'), () => 0)!.groups[0]!.cards[0]!.grid!;
+    expect(grid.columns).toEqual(['singular', 'plural']);
+    expect(grid.rows.map((r) => [r.label, r.cells.map((c) => c?.form)])).toEqual([
+      ['nominative', ['дом', 'дома']],
+      ['genitive', ['дома', 'домов']],
+    ]);
+  });
+
+  it('lays out an English verb, a Finnish noun and a Hindi verb', () => {
+    expect(layParadigm('en', paradigm('go', 'verb', { inf: 'go', '3s': 'goes', past: 'went' }), () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.label)).toEqual([
+      'base form',
+      'he, she, it',
+      'past',
+    ]);
+    expect(layParadigm('fi', paradigm('talo', 'noun', { 'ine.sg': 'talossa' }), () => 0)!.groups[0]!.cards[0]!.cells[0]!.label).toBe('singular inessive (in)');
+    expect(layParadigm('hi', paradigm('बोलना', 'verb', { 'hab.m.sg': 'बोलता', inf: 'बोलना' }), () => 0)!.groups.map((g) => g.name)).toEqual(['Tenses', '']);
   });
 });

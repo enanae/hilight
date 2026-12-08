@@ -6,6 +6,8 @@
  * met in the book, so that met forms can wear their highlight and open their sentences.
  */
 import type { Paradigm } from './paradigms';
+import { gridCard, personRows, type CardSpec, type GridSpec, type KindGrids, type KindLayouts } from './layout-spec';
+import { MORE_GRIDS, MORE_LAYOUTS } from './more-layouts';
 
 export interface LaidCell {
   /** The row's label: a person ("yo"), a number or gender ("plural"), or a form's name ("gerund"). */
@@ -46,26 +48,6 @@ export interface LaidTable {
   total: number;
 }
 
-interface GridSpec {
-  columns: readonly string[];
-  /** Each row's label and, per column, its cell (null: no such form). */
-  rows: readonly (readonly [label: string, cells: readonly (string | null)[]])[];
-}
-
-interface CardSpec {
-  title: string;
-  rows: readonly (readonly [cell: string, label: string, short: string])[];
-  grid?: GridSpec;
-}
-
-/** A grid card, its cells also listed one by one ("feminine plural") for counting and for readers that read cells in order. */
-function gridCard(title: string, grid: GridSpec): CardSpec {
-  const rows = grid.rows.flatMap(([row, cells]) =>
-    cells.flatMap((cell, i) => (cell === null ? [] : [[cell, [grid.columns[i], row].filter(Boolean).join(' '), row] as const])),
-  );
-  return { title, rows, grid };
-}
-
 /** The Spanish adjective (VT17): masculine and feminine across the top, singular and plural down the side; one with
  * a single form for both genders (grande, feliz) only a singular and a plural row. */
 function spanishAdjective(paradigm: Paradigm): CardSpec {
@@ -86,23 +68,25 @@ function spanishNoun(paradigm: Paradigm): CardSpec {
         [SPANISH_ARTICLES.m, ['sg', 'pl']],
         [SPANISH_ARTICLES.f, ['f.sg', 'f.pl']],
       ]
-    : [[paradigm.gender ? SPANISH_ARTICLES[paradigm.gender] : '', ['sg', 'pl']]];
+    : [[paradigm.gender === 'm' || paradigm.gender === 'f' || paradigm.gender === 'mf' ? SPANISH_ARTICLES[paradigm.gender] : '', ['sg', 'pl']]];
   return gridCard('Noun', { columns: ['singular', 'plural'], rows });
 }
 
 /** Per language, the grid of a noun or an adjective, shaped by the word itself (its gender, its feminine). */
-const GRIDS: Record<string, Partial<Record<Paradigm['kind'], (paradigm: Paradigm) => CardSpec>>> = {
+const GRIDS: Record<string, KindGrids> = {
   es: { adj: spanishAdjective, noun: spanishNoun },
+  ...MORE_GRIDS,
 };
 
-const PERSON_ROWS = (prefix: string): CardSpec['rows'] => [
-  [`${prefix}.1s`, 'yo', 'yo'],
-  [`${prefix}.2s`, 'tú', 'tú'],
-  [`${prefix}.3s`, 'él, ella, usted', 'él'],
-  [`${prefix}.1p`, 'nosotros', 'nosotros'],
-  [`${prefix}.2p`, 'vosotros', 'vosotros'],
-  [`${prefix}.3p`, 'ellos, ellas, ustedes', 'ellos'],
-];
+const PERSON_ROWS = (prefix: string): CardSpec['rows'] =>
+  personRows(prefix, [
+    ['yo', 'yo'],
+    ['tú', 'tú'],
+    ['él, ella, usted', 'él'],
+    ['nosotros', 'nosotros'],
+    ['vosotros', 'vosotros'],
+    ['ellos, ellas, ustedes', 'ellos'],
+  ]);
 
 /** Korean speech levels, as rows: plain (한다, books and diaries), casual (해), polite (해요), formal (합니다). */
 const KOREAN_LEVELS = ['plain', 'casual', 'polite', 'formal'] as const;
@@ -116,7 +100,7 @@ function koreanGrid(title: string, columns: readonly (readonly [cell: string, he
 }
 
 /** Korean (8 Dec 2026): verbs and adjectives by speech level and kind of sentence; nouns with their particles. */
-const KOREAN: Partial<Record<Paradigm['kind'], readonly { name: string; cards: readonly CardSpec[] }[]>> = {
+const KOREAN: KindLayouts = {
   verb: [
     {
       name: 'Statements',
@@ -196,7 +180,8 @@ const KOREAN: Partial<Record<Paradigm['kind'], readonly { name: string; cards: r
 };
 
 /** Per language and kind of word, the groups of cards. */
-const LAYOUTS: Record<string, Partial<Record<Paradigm['kind'], readonly { name: string; cards: readonly CardSpec[] }[]>>> = {
+const LAYOUTS: Record<string, KindLayouts> = {
+  ...MORE_LAYOUTS,
   ko: KOREAN,
   es: {
     verb: [
@@ -251,7 +236,8 @@ const LAYOUTS: Record<string, Partial<Record<Paradigm['kind'], readonly { name: 
 };
 
 /** The table laid out for the language, or null when the language has no layout for this kind of word. */
-export function layParadigm(language: string, paradigm: Paradigm, metCount: (form: string) => number): LaidTable | null {
+export function layParadigm(tag: string, paradigm: Paradigm, metCount: (form: string) => number): LaidTable | null {
+  const language = tag.toLowerCase().split(/[-_]/)[0] ?? '';
   const grid = GRIDS[language]?.[paradigm.kind];
   const layout = grid ? [{ name: 'Forms', cards: [grid(paradigm)] }] : LAYOUTS[language]?.[paradigm.kind];
   if (!layout) return null;

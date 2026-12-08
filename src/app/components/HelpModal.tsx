@@ -227,6 +227,12 @@ function Credits(): JSX.Element {
       ))}
       <li>Tables of word forms: see Settings, "Sources and licences"</li>
       <li>
+        Conjugation and declension tables (a word's Forms tab, and the words to choose from in Practice): built from{' '}
+        <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a> through the Wiktextract export (
+        <a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps the forms of the usual grammar-book tables, without stress marks.
+      </li>
+      <li>
         Vietnamese words of more than one syllable (so that "xe đạp" is one word): the Vietnamese headwords of{' '}
         <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, through the Wiktextract export (
         <a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
