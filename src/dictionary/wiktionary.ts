@@ -143,8 +143,25 @@ function readDefinition(html: string): Line {
   return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested };
 }
 
-/** Text without brackets, quotation marks and spaces at its ends. */
-const bare = (text: string) => text.replace(/^[\s"“”(]+|[\s"“”)]+$/gu, '').replace(/\s+/g, ' ');
+/** Whether every bracket in the text is closed after it is opened. */
+function balanced(text: string): boolean {
+  let depth = 0;
+  for (const char of text) {
+    if (char === '(') depth++;
+    else if (char === ')' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+/**
+ * Text without quotation marks and spaces at its ends, and without brackets around the whole of it: "(“there is”)" is
+ * "there is", but "(he/she/it/one) stays" keeps its brackets (bleibt lost its opening one, first-page check of 8 Dec).
+ */
+function bare(text: string): string {
+  let out = text.replace(/^[\s"“”]+|[\s"“”]+$/gu, '').replace(/\s+/g, ' ');
+  while (out.startsWith('(') && out.endsWith(')') && balanced(out.slice(1, -1))) out = out.slice(1, -1).replace(/^[\s"“”]+|[\s"“”]+$/gu, '');
+  return out;
+}
 
 /**
  * What a form-of line also says the word means, in words of its own: the gloss Wiktionary gives with the linked word
@@ -162,7 +179,8 @@ function glossBeside(body: HTMLElement, text: string, link: Element | null): str
   if (mentioned.length) return mentioned.join('; ');
   const linked = link?.textContent?.trim();
   if (!linked) return '';
-  const own = text.split(';').map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
+  // Parts set off by a semicolon or a colon: "dative of ich: me, to me" means "me, to me" (first-page check of 8 Dec).
+  const own = text.split(/[;:]/).map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
   return own.join('; ');
 }
 
@@ -240,4 +258,24 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
 export function lemmaOf(sections: Section[], word: string): string | null {
   if (sections.length === 0) return null;
   return entryFrom(sections, word)?.lemma ?? word;
+}
+
+/**
+ * The definitions of an inflected form's dictionary form that are of the form's kind of word: "will", a verb form of
+ * wollen, takes wollen's verb senses ("to want"), not its adjective ("woollen"), and "Vögel", the plural of the noun
+ * Vogel, only Vogel's noun senses. The kind is the part of speech of the form-of lines that name the dictionary form.
+ * All of them when those lines name no kind or none of the definitions is of it.
+ */
+export function lemmaDefinitionsOfItsKind(entry: DictionaryEntry, lemmaDefinitions: readonly Definition[]): Definition[] {
+  const kind = (d: Definition) => d.partOfSpeech.trim().toLowerCase();
+  const kinds = new Set(entry.definitions.filter((d) => d.formOf && (!d.lemma || !entry.lemma || d.lemma === entry.lemma) && kind(d)).map(kind));
+  const fitting = kinds.size > 0 ? lemmaDefinitions.filter((d) => kinds.has(kind(d))) : [];
+  return fitting.length > 0 ? fitting : [...lemmaDefinitions];
+}
+
+/** The entry with its dictionary form's definitions narrowed to the form's kind (see lemmaDefinitionsOfItsKind). */
+export function withLemmaDefinitionsOfItsKind(entry: DictionaryEntry): DictionaryEntry {
+  if (!entry.lemmaDefinitions) return entry;
+  const fitting = lemmaDefinitionsOfItsKind(entry, entry.lemmaDefinitions);
+  return fitting.length === entry.lemmaDefinitions.length ? entry : { ...entry, lemmaDefinitions: fitting };
 }

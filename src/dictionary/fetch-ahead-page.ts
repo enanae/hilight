@@ -13,9 +13,11 @@ import { formTable } from '../forms/registry';
 import { forms } from '../phrases/forms';
 import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
-import { foregroundLookups, isDefinitionCached, onForegroundLookups } from './definition-memory';
+import { foregroundLookups, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
+import { isLookupCached } from './cached-lookup';
+import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
 import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
 import { remoteSwitches } from './remote-switches';
@@ -60,7 +62,7 @@ export function wordsOnScreen(
   scroller: HTMLElement,
   vertical: boolean,
   alsoAsk?: (span: HTMLElement, word: string) => boolean,
-  printed?: Map<string, string>,
+  printed?: Map<string, PrintedWord>,
 ): string[] {
   const root = scroller.querySelector(':scope > div')?.shadowRoot;
   if (!root) return [];
@@ -88,13 +90,39 @@ export function wordsOnScreen(
     if (r.width === 0 && r.height === 0) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
-    if (printed && !span.dataset.lookup) printed.set(word, span.textContent ?? '');
+    if (printed && !span.dataset.lookup) printed.set(word, { text: span.textContent ?? '', opening: opensSentence(textBefore(span)) });
     if (stopsAt(span, false)) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
     seen.add(word);
   }
   return [...words, ...later];
+}
+
+/** How a word is printed where it was first read from the page, and whether it starts a sentence there (see casing.ts). */
+export interface PrintedWord {
+  text: string;
+  opening: boolean;
+}
+
+/** Elements whose start begins a new run of text: a sentence cannot go on across them. */
+const BLOCK = /^(?:P|DIV|LI|H[1-6]|BLOCKQUOTE|TD|TH|DT|DD|SECTION|ARTICLE|BODY|FIGCAPTION|CAPTION|PRE)$/;
+
+/** The last few characters of text before an element in its block (paragraph, heading, list item); '' at its start. */
+export function textBefore(element: Node, chars = 8): string {
+  let text = '';
+  let node: Node | null = element;
+  while (node && text.trim().length < chars) {
+    while (node && !node.previousSibling) {
+      node = node.parentNode;
+      if (!node || (node instanceof Element && BLOCK.test(node.tagName))) return text;
+    }
+    if (!node) return text;
+    node = node.previousSibling;
+    if (node instanceof Element && BLOCK.test(node.tagName)) return text;
+    text = (node?.textContent ?? '') + text;
+  }
+  return text;
 }
 
 /** A word together with its language, as the scheduler's key. */
@@ -109,7 +137,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
   /** The words last read from the page, until it moves or changes. */
   let words: string[] | null = null;
   /** How the words read from the page are printed there (Mutter for mutter), for the lookup. */
-  const printed = new Map<string, string>();
+  const printed = new Map<string, PrintedWord>();
   const read = (): string[] => {
     if (words) return words;
     printed.clear();
@@ -128,14 +156,16 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       // A word with no entry when asked lately counts as cached: nothing to fetch (missed-words.ts).
       if (missedLately(key)) return true;
       const { language, word } = split(key);
-      const cached = await isDefinitionCached(language, word);
+      const as = printed.get(word);
+      const cached = await isLookupCached(language, word, as && { printed: as.text, opening: as.opening });
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
-      if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true }).catch(() => {});
+      if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...(as && { printed: as.text, opening: as.opening }) }).catch(() => {});
       return cached;
     },
     lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
       const { language, word } = split(key);
-      const result = await lookupWord(language, word, { signal, background: true, onRequest, printed: printed.get(word) });
+      const as = printed.get(word);
+      const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening }) });
       if (result.ok) return 'found';
       if (result.reason !== 'not-found') return 'failed';
       rememberMissed(key);

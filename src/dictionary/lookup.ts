@@ -4,10 +4,11 @@ import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf
 import { tableForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
-import { fallbackForms, printedCapitalForm } from './fallback-forms';
+import { fallbackForms } from './fallback-forms';
+import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
-import { entryFrom, lemmaOf } from './wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
@@ -57,7 +58,7 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
   const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language));
-  if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
+  if (lemmaEntry) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions);
 }
 
 type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
@@ -237,13 +238,14 @@ function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
  * nothing it had not finished. `background`: a lookup ahead of need
  * (fetch-ahead.ts), not counted in foregroundLookups. `onRequest` is called
  * for each request the lookup sends. `printed`: the word as the page prints
- * it; a German word printed with a capital is asked for capitalised first
- * (see printedCapitalForm).
+ * it, and `opening`: whether it starts a sentence there; a German word printed
+ * with a capital is asked for capitalised first inside a sentence, and both
+ * ways at a sentence's start or when `opening` is not given (see casing.ts).
  */
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string } = {},
+  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void; printed?: string; opening?: boolean } = {},
 ): Promise<LookupResult> {
   const counts = options.background !== true;
   if (counts) changeForeground(1);
@@ -258,14 +260,48 @@ export async function lookupWord(
 async function find(
   language: string,
   word: string,
+  options: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined; opening?: boolean | undefined },
+): Promise<LookupResult> {
+  const casing = lookupCasing(language, word, options.printed, options.opening);
+  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, options);
+  // At the start of a sentence a capitalised German word may be either word (see casing.ts): both are looked up.
+  const { fresh = false, signal } = options;
+  const source = casingSource(sourceOf(language).source, 'either');
+  const key = memoryKey(source, language, word);
+  if (!fresh) {
+    const hit = remembers(key) ?? (await cached(language, word, source));
+    if (hit) {
+      remember(key, hit);
+      return { ok: true, entry: hit };
+    }
+  }
+  const [lower, capital] = await Promise.all([findAs(language, word, null, options), findAs(language, casing.capital, null, { ...options, exact: true })]);
+  if (signal?.aborted) return CANCELLED;
+  const entry = bothCasings(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
+  if (!entry) return lower.ok || !capital.ok ? lower : capital;
+  remember(key, entry);
+  putDefinition(language, word, source, entry).catch(() => {});
+  return { ok: true, entry };
+}
+
+/**
+ * The lookup of one form of the word. `first`: a form asked for before the word itself (a German word printed with a
+ * capital inside a sentence, Haar for haar), whose answers are cached apart (see casing.ts). `exact`: the form only,
+ * as given, without other forms, search or compound parts, and not remembered under another key.
+ */
+async function findAs(
+  language: string,
+  word: string,
+  first: { first: string; source: Casing } | null,
   {
     fresh = false,
     signal,
     onRequest,
-    printed,
-  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; printed?: string | undefined },
+    exact = false,
+  }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined; exact?: boolean },
 ): Promise<LookupResult> {
-  const { source, template } = sourceOf(language);
+  const { source: plainSource, template } = sourceOf(language);
+  const source = casingSource(plainSource, first?.source ?? null);
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
@@ -278,25 +314,23 @@ async function find(
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
-  // A German word printed with a capital is asked for that way first (Mutter, not mutter).
-  const asPrinted = printedCapitalForm(language, word, printed);
-  const firstForms = withStraightApostrophes(asPrinted ? [asPrinted, word] : [word]);
+  const firstForms = withStraightApostrophes(first ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   for (const form of firstForms) {
     result = await firstSettled([formLookup(language, form, template, limit)], signal);
     if (!notFound(result)) break;
   }
-  if (notFound(result)) {
+  if (notFound(result) && !exact) {
     const forms = fallbackForms(language, word)
       .filter((form) => !firstForms.includes(form))
       .slice(0, MAX_FALLBACKS);
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
-  if (notFound(result) && !template) {
+  if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);
   }
-  if (notFound(result)) {
-    const parts = await compoundParts(word, { language, template, source, limit: limiter(PART_CONCURRENT), fresh }, signal);
+  if (notFound(result) && !exact) {
+    const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
     if (signal?.aborted) return CANCELLED;
     if (parts === undefined) return { ok: false, reason: 'timeout' };
     return parts ? { ok: false, reason: 'not-found', parts } : result;
