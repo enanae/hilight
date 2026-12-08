@@ -246,16 +246,23 @@ function clear(over: Overlay): void {
 }
 
 function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
-  clear(over);
   const content = first.closest<HTMLElement>('.book-content');
-  if (!content || typeof document.createRange !== 'function') return;
+  if (!content || typeof document.createRange !== 'function') return clear(over);
   const doc = first.ownerDocument;
-  const element = doc.createElement('div');
-  element.className = over.className;
-  element.setAttribute('aria-hidden', 'true');
-  const svg = doc.createElementNS(SVG, 'svg');
-  element.append(svg);
-  content.append(element);
+  // The overlay already on the page is drawn again where it is. A new one put in the book's content at each word a
+  // handle reaches made the browser lay out the whole chapter before the next measure: about 50 ms a word on a slowed
+  // phone (thread "Find why dragging feels laggy", 8 Dec 2026).
+  const kept = over.drawn?.element.parentElement === content ? over.drawn.element : null;
+  if (!kept) clear(over);
+  const element = kept ?? doc.createElement('div');
+  const svg = kept?.querySelector('svg') ?? doc.createElementNS(SVG, 'svg');
+  if (!kept) {
+    element.className = over.className;
+    element.setAttribute('aria-hidden', 'true');
+    element.append(svg);
+    content.append(element);
+    window.addEventListener('resize', over.onResize);
+  }
   const redraw = () => {
     if (typeof doc.createRange().getClientRects !== 'function') return;
     const vertical = doc.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
@@ -290,5 +297,4 @@ function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
   };
   redraw();
   over.drawn = { element, redraw };
-  window.addEventListener('resize', over.onResize);
 }

@@ -161,9 +161,13 @@ let marked: HTMLElement[] = [];
  * empty list removes both.
  */
 export function markPhrase(words: HTMLElement[]): void {
-  for (const span of marked) span.classList.remove(PHRASE_CLASS);
-  marked = piecesOf(words);
-  for (const span of marked) span.classList.add(PHRASE_CLASS);
+  // Only the words that join or leave the phrase change class: a handle dragged one word on changes one or two, and
+  // the browser restyles only those (thread "Find why dragging feels laggy", 8 Dec 2026).
+  const next = piecesOf(words);
+  const kept = new Set(next);
+  for (const span of marked) if (!kept.has(span)) span.classList.remove(PHRASE_CLASS);
+  for (const span of next) span.classList.add(PHRASE_CLASS);
+  marked = next;
   const first = marked[0];
   const last = marked.at(-1);
   if (first && last && first.isConnected) drawOutline(first, last);

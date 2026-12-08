@@ -25,7 +25,7 @@ import { appText, createSectionView, partEndBox, type SectionView } from './sect
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
-import { textBoxAt, textOffsetOf } from './text-place';
+import { textBoxAt, textOffsetOf, textOffsets, type TextOffsets } from './text-place';
 import { isRightToLeft } from '../text/script';
 
 export interface ReaderElements {
@@ -1050,6 +1050,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return found ? spans : wordSpans(mounted.view.content);
   }
 
+  /** The text offsets of the marked words, worked out once for each list of them (see offsetOf). */
+  let offsetIndex: { spans: HTMLElement[]; index: TextOffsets } | null = null;
+  function markedOffsets(): TextOffsets | null {
+    if (!mounted || shownSpans() !== words.spans || words.spans.length === 0) return null;
+    if (offsetIndex?.spans !== words.spans) offsetIndex = { spans: words.spans, index: textOffsets(mounted.view.content, words.spans) };
+    return offsetIndex.index;
+  }
+
+  /**
+   * How many characters of the shown section's text come before a word: from the marked words' index when the section
+   * is marked, read from the text otherwise. Asked at scroll frames, so not read from the whole text each time.
+   */
+  function offsetOf(span: Node): number {
+    return markedOffsets()?.of(span) ?? textOffsetOf(mounted!.view.content, span);
+  }
+
   /** The words of a part; all of the section's when it has no such part. */
   function partSpans(index: number): HTMLElement[] {
     const part = words.parts[index];
@@ -1271,8 +1287,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return mounted !== null && isOnScreen(mounted.scroller, span);
   }
 
-  /** The first word on screen, or null when there is none (screen-words.ts). */
-  function firstVisibleWord(spans = mounted ? wordSpans(mounted.view.content) : []): HTMLElement | null {
+  /**
+   * The first word on screen, or null when there is none (screen-words.ts). Among the marked words once the section is
+   * marked: finding the words again reads every word of the chapter, which the place saved at each scroll did.
+   */
+  function firstVisibleWord(spans = shownSpans()): HTMLElement | null {
     if (!mounted) return null;
     return firstWordOnScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: vertical.value, busy: busy.value }, spans);
   }
@@ -1310,7 +1329,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function firstWordOffset(): number | undefined {
     if (atSectionStart() || atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
-    return word && mounted ? textOffsetOf(mounted.view.content, word) : undefined;
+    return word && mounted ? offsetOf(word) : undefined;
   }
 
   function scrollFraction(): number {
@@ -1671,15 +1690,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     screenSpan() {
       if (!mounted || !shown || busy.value) return null;
-      const { content } = mounted.view;
-      const total = content.textContent?.length ?? 0;
+      const total = markedOffsets()?.total ?? mounted.view.content.textContent?.length ?? 0;
       if (total === 0) return null;
-      const share = (node: Node) => Math.min(1, textOffsetOf(content, node) / total);
+      const share = (node: Node) => Math.min(1, offsetOf(node) / total);
       const seen = reader.wordsOnScreen();
       const first = seen[0]?.span;
       const last = seen.at(-1)?.span;
       const from = atSectionStart() || !first ? 0 : share(first);
-      const to = atSectionEnd() || !last ? 1 : Math.min(1, (textOffsetOf(content, last) + (last.textContent?.length ?? 0)) / total);
+      const to = atSectionEnd() || !last ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
       return { sectionIndex: sectionIndex.value, from, to: Math.max(from, to), parts };
     },
