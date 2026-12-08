@@ -178,6 +178,13 @@ describe('japanese analyser', () => {
     expect(words('る。ーー尤も今日は').map((t) => t.text)).not.toContain('ーー');
   });
 
+  it('reads the word after a drawn dash whole, as after a printed one (尤も, not 尤 + も)', () => {
+    expect(summary('来るのである。ーー尤も今日は')).toEqual(summary('来るのである。――尤も今日は'));
+    expect(words('ーー尤も今日は').map((t) => t.text)).toEqual(['尤も', '今日', 'は']);
+    // Marks after kana are a long vowel, not a dash.
+    expect(words('ゴーール').map((t) => t.text).join('')).toBe('ゴーール');
+  });
+
   it('makes symbols, punctuation, spaces and digits non-words', () => {
     const tokens = analyser.tokenize('「大丈夫？」と１２３個、　々');
     expect(tokens.filter((t) => t.isWord).map((t) => t.text)).toEqual(['大丈夫', 'と', '個']);

@@ -63,6 +63,7 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
+import { withDrawnDashes } from './japanese-dashes';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
 export type { LinderaPiece, LinderaTokenizer };
@@ -302,7 +303,7 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
 export function japaneseAnalyser(tokenizer: LinderaTokenizer): Analyser {
   return {
     tokenize(text) {
-      return japaneseTokens(text, readPieces(tokenizer, text));
+      return japaneseTokens(text, readPieces(tokenizer, withDrawnDashes(text)));
     },
   };
 }
