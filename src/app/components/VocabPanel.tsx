@@ -15,7 +15,7 @@ import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
-import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
+import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
@@ -59,8 +59,8 @@ import { LevelFilter } from './vocab/LevelFilter';
 import { PickOne, type PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote } from './vocab/KnownNote';
-import { levelName } from './LevelMark';
 import { openBookStart } from '../book-words';
+import { KnownTextShare } from './vocab/KnownTextShare';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
@@ -967,59 +967,14 @@ function unitOf(n: number, phrases: boolean): string {
   return phrases ? (n === 1 ? 'phrase' : 'phrases') : n === 1 ? 'word' : 'words';
 }
 
-/**
- * How much of this book's text the reader has marked Known, drawn (story GT3): a big "54%" with "of this book's text
- * you marked Known" beside it, a bar of Known over the Unknown tint with a thin ink notch and "40% when you began" under
- * it, and a key: "● Known" and an underlined "Aa" for "not marked yet". The label and key say what the number counts,
- * so no box explains it. Then how often the reader looks words up, and Sort this book's unknown words (story PG4).
- */
+/** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
-  const known = knownShare(coverage);
   const start = openBookStart();
-  const config = levels.value;
   return (
-    <div class="vt-share">
-      <p class="vt-share-line">
-        <b>{percentText(known)}</b>
-        <span>
-          of this book’s text
-          <br />
-          you marked {levelName(config, KNOWN)}
-        </span>
-      </p>
-      <div class="vt-share-track">
-        <div class="vt-share-bar" aria-hidden="true">
-          <i data-level={KNOWN} style={{ width: `${known * 100}%` }} />
-        </div>
-        {start && (
-          <>
-            <span class="vt-share-began" style={{ insetInlineStart: `${start.known * 100}%` }} aria-hidden="true" />
-            <span class="vt-share-began-label" data-edge={labelEdge(start.known)} style={{ insetInlineStart: `${start.known * 100}%` }}>
-              {percentText(start.known)} when you began
-            </span>
-          </>
-        )}
-      </div>
-      <p class="vt-share-key">
-        <span>
-          <span class="vt-share-dot" aria-hidden="true" />
-          {levelName(config, KNOWN)}
-        </span>
-        <span>
-          <span class="level-mark vt-share-aa" data-level={UNKNOWN} aria-hidden="true">
-            Aa
-          </span>
-          not marked yet
-        </span>
-      </p>
+    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }}>
       {book && <KnownNote book={book} />}
-    </div>
+    </KnownTextShare>
   );
-}
-
-/** Near an end of the bar the "when you began" label starts or ends at the notch, so it never runs off the panel. */
-function labelEdge(share: number): 'start' | 'end' | undefined {
-  return share < 0.2 ? 'start' : share > 0.8 ? 'end' : undefined;
 }
 
 /** Recent's days (VT3): a heading per day that sticks while its words scroll, with the day, its count and the chapters read. */

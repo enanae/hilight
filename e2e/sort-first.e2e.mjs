@@ -97,7 +97,10 @@ export async function phoneSetupPageOpensARound(ctx) {
   await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
-  assert.ok(!/\d+\s?%/.test(await sortText(page)), 'no percentages');
+  // How much of the book's text is Known now, with a notch where it was before the round (Ane, 8 Dec).
+  assert.match(await sortText(page), /\d+%\s*before this round/, 'the share of the book Known, before this round and now');
+  // It and the page come before the list of words, so that they show without scrolling.
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-round-end .vt-share').compareDocumentPosition(document.querySelector('.sort-end-rows')) & Node.DOCUMENT_POSITION_FOLLOWING), 'the share before the words');
   // A word on the next page answers as on the page: held, its level strip opens (design rule 1).
   const held = await page.evaluate(() => {
     const word = document.querySelector('.sort-next-page .panel-word[data-level="0"]');
@@ -300,6 +303,9 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   assert.match(ink, /^Go on to /, 'the ink button goes on to the next chapter');
   await shot(page, 'r3-round-end');
   const rect = (sel) => page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), sel);
+  // Under the share of the book and the next page: brought into view, as the reader scrolls to it.
+  await page.evaluate(() => document.querySelector('.sort-round-rest').scrollIntoView({ block: 'center' }));
+  await page.settled();
   const button = await rect('.sort-round-rest-btn');
   await page.click(button.x, button.y);
   await page.waitFor(() => document.querySelector('.sort-round-rest-yes[data-ready]'), { message: 'the question' });
@@ -321,7 +327,7 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   await page.close();
 }
 
-/** On a computer: the next page under the list; Enter presses the ink Start reading, Space sorts 20 more (SF6, study F1). */
+/** On a computer: the next page above the list (Ane, 8 Dec: it was under twenty rows); Enter presses the ink Start reading, Space sorts 20 more (SF6, study F1). */
 export async function desktopRoundEndWithKeys(ctx) {
   const page = await openRaton(ctx, { size: DESKTOP });
   await waitForSetup(page);
@@ -339,7 +345,7 @@ export async function desktopRoundEndWithKeys(ctx) {
   }
   await onScreen(page, ['Your next page', 'Sort 20 more'], 'the round end');
   const [list, preview] = await page.evaluate(() => ['.sort-end-rows', '.sort-next-page'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1));
-  assert.ok(preview > list, 'the next page under the list');
+  assert.ok(preview < list, 'the next page above the list');
   await shot(page, 'sf6-desktop-end');
   await page.key('Enter');
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Enter starts reading' });
