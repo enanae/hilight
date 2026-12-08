@@ -113,6 +113,8 @@ interface Line {
   lemma: string | null;
   /** How many definitions are nested in this one; the endpoint lists each of them again after it. */
   nested: number;
+  /** The labels before or in the line, without their brackets: "chiefly Mandarin", "with accusative", "colloquial". */
+  labels: string[];
 }
 
 /**
@@ -135,19 +137,57 @@ function linkedWord(link: Element): string | null {
 const MAINTENANCE_NOTES = '.maintenance-line, .maintenance-box';
 
 /**
- * A definition's own text, without the definitions nested in it or editors'
- * notes. Wiktionary embeds <style> elements in definitions; their CSS is not text.
+ * What Wiktionary's label templates make: {{lb}} ("(chiefly Mandarin, …)", "(colloquial)"), {{q}} and {{+obj}}
+ * ("[with accusative]"). They say where or how a sense is used, not what it means.
+ */
+const LABELS = '.usage-label-sense, .ib-content, .qualifier-content, .object-usage-tag';
+
+/**
+ * A description in place of a gloss, from {{n-g}}: "The most common adverb of negation in French, typically translating
+ * into English as not" (pas) is a definition; "referring to physical place" over nested senses (là) is a heading.
+ */
+const DESCRIPTION = '.use-with-mention:not(.form-of-definition)';
+
+/** A reference under the senses ("↑ 1868, A. Brachet, An etymological dictionary …"), which the endpoint lists as one. */
+const REFERENCE = '.mw-reference-text, .mw-cite-backlink';
+
+/**
+ * The labels of a definition, taken out of it: each label element with everything its template made (Parsoid marks a
+ * template's output with one `about` id, which takes the brackets and "with" of "[with accusative]" too).
+ */
+function takeLabels(body: HTMLElement): string[] {
+  const labels: string[] = [];
+  for (const el of body.querySelectorAll(LABELS)) {
+    if (!el.isConnected) continue;
+    const about = el.getAttribute('about');
+    const own = about ? [...body.querySelectorAll('[about]')].filter((part) => part.getAttribute('about') === about) : [el];
+    const text = bare(own.map((part) => part.textContent ?? '').join('').replace(/^[\s([]+|[\s)\]]+$/gu, ''));
+    if (text) labels.push(text);
+    for (const part of own) part.remove();
+  }
+  // Brackets a label template left behind outside its marked parts.
+  for (const el of body.querySelectorAll('.ib-brac, .qualifier-brac, .label-brac')) el.remove();
+  return labels;
+}
+
+/**
+ * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
+ * elements in definitions; their CSS is not text.
  */
 function readDefinition(html: string): Line {
   const { body } = parseHtml(html);
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
+  const reference = body.querySelector(REFERENCE) !== null;
+  const labels = takeLabels(body);
+  // Over nested senses, a description alone is their heading, not a definition of its own.
+  const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
   const link = body.querySelector('.form-of-definition-link a');
-  let text = (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  let text = reference || heading ? '' : (body.textContent ?? '').replace(/\s+/g, ' ').replace(/^[\s;,:]+/u, '').trim();
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
-  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested };
+  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels };
 }
 
 /** Whether every bracket in the text is closed after it is opened. */
@@ -272,7 +312,9 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
     for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
       if (line.lemma && line.nested > 0) i += line.nested;
-      if (!line.text) continue;
+      // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
+      // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
+      if (!/\p{L}/u.test(line.text)) continue;
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
@@ -281,7 +323,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       } else if (line.formOf) {
         definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text, group });
+        definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }) });
       }
       taken++;
     }

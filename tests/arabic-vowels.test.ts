@@ -17,8 +17,8 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(vowelledPrint('ar', 'أنك')).toBeNull();
     expect(vowelledPrint('fa', 'أَنَّكِ')).toBeNull();
     expect(vowelledPrint('ar', undefined)).toBeNull();
-    expect(vowelSource('wiktionary:4', 'أَنَّكِ')).toBe('wiktionary:4#أَنَّكِ');
-    expect(vowelSource('wiktionary:4', null)).toBe('wiktionary:4');
+    expect(vowelSource('wiktionary:5', 'أَنَّكِ')).toBe('wiktionary:5#أَنَّكِ');
+    expect(vowelSource('wiktionary:5', null)).toBe('wiktionary:5');
   });
 
   it('tells forms written with the same letters apart by their vowels and doubled letters', () => {
