@@ -5,6 +5,7 @@
  * the test books' 30,000-word chapter in WebKit (Safari's engine) or Chrome, does each drag with the mouse, one move
  * every 16 ms, and prints the gaps between the frames drawn meanwhile: a smooth drag draws a frame every 16.7 ms.
  *
+ *   npm install --no-save playwright && npx playwright install webkit chromium
  *   npm run build && npx vite preview --port 4173 &
  *   node tools/drag-probe-webkit.mjs --app http://localhost:4173/hilight/ [--engine webkit|chromium] [--slower 4]
  *
@@ -30,7 +31,8 @@ const browser = await playwright[engine].launch();
 const results = [];
 
 async function openLongChapter(viewport, mobile) {
-  const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile && engine !== 'firefox', deviceScaleFactor: mobile ? 3 : 2 });
+  // WebKit as a phone refuses the mouse wheel, which scrolls the book here: its phone-size page has touch, not the mobile flag.
+  const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile && engine === 'chromium', deviceScaleFactor: mobile ? 3 : 2 });
   const page = await context.newPage();
   await page.goto(app);
   await page.setInputFiles('input[type="file"][accept*=".epub"]', books.large);
