@@ -36,6 +36,12 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     expect(hippo?.gloss).toMatch(/hippo/);
   });
 
+  it('keeps a Taiwan spelling whole when the dictionary files the word under another variant (閒逛, filed as 閑逛)', () => {
+    expect(split('河馬在河邊閒逛')).toContain('閒逛');
+    const stroll = analyser.tokenize('河馬在河邊閒逛').find((t) => t.text === '閒逛');
+    expect(stroll?.gloss).toMatch(/stroll/);
+  });
+
   it('files a Traditional word under its Simplified spelling, through a variant (麼 to 麽 to 么)', () => {
     expect(keyOf('為什麼')).toBe('为什么');
   });

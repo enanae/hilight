@@ -50,9 +50,10 @@ import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
-import type { LoadedAnalyser } from './index';
+import { analyserBookText, type LoadedAnalyser } from './index';
 import { download } from './download';
-import { chineseWords, loadChineseWords, resplit } from './chinese-words';
+import { chineseWords, loadChineseWords, resplit, setBookNames } from './chinese-words';
+import { bookNames, commonCharacters } from './chinese-names';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf, zhuyinOf } from './zhuyin';
@@ -245,5 +246,11 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   const tokenizer = builder.build();
   const table = await tablePromise;
   await wordsPromise;
-  return { analyser: chineseAnalyser(tokenizer, table), release: () => tokenizer.free() };
+  // The names of the book shown, and of each book shown after it (chinese-names.ts).
+  const prepare = async (texts: string[]) => {
+    const list = chineseWords();
+    setBookNames(list ? bookNames(texts, tokenizer, commonCharacters(list)) : []);
+  };
+  await prepare(await analyserBookText.blocks().catch(() => []));
+  return { analyser: chineseAnalyser(tokenizer, table), release: () => tokenizer.free(), prepare };
 }

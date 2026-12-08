@@ -29,6 +29,9 @@ const PER_WORD = -3;
 /** The count a word of lindera's that the list lacks is scored with. */
 const OWN_WORD = 1;
 
+/** The count a name found in the book is scored with (chinese-names.ts): enough to beat its single characters. */
+const NAME = 100;
+
 const HAN_ONLY = /^\p{Script=Han}+$/u;
 
 /**
@@ -39,6 +42,13 @@ const HAN_ONLY = /^\p{Script=Han}+$/u;
 export const keyOf = (word: string): string => toSimplified(toSimplified(word));
 
 let words: WordCounts | null = null;
+/** The names found in the book shown, by key (chinese-names.ts). */
+let names: ReadonlySet<string> = new Set();
+
+/** Keep these names whole from now on, for the book shown (chinese-names.ts); an empty list forgets them. */
+export function setBookNames(found: Iterable<string>): void {
+  names = new Set(Array.from(found, keyOf));
+}
 let loading: Promise<boolean> | null = null;
 
 /** Use these counts for Chinese from now on; null goes back to lindera's own split. */
@@ -107,8 +117,8 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   // Lindera's own words stay possible when the list lacks them (孩子們, 沒問題), scored as words found once.
   const own = new Set(run.filter((item) => item.end - item.start > 1).map((item) => keyOf(text.slice(item.start, item.end))));
   const counts = {
-    get: (key: string) => list.counts.get(key) ?? (own.has(key) ? OWN_WORD : undefined),
-    has: (key: string) => list.counts.has(key) || own.has(key),
+    get: (key: string) => list.counts.get(key) ?? (names.has(key) ? NAME : own.has(key) ? OWN_WORD : undefined),
+    has: (key: string) => list.counts.has(key) || names.has(key) || own.has(key),
   };
   const sizes = bestSplit(characters.length, MAX_CHARACTERS, (from, to) => keyOf(characters.slice(from, to).join('')), { ...list, counts });
   const out: Placed[] = [];
@@ -124,10 +134,37 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   return out;
 }
 
-/** The word at its place: lindera's piece when it cut the same word, else lindera's reading of the word alone. */
+/**
+ * The word at its place: lindera's piece when it cut the same word, else lindera's reading of the word alone, else
+ * the entry of its Simplified spelling (see sameWordSimplified).
+ */
 function placedAs(word: string, at: { start: number; end: number }, run: readonly Placed[], tokenizer: LinderaTokenizer): Placed[] {
   const same = run.find((item) => item.start === at.start && item.end === at.end);
   if (same) return [same];
   const pieces: LinderaPiece[] = readPieces(tokenizer, word);
+  if (pieces.length > 1 && names.has(keyOf(word))) return [{ ...at, piece: namePiece(word, pieces) }];
+  const simplified = pieces.length > 1 ? sameWordSimplified(word, tokenizer) : null;
+  if (simplified) return [{ ...at, piece: simplified }];
   return place(word, pieces).map((item) => ({ ...item, start: item.start + at.start, end: item.end + at.start }));
+}
+
+/** A name as one piece, read as its characters are; it has no definition of its own. */
+function namePiece(word: string, pieces: readonly LinderaPiece[]): LinderaPiece {
+  const reading = pieces.map((piece) => piece.details[4] ?? '*');
+  const details = ['*', '*', '*', '*', reading.includes('*') ? '*' : reading.join(' '), word, keyOf(word)];
+  return { surface: word, details, byte_start: 0, byte_end: new TextEncoder().encode(word).length, is_unknown: false };
+}
+
+/**
+ * Lindera's entry for a Traditional word that its dictionary files only under the Simplified spelling, with the
+ * word as printed. CC-CEDICT gives one Traditional spelling per entry, and Taiwan often writes another variant of a
+ * character: the book's 閒逛 "to stroll" is filed as 閑逛 / 闲逛, so lindera cut it 閒 | 逛 though the counts
+ * keep it whole. Null when the Simplified spelling is not one known word either.
+ */
+function sameWordSimplified(word: string, tokenizer: LinderaTokenizer): LinderaPiece | null {
+  const simplified = keyOf(word);
+  if (simplified === word || Array.from(simplified).length !== Array.from(word).length) return null;
+  const alone = readPieces(tokenizer, simplified);
+  if (alone.length !== 1 || alone[0]!.is_unknown) return null;
+  return { ...alone[0]!, surface: word, byte_start: 0, byte_end: new TextEncoder().encode(word).length };
 }
