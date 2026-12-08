@@ -1,0 +1,127 @@
+/* === The one motion rule (style guide 2.13) ===
+   Motion says where a thing lives and where it went, so that the reader never has to wonder. Times and curves are the
+   tokens in theme-tokens.css (--dur-*, --ease-*); motion started from code reads the same tokens (src/motion.ts).
+
+   1. A place comes in from where it lives, and goes back out the same way. On a phone a place (Contents, Vocabulary,
+      Practice, Sort, Settings, Help, the Diary) and a sheet (Text) rise from the bottom of the screen, where the button
+      that opened them is; on a laptop a place comes in from the right edge, while the book moves aside together with
+      it, and goes back out to the right. Coming in takes --dur-panel and settles softly (--ease-arrive); going takes
+      --dur-leave and speeds away (--ease-leave). A place Preact removes on closing leaves as a copy (motion.ts).
+   2. A small card used while reading and opened from a button (the menu, Text on a laptop) rises a little from that
+      button and fades in.
+   3. A page turns from the side it comes from in reading order: the next page from the end of the line (the right in
+      a left-to-right book, the left in a right-to-left book and in vertical text), the one before from its start. The
+      book's chapters and vertical pages (reader.ts, vertical-pages.ts) and Settings' pages turn the same way, over
+      --dur-turn, from --turn-shift away. A practice card does not turn: its answer buttons would move under the finger
+      that pressed them (2.1), so the next card is there at once, as the next word is in the word card.
+   4. A screen that replaces another (the start page and the book) fades in over --dur-panel; nothing slides.
+   5. What the reader asked for by touching the text appears at once, where it is (the word card), and so does what
+      follows a finger: a drag moves with the finger, and on letting go carries on at the finger's speed
+      (drag-motion.ts). Nothing pressed moves out from under the finger (2.1).
+   6. A message fades in where it appears; it does not travel.
+   7. With reduced motion everything is at once (style.css turns every transition and animation off; motion.ts checks
+      the same wish for motion started from code).
+
+   Only transform, translate and opacity move: they do not lay the book out again (drag-lag rules), and no value is
+   set above the book. */
+
+@keyframes hl-arrive-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes hl-arrive-from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes hl-rise {
+  from {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+@keyframes hl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hl-turn-from-end {
+  from {
+    translate: var(--turn-shift) 0;
+    opacity: 0.4;
+  }
+}
+@keyframes hl-turn-from-start {
+  from {
+    translate: calc(-1 * var(--turn-shift)) 0;
+    opacity: 0.4;
+  }
+}
+
+/* --- 1. Places: from the bottom on a phone, from the right edge on a laptop --- */
+.modal.frame-modal[open] {
+  animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
+}
+@media (min-width: 601px) and (min-height: 501px) {
+  .modal.frame-modal[open],
+  .modal.frame-column[open] {
+    animation: hl-arrive-from-right var(--dur-panel) var(--ease-arrive);
+  }
+}
+/* Taking over from the frame that stood in while it loaded: it is there already (Modal.tsx). */
+.modal.frame-page.arrived[open] {
+  animation: none;
+}
+/* The copy of a place on its way out (motion.ts): drawn where the place was, above the page, pressing nothing. */
+.modal.frame-modal.leaving {
+  z-index: var(--z-modal);
+}
+.frame.leaving {
+  pointer-events: none;
+}
+
+/* --- 1. Text, a sheet at the foot of a phone's screen --- */
+@media (max-width: 599.98px), (max-height: 500px) {
+  .reader-area .text-sheet.frame-sheet.open {
+    animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
+  }
+}
+
+/* --- 2. Rising a little from the button that opened it: the menu, and Text on a laptop --- */
+.desk.tools-menu {
+  animation: hl-rise var(--dur-panel) var(--ease-arrive);
+}
+@media (min-width: 600px) and (min-height: 500.02px) {
+  .reader-area .text-sheet.frame-sheet.open {
+    animation: hl-rise var(--dur-panel) var(--ease-arrive);
+  }
+}
+
+/* --- 3. Turning: the class says which side the page comes from (SettingsBook.tsx) --- */
+.turn-from-end {
+  animation: hl-turn-from-end var(--dur-turn) var(--ease-arrive);
+}
+.turn-from-start {
+  animation: hl-turn-from-start var(--dur-turn) var(--ease-arrive);
+}
+/* In a right-to-left place the end of the line is on the left. */
+[dir='rtl'] .turn-from-end,
+.turn-from-end[dir='rtl'] {
+  animation-name: hl-turn-from-start;
+}
+[dir='rtl'] .turn-from-start,
+.turn-from-start[dir='rtl'] {
+  animation-name: hl-turn-from-end;
+}
+
+/* --- 4. One screen for another: the start page and the book --- */
+.upload-area:not(.hidden),
+.reader-area.open {
+  animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
+}
+
+/* --- 6. Messages fade in where they appear --- */
+.message-line {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}

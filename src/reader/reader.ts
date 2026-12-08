@@ -27,6 +27,7 @@ import { measureSections, textProgress, type TextLengthStore } from './text-leng
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { textBoxAt, textOffsetOf, textOffsets, type TextOffsets } from './text-place';
 import { isRightToLeft } from '../text/script';
+import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -595,14 +596,31 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         await drawFrame();
         if (token !== navigation) return false;
       }
+      const before = shown ? sectionIndex.value : null;
       shown = { section, arrival };
       sectionIndex.value = index;
       render();
+      if (before !== null && Math.abs(index - before) === 1) turnChapter(index > before ? 1 : -1);
       readAhead(b, index, token);
       return true;
     } finally {
       if (token === navigation) busy.value = false;
     }
+  }
+
+  /**
+   * The next or previous chapter turns in from the side it comes from, as a page does (the one motion rule, motion.css 3):
+   * the next from the end of the line (the right, or the left in a right-to-left book and in vertical text). Only the
+   * scroller's transform moves: the text is not laid out again. A jump from Contents does not turn.
+   */
+  function turnChapter(by: 1 | -1): void {
+    if (!mounted || !canAnimate(mounted.scroller) || !laidOut()) return;
+    const endSide = vertical.value || rtl.value ? -1 : 1;
+    const shift = motionToken('--turn-shift', '24px');
+    mounted.scroller.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+      duration: motionMs('--dur-turn'),
+      easing: motionEase('--ease-arrive'),
+    });
   }
 
   /**

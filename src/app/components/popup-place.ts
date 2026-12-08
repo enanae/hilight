@@ -431,7 +431,7 @@ export const layoutHeight = () => document.documentElement.clientHeight || windo
 /** Whether the popup is the sheet at the bottom of a phone's screen. */
 export const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
 
-export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+export { reducedMotion } from '../../motion';
 
 /** The focused element, inside shadow roots too. */
 

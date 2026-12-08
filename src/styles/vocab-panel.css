@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform var(--dur-panel) ease;
+  transition: transform var(--dur-leave) var(--ease-leave);
   pointer-events: none;
 }
 
@@ -25,6 +25,7 @@
 
 .vocab-panel.open {
   transform: translateX(0);
+  transition: transform var(--dur-panel) var(--ease-arrive);
   pointer-events: auto;
 }
 

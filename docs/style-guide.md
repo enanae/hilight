@@ -229,6 +229,21 @@ Every mockup and build is checked for these on every screen, in all three themes
 
 **From:** Ane, 7 Dec 13:45 UTC; grey-text round, picks 1A 2B 3A 4A 5B 6A 7B (project folder `grey-text/`).
 
+### 2.13 Motion says where a thing lives
+**Rule:** one motion rule for the whole app, in `src/styles/motion.css`, with its times and curves as tokens in `theme-tokens.css` (`--dur-fast`, `--dur-panel`, `--dur-leave`, `--dur-turn`, `--ease-arrive`, `--ease-leave`, `--turn-shift`). Motion started from code reads the same tokens through `src/motion.ts`.
+- **A place comes in from where it lives, and goes back out the same way.** On a phone, places (Contents, Vocabulary, Practice, Sort, Settings, Help, the Diary) and the Text sheet rise from the bottom, where the button that opened them is. On a laptop a place comes in from the right edge while the book moves aside with it, at the same speed. Coming in takes 0.25 s and settles softly; going takes 0.2 s and speeds away.
+- **A small card opened from a button** (the menu, Text on a laptop) rises a little from that button and fades in.
+- **A page turns from the side it comes from in reading order:** the next chapter, the next vertical page and the next Settings page come from the end of the line (the right in a left-to-right book; the left in a right-to-left book or vertical text), the one before from the start. 0.2 s, from 24 px away.
+- **A screen that replaces another** (the start page and the book) fades in. Nothing slides.
+- **What the reader asked for by touching the text appears at once, where it is** (the word card), and so does the next practice card: their buttons must not move under the finger that pressed them (2.1). A drag follows the finger and, on letting go, carries on at the finger's speed (drag-motion.ts).
+- **A message fades in where it appears.** It does not travel.
+- **With reduced motion everything is at once.**
+- Only transform, translate and opacity move, so the book is never laid out again during motion (drag-lag rules). A new piece of motion uses the tokens, not its own numbers.
+
+**Why:** before this rule, Contents and Vocabulary slid in while Settings, Help, Practice, Sort and the Diary popped in and vanished; the book moved aside at 0.3 s while the panel beside it took 0.25 s; three page turns used three speeds and distances; one style asked for a token that did not exist. Ane (8 Dec) asked for consistent and smooth transitions between screens.
+
+**From:** Ane, 8 Dec 15:47 UTC; thread "Make screen transitions smooth and consistent" (alternatives page in project folder `transitions/`).
+
 ---
 
 ## 3. Where things go
@@ -284,7 +299,7 @@ The placement register in the design synthesis has the full list, including what
 ### Laptop
 - **One column on the right for every place** (Frame A, 6 Dec). The page slides left once when the column needs room. A centred sheet over a dimmed book ranked last. A book page for Settings ranked second.
 - **Cards side by side on the desk** (laptop layers, Study A, 8 Dec). With a book open, the book's name, the footline and the gaps between cards are the desk tone. The page is a paper card rounded at all four corners. A place opens as a second paper card beside it, 12 px of desk between them, its title on the desk above its paper, as the book's name sits above the page. Vocabulary with a word open is two cards in the one column. The card keeps the place's own width (340 or 480 px); the column adds the two gaps. Nothing lies over the page except the word card, the menu and Text, which float with the one shadow. `src/styles/laptop-layers.css`.
-- **How panels move** (one rule, so the direction says what a panel is): a place comes in from the right edge while the page slides left once (Contents and Vocabulary also slide back out); the menu and Text rise a little from the Menu button; the word card appears at once at the word, so nothing travels under the pointer. With reduced motion nothing slides.
+- **How panels move** (the motion rule, 2.13): a place comes in from the right edge while the page slides left at the same speed, and goes back out to the right; the menu and Text rise a little from the Menu button; the word card appears at once at the word, so nothing travels under the pointer. With reduced motion nothing slides.
 
   **Why:** Ane (8 Dec) asked for the phone's card-over-card edges on the laptop too, with some panels from the bottom and some from the sides. Ten simulated laptop readers ranked side by side first (1.3, 7 of 10 first places), splitting tools from the bottom and places from the side second (2.0), today third, and everything rising from the bottom last (3.7: it covers the page). Review page in the project folder `laptop-layers/`.
 - **The word card opens at the word, above it** (below only near the top of the page). It keeps its height while the word is open. Readers' eyes should not leave the word (Ane, 3 Dec).

@@ -64,7 +64,7 @@ export function SettingsBook(): JSX.Element {
       onClose={closeSettings}
       footer={isTab(page) ? <PlaceTabs tabs={TABS} chosen={tab} onPick={go} label="Settings pages" class="book-tabs" /> : null}
     >
-      <div key={page} class={'book-page' + (place.turn === 1 ? ' book-page-next' : place.turn === -1 ? ' book-page-back' : '')} data-page={page}>
+      <div key={page} class={'book-page' + (place.turn === 1 ? ' turn-from-end' : place.turn === -1 ? ' turn-from-start' : '')} data-page={page}>
         {page === 'reading' && <ReadingPage onGo={go} />}
         {page === 'text' && <TryOnPage tab="page" />}
         {page === 'levels' && <TryOnPage tab="marks" />}
