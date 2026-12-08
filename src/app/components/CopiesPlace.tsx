@@ -82,7 +82,7 @@ function CopiesMain(): JSX.Element {
           />
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
-        <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each. It is saved by you and never uploaded.`}</p>
+        <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each. You save it yourself, and HiLight never uploads it.`}</p>
       </BookSection>
       <MoveSection onSave={save} />
       <ChangesSection />
@@ -105,7 +105,7 @@ function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
   return (
     <BookSection title="Move to another device">
       <ol class="copies-move-steps">
-        <li>{phone ? 'Back up and send: email it to yourself, or save it in iCloud Drive, Google Drive or AirDrop.' : 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.'}</li>
+        <li>{phone ? 'Back up now, then send the file: email it to yourself, save it in iCloud Drive or Google Drive, or send it with AirDrop.' : 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.'}</li>
         <li>On the other device, open HiLight and tap Restore from backup.</li>
         <li>Do this before you reset the old device.</li>
       </ol>
@@ -146,7 +146,7 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Recent changes">
-      <p class="try-hint">Changes to many words at once. You can undo each for 30 days.</p>
+      <p class="try-hint">These are changes that touched many words at once. You can undo each one for 30 days.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
       {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
       {shown && shown.length > 0 && (
@@ -174,7 +174,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
   const ask = async () => setPlan(await planUndo(record, vocabulary));
   const undo = async () => {
     const n = await undoChange(record, vocabulary);
-    sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was set back.' : `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'} back.`);
+    sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was undone.' : `Undid the change to ${formatCount(n)} ${n === 1 ? 'word' : 'words'}.`);
   };
   return (
     <li class="copies-change">
@@ -386,7 +386,7 @@ function CopyQuestion({ preview, answer }: { preview: CopyPreview; answer(open: 
         </Fragment>
       ))}
       {nothingNewer && <p class="copies-warning copies-nothing-newer">Nothing in this backup is newer than your words here.</p>}
-      <p class="try-hint">The newer change wins; notes from both stay</p>
+      <p class="try-hint">Where a word differs, the newer change is kept. Notes from both are kept.</p>
       {/* A backup with nothing newer makes keeping the words as they are the main answer (step 1 walk, Priya). */}
       <div class="copies-actions">
         {nothingNewer ? (
@@ -520,7 +520,7 @@ function ReplaceQuestion({ preview, lang, onKeep, onReplace }: { preview: CopyPr
       <BookSection title={`Replace your ${name} words with the backup${day ? ` from ${day}` : ''}?`}>
         <p class="copies-replace-facts">{nothing ? `Your ${name} words already match this backup.` : facts.join(' ')}</p>
         <p class="try-hint">
-          Your words as they are now are kept first, so Undo under Changes brings them back.
+          HiLight first saves your words as they are now, so Undo under Recent changes can bring them back.
           {others.length > 0 && ` Your ${joinAnd(others)} words are not touched.`}
         </p>
       </BookSection>
@@ -547,8 +547,8 @@ function LanguageQuestion({ preview, lang, note }: { preview: CopyPreview; lang:
   rows.push(['Words in it', formatCount(lang.inCopy)], [`Words on ${deviceHere()}`, formatCount(lang.here)]);
   const plan: [string, string][] = [
     ['New words from the backup', formatCount(lang.added)],
-    ['Newer in the backup, take its level', formatCount(lang.newer)],
-    ['Changed here after the backup was made, stay as they are', formatCount(lang.keptHere)],
+    ['Newer in the backup, so they take its level', formatCount(lang.newer)],
+    ['Changed here since the backup, so they stay as they are', formatCount(lang.keptHere)],
     [knownName(), lang.knownBefore === lang.knownAfter ? formatCount(lang.knownBefore) : `${formatCount(lang.knownBefore)} → ${formatCount(lang.knownAfter)}`],
   ];
   return (

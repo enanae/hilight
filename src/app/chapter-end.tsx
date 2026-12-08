@@ -20,7 +20,7 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * In two steps (story SP5): first a calm page (the title, "3 new words this sitting", Previous chapter), with "See
+ * In two steps (story SP5): first a calm page (the title, "3 new words this reading session", Previous chapter), with "See
  * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
  * button reads "Hide what you marked", kept under the finger. The first chapter end a reader sees starts open.
  *
@@ -305,14 +305,14 @@ function keepAt(element: HTMLElement, top: number): void {
   scroller.scrollTop += element.getBoundingClientRect().top - top;
 }
 
-/** "3 new words this sitting", under the chapter end's title while its words are not shown (SP5, step 1). */
+/** "3 new words this reading session", under the chapter end's title while its words are not shown (SP5, step 1). */
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
   const n = sitting.words.length;
   return (
     <p class="hl-end-sub">
-      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
+      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
     </p>
   );
 }
@@ -371,7 +371,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="This reading session">
       <p class="hl-end-head">
-        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} this sitting
+        <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
       </p>
       <PanelTapHint />
       <ul class="hl-end-rows" lang={sitting.language}>
@@ -508,7 +508,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-note">
-        Look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”
+        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked known in bulk”.
       </p>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
@@ -961,7 +961,7 @@ function whileReadingLine(marked: number, bulk: number, phrases: number): string
   const byHand = Math.max(0, marked - bulk);
   const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  const all = bulk === 0 ? null : `${formatCount(bulk)} with Mark the rest known`;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark the rest known”`;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
   const line = [read, all].filter(Boolean).join(', and ');

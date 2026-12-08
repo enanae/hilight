@@ -48,7 +48,7 @@ describe('tips (MA8)', () => {
     }
     expect(tips.shownTip.value).toBeNull();
     events.wordOpenedByTap(spans[5]!, wordBeside);
-    expect(tips.shownTip.value?.tip).toMatchObject({ event: 'word-by-word', text: 'In an open word, › goes on to the next new word.' });
+    expect(tips.shownTip.value?.tip).toMatchObject({ event: 'word-by-word', text: 'When a word is open, the › arrow takes you to the next new word.' });
     tips.closeTip();
     for (const i of [0, 2, 4, 5]) {
       events.wordOpenedByTap(spans[i]!, wordBeside);

@@ -73,7 +73,7 @@ export function stepAfter(step: Step, correct: boolean): { step: Step; passed: b
 
 /** How the end screen says what an answer did: "Recognise → Remember", "back to Recognise", "passed Produce". */
 export function stepChangeText(before: Step, correct: boolean): string {
-  if (correct) return before === SAY_IT ? 'passed Produce' : `${STEP_NAMES[before]} → ${STEP_NAMES[before + 1]}`;
+  if (correct) return before === SAY_IT ? 'passed Produce' : `moved from ${STEP_NAMES[before]} to ${STEP_NAMES[before + 1]}`;
   return before === RECOGNISE ? 'stays at Recognise' : `back to ${STEP_NAMES[before - 1]}`;
 }
 

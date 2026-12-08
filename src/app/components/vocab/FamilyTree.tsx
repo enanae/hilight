@@ -154,7 +154,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 /** The Korean trail: the words the tree was centred on, each a way back. */
 function Trail({ data, steps, onBack }: { data: FamilyData; steps: Centre[]; onBack: (index: number) => void }): JSX.Element {
   return (
-    <nav class="vb-trail" aria-label="Families looked at">
+    <nav class="vb-trail" aria-label="Families you looked at">
       {steps.map((step, i) => {
         const label = step.syllable ? `${step.word} (${syllableFacts(data, step.syllable).sound})` : step.word;
         return (
@@ -244,7 +244,7 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
                 onClick={onMore}
               >
                 <span class="vb-node-word">{formatCount(rest)} more</span>
-                <span class="vb-node-gloss">{pressWord().toLowerCase()} to list</span>
+                <span class="vb-node-gloss">{pressWord().toLowerCase()} to see them</span>
               </button>
             </li>
           )}
@@ -436,7 +436,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
     <>
       {backToMore > 0 && (
         <button type="button" class="vb-link vb-tp-back" onClick={onBackToMore}>
-          ‹ All {formatCount(backToMore)} more
+          Back to all {formatCount(backToMore)} more
         </button>
       )}
       <div class="vb-tp-head">
@@ -461,7 +461,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         ) : occurrence ? (
           <SentenceText text={occurrence.sentence} language={language} matches={matches} />
         ) : (
-          <span class="vb-quiet">Not in the book open now. {changeHint()}</span>
+          <span class="vb-quiet">This word is not in the book you have open. {changeHint()}</span>
         )}
       </p>
       <div class="vb-tp-foot">
@@ -469,7 +469,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           <Icon name="chevron-left" size={20} />
         </button>
         <span class="vb-tp-where" aria-live="polite">
-          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentText(occurrence.at)} in` : 'No sentences'}
+          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)}, ${percentText(occurrence.at)} of the way into the book` : 'No sentences'}
         </span>
         <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
           <Icon name="chevron-right" size={20} />

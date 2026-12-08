@@ -20,7 +20,7 @@ export function MeaningsView(props: { word: string; entry: DictionaryEntry | nul
     <div class="meanings-view">
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
       {note && <p class="panel-small-line">{note}</p>}
-      {entry?.via === 'search' && <p class="panel-small-line">Found under a related form; check it fits</p>}
+      {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}
       <ol class="meanings-list">
         {senses.map((sense, i) => (
           <li key={sense.text} class={i === here ? 'here' : undefined}>

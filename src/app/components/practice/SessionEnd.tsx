@@ -150,7 +150,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                 <b>
                   {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
                 </b>{' '}
-                saved phrases there you knew today
+                saved phrases from this book that you knew today
               </p>
             )}
           </div>

@@ -685,7 +685,7 @@ export function VocabPanel(): JSX.Element {
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
             <b>
-              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} chosen` : `${formatCount(chosen.size)} chosen`}
+              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} selected` : `${formatCount(chosen.size)} selected`}
             </b>
           </p>
           {!reviewing && (
@@ -802,7 +802,7 @@ export function VocabPanel(): JSX.Element {
           </p>
         )}
         {!showingPhrases && !search && order === 'frequent' && (
-          <p class="vt-info">Unknown words, most frequent from your place on</p>
+          <p class="vt-info">Unknown words from your place on, most frequent first</p>
         )}
         {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
       </div>
@@ -1195,7 +1195,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 /** Why the phrase list is empty. Placeholder text, for the writer. */
 function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
   if (total === 0) return <EmptyPlace text={`No phrases yet. ${pointsWithMouse() ? 'Drag across words in the book' : 'Hold a word in the book and slide along the line'}, then give the phrase a level.`} hasBook={hasBook} />;
-  if (query) return `No phrases matching “${query}” in this filter.`;
+  if (query) return `No phrases match “${query}” with these filters.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
 }
@@ -1233,7 +1233,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       ? 'Unknown words are not saved in your vocabulary list.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
-  if (query) return `No words matching “${query}” in this filter.`;
+  if (query) return `No words match “${query}” with these filters.`;
   return 'No words match the current filters.';
 }
 

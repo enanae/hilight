@@ -109,7 +109,7 @@ function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
     <div class="word-panel-low-forms-line" onClick={(event) => event.stopPropagation()}>
       {/* Placeholder text, for the writer. */}
       <PickOne
-        label="Looked up as, here"
+        label="Looked up as"
         class="word-panel-low-forms"
         lang={lang}
         value={forms.current}

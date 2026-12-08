@@ -52,7 +52,7 @@ function forwardArrow(): string {
 export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
-    help: 'Previous page / select the first word on the page (or the next page, if it has no words)', needsClosedPanels: true, needsBook: true, repeats: true,
+    help: 'Previous page, or select the first word on the page (or on the next page, if this one has no words)', needsClosedPanels: true, needsBook: true, repeats: true,
     // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
     run: (e) => {
       if (e.key !== forwardArrow()) return reader.pageBack();
@@ -102,17 +102,17 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: '← → / N / P',
-    help: 'Next / previous word',
+    help: 'Next or previous word',
     run: () => {},
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: '↑ ↓',
-    help: 'Word on the line below / above',
+    help: 'Word on the line below or above',
     run: () => {},
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+← →',
-    help: 'Add the next / previous word, to translate a phrase',
+    help: 'Add the next or previous word, to translate a phrase',
     run: () => {},
   },
   {
@@ -150,7 +150,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
     get help() {
-      return `Mark current ${sectionNoun(reader.book.value)} as known`;
+      return `Mark the current ${sectionNoun(reader.book.value)} as known`;
     },
     letter: true, needsClosedPanels: true, needsBook: true,
     run: () => markChapterKnown(),
