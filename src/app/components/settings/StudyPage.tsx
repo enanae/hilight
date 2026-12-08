@@ -8,7 +8,7 @@
  */
 import { wordKeyOf } from '../../../text/word-key';
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { practicePhrases } from '../../../practice/settings';
@@ -47,7 +47,7 @@ export function StudyPage(): JSX.Element {
     <div class="book-page-body">
       <BookSection title="Next and previous word">
         <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
-        <TickRow label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
+        <AfterMarkChoice />
         <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
         <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
@@ -71,6 +71,59 @@ export function StudyPage(): JSX.Element {
       <BookSection title="Practice">
         <PracticeSentence />
       </BookSection>
+    </div>
+  );
+}
+
+/**
+ * What the word panel does after you pick a level (Ane, 9 Dec: "a setting with a nice illustration"): a pick-one row
+ * of two small drawings. Each is a line of text with the word just marked in its Learning highlight, and the word
+ * panel under it. Going on, the panel holds the next word and the marked word wears the ring of its pulse; staying,
+ * the panel holds the marked word. A choice changes the setting at once and Settings stays as it is.
+ */
+function AfterMarkChoice(): JSX.Element {
+  const id = useId();
+  const learning = readerLevels(levels.value)[0]?.id ?? 1;
+  const choices = [
+    { on: true, label: 'Go to the next word' },
+    { on: false, label: 'Stay on the word' },
+  ];
+  return (
+    <div class="try-field" role="radiogroup" aria-labelledby={id}>
+      <p id={id} class="try-label">
+        After you pick a level
+      </p>
+      <div class="joined-row icon-cells after-mark-thumbs">
+        {choices.map(({ on, label }) => (
+          <label key={label} class="after-mark-thumb">
+            <input type="radio" name={id} checked={moveAfterMark.value === on} onChange={() => (moveAfterMark.value = on)} />
+            <span class={on ? 'after-mark-drawing after-mark-drawing-next' : 'after-mark-drawing'} aria-hidden="true">
+              <span class="after-mark-line">
+                <span class="after-mark-text after-mark-text-short" />
+                <LevelMark level={learning} class="after-mark-word after-mark-marked">
+                  {'  '}
+                </LevelMark>
+                <span class="after-mark-word after-mark-next">{'  '}</span>
+                <span class="after-mark-text" />
+              </span>
+              <span class="after-mark-line">
+                <span class="after-mark-text" />
+              </span>
+              <span class="after-mark-panel">
+                {on ? (
+                  <span class="after-mark-word">{'  '}</span>
+                ) : (
+                  <LevelMark level={learning} class="after-mark-word">
+                    {'  '}
+                  </LevelMark>
+                )}
+                <span class="after-mark-text after-mark-text-gloss" />
+              </span>
+            </span>
+            <span class="cell-label">{label}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

@@ -447,3 +447,31 @@
 #hilight-book[data-hl-long] p:not([data-hl-laid]) { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }
+
+/* A word just marked while the word panel moves on (Ane, 8 Dec, word panel check): it pulses once, a soft ring that
+   grows and fades, so the reader sees the mark land on the word they left. With reduced motion the ring only fades. */
+.hl-word.hl-word-pulse {
+  border-radius: 4px;
+  animation: hl-word-pulse 900ms ease-out 1;
+}
+@keyframes hl-word-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--text) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-word-pulse {
+    animation: hl-word-pulse-still 900ms ease-out 1;
+  }
+  @keyframes hl-word-pulse-still {
+    0% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 0%, transparent);
+    }
+  }
+}
