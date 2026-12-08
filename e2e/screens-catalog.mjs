@@ -90,6 +90,17 @@ export const CATALOG = [
   ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
   ['panel-low', 'panel-low', ['phone'], 'Story LP1: the low word sheet a phone opens with: one line (the word, its dictionary form, the definition), the levels and ‹ Close ›.'],
   ['panel-low-marked', 'panel-low-marked', ['phone'], "Story MA1: the low sheet after a mark has moved it on: the word just marked and Undo on the top row, the sheet's height unchanged."],
+  ['layers-reading', 'layers-reading', ['desktop'], 'Laptop layers: the page with nothing open, a paper card on the desk.'],
+  ['layers-menu', 'layers-menu', ['desktop'], 'Laptop layers: the menu open from the footline.'],
+  ['layers-text', 'layers-text', ['desktop'], 'Laptop layers: Text open.'],
+  ['layers-contents', 'layers-contents', ['desktop'], 'Laptop layers: Contents open, a card beside the book.'],
+  ['layers-sort', 'layers-sort', ['desktop'], 'Laptop layers: Sort open.'],
+  ['layers-vocab', 'layers-vocab', ['desktop'], 'Laptop layers: Vocabulary open on its list.'],
+  ['layers-vocab-word', 'layers-vocab-word', ['desktop'], 'Laptop layers: a word opened from the Vocabulary list, two cards in the column.'],
+  ['layers-settings', 'layers-settings', ['desktop'], 'Laptop layers: Settings open.'],
+  ['layers-settings-inner', 'layers-settings-inner', ['desktop'], 'Laptop layers: one step into Settings (Text).'],
+  ['layers-practice', 'layers-practice', ['desktop'], 'Laptop layers: Practice open.'],
+  ['layers-word', 'layers-word', ['desktop'], 'Laptop layers: the word card at a word.'],
 ];
 
 /** The file a state is saved as: its place in the catalog, its stem, and the part for a state taken in several screenfuls. */

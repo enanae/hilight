@@ -128,8 +128,10 @@ export async function laptopEveryPlaceOpensInTheColumn(ctx) {
     if (box.right !== 0) problems.push(`${name} is ${box.right} px from the right edge`);
     if (!box.aboveFootline) problems.push(`${name} covers the footline`);
     if (box.modal) problems.push(`${name} is a modal dialog over a dimmed page`);
-    if (['Settings', 'Help'].includes(name) && Math.abs(box.width - 480) > 2) problems.push(`${name} is ${box.width} px wide, not 480`);
-    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(box.width - 340) > 2) problems.push(`${name} is ${box.width} px wide, not 340`);
+    // The place's paper card keeps its own width; the column round it adds the desk's 12 px gap on each side (laptop-layers.css).
+    const card = box.width - 24;
+    if (['Settings', 'Help'].includes(name) && Math.abs(card - 480) > 2) problems.push(`${name}'s card is ${card} px wide, not 480`);
+    if (['Vocabulary', 'Contents', 'Practice'].includes(name) && Math.abs(card - 340) > 2) problems.push(`${name}'s card is ${card} px wide, not 340`);
     await page.clickButton('Close', { within: '#footline' });
     await page.waitFor((sel) => !document.querySelector(sel), { message: `${name} closed` }, shown);
     await settle(page, 400);
