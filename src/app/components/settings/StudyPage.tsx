@@ -6,6 +6,7 @@
  * second switch says). Practice: one sentence with an ink pill for saved
  * phrases, and one for where each level's words start (FS3).
  */
+import { bookText } from '../../../text/script';
 import { wordKeyOf } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -174,7 +175,7 @@ function TracedSentence(): JSX.Element {
   const word = at === null ? null : tokens[at]!.printed;
   return (
     <div class="trace">
-      <p class="trace-text book-lang" lang={lang}>
+      <p class="trace-text book-lang" {...bookText(lang)}>
         {tokens.map((token, i) => {
           const stop = stops.indexOf(i);
           const level = vocabulary.level(lang, token.word);

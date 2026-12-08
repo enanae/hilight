@@ -28,7 +28,7 @@ import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { isArabicMark } from '../../../text/arabic-marks';
-import { isRightToLeft } from '../../../text/script';
+import { bookText } from '../../../text/script';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, RELATIVE_RADIUS, CENTRE_RADIUS, TREE_HEIGHT, TREE_WIDTH, type Place } from '../../../families/tree';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -343,11 +343,6 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
   );
 }
 
-/** A word of a right-to-left language runs right to left; the English around it stays as it is. */
-function wordDirection(language: string): 'rtl' | undefined {
-  return isRightToLeft(language) ? 'rtl' : undefined;
-}
-
 /** The scale that fits the tree's full width into its frame: 1 when it fits. */
 function useFitScale(frame: { current: HTMLElement | null }): number {
   const [scale, setScale] = useState(1);
@@ -394,7 +389,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       style={circleStyle(place, radius)}
       onClick={onPress}
     >
-      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} lang={language} dir={wordDirection(language)}>
+      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} {...bookText(language)}>
         <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
@@ -532,7 +527,7 @@ function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; r
           const met = isMet(relative.word);
           return (
             <li key={relative.word}>
-              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} lang={language} dir={wordDirection(language)} onClick={() => onLook(relative.word)}>
+              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} {...bookText(language)} onClick={() => onLook(relative.word)}>
                 <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={() => onLook(relative.word)} />
               </button>
             </li>
@@ -581,7 +576,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         </button>
       )}
       <div class="vb-tp-head">
-        <span class="vb-tp-word book-lang" lang={language} dir={wordDirection(language)}>
+        <span class="vb-tp-word book-lang" {...bookText(language)}>
           <MarkedWord word={word} shown={data.words[word]?.v} shared={family.kind === 'letters' ? family.shared : null} letters={family.kind === 'letters'} language={language} met />
         </span>
         <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
@@ -596,7 +591,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           </button>
         ))}
       </p>
-      <p class="vb-tp-sentence book-lang" lang={language}>
+      <p class="vb-tp-sentence book-lang" {...(occurrence ? bookText(language) : {})}>
         {!book ? (
           <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
         ) : found === null ? (
