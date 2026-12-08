@@ -1123,9 +1123,6 @@
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
-.level-band-row > button:focus-visible {
-  outline-offset: -5px;
-}
 .level-band-gap {
   flex: none;
   width: 8px;
@@ -1163,6 +1160,147 @@
   font-size: var(--text-sm);
   font-style: normal;
   line-height: 1;
+}
+
+/* --- The level band drawn as a pick-one row (joined-row.css): a segmented control, iPhone round IN4 and IN9 --- */
+.level-band-row {
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
+}
+
+.level-band-row > :is(button, label) {
+  border: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  background-color: transparent;
+  /* The track's own padding takes the 4 px the cell gave up: the row stays 44 px tall on a phone. */
+  min-height: calc(var(--control-h) - 2 * var(--track-inset));
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .level-band-row > :is(button, label) {
+    min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  }
+}
+.level-band-row > button {
+  height: auto;
+  min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  border-left: none;
+}
+
+/* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
+.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+
+/* The chosen cell: filled with ink. */
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
+.level-band-row > :is(button[aria-pressed='true'], .current) .level-mark {
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+}
+/* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
+  color: var(--on-chosen);
+  opacity: 0.8;
+}
+
+/* Press: the cell darkens a little under the finger. */
+.level-band-row > :is(button, label):active:not(:disabled) {
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-size: 100% 100%;
+}
+@media (hover: hover) {
+  .level-band-row > :is(button, label):hover:not(:disabled) {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-size: 100% 100%;
+  }
+}
+
+/* The gap before Ignore in the level band: a little space on the track, no box. */
+.level-band-gap {
+  border-left: none;
+  background: transparent;
+}
+
+/* Focus inside the thumb, inside the track. */
+.level-band-row > button:focus-visible {
+  outline-offset: -3px;
+}
+/* On an ink cell the ring is drawn in the page colour, which stands out against the ink as its label does. */
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current):focus-visible {
+  outline-color: var(--on-chosen);
+}
+
+/* --- The level row: colour only (Ane, 6 Dec, "Row 3") ---
+   Each level is one cell showing its look on "Aa"; the line under the row names the chosen level; pressing or
+   holding a cell, or pointing at it, shows its name above it. */
+.level-band-samples .level-band-row {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button > .level-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+.level-band-samples .level-band-row > button::after {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  z-index: var(--z-menu);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  content: attr(data-name);
+  display: none;
+}
+.level-band-samples .level-band-row > button:active:not(:disabled)::after {
+  display: block;
+}
+@media (hover: hover) {
+  .level-band-samples .level-band-row > button:hover:not(:disabled)::after {
+    display: block;
+  }
+}
+.level-band-chosen {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.level-band-chosen b {
+  color: var(--text);
 }
 
 /* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). */
