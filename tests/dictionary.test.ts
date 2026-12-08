@@ -99,10 +99,10 @@ const SPANISH_A_HTML = [
 ].join('\n');
 
 const SPANISH_A_DEFINITIONS = [
-  { partOfSpeech: 'Preposition', text: 'to' },
-  { partOfSpeech: 'Preposition', text: 'by' },
-  { partOfSpeech: 'Preposition', text: 'at' },
-  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true, lemma: 'haber' },
+  { partOfSpeech: 'Preposition', text: 'to', group: 0 },
+  { partOfSpeech: 'Preposition', text: 'by', group: 0 },
+  { partOfSpeech: 'Preposition', text: 'at', group: 0 },
+  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true, lemma: 'haber', group: 1 },
 ];
 
 interface Routes {
@@ -174,8 +174,8 @@ describe('wiktionary parsing', () => {
       word: 'libro',
       phonetic: '',
       definitions: [
-        { partOfSpeech: 'Noun', text: 'a book' },
-        { partOfSpeech: 'Noun', text: 'a volume' },
+        { partOfSpeech: 'Noun', text: 'a book', group: 0 },
+        { partOfSpeech: 'Noun', text: 'a volume', group: 0 },
       ],
     });
   });
@@ -223,7 +223,7 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(lo, 'es', 'lo')?.definitions[0]?.text).toBe('him, you (formal), it, that');
     const hay = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('third-person singular present indicative', 'haber', ' <span class="mention-gloss-paren">(</span><span class="mention-gloss-double-quote">“</span><span class="mention-gloss">there is, there are</span><span class="mention-gloss-double-quote">”</span><span class="mention-gloss-paren">)</span>') }] }] };
     const entry = parseWiktionary(hay, 'es', 'hay');
-    expect(entry?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'there is, there are' });
+    expect(entry?.definitions[0]).toEqual({ partOfSpeech: 'Verb', text: 'there is, there are', group: 0 });
     expect(entry?.lemma).toBeUndefined();
   });
 
@@ -292,7 +292,7 @@ describe('wiktionary parsing', () => {
     const data = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: formOf('plural', 'casa') }] }] };
     const entry = parseWiktionary(data, 'es', 'casas');
     expect(entry?.lemma).toBe('casa');
-    expect(entry?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa' }]);
+    expect(entry?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa', group: 0 }]);
   });
 
   it('takes at most 3 definitions per part of speech and 6 in all', () => {
@@ -316,7 +316,7 @@ describe('wiktionary parsing', () => {
         { language: 'Norwegian Bokmål', partOfSpeech: 'Noun', definitions: [{ definition: 'bokmål sense' }] },
       ],
     };
-    expect(parseWiktionary(data, 'nb', 'bok')?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'bokmål sense' }]);
+    expect(parseWiktionary(data, 'nb', 'bok')?.definitions).toEqual([{ partOfSpeech: 'Noun', text: 'bokmål sense', group: 0 }]);
   });
 
   it('returns null when the response only has another language', () => {
@@ -337,8 +337,8 @@ describe('wiktionary parsing', () => {
     const yafkhar: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8'));
     const entry = parseWiktionary(yafkhar, 'ar', 'يفخر');
     expect(entry?.definitions).toEqual([
-      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true, lemma: 'فخر' },
-      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true, lemma: 'فخر' },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true, lemma: 'فخر', group: 0 },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true, lemma: 'فخر', group: 0 },
     ]);
     // The page the link leads to, without vowel marks, so that the lookup of the meaning finds it.
     expect(entry?.lemma).toBe('فخر');
@@ -396,7 +396,7 @@ describe('wiktionary parsing', () => {
 
   it('does not take "Definitions" for a part of speech', () => {
     const data = { zh: [{ partOfSpeech: 'Definitions', definitions: [{ definition: 'to learn' }] }] };
-    expect(parseWiktionary(data, 'zh', '学')?.definitions).toEqual([{ partOfSpeech: '', text: 'to learn' }]);
+    expect(parseWiktionary(data, 'zh', '学')?.definitions).toEqual([{ partOfSpeech: '', text: 'to learn', group: 0 }]);
   });
 });
 
@@ -452,7 +452,7 @@ describe('wiktionary page parsing', () => {
   it('sets the lemma when the first definition is a form-of reference', () => {
     const html = `${heading(2, 'Spanish')}${heading(4, 'Noun')}<p><strong class="headword">casas</strong></p><ol><li><span class="form-of-definition use-with-mention">plural of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/casa#Spanish">casa</a></i></span></span></li></ol>`;
     const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'casas');
-    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa' }], lemma: 'casa' });
+    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa', group: 0 }], lemma: 'casa' });
   });
 
   it('takes at most 3 definitions per part of speech and 6 in all', () => {

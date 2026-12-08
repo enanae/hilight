@@ -267,6 +267,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   const formsSaid: Definition[] = [];
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
+    const group = sections.indexOf(section);
     let taken = 0;
     for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
@@ -275,12 +276,12 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, ...(pointer && { pointer: true as const }) });
-        formsSaid.push({ partOfSpeech, text: line.text, formOf: true });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }) });
+        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
       } else if (line.formOf) {
-        definitions.push({ partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text });
+        definitions.push({ partOfSpeech, text: line.text, group });
       }
       taken++;
     }
@@ -288,7 +289,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text }) => ({ partOfSpeech, text }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group }) => ({ partOfSpeech, text, group }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };

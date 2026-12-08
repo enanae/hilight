@@ -119,8 +119,8 @@ describe('lookupWord through the search', () => {
         word: 'маленький',
         phonetic: '',
         definitions: [
-          { partOfSpeech: 'Adjective', text: 'small, little' },
-          { partOfSpeech: 'Adjective', text: 'young' },
+          { partOfSpeech: 'Adjective', text: 'small, little', group: 0 },
+          { partOfSpeech: 'Adjective', text: 'young', group: 0 },
         ],
         via: 'search',
       },

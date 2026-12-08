@@ -32,4 +32,41 @@ describe("the Forms tab's first line", () => {
     const { container } = render(<FormsView word="garten" printed="Garten" entry={null} />);
     expect(container.querySelector('.forms-what')?.textContent).toBe('Garten is the dictionary form.');
   });
+
+  it('names only the forms of the dictionary entry whose meaning is shown (first-page check: dans is not the plural of dan)', () => {
+    language.value = 'fr';
+    const entry = {
+      word: 'dans',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Preposition', text: 'in, inside', group: 0 },
+        { partOfSpeech: 'Noun', text: 'plural of dan', formOf: true as const, lemma: 'dan', group: 1 },
+      ],
+    };
+    const own = render(<FormsView word="dans" printed="dans" entry={entry} shown={{ text: 'in, inside', partOfSpeech: 'preposition' }} />);
+    expect(own.container.querySelector('.forms-what')?.textContent).toBe('dans is the dictionary form.');
+    expect(own.container.textContent).not.toContain('dan ');
+    own.unmount();
+    // Without a meaning shown (or with an entry cached before groups were kept) every form line is named, as before.
+    const all = render(<FormsView word="dans" printed="dans" entry={entry} />);
+    expect(all.container.querySelector('.forms-what')?.textContent).toBe('dans: plural of dan');
+  });
+
+  it('names the forms of the shown meaning\'s own entry (porte "door" is a noun, "inflection of porter" another word)', () => {
+    language.value = 'fr';
+    const entry = {
+      word: 'porte',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'door', group: 0 },
+        { partOfSpeech: 'Verb', text: 'inflection of porter', formOf: true as const, lemma: 'porter', group: 1 },
+        { partOfSpeech: 'Verb', text: 'to carry', group: 1 },
+      ],
+    };
+    const door = render(<FormsView word="porte" printed="porte" entry={entry} shown={{ text: 'door', partOfSpeech: 'noun' }} />);
+    expect(door.container.querySelector('.forms-what')?.textContent).toBe('porte is the dictionary form.');
+    door.unmount();
+    const carry = render(<FormsView word="porte" printed="porte" entry={entry} shown={{ text: 'to carry', partOfSpeech: 'verb' }} />);
+    expect(carry.container.querySelector('.forms-what')?.textContent).toBe('porte: inflection of porter');
+  });
 });
