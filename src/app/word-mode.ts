@@ -312,11 +312,26 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (move) stepAfterMark(word, level);
 }
 
+/** How long a marked word's pulse lasts (book-words.css, .hl-word-pulse), with a little to spare. */
+const PULSE_MS = 1000;
+
+/**
+ * The word just marked pulses once as the panel moves on (Ane, 8 Dec: "Move on, marked word pulses"), so that the
+ * mark is seen landing on the word left behind. Started again if the same word is marked twice in a row.
+ */
+function pulse(span: HTMLElement): void {
+  span.classList.remove('hl-word-pulse');
+  void span.offsetWidth;
+  span.classList.add('hl-word-pulse');
+  window.setTimeout(() => span.classList.remove('hl-word-pulse'), PULSE_MS);
+}
+
 /**
  * The step after a mark, taken before the level is stored: a later copy of a word just marked Known still wears its
  * old level then, so it is passed over here, as Next will pass it over once the level shows.
  */
 function stepAfterMark(marked: HTMLElement, level: Level): void {
+  pulse(marked);
   const includeKnown = stopAtKnown.value;
   const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
   nextOpenMovesOn();

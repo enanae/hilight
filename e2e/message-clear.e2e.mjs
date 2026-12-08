@@ -40,7 +40,7 @@ async function bringTheWordDownToThePanel(page) {
     const top = window.__e2e.popup().getBoundingClientRect().top;
     const word = window.__e2e.words().find((s) => {
       const r = s.getBoundingClientRect();
-      return /^\p{L}{3,}$/u.test(s.textContent) && r.bottom <= top - 6 && r.bottom > top - 30;
+      return /^\p{L}{3,}$/u.test(s.textContent) && r.bottom <= top - 2 && r.bottom > top - 44;
     });
     return word ? window.__e2e.rect(word) : null;
   });

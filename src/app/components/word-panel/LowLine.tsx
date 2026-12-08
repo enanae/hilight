@@ -193,15 +193,20 @@ export function LowLine(props: {
  */
 function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   const [translating, setTranslating] = useState(false);
+  // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
+  const [working, setWorking] = useState<number | null>(null);
   const { say, sentence, onFix, onResize } = actions;
-  useEffect(() => setTranslating(false), [say, sentence]);
+  useEffect(() => {
+    setTranslating(false);
+    setWorking(null);
+  }, [say, sentence]);
   useEffect(onResize, [translating]);
   return (
     <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
       {/* Above the row, so that the sheet grows upwards for it and the buttons stay under the finger (press in place). */}
       {translating && sentence !== null && (
         <div class="word-panel-low-translation">
-          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
+          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact onWorking={setWorking} />
         </div>
       )}
       <div class="word-panel-low-actions">
@@ -209,7 +214,16 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
           <Icon name="play" />
         </button>
         {sentence !== null && (
-          <button type="button" class="panel-button" aria-pressed={translating} onClick={() => setTranslating(!translating)}>
+          <button
+            type="button"
+            class={translating && working !== null ? 'panel-button word-panel-low-translate word-panel-low-working' : 'panel-button word-panel-low-translate'}
+            aria-pressed={translating}
+            aria-busy={translating && working !== null}
+            style={translating && working !== null && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
+            onClick={() => setTranslating(!translating)}
+          >
+            {/* Its progress fills the button from its start, so that no line comes and goes above it and the button keeps its
+                width and words (word panel check, 8 Dec). The sheet's live region says the progress aloud. */}
             Translate the sentence
           </button>
         )}

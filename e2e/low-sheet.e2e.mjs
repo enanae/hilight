@@ -91,7 +91,9 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   // and phone text is one step larger (17 px body), plus the gap above the line naming the chosen level.
   // 30 px less since 7 Dec (Ane: the gaps around the line were too big): a 24 px top row, a 44 px line, 8 px to the levels.
   // 189 px, and since the word panel round (WP2) 47 px more for Listen, Translate the sentence and Fix.
-  assert.ok(Math.abs(low.height - low.key - 236) <= 6, `about 236 px high with three levels, and the key (${low.height}, key ${low.key})`);
+  // 26 px more since the word panel check (8 Dec): the line always has room for a two-line definition, so the panel
+  // keeps one height from word to word.
+  assert.ok(Math.abs(low.height - low.key - 262) <= 6, `about 262 px high with three levels, and the key (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
