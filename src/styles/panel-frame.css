@@ -42,7 +42,7 @@
   opacity: 0.6;
 }
 
-/* The title row: the title in the book face at the start, anything else at the end, a hairline under it. */
+/* The title row: the title in the book face at the start, anything else at the end; no line under it (layer look A). */
 .frame > .frame-head,
 .frame-sheet > .frame-head {
   display: flex;
@@ -53,7 +53,6 @@
   flex-shrink: 0;
   margin: 0;
   padding: 0 var(--space-5) 0 var(--space-6);
-  border-bottom: 1px solid var(--border);
   color: var(--text);
   touch-action: none;
 }
@@ -96,7 +95,6 @@
   min-height: var(--frame-last-h);
   margin: 0;
   padding: 4px var(--space-5) calc(4px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border);
   background: var(--surface);
 }
 .frame-last > .btn,
@@ -403,58 +401,69 @@
   transition: none;
 }
 
-/* === Every page wears the Vocabulary page's surfaces (rough edges audit, 6 Dec 2026) ===
-   Ane: rough edges make the app look unfinished. Vocabulary (VT16, VT17) set the rule that every page now follows:
-   the parts that stay put (the title row, a row of tabs or steps, the last row) sit on the desk tone; the part that
-   scrolls is paper; where a bar meets the paper there is one hard 1 px edge and no shadow. On a phone a page is a full
-   page: it covers the whole screen, the book's name too, with the desk tone running up behind the status bar (the
-   Home Screen app's --top-blur band, kept clear of content), square corners, and no handle, since it is not a sheet
-   to drag down (a swipe down from anywhere at its top still closes it, swipe-close.ts). Sheets over part of the page
-   (the word panel, ⋯, Text) keep their handle and rounded corners. */
-.frame-page:not(.vocab-panel) {
+/* === Layer look A: two tones, no rule (guidelines round GB2, Ane 8 Dec) ===
+   Every page is a stack of layers, with no plain line under a header or above a bottom band. The parts at the top
+   that stay put (handle, title row) sit on the desk tone. Below them, one paper sheet with a rounded top holds what
+   scrolls and the bands under it (tabs, ‹ ›, Close), so the paper runs on down to the foot. Groups of rows on the
+   paper take the card layer (--layer-card), one tone off the paper. On a phone a page still covers the whole screen,
+   with the desk tone running up behind the status bar (the Home Screen app's --top-blur band). Vocabulary draws its
+   own layers in vocab-panel.css. */
+.frame-page:not(.vocab-panel),
+.frame-sheet {
+  --layer-radius: 20px;
   background: var(--desk);
 }
-.frame-page:not(.vocab-panel) > .frame-head {
+.frame-page:not(.vocab-panel) > .frame-head,
+.frame-sheet > .frame-head {
+  border-bottom: 0;
   background: var(--desk);
-  border-bottom: 1px solid var(--border-control);
 }
-.frame-page:not(.vocab-panel) > .frame-body {
+.frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list),
+.frame-sheet > .frame-body {
+  border-top: 0;
   background: var(--paper);
 }
-.frame-page:not(.vocab-panel) > .frame-last {
+/* The paper's rounded top: two desk-toned corners hung under the title row, over the paper's first 20 px. Drawn on
+   the title row rather than as the scrolling part's own radius, which Chrome paints black behind a pinned (sticky)
+   child such as Text's book card. */
+.frame-page:not(.vocab-panel) > .frame-head,
+.frame-sheet > .frame-head {
+  position: relative;
+  z-index: 3;
+}
+.frame-page:not(.vocab-panel) > .frame-head::before,
+.frame-page:not(.vocab-panel) > .frame-head::after,
+.frame-sheet > .frame-head::before,
+.frame-sheet > .frame-head::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+}
+.frame-page:not(.vocab-panel) > .frame-head::before,
+.frame-sheet > .frame-head::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.frame-page:not(.vocab-panel) > .frame-head::after,
+.frame-sheet > .frame-head::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+/* The bands under the paper's scrolling part are the same sheet: Close, the settings book's tabs, a diary sitting's
+   ‹ and ›, and Contents' rows between its title and its list. */
+.frame-page:not(.vocab-panel) > :is(.frame-last, .place-tabs, .diary-nav),
+.frame-sheet > .frame-last {
   border-top: 0;
-  background: var(--desk);
+  background: var(--paper);
 }
-/* Rows between the title and the list that do not scroll: Contents' "Back to my place" and its choosing line. */
 .toc-panel > :is(.toc-back, .toc-choosing) {
-  background: var(--desk);
-}
-.toc-panel > .toc-back + .toc-list,
-.toc-panel > .toc-choosing + .toc-list,
-.toc-panel > .toc-choosing + .toc-back + .toc-list {
-  border-top: 1px solid var(--border-control);
-}
-/* Under the paper, above Close: the settings book's tabs and a diary sitting's ‹ and ›. */
-.frame-page > .diary-nav {
-  border-top: 1px solid var(--border-control);
-  background: var(--desk);
-}
-/* Tabs in the bottom band: on the desk, the band tight under them (shared parts SP2). */
-.frame-page > .place-tabs {
-  border-top: 1px solid var(--border-control);
   background: var(--desk);
 }
 .frame-page > .diary-nav {
   padding-bottom: var(--space-4);
-}
-/* The one hard line is where the paper ends; between two desk bars (the tabs and Close) there is none. */
-.frame-page:not(.vocab-panel) > :is(.frame-body, .toc-list) + .frame-last {
-  border-top: 1px solid var(--border-control);
-}
-/* Practice and Sort end their paper in a desk bar of their own (Next, the answers, Start): Close's row carries on
-   from that bar with no second line (Ane, 7 Dec). */
-.frame-page.practice-content > .frame-body:has(:is(.practice-actions, .sort-band)) + .frame-last {
-  border-top: none;
 }
 
 @media (max-width: 600px), (max-height: 500px) {

@@ -209,7 +209,7 @@
 .try-card {
   padding: 4px 16px;
   border-radius: var(--radius-lg);
-  background: var(--paper, var(--surface-raised));
+  background: var(--layer-card);
 }
 .try-card > .book-switch {
   min-height: 50px;
@@ -1358,9 +1358,9 @@
    the contents page's rows with the value at the right and a chevron, in the interface face; one tab bar, the
    segmented ink row of the word panel's tabs, for the pages and for Try on's tabs alike; no page numbers. */
 .frame-page.settings-book > .frame-body.modal-body {
-  background: var(--desk);
+  background: var(--paper);
 }
-/* Desk to desk: no line between the pages and the tabs, nor the tabs and Close. */
+/* One paper sheet: no line between the pages and the tabs, nor the tabs and Close. */
 .frame-page.settings-book > .place-tabs,
 .frame-page.settings-book > .frame-body + .frame-last {
   border-top: none;
@@ -1377,7 +1377,7 @@
   gap: var(--space-5);
   padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .contents-line {
   align-items: center;
@@ -1418,7 +1418,7 @@
   font-weight: 600;
 }
 .try-pinned {
-  background: var(--desk);
+  background: var(--paper);
 }
 .try-pinned > .try-tabs {
   margin-top: var(--space-4);
@@ -1427,15 +1427,16 @@
   margin: var(--space-4) var(--book-gutter) var(--space-6);
   padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--layer-card);
 }
 
 /* === Settings as grouped rows (shared parts SP3, drawings 09 and 11) ===
-   Each tab's page lies on the desk; its rows sit on rounded paper cards under a short heading. A row: name on the
+   Each tab's page lies on the paper sheet (layer look A); its rows sit on rounded cards of the card layer under a
+   short heading. A row: name on the
    left, what it is set to in grey on the right, a › only where it opens a page. Rows are 50 px; a hairline between
    rows starts at the text, not the card's edge. */
 .settings-book .modal-body:has(> .book-page > .settings-rows) {
-  background: var(--desk);
+  background: var(--paper);
 }
 .settings-rows.book-page-body {
   gap: 0;
@@ -1460,7 +1461,7 @@
 .card-section-card {
   overflow: hidden;
   border-radius: 12px;
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .card-section-card > * {
   position: relative;
@@ -1659,7 +1660,7 @@ button.settings-row {
 
 /* === Help as grouped rows (shared parts SP2, SP3, drawing 17): Settings' title row, cards and tabs. === */
 .help-content .modal-body:has(> .book-page > .settings-rows) {
-  background: var(--desk);
+  background: var(--paper);
 }
 .help-content .book-page-body.help-inner {
   padding: var(--space-5);
@@ -1741,7 +1742,7 @@ p.help-card-text {
   position: relative;
   padding-inline: var(--space-6);
   border-bottom: none;
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .contents-group > .contents-heading + .contents-line {
   border-start-start-radius: var(--radius-lg);
@@ -1759,12 +1760,12 @@ p.help-card-text {
   outline-offset: -2px;
 }
 .book-page-body.contents {
-  background: var(--desk);
+  background: var(--paper);
 }
 /* R19: the Settings contents page is on the desk tone all the way down and under the scrollbar's room, not a paper
    band under its last card and a paper strip down its right edge. */
 .settings-book .modal-body:has(> .book-page[data-page='contents']) {
-  background: var(--desk);
+  background: var(--paper);
 }
 
 /* "In practice, Learning words start at": four equal cells that fit one row on a phone, so a press (bold) moves
