@@ -44,16 +44,18 @@ const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textConten
 const tabText = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-body')?.textContent ?? '');
 
 async function openFix(page) {
-  await page.wholeSheet();
+  // On a phone, Fix is a button of the low word panel (WP2), which opens the page at the Fix tab's content.
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
 }
 
-export async function aWordsWholePanelHasFiveTabsWithFixLast(ctx) {
+export async function aWordsPageHasNoFixTabAndTheLowPanelHasFix(ctx) {
+  // Word panel round (WP2, WP7): Fix is a button of the low word panel; the page it grows into has no Fix tab.
   const page = await openBook(ctx);
   await openWord(page, 'casa');
+  assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'Fix in the low word panel');
   await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms', 'Note', 'Fix']);
+  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms', 'Family', 'Note']);
   await shot(page, 'phone-1-tabs');
 }
 

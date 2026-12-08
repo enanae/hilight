@@ -65,6 +65,8 @@ const panel = (page) =>
   });
 
 async function close(page) {
+  // The Vocabulary word page has Back to the book where Close was (WP9): back low first.
+  if (await page.evaluate(() => window.__e2e.button('Back to the book', '.hl-popup') !== null)) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
 }

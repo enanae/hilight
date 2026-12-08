@@ -395,3 +395,18 @@ export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx)
   await page.click(word.x + 200, word.y + 200);
   await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') == null, { message: 'the next tap takes the ring away' });
 }
+
+export async function thePageShowsEverySentenceAndItsTabs(ctx) {
+  // Word panel round (WP7): the page that grew from the low panel lists every sentence with the word under the one on
+  // screen, and its tabs are Context, Define, Forms, Family (Spanish has families), Note; Fix is the low panel's button.
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.word-page-sentences .vt-sentence-toggle').length > 1, { message: 'every sentence with casa' });
+  const tabs = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].map((t) => t.dataset.label));
+  assert.deepEqual(tabs.slice(0, 5), ['Context', 'Define', 'Forms', 'Family', 'Note']);
+  assert.ok(!tabs.includes('Fix'), 'no Fix tab on the page');
+  const family = await page.buttonCenter('Family');
+  await page.click(family.x, family.y);
+  await page.waitFor(() => /casar/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the family tree of casa' });
+}

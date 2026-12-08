@@ -205,7 +205,7 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
  * place starts open and in view; an open sentence shows its translation and Open in book under it. A tap opens or
  * closes a sentence, and several can be open at once to compare them.
  */
-function ContextTab(props: {
+export function ContextTab(props: {
   group: WordGroup;
   language: string;
   book: Book | null;
@@ -214,6 +214,8 @@ function ContextTab(props: {
   onShowAll(): void;
   chapterOf: ((section: number) => ChapterName | null) | null;
   onReadThere(occurrence: Occurrence): void;
+  /** Start with no sentence open: the word panel's page shows the sentence on screen above the list (WP7). */
+  closed?: boolean;
 }): JSX.Element {
   const { group, language, book, onlyForm } = props;
   const shown = useMemo(() => (props.occurrences ?? []).filter((o) => onlyForm === null || o.form === onlyForm), [props.occurrences, onlyForm]);
@@ -222,7 +224,7 @@ function ContextTab(props: {
   const listKey = `${group.key}\u0000${onlyForm ?? ''}\u0000${props.occurrences?.length ?? -1}`;
   const [opened, setOpened] = useState<{ listKey: string; open: ReadonlySet<number>; inView: number | null }>({ listKey: '', open: new Set(), inView: null });
   const nearest = useMemo(() => nearestToPlace(shown, book), [shown, book]);
-  const state = opened.listKey === listKey ? opened : { listKey, open: new Set(shown.length > 0 ? [nearest] : []), inView: nearest };
+  const state = opened.listKey === listKey ? opened : { listKey, open: new Set(shown.length > 0 && !props.closed ? [nearest] : []), inView: props.closed ? null : nearest };
   const toggle = (index: number) => {
     const open = new Set(state.open);
     if (open.has(index)) open.delete(index);
