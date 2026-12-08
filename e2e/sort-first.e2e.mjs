@@ -61,7 +61,8 @@ export async function phoneSetupPageOpensARound(ctx) {
   await waitForSetup(page);
   const text = await setupText(page);
   assert.match(text, /^Before you startFor all books.*How much Spanish do you know\?/);
-  assert.match(text, /Every word is underlined until you mark it\./);
+  // No promise in grey under the choice (GR4): the samples show what each answer does.
+  assert.doesNotMatch(text, /Every word is underlined until you mark it\./);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row')), null, 'nothing inside the book');
   assert.equal(await page.evaluate(() => document.querySelector('.slip-tip')), null, 'no tip while the page is there');
   // Nothing is chosen for the reader: Open the book waits for an answer.
@@ -70,6 +71,10 @@ export async function phoneSetupPageOpensARound(ctx) {
   const firstWord = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
   const under = await firstWord();
 
+  // With "I know some" chosen, the main button says what comes next (GR4).
+  await page.evaluate(() => [...document.querySelectorAll('dialog.before-page button')].find((b) => b.textContent.trim() === 'I know some').click());
+  await page.waitFor(() => document.querySelector('dialog.before-page .before-open')?.textContent.trim() === 'Sort 20 common words', { message: 'the button names the round' });
+  await shot(page, 'sf4-setup-knows-some');
   // Sort first goes straight to the first word: no start screen.
   await answerSetup(page, 'I know some');
   await onScreen(page, ['Know it', 'Not sure'], 'the first word of the round');

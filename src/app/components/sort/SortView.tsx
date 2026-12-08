@@ -55,7 +55,7 @@ export function SortView(): JSX.Element {
   // The focus goes into the sort when it opens, so that its keys (SP12) work at once; only there.
   useEffect(() => root.current?.focus({ preventScroll: true }), []);
   return (
-    <PracticeFrame title={sortTitle.value} onClose={closeSort} columnClass="sort-column">
+    <PracticeFrame title={sortTitle.value} onClose={closeSort} columnClass="sort-column" low>
       <div
         ref={root}
         class="sort"

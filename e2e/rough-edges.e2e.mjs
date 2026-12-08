@@ -1,8 +1,8 @@
 /**
- * Rough edges (Ane, 6 Dec 2026: "rough edges make the app look unfinished"). Every page wears the Vocabulary page's
- * surfaces (VT16, VT17): the bars that stay put on the desk tone, the part that scrolls on paper, one hard line
- * between them. On a phone a page covers the whole screen, the book's name too, with the desk tone up behind the
- * iPhone's blur band and no handle. Nothing in a page, the word panel or the desk is cut short at 375 or 390 px, nor
+ * Rough edges (Ane, 6 Dec 2026: "rough edges make the app look unfinished"). Every page wears layer look A (guidelines
+ * GB2, 8 Dec): the title row on the desk tone, and under it one paper sheet with a rounded top for what scrolls and the
+ * bands under it (Close), with no line between them. On a phone a page covers the whole screen, the book's name too, with the desk tone up behind the
+ * iPhone's blur band and its handle at the top (Contents has none). Nothing in a page, the word panel or the desk is cut short at 375 or 390 px, nor
  * in the column on a computer.
  *
  * With HILIGHT_EDGE_SHOTS=<folder> each test also saves a screenshot of every surface it opens there, in light,
@@ -38,6 +38,9 @@ const PAGES = [
   ['Help', '.help-content:not(.diary-content)[open]'],
   ['Sort', '.sort-column[open]'],
 ];
+
+/** Places opened while reading that sit low over the page on a phone, sized to their content (BEFORE/DURING/AFTER rule). */
+const LOW_SHEETS = new Set(['Contents', 'Sort']);
 
 /** As the Home Screen app on an iPhone: the top 24 px kept clear of content (style.css --top-blur). */
 const topBlur = (page) =>
@@ -112,7 +115,8 @@ const surfaces = (page, sel) =>
     };
   }, sel);
 
-/** On a phone every page covers the whole screen on the desk tone, square, with no handle; its body is paper. */
+/** On a phone every page covers the whole screen on the desk tone, square, with its handle (Contents and Sort sit low
+ * instead, with rounded tops); its body and Close's row are paper. */
 export async function phonePagesAreFullPages(ctx) {
   const problems = [];
   for (const theme of THEMES) {
@@ -127,17 +131,22 @@ export async function phonePagesAreFullPages(ctx) {
         continue;
       }
       const s = await surfaces(page, sel);
-      // A panel in the app starts under the blur band and draws the band itself (::before); a dialog starts at 0.
-      if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
       if (s.bottom !== s.height) problems.push(`${name}: ends ${s.height - s.bottom} px above the bottom`);
-      if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
-      if (s.handleShown) problems.push(`${name}: a handle on a full page`);
+      if (LOW_SHEETS.has(name)) {
+        // A low sheet: the page shows above it, its top is rounded and it has a handle to pull it up.
+        if (s.top <= s.height / 4) problems.push(`${name}: starts ${s.top} px down, not low over the page`);
+        if (s.radius === '0px') problems.push(`${name}: square top corners on a low sheet`);
+      } else {
+        // A panel in the app starts under the blur band and draws the band itself (::before); a dialog starts at 0.
+        if (s.top > 24 || !s.bandIsPage) problems.push(`${name}: starts ${s.top} px down, under the book's name or a strip of the page`);
+        if (s.radius !== '0px') problems.push(`${name}: rounded top corners (${s.radius}) on a full page`);
+      }
+      // Every place on a phone opens with its handle: a swipe down from it closes the place (full pages open pulled up, PR 414).
+      if (!s.handleShown) problems.push(`${name}: no handle`);
       if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-      // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (inset groups,
-      // iPhone-native round); the desk runs down the whole body (R19).
-      const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
-      if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
-      if (s.last && s.last !== s.desk) problems.push(`${name}: Close row ${s.last}, not the desk`);
+      // Layer look A: the body is the paper sheet, and Close's row is the same sheet (Vocabulary too, vocab-panel.css).
+      if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
+      if (s.last && s.last !== s.paper) problems.push(`${name}: Close row ${s.last}, not ${s.paper}`);
       if (s.frame !== s.desk) problems.push(`${name}: the frame (and the blur band) ${s.frame}, not the desk`);
       await closeAll(page);
     }
@@ -155,10 +164,9 @@ export async function columnPagesWearTheSurfaces(ctx) {
     await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 10_000 }, sel);
     await settle(page, 500);
     const s = await surfaces(page, sel);
-    if (name !== 'Vocabulary' && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
-    // Vocabulary's list, Settings and Help's tab pages and Contents sit in rounded paper cards on the desk (R19).
-    const body = ['Vocabulary', 'Settings', 'Help', 'Contents'].includes(name) ? s.desk : s.paper;
-    if (s.body !== body) problems.push(`${name}: body ${s.body}, not ${body}`);
+    if (s.head && s.head !== s.desk) problems.push(`${name}: title row ${s.head}, not the desk ${s.desk}`);
+    // Layer look A: the body is the paper sheet.
+    if (s.body !== s.paper) problems.push(`${name}: body ${s.body}, not ${s.paper}`);
     await closeAll(page);
   }
   await page.close();

@@ -304,7 +304,7 @@ describe('a contents page (D2)', () => {
   const row = (name: string) => linkButtons().find((b) => nameOf(b) === name)!;
   // What the row says beside the name: "You are here" under it and the pages at its end, read together.
   const noteOf = (name: string) =>
-    [row(name).querySelector('.toc-note')?.textContent, row(name).querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ') || null;
+    [row(name).querySelector('.toc-number-read')?.textContent, row(name).querySelector('.toc-note')?.textContent, row(name).querySelector('.toc-pages')?.textContent].filter(Boolean).join(' · ') || null;
 
   beforeEach(() => {
     reader.book.value = chapters();

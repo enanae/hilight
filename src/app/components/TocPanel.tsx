@@ -1,3 +1,4 @@
+import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
@@ -14,6 +15,7 @@ import { Icon } from './Icon';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { useSwipeDownToClose } from '../swipe-close';
+import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
@@ -53,6 +55,8 @@ export function TocPanel() {
   useBackCloses(open, () => (panel.value = null));
   // Swipe down closes it, following the finger (CF7).
   useSwipeDownToClose(panelElement, () => (panel.value = null));
+  // Pulled up from its handle, a long Contents takes the full height (GR1).
+  usePullUp(panelElement, open);
   useFocusReturn(open, panelElement, (root) => root.querySelector<HTMLElement>('.toc-link[aria-current="true"]') ?? root.querySelector<HTMLElement>('.toc-link'));
 
   useLayoutEffect(() => {
@@ -116,13 +120,14 @@ export function TocPanel() {
     done: currentFacts && currentFacts.pages !== null ? currentFacts.done : null,
   };
   const nested = toc.some((item) => item.children.length > 0);
+  const numbers = chapterNumbers(toc, facts);
   // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
   const rtl = book !== null && reader.rtl.value;
   return (
     <div
       ref={panelElement}
       id="toc-panel"
-      class={open ? 'toc-panel frame frame-page frame-footline-closes open' : 'toc-panel frame frame-page frame-footline-closes'}
+      class={open ? 'toc-panel frame frame-page frame-low frame-footline-closes open' : 'toc-panel frame frame-page frame-low frame-footline-closes'}
       dir={rtl ? 'rtl' : undefined}
       inert={!open}
       role="region"
@@ -167,6 +172,7 @@ export function TocPanel() {
           placeKey={placeKey}
           lookingKey={lookingKey}
           facts={facts}
+          numbers={numbers}
           expanded={expanded}
           toggle={toggle}
           choose={(key, location, label) => {
@@ -253,6 +259,8 @@ interface EntriesProps {
   lookingKey: string | null;
   /** Read, here or ahead, length and how much is behind the reader, by entry key (contents.ts). */
   facts: ReadonlyMap<string, EntryFacts>;
+  /** Each chapter's number, by entry key; empty when the chapters' names carry their own (chapterNumbers). */
+  numbers: ReadonlyMap<string, number>;
   expanded: ReadonlySet<string>;
   toggle: (key: string) => void;
   /** Called when the reader goes to an entry from the panel. */
@@ -273,16 +281,55 @@ function entryPlace(facts: EntryFacts | undefined, label: string, title: string,
 }
 
 /**
- * At the row's end, in grey (open points P3, Ane 7 Dec): "Read", "3 pages left" in the entry the reader is in, or the
- * entry's length, "11 pages". Null while the length is unknown.
+ * At the row's end, in grey (open points P3, Ane 7 Dec): "3 pages left" in the entry the reader is in, or the entry's
+ * length, "11 pages". A read entry has none: its tick says it (GR1). Null while the length is unknown.
  */
 function entryPages(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
   if (role !== 'looking') {
-    if (facts.state === 'read') return 'Read';
+    if (facts.state === 'read') return null;
     if (facts.state === 'here') return facts.pagesLeft === null ? null : pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l');
   }
   return facts.pages ? pagesText(facts.pages) : null;
+}
+
+/** Names that start with their own number ("IX. El reloj", "3 The bridge", "Chapter 3"): the list adds none. */
+const NAME_NUMBERED = /^\s*(?:\d+|[IVXLC]+\b|(?:chapter|capítulo|kapitel|chapitre|capitolo|hoofdstuk|kapittel|rozdział|глава|第)\s*\S)/iu;
+
+/**
+ * The chapters' numbers (GR1, style guide part 3), counted over the story's entries that have no entries under them,
+ * in the book's order. None when most chapters' names already start with a number, so a number is never said twice.
+ */
+export function chapterNumbers(toc: readonly TocItem[], facts: ReadonlyMap<string, EntryFacts>): Map<string, number> {
+  const chapters: { key: string; label: string }[] = [];
+  const visit = (items: readonly TocItem[], path: string) =>
+    items.forEach((item, i) => {
+      const key = path + i;
+      if (item.children.length > 0) return visit(item.children, `${key}/`);
+      if ((facts.get(key)?.kind ?? 'story') === 'story') chapters.push({ key, label: item.label });
+    });
+  visit(toc, '');
+  const numbered = chapters.filter(({ label }) => NAME_NUMBERED.test(label)).length;
+  if (numbered * 2 > chapters.length) return new Map();
+  return new Map(chapters.map(({ key }, i) => [key, i + 1]));
+}
+
+/** Before the name: a tick for a chapter read to its end, else its number, else room kept so the names line up. */
+function ChapterMark({ id, read, number }: { id: string; read: boolean; number: number | undefined }): JSX.Element {
+  if (read)
+    return (
+      <span class="toc-number toc-number-read">
+        <Icon name="check" size={18} />
+        <span id={id} class="visually-hidden">
+          Read
+        </span>
+      </span>
+    );
+  return (
+    <span class="toc-number" aria-hidden="true">
+      {number === undefined ? '' : formatCount(number)}
+    </span>
+  );
 }
 
 function pagesText(pages: number): string {
@@ -301,7 +348,7 @@ function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): voi
   next.focus();
 }
 
-function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, expanded, toggle, choose }: EntriesProps) {
+function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, numbers, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -314,6 +361,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const role = key === lookingKey ? 'looking' : key === placeKey && placeKey !== currentKey ? 'place' : null;
         const place = entryPlace(about, label, title, role);
         const pages = entryPages(about, role);
+        const read = state === 'read' && role === null;
         // How far into the entry the reader is, as a thin bar under the row, where its length is known (P3).
         const done = state === 'here' && role !== 'looking' && about && about.pages !== null ? about.done : null;
         const id = `toc-${key.replaceAll('/', '-')}`;
@@ -340,10 +388,11 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                 class={isCurrent ? 'toc-link current' : 'toc-link'}
                 aria-current={isCurrent ? 'true' : undefined}
                 aria-labelledby={`${id}-name`}
-                aria-describedby={[place && `${id}-note`, pages && `${id}-pages`].filter(Boolean).join(' ') || undefined}
+                aria-describedby={[read && `${id}-read`, place && `${id}-note`, pages && `${id}-pages`].filter(Boolean).join(' ') || undefined}
                 disabled={!location}
                 onClick={() => location && choose(key, location, label)}
               >
+                <ChapterMark id={`${id}-read`} read={read} number={numbers.get(key)} />
                 {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
                 <span class="toc-text">
                   <bdi id={`${id}-name`} class="toc-name">
@@ -361,8 +410,9 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                     {pages}
                   </small>
                 )}
-                {/* A row that takes you somewhere ends in › (rule 20). */}
-                <Icon name="chevron-right" class="row-go" />
+                {/* A row that takes you somewhere ends in › (rule 20); the row you are in takes you back into the book,
+                    not to another page, so it has none (GR1). */}
+                {state !== 'here' && <Icon name="chevron-right" class="row-go" />}
               </button>
               {done !== null && (
                 <span class="toc-progress" aria-hidden="true">
@@ -382,6 +432,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                   placeKey={placeKey}
                   lookingKey={lookingKey}
                   facts={facts}
+                  numbers={numbers}
                   expanded={expanded}
                   toggle={toggle}
                   choose={choose}

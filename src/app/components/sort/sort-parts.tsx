@@ -9,6 +9,8 @@ import { shownWord, type Outcome, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
 import { levels } from '../../state';
 import { BookTrack } from '../vocab/BookTrack';
+import { FrameSlot } from '../frame/FrameSlot';
+import { undoLabel } from '../../message-words';
 import { SentenceText } from '../vocab/SentenceText';
 
 /** Longer than this, a card's sentence is shown as a piece around the word. */
@@ -17,7 +19,10 @@ const LONG_SENTENCE_CHARS = 120;
 const PIECE_BEFORE = 3;
 const PIECE_WORDS = 7;
 
-/** The top line: what this screen is, a dot per word, the last answer, and Undo (D8: near at hand, away from the thumb). */
+/**
+ * The top line: what this screen is and a dot per word; Undo, named with the word it takes back ("Undo de"), at the end
+ * of the frame's title row (GR3), near at hand and away from the thumb (D8). Greyed out until there is something to undo.
+ */
 export function TopLine({
   label,
   count,
@@ -39,11 +44,20 @@ export function TopLine({
           <i key={i} class={i < done ? 'done' : i === done ? 'now' : undefined} />
         ))}
       </span>
-      {last && <span class="sort-top-last">{last}</span>}
-      <button type="button" class="btn-secondary btn-small sort-undo" data-key="z" aria-keyshortcuts="Z" disabled={onUndo === null} onClick={() => onUndo?.()}>
-        Undo
-        <Key>Z</Key>
-      </button>
+      <FrameSlot name="head-end">
+        <button
+          type="button"
+          class="btn-secondary btn-small sort-undo"
+          data-key="z"
+          aria-keyshortcuts="Z"
+          title={last ?? undefined}
+          disabled={onUndo === null}
+          onClick={() => onUndo?.()}
+        >
+          {last && onUndo ? undoLabel(last) : 'Undo'}
+          <Key>Z</Key>
+        </button>
+      </FrameSlot>
     </div>
   );
 }

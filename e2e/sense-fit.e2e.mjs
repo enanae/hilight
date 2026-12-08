@@ -82,6 +82,6 @@ export async function phoneWordWithoutAnEntryShowsItsPartOfTheTranslation(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-machine') !== null, { message: 'the machine translation', timeout: 8000 });
   const text = await page.evaluate(() => window.__e2e.popup().querySelector('.here-machine').textContent);
   assert.match(text, /^damp/, `the word's part of the translation (${text})`);
-  assert.match(text, /Machine translation/, 'labelled as a machine translation');
+  assert.match(text, /From the sentence translation/, "labelled as coming from the sentence translation");
   await page.close();
 }

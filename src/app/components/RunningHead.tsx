@@ -1,6 +1,6 @@
 /**
  * The top of the reading screen (stories R2 and R4): the book's name in small type, and the shelf it opens. A tap
- * on the name slides down a row of the reader's books over the page (design rule 1), each with how far they are,
+ * on the name slides down a row of the reader's books, which pushes the page down whole (design rule 1: no reflow), each with how far they are,
  * then an "Open an epub" tile and a "More books" tile, which opens the start page and keeps this book's place (DD7):
  * the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
@@ -9,7 +9,7 @@ import { percentOf } from '../percent';
 import { shelfFinished } from '../shelf';
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatCount } from '../format';
 import { closeBook, openShelfBook, reader } from '../actions';
 import { shelfOpen } from '../light-surfaces';
@@ -30,6 +30,21 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const starter = starterOnShelf(shelf.value, language.value);
 
   useEffect(() => () => void (shelfOpen.value = false), []);
+  // The page moves down by the shelf's height while it is open (reading-screen.css, --shelf-h), so the books never
+  // cover the text.
+  useLayoutEffect(() => {
+    const area = root.current?.parentElement;
+    const shelfRow = root.current?.querySelector<HTMLElement>('.shelf');
+    if (!area || !shelfRow || !open || typeof ResizeObserver === 'undefined') return;
+    const place = () => area.style.setProperty('--shelf-h', `${shelfRow.offsetHeight}px`);
+    place();
+    const watcher = new ResizeObserver(place);
+    watcher.observe(shelfRow);
+    return () => {
+      watcher.disconnect();
+      area.style.removeProperty('--shelf-h');
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onClick = (event: MouseEvent) => {

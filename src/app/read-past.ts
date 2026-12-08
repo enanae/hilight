@@ -121,7 +121,7 @@ async function markReadPast(): Promise<void> {
     // The line in Changes keeps the day's other pages: only these words leave it.
     await dropWords(await recorded, previous.map((p) => p.word));
     return back;
-  });
+  }, undefined, { from: UNKNOWN, to: KNOWN });
 }
 
 /** Follow the reader: words opened, and each move forward once the page rests. Returns a stop function. */

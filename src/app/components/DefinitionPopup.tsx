@@ -43,19 +43,18 @@ import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
-import { sentenceWithout, wordFromTranslations } from '../word-by-translation';
 import { sentenceAround } from '../sentence';
 import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
-import { senseFittingTranslation } from '../sense-fit';
-import { knownTranslation, targetLanguage, translate, translationSupport } from '../../translate/translator';
+import { fittingSense } from '../sense-fit';
+import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../sentence-help';
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
-import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
+import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -943,6 +942,10 @@ export function DefinitionPopup() {
               onOpen: () => {
                 if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet('default');
               },
+              onFix: () => {
+                wordTab.value = 'fix';
+                settleSheet('default');
+              },
             }}
           />
         </PopupLayout>
@@ -978,7 +981,7 @@ export function DefinitionPopup() {
 /** The header's word class and dictionary form, for the meaning Here shows. */
 function headClass(popup: DefinitionPopupState, result: LookupResult | null): string {
   const span = pressedWordSpan();
-  const { senses, here } = panelSenses(popup, result, span ? (sentenceWindow(span, language.value)?.sentence ?? null) : null);
+  const { senses, here } = panelSenses(popup, result, span ? sentenceParts(span, language.value) : null);
   const shown = wordClass(entryOf(result), popup.lookup ?? popup.word, senses[here] ?? null);
   return popup.printed === undefined ? shown : shown.split(' · ')[0]!;
 }
@@ -1010,63 +1013,17 @@ function wordMarks(word: string): boolean {
 
 /**
  * The word's meanings and the one Here shows (F1): the reader's own pick; else the one the sentence's translation
- * fits, once the sentence is translated on this device; else the dictionary's first.
+ * fits, once the sentence is translated on this device (sense-fit.ts); else the dictionary's first.
  */
-function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, sentence: string | null): { senses: Sense[]; here: number } {
+function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
   const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
-  if (picked === null && sentence && senses.length > 1) {
-    const to = targetLanguage(lang);
-    const translation = knownTranslation(sentence, lang, to);
-    const fitted = translation === null ? -1 : senseFittingTranslation(senses.map((sense) => sense.text), translation, to);
-    if (fitted >= 0) return { senses, here: fitted };
-  }
+  const translations = picked === null && senses.length > 1 ? knownSentenceTranslations(around, lang) : null;
+  const fitted = translations ? fittingSense(senses.map((sense) => sense.text), translations) : -1;
+  if (fitted >= 0) return { senses, here: fitted };
   return { senses, here: hereIndex(senses, picked) };
-}
-
-/**
- * Translate the word's sentence in the background where this device can without a download or a question, so that
- * Here can show the meaning that fits it (F1).
- */
-function useTranslationAhead(sentence: string | null, from: string): void {
-  useEffect(() => {
-    if (!sentence) return;
-    const to = targetLanguage(from);
-    if (knownTranslation(sentence, from, to) !== null) return;
-    let live = true;
-    void translationSupport(from, to)
-      .then((support) => (live && support === 'ready' ? translate(sentence, from, to) : null))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [sentence, from]);
-}
-
-/**
- * A word with no dictionary entry, read off the on-device translation of its sentence with the word and without it
- * (F1); only where this device translates without a download or a question. Null until then, or when it cannot.
- */
-function useWordByTranslation(span: HTMLElement | null, from: string): string | null {
-  const parts = span ? sentenceParts(span, from) : null;
-  const key = parts ? `${from}\n${parts.sentence}\n${parts.word}` : null;
-  const [found, setFound] = useState<{ key: string; text: string | null } | null>(null);
-  useEffect(() => {
-    if (!parts || !key) return;
-    let live = true;
-    const to = targetLanguage(from);
-    void (async () => {
-      if ((await translationSupport(from, to)) !== 'ready') return;
-      const [whole, without] = await Promise.all([translate(parts.sentence, from, to), translate(sentenceWithout(parts.before, parts.after), from, to)]);
-      if (live) setFound({ key, text: wordFromTranslations(whole, without) });
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [key]);
-  return found && found.key === key ? found.text : null;
 }
 
 /**
@@ -1097,7 +1054,7 @@ function WordPanelBody(props: {
   waiting: Waiting;
   onResize(): void;
   /** The low sheet's one line in place of a tab (LP2): whether its definition is covered, and what its taps do. */
-  low?: { covered: boolean; onShow(): void; onOpen(): void };
+  low?: { covered: boolean; onShow(): void; onOpen(): void; onFix(): void };
   /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
   card?: boolean;
 }) {
@@ -1106,9 +1063,11 @@ function WordPanelBody(props: {
   const entry = entryOf(result);
   const span = pressedWordSpan();
   const shownWindow = span ? sentenceWindow(span, lang) : null;
-  useTranslationAhead(shownWindow?.sentence ?? null, lang);
-  const { senses, here } = panelSenses(popup, result, shownWindow?.sentence ?? null);
-  const machine = useWordByTranslation(result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? span : null, lang);
+  // The sentence, translated where this device can without asking, picks the sense and stands in for a missing entry.
+  const around = span ? sentenceParts(span, lang) : null;
+  const translations = useSentenceTranslations(around, lang);
+  const { senses, here } = panelSenses(popup, result, around);
+  const machine = result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
   if (low) {
@@ -1132,6 +1091,7 @@ function WordPanelBody(props: {
         onOpen={low.onOpen}
         name={forms ? null : name}
         forms={forms}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
       />
     );
   }
@@ -1230,10 +1190,10 @@ function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>
  * What the low line says about the word before its definition (LP2): the reading of a Japanese or Chinese word, and
  * the dictionary form when it is not the word as printed (Spanish vivía: vivir), with that form's reading.
  */
-function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sense: Sense | null): string[] {
+function lowFacts(popup: DefinitionPopupState, result: LookupResult | null, sense: Sense | null): LowFacts {
   const inflected = popup.printed !== undefined;
   const base = inflected ? popup.word : shownLemma(entryOf(result), popup.lookup ?? popup.word, sense);
-  return [popup.reading, base, inflected ? popup.wordReading : undefined].filter((fact): fact is string => !!fact);
+  return { reading: popup.reading || undefined, base: base || undefined, baseReading: (inflected && popup.wordReading) || undefined };
 }
 
 /** What the header says at a chapter's edge (story Q11): "End of chapter II". Placeholder text, for the writer. */

@@ -14,6 +14,10 @@ import { lookupWord } from '../../../dictionary/lookup';
 import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
+import { standsFor } from '../../../vocab/stands-for';
+import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import type { SentenceTranslations } from '../../sense-fit';
+import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
@@ -49,55 +53,51 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
 
 /**
  * The word and its sentence. The definition under the word and the translation under the sentence are covered, each in
- * its own place, until the reader uncovers it (Ane, 8 Dec): the cover shows where the answer will be, so the eye knows
- * where to look, and guessing first stays a choice (D3).
+ * its own place, and one button under them uncovers both (Ane, 8 Dec): the covers show where the answers will be, so
+ * the eye knows where to look, and guessing first stays a choice (D3).
  */
 function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element {
-  const [definitionShown, setDefinitionShown] = useState(false);
-  const [translationShown, setTranslationShown] = useState(false);
+  const [shown, setShown] = useState(false);
+  // The sentence's translation picks the sense that fits it, and stands in when the dictionary has nothing.
+  const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
+  const translations = useSentenceTranslations(around, lang);
   return (
     <>
       <WordHead item={item}>
-        {definitionShown ? (
-          <Definition word={item.word} heading={shownWord(item)} lang={lang} />
-        ) : (
-          <Cover kind="definition" keyName="Space" onShow={() => setDefinitionShown(true)}>
-            Show the definition
-          </Cover>
-        )}
+        {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
       {item.sentence &&
-        (translationShown ? (
+        (shown ? (
           <div class="sort-translation">
             <PhraseTranslation text={item.sentence} noun="sentence" language={lang} onResize={() => {}} compact />
           </div>
         ) : (
-          <Cover kind="translation" keyName="t" onShow={() => setTranslationShown(true)}>
-            Show the translation
-          </Cover>
+          <Cover kind="translation" />
         ))}
+      {!shown && (
+        <div class="sort-show">
+          <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setShown(true)}>
+            Show the definition
+            <Key>Space</Key>
+          </button>
+        </div>
+      )}
     </>
   );
 }
 
-/** A covered answer: a striped block the size of what it hides, in its place, that uncovers it when pressed. */
-function Cover({ kind, keyName, onShow, children }: { kind: 'definition' | 'translation'; keyName: string; onShow(): void; children: string }): JSX.Element {
-  return (
-    <button type="button" class={`sort-cover sort-cover-${kind}`} data-key={keyName} aria-keyshortcuts={keyName === 'Space' ? 'Space' : keyName.toUpperCase()} onClick={onShow}>
-      <span class="sort-cover-label">
-        {children}
-        <Key>{keyName === 'Space' ? 'Space' : keyName.toUpperCase()}</Key>
-      </span>
-    </button>
-  );
+/** A covered answer: a striped block about the size of what it hides, in its place. The button under them uncovers it. */
+function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
+  return <div class={`sort-cover sort-cover-${kind}`} aria-hidden="true" />;
 }
 
 /**
  * The definition, shown only when asked for (D3): looking at it is a choice, not given away. It sits under the word,
  * where the Vocabulary word page and the word panel put a definition.
  */
-function Definition({ word, heading, lang }: { word: string; heading: string; lang: string }): JSX.Element {
+function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null }): JSX.Element {
+  const { word, heading, lang, translations } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
@@ -113,9 +113,9 @@ function Definition({ word, heading, lang }: { word: string; heading: string; la
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok ? (
-        <CardDefinitions lang={lang} entry={result.entry} hide={[]} heading={heading} />
+        <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations)} hide={[]} heading={heading} />
       ) : result.reason === 'not-found' ? (
-        <p class="sort-note">No definition found.</p>
+        <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (
         <>
           <p class="sort-note">Could not reach the dictionary.</p>
@@ -125,5 +125,16 @@ function Definition({ word, heading, lang }: { word: string; heading: string; la
         </>
       )}
     </div>
+  );
+}
+
+/** No dictionary entry: the word read off its sentence's translation when this device made one, else saying so. */
+function NotFound({ fromSentence }: { fromSentence: string | null }): JSX.Element {
+  return fromSentence ? (
+    <p class="practice-def-main">
+      <FromSentence text={fromSentence} />
+    </p>
+  ) : (
+    <p class="sort-note">No definition found.</p>
   );
 }

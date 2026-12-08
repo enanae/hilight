@@ -9,11 +9,33 @@
   --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* --- The running head: the book's name in small type; it opens the shelf. --- */
+/* --- The running head: the book's name in small type; it opens the shelf. ---
+   Layer look A (guidelines GB2): the name sits on the desk tone with no line under it, and the page below is a sheet
+   of paper with a rounded top, drawn as two desk-toned corners hung under the head (as panel-frame.css does). */
 .running-head {
+  --layer-radius: 20px;
   position: relative;
   z-index: var(--z-menu);
   flex: none;
+}
+.running-head::before,
+.running-head::after {
+  content: '';
+  position: absolute;
+  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
+  top: calc(100% + var(--shelf-h, 0px));
+  width: var(--layer-radius);
+  height: var(--layer-radius);
+  pointer-events: none;
+  transition: top var(--dur-panel, 0.2s) ease;
+}
+.running-head::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
+}
+.running-head::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
 
 .running-head-title {
@@ -25,8 +47,7 @@
   height: var(--hl-head-h);
   padding: 0 var(--space-6);
   border: 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--desk);
   color: var(--text-muted);
   font: inherit;
   font-size: var(--text-sm);
@@ -41,16 +62,30 @@
   white-space: nowrap;
 }
 
-/* The shelf slides down over the page from under the name. */
+/* The shelf opens under the name, on the desk tone with it, and pushes the page's paper down instead of covering
+   it (Ane, 8 Dec): the page moves down whole and keeps its lines, so the text still never reflows (design rule 1). */
 .shelf {
   position: absolute;
   top: 100%;
   inset-inline: 0;
   max-height: calc(100dvh - var(--hl-head-h));
   overflow-y: auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-menu);
+  background: var(--desk);
+}
+/* Only while the shelf is open: a transform makes the page a frame for what is fixed inside it, which the page turn
+   and the word's sheet measure against. */
+.reader-content-area {
+  transition: transform var(--dur-panel, 0.2s) ease;
+}
+.running-head.shelf-open ~ .reader-content-area {
+  transform: translateY(var(--shelf-h, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-content-area,
+  .running-head::before,
+  .running-head::after {
+    transition: none;
+  }
 }
 
 .shelf[hidden] {
@@ -133,8 +168,8 @@
   position: relative;
   z-index: var(--z-menu);
   flex: none;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  /* The foot of the page's paper sheet: no line above it (layer look A). */
+  background: var(--bg);
 }
 
 /* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
@@ -726,7 +761,7 @@
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
-  padding: var(--top-row) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--top-row) 0 0;
 }
 /* ‹ Close › at the height of every other Close row (round E): 4 px under it, as in the frame's last row (panel-frame.css).
    The 8 px go above the band instead, so that the panel keeps its height. */
@@ -974,29 +1009,43 @@
   font-size: var(--text-base);
 }
 
-/* Meanings (R8, F1): the dictionary's list, the one Here shows in bold with "here". */
+/* Define (R8, F1; guidelines GB3): each definition a soft button, numbered, in the dictionary's order; the one this
+   page uses has the ink edge of a chosen answer in Practice and "on this page" in ink, not green (colour only means a
+   level). */
 .meanings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
   font-size: var(--text-lg);
+  list-style: none;
+  counter-reset: meaning;
 }
 .meanings-list li {
-  margin-bottom: 4px;
+  counter-increment: meaning;
 }
-.meanings-list li.here {
-  font-weight: 600;
-}
-/* A block, so the list's number stands by its first line, not its last. */
 .meanings-pick {
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  padding: 2px 0;
-  border: none;
-  background: none;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--fill-strong);
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+.meanings-pick::before {
+  content: counter(meaning) '. ';
+}
+.meanings-list li.here > .meanings-pick {
+  background: var(--paper, var(--bg));
+  box-shadow: inset 0 0 0 2px var(--text);
+  font-weight: 600;
 }
 .meanings-pick em {
   color: var(--text-muted);
@@ -1006,11 +1055,12 @@
   display: inline-block;
   margin-left: 6px;
   padding: 0 8px;
-  border: 1px solid var(--known);
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-pill);
-  color: var(--known);
+  color: var(--text);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 600;
+  white-space: nowrap;
   vertical-align: 2px;
 }
 
@@ -1030,13 +1080,15 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A form is a word on the page, wearing its mark, not a button (guidelines GB3): it answers a tap and a hold as a word
+   in the book does. */
+.forms-chips {
+  column-gap: 14px;
+}
 .forms-chip {
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
+  padding: 0;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
 /* Note (R8): the field, ready to type in. */
@@ -1087,7 +1139,22 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px var(--panel-gutter) 12px;
-  border-top: 1px solid var(--border);
+}
+/* The tray (layer look A, guidelines GB3, Ane 8 Dec): the word and its definitions stay on the panel's own tone; the
+   tabs, the level row and ‹ Close › sit on a paper layer with a rounded top, like a tray under the content, with no
+   lines. On a phone's sheet the tray runs down under the home bar. */
+.word-panel > .word-panel-controls {
+  border-radius: 20px 20px 0 0;
+  background: var(--layer-tray);
+}
+.hl-popup-sheet.word-panel > .word-panel-controls {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hl-popup.word-panel:not(.hl-popup-sheet) > .word-panel-controls {
+  border-radius: 20px 20px var(--radius-lg) var(--radius-lg);
+}
+.word-panel > .hl-popup-body-more + .word-panel-controls {
+  box-shadow: none;
 }
 /* A name or a grammar word has no level: its row keeps its room, empty. */
 .word-panel-levels-none {
@@ -1669,6 +1736,80 @@
 }
 .word-panel-low-fact {
   color: var(--text-muted);
+}
+/* The dictionary form after the word, as a dictionary prints it: in ink and in the book's face (WP4). */
+.word-panel-low-base {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+/* The reading over the word, as furigana or pinyin are printed: in ink and large enough to read (WP4). */
+.word-panel-low-word rt,
+.word-panel-low-base rt {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  ruby-position: over;
+}
+.word-panel-low:has(rt) {
+  padding-top: 8px;
+}
+/* The definition takes up to two lines, then ends with three dots (WP5): the sheet grows upwards for it. */
+.word-panel-low-sheet .word-panel-low-row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  /* As tall as a button, so that Show definition fits without the line growing (LP2). */
+  min-height: var(--target-min);
+  align-content: center;
+}
+.word-panel-low-sheet .word-panel-low-gloss {
+  flex: 1 1 12rem;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
+.word-panel-low:has(.word-panel-low-actions-wrap) {
+  flex-wrap: wrap;
+}
+.word-panel-low-actions-wrap {
+  flex: 1 0 100%;
+  cursor: auto;
+}
+.word-panel-low-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0 4px;
+  white-space: nowrap;
+}
+.word-panel-low-actions > .panel-button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+.word-panel-low-actions > .word-panel-low-listen {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-actions > .word-panel-low-listen svg {
+  width: 18px;
+  height: 18px;
+}
+/* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
+.word-panel-low-actions > .word-panel-low-fix {
+  margin-inline-start: 4px;
+}
+@media (max-width: 340px) {
+  .word-panel-low-actions > .panel-button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+.word-panel-low-translation {
+  padding: 2px 0 6px;
 }
 .word-panel-low-show {
   flex: none;
@@ -2340,4 +2481,29 @@ body:has(.message-line) .vertical-foot {
   color: var(--text-muted);
   font: inherit;
   font-size: 11px;
+}
+
+/* Layer look A in the menu (guidelines GB2, lines-compare-menu frame A): the menu is paper, each group a card one
+   tone off it (--layer-card) with the hairlines between its rows kept, the groups parted by a little paper. In
+   column-reverse a group's first row in the list is its bottom row. */
+.desk.tools-menu {
+  padding: 6px;
+  background: var(--paper);
+}
+.desk.tools-menu > .desk-place {
+  background: var(--layer-card);
+}
+.desk.tools-menu > .tools-menu-gap {
+  height: 6px;
+  background: none;
+}
+.desk.tools-menu > .desk-place:first-child,
+.desk.tools-menu > .tools-menu-gap + .desk-place {
+  border-end-start-radius: 10px;
+  border-end-end-radius: 10px;
+}
+.desk.tools-menu > .desk-place:last-child,
+.desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
+  border-start-start-radius: 10px;
+  border-start-end-radius: 10px;
 }

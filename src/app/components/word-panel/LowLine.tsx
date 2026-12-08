@@ -4,6 +4,7 @@
  * A covered definition (Recall, or "Show the definition: When I tap") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
@@ -11,10 +12,34 @@ import { translationShown, type ShownDefinition } from '../../../phrases/definit
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { languageName } from '../../state';
 import { Icon } from '../Icon';
+import { FromSentence } from '../FromSentence';
 import { PickOne } from '../PickOne';
 import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
+import { speak } from './PanelHead';
+import { PhraseTranslation } from '../PhraseTranslation';
+
+/**
+ * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
+ * round, WP4): the reading over the word (Japanese and Chinese), and the dictionary form after it with that form's
+ * reading, when the word as printed is an inflected form.
+ */
+export interface LowFacts {
+  reading?: string;
+  base?: string;
+  baseReading?: string;
+}
+
+/** The row of small buttons under the line (WP2): Listen, Translate the sentence and Fix. */
+export interface LowActions {
+  /** What Listen says: the word as printed. */
+  say: string;
+  /** The sentence around the word, for Translate the sentence; null when there is none. */
+  sentence: string | null;
+  onFix(): void;
+  onResize(): void;
+}
 
 /**
  * What the line offers about names (stories NM2, NM3 and NM5): Name for a word that looks like one, the whole name of
@@ -39,8 +64,8 @@ export function LowLine(props: {
   /** The word as printed, in the book's language `lang`. */
   word: string;
   lang: string;
-  /** The reading and the dictionary form, when the language has them: shown before the definition. */
-  facts: readonly string[];
+  /** The reading and the dictionary form, when the language has them (WP4). */
+  facts: LowFacts;
   result: LookupResult | null;
   sense: Sense | null;
   /** For a word with no entry: its part of the sentence's machine translation, when this device made one. */
@@ -52,8 +77,10 @@ export function LowLine(props: {
   name: LowName | null;
   /** The choice of dictionary form, when the word has two and the line offers no name. */
   forms?: LowForms | null;
+  /** The row of small buttons under the line (WP2). */
+  actions?: LowActions | null;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name, forms = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name, forms = null, actions = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
@@ -63,8 +90,27 @@ export function LowLine(props: {
       <div class="word-panel-low-row">
         {/* It names the sheet, as the heading of the full panel does. */}
         <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
-          {run ?? word}
+          {run === null && facts.reading ? (
+            <ruby>
+              {word}
+              <rt>{facts.reading}</rt>
+            </ruby>
+          ) : (
+            (run ?? word)
+          )}
         </span>
+        {run === null && facts.base && (
+          <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
+            {facts.baseReading ? (
+              <ruby>
+                {facts.base}
+                <rt>{facts.baseReading}</rt>
+              </ruby>
+            ) : (
+              facts.base
+            )}
+          </span>
+        )}
         {run !== null ? (
           // Short, so that the whole name and Ignore all of it fit beside it on a phone.
           <span class="word-panel-low-gloss word-panel-low-fact">a name?</span>
@@ -83,18 +129,46 @@ export function LowLine(props: {
             Show definition
           </button>
         ) : (
-          <span class="word-panel-low-gloss">
-            {facts.length > 0 && (
-              <span class="word-panel-low-fact" lang={lang}>
-                {facts.join(' · ')} ·
-              </span>
-            )}{' '}
-            {lineText(result, sense, machine)}
-          </span>
+          <span class="word-panel-low-gloss">{lineText(result, sense, machine)}</span>
         )}
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
+      {actions && <ActionRow actions={actions} lang={lang} />}
+    </div>
+  );
+}
+
+/**
+ * Listen, Translate the sentence and Fix under the line (WP2): the three things readers said they would miss while
+ * reading, now that the low word panel is the whole word panel. Each is its own press, which does not open the page.
+ * Translate the sentence shows the translation under the row; pressed again, it hides it.
+ */
+function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
+  const [translating, setTranslating] = useState(false);
+  const { say, sentence, onFix, onResize } = actions;
+  useEffect(() => setTranslating(false), [say, sentence]);
+  useEffect(onResize, [translating]);
+  return (
+    <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
+      <div class="word-panel-low-actions">
+        <button type="button" class="panel-button word-panel-low-listen" aria-label="Listen" title="Listen" onClick={() => speak(say, lang)}>
+          <Icon name="play" />
+        </button>
+        {sentence !== null && (
+          <button type="button" class="panel-button" aria-pressed={translating} onClick={() => setTranslating(!translating)}>
+            Translate the sentence
+          </button>
+        )}
+        <button type="button" class="panel-button word-panel-low-fix" onClick={onFix}>
+          Fix
+        </button>
+      </div>
+      {translating && sentence !== null && (
+        <div class="word-panel-low-translation">
+          <PhraseTranslation text={sentence} noun="sentence" onResize={onResize} compact />
+        </div>
+      )}
     </div>
   );
 }
@@ -143,12 +217,13 @@ function NameButton({ name }: { name: LowName }) {
 }
 
 /** The definition, or what stands in its place. Placeholder text, for the writer. */
-function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string {
+function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string | JSX.Element {
   if (sense) return meaningParts(sense.text).gloss;
   if (!result) return 'Looking up…';
   if (!result.ok && result.reason === 'offline') return 'Could not reach the dictionary';
   if (!result.ok && result.reason === 'timeout') return 'The dictionary took too long';
-  return machine ?? 'No definition found';
+  // Read off the sentence translation: one line has room for its icon only, which says where it came from.
+  return machine ? <FromSentence text={machine} short /> : 'No definition found';
 }
 
 /**

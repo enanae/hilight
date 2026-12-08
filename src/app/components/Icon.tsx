@@ -93,6 +93,8 @@ const SHAPES = {
   'chevron-left': <path d="M14.5 6l-6 6 6 6" />,
   'chevron-down': <path d="M6 9.5l6 6 6-6" />,
   'chevron-up': <path d="M6 14.5l6-6 6 6" />,
+  // A level change drawn as before → after, in the message line (GR6).
+  'arrow-right': <path d="M5 12h13.5M13.5 7l5 5-5 5" />,
   // An arrow up and out to the right: the button opens a web page outside the app, in a new tab.
   out: <path d="M7.5 16.5l9-9M9.5 7.5h7v7" />,
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,
@@ -185,6 +187,14 @@ const SHAPES = {
       <rect x="3.25" y="3.25" width="17.49" height="17.49" rx="2.57" />
       <path d="M12 3.25v17.49M3.25 12h17.49" />
       <path d="M12 12h8.75v6.17a2.57 2.57 0 0 1-2.57 2.57h-6.17z" fill="currentColor" fill-opacity=".3" stroke="none" />
+    </>
+  ),
+  // From the sentence translation: a word highlighted in a line of the translation, taken down out of it.
+  'from-sentence': (
+    <>
+      <path d="M3.25 5.5h5.15" />
+      <rect x="10.6" y="2.4" width="10.15" height="6.2" rx="1.9" fill="currentColor" fill-opacity=".14" />
+      <path d="M15.68 11v4.75a2 2 0 0 1-2 2H5.25M8.25 14.75l-3 3 3 3" />
     </>
   ),
   // Fix: a highlighted word and the pencil.

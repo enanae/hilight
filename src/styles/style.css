@@ -816,9 +816,9 @@ input[type='range'] {
   }
 }
 
-/* Contents: the chapters are one card. */
+/* Contents: the chapters are one card, one tone off the paper sheet (layer look A, lines-compare-contents frame A). */
 .toc-list > .toc-entry {
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .toc-list > .toc-entry:first-child {
   border-start-start-radius: var(--radius-lg);
@@ -922,10 +922,6 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
-/* A read entry: dimmed. */
-.toc-entry.read > .toc-row .toc-name {
-  color: var(--text-muted);
-}
 
 /* At the row's end, in grey (open points P3): the entry's pages, the pages left where the reader is, or "Read". */
 .toc-pages {
@@ -3295,4 +3291,47 @@ kbd,
   font-size: var(--text-xl);
   line-height: 1.4;
   color: var(--text);
+}
+
+/* Contents (GR1): before each chapter's name its number, in grey; a chapter read to its end shows an ink tick there. */
+.toc-number {
+  flex: none;
+  min-width: 1.25rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc-number-read {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+}
+
+/*
+ * A definition read off the sentence translation (FromSentence.tsx): ink at the size of the definition it stands in
+ * for, the icon in front of it in the muted colour, and one short muted label under it. In the low word panel's one
+ * line the icon alone says where it came from.
+ */
+.from-sentence {
+  display: block;
+}
+.from-sentence-short {
+  display: inline;
+}
+.from-sentence-text {
+  color: var(--text);
+}
+.from-sentence-icon {
+  color: var(--text-muted);
+  vertical-align: -0.15em;
+  margin-inline-end: 0.35em;
+}
+.from-sentence-label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+  font-weight: 400;
 }

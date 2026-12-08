@@ -25,9 +25,14 @@ interface Props {
   children: ComponentChildren;
   /** An extra class for the column (Sort's wider column). */
   columnClass?: string;
+  /**
+   * On a phone, a low sheet over the page sized to what it holds, with room for the place's Undo in the title row and
+   * a small action before Close (Sort, GR2 and GR3); else a page from under the book's name.
+   */
+  low?: boolean;
 }
 
-export function PracticeFrame({ title, onClose, children, columnClass }: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass, low = false }: Props): JSX.Element {
   // The same choice Modal makes when it opens.
   const [column] = useState(practiceInColumn);
   useEffect(() => {
@@ -38,7 +43,14 @@ export function PracticeFrame({ title, onClose, children, columnClass }: Props):
     };
   }, [column]);
   return (
-    <Modal title={title} class={`practice-content${columnClass ? ` ${columnClass}` : ''}`} columnId="practice-column" place={columnClass ? 'sort' : 'practice'} onClose={onClose}>
+    <Modal
+      title={title}
+      class={['practice-content', columnClass, low && !column && 'frame-low'].filter(Boolean).join(' ')}
+      columnId="practice-column"
+      place={columnClass ? 'sort' : 'practice'}
+      slots={low && !column}
+      onClose={onClose}
+    >
       {children}
       {/* A word held in a dialog opens its strip of levels in there, where it can be pressed (rule 1). */}
       {!column && <LevelRing />}

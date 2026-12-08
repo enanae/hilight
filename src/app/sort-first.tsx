@@ -18,6 +18,8 @@ import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMea
 import { shelf } from './shelf';
 import { Modal } from './components/Modal';
 import { PickOne } from './components/PickOne';
+import { Icon } from './components/Icon';
+import { BEFORE_ROUND } from '../pile/pile';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch } from './input-modality';
 import { titleOf } from './book-titles';
@@ -156,8 +158,16 @@ export function BeforeYouStartPage(): JSX.Element | null {
       onClose={() => asked.answer(null)}
       footer={
         <div class="before-band">
+          {/* The button says what comes next (finding 28): with "I know some", a round of the most common words. */}
           <button type="button" class="btn btn-primary before-open" disabled={knowsSome === null} onClick={() => asked.answer(knowsSome)}>
-            Open the book
+            {knowsSome ? (
+              <>
+                Sort {BEFORE_ROUND} common words
+                <Icon name="chevron-right" class="btn-arrow" />
+              </>
+            ) : (
+              'Open the book'
+            )}
           </button>
         </div>
       }
@@ -182,7 +192,6 @@ export function BeforeYouStartPage(): JSX.Element | null {
           </div>
         )}
       </div>
-      <p class="before-note">Every word is underlined until you mark it. With "I know some", you can mark the most common words as Known all at once.</p>
       {asked.asksTap && (
         <>
           <h3 class="before-heading" id="before-tap">
