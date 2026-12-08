@@ -331,7 +331,8 @@
    their hue. The overlay's box has no size and takes no room; the scroller is its containing block, so it
    scrolls with the text. */
 .hl-phrase-outline,
-.hl-word-fill {
+.hl-word-fill,
+.hl-word-ring {
   position: absolute;
   left: 0;
   top: 0;
@@ -350,6 +351,19 @@
   stroke: none;
   opacity: var(--selection-alpha);
   mix-blend-mode: var(--selection-blend);
+}
+/* A word whose panel closed at a page turn after its Vocabulary word page went back low (word panel story WP9): a
+   thin line in the text colour until the next tap, so the eye finds the word again. */
+.book-content .hl-word-ring svg {
+  max-width: none !important;
+  max-inline-size: none !important;
+  max-height: none !important;
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
 }
 /* One of the phrase's words is open (SL4): the phrase's fill at half strength, the word's own at full. */
 .book-content .hl-phrase-outline-quiet svg {

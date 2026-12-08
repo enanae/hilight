@@ -168,6 +168,12 @@ export function VocabPanel(): JSX.Element {
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-item') ?? [])].find((r) => r.dataset.id === shownPhrase);
     row?.scrollIntoView?.({ block: 'center' });
   }, [open, shownPhrase, kind]);
+  /** The word's page was opened from a computer's word card (WP12), and has not been left since. */
+  const openedFromCard = useRef(false);
+  // Back on the list, the next word opened is the list's.
+  useEffect(() => {
+    if (entries.length === 0) openedFromCard.current = false;
+  }, [entries.length]);
   // The seek last acted on: a seek set just before the panel opens (openVocabularyAt) is acted on once it is open.
   const sought = useRef<typeof seek>(null);
   useEffect(() => {
@@ -191,6 +197,7 @@ export function VocabPanel(): JSX.Element {
     setGoingTo(seek.word);
     // A tap on a word outside the book opens its page too (R18 Q5).
     if (seek.page) setEntry(seek.word);
+    openedFromCard.current = seek.fromCard === true;
   }, [seek, open]);
 
   // Another book's or language's level filter could leave the new list looking empty. Not on mounting:
@@ -512,6 +519,8 @@ export function VocabPanel(): JSX.Element {
         break;
       case 'back':
         if (openPhrase !== null) setOpenPhraseId(null);
+        // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
+        else if (entries.length === 1 && openedFromCard.current) panel.value = null;
         else setEntries(entries.slice(0, -1));
         break;
       case 'close-peek':

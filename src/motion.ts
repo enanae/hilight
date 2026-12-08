@@ -53,7 +53,8 @@ export type LeaveWay = 'down' | 'right';
 
 /** The keyframes for leaving `way`. */
 export function leavingFrames(way: LeaveWay): Keyframe[] {
-  const off = way === 'down' ? '0 100%' : '100% 0';
+  // Past a laptop card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the end.
+  const off = way === 'down' ? '0 100%' : 'calc(100% + 24px) 0';
   return [{ translate: '0 0' }, { translate: off }];
 }
 

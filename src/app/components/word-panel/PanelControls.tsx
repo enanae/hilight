@@ -31,14 +31,15 @@ export function hasForms(lang: string): boolean {
 }
 
 /** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, firstTab, low = false, onBackToBook }: { word: string; marks: boolean; firstTab: string; low?: boolean; onBackToBook?: (() => void) | undefined }) {
+export function PanelControls({ word, marks, firstTab, low = false, page = null, onBackToBook }: { word: string; marks: boolean; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
+  const pageTabs = page ? pageTabsOf(page, firstTab, hasForms(language.value)) : null;
   return (
     <PanelBand
-      tabs={low ? null : hasForms(language.value) ? [firstTab, ...WORD_TABS] : [firstTab, ...WORD_TABS.filter((name) => name !== 'Forms')]}
-      slots={hasForms(language.value) ? undefined : SLOTS.filter((slot) => slot !== 'forms')}
+      tabs={low ? null : pageTabs ? pageTabs.map(([, name]) => name) : hasForms(language.value) ? [firstTab, ...WORD_TABS] : [firstTab, ...WORD_TABS.filter((name) => name !== 'Forms')]}
+      slots={pageTabs ? pageTabs.map(([slot]) => slot) : hasForms(language.value) ? undefined : SLOTS.filter((slot) => slot !== 'forms')}
       level={level}
       marks={marks}
       label="Word level"
@@ -48,6 +49,29 @@ export function PanelControls({ word, marks, firstTab, low = false, onBackToBook
       onBackToBook={onBackToBook}
     />
   );
+}
+
+/** Which tabs the Vocabulary word page that grew from the low word panel has besides its own (WP7). */
+export interface PageTabs {
+  family: boolean;
+  history: boolean;
+}
+
+/**
+ * The tabs of the Vocabulary word page that grew from the low word panel (WP7): Context, Define, Forms, Family, Note
+ * and History. Family only where the language has family data, History only when the word has one, Forms not in
+ * Chinese. Fix is not a tab there: the low word panel's Fix button opens it (WP2).
+ */
+function pageTabsOf(page: PageTabs, firstTab: string, forms: boolean): [WordTab, string][] {
+  return [
+    ['here', firstTab],
+    ['meanings', 'Define'],
+    ...(forms ? [['forms', 'Forms'] as [WordTab, string]] : []),
+    ...(page.family ? [['family', 'Family'] as [WordTab, string]] : []),
+    ['note', 'Note'],
+    // Last: it shows once the history has arrived, and nothing moves when it does (press in place).
+    ...(page.history ? [['history', 'History'] as [WordTab, string]] : []),
+  ];
 }
 
 /** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
@@ -95,7 +119,8 @@ export function PanelBand(props: {
  */
 function PanelTabs({ names, slots: given }: { names: readonly string[]; slots?: readonly WordTab[] | undefined }) {
   const slots = given ?? SLOTS.slice(0, names.length);
-  const current = slots.includes(wordTab.value) ? wordTab.value : 'here';
+  // Fix opened from the low word panel's row is not a tab of the page (WP7): then no tab is pressed.
+  const current = slots.includes(wordTab.value) ? wordTab.value : wordTab.value === 'fix' && !slots.includes('fix') ? null : 'here';
   const onKeyDown = (event: KeyboardEvent) => {
     // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).
     if (current === 'note' && ((event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter') && focusNoteField(event.currentTarget as HTMLElement)) {
@@ -103,20 +128,20 @@ function PanelTabs({ names, slots: given }: { names: readonly string[]; slots?: 
       event.stopPropagation();
       return;
     }
-    const at = slots.indexOf(current);
+    const at = current === null ? 0 : slots.indexOf(current);
     const next = tabKeyTarget(event.key, at, slots.length);
     if (next === null) return;
     // The panel's own keys (arrows step through words) do not see it.
     event.preventDefault();
     event.stopPropagation();
-    wordTab.value = slots[next] ?? current;
+    wordTab.value = slots[next] ?? current ?? 'here';
     const list = event.currentTarget as HTMLElement;
     list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
   return (
     <div class="place-tabs word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
       {slots.map((slot, i) => (
-        <button key={slot} type="button" role="tab" class="place-tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
+        <button key={slot} type="button" role="tab" class="place-tab" aria-selected={slot === current} tabIndex={slot === (current ?? slots[0]) ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
           <TabFace icon={TAB_ICONS[names[i] ?? ''] ?? 'tab-context'} label={names[i] ?? ''} />
         </button>
       ))}

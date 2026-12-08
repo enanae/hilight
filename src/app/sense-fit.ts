@@ -112,14 +112,52 @@ export interface SentenceTranslations {
   to: string;
 }
 
+/** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
+const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
+  noun: ['noun', 'proper noun'],
+  pronoun: ['pronoun'],
+  numeral: ['numeral', 'number'],
+  verb: ['verb'],
+  adjective: ['adjective', 'adjectival noun'],
+  adverb: ['adverb'],
+  determiner: ['determiner', 'adnominal', 'prenoun'],
+  particle: ['particle', 'postposition'],
+  auxiliary: ['auxiliary', 'suffix', 'copula'],
+  // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
+  conjunction: ['conjunction', 'adverb'],
+  interjection: ['interjection'],
+  prefix: ['prefix'],
+  suffix: ['suffix'],
+};
+
+/** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
+function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
+  const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
+  if (!sections) return null;
+  const places = senses.flatMap((sense, i) => (sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
+  return places.length > 0 ? places : null;
+}
+
 /**
- * The sense that fits the word in its sentence, read off the translation; -1 when none does.
+ * The sense that fits the word in its sentence; -1 when nothing tells.
+ * When the language's analyser gave the word's class in this sentence (`wordClass`, see Token.wordClass), only the
+ * senses of that class are weighed, and the first of them is taken when the translation tells no more: Korean 이
+ * before a noun is the determiner "this", not the noun "tooth". Then, read off the translation (when there is one):
  * 1. The word's own words in the translation choose: húmedo is "damp", era is "was" (ser, "to be").
  * 2. A word that turned into no word of its own (or only into "the", "of") does a grammar job: its first grammar
  *    sense (的 in 美味的野草: the particle, not the adjective "bright; clear").
  * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
  */
-export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations): number {
+export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
+  const inClass = placesInClass(senses, wordClass);
+  const places = inClass ?? senses.map((_, i) => i);
+  const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
+  if (fit >= 0) return places[fit]!;
+  return inClass ? inClass[0]! : -1;
+}
+
+/** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
+function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
   if (senses.length === 0) return -1;
   const { whole, own, to } = translations;
   const meanings = senses.map((sense) => sense.text);

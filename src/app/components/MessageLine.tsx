@@ -1,7 +1,8 @@
 /**
  * The message line (style guide part 9, shared parts SP1): one 44 px line just above the bar, panel or band it is
  * about, never inside it. From the far end: ×, a mark for the kind of message, the words, then Undo or another action
- * at the thumb end. With the left-handed setting it runs the other way.
+ * at the thumb end. With the left-handed setting it runs the other way. Every message line also goes with a swipe
+ * sideways, as × puts it away (swipe-away.ts): the word panel's and the tips' did not, the page's toasts did.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { language, levels } from '../state';
@@ -14,7 +15,7 @@ import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
 import { UndoButton } from './UndoButton';
-import type { swipeAway } from './swipe-away';
+import { swipeAway } from './swipe-away';
 
 export type MessageKind = 'word' | 'tip' | 'error' | 'notice';
 
@@ -35,12 +36,11 @@ export interface MessageLineProps {
   tipMark?: ComponentChildren;
   undo?: (event: MouseEvent) => void;
   action?: MessageAction;
-  onClose: (event: MouseEvent) => void;
+  /** × or a swipe sideways put the message away; `event` is ×'s click, none for a swipe. */
+  onClose: (event?: MouseEvent) => void;
   /** The ×'s name: "Dismiss", or "Close tip" for a tip. */
   closeLabel?: string;
   class?: string;
-  /** Moved out of the way by a swipe (swipe-away.ts), and the like. */
-  rest?: ReturnType<typeof swipeAway>;
 }
 
 /** The small mark before the words: the level's "Aa" for a word, the tip's drawing, or an ink "!" for an error. */
@@ -105,7 +105,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
   const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
   const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', reader.vertical?.value === true && 'message-line-vertical', props.class].filter(Boolean).join(' ');
   return (
-    <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...props.rest}>
+    <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...swipeAway(() => onClose())}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
         <Icon name="close" size={16} />
       </button>

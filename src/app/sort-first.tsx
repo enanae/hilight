@@ -12,7 +12,7 @@ import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { readingStarted, sortBeforeReading } from './sort';
-import { languageName, modal, wordSplitting } from './state';
+import { languageName, modal, showsHanja, wordSplitting } from './state';
 import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
 import { shelf } from './shelf';
@@ -63,6 +63,8 @@ export const sortFirstOffered = signal(false);
 export interface BeforeYouStart {
   lang: string;
   asksTap: boolean;
+  /** A Korean book, and the reader has not said whether they read hanja (word parts round, WP2). */
+  asksHanja: boolean;
   answer(knowsSome: boolean | null): void;
 }
 export const beforeYouStart = signal<BeforeYouStart | null>(null);
@@ -99,10 +101,12 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   // On a device with no touch screen a tap does nothing: the row is left out (QM7, R18).
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch();
   if (asksTap) keepTapChoice();
+  const asksHanja = lang.split('-')[0] === 'ko' && showsHanja.peek() === null;
   return new Promise((resolve) => {
     beforeYouStart.value = {
       lang,
       asksTap,
+      asksHanja,
       answer(knowsSome) {
         beforeYouStart.value = null;
         if (modal.peek() === 'before') modal.value = null;
@@ -210,7 +214,30 @@ export function BeforeYouStartPage(): JSX.Element | null {
           </div>
         </>
       )}
-      <p class="before-note">You can change {asked.asksTap ? 'both' : 'this'} later in Settings.</p>
+      {asked.asksHanja && (
+        <>
+          <h3 class="before-heading" id="before-hanja">
+            Do you read hanja?
+          </h3>
+          <div class="before-card">
+            <PickOne
+              labelledBy="before-hanja"
+              value={showsHanja.value}
+              onChange={(reads) => (showsHanja.value = reads)}
+              options={[
+                { value: true, label: 'Yes, I read them' },
+                { value: false, label: 'No' },
+              ]}
+            />
+            {/* What the answer changes, drawn: the word panel's line with and without the hanja. */}
+            <div class="before-samples" lang="ko" aria-hidden="true">
+              <span>후회(後悔)</span>
+              <span>후회</span>
+            </div>
+          </div>
+        </>
+      )}
+      <p class="before-note">You can change {['this', 'both', 'these'][Number(asked.asksTap) + Number(asked.asksHanja)]} later in Settings.</p>
     </Modal>
   );
 }

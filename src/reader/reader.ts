@@ -28,6 +28,7 @@ import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { textBoxAt, textOffsetOf, textOffsets, type TextOffsets } from './text-place';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
+import { notePageTurn } from './page-turns';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -1671,6 +1672,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async pageForward() {
+      notePageTurn();
       if (pages) {
         if (!pages.forward()) await readOn(() => reader.nextSection());
         return;
@@ -1685,6 +1687,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async pageBack() {
+      notePageTurn();
       if (pages) {
         if (!pages.back()) await readOn(() => reader.previousSection());
         return;

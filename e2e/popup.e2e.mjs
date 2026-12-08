@@ -108,6 +108,9 @@ function assertWhole(b, label) {
 
 /** Open the Fix tab's outline tool (story FX3): cut the word, or join it with the word next to it. */
 async function openOutlineTool(page) {
+  // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
+  const fix = await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null);
+  if (!fix) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true, reveal: true });
 }
@@ -137,9 +140,10 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const fix = await phone.evaluate(() => ({
     list: document.querySelector('.hl-popup .fix-row') !== null,
     levels: document.querySelector('.hl-popup .level-band') !== null,
-    tab: document.querySelector('.hl-popup .word-panel-tabs [aria-selected="true"]')?.textContent,
+    tab: document.querySelector('.hl-popup .word-panel-tabs [aria-selected="true"]')?.textContent ?? null,
   }));
-  assert.deepEqual(fix, { list: false, levels: true, tab: 'Fix' }, 'the tool takes the place of the list, in the Fix tab');
+  // Fix is the low word panel's button on a phone (WP2): the page it opens has no Fix tab, so none is pressed.
+  assert.deepEqual(fix, { list: false, levels: true, tab: null }, 'the tool takes the place of the list, with no tab pressed');
   await phone.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await phone.waitFor(() => document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the list' });
 }

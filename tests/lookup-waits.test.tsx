@@ -52,7 +52,7 @@ describe('placeholders while a definition loads', () => {
   });
 
   it('are not shown for an entry this session has already read from the cache', async () => {
-    await putDefinition('es', 'casa', 'wiktionary:5', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:6', ENTRY);
     expect(await isDefinitionCached('es', 'casa')).toBe(true);
     const popup = open();
     expect(popup.querySelector('.hl-ph-line')).toBeNull();
@@ -64,7 +64,7 @@ describe('placeholders while a definition loads', () => {
     const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();
-    await putDefinition('es', 'casa', 'wiktionary:5', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:6', ENTRY);
     await isDefinitionCached('es', 'casa');
     const shown = render(<WordSheet {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
     expect(shown.container.textContent).not.toContain('Looking up the definition…');

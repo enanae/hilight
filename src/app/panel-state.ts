@@ -17,7 +17,7 @@ import { clearPopupUndo, popupUndo } from './popup-undo';
  * The tab slots of a word's panel: Here (or Recall, for a Learning word), Definitions, Forms, Note and Fix (story FX1).
  * A phrase's panel has the first four, named Here (or Recall), Words, Also seen and Note; with Fix picked it shows Here.
  */
-export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix';
+export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix' | 'family' | 'history';
 
 export const wordTab = signal<WordTab>('here');
 

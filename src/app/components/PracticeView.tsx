@@ -29,7 +29,9 @@ import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
-import { type Level, type LookupResult } from '../../types';
+import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
+import { standsFor } from '../../vocab/stands-for';
+import { entryForSentence } from '../sentence-help';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { bookWords, cardSentence } from '../card-sentence';
@@ -81,6 +83,9 @@ interface Undo {
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
+
+/** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
+const FIT_WAIT_MS = 1500;
 
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords }: Props) {
   const lang = language.value;
@@ -273,13 +278,30 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   function look(word: string, fresh = false, background = false): void {
     if (!fresh && lookups.current.has(word)) return;
-    const entry = fresh ? null : peekDefinition(lang, word);
-    lookups.current.set(word, entry ? { ok: true, entry } : null);
+    // Not the entry kept on this device at once: the card waits for the sense that fits its sentence, so that its
+    // right answer does not change under the reader.
+    lookups.current.set(word, null);
     setLooked((n) => n + 1);
-    void lookupWord(lang, word, { fresh, background }).then((result) => {
-      lookups.current.set(word, result);
-      setLooked((n) => n + 1);
-    });
+    void lookupWord(lang, word, { fresh, background })
+      .then(async (result) => (result.ok ? { ...result, entry: await fittedToCardSentence(word, result.entry) } : result))
+      .then((result) => {
+        lookups.current.set(word, result);
+        setLooked((n) => n + 1);
+      });
+  }
+
+  /**
+   * The entry with the sense that fits the card's sentence first, so that every step asks and checks that sense:
+   * Recognise's right answer, Choose, Produce and the definitions shown (的 in its sentence is the particle).
+   */
+  async function fittedToCardSentence(word: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
+    const sentence = await Promise.resolve(sentenceFor(word, lang, chooseSearch.current.signal)).catch(() => null);
+    if (!sentence) return entry;
+    const fitted = entryForSentence(entry, sentence, lang, (key) => standsFor(key, word, lang));
+    // The card does not wait long for it: the translation goes on in the background, for this word's next card.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(entry), FIT_WAIT_MS)));
+    return Promise.race([fitted, late]).finally(() => clearTimeout(timer));
   }
 
   const session = run?.session;

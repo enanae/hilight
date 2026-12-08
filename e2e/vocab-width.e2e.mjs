@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
-/** The panel's own width: its card's 21.25rem at 16 px, and the desk's 12 px gap on each side (laptop-layers.css). */
-const OWN_WIDTH = 364;
+/** The panel's own width: 21.25rem at 16 px. */
+const OWN_WIDTH = 340;
 /** At 1280 px the widest is 48rem (768 px): the book keeps more than its 22.5rem. */
 const WIDEST = 768;
 

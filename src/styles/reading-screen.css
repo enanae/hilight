@@ -869,6 +869,13 @@
 .word-panel > .hl-popup-body > * {
   flex-shrink: 0;
 }
+/* The Vocabulary word page that grew from the low word panel (WP7): Vocabulary's list of every sentence, its chapter
+   heads reaching the panel's edges and wearing the panel's own tone. */
+.word-page-sentences .vt-chapter-head {
+  margin: 0 calc(-1 * var(--panel-gutter));
+  padding-inline: var(--panel-gutter);
+  background: var(--surface);
+}
 
 /* Here: the meaning, the sentence's few words, and Translate pinned at the bottom (R6). */
 .here-view {
@@ -1712,6 +1719,41 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
+.word-panel-low-line {
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--gap-buttons, 8px);
+}
+.word-panel-low-line > .word-panel-low-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* A computer's word card ends its head with Open in Vocabulary (WP12), as the low word panel's line does (WP3). */
+.word-panel-head > .word-panel-open {
+  flex: none;
+  width: 36px;
+  min-height: 36px;
+  margin-inline-start: auto;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-head > .word-panel-open svg {
+  width: 18px;
+  height: 18px;
+}
+/* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
+.word-panel-low-open {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-open svg {
+  width: 18px;
+  height: 18px;
+}
 .word-panel-low-row {
   display: flex;
   align-items: baseline;
@@ -1771,8 +1813,41 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+/* The word's parts (word parts round, WP1): one line of plain text between the line and the buttons, each part in the
+   book's face in ink, its meaning muted after it, "+" between parts. Not a button: readers took pills for the buttons
+   under them (combined check). A row too long for the line is left out by the component, never wrapped. */
+.word-panel-low-parts {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  column-gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: auto;
+  font-size: var(--text-base);
+}
+.word-panel-low-part {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: 5px;
+}
+.word-panel-low-parts .book-lang {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(17px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+.word-panel-low-part-meaning,
+.word-panel-low-part-join {
+  color: var(--text-muted);
+}
+.word-panel-low-part-join {
+  margin-inline-end: 1px;
+}
 /* Listen, Translate the sentence and Fix under the line (WP2), on one line on the smallest phone. */
-.word-panel-low:has(.word-panel-low-actions-wrap) {
+.word-panel-low:has(.word-panel-low-actions-wrap),
+.word-panel-low:has(.word-panel-low-parts) {
   flex-wrap: wrap;
 }
 .word-panel-low-actions-wrap {
@@ -2506,4 +2581,24 @@ body:has(.message-line) .vertical-foot {
 .desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
   border-start-start-radius: 10px;
   border-start-end-radius: 10px;
+}
+
+/* The noun's article before it, its German plural after it, and a Korean word's hanja in brackets (WP4): in ink and in
+   the book's face, as a dictionary prints them. The article is not bold, the word is. */
+.word-panel-low-article {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+  color: var(--text);
+  margin-inline-end: -4px;
+}
+.word-panel-low-hanja {
+  font-weight: 400;
+  margin-inline-start: 1px;
+}
+.word-panel-low-plural {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(15px * var(--book-lang-scale, 1));
+  color: var(--text);
 }

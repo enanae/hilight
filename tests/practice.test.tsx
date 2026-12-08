@@ -99,6 +99,11 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
+/** The session's lookups, and the sense fitting each card's sentence, take a few promise steps to settle. */
+async function lookupsSettle(): Promise<void> {
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
 async function save(words: string[], level: 1 | 2 | 3 | 4 = 1): Promise<void> {
   await vocabulary.set('es', words.map((word) => ({ word, level })));
 }
@@ -115,7 +120,7 @@ function currentWord(): string | null {
 async function start(): Promise<void> {
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^(Start|Warm up) with/ })));
   // Every word of the session is looked up when it starts.
-  await act(async () => {});
+  await lookupsSettle();
 }
 
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')].map((b) => b.textContent!.replace(/^\d\s*/, ''));
@@ -776,7 +781,7 @@ describe('the warm-up (P4)', () => {
     warmUpRequest.value = { ahead, size: 6 };
     modal.value = 'practice';
     await open({}, 'Warm-up');
-    await act(async () => {});
+    await lookupsSettle();
     // Three of the saved words come up, the commonest first; sombrero does not.
     expect(dots()).toHaveLength(3);
     expect(currentWord()).toBe('rabo');

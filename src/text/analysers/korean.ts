@@ -142,8 +142,8 @@ function passedOver(tag: string): boolean {
   return tag.startsWith('E') || tag.startsWith('J') || tag === 'SN';
 }
 
-/** The dictionary form of a word from its morphemes (see the rule at the top of this file); undefined when none can carry it. Kiwi's adapter (korean-kiwi.ts) uses it too. */
-export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
+/** Where a word's dictionary form starts: the morpheme that carries it, and the prefixes before it. */
+function headOf(parts: readonly Morpheme[]): { at: number; prefix: string } {
   let i = 0;
   let prefix = '';
   for (; i < parts.length; i++) {
@@ -156,16 +156,48 @@ export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
       break;
     }
   }
-  const head = parts[i];
+  return { at: i, prefix };
+}
+
+/** After a noun at `at` and the noun suffixes kept on it, the morpheme that turns it into a verb or adjective (공부 + 하): undefined when none does. */
+function verbAfterNoun(parts: readonly Morpheme[], at: number): { j: number; verb: Morpheme | undefined } {
+  let j = at + 1;
+  while (parts[j]?.tag === 'XSN' && !PRODUCTIVE_SUFFIXES.has(parts[j]!.surface)) j++;
+  const next = parts[j];
+  const joinsVerb = next && (VERB_SUFFIXES.has(next.tag) || next.tag === 'VV' || next.tag === 'VA');
+  return { j, verb: joinsVerb ? next : undefined };
+}
+
+/** The dictionary form of a word from its morphemes (see the rule at the top of this file); undefined when none can carry it. Kiwi's adapter (korean-kiwi.ts) uses it too. */
+export function koreanLemma(parts: readonly Morpheme[]): string | undefined {
+  const { at, prefix } = headOf(parts);
+  const head = parts[at];
   if (!head) return undefined;
   if (STEMS.has(head.tag) || VERB_SUFFIXES.has(head.tag)) return `${prefix}${head.surface}다`;
   if (!NOUN_LIKE.has(head.tag)) return prefix + head.surface;
-  let base = prefix + head.surface;
-  let j = i + 1;
-  while (parts[j]?.tag === 'XSN' && !PRODUCTIVE_SUFFIXES.has(parts[j]!.surface)) base += parts[j++]!.surface;
-  const next = parts[j];
-  const joinsVerb = next && (VERB_SUFFIXES.has(next.tag) || next.tag === 'VV' || next.tag === 'VA');
-  return joinsVerb ? `${base}${next.surface}다` : base;
+  const { j, verb } = verbAfterNoun(parts, at);
+  const base = prefix + parts.slice(at, j).map((part) => part.surface).join('');
+  return verb ? `${base}${verb.surface}다` : base;
+}
+
+/** The word class of each Sejong tag that carries a word, as Wiktionary names its sections (see Token.wordClass). */
+const WORD_CLASSES: Record<string, string> = {
+  NNG: 'Noun', NNP: 'Noun', NNB: 'Noun', NNBC: 'Noun', NP: 'Pronoun', NR: 'Numeral',
+  VV: 'Verb', VX: 'Verb', VA: 'Adjective', XSV: 'Verb', XSA: 'Adjective',
+  MAG: 'Adverb', MAJ: 'Conjunction', MM: 'Determiner', IC: 'Interjection',
+};
+
+/**
+ * The class of the word the morphemes make, as the analyser read it in its sentence (Token.wordClass): 이 before a
+ * noun is a determiner ("this"), 그 alone a pronoun ("he"). Undefined when its tags do not say.
+ */
+export function koreanWordClass(parts: readonly Morpheme[]): string | undefined {
+  const { at } = headOf(parts);
+  const head = parts[at];
+  if (!head) return parts.length > 0 && parts.every((part) => part.tag.startsWith('J')) ? 'Particle' : undefined;
+  if (!NOUN_LIKE.has(head.tag)) return WORD_CLASSES[head.tag];
+  const { verb } = verbAfterNoun(parts, at);
+  return WORD_CLASSES[verb ? verb.tag : head.tag];
 }
 
 /**
@@ -304,6 +336,8 @@ function runToken(text: string, printed: readonly LinderaPiece[]): Token {
   if (chopped?.parts) token.parts = chopped.parts;
   const head = misread || chopped ? undefined : koreanHead(pieces.flatMap(morphemes));
   if (head) token.head = normalizeWord(head, 'ko');
+  const wordClass = misread || chopped ? undefined : koreanWordClass(pieces.flatMap(morphemes));
+  if (wordClass) token.wordClass = wordClass;
   return token;
 }
 

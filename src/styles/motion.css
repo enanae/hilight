@@ -30,9 +30,10 @@
     translate: 0 100%;
   }
 }
+/* Past the card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the start. */
 @keyframes hl-arrive-from-right {
   from {
-    translate: 100% 0;
+    translate: calc(100% + 24px) 0;
   }
 }
 @keyframes hl-rise {

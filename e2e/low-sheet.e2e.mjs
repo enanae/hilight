@@ -364,3 +364,157 @@ export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
   assert.ok(after.tabs && !after.low, 'let go: the whole panel');
   samePlace(low.levels, after.levels, 'the levels');
 }
+
+export async function theLineShowsTheArticleTheDictionaryGives(ctx) {
+  // Word panel round (WP4): a noun's article comes from its Wiktionary headword line, kept on the device.
+  const kept = JSON.stringify({ 'es\ncasa': [{ partOfSpeech: 'Noun', genders: ['f'], plural: 'casas', hanja: null }] });
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-head-facts-2', ${JSON.stringify(kept)});` });
+  await page.waitFor(() => /la\s*casa/.test(window.__e2e.popup()?.querySelector('.word-panel-low')?.textContent ?? ''), { message: 'la casa in the line' });
+  const line = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low').textContent);
+  assert.doesNotMatch(line, /casas/, 'a Spanish line shows no plural');
+}
+
+export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx) {
+  // Word panel round (WP9): back low from the page, the panel stays until the reader reads on; then it closes and a
+  // thin ring stays on the word until the next tap.
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const full = await sheet(page);
+  assert.equal(full.low, false, 'dragged up, the page');
+  await page.click(full.toBook.x, full.toBook.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'Back to the book, low again' });
+  await wait(page, 500);
+  assert.equal(await page.evaluate(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') ?? null), null, 'no ring while the panel is open');
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, innerHeight));
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'reading on past the word closes the panel' });
+  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') != null, { message: 'the word keeps a ring' });
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, -innerHeight));
+  await wait(page, 300);
+  const word = await page.wordRect('casa', 0);
+  await page.click(word.x + 200, word.y + 200);
+  await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') == null, { message: 'the next tap takes the ring away' });
+}
+
+export async function thePageShowsEverySentenceAndItsTabs(ctx) {
+  // Word panel round (WP7): the page that grew from the low panel lists every sentence with the word under the one on
+  // screen, and its tabs are Context, Define, Forms, Family (Spanish has families), Note; Fix is the low panel's button.
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.word-page-sentences .vt-sentence-toggle').length > 1, { message: 'every sentence with casa' });
+  const tabs = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].map((t) => t.dataset.label));
+  assert.deepEqual(tabs.slice(0, 5), ['Context', 'Define', 'Forms', 'Family', 'Note']);
+  assert.ok(!tabs.includes('Fix'), 'no Fix tab on the page');
+  const family = await page.buttonCenter('Family');
+  await page.click(family.x, family.y);
+  await page.waitFor(() => /casar/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the family tree of casa' });
+}
+
+export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
+  // Word parts round (WP1, combined check K1): the parts the family file gives, with their meanings, as plain text.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'house', p: ['ca', 'sa'] }, ca: { g: 'pocket' }, sa: { g: 'lamp, light' } },
+    families: {},
+    roots: {},
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-parts') !== null, { message: 'the parts row' });
+  const row = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const box = (el) => el.getBoundingClientRect();
+    const parts = popup.querySelector('.word-panel-low-parts');
+    return {
+      text: parts.textContent.replace(/\s+/g, ' ').trim(),
+      buttons: parts.querySelectorAll('button').length,
+      partsTop: box(parts).top,
+      partsBottom: box(parts).bottom,
+      lineBottom: box(popup.querySelector('.word-panel-low-row')).bottom,
+      actionsTop: box(popup.querySelector('.word-panel-low-actions')).top,
+      oneLine: parts.scrollWidth <= parts.clientWidth + 1 && box(parts).height < 30,
+    };
+  });
+  assert.match(row.text, /ca\s*pocket\s*\+\s*sa\s*lamp/, 'each part with its meaning, joined by +');
+  assert.equal(row.buttons, 0, 'plain text, not buttons');
+  assert.ok(row.partsTop >= row.lineBottom - 1 && row.partsBottom <= row.actionsTop + 1, 'between the line and Listen, Translate the sentence and Fix');
+  assert.ok(row.oneLine, 'on one line');
+  await page.screenshot('/tmp/low-sheet-parts-row.png');
+}
+
+export async function theFamilyTabStartsWithTheWordsParts(ctx) {
+  // Word parts round (WP3, combined check W1): the parts sit at the top of the Family tab as a pick-one row; choosing
+  // one grows the family below from it, and the word itself is left out of that family.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: {
+      casa: { g: 'house', p: ['ca', 'sa'] },
+      ca: { g: 'pocket' },
+      sa: { g: 'lamp, light' },
+      casar: { g: 'to marry' },
+      casita: { g: 'little house' },
+      sal: { g: 'salt' },
+      salero: { g: 'salt shaker' },
+    },
+    families: { casa: ['casar', 'casita'], sa: ['sal', 'salero', 'casa'] },
+    roots: { casar: 'casa', casita: 'casa', sal: 'sa', salero: 'sa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const family = await page.buttonCenter('Family');
+  await page.click(family.x, family.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the parts above the tree' });
+  const relatives = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
+  assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
+  const sa = await page.evaluate(() => {
+    const cell = [...window.__e2e.popup().querySelectorAll('.vb-parts > button')].find((b) => b.textContent.startsWith('sa'));
+    cell.scrollIntoView({ block: 'center' });
+    const box = cell.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  await page.click(sa.x, sa.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
+  assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
+  await page.screenshot('/tmp/family-tab-parts.png');
+}
+
+export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
+  // Word panel round (WP3): the line ends with a button named Open in Vocabulary, which grows the panel into the page.
+  const page = await openCasa(ctx);
+  const open = await page.buttonCenter('Open in Vocabulary', { within: '.hl-popup' });
+  assert.ok(open, 'Open in Vocabulary at the line\'s end');
+  await page.click(open.x, open.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the page, with Back to the book' });
+}
+
+export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {
+  // Word panel round (WP12): the card's Open in Vocabulary opens the word's Vocabulary word page in the right-hand
+  // column, the book staying still; Escape closes Vocabulary and the same word's card opens again.
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card' });
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup() === null && document.querySelector('.vt-word-sheet, .vocab-panel [aria-label="casa"], .vt-sheet') !== null, { message: 'the Vocabulary word page of casa' });
+  await wait(page, 500);
+  await page.screenshot('/tmp/wp12-laptop.png');
+  assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), before, 'the book stays still');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popupLabel?.() === 'Definition of casa' || window.__e2e.popup()?.textContent.includes('house'), { message: 'back on casa, its card open' });
+}

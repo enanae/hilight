@@ -119,13 +119,15 @@ async function selectPhrase(page, phrase) {
   const found = await page.evaluate((text) => {
     const h = window.__e2e;
     const words = h.words();
-    const parts = text.split(/\s+/);
     for (let i = 0; i < words.length; i++) {
       // A phrase given with spaces matches word by word; one without (Japanese) matches joined spans.
+      // Letters only: apostrophes and hyphens (J’ai, Жил-был) sit between the word spans, and books curl them.
+      const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+      const wanted = letters(text);
       let joined = '';
-      for (let j = i; j < words.length && joined.length < text.replace(/\s+/g, '').length; j++) {
-        joined += words[j].textContent;
-        if (joined === text.replace(/\s+/g, '') && (parts.length === 1 || j - i + 1 === parts.length || true)) {
+      for (let j = i; j < words.length && joined.length < wanted.length; j++) {
+        joined += letters(words[j].textContent);
+        if (joined === wanted) {
           words[i].scrollIntoView({ block: 'center' });
           return { first: i, last: j };
         }
@@ -242,8 +244,8 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     // Phrases on this chapter's page.
     const text = spans.map((s) => s.text).join(' ');
     for (const phrase of process.env.FIRST_PAGE_SPANS_ONLY ? [] : [...phrasesWanted]) {
-      const flat = phrase.replace(/\s+/g, '');
-      if (!spans.map((s) => s.text).join('').includes(flat) && !text.includes(phrase)) continue;
+      const letters = (s) => s.replace(/[^\p{L}\p{N}]/gu, '');
+      if (!letters(spans.map((s) => s.text).join('')).includes(letters(phrase))) continue;
       phrasesWanted.delete(phrase);
       const found = await selectPhrase(page, phrase);
       const record = { phrase, chapter };

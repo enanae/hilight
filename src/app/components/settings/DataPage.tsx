@@ -11,7 +11,10 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { analyserFor } from '../../../text/analysers/index';
 import { modelBase } from '../../../translate/model-base';
-import { removeTranslationData, translationDataOnDevice } from '../../../translate/translator';
+import { removeTranslationData, targetLanguage, translationDataOnDevice, translationSupport, type TranslationSupport } from '../../../translate/translator';
+import { FAMILY_LANGUAGES } from '../../../families/families';
+import languageFiles from '../../language-files.json';
+import { canSpeak, listenVoice } from '../word-panel/PanelHead';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { reader } from '../../actions';
@@ -179,6 +182,12 @@ interface Stored {
   get?: () => void;
   /** The language whose data it is, for data of one language. */
   language?: string;
+  /** Whether it works on this device or online: the row's phone or globe; null when it is not there at all. */
+  where: 'device' | 'online' | null;
+  /** Kept in the browser's cache, which the storage bar does not count: listed with its size, out of the bar. */
+  cached?: boolean;
+  /** Not a file (Listen, or translation that only links to Google): no size, never "Not on this device". */
+  service?: boolean;
 }
 
 const MB = 1e6;
@@ -192,20 +201,35 @@ function Downloads(): JSX.Element {
   const [translation, setTranslation] = useState<number | null>(null);
   const [usage, setUsage] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [support, setSupport] = useState<TranslationSupport | null>(null);
+  const [voices, setVoices] = useState<readonly SpeechSynthesisVoice[]>(() => (canSpeak() ? window.speechSynthesis.getVoices() : []));
   const refreshTranslation = () => translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
   useEffect(() => {
     void refreshTranslation();
     void refreshFormTables();
     for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
     void navigator.storage?.estimate?.().then(({ usage: used }) => setUsage(used ?? null), () => setUsage(null));
+    if (!canSpeak()) return;
+    // Browsers list their voices late (Chrome after "voiceschanged").
+    const listVoices = () => setVoices(window.speechSynthesis.getVoices());
+    window.speechSynthesis.addEventListener?.('voiceschanged', listVoices);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', listVoices);
   }, []);
+  useEffect(() => {
+    const from = language.value;
+    void translationSupport(from, targetLanguage(from)).then(setSupport, () => setSupport('none'));
+  }, [language.value]);
 
   // A download not on the device is listed for the language being read only: the others would be a long list of languages.
-  const rows = storedRows(translation, () => void refreshTranslation()).filter((row) => row.bytes > 0 || !row.language || row.language === language.value);
-  const downloads = rows.reduce((sum, row) => sum + row.bytes, 0);
-  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'grey' };
+  const rows = [...storedRows(translation, () => void refreshTranslation()), ...languageRows(language.value, support, voices)].filter(
+    (row) => (row.bytes > 0 && !row.cached) || !row.language || row.language === language.value,
+  );
+  const stored = rows.filter((row) => !row.cached && !row.service);
+  const downloads = stored.reduce((sum, row) => sum + row.bytes, 0);
+  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'grey', where: 'device' };
+  const inBar = usage === null ? stored : [...stored, books];
   const all = usage === null ? rows : [...rows, books];
-  const total = all.reduce((sum, row) => sum + row.bytes, 0);
+  const total = inBar.reduce((sum, row) => sum + row.bytes, 0);
   const manifest = formTablesManifest.value;
 
   async function remove(row: Stored): Promise<void> {
@@ -218,7 +242,7 @@ function Downloads(): JSX.Element {
       {total > 0 && (
         <>
           <div class="storage-bar" aria-hidden="true">
-            {all
+            {inBar
               .filter((row) => row.bytes > 0)
               .map((row) => (
                 <span key={row.key} style={{ width: `${(row.bytes / total) * 100}%`, background: STORAGE_COLOURS[row.colour] }} />
@@ -229,15 +253,21 @@ function Downloads(): JSX.Element {
       )}
       <ul class="storage-rows">
         {all.map((row) => {
-          const missing = row.bytes === 0 && row.key !== 'books';
+          const missing = row.bytes === 0 && row.key !== 'books' && !row.service;
           return (
             <li key={row.key} class={'storage-row' + (missing ? ' storage-row-missing' : '')}>
-              <span class="storage-dot" style={{ background: STORAGE_COLOURS[row.colour] }} aria-hidden="true" />
+              {/* A row outside the bar (kept by the browser, or not a file) has an outlined dot. */}
+              <span
+                class={'storage-dot' + (row.cached || row.service ? ' storage-dot-out' : '')}
+                style={row.cached || row.service ? { borderColor: STORAGE_COLOURS[row.colour] } : { background: STORAGE_COLOURS[row.colour] }}
+                aria-hidden="true"
+              />
               <span class="storage-name">
                 {row.name}
                 {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
               </span>
-              <span class="storage-size">{row.note || missing ? '' : sizeText(row.bytes)}</span>
+              <WhereIcon where={row.where} />
+              <span class="storage-size">{row.note || missing || row.service ? '' : sizeText(row.bytes)}</span>
               {confirming === row.key ? (
                 <span class="storage-confirm">
                   <SmallAction danger label={`Remove ${row.name} for now`} onClick={() => void remove(row)}>
@@ -275,6 +305,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: 'Translation for sentences',
       bytes: translation,
       colour: 'violet',
+      where: 'device',
       note: translation === 0 ? 'Downloads the first time you translate' : undefined,
       remove: async () => {
         await removeTranslationData();
@@ -293,6 +324,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: `${languageName(code)} language pack`,
       bytes: onDevice ? info.sizeMb * MB : 0,
       colour: 'teal',
+      where: 'device',
       note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not be loaded' : undefined,
       remove: () => removeAnalyserFile(code),
       get: state.kind === 'loading' ? undefined : () => setAnalyserEnabled(code, true),
@@ -309,6 +341,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: `${languageName(code)} word forms`,
       bytes,
       colour: 'amber',
+      where: 'device',
       note: load === 'loading' ? `Downloading (${sizeText(size)})` : bytes === 0 && formTablesEnabled(code) ? `Downloads when you open a book in ${languageName(code)}` : undefined,
       remove: async () => {
         setFormTablesEnabled(code, false, reader.book.value ? language.value : undefined);
@@ -318,6 +351,51 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
     });
   }
   return rows;
+}
+
+/** The smaller word lists HiLight fetches for some languages, with what each is for (tools/language-files.mjs). */
+const WORD_LISTS: Record<string, string> = { zh: 'Chinese word counts', th: 'Thai word list' };
+
+/**
+ * The rest of what the language being read uses (Ane, 8 Dec 2026, option A): its smaller files, kept by the
+ * browser, and the two things that may work online: translation, where this device has no translator for the
+ * language and only a link to Google Translate is left, and Listen, where the browser's only voice is online.
+ */
+function languageRows(code: string, support: TranslationSupport | null, voices: readonly SpeechSynthesisVoice[]): Stored[] {
+  const name = languageName(code);
+  const rows: Stored[] = [];
+  const families = (languageFiles.families as Record<string, number>)[code];
+  if (families && FAMILY_LANGUAGES.includes(code)) rows.push({ key: `families-${code}`, language: code, name: `${name} word families`, bytes: families, colour: 'amber', where: 'device', cached: true });
+  const words = (languageFiles.words as Record<string, number>)[code];
+  if (words && WORD_LISTS[code]) rows.push({ key: `words-${code}`, language: code, name: WORD_LISTS[code], bytes: words, colour: 'teal', where: 'device', cached: true });
+  if (support === 'none') {
+    rows.push({ key: `translate-${code}`, language: code, name: `Translation of ${name} sentences`, note: 'A link to Google Translate', bytes: 0, colour: 'violet', where: 'online', service: true });
+  }
+  if (canSpeak()) {
+    const voice = listenVoice(code, voices);
+    rows.push({
+      key: `listen-${code}`,
+      language: code,
+      name: 'Listen',
+      note: voice ? (voice.localService ? `${voice.name}, a voice on this ${deviceNoun()}` : `${voice.name}, an online voice`) : `No ${name} voice on this ${deviceNoun()}`,
+      bytes: 0,
+      colour: 'grey',
+      where: voice ? (voice.localService ? 'device' : 'online') : null,
+      service: true,
+    });
+  }
+  return rows;
+}
+
+/** A row's phone or globe: whether that part works on this device or online. */
+function WhereIcon({ where }: { where: Stored['where'] }): JSX.Element {
+  if (!where) return <span class="storage-where" />;
+  const label = where === 'device' ? `Works on this ${deviceNoun()}` : 'Works online';
+  return (
+    <span class="storage-where" role="img" aria-label={label} title={label}>
+      {where === 'device' ? <DeviceSmall /> : <GlobeSmall />}
+    </span>
+  );
 }
 
 /** Where the word forms come from and their licences, as the licences ask. */
@@ -376,6 +454,9 @@ function MoreAboutEach(): JSX.Element {
         once a day that HiLight was opened, so I can see whether anyone uses it. That is all it sends: not who you are, what you read,
         your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing is sent when
         your browser asks sites not to track it.
+      </p>
+      <p>
+        {`Listen uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word goes to the company that runs that voice. The Downloads list shows which voice is used.`}
       </p>
       <p>HiLight itself, its font and its language packs come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
       <p>

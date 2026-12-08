@@ -33,6 +33,8 @@ import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { percentText } from '../../percent';
 import { pointsWithMouse, pressWord } from '../../input-modality';
+import { familyParts, type PartChoice } from '../../../families/word-parts';
+import { showsHanja } from '../../state';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
@@ -79,17 +81,25 @@ const NOTHING: Look = { word: null, more: false };
 export function FamilyTree({ data, word, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
+  const parts = familyParts(data, word, showsHanja.value === true);
+  const ownFamily = familyOf(data, word);
+  // A word with no family of its own starts on the first part that has one (WP3).
+  const firstPart = ownFamily ? null : (parts?.find((part) => part.family)?.family ?? null);
+  const [part, setPart] = useState<PartChoice['family']>(firstPart);
   useEffect(() => {
     setTrail([]);
     setLook(NOTHING);
+    setPart(firstPart);
   }, [word, data]);
 
-  const centre = trail.at(-1) ?? { word };
-  const family = familyOf(data, centre.word, centre.syllable);
+  const centre = trail.at(-1) ?? (part ? { word: part.word, syllable: part.syllable } : { word });
+  // The entry's word is left out of a family grown from one of its parts: it is the word the reader is looking at.
+  const found = familyOf(data, centre.word, centre.syllable);
+  const family = found && centre.word !== word ? { ...found, relatives: found.relatives.filter((r) => r.word !== word) } : found;
   // Met words come first, but a word marked here keeps its circle: the circle a click set a level on stays under the
   // pointer (R17: it jumped to the top of the ring). The order is kept for each centre while the tree is open.
   const metThen = useRef(new Map<string, Set<string>>());
-  if (!family) return <NoFamily text="No family is known for this word." />;
+  if (!family || family.relatives.length === 0) return <NoFamily text="No family is known for this word." />;
   const centreKey = `${centre.word}\u0000${centre.syllable ?? ''}`;
   let metAtFirst = metThen.current.get(centreKey);
   if (!metAtFirst) {
@@ -98,6 +108,13 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
   }
   const seen = metAtFirst;
   const { circles, rest } = arrange(family.relatives, (w) => seen.has(w));
+
+  const choosePart = (chosen: PartChoice['family']) => {
+    setTrail([]);
+    setLook(NOTHING);
+    // The part whose family is the word's own grows the tree around the word itself, as before.
+    setPart(chosen && ownFamily && chosen.key === ownFamily.key ? null : chosen);
+  };
 
   const recentre = (next: Centre) => {
     setTrail((steps) => [...(steps.length === 0 ? [{ word }] : steps), next]);
@@ -110,6 +127,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 
   return (
     <section class="vb-entry-section vb-family" lang={language}>
+      {parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />}
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
         family={family}
@@ -148,6 +166,25 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * The word's parts above the tree (story WP3): a pick-one row, the chosen part the one the family below grows from.
+ * A part no other word shares shows greyed out.
+ */
+function PartsRow({ parts, language, current, onChoose }: { parts: PartChoice[]; language: string; current: string; onChoose: (family: PartChoice['family']) => void }): JSX.Element {
+  return (
+    <div class="joined-row vb-parts" role="group" aria-label="Parts of the word">
+      {parts.map((part, i) => (
+        <button key={i} type="button" aria-pressed={part.family?.key === current} disabled={!part.family} onClick={() => onChoose(part.family)}>
+          <span class="vb-part-text book-lang" lang={language}>
+            {part.text}
+          </span>
+          {part.under && <span class="vb-part-under">{part.under}</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 

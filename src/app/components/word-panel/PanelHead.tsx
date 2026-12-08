@@ -5,6 +5,7 @@
  * Undo, or the chapter's edge ("End of chapter II"), beside the grab handle.
  * The row is 40 px tall whatever it says, so the panel never changes height.
  */
+import { Icon } from '../Icon';
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
@@ -13,11 +14,24 @@ import { clearPopupUndo, popupUndo } from '../../popup-undo';
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
 
+/**
+ * The voice that reads a language aloud: one on this device when there is one, since an online voice (Chrome's
+ * "Google" voices on a computer) sends the text to its maker. Settings, Data, "Downloads" says which kind is used.
+ * Null when the browser has no voice for the language, or has not listed its voices yet.
+ */
+export function listenVoice(lang: string, voices: readonly SpeechSynthesisVoice[] = canSpeak() ? window.speechSynthesis.getVoices() : []): SpeechSynthesisVoice | null {
+  const code = lang.toLowerCase().split('-')[0]!;
+  const matching = voices.filter((voice) => voice.lang.toLowerCase().replace('_', '-').split('-')[0] === code);
+  return matching.find((voice) => voice.localService && voice.default) ?? matching.find((voice) => voice.localService) ?? matching.find((voice) => voice.default) ?? matching[0] ?? null;
+}
+
 /** Read the word aloud in its language, stopping anything read before. */
 export function speak(text: string, lang: string): void {
   if (!canSpeak()) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
+  const voice = listenVoice(lang);
+  if (voice) utterance.voice = voice;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
 }
@@ -83,14 +97,15 @@ export function PanelMessage() {
         },
       })}
       onClose={(event) => {
-        keepFocusInPanel(event);
+        if (event) keepFocusInPanel(event);
         message.dismiss();
       }}
     />
   );
 }
 
-export function PanelHead({ heading, say, lang, wordClass }: { heading: ComponentChildren; say: string; lang: string; wordClass: string }) {
+/** `onOpenVocabulary`: a computer's word card (WP12) ends its head with Open in Vocabulary, as the low word panel's line does. */
+export function PanelHead({ heading, say, lang, wordClass, onOpenVocabulary }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; onOpenVocabulary?: (() => void) | undefined }) {
   return (
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
@@ -100,6 +115,11 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
         </button>
       )}
       {wordClass && <span class="word-panel-class">{wordClass}</span>}
+      {onOpenVocabulary && (
+        <button type="button" class="panel-button word-panel-open" aria-label="Open in Vocabulary" title="Open in Vocabulary" onClick={onOpenVocabulary}>
+          <Icon name="vocabulary" />
+        </button>
+      )}
     </div>
   );
 }

@@ -8,7 +8,6 @@ import { answer, overdueRequest, putAway, type Request } from '../requests';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
-import { swipeAway } from './swipe-away';
 import { pageSaid, say } from '../announce';
 
 /**
@@ -226,7 +225,6 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
               detail={actionInSlip.detail}
               action={{ label: actionInSlip.label, run: () => actionInSlip.act() }}
               onClose={() => dismissAction(actionInSlip)}
-              rest={swipeAway(() => dismissAction(actionInSlip))}
             />
           )}
         </div>
@@ -263,7 +261,6 @@ function ToastLine({ toast }: { toast: Toast }) {
       change={toast.change}
       {...(toast.kind === 'undo' && { undo: () => undo(toast) })}
       onClose={gone}
-      rest={swipeAway(gone)}
     />
   );
 }

@@ -26,6 +26,8 @@ export interface WordInSentence {
   before: string;
   word: string;
   after: string;
+  /** The word's class in this sentence, where the language's analyser gives one (Token.wordClass). */
+  wordClass?: string;
 }
 
 /** The sentence cut at the first word whose key `matches`; null when no word of it does. */
@@ -38,7 +40,8 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .slice(from, to)
       .map((token) => token.text)
       .join('');
-  return { sentence, before: text(0, at), word: tokens[at]!.text, after: text(at + 1) };
+  const { text: word, wordClass } = tokens[at]!;
+  return { sentence, before: text(0, at), word, after: text(at + 1), ...(wordClass && { wordClass }) };
 }
 
 /**
@@ -49,18 +52,31 @@ export function useSentenceTranslations(around: WordInSentence | null, from: str
   const to = targetLanguage(from);
   const key = around ? `${around.before}\u0000${around.word}\u0000${around.after}` : null;
   useEffect(() => {
-    if (!around) return;
-    let live = true;
-    void (async () => {
-      if ((await translationSupport(from, to)) !== 'ready' || !live) return;
-      const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
-      if (live && !trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
-    })().catch(() => {});
-    return () => {
-      live = false;
-    };
+    if (around) void translateAround(around, from).catch(() => {});
   }, [key, from, to]);
   return knownSentenceTranslations(around, from);
+}
+
+/**
+ * Translate the sentence and find the word's part of it, where this device can without a download or a question; the
+ * results stay on the page for knownSentenceTranslations. Null where it cannot.
+ */
+export async function translateAround(around: WordInSentence, from: string): Promise<SentenceTranslations | null> {
+  const to = targetLanguage(from);
+  if ((await translationSupport(from, to)) !== 'ready') return null;
+  const [whole, word] = await Promise.all([translate(around.sentence, from, to), translateWord(around.before, around.word, around.after, from, to)]);
+  if (!trusted(word, whole)) await translate(sentenceWithout(around.before, around.after), from, to);
+  return knownSentenceTranslations(around, from);
+}
+
+/**
+ * The entry with the sense that fits the word in `sentence` first (entryFittingSentence), once the sentence is
+ * translated where this device can; the entry itself where it cannot, or when the word is not in the sentence.
+ */
+export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
+  const around = sentence ? splitAtWord(sentence, lang, matches) : null;
+  if (!around) return entry;
+  return entryFittingSentence(entry, await translateAround(around, lang).catch(() => null), around.wordClass);
 }
 
 const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();
@@ -89,17 +105,18 @@ export function wordFromSentence(translations: SentenceTranslations | null): str
 }
 
 /**
- * The entry with the sense its sentence's translation fits moved first; the entry itself when none fits. The word's own
+ * The entry with the sense that fits the word in its sentence moved first (fittingSense: of its analysed class, read
+ * off its sentence's translation); the entry itself when none fits. The word's own
  * senses and its dictionary form's are weighed together: "era" in "la letra era elegante" is "was", so ser's "to be"
  * comes first, before the noun "era, age"; the other senses of ser stay under ser.
  */
-export function entryFittingSentence(entry: DictionaryEntry, translations: SentenceTranslations | null): DictionaryEntry {
-  if (!translations) return entry;
+export function entryFittingSentence(entry: DictionaryEntry, translations: SentenceTranslations | null, wordClass?: string | null): DictionaryEntry {
+  if (!translations && !wordClass) return entry;
   const own = entry.definitions.filter((d) => !d.formOf);
   const lemma = (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf);
   const senses = [...own, ...lemma];
   if (senses.length < 2) return entry;
-  const fitted = fittingSense(senses, translations);
+  const fitted = fittingSense(senses, translations, wordClass);
   if (fitted <= 0 || (own.length === 0 && fitted === 0)) return entry;
   const first = senses[fitted]!;
   const firstOf = (list: Definition[]) => [first, ...list.filter((d) => d !== first)];

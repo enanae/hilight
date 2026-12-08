@@ -13,7 +13,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, analyserStates, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
+import { LANGUAGES, analyserStates, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
 import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -40,6 +40,10 @@ function extraMemoryNote(extraMb: number): string {
 }
 const KOREAN_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ko', 'kiwi') - languagePackMemoryMb('ko', 'small'));
 const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
+const HANJA_OPTIONS = [
+  { value: 'yes', label: 'show' },
+  { value: 'no', label: "don't show" },
+] as const;
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
   { value: 'zhuyin', label: 'Zhuyin' },
@@ -126,7 +130,15 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               value={koreanWordData.value}
               onChange={(v) => (koreanWordData.value = v)}
             />{' '}
-            language pack.
+            language pack, and{' '}
+            <InkPill
+              name="Hanja behind Korean words"
+              question="Should the word panel show the hanja behind Korean words?"
+              options={HANJA_OPTIONS}
+              value={showsHanja.value === true ? 'yes' : 'no'}
+              onChange={(v) => (showsHanja.value = v === 'yes')}
+            />{' '}
+            the hanja behind Korean words.
           </>
         )}
         {language.value === 'ja' && (

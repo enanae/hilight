@@ -171,6 +171,8 @@ function overlay(className: string, pad: number, radius: number): Overlay {
 const phraseOverlay = overlay(OUTLINE_CLASS, PAD_PX, RADIUS_PX);
 // Its own class, not the phrase's: tests and the reader's helpers count the phrase's.
 const wordOverlay = overlay('hl-word-fill', PAD_PX, RADIUS_PX);
+// The thin ring left on a word whose panel closed at a page turn (word panel story WP9), so the eye finds it again.
+const ringOverlay = overlay('hl-word-ring', PAD_PX, RADIUS_PX);
 // Further out and rounder than the word's fill inside it, as the mockup draws it.
 const guessOverlay = overlay(`${OUTLINE_CLASS} hl-name-guess`, 6, 9);
 
@@ -205,6 +207,16 @@ function showWordFillIfAlone(): void {
 export function drawWordFill(first: HTMLElement, last: HTMLElement): void {
   draw(wordOverlay, first, last);
   showWordFillIfAlone();
+}
+
+/** Draw the thin ring around a word whose panel just closed at a page turn (WP9), replacing the one before. */
+export function drawWordRing(first: HTMLElement, last: HTMLElement): void {
+  draw(ringOverlay, first, last);
+}
+
+/** Remove the ring a page turn left on a word. */
+export function clearWordRing(): void {
+  clear(ringOverlay);
 }
 
 /** Remove the fill of the word in focus. */

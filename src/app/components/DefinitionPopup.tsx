@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { pageTurns } from '../../reader/page-turns';
 import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside } from '../side-panel';
 import { lowPanelDrawn } from '../foot-margin';
@@ -9,11 +10,12 @@ import { peekLookup, printedForLookup } from '../../dictionary/cached-lookup';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
 import type { DictionaryEntry, LookupResult } from '../../types';
+import { KNOWN } from '../../types';
 import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
+import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
@@ -55,6 +57,9 @@ import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phras
 import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
+import { useHeadFacts } from './word-panel/use-head-facts';
+import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
+import { useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
@@ -607,6 +612,8 @@ export function DefinitionPopup() {
       pendingTap = null;
       frame ||= requestAnimationFrame(() => {
         frame = 0;
+        // Back from the page (WP9): reading on past the word closes the panel, as a page turn does.
+        if (cameBack.current !== null && wordOutOfSight()) return closeLeavingRing();
         if (asSheet()) return;
         // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
         if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
@@ -729,6 +736,34 @@ export function DefinitionPopup() {
   useBackCloses(surface !== null && asSheet(), close);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
   useBackCloses(lowFits && popup !== null && sheetHeight === 'large', () => settleSheet('low'));
+
+  /** The word is above the screen's top or under the sheet's top. */
+  const wordOutOfSight = () => {
+    const word = liveRect();
+    const top = element.current?.getBoundingClientRect().top ?? visibleArea().bottom;
+    return word !== null && (word.bottom < roomBetweenBars(visibleArea()).top || word.top > top);
+  };
+
+  // Back from the page to the low panel (WP9): the first page turn after that closes the panel and leaves a thin ring
+  // on the word, as does a scroll that takes the word out of sight.
+  const wasHeight = useRef<{ anchor: unknown; height: SheetHeight } | null>(null);
+  const cameBack = useRef<unknown>(null);
+  useEffect(() => {
+    const anchor = surface?.anchor ?? null;
+    const before = wasHeight.current;
+    if (!anchor || !popup || !lowFits) cameBack.current = null;
+    else if (before?.anchor !== anchor) cameBack.current = null;
+    else if (before.height === 'large' && sheetHeight === 'low') cameBack.current = anchor;
+    wasHeight.current = anchor ? { anchor, height: sheetHeight } : null;
+  }, [surface?.anchor, sheetHeight, popup !== null, lowFits]);
+  useEffect(() => {
+    let turns = pageTurns.peek();
+    return pageTurns.subscribe((now) => {
+      if (now === turns) return;
+      turns = now;
+      if (cameBack.current !== null) closeLeavingRing();
+    });
+  }, [surface?.anchor]);
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
@@ -855,6 +890,12 @@ export function DefinitionPopup() {
       }),
     [],
   );
+
+  // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
+  // the page is open, so that a word looked up in passing costs no fetch.
+  const pageWord = popup !== null && lowFits && placement?.sheet && sheetHeight === 'large' && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
+  const extras = usePageExtras(language.value, pageWord, null);
+  const page = pageWord !== null ? { word: pageWord, extras } : null;
 
   if (!surface) return null;
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
@@ -987,6 +1028,7 @@ export function DefinitionPopup() {
               say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
               lang={language.value}
               wordClass={headClass(popup, result)}
+              onOpenVocabulary={placement && !placement.sheet ? openCardInVocabulary : undefined}
             />
           }
           corner={handle}
@@ -997,10 +1039,11 @@ export function DefinitionPopup() {
               marks={wordMarks(popup.word)}
               firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'}
               onBackToBook={placement?.sheet && lowFits ? () => settleSheet('low') : undefined}
+              page={placement?.sheet && lowFits ? { family: extras.families !== null, history: extras.history !== null } : null}
             />
           }
         >
-          <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} />
+          <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} page={page} />
         </PopupLayout>
       )}
       {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
@@ -1044,16 +1087,16 @@ function wordMarks(word: string): boolean {
 }
 
 /**
- * The word's meanings and the one Here shows (F1): the reader's own pick; else the one the sentence's translation
- * fits, once the sentence is translated on this device (sense-fit.ts); else the dictionary's first.
+ * The word's meanings and the one Here shows (F1): the reader's own pick; else the one that fits the word in its
+ * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
+ * (sense-fit.ts); else the dictionary's first.
  */
 function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const entry = entryOf(result);
   const senses = [...wordSenses(entry, popup.gloss, popup.senses), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
-  const translations = picked === null && senses.length > 1 ? knownSentenceTranslations(around, lang) : null;
-  const fitted = translations ? fittingSense(senses, translations) : -1;
+  const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
   if (fitted >= 0) return { senses, here: fitted };
   return { senses, here: hereIndex(senses, picked) };
 }
@@ -1089,8 +1132,10 @@ function WordPanelBody(props: {
   low?: { covered: boolean; onShow(): void; onOpen(): void; onFix(): void };
   /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
   card?: boolean;
+  /** The Vocabulary word page that grew from the low word panel (WP7): its word and what its extra tabs show. */
+  page?: { word: string; extras: PageExtras } | null;
 }) {
-  const { popup, result, waiting, onResize, low, card = false } = props;
+  const { popup, result, waiting, onResize, low, card = false, page = null } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -1102,6 +1147,13 @@ function WordPanelBody(props: {
   const machine = result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
+  // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
+  // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
+  const lowSense = low ? (senses[here] ?? null) : null;
+  const lowBase = low ? lowFacts(popup, result, lowSense).base : undefined;
+  const head = useHeadFacts(lang, low && result?.ok ? (lowBase ?? entry?.word ?? null) : null, lowSense?.partOfSpeech || null);
+  // The parts row (WP1): not for a word the reader knows, whose parts they need no help with.
+  const parts = useWordParts(lang, low && result?.ok && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1110,11 +1162,12 @@ function WordPanelBody(props: {
     // A single guessed name's Ignore is beside the levels now (R18 Q7): it leaves the line to the forms.
     const nameFirst = name !== null && name.kind !== 'word';
     const forms = nameFirst ? null : lineForms(popup, entry);
+    const facts = lowFacts(popup, result, sense);
     return (
       <LowLine
         word={popup.joined ?? printed}
         lang={lang}
-        facts={lowFacts(popup, result, sense)}
+        facts={{ ...facts, ...head }}
         result={result}
         sense={sense}
         machine={machine}
@@ -1124,6 +1177,7 @@ function WordPanelBody(props: {
         name={forms ? null : name}
         forms={forms}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
+        parts={parts}
       />
     );
   }
@@ -1148,33 +1202,40 @@ function WordPanelBody(props: {
       return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
-    default: {
-      const covered = recall.value;
-      if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
-        return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
-      }
-      // The card's name line (NM6), for a whole name of several words: a single word's Ignore is beside the levels.
-      const offer = card && name?.kind === 'run' ? name : null;
-      return (
-        <>
-          {offer && <CardNameLine name={offer} lang={lang} />}
-          <HereView
-            key={`${popup.anchor.left},${popup.anchor.top}`}
-            word={printed}
-            result={result}
-            sense={senses[here] ?? null}
-            index={here}
-            window={shownWindow}
-            waiting={waiting}
-            like={likeAround(span)}
-            machine={machine}
-            marked={markedLine(lang, popup.word)}
-            onResize={onResize}
-          />
-        </>
-      );
-    }
+    case 'family':
+      if (page?.extras.families) return <PageFamily data={page.extras.families} word={page.word} language={lang} />;
+      break;
+    case 'history':
+      if (page?.extras.history) return <PageHistory history={page.extras.history} word={page.word} language={lang} />;
+      break;
   }
+  // Context, and a Family or History tab picked for a word that has none.
+  const covered = recall.value;
+  if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
+    return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
+  }
+  // The card's name line (NM6), for a whole name of several words: a single word's Ignore is beside the levels.
+  const offer = card && name?.kind === 'run' ? name : null;
+  return (
+    <>
+      {offer && <CardNameLine name={offer} lang={lang} />}
+      <HereView
+        key={`${popup.anchor.left},${popup.anchor.top}`}
+        word={printed}
+        result={result}
+        sense={senses[here] ?? null}
+        index={here}
+        window={shownWindow}
+        waiting={waiting}
+        like={likeAround(span)}
+        machine={machine}
+        marked={markedLine(lang, popup.word)}
+        onResize={onResize}
+      />
+      {/* Not under a test card the reader uncovered: Translate the sentence stays where Show definition was (press in place). */}
+      {page && !(covered && covered.word === popup.word && covered.anchor === popup.anchor) && <PageSentences word={popup.word} language={lang} />}
+    </>
+  );
 }
 
 /**

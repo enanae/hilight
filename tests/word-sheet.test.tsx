@@ -1,6 +1,7 @@
 /**
- * A word opened from Vocabulary (stories VT6, VT15): In context one sentence at a time, Other forms as a conjugation
- * table, Back to list (no stepping to the words before and after it: Ane, 8 Dec).
+ * A word opened from Vocabulary (stories VT6, VT15; Context tab option C, 8 Dec): Context as one list of the book's
+ * sentences, Other forms as a conjugation table, History only for a word with a history, Back to list (no stepping to
+ * the words before and after it: Ane, 8 Dec).
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,14 @@ import { forms } from '../src/phrases/forms';
 import type { Book } from '../src/types';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
+// Only hacer has a history here.
+vi.mock('../src/dictionary/word-history', () => ({
+  keptHistory: () => undefined,
+  fetchWordHistory: async (_language: string, word: string) =>
+    word === 'hacer'
+      ? { kind: 'found', groups: [{ history: { first: 'From Latin facere.', more: true, steps: [{ language: 'Latin', word: 'facere' }], parts: [] }, partsOfSpeech: [] }] }
+      : { kind: 'none' },
+}));
 vi.mock('../src/forms/paradigms', async () => {
   const actual = await vi.importActual<typeof import('../src/forms/paradigms')>('../src/forms/paradigms');
   const text = [
@@ -50,16 +59,35 @@ function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | 
 afterEach(cleanup);
 
 describe('In context', () => {
-  it('shows one sentence at a time with the form met marked, "1 of 2", and steps with the arrows', async () => {
+  it('lists every sentence once, the form met marked, the first open with Open in book; a tap opens or closes one', async () => {
     forms.learn('es', 'cantaba', 'cantar');
-    sheet({ book: bookOf(['Ella cantaba sola. Nadie oía.', 'Quiero cantar contigo.']) });
-    await screen.findByText('1 of 2');
-    expect(document.querySelector('.vt-sentence')?.textContent).toBe('Ella cantaba sola.');
+    const onReadThere = vi.fn();
+    sheet({ book: bookOf(['Ella cantaba sola. Nadie oía.', 'Quiero cantar contigo.']), onReadThere });
+    await waitFor(() => expect(document.querySelectorAll('.vt-sentence')).toHaveLength(2));
+    expect([...document.querySelectorAll('.vt-sentence')].map((s) => s.textContent)).toEqual(['Ella cantaba sola.', 'Quiero cantar contigo.']);
     expect(document.querySelector('.vt-sentence .vb-met')?.textContent).toBe('cantaba');
-    expect(screen.getByRole('button', { name: 'Previous sentence' })).toHaveProperty('disabled', true);
-    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }));
-    await screen.findByText('2 of 2');
-    expect(document.querySelector('.vt-sentence')?.textContent).toBe('Quiero cantar contigo.');
+    // No stepper and no second list of the same sentences.
+    expect(screen.queryByRole('button', { name: 'Next sentence' })).toBeNull();
+    expect(screen.queryByText(/of 2/)).toBeNull();
+    const toggles = [...document.querySelectorAll<HTMLButtonElement>('.vt-sentence-toggle')];
+    expect(toggles.map((t) => t.getAttribute('aria-expanded'))).toEqual(['true', 'false']);
+    expect(screen.getAllByRole('button', { name: 'Open in book' })).toHaveLength(1);
+    // Several can be open at once, and an open one closes again.
+    fireEvent.click(toggles[1]!);
+    expect(toggles.map((t) => t.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
+    fireEvent.click(toggles[0]!);
+    expect(toggles.map((t) => t.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in book' }));
+    expect(onReadThere).toHaveBeenCalledWith(expect.objectContaining({ sentence: 'Quiero cantar contigo.' }));
+  });
+
+  it('writes each chapter once, as a heading with its count', async () => {
+    const book = { sectionCount: 2, toc: [], textBlocks: async (i: number) => (i === 0 ? ['Yo canto. Tú cantas.'] : ['Quiero cantar.']) } as unknown as Book;
+    forms.learn('es', 'canto', 'cantar');
+    forms.learn('es', 'cantas', 'cantar');
+    sheet({ book, chapterOf: (section) => ({ number: section + 1, title: section === 0 ? 'El coro' : 'La voz' }) });
+    await waitFor(() => expect(document.querySelectorAll('.vt-chapter-head')).toHaveLength(2));
+    expect([...document.querySelectorAll('.vt-chapter-head')].map((h) => h.textContent)).toEqual(['Chapter 1 · El coro · 2 sentences', 'Chapter 2 · La voz · 1 sentence']);
   });
 
   it('says to open a book when none is open', () => {
@@ -72,7 +100,7 @@ describe('Forms', () => {
   it('lays the verb out as a table by mood and tense, forms met wearing their mark, and a tap shows their sentences', async () => {
     forms.learn('es', 'canto', 'cantar');
     sheet({ book: bookOf(['Yo canto. Yo canto bien.', 'Quiero cantar.']) });
-    await screen.findByText('1 of 3');
+    await waitFor(() => expect(document.querySelectorAll('.vt-sentence')).toHaveLength(3));
     fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('Present');
     // The key: a seen form beside "Seen in this book: 2 of 8", a grey one beside "Not seen yet" (style guide 2.12).
@@ -92,7 +120,7 @@ describe('Forms', () => {
     // The form in the table (the key shows the same form as its sample of a seen one, and answers the same way).
     const inTable = [...document.querySelectorAll<HTMLButtonElement>('.vt-tense-table .vt-form-met')].find((b) => b.getAttribute('aria-label') === 'Show sentences with canto');
     fireEvent.click(inTable!);
-    await screen.findByText('1 of 2');
+    await waitFor(() => expect(document.querySelectorAll('.vt-sentence')).toHaveLength(2));
     expect(document.querySelector('.vt-showing')?.textContent).toContain('Showing only canto: 2 sentences');
     expect(screen.getByRole('tab', { name: 'Context' }).getAttribute('aria-selected')).toBe('true');
   });
@@ -127,9 +155,18 @@ describe('the last row', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it('has no Family tab where the language has no family data', () => {
+  it('has no Family tab where the language has no family data, and no History tab for a word without a history', () => {
     sheet({ book: null });
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms']);
+  });
+
+  it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {
+    sheet({ book: null, group: { key: 'hacer', words: [{ word: 'hacer', level: 1 as const }] } });
+    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'History']));
+    expect(document.querySelector('.vt-word-top .vt-history')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'History' }));
+    expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['facere', 'hacer']);
+    expect(screen.getByRole('link', { name: 'Read more on Wiktionary' })).toBeTruthy();
   });
 
   it('shows the note under the definition', async () => {

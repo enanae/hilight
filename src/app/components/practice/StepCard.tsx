@@ -21,6 +21,9 @@
 import { PlacedMessage } from '../PlacedMessage';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
+import { readingOf } from '../../../text/word-reading';
+import { useWordParts } from '../word-panel/use-word-parts';
+import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
@@ -36,10 +39,10 @@ import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryFittingSentence, splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { ReasonLine } from './ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
-import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -271,11 +274,14 @@ export interface WordCardProps extends Answers {
 export function WordCard(props: WordCardProps): JSX.Element {
   const { lang, word, level, step } = props;
   const sentence = useCardSentence(word, lang, props.findSentence);
-  // The sentence's translation puts the sense that fits it first, and stands in when the dictionary has nothing.
+  // The sense that fits the sentence comes first already (PracticeView); the translation stands in when the dictionary has nothing.
   const translations = useSentenceTranslations(sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null, lang);
-  const result = props.result?.ok ? { ...props.result, entry: entryFittingSentence(props.result.entry, translations) } : props.result;
+  const result = props.result;
   const fromSentence = result !== null && !result.ok ? wordFromSentence(translations) : null;
   const reading = readingOf(word, lang);
+  // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
+  const shownParts = useWordParts(lang, word);
+  const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
       <>
@@ -356,7 +362,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           </>
         )}
         // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
-        answer={(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
+        answer={
+          <>
+            {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
+            {parts}
+          </>
+        }
       />
     );
   }
@@ -374,7 +385,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
           {inSentence(false)}
         </>
       )}
-      answer={definitions}
+      answer={
+        <>
+          {definitions}
+          {parts}
+        </>
+      }
     />
   );
 }
