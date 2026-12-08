@@ -143,6 +143,8 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
  * is printed, as the Forms tab's old "Counts as" row did.
  */
 async function openFormTool(page, { every = true } = {}) {
+  // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
+  if (!(await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null))) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
   if (every) await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
@@ -206,7 +208,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
     assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
     assert.ok(await eraAboveTheSheet(), `${why}: era stays in view above the panel`);
     // The panel stays on Fix: the word in the text is the same, only what it is looked up as changed.
-    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim()), 'Fix', `${why}: still on Fix`);
+    assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.fix-tab') !== null), `${why}: still on Fix`);
   };
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
@@ -221,13 +223,15 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   // Known again; then era is its own word again, and following ser, now Known, keeps the popup too.
   await page.clickButton('Known', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known again' });
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  // Still on Fix's list (the page has no Fix tab to press since WP7).
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('era', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
   await stays('the popup stays on era as its own word');
-  // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row.
+  // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row. Making era its own word
+  // again leaves the tool open: ‹ Fix goes back (the Fix tab did, before the page had none, WP7).
+  if (await page.evaluate(() => window.__e2e.button('Back to the Fix list', '.hl-popup') !== null)) await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });

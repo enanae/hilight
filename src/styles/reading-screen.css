@@ -869,6 +869,13 @@
 .word-panel > .hl-popup-body > * {
   flex-shrink: 0;
 }
+/* The Vocabulary word page that grew from the low word panel (WP7): Vocabulary's list of every sentence, its chapter
+   heads reaching the panel's edges and wearing the panel's own tone. */
+.word-page-sentences .vt-chapter-head {
+  margin: 0 calc(-1 * var(--panel-gutter));
+  padding-inline: var(--panel-gutter);
+  background: var(--surface);
+}
 
 /* Here: the meaning, the sentence's few words, and Translate pinned at the bottom (R6). */
 .here-view {

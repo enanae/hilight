@@ -25,10 +25,12 @@ const CHARACTER_LANGUAGES = /^(ja|zh)/;
 const HAN = /\p{Script=Han}/u;
 
 /** The history above the shown definition, or null while it is fetched and when there is none. */
-export function useWordHistory(language: string, word: string, shownPartOfSpeech: string | null): History | null {
+export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null): History | null {
   const pick = (groups: ReturnType<typeof keptHistory>) => (groups ? historyFor(groups, headingOf(shownPartOfSpeech)) : null);
-  const [history, setHistory] = useState<History | null>(() => pick(keptHistory(language, word)));
+  const [history, setHistory] = useState<History | null>(() => (word === null ? null : pick(keptHistory(language, word))));
   useEffect(() => {
+    // No word: nothing is asked for (the word panel asks only once its page is open).
+    if (word === null) return setHistory(null);
     const controller = new AbortController();
     setHistory(pick(keptHistory(language, word)));
     void fetchWordHistory(language, word, controller.signal).then((answer) => {

@@ -232,11 +232,12 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
     const body = window.__e2e.popup().querySelector('.hl-popup-body');
     const field = body.querySelector('.note-tab-field');
     const b = body.getBoundingClientRect(); const f = field.getBoundingClientRect();
-    return { scrollTop: body.scrollTop, fieldInView: f.top >= b.top - 0.5 && f.bottom <= b.bottom + 0.5, fieldScrolls: field.scrollHeight > field.clientHeight + 1, share: window.__e2e.popup().getBoundingClientRect().height / innerHeight };
+    return { scrollTop: body.scrollTop, fieldInView: f.top >= b.top - 0.5 && f.bottom <= b.bottom + 0.5, fieldScrolls: field.scrollHeight > field.clientHeight + 1, top: window.__e2e.popup().getBoundingClientRect().top, word: window.__e2e.words('casa')[0].getBoundingClientRect().bottom };
   });
   assert.equal(seen.scrollTop, 0);
   assert.ok(seen.fieldInView && !seen.fieldScrolls, `the note's text is in view without scrolling (${JSON.stringify(seen)})`);
-  assert.ok(seen.share <= 0.7 + 0.01, `within 70 % of the screen (${seen.share})`);
+  // The Vocabulary word page stops under the word's line (WP8), however tall that makes it.
+  assert.ok(seen.top >= seen.word, `the page stops under casa (${seen.top} under ${seen.word})`);
   await page.close();
 }
 
