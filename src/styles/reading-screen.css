@@ -2507,3 +2507,23 @@ body:has(.message-line) .vertical-foot {
   border-start-start-radius: 10px;
   border-start-end-radius: 10px;
 }
+
+/* The noun's article before it, its German plural after it, and a Korean word's hanja in brackets (WP4): in ink and in
+   the book's face, as a dictionary prints them. The article is not bold, the word is. */
+.word-panel-low-article {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+  color: var(--text);
+  margin-inline-end: -4px;
+}
+.word-panel-low-hanja {
+  font-weight: 400;
+  margin-inline-start: 1px;
+}
+.word-panel-low-plural {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(15px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
