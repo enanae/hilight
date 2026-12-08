@@ -1021,7 +1021,7 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const picked = pickedSense(lang, popup.word);
   const translations = picked === null && senses.length > 1 ? knownSentenceTranslations(around, lang) : null;
-  const fitted = translations ? fittingSense(senses.map((sense) => sense.text), translations) : -1;
+  const fitted = translations ? fittingSense(senses, translations) : -1;
   if (fitted >= 0) return { senses, here: fitted };
   return { senses, here: hereIndex(senses, picked) };
 }
