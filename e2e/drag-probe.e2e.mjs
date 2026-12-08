@@ -372,3 +372,35 @@ export async function phoneHandleDrag(ctx) {
   await sleep(800);
   await page.close();
 }
+
+/** Sort's and Practice's cards, swiped and held, in the Spanish book (the cards cover the book; its length does not matter). */
+export async function phoneCards(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const r = await page.wordRect(word, 0, { scroll: true });
+    await page.click(r.x, r.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: word }, word);
+  }
+  await page.key('Escape').catch(() => {});
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'Practice' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
+  await sleep(600);
+  const card = await rect(page, '.practice-card');
+  await measureDrag(ctx, page, 'phone: Practice card, swiped and held', { ...card, path: outAndBack(25, 120, 0), touch: true, follow: '.practice-card', slower: PHONE_SLOWER });
+  await page.escapeOut().catch(() => page.key('Escape'));
+  await sleep(600);
+  await page.openPlace('Sort');
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under)'), { message: 'a Sort card' });
+  await sleep(600);
+  const sortCard = await rect(page, '.sort-card:not(.under)');
+  await measureDrag(ctx, page, 'phone: Sort card, swiped and held', { ...sortCard, path: outAndBack(25, 120, 0), touch: true, follow: '.sort-card:not(.under)', slower: PHONE_SLOWER });
+  await page.close();
+}

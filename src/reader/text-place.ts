@@ -38,3 +38,31 @@ export function textBoxAt(root: Node, offset: number): DOMRect | null {
   const box = range.getBoundingClientRect?.();
   return box && (box.width > 0 || box.height > 0) ? box : null;
 }
+
+/** Where each word of a section starts in its text, worked out in one pass: see textOffsets. */
+export interface TextOffsets {
+  /** The characters of text under the root. */
+  total: number;
+  /** How many characters of text come before the span; undefined for a span that is not one of the indexed. */
+  of(span: Node): number | undefined;
+}
+
+/**
+ * The text offset of every one of `spans` (in reading order, all under root) and the text's length, in one walk of
+ * the text. textOffsetOf for one span reads all the text before it: asked at every scroll frame for the first and
+ * last word on screen of a long chapter, that was several milliseconds a frame on a phone (thread "Find why dragging
+ * feels laggy", 8 Dec 2026).
+ */
+export function textOffsets(root: Node, spans: readonly Node[]): TextOffsets {
+  const offsets = new Map<Node, number>();
+  const walker = root.ownerDocument!.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let before = 0;
+  let next = 0;
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    // A span that starts before this text, or holds it, starts at the characters counted so far.
+    while (next < spans.length && spans[next]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) offsets.set(spans[next++]!, before);
+    before += node.data.length;
+  }
+  while (next < spans.length) offsets.set(spans[next++]!, before);
+  return { total: before, of: (span) => offsets.get(span) };
+}

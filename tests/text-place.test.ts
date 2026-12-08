@@ -1,6 +1,6 @@
 /** A place in a section as the characters of text before it (story S3): the same whether or not the words are marked. */
 import { describe, expect, it } from 'vitest';
-import { textOffsetOf, textPointAt } from '../src/reader/text-place';
+import { textOffsetOf, textPointAt, textOffsets } from '../src/reader/text-place';
 import { rememberedPosition, rememberPosition } from '../src/app/state';
 
 function section(html: string): HTMLElement {
@@ -43,5 +43,17 @@ describe('the remembered place of a book', () => {
   it('is read without one, as places saved before were', () => {
     rememberPosition('Otro\nAutor', { sectionIndex: 1, scrollFraction: 0.2 });
     expect(rememberedPosition('Otro\nAutor')).toEqual({ sectionIndex: 1, scrollFraction: 0.2 });
+  });
+});
+
+describe('textOffsets', () => {
+  it('gives each span the same offset textOffsetOf does, and the text length', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<p>Él <span>vivía</span> en <b><span>la</span></b></p><p><span>casa</span> grande <span></span></p>';
+    const spans = [...root.querySelectorAll('span')];
+    const index = textOffsets(root, spans);
+    for (const span of spans) expect(index.of(span)).toBe(textOffsetOf(root, span));
+    expect(index.total).toBe(root.textContent!.length);
+    expect(index.of(root)).toBeUndefined();
   });
 });

@@ -448,6 +448,20 @@ input[type='range'] {
     bottom: max(0px, var(--hl-low-panel, 206px) - var(--hl-foot-h) - 16px);
   }
 }
+/* Set and read on the scroller alone, at each page turn: not inherited, so a turn does not restyle every word of the
+   chapter inside it (thread "Find why dragging feels laggy"). */
+@property --hl-page-hide-left {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-page-hide-right {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-page-mask {
+  syntax: '*';
+  inherits: false;
+}
 /* Whole pages (story VR7, vertical-pages.ts): a swipe turns the page, so the scroller does not pan under the finger, and
    the edge of the next page's first column, which the screen would show past this page's end, is hidden. */
 .epub-scroller[data-pages] {
