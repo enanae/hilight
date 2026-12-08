@@ -115,13 +115,15 @@ export interface ContentsState {
   /** Where the story starts and ends, once known. */
   story: StoryChars | null;
   shown?: ShownParts | null;
+  /** The characters of text on one page: the reader's screen where it is measured (chapter-place.ts), else CHARS_PER_PAGE. */
+  charsPerPage?: number;
 }
 
 /**
  * The facts for every placed entry. An entry is read only when it was read to its end (story RK1): a place past it
  * says nothing. Without lengths, only the current entry and the entries read are known.
  */
-export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] | null, { currentKey, progress, read, story, shown = null }: ContentsState): Map<string, EntryFacts> {
+export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] | null, { currentKey, progress, read, story, shown = null, charsPerPage = CHARS_PER_PAGE }: ContentsState): Map<string, EntryFacts> {
   const facts = new Map<string, EntryFacts>();
   const none = { pages: null, length: null, done: 0, pagesLeft: null, kind: 'story' as const };
   if (!lengths) {
@@ -146,10 +148,10 @@ export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] |
     facts.set(entry.key, {
       state,
       kind,
-      pages: size > 0 ? Math.max(1, Math.round(size / CHARS_PER_PAGE)) : 0,
+      pages: size > 0 ? Math.max(1, Math.round(size / charsPerPage)) : 0,
       length: size / (longest.get(entry.depth) || 1),
       done: here ? Math.min(1, Math.max(0, (at - entry.start) / size)) : 0,
-      pagesLeft: here ? Math.max(0, entry.end - Math.max(at, entry.start)) / CHARS_PER_PAGE : null,
+      pagesLeft: here ? Math.max(0, entry.end - Math.max(at, entry.start)) / charsPerPage : null,
     });
   }
   return facts;

@@ -225,6 +225,12 @@ export interface Reader {
    */
   screensLeft(): number | null;
   /**
+   * Characters of text on one screen at the reader's own text size, measured on the shown section once it is marked
+   * (the last measure while a section loads, or when the shown one is under two screens). Null until measured, or
+   * in vertical text.
+   */
+  charsPerScreen(): number | null;
+  /**
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
@@ -312,6 +318,8 @@ const FOUND_CLASS = 'hl-found';
 const FOUND_MS = 2400;
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
+/** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
+const MEASURED_SCREENS = 2;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in Safari). */
@@ -416,6 +424,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
   let releasePlace: (() => void) | null = null;
+  /** The last measure of charsPerScreen. */
+  let measuredCharsPerScreen: number | null = null;
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -1614,6 +1624,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const to = atSectionEnd() || !last ? 1 : Math.min(1, (textOffsetOf(content, last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
       return { sectionIndex: sectionIndex.value, from, to: Math.max(from, to), parts };
+    },
+
+    charsPerScreen() {
+      if (vertical.value) return null;
+      if (!mounted || !shown || busy.value || marking.value) return measuredCharsPerScreen;
+      const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
+      const screen = mounted.scroller.getBoundingClientRect().height;
+      const screens = screen > 0 ? mounted.view.content.getBoundingClientRect().height / screen : 0;
+      // A short section's headings and white space make too large a share of it to measure the text by.
+      if (chars > 0 && screens >= MEASURED_SCREENS) measuredCharsPerScreen = chars / screens;
+      return measuredCharsPerScreen;
     },
 
     screensLeft() {

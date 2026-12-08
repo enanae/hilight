@@ -66,6 +66,10 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.goToChapter('La montaña');
   let notes = await contentsNotes(page);
   assert.notEqual(notes['La casa del río'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+  // The bottom bar and Contents count the pages left in the chapter the same way.
+  const pagesLeft = (text) => text.match(/(\d+) pages? left|last page/i)?.[0].toLowerCase();
+  foot = await footline(page);
+  assert.equal(pagesLeft(foot.place), pagesLeft(notes['La montaña'] ?? ''), `the same pages left (bottom bar ${foot.place}, Contents ${notes['La montaña']})`);
   assert.notEqual(notes['El puente'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
 
   // A chapter read to its end, page by page, is ticked.
