@@ -1165,7 +1165,24 @@
 }
 /* A name or a grammar word has no level: its row keeps its room, empty. */
 .word-panel-levels-none {
+  position: relative;
   visibility: hidden;
+}
+/* A name or a grammar word takes no level: one line says so where the row would be, so the panel keeps its height
+   and shows no empty gap (word panel check, 8 Dec: を and の left a blank block). */
+.word-panel-no-level {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--panel-gutter, 16px);
+  visibility: visible;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted);
 }
 
 /* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
@@ -1810,7 +1827,9 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  flex: 1 1 12rem;
+  /* Beside the word while the two leave the definition about 8rem; under it only for a long word. At 12rem a word of
+     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. */
+  flex: 1 1 8rem;
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1855,18 +1874,33 @@
   flex-wrap: wrap;
 }
 .word-panel-low-actions-wrap {
-  flex: 1 0 100%;
+  flex: 1 1 100%;
+  min-width: 0;
   cursor: auto;
 }
+/* The row never reaches past the panel's edge (word panel check, 8 Dec: at 320 px with a larger text size it was 5 px
+   too wide and the panel cut it off). Listen and Fix keep their size; the widest button's words go on two lines
+   instead, inside the same 36 px. */
 .word-panel-low-actions {
   display: flex;
   gap: 8px;
   padding: 6px 0 4px;
-  white-space: nowrap;
 }
 .word-panel-low-actions > .panel-button {
+  flex: 0 1 auto;
+  min-width: 0;
   min-height: 36px;
   padding: 0 14px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.word-panel-low-actions > .panel-button:not(.word-panel-low-listen):not(.word-panel-low-fix) {
+  white-space: normal;
+}
+.word-panel-low-actions > .word-panel-low-listen,
+.word-panel-low-actions > .word-panel-low-fix {
+  flex: none;
 }
 .word-panel-low-actions > .word-panel-low-listen {
   width: 40px;

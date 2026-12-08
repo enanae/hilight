@@ -34,7 +34,7 @@ import { formatCount } from '../format';
 import { offPath, shownLevels } from '../level-order';
 import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { LevelMark } from './LevelMark';
 import { ActionMenu, type MenuAction } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
@@ -58,9 +58,9 @@ import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
-import { PickOne, type PickOneOption } from './PickOne';
+import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
-import { KnownNote } from './vocab/KnownNote';
+import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookStart } from '../book-words';
 import { KnownTextShare } from './vocab/KnownTextShare';
 import { WordList, type RowProps } from './vocab/WordList';
@@ -286,6 +286,7 @@ export function VocabPanel(): JSX.Element {
   const markedVersion = markedByVersion.value;
   const marked = useMemo(() => appMarked(lang), [lang, version, markedVersion]);
   const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
+  const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, version, sittings.value]);
   useEffect(() => {
     if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
   }, [anyMarked, markedFilter]);
@@ -641,6 +642,18 @@ export function VocabPanel(): JSX.Element {
     ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: () => startChoosing() }]),
     // Words with notes (R16 V3): offered once any word has one.
     ...(showingPhrases || notesOnly || notes.list(lang).length === 0 ? [] : [{ label: 'Words with notes', icon: 'tab-note' as const, run: () => refilter(() => setNotesOnly(true)) }]),
+    // Who marked the words (KW12) and "Sort this book's unknown words" (PG4) are used now and then, not on every
+    // visit: they wait in ⋯, so the list starts near the top (design guidelines 12 and 14).
+    ...(showingPhrases || !anyMarked || markedFilter !== null
+      ? []
+      : MARKED_FILTERS.filter((f) => f.value === 'you' || marked[f.value].size > 0).map((f) => ({
+          label: MARKED_MENU[f.value],
+          icon: MARKED_ICON[f.value],
+          run: () => refilter(() => setMarkedFilter(f.value)),
+        }))),
+    ...(showingPhrases || !book || unknownWords.size === 0
+      ? []
+      : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
   const topParts = (
@@ -726,15 +739,6 @@ export function VocabPanel(): JSX.Element {
               </button>
             ))}
           </div>
-        )}
-        {!showingPhrases && !search && anyMarked && (
-          <PickOne
-            class="vt-marked-by"
-            label="Marked"
-            value={markedFilter}
-            onChange={(value) => refilter(() => setMarkedFilter(markedFilter === value ? null : value))}
-            options={MARKED_FILTERS.filter((f) => f.value === 'you' || marked[f.value].size > 0)}
-          />
         )}
         {!showingPhrases && markedFilter !== null && (
           <p class="vt-showing">
@@ -1194,6 +1198,14 @@ const MARKED_FILTERS: readonly PickOneOption<MarkedFilter>[] = [
   { value: 'rest-of-chapter', label: 'Rest of chapter', title: 'Marked with the rest of a chapter' },
   { value: 'copy', label: 'Backup', title: 'Came from a backup' },
 ];
+/** The ⋯ menu's rows that show only the words marked one way. */
+const MARKED_MENU: Record<MarkedFilter, string> = {
+  you: 'Only words you marked',
+  'read-past': 'Only words marked when you turned the page',
+  'rest-of-chapter': 'Only words marked with the rest of a chapter',
+  copy: 'Only words from a backup',
+};
+const MARKED_ICON: Record<MarkedFilter, IconName> = { you: 'check', 'read-past': 'open-book', 'rest-of-chapter': 'mark-known', copy: 'copies' };
 const MARKED_SAID: Record<MarkedFilter, string> = {
   you: 'you marked',
   'read-past': 'marked when you turned the page',

@@ -1020,7 +1020,7 @@ export function DefinitionPopup() {
           head={null}
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="Context" low />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} firstTab="Context" low />}
         >
           <WordPanelBody
             popup={popup}
@@ -1065,6 +1065,7 @@ export function DefinitionPopup() {
             <PanelControls
               word={popup.word}
               marks={wordMarks(popup.word)}
+              noLevel={whyNoLevel(popup.word)}
               firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'}
               onBackToBook={placement?.sheet && lowFits ? () => settleSheet('low') : undefined}
               page={placement?.sheet && lowFits ? { family: extras.families !== null, history: extras.history !== null } : null}
@@ -1112,6 +1113,19 @@ function likeAround(span: HTMLElement | null) {
 function wordMarks(word: string): boolean {
   const span = pressedWordSpan();
   return span !== null && span.dataset.word === word && isVocabularySpan(span);
+}
+
+/**
+ * Why the word in focus takes no level, said in the level row's place so the row is not an empty gap: a name, or a
+ * grammar word such as Japanese を. Null when it takes one, or is no longer on the page.
+ */
+function whyNoLevel(word: string): string | null {
+  const span = pressedWordSpan();
+  if (span === null || span.dataset.word !== word) return null;
+  if (span.dataset.name !== undefined) return 'Names don’t get a level.';
+  if (span.dataset.grammar !== undefined) return 'Grammar words like this don’t get a level, so they never count as new words.';
+  if (span.dataset.skip !== undefined) return 'This doesn’t get a level, so it never counts as a new word.';
+  return null;
 }
 
 /**
@@ -1282,7 +1296,7 @@ function lineForms(popup: DefinitionPopupState, entry: DictionaryEntry | null): 
   if (!choices || choices.offered.length !== 2 || choices.offered.some((form) => Array.from(form).length > LINE_FORM_CHARS)) return null;
   const plain = normalizeWord(printed, lang);
   const at = [context.previous?.printed ?? '', context.next?.printed ?? ''] as const;
-  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: form === plain, at })) };
+  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at })) };
 }
 
 

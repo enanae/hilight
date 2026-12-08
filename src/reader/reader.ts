@@ -25,7 +25,8 @@ import { appText, createSectionView, partEndBox, type SectionView } from './sect
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
-import { textBoxAt, textOffsetOf, textOffsets, type TextOffsets } from './text-place';
+import { layOutUpTo } from './late-layout';
+import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
 import { notePageTurn } from './page-turns';
@@ -328,7 +329,7 @@ const LONG_SECTION_CHARS = 20_000;
 const MEASURED_SCREENS = 2;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
-/** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in Safari). */
+/** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
 const PUT_BACK_CHARS = 15_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
 const PAINT_AT_ONCE = 2000;
@@ -637,13 +638,32 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
   }
 
-  /**
-   * Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css). Only in browsers
-   * other than Safari: there a paragraph above the screen that gets its real height as it comes near moved the text
-   * under the finger, and scrolling jumped (Ane on her iPhone, 6 Dec).
-   */
+  /** Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css; see late-layout.ts). */
   function laysOutLate(): boolean {
-    return typeof navigator !== 'undefined' && navigator.vendor !== 'Apple Computer, Inc.';
+    return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('content-visibility', 'auto');
+  }
+
+  /**
+   * Before the page is taken to node (to the section's end with none), the paragraphs above it are laid out: see
+   * late-layout.ts. Chrome's scroll anchoring missed too, once in twelve steps back up from a reopened place (115 px).
+   */
+  function layOutBefore(node: Node | null): void {
+    if (!mounted || mounted.view.content.dataset.hlLong === undefined) return;
+    layOutUpTo(mounted.view.content, node);
+  }
+
+  /**
+   * Once a scroll rests, lay out the paragraphs above the screen that were passed too fast to be drawn, keeping the
+   * first word on screen where it is (late-layout.ts): scrolling back up then never meets a paragraph that grows.
+   */
+  function layOutPassed(): void {
+    if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return;
+    const word = firstVisibleWord(words.spans);
+    if (!word) return;
+    const before = word.getBoundingClientRect().top;
+    if (!layOutUpTo(mounted.view.content, word)) return;
+    const moved = word.getBoundingClientRect().top - before;
+    if (Math.abs(moved) >= 1) axis().setOffset(mounted.scroller, axis().offset(mounted.scroller) + moved);
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
@@ -1165,9 +1185,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const { scroller, view } = mounted;
     const a = axis();
     if (arrival === 'top') a.setOffset(scroller, 0);
-    else if (arrival === 'bottom') a.setOffset(scroller, a.range(scroller));
-    else if ('keep' in arrival) keepOnScreen(arrival);
-    else if ('fraction' in arrival) {
+    else if (arrival === 'bottom') {
+      layOutBefore(null);
+      a.setOffset(scroller, a.range(scroller));
+    } else if ('keep' in arrival) {
+      layOutBefore(null);
+      keepOnScreen(arrival);
+    } else if ('fraction' in arrival) {
+      layOutBefore(arrival.textOffset === undefined ? null : (textPointAt(view.content, arrival.textOffset)?.node ?? null));
       a.setOffset(scroller, arrival.fraction * a.range(scroller));
       if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset);
     }
@@ -1187,6 +1212,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    */
   function scrollToStartOf(element: Element): void {
     if (!element.scrollIntoView || !mounted) return;
+    layOutBefore(element);
     const around: { box: Element; top: number; left: number }[] = [];
     for (let box = mounted.scroller.parentElement; box; box = box.parentElement) around.push({ box, top: box.scrollTop, left: box.scrollLeft });
     const page = mounted.scroller.ownerDocument.scrollingElement;
@@ -1323,6 +1349,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function scrollToText(offset: number): void {
     if (!mounted) return;
     const { scroller, view } = mounted;
+    layOutBefore(textPointAt(view.content, offset)?.node ?? null);
     const box = textBoxAt(view.content, offset);
     if (!box) return;
     const screen = scroller.getBoundingClientRect();
@@ -1516,6 +1543,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           updateProgress();
           updatePart();
         },
+        onRested: layOutPassed,
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
@@ -1658,6 +1686,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const span = spans[nth] ?? spans[0];
       if (!span) return;
       releasePlace?.();
+      layOutBefore(span);
       span.scrollIntoView?.({ block: 'center' });
       span.classList.add(FOUND_CLASS);
       setTimeout(() => span.classList.remove(FOUND_CLASS), FOUND_MS);

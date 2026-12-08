@@ -4,7 +4,7 @@
  * - PG1: the bottom bar shows the place and ⋯ only, by default; "Show it" in Settings › Page brings back "64% known",
  *   and ⋯ stays where it was.
  * - PG4: Vocabulary says how often the reader looks words up now and when they began the book, and what "% known"
- *   counts with "Sort this book's unknown words" (the box of what it counts went in GT3: the label and key say it).
+ *   counts with "Sort this book's unknown words" in ⋯ (the box of what it counts went in GT3: the label and key say it).
  * - PG5: the Diary's All books view opens with Over time, one row per month; This book has none.
  * - PG6: on the start page a book not started says how it compares with the book being read, and a long press shows
  *   the numbers.
@@ -133,7 +133,8 @@ export async function phoneVocabularySaysHowOftenYouLookUp(ctx) {
   assert.match(note.lookups, /^In this book you look up about 1 word in every (8\d|9\d|100) you read\. When you began it, 1 in every 25\.$/);
   await shot(page, 'pg4-vocabulary');
 
-  // Sort this book's unknown words opens Sort with this book's words.
+  // Sort this book's unknown words, from ⋯ (design guidelines 14: used now and then), opens Sort with this book's words.
+  await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
   await page.clickButton('Sort this book’s unknown words', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Only the unknown words you have seen in El reloj de la montaña.'), { timeout: 10_000, message: 'Sort with this book’s words' });
   await page.close();
