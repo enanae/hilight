@@ -283,6 +283,24 @@ describe('VocabPanel with saved words', () => {
     expect(lastLooked.value).toEqual({ language: 'es', word: 'casa' });
   });
 
+  it('shows the reading after the word on its page, once the language\'s analyser gives one', async () => {
+    await openPanel();
+    await waitFor(() => row('casa'));
+    fireEvent.click(row('casa'));
+    await waitFor(() => expect(document.querySelector('.vt-word')).not.toBeNull());
+    expect(document.querySelector('.vt-word-reading')).toBeNull();
+    // An analyser that reads "casa" as "ka-sa", as the Japanese one gives a word in kanji its kana.
+    setAnalyser('es', {
+      tokenize: (text) => [{ text, isWord: true, ...(text === 'casa' && { reading: 'ka-sa' }) }],
+    });
+    try {
+      act(() => void (wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' }));
+      await waitFor(() => expect(document.querySelector('.vt-word-reading')?.textContent).toBe('ka-sa'));
+    } finally {
+      setAnalyser('es', null);
+    }
+  });
+
   it('lists A to Z on request', async () => {
     await saveWords([{ word: 'abeja', level: 1 }]);
     await openPanel();

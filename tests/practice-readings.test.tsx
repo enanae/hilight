@@ -6,10 +6,7 @@ import { RECOGNISE, REMEMBER, PRODUCE, type Step } from '../src/practice/steps';
 import type { LookupResult } from '../src/types';
 
 // Every word and phrase in kanji reads as "よみ" here: the analyser is not loaded in tests.
-vi.mock('../src/app/components/practice/card-parts', async (actual) => ({
-  ...(await actual<typeof import('../src/app/components/practice/card-parts')>()),
-  readingOf: () => 'よみ',
-}));
+vi.mock('../src/text/word-reading', () => ({ readingOf: () => 'よみ' }));
 
 afterEach(cleanup);
 

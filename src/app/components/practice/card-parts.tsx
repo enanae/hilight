@@ -2,19 +2,11 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
-import { hasAnalyser, tokenize, wordKey } from '../../../text/tokenizer';
+import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
-
-/** How the word is read, from the language's analyser (Japanese); undefined without one. */
-export function readingOf(word: string, lang: string): string | undefined {
-  if (!hasAnalyser(lang)) return undefined;
-  const readings = tokenize(word, lang).map((token) => (token.isWord ? token.reading : token.text));
-  const reading = readings.every((r) => r !== undefined) ? readings.join('') : undefined;
-  return reading && reading !== word ? reading : undefined;
-}
 
 /** Finds a card's example sentence, at once or later; null when there is none. */
 export type FindSentence = (word: string, lang: string, signal: AbortSignal) => string | null | Promise<string | null>;

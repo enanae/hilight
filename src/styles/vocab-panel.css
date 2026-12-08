@@ -1130,6 +1130,12 @@
   margin: 0;
   font: 600 28px / 1.2 var(--font-book);
 }
+/* A Japanese or Chinese word's reading after it, as in the word panel. */
+.vt-word-reading {
+  margin-left: 10px;
+  font: 400 17px / 1.2 var(--font-ui);
+  color: var(--text-muted);
+}
 .vt-word-def {
   margin: 2px 0 8px;
   font-size: 17px;
