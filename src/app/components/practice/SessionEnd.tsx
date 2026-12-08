@@ -20,6 +20,7 @@ import { displayLevel } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { middleLevels } from '../../known-words';
 import { offPath } from '../../level-order';
+import { PickOne } from '../PickOne';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
@@ -178,29 +179,37 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                 {row.offer !== null && (
                   <>
                     <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Ready for ${name(row.offer)}?`}</p>
-                    <div class="joined-row practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
-                      {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
-                      <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
-                        {row.offer === KNOWN ? (
-                          <span class="cell-label">Keep practising</span>
-                        ) : (
-                          <span class="cell-label">
-                            Keep <LevelMark level={row.level}>{name(row.level)}</LevelMark>
-                          </span>
-                        )}
-                      </button>
-                      <button type="button" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
-                        {row.offer === KNOWN ? (
-                          <span class="cell-label">
-                            <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
-                          </span>
-                        ) : (
-                          <span class="cell-label">
-                            Move to <LevelMark level={row.offer}>{name(row.offer)}</LevelMark>
-                          </span>
-                        )}
-                      </button>
-                    </div>
+                    {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
+                    <PickOne
+                      label={`Level of ${row.text}`}
+                      class="practice-end-choice"
+                      value={pick}
+                      onChange={(level) => choose(row, level)}
+                      options={[
+                        {
+                          value: row.level,
+                          label:
+                            row.offer === KNOWN ? (
+                              'Keep practising'
+                            ) : (
+                              <>
+                                Keep <LevelMark level={row.level}>{name(row.level)}</LevelMark>
+                              </>
+                            ),
+                        },
+                        {
+                          value: row.offer,
+                          label:
+                            row.offer === KNOWN ? (
+                              <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                            ) : (
+                              <>
+                                Move to <LevelMark level={row.offer}>{name(row.offer)}</LevelMark>
+                              </>
+                            ),
+                        },
+                      ]}
+                    />
                   </>
                 )}
               </li>
