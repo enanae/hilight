@@ -11,7 +11,8 @@ import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
-import { loadParadigms, paradigmLanguage, type Paradigm, type ParadigmTable } from '../../../forms/paradigms';
+import type { Paradigm, ParadigmTable } from '../../../forms/paradigms';
+import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -500,21 +501,6 @@ function SentenceMore(props: { occurrence: Occurrence; language: string; matches
       </button>
     </div>
   );
-}
-
-/** The language's table of a word's forms, or null while it loads or where it has none. */
-function useParadigms(language: string): ParadigmTable | null | 'loading' {
-  const [table, setTable] = useState<ParadigmTable | null | 'loading'>(paradigmLanguage(language) ? 'loading' : null);
-  useEffect(() => {
-    if (!paradigmLanguage(language)) return setTable(null);
-    let live = true;
-    setTable('loading');
-    void loadParadigms(language)
-      .catch(() => null)
-      .then((found) => live && setTable(found));
-    return () => void (live = false);
-  }, [language]);
-  return table;
 }
 
 /**
