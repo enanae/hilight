@@ -1868,3 +1868,14 @@
   line-height: 1.45;
   color: var(--text);
 }
+
+/* A word the app marked says so, once, as a plain line (story KW11). */
+.vt-word-marked-by {
+  margin: 2px 0 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Who marked the words (KW12): a pick-one row of its own, apart from the order row above it. */
+.vt-marked-by {
+  margin-top: var(--gap-buttons);
+}

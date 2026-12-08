@@ -7,6 +7,7 @@
  * row steps to the words before and after it in the list's order, with Back to list between them.
  */
 import type { ComponentChildren, JSX } from 'preact';
+import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { loadParadigms, PARADIGM_LANGUAGES, type ParadigmTable } from '../../../forms/paradigms';
@@ -113,6 +114,7 @@ export function WordSheet(props: Props): JSX.Element {
 /** The word in its mark, "to have · verb" on the line under it, and the reader's note. */
 function WordHead({ group, language, note }: { group: WordGroup; language: string; note: string | null }): JSX.Element {
   const level = vocabulary.level(language, group.key);
+  const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
   const result = useLookup(language, group.key, attempt);
   const definition = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
@@ -148,6 +150,7 @@ function WordHead({ group, language, note }: { group: WordGroup; language: strin
           Look up again
         </button>
       )}
+      {marked && <p class="vt-word-marked-by">{marked}</p>}
       {note && (
         <p class="vt-word-note vb-entry-note" dir="auto">
           <span class="vt-word-note-label">Your note: </span>

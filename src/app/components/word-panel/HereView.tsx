@@ -42,14 +42,17 @@ export function HereView(props: {
   like: ComponentChildren;
   /** For a word with no entry: its part of the sentence's machine translation (F1), when this device made one. */
   machine?: string | null;
+  /** Who marked the word, when the app did (KW11): "Known since 5 Dec, marked when you turned the page." */
+  marked?: string | null;
   onResize(): void;
 }) {
-  const { word, result, sense, index, window: shown, waiting, like, machine, onResize } = props;
+  const { word, result, sense, index, window: shown, waiting, like, machine, marked, onResize } = props;
   return (
     // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
     <div class="here-view" data-sheet-whole="">
       <Meaning word={word} result={result} sense={sense} waiting={waiting} machine={machine ?? null} />
       {sense && index > 0 && <p class="here-where">Definition {index + 1} in the dictionary, picked for this sentence</p>}
+      {marked && <p class="here-where here-marked-by">{marked}</p>}
       {like}
       {shown && <HereSentence window={shown} onResize={onResize} />}
     </div>
