@@ -89,6 +89,7 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
     // made the browser lay out the page before it could answer the pointer.
     const within = bounds();
     setDragging(true);
+    const cover = coverWithResizeCursor();
     // The panel sits at the right: moving the pointer left widens it.
     const move = (e: PointerEvent) => resizeTo(startWidth + (startX - e.clientX), false, within);
     const end = (e: PointerEvent) => {
@@ -97,6 +98,7 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
       handle.removeEventListener('pointercancel', end);
       setDragging(false);
       resizeTo(startWidth + (startX - e.clientX), true, within);
+      cover.remove();
       // At once, not with the next render: the page measures its room as soon as it hears the drag is over.
       document.documentElement.classList.remove(RESIZING_CLASS);
       window.dispatchEvent(new Event(PANEL_RESIZED));
@@ -131,4 +133,18 @@ export function PanelResizer({ panel, place, property }: Props): JSX.Element {
       onDblClick={() => resizeTo(null, true)}
     />
   );
+}
+
+/**
+ * A sheet over the whole window, with the edge's cursor, while the edge is dragged: the cursor stays the edge's wherever
+ * the pointer goes. Not a cursor set on the root: the cursor is inherited, and changing it there made Safari work out
+ * the style of every word of the book at the press and again at the release, about 80 ms each (thread "Find why
+ * dragging feels laggy", 8 Dec 2026). The pointer stays captured by the edge, so the sheet takes none of its events.
+ */
+function coverWithResizeCursor(): HTMLElement {
+  const cover = document.createElement('div');
+  cover.className = 'resize-cover';
+  cover.setAttribute('aria-hidden', 'true');
+  document.body.append(cover);
+  return cover;
 }
