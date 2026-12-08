@@ -1,11 +1,10 @@
 /**
  * Settings → Reading (shared parts SP3, drawing 09): grouped rows on cards. A row shows its name on the left and what
  * it is set to on the right; a › only where the row opens a page. Choices that change in place are joined rows on
- * the card (Taps, Clicks, Sound), at a fixed height, so nothing below them moves. A choice of one thing on or off is a
- * row with a tick.
+ * the card (Taps, Clicks), at a fixed height, so nothing below them moves. A choice of one thing on or off is a row
+ * with the app's one tick box (Sound, Vibration, the last sentence). Language has one home, Edits (guidelines GB4).
  */
-import type { ComponentChildren, JSX } from 'preact';
-import { getDictionarySetting } from '../../../dictionary/settings';
+import type { JSX } from 'preact';
 import { turnSoundsOn } from '../../../sound/feedback';
 import { playClip } from '../../../sound/player';
 import { soundsOn, vibrationOn } from '../../../sound/settings';
@@ -14,10 +13,11 @@ import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-schem
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
 import type { SettingsPage } from '../../settings-book';
-import { fontSize, language, languageName, levels, showLastSeen, theme } from '../../state';
+import { readerLevels } from '../../../levels/config';
+import { fontSize, levels, showLastSeen, theme } from '../../state';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
-import { BookSwitch, CardSection, ChoiceRow, PageRow } from './parts';
+import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
 
 const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' } as const;
 
@@ -29,12 +29,9 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         <PageRow label="Levels and how they look" value={<LevelSamples />} onClick={() => onGo('levels')} />
         {hasTouch() && <TapsRow />}
         {hasMouse() && <ClicksRow />}
-        <SoundRow />
-        {canVibrate() && <BookSwitch label="Vibration" hint="Vibrate when you change a word’s level and when practice ends" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
-        <BookSwitch label="Show where I last looked it up" hint="Shows the sentence where you last looked the word up, in any book, under its definition" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
-      </CardSection>
-      <CardSection title="Language">
-        <PageRow label={languageName(language.value)} value={getDictionarySetting(language.value) ? 'Your dictionary' : 'Wiktionary'} onClick={() => onGo('edits')} />
+        <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
+        {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
+        <TickRow label="Show the sentence where I last looked it up" sample={<LastSeenSample />} checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
       </CardSection>
     </div>
   );
@@ -84,28 +81,26 @@ function ClicksRow(): JSX.Element {
   );
 }
 
-/** Sound off or on, with a play button to hear the marker on paper a level makes. */
-function SoundRow(): JSX.Element {
+/** Sound's play button: hear the marker on paper a level makes. */
+function PlaySound(): JSX.Element {
   return (
-    <ChoiceRow
-      label={<SoundLabel />}
-      options={[
-        { value: 'off', label: 'Off' },
-        { value: 'on', label: 'On' },
-      ]}
-      value={soundsOn.value ? 'on' : 'off'}
-      onChange={(value) => (value === 'on' ? turnSoundsOn() : (soundsOn.value = false))}
-    />
+    <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
+      <Icon name="play" size={16} />
+    </button>
   );
 }
 
-function SoundLabel(): ComponentChildren {
+/** What the setting adds under a definition: a Learning word and its definition, then the sentence it was last met in. */
+function LastSeenSample(): JSX.Element {
+  const learning = readerLevels(levels.value)[0]?.id ?? 1;
   return (
-    <>
-      Sound
-      <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
-        <Icon name="play" size={16} />
-      </button>
-    </>
+    <span class="last-seen-sample" aria-label="For example: casa, house, home, and under it the sentence …una casa pequeña junto al río.">
+      <span class="last-seen-sample-head" aria-hidden="true">
+        <LevelMark level={learning}>casa</LevelMark> house, home
+      </span>
+      <span class="last-seen-sample-sentence" aria-hidden="true">
+        …una <LevelMark level={learning}>casa</LevelMark> pequeña junto al río.
+      </span>
+    </span>
   );
 }

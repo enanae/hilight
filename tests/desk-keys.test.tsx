@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deskKeyTarget } from '../src/app/components/Footline';
-import { BookSwitch } from '../src/app/components/settings/parts';
+import { TickRow } from '../src/app/components/settings/parts';
 
 const key = (k: string, shiftKey = false) => ({ key: k, shiftKey, ctrlKey: false, metaKey: false, altKey: false });
 
@@ -39,11 +39,11 @@ describe('keys on the open desk (RT7)', () => {
   });
 });
 
-describe('a switch in Settings (RT7)', () => {
-  it('flips with Enter, as with Space', () => {
+describe('a tick box in Settings (RT7)', () => {
+  it('ticks with Enter, as with Space', () => {
     const onChange = vi.fn();
-    render(<BookSwitch label="Cover the definition" checked={false} onChange={onChange} />);
-    fireEvent.keyDown(screen.getByRole('switch'), { key: 'Enter' });
+    render(<TickRow label="Cover the definition" checked={false} onChange={onChange} />);
+    fireEvent.keyDown(screen.getByRole('checkbox'), { key: 'Enter' });
     expect(onChange).toHaveBeenCalledWith(true);
   });
 });

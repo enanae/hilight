@@ -103,7 +103,7 @@ function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
   );
 }
 
-/** GoatCounter and its switch; when the browser asks sites not to track it, nothing is sent and the switch is off. */
+/** GoatCounter and its tick box; when the browser asks sites not to track it, nothing is sent and the box is not ticked. */
 function VisitCard({ controls }: { controls: boolean }): JSX.Element {
   const notTracked = browserAsksNotToTrack();
   return (
@@ -115,8 +115,7 @@ function VisitCard({ controls }: { controls: boolean }): JSX.Element {
         controls && (
           <input
             type="checkbox"
-            role="switch"
-            class="switch data-visit-switch"
+            class="tick-box data-visit-switch"
             aria-label="Share anonymous usage data"
             checked={visitCountOn.value && !notTracked}
             disabled={notTracked}

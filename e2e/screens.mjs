@@ -484,12 +484,12 @@ async function setSwitch(page, label, on) {
   await page.openDesk();
   await page.clickButton('Settings', { within: '#desk' });
   const row = await page.waitFor((l) => {
-    const input = [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === l);
+    const input = [...document.querySelectorAll('.modal input.tick-box')].find((s) => s.labels?.[0]?.textContent.trim() === l);
     input?.scrollIntoView({ block: 'center' });
     return input ? { ...window.__e2e.rect(input), checked: input.checked } : null;
   }, { message: `the "${label}" switch in Settings` }, label);
   if (row.checked !== on) await page.click(row.x, row.y);
-  await page.waitFor((l, want) => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === l).checked === want, { message: `"${label}" ${on ? 'on' : 'off'}` }, label, on);
+  await page.waitFor((l, want) => [...document.querySelectorAll('.modal input.tick-box')].find((s) => s.labels?.[0]?.textContent.trim() === l).checked === want, { message: `"${label}" ${on ? 'on' : 'off'}` }, label, on);
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
 }
