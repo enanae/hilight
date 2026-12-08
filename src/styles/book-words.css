@@ -118,26 +118,11 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-/* A word "Read there" in the vocabulary panel led to (reader.ts, revealWord): the same outline in ink, fading. */
+/* A word Open in book led to (reader.ts, revealWord): the same outline in ink, until the reader's next press on the page. */
 .hl-word.hl-found {
   outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
-  animation: hl-found-fade 2.4s ease-in forwards;
-}
-@keyframes hl-found-fade {
-  0%,
-  60% {
-    outline-color: var(--text);
-  }
-  100% {
-    outline-color: transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hl-word.hl-found {
-    animation: none;
-  }
 }
 /* Chinese, Japanese and Thai words have no space beside them: closer, so the box clears the next character. */
 .hl-word.hl-held:is(:lang(zh), :lang(ja), :lang(th)) {
