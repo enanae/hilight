@@ -12,9 +12,75 @@ import type { DictionaryEntry } from '../types';
 import type { PhraseDefinition } from './db';
 import { forms } from './forms';
 
-/** Spanish pronouns that go after a verb's dictionary form ("se dio cuenta": "darse cuenta"). */
-const REFLEXIVE: Record<string, readonly string[]> = { es: ['me', 'te', 'se', 'nos', 'os'] };
-const VERB_END = /(?:ar|er|ir|ír)$/;
+/**
+ * What a language's phrases are listed under in a dictionary: a verb in its dictionary form, without the subject
+ * pronoun, with a reflexive pronoun where the dictionary puts it. "J'ai faim" is listed as "avoir faim", "машет
+ * рукой" as "махать рукой", "se dio cuenta" as "darse cuenta" (first-page check, 8 Dec 2026: of 66 French,
+ * Russian and Chinese phrases only 5 found their entry).
+ */
+interface PhraseGrammar {
+  /** Subject pronouns a listed phrase leaves out, as saved (an elided one with its apostrophe and without). */
+  readonly subjects: readonly string[];
+  /** Reflexive pronouns written before the verb. */
+  readonly reflexives: readonly string[];
+  /** How the language's verbs end in their dictionary form. */
+  readonly infinitive: RegExp;
+  /** The listed form of a reflexive verb: "darse", "se promener", "s'asseoir". */
+  readonly reflexive?: (verb: string) => string;
+}
+
+const GRAMMAR: Record<string, PhraseGrammar> = {
+  es: {
+    subjects: ['yo', 'tú', 'él', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes'],
+    reflexives: ['me', 'te', 'se', 'nos', 'os'],
+    infinitive: /(?:ar|er|ir|ír)$/,
+    reflexive: (verb) => `${verb}se`,
+  },
+  pt: {
+    subjects: ['eu', 'tu', 'você', 'ele', 'ela', 'nós', 'vós', 'vocês', 'eles', 'elas'],
+    reflexives: ['me', 'te', 'se', 'nos', 'vos'],
+    infinitive: /(?:ar|er|ir|or|ôr)$/,
+    reflexive: (verb) => `${verb}-se`,
+  },
+  it: {
+    subjects: ['io', 'tu', 'lui', 'lei', 'noi', 'voi', 'loro'],
+    reflexives: ['mi', 'ti', 'si', 'ci', 'vi'],
+    infinitive: /(?:are|ere|ire|rre)$/,
+    reflexive: (verb) => `${verb.slice(0, -1)}si`,
+  },
+  fr: {
+    subjects: ['je', "j'", 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'],
+    reflexives: ['me', "m'", 'm', 'te', "t'", 't', 'se', "s'", 's', 'nous', 'vous'],
+    infinitive: /(?:er|ir|re)$/,
+    reflexive: (verb) => (/^[aeiouhâéèêîôû]/.test(verb) ? `s'${verb}` : `se ${verb}`),
+  },
+  ru: {
+    subjects: ['я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'],
+    reflexives: [],
+    infinitive: /(?:ть|ться|ти|тись|чь|чься)$/,
+  },
+};
+
+/** The phrase as a dictionary lists it (see PhraseGrammar). */
+function listedForm(grammar: PhraseGrammar, words: readonly string[], formOf: (word: string) => string): string {
+  const body = words.length > 2 && grammar.subjects.includes(words[0]!) ? words.slice(1) : [...words];
+  const out: string[] = [];
+  for (let i = 0; i < body.length; i++) {
+    const word = body[i]!;
+    const lemma = formOf(word);
+    const verb = grammar.infinitive.test(lemma) ? lemma : null;
+    const next = body[i + 1];
+    const nextVerb = next !== undefined && grammar.infinitive.test(formOf(next)) ? formOf(next) : null;
+    if (grammar.reflexive && grammar.reflexives.includes(word) && nextVerb) {
+      out.push(grammar.reflexive(nextVerb));
+      i++;
+    } else {
+      // Only a verb takes its dictionary form: "ma mère" stays, never "mon mère".
+      out.push(verb ?? word);
+    }
+  }
+  return out.join(' ').replace(/' /g, "'");
+}
 
 /** The forms a phrase is looked up under, in order, each once. */
 export function phraseCandidates(language: string, printed: string, words: readonly string[], formOf: (word: string) => string): string[] {
@@ -22,10 +88,16 @@ export function phraseCandidates(language: string, printed: string, words: reado
   const lemmas = words.map(formOf);
   // Japanese and Chinese write a phrase without spaces: "で雨やみを待つ", never "で 雨 やみ を 待つ" (R18).
   if (writtenWithoutSpaces(language)) return [...new Set([asPrinted.replace(/ /g, ''), words.join(''), lemmas.join('')])];
-  const out = [asPrinted, words.join(' '), lemmas.join(' ')];
-  const pronoun = lemmas[0];
-  const verb = lemmas[1];
-  if (pronoun && verb && REFLEXIVE[language]?.includes(pronoun) && VERB_END.test(verb)) out.push([`${verb}se`, ...lemmas.slice(2)].join(' '));
+  const grammar = GRAMMAR[language];
+  const joined = (parts: readonly string[]) => parts.join(' ').replace(/' /g, "'");
+  const out = [asPrinted, joined(words)];
+  if (grammar) {
+    // Only the verbs in their dictionary form ("echo de menos": "echar de menos"), then as the dictionary lists it.
+    out.push(joined(words.map((word) => (grammar.infinitive.test(formOf(word)) ? formOf(word) : word))));
+    out.push(listedForm(grammar, words, formOf));
+  } else {
+    out.push(joined(lemmas));
+  }
   return [...new Set(out.filter((form) => form.includes(' ')))];
 }
 
