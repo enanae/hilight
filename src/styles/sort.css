@@ -344,40 +344,23 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* A covered answer (Ane, 8 Dec): a striped block in the answer's place, about its size, with what it hides named on a
-   soft label in the middle. The whole block is the button. */
+/* A covered answer (Ane, 8 Dec): a striped block in the answer's place, about its size. One button under the covers,
+   Show the definition, uncovers both. */
 .sort-cover {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--target-min);
-  margin: 2px 0 var(--space-2);
-  padding: 6px;
-  border: none;
+  height: 1.75rem;
+  margin: 4px 0 var(--space-3);
   border-radius: var(--radius-md, 12px);
   background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, var(--fill) 6px 12px);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
 }
 /* The sentence's translation is longer than a definition: its cover is two lines high. */
 .sort-cover-translation {
-  min-height: 3.25rem;
-  margin: 0 0 10px;
+  height: 3rem;
+  margin: 0 0 var(--space-4);
 }
-.sort-cover-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-.sort-cover:hover .sort-cover-label {
-  background: var(--bg);
+/* Show the definition: under the covers, in the thumb's reach. */
+.sort-show {
+  display: flex;
+  justify-content: center;
 }
 /* The strip of where the word is met, with no words under it in Sort: the dots and the triangle at the reader's place
    say it (Ane, 8 Dec: too much text). */

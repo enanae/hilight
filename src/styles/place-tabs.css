@@ -56,12 +56,11 @@
   text-overflow: ellipsis;
 }
 
-/* The word panel's tabs: above the level row, on the panel's bar, with a hairline above. */
+/* The word panel's tabs: the top of the panel's tray (guidelines GB3), above the level row, with no line. */
 .word-panel-tabs.place-tabs {
   margin-top: 0;
   padding: 4px 4px 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: none;
 }
 /* Five tabs on a phone: 14 px words, so "In context" in 600 keeps clear of "Definitions" at 375 px. */
 .word-panel-tabs > .place-tab {

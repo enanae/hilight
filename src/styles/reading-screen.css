@@ -745,7 +745,7 @@
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
-  padding: var(--top-row) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--top-row) 0 0;
 }
 /* ‹ Close › at the height of every other Close row (round E): 4 px under it, as in the frame's last row (panel-frame.css).
    The 8 px go above the band instead, so that the panel keeps its height. */
@@ -993,29 +993,43 @@
   font-size: var(--text-base);
 }
 
-/* Meanings (R8, F1): the dictionary's list, the one Here shows in bold with "here". */
+/* Define (R8, F1; guidelines GB3): each definition a soft button, numbered, in the dictionary's order; the one this
+   page uses has the ink edge of a chosen answer in Practice and "on this page" in ink, not green (colour only means a
+   level). */
 .meanings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
   font-size: var(--text-lg);
+  list-style: none;
+  counter-reset: meaning;
 }
 .meanings-list li {
-  margin-bottom: 4px;
+  counter-increment: meaning;
 }
-.meanings-list li.here {
-  font-weight: 600;
-}
-/* A block, so the list's number stands by its first line, not its last. */
 .meanings-pick {
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  padding: 2px 0;
-  border: none;
-  background: none;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--fill-strong);
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+.meanings-pick::before {
+  content: counter(meaning) '. ';
+}
+.meanings-list li.here > .meanings-pick {
+  background: var(--paper, var(--bg));
+  box-shadow: inset 0 0 0 2px var(--text);
+  font-weight: 600;
 }
 .meanings-pick em {
   color: var(--text-muted);
@@ -1025,11 +1039,12 @@
   display: inline-block;
   margin-left: 6px;
   padding: 0 8px;
-  border: 1px solid var(--known);
+  border: 1.5px solid var(--text);
   border-radius: var(--radius-pill);
-  color: var(--known);
+  color: var(--text);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 600;
+  white-space: nowrap;
   vertical-align: 2px;
 }
 
@@ -1049,13 +1064,15 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A form is a word on the page, wearing its mark, not a button (guidelines GB3): it answers a tap and a hold as a word
+   in the book does. */
+.forms-chips {
+  column-gap: 14px;
+}
 .forms-chip {
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
+  padding: 0;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
 /* Note (R8): the field, ready to type in. */
@@ -1106,7 +1123,22 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px var(--panel-gutter) 12px;
-  border-top: 1px solid var(--border);
+}
+/* The tray (layer look A, guidelines GB3, Ane 8 Dec): the word and its definitions stay on the panel's own tone; the
+   tabs, the level row and ‹ Close › sit on a paper layer with a rounded top, like a tray under the content, with no
+   lines. On a phone's sheet the tray runs down under the home bar. */
+.word-panel > .word-panel-controls {
+  border-radius: 20px 20px 0 0;
+  background: var(--layer-tray);
+}
+.hl-popup-sheet.word-panel > .word-panel-controls {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hl-popup.word-panel:not(.hl-popup-sheet) > .word-panel-controls {
+  border-radius: 20px 20px var(--radius-lg) var(--radius-lg);
+}
+.word-panel > .hl-popup-body-more + .word-panel-controls {
+  box-shadow: none;
 }
 /* A name or a grammar word has no level: its row keeps its room, empty. */
 .word-panel-levels-none {
