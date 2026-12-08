@@ -1,10 +1,15 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
 import type { RootsData } from '../src/families/families';
 import { ARABIC, KOREAN, SPANISH } from './family-fixtures';
 import { showsHanja } from '../src/app/state';
 
+// The table of forms: "hicimos" is a form of hacer only (story CH8 data, here a stand-in).
+vi.mock('../src/forms/paradigms', async (actual) => ({
+  ...(await actual<typeof import('../src/forms/paradigms')>()),
+  loadParadigms: vi.fn(async () => ({ of: () => [], lemmasOf: (form: string) => (form === 'hicimos' ? ['hacer'] : []) })),
+}));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
 
 afterEach(() => {
@@ -39,6 +44,12 @@ function circle(word: string): HTMLElement {
 const panel = () => document.querySelector('.vb-tpanel')!;
 
 describe('a word\'s family tree', () => {
+  it("shows a word saved as printed the family of the one dictionary word whose table of forms holds it", async () => {
+    renderTree({ word: 'hicimos' });
+    await waitFor(() => expect(circle('hacer')?.classList.contains('vb-node-centre')).toBe(true));
+    expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toContain('deshacer');
+  });
+
   it('puts the word in the middle and its relatives around it, those met first, with the shared part in bold', () => {
     renderTree();
     const words = [...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent);

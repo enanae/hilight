@@ -26,6 +26,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
+import type { ParadigmTable } from '../../../forms/paradigms';
+import { useParadigms } from './use-paradigms';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { isArabicMark } from '../../../text/arabic-marks';
 import { isRightToLeft } from '../../../text/script';
@@ -89,7 +91,9 @@ interface Look {
 
 const NOTHING: Look = { word: null, more: false };
 
-export function FamilyTree({ data, word, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
+export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
+  const paradigms = useParadigms(language);
+  const word = familyWord(data, shown, language, paradigms === 'loading' ? null : paradigms);
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
   const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
@@ -182,6 +186,16 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
       </div>
     </section>
   );
+}
+
+/**
+ * The word whose family the tree shows: the entry's own, or, where the file has none for it and the language's table
+ * of forms says it is a form of one dictionary word only (Finnish "kirjoissa", saved as printed: kirja), that word's.
+ */
+function familyWord(data: FamilyData, word: string, language: string, paradigms: ParadigmTable | null): string {
+  if (!paradigms || familyFor(data, word, undefined, language)) return word;
+  const lemmas = paradigms.lemmasOf(word);
+  return lemmas.length === 1 && familyFor(data, lemmas[0]!, undefined, language) ? lemmas[0]! : word;
 }
 
 /**
