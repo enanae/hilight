@@ -65,7 +65,7 @@ import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { useSheetDrag } from './use-sheet-drag';
-import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -283,7 +283,21 @@ export function DefinitionPopup() {
     const keep = keptCard.current;
     if (!sheet && keep?.anchor === surface.anchor) {
       const { box, cramped } = keep;
-      return setPlacement({ left: box.left, width: box.width, top: box.top, maxHeight: box.height, minHeight: box.height, sheet, cramped });
+      // A card under its word has no room to grow upwards: the book scrolls up by what the card still lacks, as
+      // far as the word can go below the book's name, so that the word stays clear above the taller card and the
+      // button just pressed stays under the pointer.
+      let shown = word;
+      const lacks = needed - (box.bottom - box.top) - Math.max(0, keptCardGrowth(box, needed, word, room, area));
+      const scroller = liveScroller();
+      if (asPanel && lacks >= 1 && box.top >= word.bottom && scroller) {
+        const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
+        if (shift >= 1) {
+          scroller.scrollBy({ top: shift, behavior: 'auto' });
+          shown = new DOMRect(word.left, word.top - shift, word.right - word.left, word.bottom - word.top);
+        }
+      }
+      const grown = asPanel ? keptCardGrowth(box, needed, shown, room, area) : 0;
+      return setPlacement({ left: box.left, width: box.width, top: box.top - grown, maxHeight: box.height + grown, minHeight: box.height + grown, sheet, cramped });
     }
     // Writing in the Note tab, or in the Fix tab's field, with a phone's keyboard up (the visible area is shorter than the
     // page): the sheet stands on the keyboard, as the note view does, and leaves the levels and the moves out (CSS) so
