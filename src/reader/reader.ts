@@ -613,13 +613,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /**
    * The next or previous chapter turns in from the side it comes from, as a page does (the one motion rule, motion.css 3):
    * the next from the end of the line (the right, or the left in a right-to-left book and in vertical text). Only the
-   * scroller's transform moves: the text is not laid out again. A jump from Contents does not turn.
+   * text's transform moves: it is not laid out again, and the chapter buttons around it, one of them just pressed, stay
+   * under the finger (2.1). A jump from Contents does not turn.
    */
   function turnChapter(by: 1 | -1): void {
-    if (!mounted || !canAnimate(mounted.scroller) || !laidOut()) return;
+    const text = mounted?.view.content;
+    if (!text || !canAnimate(text) || !laidOut()) return;
     const endSide = vertical.value || rtl.value ? -1 : 1;
     const shift = motionToken('--turn-shift', '24px');
-    mounted.scroller.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+    text.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
       duration: motionMs('--dur-turn'),
       easing: motionEase('--ease-arrive'),
     });
