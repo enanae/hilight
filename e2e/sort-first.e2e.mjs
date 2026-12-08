@@ -128,6 +128,26 @@ export async function phoneSetupPageOpensARound(ctx) {
   await page.close();
 }
 
+/** In a language written without spaces the setup page's sample words stand together, as in the book, each underlined apart. */
+export async function phoneSetupSampleKeepsChineseWithoutSpaces(ctx) {
+  const page = await ctx.newPage({ sortFirst: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.chinese]);
+  await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 10_000, message: 'the language pack question' });
+  await page.clickButton('Start without it', { within: '.word-list-question' });
+  await waitForSetup(page);
+  const sample = await page.evaluate(() => {
+    const line = document.querySelector('dialog.before-page[open] .before-samples > span');
+    const word = line?.querySelector('.before-sample-unknown');
+    return { text: line?.textContent ?? '', image: word ? getComputedStyle(word).backgroundImage : '' };
+  });
+  assert.ok(sample.text.length > 1, 'a sample under the answers');
+  assert.ok(!/\s/.test(sample.text), `no spaces between the words: "${sample.text}"`);
+  assert.match(sample.image, /gradient/, 'each word underlined apart, the line stopping short of its ends');
+  await page.close();
+}
+
 /** New to Spanish: the book opens on its title page, Start reading at the bottom; the question is put away (SP5). */
 export async function phoneNewReaderGetsTheTitlePage(ctx) {
   const page = await openRaton(ctx);

@@ -44,6 +44,12 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
+/* No spaces between the words: each line stops 0.1em short of its ends, as in the book, so neighbours show a break. */
+.before-sample-unknown:is(:lang(zh), :lang(ja), :lang(th)) {
+  padding-bottom: 4px;
+  text-decoration: none;
+  background: linear-gradient(var(--unknown), var(--unknown)) no-repeat 50% 100% / calc(100% - 0.2em) 2px;
+}
 .before-note {
   margin: var(--space-3) var(--space-1) 0;
   font: 400 var(--text-base) / 1.45 var(--font-ui);
