@@ -127,6 +127,16 @@ async function define(page, text, nth = 0) {
   await page.wholeSheet();
 }
 
+/**
+ * On a phone, take a word's page back to its low word panel (WP9), where ‹ Close › is: the page has only Back to the
+ * book (WP7). Does nothing elsewhere.
+ */
+async function backToTheBook(page) {
+  if (!page.mobile) return;
+  await page.clickButton('Back to the book', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') && !('settling' in window.__e2e.popup().dataset), { message: 'the low word panel' });
+}
+
 /** The centres of `count` words from the nth word `first`, scrolled into the middle. */
 function wordsFrom(page, first, count, nth = 0) {
   return page.evaluate(
@@ -254,9 +264,11 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
       });
     assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end');
     const before = await popupLabel(page);
+    // Next is on the low word panel, a step down from the page (WP9).
+    await backToTheBook(page);
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
     await page.waitFor((b) => window.__e2e.popupLabel() !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
-    // The next word opens low (Ane, 4 Dec); its whole panel starts at the top.
+    // The next word opens low (Ane, 4 Dec); its page starts at the top.
     await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
 
@@ -453,6 +465,8 @@ async function stepsFromPhrase(page, dir, byKey) {
   // The same step from the phrase's end word, in the word-by-word mode.
   const end = dir === 1 ? run.at(-1) : run[0];
   await define(page, end.text);
+  // A word's ‹ and › are on its low word panel, not on the page (WP7).
+  if (!byKey) await backToTheBook(page);
   if (byKey) await page.key(dir === 1 ? 'n' : 'p');
   else await page.clickButton(name, { within: '.hl-popup', partial: true });
   await page.waitFor((t) => window.__e2e.popupLabel() !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);

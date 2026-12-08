@@ -563,3 +563,10 @@
     flex: 1 1 auto;
   }
 }
+
+/* The page a phone's low word panel grew into (WP7, WP9): Back to the book alone, the whole width of ‹ Close ›, so
+   that it sits where Close was. */
+.hl-popup-moves.panel-nav.panel-nav-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}

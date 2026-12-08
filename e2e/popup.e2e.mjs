@@ -195,10 +195,11 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
 
 /**
  * Press in place (Ane, 3 Dec: "pressing definition tab extends the card and moves the tab bar from under my
- * pointer"): switching tabs leaves the tabs, the levels and ‹ Close › exactly where they were, on a phone and on a
- * computer, for a long entry and a short one.
+ * pointer"): switching tabs leaves the tabs, the levels and the bottom row exactly where they were, on a phone and on
+ * a computer, for a long entry and a short one. The bottom row is ‹ Close › on a computer, and Back to the book on the
+ * page that a phone's low word panel grows into (WP7).
  */
-export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
+export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;
   ctx.fixtures.definitions.tiempo = LONG_ENTRY;
   const where = (page) =>
@@ -223,6 +224,11 @@ export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
           assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
         }
         await page.clickButton('Context', { within: '.hl-popup .word-panel-tabs' });
+        // On a phone the page has no Close: Back to the book takes it low (WP9), where Close is.
+        if (label === 'phone') {
+          await page.clickButton('Back to the book', { within: '.hl-popup' });
+          await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'low again' });
+        }
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
       }
@@ -234,7 +240,12 @@ export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
   }
 }
 
-/** A long definition: Here never scrolls; on Meanings the list scrolls, and the levels and ‹ › stay on screen at the default height. */
+/**
+ * A long definition: on Define the list scrolls in the body, and the levels and the bottom row stay on screen under it.
+ * On a computer's card Here never scrolls (a long meaning is cut, and Define has all of it). On a phone, the page that
+ * the low word panel grows into (WP7) shows each meaning and the sentence whole, as the large height did (bug check,
+ * 4 Dec), and its body scrolls if it must; the bottom row there is Back to the book, in ‹ Close ›'s place.
+ */
 export async function longDefinitionKeepsControlsInView(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;
   ctx.fixtures.definitions.tiempo = LONG_ENTRY;
@@ -242,14 +253,20 @@ export async function longDefinitionKeepsControlsInView(ctx) {
     for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
-      assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
+      if (label === 'phone') {
+        const here = await boxes(page);
+        assert.ok(here.controls.some((c) => c.name === 'Back to the book'), `${label}: Back to the book on Here`);
+        assertWhole(here, `${label}, long definition on Here`);
+        for (const c of here.controls) assert.ok(c.top >= here.body.bottom - 0.5, `${label}: "${c.name}" is under the body on Here, not under the fold`);
+      } else assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
       await page.clickButton('Define', { within: '.hl-popup' });
       await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Define' });
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
       assert.ok(b.body.scrolls, `${label}: the long list of meanings scrolls in the body`);
-      assert.ok(b.controls.some((c) => c.name === 'Previous word') && b.controls.some((c) => c.name === 'Next word'), `${label}: ‹ and › present`);
-      assertWhole(b, `${label}, long definition at the default height`);
+      if (label === 'phone') assert.ok(b.controls.some((c) => c.name === 'Back to the book'), `${label}: Back to the book present`);
+      else assert.ok(b.controls.some((c) => c.name === 'Previous word') && b.controls.some((c) => c.name === 'Next word'), `${label}: ‹ and › present`);
+      assertWhole(b, `${label}, long definition`);
       for (const c of b.controls) assert.ok(c.top >= b.body.bottom - 0.5, `${label}: "${c.name}" is under the body, not under the fold`);
     }
   } finally {
@@ -350,7 +367,10 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   await page.close();
 }
 
-/** On a phone, stepping from one word to another leaves ‹ › and the levels where they were. */
+/**
+ * On a phone, stepping from one word to another leaves ‹ › and the levels where they were. Since the word panel round
+ * (WP7, WP9) the steps are on the low word panel only: Back to the book takes the page low, on the same word.
+ */
 export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });
   await page.openPlace('Contents');
@@ -372,9 +392,16 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
     });
   await define(page, 'mostraba');
   // The owner's finding: no "Level of mostrar, shared by its forms" under the definition; the heading says which word it is.
-  const first = await layout();
-  assert.equal(first.state, null, `no state line on mostraba (${first.state})`);
+  const page1 = await layout();
+  assert.equal(page1.state, null, `no state line on mostraba (${page1.state})`);
   assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Level of …" line');
+  await page.clickButton('Back to the book', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') && !('settling' in window.__e2e.popup().dataset), { message: 'the low word panel on mostraba' });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const first = await layout();
+  assert.equal(first.word, page1.word, 'Back to the book: on the same word');
+  assert.ok(Math.abs(first.moves - page1.moves) < 0.5, `‹ Close › where Back to the book was (${page1.moves}, ${first.moves})`);
+  assert.ok(Math.abs(first.levels - page1.levels) < 0.5, `the levels where they were on the page (${page1.levels}, ${first.levels})`);
   const withLine = first;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
   await page.clickButton('Previous word', { within: '.hl-popup' });

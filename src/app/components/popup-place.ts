@@ -123,6 +123,21 @@ export function largeSheetHeight(room: Box, area: Box, rest: number): number {
   return Math.max(rest, Math.min(SHEET_LARGE_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP));
 }
 
+/** The page a low word panel grows into never takes less than this share of the visible height (WP8). */
+export const PAGE_LEAST_SHARE = 0.6;
+
+/**
+ * The height of the page a phone's low word panel grows into (stories WP7, WP8): up to just under the word's line, so
+ * that the word stays in sight above it, and never less than PAGE_LEAST_SHARE of the visible height: a word lower than
+ * that is scrolled up once, by the least, to stay in sight (revealScroll). Never more than the room between the bars.
+ */
+export function pageSheetHeight(room: Box, area: Box, word: Box | null): number {
+  const whole = room.bottom - room.top - GAP;
+  const least = Math.min(whole, PAGE_LEAST_SHARE * (area.bottom - area.top));
+  if (!word) return least;
+  return Math.max(least, Math.min(whole, room.bottom - word.bottom - GAP));
+}
+
 /**
  * The sheet's heights: a word's low sheet on a phone (story LP1: one line, the levels and ‹ Close ›); the default,
  * the whole panel (a phrase's: as tall as its content up to half the visible height); or large.
@@ -138,9 +153,12 @@ export type SheetHeight = 'low' | 'default' | 'large';
  * thirds of the lowest height, the sheet closes. Otherwise the nearest height
  * wins, with the middle between two heights as the border.
  */
-export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; low?: number; rest: number; large: number }): SheetHeight | 'closed' {
-  const { from, shown, velocity, low, rest, large } = drag;
-  const stops: [SheetHeight, number][] = [...(low === undefined ? [] : [['low', low] as [SheetHeight, number]]), ['default', rest], ['large', large]];
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; low?: number; rest: number; large: number; page?: boolean }): SheetHeight | 'closed' {
+  const { from, shown, velocity, low, rest, large, page = false } = drag;
+  // A word's sheet on a phone (`page`) stops low or at the page it grows into (WP7), with no height between them; a
+  // phrase's low sheet keeps its three heights.
+  const stops: [SheetHeight, number][] =
+    low === undefined ? [['default', rest], ['large', large]] : page ? [['low', low], ['large', large]] : [['low', low], ['default', rest], ['large', large]];
   const at = Math.max(0, stops.findIndex(([name]) => name === from));
   if (velocity < -FLICK_SPEED) return stops[Math.min(at + 1, stops.length - 1)]![0];
   if (shown < (2 / 3) * stops[0]![1]) return 'closed';
@@ -154,14 +172,16 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
  * Where a tap on the handle takes the sheet: a word's sheet on a phone (`low`) between the low height and the whole
  * panel (LP3), from the large height back to the whole panel; any other sheet between its two heights.
  */
-export function handleTap(from: SheetHeight, low: boolean): SheetHeight {
+export function handleTap(from: SheetHeight, low: boolean, page = false): SheetHeight {
   if (!low) return from === 'large' ? 'default' : 'large';
+  // A word's sheet on a phone (`page`) has two heights since the word panel round (WP1, WP7): low, and the page it grows into.
+  if (page) return from === 'low' ? 'large' : 'low';
   return from === 'low' ? 'default' : from === 'large' ? 'default' : 'low';
 }
 
 /** The height one step up (`step` 1) or down (-1) from `from`, staying at the ends; low only for a word's sheet on a phone. */
-export function heightBeside(from: SheetHeight, step: 1 | -1, low: boolean): SheetHeight {
-  const heights: SheetHeight[] = low ? ['low', 'default', 'large'] : ['default', 'large'];
+export function heightBeside(from: SheetHeight, step: 1 | -1, low: boolean, page = false): SheetHeight {
+  const heights: SheetHeight[] = low ? (page ? ['low', 'large'] : ['low', 'default', 'large']) : ['default', 'large'];
   const at = Math.max(0, heights.indexOf(from));
   return heights[Math.min(heights.length - 1, Math.max(0, at + step))]!;
 }
