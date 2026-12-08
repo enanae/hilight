@@ -24,6 +24,10 @@
  * share a Hanja character read the same way (학교 學校 and 대학 大學 share 학 學).
  * Each word's Hanja comes from its entry; each character's reading and
  * meaning from the character's own entry.
+ * Native Korean words, which have no Hanja (구름, cloud), get "root" families
+ * like the alphabetic languages: the words their entry lists as derived from
+ * them (먹구름, 비구름), and the words whose structured etymology names them as
+ * a part ({{com|ko|비|구름}}).
  *
  * Nothing is made up: a word the export says nothing about gets no family.
  * The output is CC BY-SA 4.0, as Wiktionary is (public/families/NOTICE.txt).
@@ -403,6 +407,14 @@ async function buildSyllables() {
   const pointedTo = new Map();
   const senses = new Map();
   const listedWithHanja = new Map(); // word -> Hanja, from the Hanja pages' lists
+  const glossOf = new Map(); // every single word with an entry -> its short meaning
+  const builtFrom = new Map(); // native root -> the words built from it
+  const addBuilt = (root, word) => {
+    if (root === word || !/^\p{Script=Hangul}+$/u.test(root) || !/^\p{Script=Hangul}+$/u.test(word)) return;
+    const list = builtFrom.get(root) ?? new Set();
+    list.add(word);
+    builtFrom.set(root, list);
+  };
   for await (const entry of entries(input)) {
     const word = entry.word;
     if (entry.pos === 'character') {
@@ -425,6 +437,17 @@ async function buildSyllables() {
     const gloss = entry.senses?.find((s) => s.glosses?.length)?.glosses?.at(-1);
     const isFormOf = (entry.senses ?? []).every((s) => (s.tags ?? []).includes('form-of') || s.form_of);
     if (!written && !isFormOf) native.add(word);
+    if (!isFormOf && !isInsult(entry) && gloss && !glossOf.has(word) && !POINTER_GLOSS.test(gloss)) glossOf.set(word, shortGloss(gloss));
+    if (!isFormOf) {
+      for (const derived of singles(entry.derived)) addBuilt(word, derived);
+      for (const t of entry.etymology_templates ?? []) {
+        if (!['com', 'compound', 'af', 'affix'].includes(t.name) || t.args?.['1'] !== 'ko') continue;
+        for (const key of ['2', '3', '4', '5']) {
+          const part = t.args[key];
+          if (isSingleWord(part)) addBuilt(part, word);
+        }
+      }
+    }
     if (!written || [...written].length !== [...word].length || info.has(word)) continue;
     info.set(word, { g: gloss ? shortGloss(gloss) : undefined, h: written });
     senses.set(word, entry.senses?.length ?? 0);
@@ -460,7 +483,22 @@ async function buildSyllables() {
     const char = [...key][1];
     if (hanja[char]) usedHanja[char] = hanja[char];
   }
-  return { format: 1, language, kind: 'syllables', words, syllables: kept, hanja: usedHanja };
+  // Native words: a root with an entry of its own and no Hanja, and the words with an entry built from it.
+  const families = {};
+  const roots = {};
+  for (const [root, built] of [...builtFrom].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!native.has(root) || info.has(root) || !glossOf.has(root)) continue;
+    // A word written with Hanja (물질 物質) is Sino-Korean, not built from the native word that sounds like its syllable.
+    const members = [...built].filter((w) => glossOf.has(w) && !info.has(w) && !listedWithHanja.has(w));
+    if (members.length < MIN_RELATIVES) continue;
+    families[root] = members.sort((a, b) => rank(b) - rank(a) || [...a].length - [...b].length || a.localeCompare(b)).slice(0, MAX_RELATIVES);
+  }
+  for (const [root, members] of Object.entries(families)) {
+    for (const w of [root, ...members]) if (!words[w]) words[w] = { g: glossOf.get(w) };
+    // A word built from two roots (먹구름: 먹, 구름) is found from the first; a root keeps its own family.
+    for (const w of members) if (!families[w] && !roots[w]) roots[w] = root;
+  }
+  return { format: 1, language, kind: 'syllables', words, syllables: kept, hanja: usedHanja, native: { families, roots } };
 }
 
 const data = language === 'ko' ? await buildSyllables() : await buildRoots();
@@ -468,5 +506,5 @@ const out = join(ROOT, 'public', 'families', `${language}.json.gz`);
 mkdirSync(dirname(out), { recursive: true });
 const zipped = gzipSync(JSON.stringify(data), { level: 9 });
 writeFileSync(out, zipped);
-const count = Object.keys(data.families ?? data.syllables).length;
+const count = Object.keys(data.families ?? data.syllables).length + Object.keys(data.native?.families ?? {}).length;
 console.log(`${language}: ${count} families, ${Object.keys(data.words).length} words, ${(zipped.length / 1024).toFixed(0)} KB -> ${out}`);

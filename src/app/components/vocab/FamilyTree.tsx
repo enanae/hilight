@@ -366,7 +366,7 @@ function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX
       <p class="vb-tp-shared book-lang">{family.shared ?? root}</p>
       <p class="vb-tp-note">
         Words built from <b class="book-lang">{root}</b>
-        {family.shared ? (
+        {family.shared && family.shared !== root ? (
           <>
             , most of them with <b class="book-lang">{family.shared}</b> in them
           </>
