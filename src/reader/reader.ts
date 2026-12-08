@@ -210,7 +210,7 @@ export interface Reader {
   returnTo(place: ReadingPlace): Promise<void>;
   /**
    * Show one word of the book: its section, scrolled so that the word is in
-   * the middle of the screen and marked for a moment (book-words.css,
+   * the middle of the screen and marked until the next press on the page (book-words.css,
    * .hl-found). `nth`: which of the section's words with that key, counted
    * from 0 (vocab/occurrences.ts); the first when the section has fewer.
    */
