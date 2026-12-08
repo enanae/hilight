@@ -96,10 +96,25 @@ function headingText(element: Element): string | null {
   return null;
 }
 
-/** A definition's HTML without its quotations and examples (nested lists) and without embedded CSS. */
+/** Links of a definition to its own page: the forms of this page's word it is about (Arabic أَنِكْ, أُنَكْ). */
+export const OWN_FORM_LINKS = 'a.mw-selflink, a.mw-selflink-fragment, strong.selflink';
+
+/**
+ * A definition's HTML without its quotations and examples (nested lists) and without embedded CSS. The forms of
+ * this page's word that its nested lists name ("inflection of نَاكَ:", then أَنِكْ and أُنَكْ) are kept in an empty
+ * element's data-own-forms, without text, so that a word printed with its vowels can still be told from them (see
+ * arabic-vowels.ts).
+ */
 function definitionHtml(item: Element): string {
   const copy = item.cloneNode(true) as Element;
+  const nestedForms = [...copy.querySelectorAll('ol, ul')].flatMap((list) => [...list.querySelectorAll(OWN_FORM_LINKS)].map((a) => a.textContent?.trim() ?? ''));
   for (const el of copy.querySelectorAll('ul, ol, dl, style, script, link')) el.remove();
+  const forms = nestedForms.filter(Boolean);
+  if (forms.length > 0) {
+    const holder = copy.ownerDocument.createElement('span');
+    holder.dataset.ownForms = forms.join('|');
+    copy.append(holder);
+  }
   return copy.innerHTML;
 }
 

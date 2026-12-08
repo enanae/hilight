@@ -63,11 +63,25 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
       { partOfSpeech: 'Preposition', headword: 'بَعْدَ', definitions: ['after'] },
     ];
     expect(sectionsForPrint(baada, 'بَعْدَ').map((s) => s.definitions[0])).toEqual(['after']);
-    // An inflected form agrees with no headword: every part of speech stays.
-    const kataba: Section[] = [
-      { partOfSpeech: 'Verb', headword: 'كَتَبَ', definitions: ['to write'] },
-      { partOfSpeech: 'Noun', headword: 'كُتُب', definitions: ['books'] },
+    // A form no headword or form-of line names is not on the page: the lookup goes on to its other forms.
+    const mini: Section[] = [
+      { partOfSpeech: 'Noun', headword: 'مَنِيّ', definitions: ['semen'] },
+      { partOfSpeech: 'Verb', headword: 'مَنَى', definitions: ['to put to the test'] },
     ];
-    expect(sectionsForPrint(kataba, 'كُتِبَ')).toHaveLength(2);
+    expect(sectionsForPrint(mini, 'مِنِّي')).toEqual([]);
+    // A superscript alef is the fatha a print writes.
+    expect(vowelsAgree('لَكِنَّ', 'لٰكِنَّ')).toBe(true);
+  });
+
+  it('keeps the forms a page\'s nested lists name, for the page read whole', () => {
+    const html = [
+      '<div class="mw-parser-output"><h3>Verb</h3><p><strong class="Arab headword" lang="ar">أنك</strong></p>',
+      '<ol><li><span class="form-of-definition">inflection of <a href="/wiki/ناك">نَاكَ</a></span>:',
+      '<ol><li><a class="mw-selflink-fragment">أَنِكْ</a>: jussive</li><li><a class="mw-selflink-fragment">أُنَكْ</a>: passive</li></ol></li></ol></div>',
+    ].join('');
+    const sections = sectionsFromPageHtml({ parse: { text: { '*': html } } });
+    expect(sections[0]!.definitions[0]).not.toContain('jussive');
+    expect(sectionsForPrint(sections, 'أَنَّكِ')).toEqual([]);
+    expect(sectionsForPrint(sections, 'أَنِكْ')).toHaveLength(1);
   });
 });

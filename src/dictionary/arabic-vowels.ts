@@ -10,10 +10,13 @@
  * cached apart for each printed form (see vowelSource), so that a lookup without the print still sees the whole page.
  */
 import type { Section } from './wiktionary';
+import { OWN_FORM_LINKS } from './wiktionary-page';
 
 /** Short vowels, tanween, shadda and sukun (U+064B to U+0652) and the superscript alef (U+0670). */
 const VOWEL_MARK = /[ً-ْٰ]/u;
 const SHADDA = 'ّ';
+const FATHA = '\u064E';
+const SUPERSCRIPT_ALEF = '\u0670';
 const TATWEEL = 'ـ';
 
 /** The printed form when it is an Arabic word printed with vowel marks: the lookup then goes by them. Null otherwise. */
@@ -33,9 +36,12 @@ function lettersWithMarks(word: string): { letter: string; marks: string }[] {
     if (char === TATWEEL) continue;
     const last = letters[letters.length - 1];
     if (VOWEL_MARK.test(char)) {
-      if (last) last.marks = [...last.marks, char].sort().join('');
+      // The superscript alef is a long a written over the letter (لٰكِنَّ), which a print writes with a fatha (لَكِنَّ).
+      const mark = char === SUPERSCRIPT_ALEF ? FATHA : char;
+      if (last && !last.marks.includes(mark)) last.marks = [...last.marks, mark].sort().join('');
     } else {
-      letters.push({ letter: char, marks: '' });
+      // A final ى and ي are told apart by page names, not always by prints (مَنَى, مِنِّي): compared as one letter.
+      letters.push({ letter: char === 'ى' ? 'ي' : char, marks: '' });
     }
   }
   return letters;
@@ -59,28 +65,31 @@ export function vowelsAgree(printed: string, form: string): boolean {
   });
 }
 
-/** The vowelled forms a definition's HTML names as this page's own word (its links to itself). */
+/** The vowelled forms a definition's HTML names as this page's own word (its links to itself, kept or nested). */
 function ownForms(html: string): string[] {
   const body = new DOMParser().parseFromString(html, 'text/html').body;
-  return [...body.querySelectorAll('a.mw-selflink-fragment, a.mw-selflink, strong.selflink')].map((el) => el.textContent?.trim() ?? '').filter(Boolean);
+  const linked = [...body.querySelectorAll(OWN_FORM_LINKS)].map((el) => el.textContent?.trim() ?? '');
+  const nested = [...body.querySelectorAll<HTMLElement>('[data-own-forms]')].flatMap((el) => (el.dataset.ownForms ?? '').split('|'));
+  return [...linked, ...nested].filter(Boolean);
 }
 
 /**
  * The sections that may be about the printed word, read from the page with their headwords (Section.headword).
  *
- * - Of the parts of speech whose headword is printed with other vowels, none is kept while one agrees: شَعْرِ is the
- *   noun شَعْر "hair", not the verb شَعَرَ "to know" or the noun شِعْر "poetry"; بَعْدَ is the preposition, not the
- *   verb بَعُدَ "to be distant". When no headword agrees (an inflected form, كُتِبَ under كَتَبَ) all are kept.
- * - A definition naming vowelled forms of this page's word is kept when one of them agrees with the print; a
- *   definition naming none is kept. Sections left empty go: أَنَّكِ is none of أنك's أَنِكْ and أُنَكْ.
+ * - A definition naming vowelled forms of this page's word (a form-of line) is kept when one of them agrees with the
+ *   print: أَنَّكِ is none of أنك's أَنِكْ and أُنَكْ, a vulgar verb's forms.
+ * - Any other definition is about its part of speech's headword, and is kept when the headword agrees with the print
+ *   (or the page gave none): شَعْرِ is the noun شَعْر "hair", not the verb شَعَرَ "to know" or the noun شِعْر
+ *   "poetry"; بَعْدَ is the preposition, not the verb بَعُدَ "to be distant".
+ * - Sections left empty go. When nothing is left the page has no entry for the printed word, and the lookup goes on
+ *   to its other forms: مِنِّي is not مَنِيّ "semen" or مَنَى "to test" on the page مني, but مِنْ "from" with ـي.
  */
 export function sectionsForPrint(sections: Section[], printed: string): Section[] {
-  const agreeing = sections.filter((section) => section.headword !== undefined && vowelsAgree(printed, section.headword));
-  const judged = agreeing.length > 0 ? sections.filter((section) => section.headword === undefined || agreeing.includes(section)) : sections;
-  return judged.flatMap((section) => {
+  return sections.flatMap((section) => {
+    const itsWord = section.headword === undefined || vowelsAgree(printed, section.headword);
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
-      return forms.length === 0 || forms.some((form) => vowelsAgree(printed, form));
+      return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form)) : itsWord;
     });
     return definitions.length > 0 ? [{ ...section, definitions }] : [];
   });
