@@ -2981,6 +2981,58 @@ body:has(.message-line) .vertical-foot {
 .forms-pair:dir(rtl) > .forms-arrow {
   transform: scaleX(-1);
 }
+/* Forms: the tense or grid that holds the form in the book, as a grammar book prints it, with no ruled lines (Ane
+   rejected hairline lists in the panel): a person or a number in small grey type, each form in the book's type. */
+.forms-card {
+  margin: 0;
+}
+.forms-card-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+}
+.forms-card-group {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.forms-card-cells {
+  display: grid;
+  gap: var(--space-2) var(--space-6);
+}
+.forms-card-paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.forms-card-cell {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+.forms-card-grid {
+  display: grid;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+.forms-card-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.forms-card-form {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.forms-card-form > .forms-chip {
+  font-size: inherit;
+}
+.forms-card-form.forms-this {
+  font-size: var(--text-lg);
+}
+.forms-card-none {
+  color: var(--text-muted);
+}
 /* On that page Context is as tall as what it holds (the panel fits it), so it does not stretch to fill the body: a
    stretched view would measure as tall as the tab before it. */
 .word-panel-page > .hl-popup-body > .here-view {
