@@ -3,7 +3,7 @@
  * (src/service-worker.js). Production builds only: the dev server and the
  * tests have no worker.
  */
-import { actionToast } from './state';
+import { updateOffer } from './offers';
 
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -39,7 +39,8 @@ export function watchForUpdate(
 ): void {
   let updating = false;
   const offer = (worker: ServiceWorker) => {
-    actionToast.value = {
+    // Its own place in the line: it waits behind a warning about the reader's words, never takes its place (R22 ruth-3).
+    updateOffer.value = {
       message: UPDATE_MESSAGE,
       label: UPDATE_LABEL,
       run: () => {

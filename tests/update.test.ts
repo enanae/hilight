@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UPDATE_LABEL, UPDATE_MESSAGE, watchForUpdate } from '../src/app/service-worker';
-import { actionToast } from '../src/app/state';
+import { updateOffer } from '../src/app/offers';
 import source from '../src/service-worker.js?raw';
 
 type Listener = () => void;
@@ -32,19 +32,19 @@ function fakes(waiting: FakeWorker | null, controlled: boolean) {
 }
 
 beforeEach(() => {
-  actionToast.value = null;
+  updateOffer.value = null;
 });
 
 describe('a new version of the app', () => {
   it('is offered when a worker is already waiting, and the page reloads once after the click', () => {
     const waiting = fakeWorker('installed');
     const { reload, fire } = fakes(waiting, true);
-    expect(actionToast.value).toMatchObject({ message: UPDATE_MESSAGE, label: UPDATE_LABEL });
+    expect(updateOffer.value).toMatchObject({ message: UPDATE_MESSAGE, label: UPDATE_LABEL });
     expect(UPDATE_MESSAGE).toBe('A new version of HiLight is ready.');
     expect(UPDATE_LABEL).toBe('Reload to update');
     expect(waiting.postMessage).not.toHaveBeenCalled();
 
-    actionToast.value?.run();
+    updateOffer.value?.run();
     expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'skip-waiting' });
     expect(reload).not.toHaveBeenCalled();
     fire('controllerchange');
@@ -54,13 +54,13 @@ describe('a new version of the app', () => {
 
   it('is offered when a worker found later is installed while the page has a controller', () => {
     const { registration, reload, fire } = fakes(null, true);
-    expect(actionToast.value).toBeNull();
+    expect(updateOffer.value).toBeNull();
     const worker = fakeWorker();
     registration.installing = worker;
     fire('updatefound');
-    expect(actionToast.value).toBeNull();
+    expect(updateOffer.value).toBeNull();
     worker.become('installed');
-    expect(actionToast.value?.message).toBe(UPDATE_MESSAGE);
+    expect(updateOffer.value?.message).toBe(UPDATE_MESSAGE);
     fire('controllerchange');
     expect(reload).not.toHaveBeenCalled();
   });
@@ -71,7 +71,7 @@ describe('a new version of the app', () => {
     registration.installing = worker;
     fire('updatefound');
     worker.become('installed');
-    expect(actionToast.value).toBeNull();
+    expect(updateOffer.value).toBeNull();
     fire('controllerchange');
     expect(reload).not.toHaveBeenCalled();
   });

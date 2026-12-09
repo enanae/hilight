@@ -349,6 +349,34 @@ describe('Backups', () => {
   });
 });
 
+describe('Move to another device', () => {
+  const step = () => document.querySelector('.copies-move-steps li')?.textContent;
+  const on = (userAgent: string, maxTouchPoints = 0) => vi.stubGlobal('navigator', { ...navigator, userAgent, maxTouchPoints });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('names the places an Android phone has, never iCloud Drive or AirDrop (R22 graham-5)', () => {
+    on('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 5);
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in Google Drive, or share it to the other device.');
+  });
+
+  it('names iCloud Drive and AirDrop on an iPhone and a Mac', () => {
+    on('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 5);
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+    cleanup();
+    on('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15');
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+  });
+
+  it('names no brand on another computer', () => {
+    on('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.');
+  });
+});
+
 describe('dates in Copies', () => {
   const now = new Date(2026, 11, 7, 12).getTime();
   it("says when a change was in the reader's words", () => {

@@ -14,7 +14,7 @@ import { levelName as nameOfLevel } from './LevelMark';
 import type { Level } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { CHANGES_MESSAGE, COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
-import { deviceHere, sendsCopies, withArticle } from '../device-kind';
+import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
 import { formatCount } from '../format';
 import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
 import { changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
@@ -105,7 +105,7 @@ function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
   return (
     <BookSection title="Move to another device">
       <ol class="copies-move-steps">
-        <li>{phone ? 'Back up now, then send the file: email it to yourself, save it in iCloud Drive or Google Drive, or send it with AirDrop.' : 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.'}</li>
+        <li>{sendFileStep()}</li>
         <li>On the other device, open HiLight and tap Restore from backup.</li>
         <li>Do this before you reset the old device.</li>
       </ol>
