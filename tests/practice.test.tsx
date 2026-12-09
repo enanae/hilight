@@ -184,7 +184,14 @@ describe('practice: the start', () => {
     saveRecord('es', 'perro', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
     saveRecord('es', 'gato', { box: 2, due: NOW + DAY_MS, step: 0, level: 1 });
     sessionSize.value = 'all';
-    await open();
+    // The clock at the test's own day: on the real day, two weeks after NOW, the line also said "Some have waited
+    // since 25 November", which failed every deploy from 9 Dec.
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    try {
+      await open();
+    } finally {
+      vi.useRealTimers();
+    }
     expect(document.querySelector('.practice-due')?.textContent).toBe('2 Spanish words are due. 2 more you have not practised yet.');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
     // 5 takes all four waiting; All due the two due.
