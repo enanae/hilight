@@ -218,8 +218,7 @@ function goBackToWordJustLeft(): boolean {
   const word = takeWordJustLeft();
   if (!word) return false;
   clearWordModeNote();
-  movedBy('step');
-  open(word, isOnScreen(word));
+  stepTo(word, isOnScreen(word));
   return true;
 }
 
@@ -233,6 +232,13 @@ function isOnScreen(span: HTMLElement): boolean {
 /** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
 export function stepLine(dir: 1 | -1): void {
   step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value));
+}
+
+/** Open the stop a step reached: the sheet keeps the height the reader gave it (keepSheetSizeOnce). */
+function stepTo(span: HTMLElement, onScreen: boolean): void {
+  movedBy('step');
+  keepSheetSizeOnce.next = true;
+  open(span, onScreen);
 }
 
 function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
@@ -251,8 +257,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   if (found) {
     if (dir === 1) rememberStep(from, found.span);
     tipDone('word-by-word');
-    movedBy('step');
-    open(found.span, found.onScreen);
+    stepTo(found.span, found.onScreen);
     return;
   }
   crossing = dir;
@@ -274,8 +279,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
     showNotice(found.label ? `Moved to “${found.label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} chapter`);
   }
   if (dir === 1) rememberStep(from, found.span);
-  movedBy('step');
-  open(found.span, isOnScreen(found.span));
+  stepTo(found.span, isOnScreen(found.span));
 }
 
 /**
@@ -398,6 +402,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   if (found) {
     rememberStep(span, found.span);
     nextOpenMovesOn();
+    keepSheetSizeOnce.next = true;
     open(found.span, found.onScreen);
   }
   else {
