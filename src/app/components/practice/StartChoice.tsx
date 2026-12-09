@@ -91,8 +91,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
                   label: 'Warm up for the next pages',
                   detail: (
                     <>
+                      {/* A long title gives way, never the pages: they agree with the bottom bar and Contents (R21 walkthrough 2). */}
                       <span class="practice-source-where">
-                        {ahead.title} · {whereAhead(ahead.scope)}
+                        <span class="practice-source-title">{ahead.title}</span>
+                        <span class="practice-source-pages"> · {whereAhead(ahead.scope)}</span>
                       </span>
                       <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
                       <Tick />
