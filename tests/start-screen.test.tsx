@@ -5,7 +5,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/actions';
+import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
 import { StartScreen } from '../src/app/components/StartScreen';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
@@ -13,7 +13,7 @@ import { guessLearningLanguage, language, learningAsked, toasts } from '../src/a
 import type { ShelfBook } from '../src/vocab/db';
 import { writeStored } from '../src/storage';
 
-vi.mock('../src/app/actions', () => ({
+vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),

@@ -6,7 +6,7 @@
 import { effect, signal } from '@preact/signals';
 import { addLevel, MAX_READER_LEVELS, removeLevel, type LevelConfig, type LevelDef } from '../levels/config';
 import { levelsCss } from '../levels/marks';
-import { setLevelStyles } from '../reader/section-view';
+import { setLevelStyles } from '../reader/level-styles';
 import type { Level, WordLevel } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';

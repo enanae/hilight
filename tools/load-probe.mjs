@@ -26,6 +26,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const RUNS = Number(args[args.indexOf('--runs') + 1]) || 3;
 const FAST = args.includes('--fast');
+// --log: each request as it ends, with its time since the probe's clock was last reset and its bytes on the wire.
+const LOG = args.includes('--log');
+let clock = performance.now();
 const DIST = resolve('dist');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.png': 'image/png', '.wasm': 'application/wasm', '.epub': 'application/epub+zip' };
 const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.webmanifest']);
@@ -65,6 +68,7 @@ const server = createServer(async (req, res) => {
     headers['content-length'] = body.length;
     res.writeHead(200, headers);
     await sendSlowly(res, body);
+    if (LOG) console.log(`  ${String(Math.round(performance.now() - clock)).padStart(6)} ms  ${String(Math.round(body.length / 1000)).padStart(5)} kB  ${path}`);
   } catch {
     res.writeHead(404).end();
   }
@@ -125,6 +129,7 @@ async function one() {
   const out = {};
   sent = 0;
   let t = performance.now();
+  clock = t;
   await page.goto(URL_, { waitUntil: 'commit' });
   out.firstStart = await waitTill(page, visible, '.start-wide, .start-first', t);
   out.firstStartBytes = sent;
@@ -132,6 +137,7 @@ async function one() {
   out.firstLoadEvent = Math.round(performance.now() - t);
   sent = 0;
   t = performance.now();
+  if (LOG) console.log(`  ${Math.round(t - clock)} ms: tap on the free book`);
   await page.locator('.start-wide').first().click();
   out.firstBook = await waitTill(page, bookWords, null, t);
   out.firstBookBytes = sent;

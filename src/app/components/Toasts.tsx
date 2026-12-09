@@ -1,8 +1,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, changedList, dismissToast, panel, readOn, sayUndone, showError, stepTaken, toasts } from '../state';
+import { actionToast, changedList, dismissToast, panel, readOn, shownBook, sayUndone, showError, stepTaken, toasts } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
@@ -11,6 +10,7 @@ import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
+import { readingPart } from '../reading-part-loader';
 
 /**
  * A toast's button takes the focus with it when the toast goes: the focus goes back to the open Sort or Practice, whose
@@ -117,7 +117,7 @@ function keepRoomAbove(footer: Element | null, height: number): void {
 }
 
 /** The desk, the shelf or the Text sheet takes the slip's place over an open book. */
-const slipTaken = (): boolean => reader.book.value !== null && toastsAside.value;
+const slipTaken = (): boolean => shownBook.value !== null && toastsAside.value;
 
 /**
  * The toast the page's slip shows (story Q10): the newest error, always, which a tip makes way for (TipLine.tsx);
@@ -156,7 +156,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
   const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
 
-  // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
+  // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
+  // the toasts keep above it.
+  const footlineCame = readingPart.value !== null;
   useEffect(() => {
     const bar = document.getElementById('footline');
     if (!bar || typeof ResizeObserver === 'undefined') return;
@@ -165,7 +167,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     observer.observe(bar);
     lift();
     return () => observer.disconnect();
-  }, []);
+  }, [footlineCame]);
 
   // A dialog's or panel's pinned footer (Practice's Start, say) is never under the toasts: they go above it.
   useLayoutEffect(() => {

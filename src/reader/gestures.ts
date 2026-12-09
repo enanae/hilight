@@ -28,6 +28,8 @@
  *   and gives the meaning, as lifting a hold does. The tap gives the meaning.
  */
 import { blockOf } from '../text/blocks';
+import { LONG_PRESS_MS } from './long-press';
+export { LONG_PRESS_MS };
 
 export interface WordGestureHandlers {
   /** Click or short touch on a word; `finger` when a finger made it (the touch gestures apply to it). */
@@ -76,7 +78,6 @@ export type GestureScheme = (typeof GESTURE_SCHEMES)[number];
 
 /** A page that scrolled this recently is still gliding after a flick: a finger that comes down then only stops it. */
 const GLIDE_MS = 100;
-export const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 /** How far a finger held still for LONG_PRESS_MS must then slide to open the ring of levels. */
 export const RING_SLIDE_PX = 12;

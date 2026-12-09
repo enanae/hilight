@@ -3,6 +3,7 @@ import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
+import { loadReadingPart } from '../src/app/reading-part-loader';
 import { SHORTCUTS } from '../src/app/shortcuts';
 import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
@@ -49,6 +50,8 @@ const entry = {
 // first findBy... of a test from waiting for Vite to transform them cold.
 beforeAll(async () => {
   await Promise.all([
+    // The reading app comes after the start page (main.tsx): here it is there before the first render.
+    loadReadingPart(),
     import('../src/app/components/settings/SettingsBook'),
     ...['HelpModal', 'AnalyserQuestion', 'TocPanel', 'VocabPanel'].map((name) => import(`../src/app/components/${name}.tsx`)),
   ]);
@@ -84,12 +87,13 @@ describe('App', () => {
       return event;
     };
 
-    it('opens the files, wherever it lands, and keeps the browser from taking the file', () => {
+    it('opens the files, wherever it lands, and keeps the browser from taking the file', async () => {
       render(<App />);
       const files = [new File(['x'], 'a.epub'), new File(['y'], 'b.epub')];
       const event = drop(['Files'], files);
       expect(event.defaultPrevented).toBe(true);
-      expect(openBookFiles).toHaveBeenCalledWith(files);
+      // Through later-actions.ts, which waits for the reading app's code.
+      await vi.waitFor(() => expect(openBookFiles).toHaveBeenCalledWith(files));
     });
 
     it('leaves dragged text and links alone', () => {

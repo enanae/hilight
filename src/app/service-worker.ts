@@ -3,7 +3,11 @@
  * (src/service-worker.js). Production builds only: the dev server and the
  * tests have no worker.
  */
+import { afterOpening } from './opening';
 import { actionToast } from './state';
+
+/** How long after the page has loaded, or a book has opened, the worker is registered. */
+const REGISTER_AFTER_MS = 3000;
 
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -17,9 +21,12 @@ export function registerServiceWorker(): void {
         console.warn('[hilight] the service worker was not registered:', error);
       });
   };
-  // After the page has loaded, so that storing the files does not compete with start-up.
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register, { once: true });
+  // After the page has loaded and a book being opened is open and kept, so that storing the files competes with none
+  // of them: a few seconds on, when the browser is idle.
+  const whenIdle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(register, { timeout: 3000 }) : register());
+  const later = () => afterOpening(() => setTimeout(whenIdle, REGISTER_AFTER_MS));
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 }
 
 export const UPDATE_MESSAGE = 'A new version of HiLight is ready.';

@@ -1,6 +1,7 @@
 import { h, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Modal } from './components/Modal';
+import { afterOpening } from './opening';
 import { showError } from './state';
 
 /** Starts every registered loader, so that the first use of a lazy part finds its code already fetched. */
@@ -92,9 +93,14 @@ function FramePlaceholder({ title, onClose }: DialogFrame) {
   );
 }
 
-/** Starts every loader; each fetches its code once, and a failed one is tried again on the next call. */
+/**
+ * Starts every loader; each fetches its code once, and a failed one is tried again on the next call. While a book is
+ * opening they wait until it is open: its file and the reader's code go first on a slow connection (felt speed, 9 Dec).
+ */
 function startAll(): void {
-  for (const start of loaders) start().catch(() => {});
+  afterOpening(() => {
+    for (const start of loaders) start().catch(() => {});
+  });
 }
 
 /** Fetches the code of every lazy part once the browser is idle, ignoring failures: a later use tries again. */
@@ -105,6 +111,9 @@ export function preloadLazyParts(): void {
 
 let idleScheduled = false;
 
+/** How long after the page has loaded the idle preload may begin. */
+const PRELOAD_AFTER_LOAD_MS = 5000;
+
 /**
  * The first idle moment after the page has loaded starts the loaders, also
  * on the start screen and before a stored book is restored (main.tsx calls
@@ -114,7 +123,9 @@ let idleScheduled = false;
 function preloadWhenIdle(): void {
   if (idleScheduled || typeof window === 'undefined' || !('requestIdleCallback' in window)) return;
   idleScheduled = true;
-  const schedule = () => window.requestIdleCallback(startAll, { timeout: 3000 });
+  // A few seconds after loading: a first visit's start page is still fetching the reader, and a book tapped at once
+  // goes before these (felt speed, 9 Dec).
+  const schedule = () => setTimeout(() => window.requestIdleCallback(startAll, { timeout: 3000 }), PRELOAD_AFTER_LOAD_MS);
   if (document.readyState === 'complete') schedule();
   else window.addEventListener('load', schedule, { once: true });
 }

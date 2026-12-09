@@ -104,6 +104,8 @@ import {
   toasts,
   textLengthStore,
   vocabularyVersion,
+  shownBook,
+  verticalShown,
   wordSplitting,
   type DefinitionPopup,
   type LanguageSource,
@@ -118,6 +120,7 @@ export const chunkSource = createChunkSource(phraseStore, forms);
 
 export const reader = createReader({
   vocabulary,
+  shownIn: { book: shownBook, vertical: verticalShown },
   // A word printed with a capital everywhere that is not an ordinary word looks like a name: never marked on its own.
   ordinaryWord,
   // Under a chapter's last line: its title, mark the rest, the warm-up for the next one; or the end of the book.

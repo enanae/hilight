@@ -24,11 +24,12 @@ import './styles/iphone-controls.css';
 import './styles/hover.css';
 // The one motion rule: how places, sheets, pages and screens come and go.
 import './styles/motion.css';
-import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';
-import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
+import { loadReadingPart } from './app/reading-part-loader';
 import { expectLastBook } from './app/opening';
+import { vocabulary } from './vocab/vocabulary';
+import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
@@ -40,23 +41,13 @@ import { registerServiceWorker } from './app/service-worker';
 import { reportFailure } from './app/async-errors';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
-import { startUseRecord } from './app/use-record';
 import { countVisit } from './app/visit-count';
 import { readRemoteSwitches } from './dictionary/remote-switches';
 import { startLevelMarks } from './app/word-levels';
-import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
-import { startTipEvents } from './app/tip-events';
-import { startDiary } from './app/diary';
-import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
-import { watchReading } from './app/reading-tracker';
-import { watchReadPast } from './app/read-past';
-import { watchStoryEdges } from './app/story-range';
-import { watchReadingTime } from './app/requests';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
-import { saveWhenLeaving } from './app/save-when-leaving';
 
 startTheme();
 startPressFeedback();
@@ -64,18 +55,7 @@ titleTapGoesToTop();
 keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
-startEndHandles();
 startSoundFeedback();
-watchForBeginners();
-startTipEvents();
-startUseRecord({ book: reader.book });
-startDiary(reader);
-watchStoryEdges();
-watchReading();
-// Words read past become Known, where the reader turned that on (R19 Q4).
-watchReadPast();
-// Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).
-watchReadingTime(() => reader.book.peek() !== null);
 registerServiceWorker();
 void countVisit();
 
@@ -85,36 +65,30 @@ window.addEventListener('unhandledrejection', (event) => {
   reportFailure(event.reason);
 });
 
-// Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more
-// reliably than they fire pagehide; and a second after scrolling stops, so that a killed tab loses little.
-saveWhenLeaving(saveReadingPosition);
-let scrollSave: ReturnType<typeof setTimeout> | undefined;
-// Scroll events do not bubble; the reader's scroller is reached in the capture phase.
-window.addEventListener(
-  'scroll',
-  () => {
-    clearTimeout(scrollSave);
-    scrollSave = setTimeout(saveReadingPosition, 1000);
-  },
-  { capture: true, passive: true },
-);
-effect(() => {
-  void reader.sectionIndex.value;
-  untracked(saveReadingPosition);
-});
+/** Wait for the start page to be painted: a frame, then the task after it. */
+const afterPaint = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
 async function start(): Promise<void> {
   const root = document.querySelector('#app');
   if (!root) throw new Error('index.html has no #app element');
   void readRemoteSwitches();
-  // With a book stored from the last visit, the reading screen comes first, not the start screen.
-  expectLastBook();
+  // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
+  // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
+  const returning = expectLastBook();
+  const reading = returning ? loadReadingPart() : null;
   render(<App />, root);
   refreshShelf();
-  await loadVocabulary();
-  await restoreLastBook();
+  const vocabularyLoaded = vocabulary.load(language.value).then(() => {
+    vocabularyVersion.value++;
+  });
+  const part = await (reading ?? afterPaint().then(loadReadingPart));
+  part.startReading();
+  // Levels are read from here on: the book is marked with the words the reader knows.
+  await vocabularyLoaded;
+  await part.restoreLastBook();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
-  preloadLazyParts();
+  // With the book open, the other parts come next. A first visit leaves them to the idle preload a little later (lazy.tsx).
+  if (returning) preloadLazyParts();
 }
 
 void start();

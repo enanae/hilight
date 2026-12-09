@@ -7,7 +7,7 @@ import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
 import { capitalisesNouns } from '../text/word-key';
 import { opensSentence } from '../dictionary/casing';
 import { textBefore } from '../dictionary/fetch-ahead-page';
-import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
+import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
@@ -64,6 +64,11 @@ export interface ReaderOptions {
    * yes). Read in an effect, so the signals it reads are followed; the reader follows it (see setVerticalText).
    */
   verticalFor?: (book: Book) => boolean;
+  /**
+   * The signals the reader keeps the book shown and its vertical text in, when given (state.ts holds them, so that the
+   * start page and the frame can read them before the reader's code has arrived); else its own.
+   */
+  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean> };
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -439,9 +444,9 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
 
 export { sectionNoun };
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
-  const book = signal<Book | null>(null);
+  const book = shownIn?.book ?? signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
   const marking = signal(false);
@@ -451,7 +456,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const partFragment = signal<string | null | undefined>(undefined);
   const progress = signal<number | null>(null);
   const rtl = signal(false);
-  const vertical = signal(false);
+  const vertical = shownIn?.vertical ?? signal(false);
   /** Whole pages of vertical text on a phone (story VR7), while shown. */
   let pages: VerticalPages | null = null;
   const jumps = signal(0);

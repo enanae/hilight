@@ -9,6 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
+import { loadReadingPart } from '../src/app/reading-part-loader';
 import { reader } from '../src/app/actions';
 import { Footline } from '../src/app/components/Footline';
 import { TextSheet } from '../src/app/components/TextSheet';
@@ -53,6 +54,8 @@ const book = reader.book as unknown as Signal<Book | null>;
 const fakeBook = { title: 'Test', author: '', language: 'es', toc: [], sectionCount: 3 } as unknown as Book;
 
 beforeAll(async () => {
+  // The reading app comes after the start page (main.tsx): here it is there before the first render.
+  await loadReadingPart();
   await import('../src/app/components/settings/SettingsBook');
   await import('../src/app/components/VocabPanel');
   await import('../src/app/components/PracticeView');

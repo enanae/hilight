@@ -547,6 +547,13 @@ export const panel = signal<'toc' | 'vocab' | null>(null);
 
 /** Whether the reading screen is shown (a book open, opening, or one that did not open), not the start page: its top is the desk tone (theme.ts). */
 export const readingScreen = signal(false);
+
+/**
+ * The book shown in the reader, and whether it is shown in vertical text: the reader keeps them in these signals
+ * (actions.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
+ */
+export const shownBook = signal<Book | null>(null);
+export const verticalShown = signal(false);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
 export const referenceOpen = signal(false);
