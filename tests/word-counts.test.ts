@@ -102,8 +102,21 @@ describe("a backup's message", () => {
     const words = [
       { language: 'xx', word: 'a', level: 1 as const },
       { language: 'xx', word: 'b', level: 2 as const },
-      { language: 'yy', word: 'c', level: 2 as const },
     ];
-    expect(describeBackup({ words, phrases: [], notes: [] }, 'f.json')).toBe('f.json holds 3 words, 0 phrases and 0 notes.');
+    expect(describeBackup({ words, phrases: [], notes: [] }, 'f.json')).toBe('f.json holds 2 words, 0 phrases and 0 notes.');
+  });
+
+  it('names each language with its count when it holds more than one, the most first (R23 nina-5)', () => {
+    const words = [
+      { language: 'it', word: 'nonna', level: 1 as const },
+      { language: 'fr', word: 'océan', level: 2 as const },
+      { language: 'nb', word: 'hund', level: 1 as const },
+      { language: 'nb', word: 'rev', level: 2 as const },
+      { language: 'nb', word: 'bok', level: 2 as const },
+      { language: 'fr', word: 'chien', level: 2 as const },
+    ];
+    expect(describeBackup({ words, phrases: [], notes: [], books: [] }, 'f.json')).toBe(
+      'f.json holds 6 words (3 Norwegian, 2 French and 1 Italian), 0 phrases, 0 notes and 0 books.',
+    );
   });
 });

@@ -51,7 +51,7 @@ import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
@@ -758,16 +758,19 @@ export function VocabPanel(): JSX.Element {
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
+  // The language is named with the count, as Practice names it ("240 Norwegian words are due"): a reader of several
+  // languages sees which list this is (R23 nina-2). The book's own words are that book's.
+  const tongue = languageName(lang);
   const searchHint =
     filter !== 'all'
-      ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
+      ? `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
         ? 'Search the book’s words'
         : listed > 0
-          ? `Search ${formatCount(listed)} ${noun}`
+          ? `Search ${formatCount(listed)} ${tongue} ${noun}`
           : showingPhrases
-            ? 'Search your phrases'
-            : 'Search your words';
+            ? `Search your ${tongue} phrases`
+            : `Search your ${tongue} words`;
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.

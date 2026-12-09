@@ -281,6 +281,13 @@ export async function getWords(language: string): Promise<VocabRow[]> {
   return (await vocab()).getAllFromIndex('words', 'by_language', language);
 }
 
+/** Which of these languages have any saved word on this device (the start page's language menu lists them first). */
+export async function languagesWithWords(languages: readonly string[]): Promise<Set<string>> {
+  const db = await vocab();
+  const counts = await Promise.all(languages.map((language) => db.countFromIndex('words', 'by_language', language)));
+  return new Set(languages.filter((_, i) => counts[i]! > 0));
+}
+
 /** The stored rows of some of a language's words; a word with no row is left out. */
 export async function getWordRows(language: string, words: readonly string[]): Promise<VocabRow[]> {
   const tx = (await vocab()).transaction('words');

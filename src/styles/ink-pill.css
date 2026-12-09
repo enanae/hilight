@@ -89,6 +89,13 @@
 .ink-menu-option[aria-checked='true'] {
   /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
 }
+/* Groups of options split by an 8 px band, as in every menu (style guide part 7): the start page's languages, the
+   reader's own first. */
+.ink-menu-gap {
+  height: 8px;
+  margin: var(--space-2) calc(-1 * var(--space-2));
+  background: var(--fill);
+}
 /* Only a row that deletes is red. */
 .ink-menu-option:focus-visible {
   outline: 2px solid var(--focus-ring);

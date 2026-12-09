@@ -129,7 +129,7 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
     // Without a book the search looks through the saved words.
-    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 words');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 Spanish words');
     // Both saved just now: under Today (VT3).
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
@@ -147,7 +147,7 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-showing .vt-level-total-where')?.textContent).toBe('In all your Spanish books');
     expect(document.querySelector('.vt-level-row')?.textContent).not.toMatch(/\d/);
     expect(document.querySelector('.vt-showing .level-mark')?.getAttribute('data-level')).toBe('1');
-    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning words');
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning Spanish words');
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
     // Unknown has no total in the language: the words never marked are the book's only.

@@ -912,8 +912,12 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
-  const words = [...byLanguage].reduce((sum, [language, rows]) => sum + rowsWordCount(language, rows), 0);
-  const parts = [plural(words, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  const counts = [...byLanguage].map(([language, rows]) => ({ language, n: rowsWordCount(language, rows) })).filter(({ n }) => n > 0);
+  const words = counts.reduce((sum, { n }) => sum + n, 0);
+  // With words in more than one language, each is named with its count, the most first (R23 nina-5: a reader of three
+  // languages added the counts up in her head to trust that the newest one was in it).
+  const each = counts.length > 1 ? ` (${joinAnd(counts.sort((a, b) => b.n - a.n).map(({ language, n }) => `${formatCount(n)} ${languageName(language)}`))})` : '';
+  const parts = [plural(words, 'word') + each, plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }

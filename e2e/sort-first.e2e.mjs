@@ -60,7 +60,10 @@ export async function phoneSetupPageOpensARound(ctx) {
   // SP5: the question is a page of its own before the book, never a box inside it.
   await waitForSetup(page);
   const text = await setupText(page);
-  assert.match(text, /^Before you startFor all books.*How much Spanish do you know\?/);
+  // What a tap does was chosen already (this file starts with the old settings), so the page asks only about Spanish,
+  // and says it is for the Spanish books (R23 nina-6).
+  assert.match(text, /^Before you startFor your Spanish books.*How much Spanish do you know\?/);
+  assert.doesNotMatch(text, /A tap on a word/);
   // No promise in grey under the choice (GR4): the samples show what each answer does.
   assert.doesNotMatch(text, /Every word is underlined until you mark it\./);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row')), null, 'nothing inside the book');
