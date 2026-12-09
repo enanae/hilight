@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
-import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
+import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
@@ -62,6 +62,7 @@ import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
@@ -876,10 +877,21 @@ export function VocabPanel(): JSX.Element {
         )}
         {filter !== 'all' && (
           <p class="vt-showing">
-            {/* The level wears its mark and no count is said: the list under it shows the words (GV2). */}
-            <span>
-              Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
-            </span>
+            {filter === UNKNOWN && !showingPhrases ? (
+              // The words never marked are the open book's only: no total for the language (GV2).
+              <span>
+                Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
+              </span>
+            ) : (
+              // The level's total in the language, over the list (R21 B, lucia-9).
+              <LevelTotal
+                config={config}
+                lang={lang}
+                level={filter}
+                count={levelTotal(config, showingPhrases ? savedPhrases : vocabulary.saved(lang), filter)}
+                what={showingPhrases ? 'phrases' : 'words'}
+              />
+            )}
             <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter('all'))}>
               Show all
             </button>
