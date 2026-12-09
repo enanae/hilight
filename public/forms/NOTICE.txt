@@ -43,7 +43,8 @@ HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz 
    this way are among the forms its page lists. The Turkish file, paradigms.tr.txt.gz, keeps each noun's cases,
    possessives and third-person possessive cases by their tags, and each verb's tenses by their place in its page's
    table (the person tags of that table are out of step). In the Hindi file, a pronoun's -से form is read by its
-   ending, and its genitive's -े and -ी forms are made from the -ा form (मेरा, मेरे, मेरी). These tables are shared under the same licence, CC BY-SA 4.0.
+   ending, and its genitive's -े and -ी forms are made from the -ा form (मेरा, मेरे, मेरी). The Norwegian
+   Bokmål file's rows for jeg, du, han and vi are not from Wiktionary, whose pages for them have no table. These tables are shared under the same licence, CC BY-SA 4.0.
 
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.

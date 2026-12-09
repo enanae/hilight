@@ -96,6 +96,13 @@ describe('the form tables of story CH8, as built', () => {
     ['hi', 'का', 'adj', 'dir.f.sg', 'की'],
     ['hi', 'होना', 'verb', 'pres.3s', 'है'],
     ['hi', 'होना', 'verb', 'past.f.sg', 'थी'],
+    // 9 Dec: Finnish se, joka and mikä decline as nouns do; Bokmål's commonest pronouns; possessives change as adjectives do.
+    ['fi', 'se', 'pron', 'gen.sg', 'sen'],
+    ['fi', 'joka', 'pron', 'gen.sg', 'jonka'],
+    ['fi', 'hän', 'pron', 'nom.pl', 'he'],
+    ['nb', 'jeg', 'pron', 'obj', 'meg'],
+    ['it', 'suo', 'adj', 'f.sg', 'sua'],
+    ['pt', 'meu', 'adj', 'f.sg', 'minha'],
     // Personal pronouns (9 Dec): each person's row of the pronoun table, named by its subject form.
     ['sv', 'han', 'pron', 'obj', 'honom'],
     ['sv', 'hon', 'pron', 'poss', 'hennes'],

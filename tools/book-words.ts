@@ -18,9 +18,9 @@ import { chineseAnalyser, parseHanziTable } from '../src/text/analysers/chinese'
 import { bookNames, commonCharacters } from '../src/text/analysers/chinese-names';
 import { chineseWords, loadChineseWords, setBookNames } from '../src/text/analysers/chinese-words';
 import hanziTable from '../src/text/analysers/hanzi-table';
-import { isForeignBlock } from '../src/text/foreign-blocks';
+import { tokenizeBlock } from '../src/text/book-text';
 import { loadThaiWords } from '../src/text/thai-words';
-import { isVocabulary, setAnalyser, tokenize, wordKey, type Analyser } from '../src/text/tokenizer';
+import { isVocabulary, setAnalyser, wordKey, type Analyser } from '../src/text/tokenizer';
 
 export interface BookWord {
   word: string;
@@ -79,11 +79,11 @@ async function analyserFor(language: string, paragraphs: readonly string[]): Pro
 export async function bookWords(language: string): Promise<BookWord[]> {
   const paragraphs = bookText(language)
     .split(/\n+/u)
-    // Gutenberg's English credits and licence, which the app passes over too (foreign-blocks.ts).
-    .filter((paragraph) => paragraph.trim() && !isForeignBlock(paragraph, language));
+    .filter((paragraph) => paragraph.trim());
   setAnalyser(language, await analyserFor(language, paragraphs));
   return paragraphs
-    .flatMap((paragraph) => tokenize(paragraph, language))
+    // As the reader does: English credits, web addresses, Roman numerals and the like are not words (book-text.ts).
+    .flatMap((paragraph) => tokenizeBlock(paragraph, language))
     .filter((token) => isVocabulary(token) && /\p{L}/u.test(token.text))
     .map((token) => ({ word: wordKey(token, language), wordClass: token.wordClass }));
 }
