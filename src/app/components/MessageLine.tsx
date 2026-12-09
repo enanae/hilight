@@ -14,6 +14,7 @@ import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
 import { UndoButton } from './UndoButton';
+import { withBookText } from './BookText';
 import { swipeAway } from './swipe-away';
 
 export type MessageKind = 'word' | 'tip' | 'error' | 'notice';
@@ -62,7 +63,9 @@ function KindMark({ kind, text, level: given, tipMark }: Pick<MessageLineProps, 
 function Words({ text, detail, mark }: { text: string; detail?: string; mark: JSX.Element | null }): JSX.Element {
   const parts = wordAndState(text);
   return (
-    <p class={parts ? 'message-line-text message-line-text-word' : 'message-line-text'} title={text}>
+    // The app's sentence, left to right wherever it stands (a right-to-left book's Vocabulary list), with the book's
+    // words in it in their own direction (R23 youssef-13).
+    <p class={parts ? 'message-line-text message-line-text-word' : 'message-line-text'} title={text} dir="ltr">
       {parts ? (
         <>
           {mark}
@@ -70,9 +73,9 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
           <span class="message-line-state">{parts.joiner}{parts.state}</span>
         </>
       ) : (
-        text
+        withBookText(text)
       )}
-      {detail && <small class="message-line-detail">{detail}</small>}
+      {detail && <small class="message-line-detail">{withBookText(detail)}</small>}
     </p>
   );
 }
@@ -80,10 +83,12 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
 /** The word a message is about, set apart; of "homme and 3 more" (R21 design A) only the first word. */
 function WordNamed({ word }: { word: string }): JSX.Element {
   const more = /^(.+?)( and \d[\d,.  ]* more)$/u.exec(word);
-  if (!more) return <b class="message-line-word">{word}</b>;
+  if (!more) return <b class="message-line-word" dir="auto">{word}</b>;
   return (
     <>
-      <b class="message-line-word">{more[1]}</b>
+      <b class="message-line-word" dir="auto">
+        {more[1]}
+      </b>
       <span class="message-line-more">{more[2]}</span>
     </>
   );

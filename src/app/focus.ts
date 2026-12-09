@@ -83,3 +83,27 @@ export function useFocusReturn(open: boolean, root: ElementRef, first?: (root: H
     return giveBack;
   }, [open]);
 }
+
+/** A control as it can be found again after its page was drawn anew: its tag, its words, and its place among the controls. */
+export interface ControlMark {
+  tag: string;
+  text: string;
+  index: number;
+}
+
+/** Marks `control` under `root`, so that it can be found again once its page is back (a step inside a place). */
+export function markControl(root: Element, control: Element): ControlMark | null {
+  const index = focusables(root).indexOf(control as HTMLElement);
+  if (index < 0) return null;
+  return { tag: control.tagName, text: (control.textContent ?? '').trim(), index };
+}
+
+/** The control a mark names: the one with the same tag and words (the first, nearest its old place), else the one in its old place. */
+export function findControl(root: Element, mark: ControlMark): HTMLElement | null {
+  const all = focusables(root);
+  const same = all
+    .map((el, index) => ({ el, index }))
+    .filter(({ el }) => el.tagName === mark.tag && (el.textContent ?? '').trim() === mark.text)
+    .sort((a, b) => Math.abs(a.index - mark.index) - Math.abs(b.index - mark.index));
+  return same[0]?.el ?? all[mark.index] ?? null;
+}

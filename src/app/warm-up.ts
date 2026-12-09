@@ -134,6 +134,9 @@ function practisedAhead(ahead: PagesAhead, config: LevelConfig, withPhrases: boo
   return { words, phrases };
 }
 
+/** Fewer items than this to practise in the pages ahead: the warm-up is not offered first (chapter end, Practice). */
+export const MIN_WARM_UP = 3;
+
 /**
  * The warm-up's items: the saved words and phrases on the pages ahead, at a practised level, that the reader
  * does not already know there (knewLately), the ones that come up most first; words and phrases in turn.

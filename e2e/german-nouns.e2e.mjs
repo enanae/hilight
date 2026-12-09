@@ -85,5 +85,14 @@ export async function aGermanNounIsSavedOnce(ctx) {
   const text = await page.evaluate(() => document.querySelector('#vocab-panel .vocab-list')?.textContent ?? '');
   assert.match(text, /Antilopen/, 'shown with its capital');
   assert.match(text, /Büffel/, 'shown with its capital');
+
+  // Practice shows it as the word list does (R23 sam-5: "schwester" there, "Schwester" here).
+  await page.key('Escape');
+  await page.settled({ atLeast: 400 });
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the practice start' });
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  const headword = await page.waitFor(() => document.querySelector('.practice-word .level-mark')?.textContent || null, { message: 'the first card' });
+  assert.ok(['Antilopen', 'Büffel'].includes(headword), `the card shows the noun with its capital: ${headword}`);
   await page.close();
 }

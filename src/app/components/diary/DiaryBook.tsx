@@ -73,7 +73,7 @@ function DiaryList(): JSX.Element {
       <label class="diary-search">
         <span class="visually-hidden">Find a word in your history</span>
         <Icon name="search" />
-        <input type="search" placeholder="Find a word" lang={lang} value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
+        <input type="search" placeholder="Find a word" lang={lang} dir="auto" value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
       </label>
       {hits ? (
         <SearchHits hits={hits} query={query} />

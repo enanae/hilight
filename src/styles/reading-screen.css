@@ -206,6 +206,13 @@
   cursor: pointer;
 }
 
+/* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all
+   round. Outside, all but a 1 px line along its top fell off the screen (R23 daniel-3). */
+.footline-row:focus-visible {
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
+}
+
 .footline-place {
   display: flex;
   flex: 1 1 auto;
@@ -599,6 +606,10 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
   }
+  /* In a right-to-left book ⋯ is at the footline's left end (R23 youssef-16). */
+  .reader-area.book-rtl .text-sheet {
+    inset-inline: 8px auto;
+  }
 
   /* Its rows of a label and three choices need more room than the Text sheet's. */
   .reader-area .book-as-read,
@@ -848,6 +859,10 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+/* The phrase wraps, not "phrase" beside it: squeezed by a long phrase it read "ph…" (R23 daniel-7). */
+.word-panel-word:has(> .phrase-text) ~ .word-panel-class {
+  flex: none;
+}
 /* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
    nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
    (message-line.css), never here. */
@@ -955,6 +970,17 @@
    kept for the translation that "Translate the sentence" shows there. */
 .hl-popup:not(.hl-popup-sheet) .here-context {
   display: none;
+}
+/* A card too low for Here whole gives up that kept space before it cuts "Translate the sentence" (R23 youssef-17: the
+   button was half under the tabs, the empty space above it kept whole). Once the sentence is translated, the
+   translation takes its room again, and a card that is still too low scrolls. */
+.hl-popup:not(.hl-popup-sheet) .here-view {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.hl-popup:not(.hl-popup-sheet) .here-sentence:not(.here-sentence-translated) {
+  flex: 0 1 63px;
+  min-height: 0;
 }
 .here-context,
 .here-sentence .sentence-translation-text {
@@ -1379,9 +1405,11 @@
   background: transparent;
 }
 
-/* Focus inside the thumb, inside the track. */
+/* The keyboard's ring stands outside the cell, as in every pick-one row (joined-row.css): the chosen cell's ink line is
+   on its own edge (R23 daniel-2). */
 .level-band-row > button:focus-visible {
-  outline-offset: -3px;
+  z-index: 2;
+  outline-offset: var(--focus-gap);
 }
 
 
@@ -2036,6 +2064,16 @@
     animation: none;
     background-size: 100% 100%;
   }
+}
+/* Its two labels, "Translate the sentence" and "Translating...", in one place: the button keeps the longer one's width. */
+.word-panel-low-translate-words {
+  display: inline-grid;
+}
+.word-panel-low-translate-words > span {
+  grid-area: 1 / 1;
+}
+.word-panel-low-translate-words > .word-panel-low-translate-off {
+  visibility: hidden;
 }
 /* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
 .word-panel-low-actions > .word-panel-low-fix {

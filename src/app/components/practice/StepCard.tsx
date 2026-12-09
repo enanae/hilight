@@ -32,6 +32,7 @@ import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
+import { shownForm } from '../../../vocab/shown-forms';
 import { LevelMark } from '../LevelMark';
 import type { SavedPhrase } from '../../../phrases/store';
 import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
@@ -182,6 +183,37 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
           ))}
         </div>
           <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
+          Next <kbd>Enter</kbd>
+          <Icon name="chevron-right" class="btn-arrow" />
+        </button>
+      </div>
+    </>
+  );
+}
+
+/**
+ * A Recognise card while its three definitions are looked for: the card as it will be, and the band already in the
+ * shape of the three choices and a greyed Next, each choice a grey bar until they come. Before, the card stood in as a
+ * recalled card whose button said "Show the definition" and then showed three choices to pick from (R23 tomas-4a);
+ * now no button says what it will not do, and nothing in the band moves when the choices come.
+ */
+function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
+  return (
+    <>
+      <div class="practice-card">{children}</div>
+      <ReasonLine reason={null} />
+      <div class="practice-actions practice-actions-choices">
+        <div class="practice-choices practice-choices-waiting" aria-hidden="true">
+          {[62, 48, 55].map((width) => (
+            <span key={width} class="practice-choice-waiting hl-placeholder">
+              <span class="hl-ph-line" style={{ width: `${width}%` }} />
+            </span>
+          ))}
+        </div>
+        <span class="visually-hidden" role="status">
+          Looking up…
+        </span>
+        <button type="button" class="btn-primary practice-next" disabled>
           Next <kbd>Enter</kbd>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
@@ -342,6 +374,16 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
+  // Still looked up: the choices are on their way (PracticeView's cardOf gives Recognise without them only then).
+  if (step === RECOGNISE && result === null) {
+    return (
+      <RecogniseWaiting>
+        {label}
+        <Headword word={word} level={level} lang={lang} reading={reading} />
+        {inSentence(false)}
+      </RecogniseWaiting>
+    );
+  }
   // A Choose card always looks like one (R21 C): the sentence with its gap leads, the meaning small under it, and the
   // three answers are words side by side, never the meanings' full-width rows of Recognise. While the word is still
   // looked up it waits with the gap, never showing the word it asks for.
@@ -447,8 +489,9 @@ function Headword({ word, level, lang, reading, wordClass }: { word: string; lev
     // Direction from the language, not dir="auto": the word's own PanelWord carries dir="auto", and an auto parent skips
     // a child with its own dir, so it found no letters and fell back to left to right.
     <div class="practice-word book-lang" {...bookText(lang)}>
+      {/* In the spelling the word list shows: a German noun with its capital (R23 sam-5: "schwester" here, "Schwester" there). */}
       <PanelWord word={word} level={level} lang={lang}>
-        {word}
+        {shownForm(lang, word)}
       </PanelWord>
       {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
       {wordClass && <span class="practice-word-class"> {wordClass}</span>}

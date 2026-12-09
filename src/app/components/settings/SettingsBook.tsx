@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
-import { closeSettings } from '../../state';
+import { backOutOfSettings, closeSettings } from '../../state';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
 import { PlaceTabs, type PlaceTab } from '../PlaceTabs';
@@ -63,6 +63,7 @@ export function SettingsBook(): JSX.Element {
       back={isTab(page) ? null : { label: 'Settings', onBack: () => go(tab) }}
       bodyRef={body}
       onClose={closeSettings}
+      onBackOut={backOutOfSettings}
       footer={isTab(page) ? <PlaceTabs tabs={TABS} chosen={tab} onPick={go} label="Settings pages" class="book-tabs" /> : null}
     >
       <div key={page} class={'book-page' + (place.turn === 1 ? ' turn-from-end' : place.turn === -1 ? ' turn-from-start' : '')} data-page={page}>

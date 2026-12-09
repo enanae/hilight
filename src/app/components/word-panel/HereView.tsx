@@ -71,7 +71,7 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
   const lang = language.value;
   return (
     <>
-      <div class="here-sentence">
+      <div class={translating ? 'here-sentence here-sentence-translated' : 'here-sentence'}>
         {translating ? (
           <PhraseTranslation text={shown.sentence} noun="sentence" onResize={onResize} compact />
         ) : (
