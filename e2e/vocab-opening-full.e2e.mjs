@@ -23,11 +23,11 @@ const atTop = (page) =>
   });
 
 /**
- * R21 (graham-19, stefan-12, rosa-15): the panel stays mounted while closed, and Words and Phrases share its scroller,
- * so Vocabulary reopened where it was left and Phrases opened as far down as Words had been. Each opening and each
- * switch starts at the top.
+ * R21 (graham-19, stefan-12, rosa-15): Words and Phrases share the panel's scroller, so Phrases opened as far down as
+ * Words had been. Each switch starts at the top. Reopening Vocabulary on the same book goes back where the reader left
+ * the list (motion round 11, 1C, 9 Dec: 37 of 66 simulated readers ranked it first, the top 2 of 66).
  */
-export async function vocabularyAndPhrasesOpenAtTheTopAfterScrolling(ctx) {
+export async function phrasesStartAtTheTopAndVocabularyReopensWhereItWasLeft(ctx) {
   const page = await openFullReader(ctx, FULL_LAPTOP);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await page.evaluate(() => (document.querySelector('#vocab-panel .vocab-scroll').scrollTop = 5000));
@@ -44,8 +44,7 @@ export async function vocabularyAndPhrasesOpenAtTheTopAfterScrolling(ctx) {
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await settle(page, 800);
   const state = await atTop(page);
-  assert.equal(state.scrollTop, 0, 'reopened at the top, not where it was left');
-  assert.ok(state.titleInView, 'the title in view');
+  assert.ok(Math.abs(state.scrollTop - 5000) <= 2, `reopened where it was left (${state.scrollTop})`);
   await page.close();
 }
 

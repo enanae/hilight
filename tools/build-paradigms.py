@@ -6,7 +6,7 @@ through the Wiktextract export (kaikki.org), into public/forms/paradigms.<langua
 
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | python3 tools/build-paradigms.py es
 
-The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi, ko and ja (see LANGS below).
+The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi, ko, ja and tr (see LANGS below).
 
 The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
@@ -502,6 +502,57 @@ def build_japanese(lines):
                 break
     return entries
 
+
+# ---- Turkish (9 Dec) ----------------------------------------------------------------------------------------------------
+# Turkish nouns: six cases in both numbers, the noun with each person's possessive (evim, evin, evi…), and the third
+# person's possessive in each case (evini, evine…), the forms a story meets most. Verbs: Wiktionary's conjugation
+# table names its persons out of step (gelirim is tagged third person), so its cells are read by place: each tense
+# is a block of 24 (the tense, then with -miş, -di and -se) or 18 forms, a person a form, in the same order on every
+# page, and a block is taken only where its first form carries the tense's own tag.
+
+TR_CASES = [('nom', 'nominative'), ('acc', 'accusative'), ('dat', 'dative'), ('loc', 'locative'), ('abl', 'ablative'), ('gen', 'genitive')]
+TR_PERSONS = ['1s', '2s', '3s', '1p', '2p', '3p']
+TR_PERSON_TAGS = dict(PERSONS)
+TR_NOUN = ([Cell(f'{c}.{n}', {tag, num}, {'possessive'}) for c, tag in TR_CASES for n, num in (('sg', 'singular'), ('pl', 'plural'))] +
+           [Cell(f'poss.{p}', {'possessive', 'possessed-single', 'nominative'} | TR_PERSON_TAGS[p]) for p in TR_PERSONS] +
+           [Cell(f'poss3.{c}', {'possessive', 'possessed-single', 'third-person', 'singular', tag}) for c, tag in TR_CASES[1:]])
+# The tenses: name, the tag its block's first form carries, and where its block starts in the table.
+TR_TENSES = [('aor', 'aorist', 0), ('pres', 'continuative', 24), ('inf', 'inferential', 48), ('fut', 'future', 72),
+             ('nec', 'necessitative', 120), ('past', 'past', 144), ('cond', 'conditional', 162), ('opt', 'optative', 180)]
+TR_NEGATIVE = ['aor', 'pres', 'past', 'fut']
+TR = {
+    'verb': [word_cell('inf')] + [word_cell(f'{t}.{p}') for t, _, _ in TR_TENSES for p in TR_PERSONS] +
+            [word_cell(f'neg.{t}.{p}') for t in TR_NEGATIVE for p in TR_PERSONS],
+    'noun': TR_NOUN,
+}
+
+
+def tr_tables(forms):
+    """A Turkish verb page's conjugation tables (positive, then negative), each a list of (form, tags) in order."""
+    tables, current = [], None
+    for f in forms:
+        tags = f.get('tags') or []
+        if 'inflection-template' in tags:
+            current = []
+            tables.append(current)
+        elif current is not None and 'table-tags' not in tags:
+            current.append((f.get('form', ''), set(tags)))
+    return tables
+
+
+def tr_verb(word, d):
+    tables = tr_tables(d.get('forms', []))
+    if len(tables) < 2: return None
+    cells = {'inf': word}
+    for sign, table in (('', tables[0]), ('neg.', tables[1])):
+        for name, tag, start in TR_TENSES:
+            if sign and name not in TR_NEGATIVE: continue
+            block = table[start:start + 6]
+            if len(block) < 6 or tag not in block[0][1] or any(not f or f == '-' or ' ' in f for f, _ in block): continue
+            for person, (form, _) in zip(TR_PERSONS, block): cells[f'{sign}{name}.{person}'] = form
+    if 'past.3s' not in cells or 'pres.3s' not in cells: return None
+    return [cells.get(cell.name) for cell in TR['verb']]
+
 # ---- Languages -------------------------------------------------------------------------------------------------------
 
 # ---- Personal pronouns (9 Dec) -----------------------------------------------------------------------------------------
@@ -734,6 +785,7 @@ LANGS = {
     'hi': Lang(HI, min_verb=8, gender=lambda d: gender_from(d, GENDER_CODES)),
     'ko': Lang(KO),
     'ja': Lang(JA, keep_case=True),
+    'tr': Lang(TR),
 }
 
 LETTERS = re.compile(r"^[\ẁ-ͯऀ-ॿ']+$")
@@ -828,6 +880,12 @@ def main():
             if only_form_of(d): continue
             cells = ko_noun(word)
             if cells and (word, kind) not in entries: entries[(word, kind)] = (cells, None)
+            continue
+        if code == 'tr' and kind == 'verb':
+            cells = tr_verb(word, d) if not only_form_of(d) else None
+            if cells and (word, kind) not in entries:
+                entries[(word, kind)] = (cells, None)
+                senses[(word, kind)] = len(d.get('senses', []))
             continue
         if code not in ('es', 'ko') and only_form_of(d): continue  # Spanish and Korean keep the pages that are forms of another word (드리다)
         raw = first_table(d.get('forms', [])) if code == 'ko' else d.get('forms', [])

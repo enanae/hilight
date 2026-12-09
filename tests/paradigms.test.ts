@@ -121,6 +121,14 @@ describe('the form tables of story CH8, as built', () => {
     ['ja', 'いい', 'adj', 'plain.past', 'よかった'],
     // A kanji spelling Wiktionary sends to the kana page (広い to ひろい) takes its class.
     ['ja', '広い', 'adj', 'te', '広くて'],
+    // Turkish (9 Dec): cases and possessives by their tags, verb tenses by their place in the table.
+    ['tr', 'kitap', 'noun', 'dat.sg', 'kitaba'],
+    ['tr', 'baba', 'noun', 'poss.3s', 'babası'],
+    ['tr', 'ev', 'noun', 'poss3.loc', 'evinde'],
+    ['tr', 'gelmek', 'verb', 'pres.1s', 'geliyorum'],
+    ['tr', 'gitmek', 'verb', 'past.3s', 'gitti'],
+    ['tr', 'olmak', 'verb', 'fut.3p', 'olacaklar'],
+    ['tr', 'gelmek', 'verb', 'neg.past.3s', 'gelmedi'],
   ];
 
   it.each(EXPECTED)('%s %s (%s): %s is %s', (language, word, kind, name, form) => {

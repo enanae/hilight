@@ -164,19 +164,30 @@ export function VocabPanel(): JSX.Element {
   const bookMode = book !== null;
   const order: ListOrder = chosenOrder === 'frequent' && (!bookMode || kind === 'phrases') ? 'recent' : chosenOrder;
 
+  /**
+   * Where the reader left the list (motion round 11, 1C): kept until the book is closed or another is opened, as the
+   * place in the book is. Recorded as the reader scrolls the list itself, with no search, page or choosing over it.
+   */
+  const leftAt = useRef<{ book: typeof book; lang: string; kind: typeof kind; filter: Filter; order: ListOrder; narrowed: string; limit: number; top: number } | null>(null);
+  /** The scroll top the list is going back to on opening, until its rows are there; null once there or let go of. */
+  const returningTo = useRef<number | null>(null);
+  const narrowed = `${markedFilter ?? ''}|${notesOnly}`;
   // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
   // word looked at last, with no word panel open (VT7).
   useEffect(() => {
     setPinned((current) => (current.size === 0 ? current : new Set()));
     if (!open) return;
     setSearch('');
-    setLimit(PAGE);
+    // Going back to where the reader left the list keeps the rows that were shown then.
+    if (returningTo.current === null) setLimit(PAGE);
     setFocused(null);
     setEntries([]);
     setShownPhrase(null);
     setOpenPhraseId(null);
     setChosen(null);
     setReviewing(false);
+    // Opened again where the reader left the list (the layout effect below): no word to go to.
+    if (returningTo.current !== null) return setGoingTo(null);
     // Only a saved word: one never marked sits behind the Unknown filter, so the list opens at its top (R19 Q2).
     const last = lastLooked.peek();
     setGoingTo(last?.language === lang && !neverMarked(lang, last.word) ? last.word : null);
@@ -217,6 +228,7 @@ export function VocabPanel(): JSX.Element {
     setKind('words');
     setSearch('');
     seeking.current = seek.word;
+    returningTo.current = null;
     setGoingTo(seek.word);
     // A tap on a word outside the book opens its page too (R18 Q5).
     if (seek.page) setEntry(seek.word);
@@ -482,8 +494,23 @@ export function VocabPanel(): JSX.Element {
   // The panel stays mounted while closed, and Words and Phrases share one scroller: each opening, and each switch
   // between the two, starts the list at its top, title in view (R21: graham-19, stefan-12, rosa-15). The word looked
   // at last, or a phrase pointed at, then brings its row into view from there.
+  // Opened again on the same book, the list is where the reader left it (motion round 11, 1C): its rows, and the
+  // place among them. Only a word pointed at in the book takes it elsewhere (the seek below).
+  const wasOpen = useRef(false);
   useLayoutEffect(() => {
-    if (open && listScroll.current) listScroll.current.scrollTop = 0;
+    const opening = open && !wasOpen.current;
+    wasOpen.current = open;
+    const scroller = listScroll.current;
+    if (!open || !scroller) return;
+    const left = leftAt.current;
+    if (opening && left && left.book === book && left.lang === lang && left.kind === kind && left.filter === filter && left.order === chosenOrder && left.narrowed === narrowed) {
+      returningTo.current = left.top;
+      setLimit(left.limit);
+      scroller.scrollTop = left.top;
+      return;
+    }
+    returningTo.current = null;
+    scroller.scrollTop = 0;
   }, [open, book, lang, kind]);
   const settled = !bookMode || (index !== null && lemmasLoaded);
   useLayoutEffect(() => {
@@ -523,6 +550,23 @@ export function VocabPanel(): JSX.Element {
     if (seeking.current === goingTo) setFocused(key);
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
+
+  // Back where the reader left it: again as rows arrive, until the list reaches that place or is fully read.
+  useLayoutEffect(() => {
+    const scroller = listScroll.current;
+    const to = returningTo.current;
+    if (!open || to === null || !scroller) return;
+    scroller.scrollTop = to;
+    if (settled && (scroller.scrollTop >= to - 1 || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1)) returningTo.current = null;
+  }, [open, groups, limit, settled]);
+  /** The reader scrolls the list: remember where they are, and stop taking them back to where they were. */
+  const onListScroll = () => {
+    const scroller = listScroll.current;
+    if (!open || !scroller || returningTo.current !== null) return;
+    if (search !== '' || entries.length > 0 || openPhraseId !== null || chosen !== null) return;
+    leftAt.current = { book, lang, kind, filter, order: chosenOrder, narrowed, limit, top: scroller.scrollTop };
+  };
+  const letGoOfReturn = () => (returningTo.current = null);
 
   // The list grows as the reader scrolls near its end (a long book's list took a dozen presses to reach it); "Show
   // more" stays for keys and screen readers.
@@ -960,7 +1004,7 @@ export function VocabPanel(): JSX.Element {
       <FrameHandle />
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onWheel={letGoOfCameBack} onTouchMove={letGoOfCameBack} onPointerDown={letGoOfCameBack} onKeyDown={letGoOfCameBack}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
         {inScroll && topParts}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}

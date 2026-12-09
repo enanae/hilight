@@ -5,14 +5,12 @@
  *   TOOL=measure-families npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/measure-families.mjs sv da ... [--misses N]
  *
- * Book words: Intl.Segmenter word segments with a letter, as word keys are (lower case, Russian stress marks off).
- * Korean words are the dictionary forms the Kiwi analyser gives, as the reader saves them (학교에 is 학교): spaced
- * words would count every noun with its particle as a different word. Needs the model files (npm run kiwi-model).
+ * Book words: the words the app saves from the book, under their keys (tools/book-words.ts): Korean, Japanese and
+ * Chinese words are their analysers' dictionary forms (학교에 is 학교), and names and grammar words are left out.
  * Shares are of running words ("tokens") and of different words ("types"). --misses lists the book's most common words
  * that open no family, to look for causes.
  */
-import { execFileSync } from 'node:child_process';
-import { koreanWords } from './korean-book-words';
+import { bookWords } from './book-words';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { familyOf, lettersFamily, parseFamilies } from '../src/families/families';
@@ -20,28 +18,6 @@ import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { familyParts } from '../src/families/word-parts';
 import { wordChoices } from '../src/families/word-choice';
 import { languageParadigms, type ParadigmTable } from '../src/forms/paradigms';
-
-function bookText(path: string): string {
-  const files = execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' })
-    .split('\n')
-    .filter((f) => /\.x?html?$/iu.test(f));
-  return files
-    .map((f) => execFileSync('unzip', ['-p', path, f], { encoding: 'utf8', maxBuffer: 1 << 28 }))
-    .join('\n')
-    .replace(/<[^>]+>/gu, ' ')
-    .replace(/&[a-z]+;/gu, ' ');
-}
-
-async function bookWords(language: string): Promise<string[]> {
-  const text = bookText(`public/starters/${language}.epub`);
-  if (language === 'ko') return koreanWords(text);
-  const words: string[] = [];
-  for (const part of new Intl.Segmenter(language, { granularity: 'word' }).segment(text)) {
-    if (!part.isWordLike || !/\p{L}/u.test(part.segment)) continue;
-    words.push(part.segment.normalize('NFD').replace(/[̀́]/gu, language === 'ru' ? '' : '$&').normalize('NFC').toLocaleLowerCase(language).replace(/’/gu, "'"));
-  }
-  return words;
-}
 
 function table(language: string): ParadigmTable | null {
   const file = `public/forms/paradigms.${language}.txt.gz`;
@@ -68,7 +44,7 @@ const languages = args.filter((a, i) => !a.startsWith('--') && (missesAt < 0 || 
 for (const language of languages) {
   const data = parseFamilies(gunzipSync(readFileSync(`public/families/${language}.json.gz`)).toString('utf8'));
   const paradigms = table(language);
-  const words = await bookWords(language);
+  const words = (await bookWords(language)).map((w) => w.word);
   const counts = new Map<string, number>();
   for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
   const ways = new Map<string, Way>([...counts.keys()].map((w) => [w, wayOf(data, paradigms, w, language)]));

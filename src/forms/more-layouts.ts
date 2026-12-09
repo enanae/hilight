@@ -902,6 +902,85 @@ const HINDI: KindLayouts = {
   ],
 };
 
+/** Turkish (9 Dec 2026): the persons by their pronouns. */
+const TURKISH_PERSONS: Persons = [
+  ['ben', 'ben'],
+  ['sen', 'sen'],
+  ['o', 'o'],
+  ['biz', 'biz'],
+  ['siz', 'siz'],
+  ['onlar', 'onlar'],
+];
+
+const TURKISH_CASES = [
+  ['nom', 'nominative'],
+  ['acc', 'accusative (the …)'],
+  ['dat', 'dative (to)'],
+  ['loc', 'locative (in, at)'],
+  ['abl', 'ablative (from)'],
+  ['gen', 'genitive (of)'],
+] as const;
+
+/** Turkish verbs: the tenses a story uses, then their negatives; nouns: cases, then "my, your, his…". */
+const TURKISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Tenses',
+      cards: [
+        { title: 'Present (-iyor)', rows: personRows('pres', TURKISH_PERSONS) },
+        { title: 'Past (-di)', rows: personRows('past', TURKISH_PERSONS) },
+        { title: 'Future', rows: personRows('fut', TURKISH_PERSONS) },
+        { title: 'Habitual (-ir)', rows: personRows('aor', TURKISH_PERSONS) },
+        { title: 'Heard or found out (-miş)', rows: personRows('inf', TURKISH_PERSONS) },
+      ],
+    },
+    {
+      name: 'Must, if, let',
+      cards: [
+        { title: 'Must', rows: personRows('nec', TURKISH_PERSONS) },
+        { title: 'If', rows: personRows('cond', TURKISH_PERSONS) },
+        { title: 'Let', rows: personRows('opt', TURKISH_PERSONS) },
+      ],
+    },
+    {
+      name: 'Not',
+      cards: [
+        { title: 'Present, not', rows: personRows('neg.pres', TURKISH_PERSONS) },
+        { title: 'Past, not', rows: personRows('neg.past', TURKISH_PERSONS) },
+        { title: 'Future, not', rows: personRows('neg.fut', TURKISH_PERSONS) },
+        { title: 'Habitual, not', rows: personRows('neg.aor', TURKISH_PERSONS) },
+      ],
+    },
+    { name: '', cards: [listCard('Infinitive', [['inf', 'infinitive']])] },
+  ],
+  noun: [
+    {
+      name: 'Cases',
+      cards: [namedGrid('Noun', TURKISH_CASES, SINGULAR_PLURAL)],
+    },
+    {
+      name: 'My, your, his',
+      cards: [
+        listCard('Whose', [
+          ['poss.1s', 'my'],
+          ['poss.2s', 'your'],
+          ['poss.3s', 'his, her, its'],
+          ['poss.1p', 'our'],
+          ['poss.2p', 'your (plural)'],
+          ['poss.3p', 'their'],
+        ]),
+        listCard('His, her, its, in each case', [
+          ['poss3.acc', 'accusative (the …)'],
+          ['poss3.dat', 'dative (to)'],
+          ['poss3.loc', 'locative (in, at)'],
+          ['poss3.abl', 'ablative (from)'],
+          ['poss3.gen', 'genitive (of)'],
+        ]),
+      ],
+    },
+  ],
+};
+
 /** Per language, the groups of cards of each kind of word. */
 export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   fr: FRENCH,
@@ -917,6 +996,7 @@ export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   pl: POLISH,
   fi: FINNISH,
   hi: HINDI,
+  tr: TURKISH,
 };
 
 /** Per language, the nouns and adjectives drawn as one grid shaped by the word (its gender, its feminine). */

@@ -379,7 +379,7 @@ Most of the principles above aim at instant reading. That is wrong in a few plac
 - **Keep things in their place in space.** A thing leaves the way it came. Going deeper (a word's page from the list) and coming back use the same direction both ways.
 - **Use the shared speeds and curves** (the `--dur-*` and `--ease-*` tokens). Coming in settles softly; going is a little quicker and speeds away.
 - **Follow the finger.** A drag moves with it, and on letting go carries on at its speed.
-- **Let the frame step back while reading.** When the reader scrolls down into content, tab labels may fold away to their icons to give the content room, and come back when they scroll up.
+- **Keep the frame still while scrolling.** Tabs and title rows keep their shape as the reader scrolls a place, so nothing moves under a thumb about to press it (motion round 11 turned down folding tab words). Keep the reader's place in a list, and let a tap on the title row take them back to the top.
 - **Turn it all off for reduced motion.** Then everything is at once, not a slower fade.
 
 **Don't:**
