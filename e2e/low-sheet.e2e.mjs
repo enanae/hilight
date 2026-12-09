@@ -2,7 +2,7 @@
  * The low word sheet on a phone (stories LP1 to LP7): it opens low with one line about the word, the levels and
  * ‹ Close › in the place they have in the whole panel; a tap on the line or a drag of the handle gives the whole
  * panel, and the size is kept from word to word; Recall and "Show the definition: When I tap" cover the definition in
- * the line; the state line after a mark grows the sheet upwards only; held in the left hand, › and ‹ swap ends.
+ * the line; the state line after a mark grows the sheet upwards only; held in the left hand, ‹ moves to the right end.
  */
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
@@ -104,7 +104,8 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   // 189 px, and since the word panel round (WP2) 47 px more for Listen, Translate the sentence and Fix.
   // Since the focus group of 9 Dec the panel is as tall as its content, and the line naming the level is at the end of
   // the button row instead of a row of its own under the levels.
-  assert.ok(Math.abs(low.height - 223) <= 6, `about 223 px high with three levels (${low.height}, key ${low.key})`);
+  // 60 px more since the ergonomics round (9 Dec): ‹ and a wide Next word stand in a row of their own above Close.
+  assert.ok(Math.abs(low.height - 283) <= 6, `about 283 px high with three levels (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
@@ -122,7 +123,9 @@ export async function theLevelsAndCloseSitWhereTheyDoInTheWholePanel(ctx) {
   samePlace(low.levels, full.levels, 'the levels');
   assert.ok(full.toBook, 'Back to the book');
   assert.ok(Math.abs(full.toBook.y - low.close.y) <= 1, `Back to the book where Close was (${low.close.y} → ${full.toBook.y})`);
-  assert.equal(full.back, null, 'no ‹ on the page');
+  // Since the ergonomics round (9 Dec) the page keeps ‹ and Next word above Back to the book, where the low panel has them.
+  samePlace(low.back, full.back, '‹');
+  samePlace(low.next, full.next, 'Next word');
 }
 
 export async function aDragUpGivesThePageAndDownGoesBackLowThenCloses(ctx) {
@@ -233,7 +236,11 @@ export async function theLeftHandSwapsTheArrows(ctx) {
   await closeSettings(page);
   await tapWord(page, 'casa', 0);
   const s = await sheet(page);
-  assert.ok(s.next.x < s.close.x && s.close.x < s.back.x, `› at the left, ‹ at the right (${s.next.x}, ${s.close.x}, ${s.back.x})`);
+  // Since the ergonomics round (9 Dec) Next word is in the middle for either hand; ‹ moves to the end away from the
+  // left thumb, and Close is under them.
+  const right = await page.evaluate(() => innerWidth);
+  assert.ok(s.next.x < s.back.x && s.back.x > right / 2, `‹ at the right end, Next word left of it (${s.next.x}, ${s.back.x})`);
+  assert.ok(s.close.y > s.next.y, `Close under Next word (${s.close.y}, ${s.next.y})`);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-reading-hand')), 'left', 'kept');
 }
 

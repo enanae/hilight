@@ -11,6 +11,9 @@ import { FingerSpeed } from '../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
 import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, visibleArea, type SheetHeight, type SheetPlacement } from './popup-place';
 
+/** A swipe that starts this close to the screen's side edge belongs to the phone (Android's Back), not to the panel. */
+const SIDE_EDGE_PX = 24;
+
 /** How long after a drag of the sheet the word is checked to be clear of the book's bar, when no scroll ends before. */
 const REVEAL_AFTER_DRAG_MS = 700;
 
@@ -178,10 +181,13 @@ export function useSheetDrag(ctx: SheetDragContext) {
     if (!d) return;
     drag.current = null;
     if (!d.moved) {
-      // A swipe along the handle, not up or down: to the next word (leftwards) or the previous one, mirrored in right-to-left text.
+      // A swipe along the handle or the low line, not up or down: to the next word (leftwards) or the previous one,
+      // mirrored in right-to-left text. The low line is where the thumb rests (ergonomics round, 9 Dec); a swipe that
+      // starts at the screen's side edge is left to the phone (Android's Back).
       const dx = x - d.startX;
       const dy = y - d.startY;
-      if (!cancelled && d.onHandle && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
+      const fromEdge = d.startX < SIDE_EDGE_PX || d.startX > window.innerWidth - SIDE_EDGE_PX;
+      if (!cancelled && (d.onHandle || d.onLine) && !fromEdge && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
         dragged.current = performance.now();
         const leftwards = dx < 0;
         stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);

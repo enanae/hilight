@@ -45,8 +45,10 @@ export function PanelControls({ word, marks, noLevel = null, firstTab, low = fal
       noLevel={noLevel}
       label="Word level"
       ignore={WORD_IGNORE}
-      // Unknown puts a word back as it was, a correction: the panel stays on it.
-      onChoose={(chosen) => markWith(chosen, moveAfterMark.value && chosen !== UNKNOWN, 'button')}
+      // Unknown puts a word back as it was, a correction: the panel stays on it. Pressed on a word that is already
+      // Unknown it changes nothing, so it moves on as every other level does: the level a word has, pressed again, keeps
+      // it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb already is).
+      onChoose={(chosen) => markWith(chosen, moveAfterMark.value && (chosen !== UNKNOWN || level === UNKNOWN), 'button')}
       onBackToBook={onBackToBook}
     />
   );
@@ -95,7 +97,7 @@ export function PanelBand(props: {
   ignore?: BandIgnore;
   /** The slot of each tab, where it is not the usual order (a Chinese word has no Forms). */
   slots?: readonly WordTab[] | undefined;
-  /** On the page a phone's low word panel grew into (WP7): one button, Back to the book, in ‹ Close ›'s place. */
+  /** On the page a phone's low word panel grew into (WP7): Back to the book in Close's place. */
   onBackToBook?: (() => void) | undefined;
 }) {
   const { tabs, level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook } = props;
@@ -161,23 +163,13 @@ function focusNoteField(tabs: HTMLElement): boolean {
 }
 
 /**
- * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the next
+ * ‹ Close ›: the previous and next marked word, each with its key, and Close between them (on a phone's sheet: ‹ and a wide
+ * Next word in one row, Close under them; ergonomics round, 9 Dec). In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
 export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
   const step = panelStepBack.value;
-  // The page a low word panel grew into (WP7, WP9): it shrinks back to the low panel on the same word, from the place
-  // where Close was, so that the thumb finds it without moving.
-  if (!step && onBackToBook) {
-    return (
-      <div class="hl-popup-moves panel-nav panel-nav-book" role="group" aria-label="Back to the book">
-        <button type="button" class="panel-nav-close panel-nav-to-book" onClick={onBackToBook}>
-          Back to the book
-        </button>
-      </div>
-    );
-  }
   // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
   if (step) {
     return (
@@ -196,29 +188,38 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
   // Next word on the left pointing left (motion.css point 3: the next comes from the end of the line).
   const rtl = !vertical && reader.rtl?.value === true;
   const back = (
-    <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
       <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
       {vertical && <StepWord dir={-1} />}
     </button>
   );
   const next = (
-    <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
-      {vertical && <StepWord dir={1} />}
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+      {vertical ? <StepWord dir={1} /> : <span class="panel-nav-next-label" aria-hidden="true">Next word</span>}
       <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>
   );
-  const close = (
+  // The page a low word panel grew into (WP7, WP9) has Back to the book in Close's place: it shrinks back to the low
+  // panel on the same word, and the thumb finds it without moving. Since the ergonomics round (9 Dec) the page keeps
+  // ‹ and Next word above it too, so that the levels and that bottom button stand where they do in the low panel.
+  const close = onBackToBook ? (
+    <button type="button" class="panel-nav-close panel-nav-to-book" onClick={onBackToBook}>
+      Back to the book
+    </button>
+  ) : (
     <button type="button" class="panel-nav-close" onClick={closePopup}>
       Close
     </button>
   );
-  // Held in the left hand, › and ‹ swap ends on a phone's sheet (story LP7, style.css); the order read stays the same.
-  const classes = ['hl-popup-moves', 'panel-nav', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
+  // On a phone's sheet the row stands in two (ergonomics round, 9 Dec): Next word wide in the middle, where a right or a
+  // left thumb sweeps without bending, ‹ at the end away from the holding thumb, and Close under them. Held in the left
+  // hand, ‹ moves to the right end (story LP7). A laptop's card keeps ‹ Close › in one row (reading-screen.css).
+  const classes = ['hl-popup-moves', 'panel-nav', 'panel-nav-words', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
     <div class={classes} role="group" aria-label="Step through words" dir={rtl ? 'rtl' : undefined}>
       {back}
-      {close}
       {next}
+      {close}
     </div>
   );
 }

@@ -11,9 +11,10 @@ const KEY = 'hilight-low-panel-height';
 /**
  * The low panel's height on a 375 × 812 phone with the default text size, until it has been drawn once: 206 px, 47 px
  * more since the row of Listen, Translate the sentence and Fix (WP2), and 7 px more for a definition of three lines,
- * the most it shows (focus group, 9 Dec).
+ * the most it shows (focus group, 9 Dec), and 60 px more since ‹ and Next word have a row of their own above Close
+ * (ergonomics round, 9 Dec).
  */
-const FIRST_GUESS = 260;
+const FIRST_GUESS = 320;
 /** A change smaller than this is the same height: the page is not laid out again for it. */
 const SAME = 1;
 

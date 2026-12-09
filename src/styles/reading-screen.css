@@ -1499,13 +1499,57 @@
   background-position: 100% 50%, 0 100%, 0 0;
 }
 
-/* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). */
+/* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). Placed by area, since the buttons come
+   in the order ‹ › Close (the phone's sheet reads them so). */
 .hl-popup-moves.panel-nav {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   gap: 8px;
   align-items: center;
   margin: 0;
+}
+.hl-popup-moves.panel-nav-words {
+  grid-template-areas: 'prev close next';
+}
+.panel-nav-words > .panel-nav-prev {
+  grid-area: prev;
+}
+.panel-nav-words > .panel-nav-next {
+  grid-area: next;
+}
+.panel-nav-words > .panel-nav-close {
+  grid-area: close;
+}
+.panel-nav-next-label {
+  display: none;
+}
+/* On a phone's sheet (ergonomics round, 9 Dec, 85 simulated readers, study M2): › in the bottom corner on the holding
+   side was the worst place on the phone for a thumb, bent into the palm with the wrist bent too, many times a page.
+   Next word is now a wide, named button in the middle of its row, as far from either thumb's base, so one place suits
+   a right or a left hand. ‹ is at the end away from the holding thumb, wider than before; Close is under them, wide as
+   ever, 16 px apart so that a thumb that drops a little does not close the panel. */
+.hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-areas:
+    'prev next .'
+    'close close close';
+  column-gap: 12px;
+  row-gap: 16px;
+}
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next {
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next-label {
+  display: inline;
+}
+.hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-vertical {
+  grid-template-areas:
+    'prev next'
+    'close close';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  row-gap: 16px;
 }
 .panel-nav .panel-nav-arrow {
   display: inline-flex;
@@ -2187,15 +2231,11 @@
 .hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
   overflow: clip;
 }
-/* Held in the left hand (LP7): › at the left edge, ‹ at the right, Close between them; on a phone's sheet only. */
-.hl-popup-sheet .panel-nav-left-hand > :first-child {
-  order: 3;
-}
-.hl-popup-sheet .panel-nav-left-hand > :nth-child(2) {
-  order: 2;
-}
-.hl-popup-sheet .panel-nav-left-hand > :last-child {
-  order: 1;
+/* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
+.hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+  grid-template-areas:
+    '. next prev'
+    'close close close';
 }
 
 /* === The Fix tab (stories FX1 to FX4, FixTab.tsx) ===
