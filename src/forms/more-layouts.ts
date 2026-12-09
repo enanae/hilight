@@ -25,6 +25,20 @@ function caseRows(cases: readonly (readonly [key: string, label: string])[], gen
   );
 }
 
+/** A personal pronoun as Scandinavian and Dutch grammars list it: subject, object and possessive (9 Dec). */
+const SUBJECT_OBJECT_POSSESSIVE: readonly GroupSpec[] = [
+  {
+    name: 'Forms',
+    cards: [
+      listCard('Pronoun', [
+        ['subj', 'subject'],
+        ['obj', 'object'],
+        ['poss', 'possessive'],
+      ]),
+    ],
+  },
+];
+
 // ---- French, Italian, Portuguese: the noun and the adjective as Spanish has them ---------------------------------------
 
 /** The singular and plural articles before a noun of each gender, or none where the word's first letters leave them open. */
@@ -237,6 +251,7 @@ const GERMAN_GENDERS = [
 const GERMAN_GENDER_BUTTONS: Record<(typeof GERMAN_GENDERS)[number][0], string> = { m: 'der', f: 'die', n: 'das', pl: 'Plural' };
 
 const GERMAN: KindLayouts = {
+  pron: [{ name: 'Forms', cards: [listCard('Pronoun', GERMAN_CASES)] }],
   verb: [
     {
       name: 'Indicative',
@@ -300,6 +315,7 @@ const GERMAN: KindLayouts = {
 // ---- Dutch, Swedish, Danish, English -----------------------------------------------------------------------------------
 
 const DUTCH: KindLayouts = {
+  pron: SUBJECT_OBJECT_POSSESSIVE,
   verb: [
     {
       name: 'Forms',
@@ -373,6 +389,7 @@ const scandinavianNoun = (indefinite: string, definite: string): readonly GroupS
 ];
 
 const SWEDISH: KindLayouts = {
+  pron: SUBJECT_OBJECT_POSSESSIVE,
   verb: [
     {
       name: 'Forms',
@@ -418,6 +435,7 @@ const SWEDISH: KindLayouts = {
 
 // Norwegian Bokmål: as Danish, with the past participle the reader meets after "har" (har kastet), and one passive (kastes).
 const NORWEGIAN: KindLayouts = {
+  pron: SUBJECT_OBJECT_POSSESSIVE,
   verb: [
     {
       name: 'Forms',
@@ -453,6 +471,7 @@ const NORWEGIAN: KindLayouts = {
   ],
 };
 const DANISH: KindLayouts = {
+  pron: SUBJECT_OBJECT_POSSESSIVE,
   verb: [
     {
       name: 'Forms',
@@ -559,6 +578,7 @@ const SINGULAR_PLURAL = [
 ] as const;
 
 const RUSSIAN: KindLayouts = {
+  pron: [{ name: 'Forms', cards: [listCard('Pronoun', RUSSIAN_CASES)] }],
   verb: [
     {
       name: 'Tenses',
@@ -637,6 +657,7 @@ const POLISH_CASES = [
 ] as const;
 
 const POLISH: KindLayouts = {
+  pron: [{ name: 'Forms', cards: [listCard('Pronoun', POLISH_CASES.slice(0, 6))] }],
   verb: [
     {
       name: 'Present',
@@ -746,6 +767,7 @@ const FINNISH_CASES = [
 const FINNISH_CASE_TABLE: readonly GroupSpec[] = [{ name: 'Forms', cards: [namedGrid('Cases', FINNISH_CASES, SINGULAR_PLURAL)] }];
 
 const FINNISH: KindLayouts = {
+  pron: FINNISH_CASE_TABLE,
   verb: [
     {
       name: 'Tenses',

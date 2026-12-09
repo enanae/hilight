@@ -32,6 +32,19 @@ describe('layParadigm (story VT15)', () => {
     expect(table.seen).toBe(3);
   });
 
+  it('lays a personal pronoun out as its grammar lists it: subject, object, possessive (Swedish han)', () => {
+    const han: Paradigm = { word: 'han', kind: 'pron', cells: new Map([['subj', 'han'], ['obj', 'honom'], ['poss', 'hans']]) };
+    const table = layParadigm('sv', han, () => 0)!;
+    expect(table.groups[0]!.cards[0]!.title).toBe('Pronoun');
+    expect(table.groups[0]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([
+      ['subject', 'han'],
+      ['object', 'honom'],
+      ['possessive', 'hans'],
+    ]);
+    const er: Paradigm = { word: 'er', kind: 'pron', cells: new Map([['nom', 'er'], ['acc', 'ihn'], ['dat', 'ihm'], ['gen', 'seiner']]) };
+    expect(layParadigm('de', er, () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.label)).toEqual(['nominative', 'accusative', 'dative', 'genitive']);
+  });
+
   it('lays an adjective out as a grid, gender across the top and number down the side', () => {
     const chico: Paradigm = {
       word: 'chico',
