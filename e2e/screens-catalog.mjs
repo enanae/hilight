@@ -68,6 +68,7 @@ export const CATALOG = [
   ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a meaning picked.'],
   ['practice-remember', 'practice-remember', BOTH, 'Practice: a card at Remember, the meaning hidden until a tap.'],
   ['practice-remember-shown', 'practice-remember-shown', BOTH, 'Practice: the same card with its meaning shown.'],
+  ['practice-definitions', 'practice-definitions', BOTH, 'Practice: the Definitions sheet open over a card at Remember, from its Check or fix the definition button.'],
   ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card at Say it, the meaning above the sentence with the word blanked.'],
   ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
   ['aa-sheet', 'aa-sheet', BOTH, "The Text sheet open from the desk: text size, colour scheme, line spacing, the page behind it."],

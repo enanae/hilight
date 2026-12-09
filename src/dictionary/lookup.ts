@@ -13,6 +13,7 @@ import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
+import { chineseInCommonReadingOrder } from './chinese-reading-order';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -21,7 +22,7 @@ const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5'];
+const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5', 'wiktionary:6'];
 let oldSourcesDeleted = false;
 /** How long the deletion of old cache rows waits for the browser to be idle. */
 const CLEANUP_WAIT_MS = 5000;
@@ -88,7 +89,7 @@ function formLookup(
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
     const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
-    return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
+    return entry ? { ok: true, entry: await chineseInCommonReadingOrder(language, entry) } : { ok: false, reason: 'not-found' };
   };
 }
 

@@ -35,6 +35,7 @@ function choose(onAnswer: (correct: boolean) => void = () => {}, card: ChooseCar
       onShown={() => {}}
       onSkip={() => {}}
       onRetry={() => {}}
+        onPickDefinition={() => {}}
     />,
   );
 }
@@ -119,6 +120,7 @@ describe('the Choose card', () => {
         onShown={() => {}}
         onSkip={() => {}}
         onRetry={() => {}}
+        onPickDefinition={() => {}}
       />,
     );
     expect(document.querySelector('.practice-word')).toBeNull();

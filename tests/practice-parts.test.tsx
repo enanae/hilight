@@ -31,6 +31,7 @@ describe("a word's parts in Practice (WP5)", () => {
         onShown={() => {}}
         onSkip={() => {}}
         onRetry={() => {}}
+        onPickDefinition={() => {}}
       />,
     );
     await act(async () => {});
