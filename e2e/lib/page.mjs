@@ -476,14 +476,14 @@ export class Page {
     }
   }
 
-  /** Open the shelf from the book's name and go to the start page with its "More books" tile, keeping the book (DD7). */
+  /** Open the shelf from the book's name and go to the start page with its "Start page" tile, keeping the book (DD7, R21 D). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
       const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
       await this.click(name.x, name.y);
     }
     await this.waitFor(() => document.querySelector('#shelf:not([hidden])'), { message: 'the shelf open' });
-    await this.clickButton('More books', { within: '#shelf' });
+    await this.clickButton('Start page', { within: '#shelf' });
   }
 
   /** Click the button with this accessible name; fails when there is none on screen. */

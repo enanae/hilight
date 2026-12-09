@@ -801,6 +801,25 @@ nav.start-group-card {
   letter-spacing: -0.5px;
   color: var(--text);
 }
+/* The mark as the sign for home (R21 D): the menu's Start page row and the shelf's first tile. Its "Hi" is drawn from
+   its attribute, so that the row's text is its name alone. */
+.hi-mark-small {
+  font-size: 15px;
+  text-align: center;
+}
+.hi-mark-small::before {
+  content: attr(data-mark);
+}
+.desk-icon.hi-mark-small {
+  /* As wide as the other rows' icons, so that the names line up. */
+  width: 22px;
+  height: auto;
+  padding: 0;
+  border-radius: 2px 4px 2px 4px;
+}
+.shelf-home .hi-mark-small {
+  font-size: 28px;
+}
 /* The returning reader's page lies on the desk, so that its paper cards stand out (as Settings and Help do). */
 body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)),
 body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-header {

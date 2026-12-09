@@ -44,7 +44,7 @@ export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   await page.close();
 }
 
-/** R17 S16: More books opens the start page at its top, not half way down. */
+/** R17 S16: the shelf's Start page opens the start page at its top, not half way down. */
 export async function phoneMoreBooksOpensTheStartPageAtItsTop(ctx) {
   const page = await ctx.newPage(PHONE);
   await page.goto(ctx.appUrl);

@@ -176,6 +176,12 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
+    // The menu's Start page row (R21 D): the book keeps its place, as with W.
+    mode: 'reading', section: 'General', keys: ['h', 'H'], label: 'H',
+    help: 'Go to the start page', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => closeBook(),
+  },
+  {
     mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
     help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
     run: () => closeBook(),

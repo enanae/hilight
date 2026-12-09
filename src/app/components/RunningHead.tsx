@@ -1,8 +1,8 @@
 /**
  * The top of the reading screen (stories R2 and R4): the book's name in small type, and the shelf it opens. A tap
  * on the name slides down a row of the reader's books, which pushes the page down whole (design rule 1: no reflow), each with how far they are,
- * then an "Open an epub" tile and a "More books" tile, which opens the start page and keeps this book's place (DD7):
- * the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
+ * then an "Open an epub" tile. First comes a "Start page" tile with the Hi mark, as in the reader's menu (R21 D), which
+ * opens the start page and keeps this book's place (DD7): the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
 import { percentOf } from '../percent';
@@ -18,6 +18,7 @@ import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
+import { HiMark } from './HiMark';
 import { titleOf } from '../book-titles';
 import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
 
@@ -89,6 +90,21 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
       <div id="shelf" class="shelf" role="group" aria-label="Recent books" hidden={!open}>
         {open && (
           <ul class="shelf-row">
+            <li>
+              <button
+                type="button"
+                class="shelf-tile shelf-home"
+                onClick={() => {
+                  shelfOpen.value = false;
+                  closeBook();
+                }}
+              >
+                <span class="shelf-open-epub shelf-home-mark">
+                  <HiMark />
+                </span>
+                <small class="shelf-tile-text">Start page</small>
+              </button>
+            </li>
             {inShelfOrder(shelf.value).map((book) => (
               <ShelfTile key={book.id} book={book} />
             ))}
@@ -103,18 +119,6 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
                 }}
               >
                 <span class="shelf-open-epub">Open an epub</span>
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="shelf-tile"
-                onClick={() => {
-                  shelfOpen.value = false;
-                  closeBook();
-                }}
-              >
-                <span class="shelf-open-epub">More books</span>
               </button>
             </li>
           </ul>

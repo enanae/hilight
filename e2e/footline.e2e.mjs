@@ -41,7 +41,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Start page']);
   const open = await layout(page);
   const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
   assert.ok(desk.bottom <= foot && foot - desk.bottom < 12 && desk.top >= 0, `the menu rises from just above the footline (${JSON.stringify(desk)}, footline at ${foot})`);
@@ -143,13 +143,14 @@ export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
   };
   await openShelf();
   const first = await tiles();
-  assert.equal(first[1], 'Cuentos de Global Storybooks', `the starter book beside the one book (${JSON.stringify(first)})`);
+  assert.equal(first[0], 'Start page', `the way home first (R21 D) (${JSON.stringify(first)})`);
+  assert.equal(first[2], 'Cuentos de Global Storybooks', `the starter book beside the one book (${JSON.stringify(first)})`);
   await page.clickButton('Cuentos de Global Storybooks', { within: '#shelf', partial: true });
   await page.waitFor(() => /Cuentos de Global Storybooks/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });
   await openShelf();
   const after = await tiles();
-  assert.equal(after[0], first[0], `the first book keeps its place (${JSON.stringify(after)})`);
-  assert.ok(after[1]?.startsWith('Cuentos de Global Storybooks') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
+  assert.equal(after[1], first[1], `the first book keeps its place (${JSON.stringify(after)})`);
+  assert.ok(after[2]?.startsWith('Cuentos de Global Storybooks') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
   await page.close();
 }
 

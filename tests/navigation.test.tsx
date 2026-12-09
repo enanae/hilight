@@ -161,7 +161,7 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Start page']);
     expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
@@ -190,15 +190,33 @@ describe('the desk (R3)', () => {
   });
 });
 
+describe('the way home (R21 D)', () => {
+  it('the menu ends with Start page and the Hi mark, which goes to the start page keeping the book', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const home = screen.getByRole('button', { name: 'Start page' });
+    expect(home.querySelector('.hi-mark')?.getAttribute('data-mark')).toBe('Hi');
+    expect(home.getAttribute('aria-keyshortcuts')).toBe('H');
+    vi.mocked(actions.closeBook).mockClear();
+    fireEvent.click(home);
+    expect(actions.closeBook).toHaveBeenCalled();
+  });
+});
+
 describe('the shelf (DD7)', () => {
-  it('ends with Open an epub and More books, which goes to the start page keeping the book (Q3)', () => {
+  it('starts with Start page, which goes to the start page keeping the book (Q3, R21 D), and ends with Open an epub', () => {
     reader.book.value = book(10, []);
     const openFile = vi.fn();
     render(<RunningHead onOpenBook={openFile} />);
     fireEvent.click(screen.getByRole('button', { name: /T/ }));
     const tiles = [...document.querySelectorAll('#shelf .shelf-tile')].map((tile) => tile.textContent);
-    expect(tiles.slice(-2)).toEqual(['Open an epub', 'More books']);
-    fireEvent.click(screen.getByRole('button', { name: 'More books' }));
+    expect(tiles[0]).toBe('Start page');
+    expect(tiles.at(-1)).toBe('Open an epub');
+    expect(tiles).not.toContain('More books');
+    // The same Hi mark as the menu's Start page row.
+    expect(document.querySelector('#shelf .shelf-tile .hi-mark')?.getAttribute('data-mark')).toBe('Hi');
+    fireEvent.click(screen.getByRole('button', { name: 'Start page' }));
     expect(actions.closeBook).toHaveBeenCalled();
     expect(document.querySelector('#shelf')?.hasAttribute('hidden')).toBe(true);
   });
