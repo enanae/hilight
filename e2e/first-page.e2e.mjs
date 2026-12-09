@@ -12,6 +12,8 @@
  *
  * FIRST_PAGE_FETCH=1 sends answers not yet recorded to Wiktionary and records them (only where Wiktionary
  * answers, e.g. not from the cloud). FIRST_PAGE_PHRASES is a JSON file { "<lang>": ["phrase as printed", ...] }.
+ * FIRST_PAGE_TRANSLATE=1 also presses "Translate the sentence" in each panel and records what Context shows after
+ * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -65,11 +67,32 @@ async function closePanel(page) {
 }
 
 /** Every tab of the panel open at a word, as text. */
+/**
+ * With FIRST_PAGE_TRANSLATE: the panel's first tab after pressing "Translate the sentence", with the device's own
+ * translation models (on a computer that can download them), so that the check sees the definition the translation
+ * picks. Null when the panel offers no translation; "(no translation after 3 min)" when none came.
+ */
+async function translatedBody(page, dictionary) {
+  const pressed = await page.evaluate(() => {
+    const button = [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === 'Translate the sentence');
+    button?.click();
+    return button !== undefined;
+  });
+  if (!pressed) return null;
+  for (let i = 0; i < 360; i++) {
+    await sleep(500);
+    const waiting = await page.evaluate(() => /Translate the sentence|Translating|Downloading/u.test(window.__e2e.popup()?.innerText ?? ''));
+    if (!waiting) return settledBody(page, dictionary);
+  }
+  return '(no translation after 3 min)';
+}
+
 async function readPanel(page, dictionary) {
   const out = {};
   out.head = await page.evaluate(() => window.__e2e.popup()?.querySelector('#hl-popup-name')?.textContent ?? null);
   out.label = await page.evaluate(() => window.__e2e.popupLabel?.() ?? null);
   out.context = await settledBody(page, dictionary);
+  if (process.env.FIRST_PAGE_TRANSLATE) out.translated = await translatedBody(page, dictionary);
   for (const [tab, key] of [
     ['Define', 'define'],
     ['Forms', 'forms'],
