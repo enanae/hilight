@@ -29,6 +29,8 @@ import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
 import type { ParadigmTable } from '../../../forms/paradigms';
 import { useParadigms } from './use-paradigms';
+import { useLookup } from './meaning';
+import { lemmaOf } from '../word-panel/senses';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { isArabicMark } from '../../../text/arabic-marks';
 import { bookText } from '../../../text/script';
@@ -102,7 +104,10 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf);
   const [chosenWord, setChosenWord] = useState<string | null>(null);
   useEffect(() => setChosenWord(null), [shown, data]);
-  const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table));
+  // The dictionary's own dictionary form, for a form no table holds (Turkish babası: baba); the page has looked it up.
+  const lookup = useLookup(language, shown, 0);
+  const dictionaryForm = lookup?.ok ? lemmaOf(lookup.entry, shown) : null;
+  const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table, dictionaryForm));
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
   const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
@@ -203,12 +208,15 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
 
 /**
  * The word whose family the tree shows: the entry's own, or, where the file has none for it and the language's table
- * of forms says it is a form of one dictionary word only (Finnish "kirjoissa", saved as printed: kirja), that word's.
+ * of forms says it is a form of one dictionary word only (Finnish "kirjoissa", saved as printed: kirja), that word's;
+ * else the dictionary form its dictionary entry names, for languages and forms no table holds (Turkish babası: baba).
  */
-function familyWord(data: FamilyData, word: string, language: string, paradigms: ParadigmTable | null): string {
-  if (!paradigms || familyFor(data, word, undefined, language)) return word;
-  const lemmas = paradigms.lemmasOf(word);
-  return lemmas.length === 1 && familyFor(data, lemmas[0]!, undefined, language) ? lemmas[0]! : word;
+function familyWord(data: FamilyData, word: string, language: string, paradigms: ParadigmTable | null, dictionaryForm: string | null): string {
+  if (familyFor(data, word, undefined, language)) return word;
+  const lemmas = paradigms?.lemmasOf(word) ?? [];
+  if (lemmas.length === 1 && familyFor(data, lemmas[0]!, undefined, language)) return lemmas[0]!;
+  // A form no table holds, or one the table cannot tell apart: the dictionary form its dictionary entry names.
+  return dictionaryForm && familyFor(data, dictionaryForm, undefined, language) ? dictionaryForm : word;
 }
 
 /**
