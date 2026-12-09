@@ -1352,7 +1352,7 @@ const SCENES = [
     async run(page, ctx) {
       // A returning reader: a book open before (also when this scene runs alone, with --only).
       if (ctx.current === null) await ctx.ensureBook('es');
-      // The start page is behind the shelf's "More books" now (no Close book on the desk).
+      // The start page is behind the shelf's "Start page" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
