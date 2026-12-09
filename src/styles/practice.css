@@ -395,21 +395,72 @@
   font-weight: 400;
 }
 
-/* The start: two large choices, then how many words. */
+/* The start (R21 D, mix M1): what to practise as a short list of rows on one card, the chosen row in the soft strong
+   fill with a round tick at its end (not the ink fill: the start button stays the one light shape), then how many. */
+.practice-sources.joined-column {
+  padding: 0;
+  overflow: hidden;
+}
 .practice-sources > .practice-source {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  min-height: 56px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: 0;
+}
+.practice-sources > .practice-source > :not(.practice-source-tick) {
+  grid-column: 1;
+}
+.practice-sources > .practice-source[aria-pressed='true'] {
+  background-color: var(--fill-strong);
+  color: var(--text);
+  font-weight: 400;
 }
 .practice-source-name {
   font-family: var(--font-book);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.3;
 }
 .practice-source-detail {
-  font-size: var(--text-base);
-  /* Plain also in the chosen cell, whose name turns bold. */
+  font-size: var(--text-sm);
+  /* Plain also in the chosen cell. */
   font-weight: 400;
   color: var(--ink2, var(--text));
+}
+.practice-sources > .practice-source[aria-pressed='true'] .practice-source-detail {
+  color: var(--ink2, var(--text));
+  opacity: 1;
+}
+/* The tick: a round ink badge at the row's end, on the chosen row only. */
+.practice-source-tick {
+  display: none;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--chosen-fill);
+  color: var(--on-chosen);
+}
+.practice-source[aria-pressed='true'] > .practice-source-tick {
+  display: inline-flex;
+}
+/* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
+.practice-source-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.practice-source-dots > .practice-dot {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
 }
 .practice-size {
   display: flex;

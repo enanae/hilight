@@ -1,33 +1,31 @@
 /**
- * The start of a session from the menu (stories P2 and P6): two large
- * choices, a warm-up for the next pages of the open book (with how much of
- * them the reader knows, drawn) and any of the reader's words; how many words, 6, 12
- * or 20; and a start button that names the session with the number it will
- * give: the size chosen, or fewer when fewer are waiting, and no button when
- * there is nothing: the line above it says why (story M8; a greyed Start added nothing, edge paths, rare 6). The warm-up takes the Learning words of the pages ahead, so it has no How many row,
- * and it is offered only when those pages have words to practise (guidelines round GP1). When fewer words are waiting
- * than a cell asks for, that cell says "All 5" and the larger ones are dimmed, so the row agrees with the button
- * (GP2); with nothing to practise, the rows that choose words are not shown. No separate count of words due is shown (design rule 2). "My phrases", the saved
- * phrases alone, is reached from "Any of my words" and says how many there
- * are, or why it has nothing (fix story FS4). "Practice settings" folds out
- * the practice choices of Settings' Study page here (pattern B8), so the
- * reader never leaves the session being set up.
+ * The start of a session from the menu (stories P2 and P6, R21 D): what to practise, as a pick-one list of rows with a
+ * tick on the chosen one: the words due today (most overdue first), a warm-up for the next pages of the open book
+ * (with how much of them the reader knows, drawn), and the words the reader often misses (drawn as three missed dots,
+ * not said); then how many, 5, 12, 20 or "All due", the same row for every source; and a start button that names the
+ * session with the number it will give (story M8), and no button when there is nothing: the line above it says why
+ * (a greyed Start added nothing, edge paths, rare 6). The warm-up is offered only when those pages have words to
+ * practise (guidelines round GP1), and the often-missed words only when there are some. Numbers as large as the
+ * words waiting are greyed out, so the row agrees with the button (GP2); with nothing to practise, the rows that
+ * choose words are not shown. No separate count of words due is shown
+ * (design rule 2: "All due", not "All 34"). "My phrases", the saved phrases alone, is reached from the words due
+ * and says how many there are, or why it has nothing (fix story FS4). "Practice settings" folds out the practice
+ * choices of Settings' Study page here (pattern B8), so the reader never leaves the session being set up.
  */
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { WARM_UP_MOST, sessionSize, sizeCells } from '../../../practice/settings';
+import { sessionSize, sizeCells, sizeCount, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
-import { languageName } from '../../state';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
 import { chapterPlace } from '../../chapter-place';
 
-export type Source = 'ahead' | 'any' | 'phrases';
+export type Source = 'ahead' | 'any' | 'missed' | 'phrases';
 
 interface Props {
   lang: string;
@@ -35,6 +33,8 @@ interface Props {
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null when they have nothing to practise. */
   ahead: { title: string; scope: string; readiness: Readiness; strip?: Strip | null } | null;
+  /** Whether the reader has words they often miss (R21 D): the row is offered only then. */
+  missed: boolean;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
@@ -45,7 +45,7 @@ interface Props {
   onResume?(): void;
 }
 
-export function StartChoice({ lang, source, onSource, ahead, phrases, available, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, available, onStart, paused = null, onResume }: Props): JSX.Element {
   const size = sessionSize.value;
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
@@ -67,9 +67,21 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         label="What to practise"
         column
         class="practice-sources"
-        value={any ? 'any' : 'ahead'}
+        value={any ? 'any' : source}
         onChange={onSource}
         options={[
+          {
+            value: 'any' as const,
+            class: 'practice-source',
+            labelClass: 'practice-source-name',
+            label: 'Words due today',
+            detail: (
+              <>
+                <span class="practice-source-detail">Most overdue first</span>
+                <Tick />
+              </>
+            ),
+          },
           ...(ahead
             ? [
                 {
@@ -83,18 +95,33 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
                         {ahead.title} · {whereAhead(ahead.scope)}
                       </span>
                       <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
+                      <Tick />
                     </>
                   ),
                 },
               ]
             : []),
-          {
-            value: 'any' as const,
-            class: 'practice-source',
-            labelClass: 'practice-source-name',
-            label: <>Any of my {languageName(lang)} words</>,
-            detail: <span class="practice-source-detail">Most overdue first</span>,
-          },
+          ...(missed
+            ? [
+                {
+                  value: 'missed' as const,
+                  class: 'practice-source',
+                  labelClass: 'practice-source-name',
+                  label: 'Words you often miss',
+                  // Three missed dots, as a session draws a miss, in place of a sentence (R21 D, M1).
+                  detail: (
+                    <>
+                      <span class="practice-source-dots" aria-hidden="true">
+                        <i class="practice-dot missed" />
+                        <i class="practice-dot missed" />
+                        <i class="practice-dot missed" />
+                      </span>
+                      <Tick />
+                    </>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
       {any && (available > 0 || phrases.saved > 0) && (
@@ -103,7 +130,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           class="practice-type"
           value={source}
           onChange={onSource}
-          // Plain names under "Any of my … words", not a second name for the vocabulary (R18 Q8).
+          // Plain names under "Words due today", not a second name for the vocabulary (R18 Q8).
           options={[
             { value: 'any', label: 'Words' },
             { value: 'phrases', label: 'Phrases' },
@@ -113,7 +140,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
       {source === 'phrases' && phrases.saved > 0 && available > 0 && (
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
       )}
-      {any && available > 0 && <SizeRow unit={unit} available={available} />}
+      {available > 0 && <SizeRow unit={unit} available={available} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -127,7 +154,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
       {available > 0 && (
         <div class="practice-actions">
           <button type="button" class="btn-primary practice-start" onClick={onStart}>
-            {startLabel(verb, Math.min(source === 'ahead' ? WARM_UP_MOST : size, available), unit)}
+            {startLabel(verb, sizeCount(size, available), unit)}
           </button>
         </div>
       )}
@@ -135,7 +162,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   );
 }
 
-/** How many words? 6, 12 or 20, the cell that takes every word waiting saying "All 5" (GP2). */
+/** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
 function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: number }): JSX.Element {
   const { cells, chosen } = sizeCells(available, sessionSize.value);
   return (
@@ -143,13 +170,22 @@ function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: nu
       <p class="practice-size-label" id="practice-size-label">
         How many {unit}?
       </p>
-      <PickOne
+      <PickOne<PracticeSize>
         labelledBy="practice-size-label"
         value={chosen}
         onChange={(n) => (sessionSize.value = n)}
-        options={cells.map((cell) => ({ value: cell.size, label: cell.all ? `All ${formatCount(cell.count)}` : cell.size, disabled: cell.dimmed }))}
+        options={cells.map((cell) => ({ value: cell.size, label: cell.size === 'all' ? 'All due' : cell.size, disabled: cell.dimmed }))}
       />
     </div>
+  );
+}
+
+/** The tick at the end of the chosen source's row (drawn only on the chosen one, by its style). */
+function Tick(): JSX.Element {
+  return (
+    <span class="practice-source-tick" aria-hidden="true">
+      <Icon name="check" size={16} />
+    </span>
   );
 }
 
@@ -159,6 +195,7 @@ function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: nu
  */
 function emptyReason(source: Source, phrases: string | null): string {
   if (source === 'phrases') return phrases ?? 'No phrases to practise right now.';
+  if (source === 'missed') return 'No words you often miss right now.';
   return 'Nothing to practise right now.';
 }
 

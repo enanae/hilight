@@ -86,7 +86,7 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   // The first card that asks to show its definition: a card that asks to choose is answered first.

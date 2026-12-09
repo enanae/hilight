@@ -53,7 +53,7 @@ function book(text: string): Book {
 beforeEach(async () => {
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
-  sessionSize.value = 6;
+  sessionSize.value = 5;
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => ({ ok: true, entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: `${word}-meaning` }] } }));
 });
 
@@ -74,7 +74,7 @@ async function runAnyOfMyWords(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Any of my Spanish words/ })));
+  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Words due today/ })));
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Start with/ })));
   await lookupsSettle();
   for (let i = 0; i < 3; i++) {

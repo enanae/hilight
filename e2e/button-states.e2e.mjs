@@ -48,7 +48,7 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await learningWords(page, ['casa', 'hablaba', 'río']);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Start with 3 words'], 'the start screen has one main button');
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });

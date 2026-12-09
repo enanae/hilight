@@ -39,7 +39,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
+import { practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
@@ -836,7 +836,7 @@ function newHere(lang: string): boolean {
 
 /**
  * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
- * grey-text story GT1), the 6/12/20 choice and Warm up.
+ * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
@@ -848,6 +848,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   const items = warmUpItems(ahead, config, practicePhrases.value !== 'off', now);
   if (items.length < MIN_ITEMS) return null;
   const size = sessionSize.value;
+  const { cells, chosen } = sizeCells(items.length, size);
   const readiness = readinessOf(ahead, config, now);
   const name = ahead.label ?? 'the next chapter';
   return (
@@ -859,9 +860,10 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <KnownShareBar readiness={readiness} strip={stripOf(ahead.book, ahead.sectionIndex)} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
-        {SESSION_SIZES.map((n) => (
-          <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-            <span class="cell-label">{n}</span>
+        {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
+        {cells.map(({ size: n, dimmed }) => (
+          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => (sessionSize.value = n)}>
+            <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
           </button>
         ))}
       </div>
@@ -873,7 +875,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
           modal.value = 'practice';
         }}
       >
-        {startLabel('Warm up', Math.min(size, items.length), 'words')}
+        {startLabel('Warm up', sizeCount(size, items.length), 'words')}
       </button>
     </div>
   );

@@ -49,7 +49,7 @@ const endState = (page) =>
 export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Practice', '.practice-content[open]');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await answerToTheEnd(page);
   await settle(page, 600);

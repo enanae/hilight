@@ -1114,18 +1114,19 @@ const SCENES = [
         localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
       });
       await ctx.chapterTop();
-      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise).
+      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise). era was missed twice lately, so
+      // the start offers "Words you often miss" (R21 D).
       await page.evaluate(() => {
         const due = Date.now() - 1000;
         const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
-        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
+        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1, answers: 'rmrmr' }, ser: { box: 2, due, step: 2, level: 1 } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+      await page.clickButton('Words due today', { within: '.practice', partial: true });
       await page.evaluate(() => document.querySelector('.practice-start').click());
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
