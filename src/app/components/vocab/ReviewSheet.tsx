@@ -10,6 +10,7 @@ import type { WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { LevelMark } from '../LevelMark';
 import { LevelRow } from './SheetFrame';
+import { ReasonLine } from '../ReasonLine';
 
 export function ReviewSheet(props: {
   rows: readonly WordGroup[];
@@ -45,6 +46,7 @@ export function ReviewSheet(props: {
           </button>
           <p class="vt-info">You can undo it after saving</p>
         </div>
+        <ReasonLine reason={level === null ? 'Choose a level first' : null} />
         <div class="vt-review-last">
           <button type="button" class="btn btn-secondary" onClick={props.onCancel}>
             Cancel

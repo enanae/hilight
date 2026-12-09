@@ -731,21 +731,9 @@
      where iOS takes a finger for its own swipe, so taps there were lost). */
   padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
-     GB2): it is the same paper sheet, with no line; what scrolls under it fades out above it (::before). */
-  background: var(--paper);
-  position: sticky;
-  bottom: calc(-1 * var(--practice-pad));
-  z-index: 1;
-}
-.practice-content .practice-actions::before {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: var(--space-6);
-  background: linear-gradient(to bottom, transparent, var(--paper));
-  pointer-events: none;
+     GB2): it is the same paper sheet, with no line; what scrolls under it fades out above it (pinned-band.css). */
+  --band-bg: var(--paper);
+  --band-bottom: calc(-1 * var(--practice-pad));
 }
 .practice-content .practice-actions > button {
   position: relative;
@@ -767,18 +755,12 @@
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);
 }
-/* Why the main button is greyed out (round B, S4), on the line above the bar. The line keeps its room when there is
-   nothing to say, so the bar never moves. */
-.practice-reason {
-  min-height: calc(var(--text-sm) * 1.4);
+/* The reason line (ReasonLine.tsx, style.css) at the foot of the card, on the line above the bar. */
+.practice-content .reason-line {
   margin: auto 0 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
-  text-align: center;
 }
 /* 4 px over the bar's line, inside the column's 16 px gap. */
-.practice-content .practice-reason + .practice-actions {
+.practice-content .reason-line + .practice-actions {
   margin-top: calc(var(--space-2) - var(--space-6));
 }
 /* While the message line sits just above the band (Toasts.tsx, data-message-above), the page keeps the line's height
@@ -787,7 +769,7 @@
 .practice-content :has(+ [data-message-above]) {
   margin-bottom: var(--message-room, 44px);
 }
-.practice-content .practice-reason:has(+ [data-message-above]) {
+.practice-content .reason-line:has(+ [data-message-above]) {
   margin-bottom: calc(var(--message-room, 44px) + var(--space-6) - var(--space-2));
 }
 /* Each answer takes the finger over the whole bar: up to its top line, down to its foot, and half the gap to the next
@@ -859,10 +841,7 @@
 @media (max-height: 500px) {
   /* Its negative margin reaches the dialog's edge; the same offset keeps it there while it sticks. */
   .practice-content .practice-actions {
-    position: sticky;
-    bottom: calc(-1 * var(--practice-pad));
-    z-index: 1;
-    background: var(--surface);
+    --band-bg: var(--surface);
   }
   .practice-choices {
     flex-direction: row;

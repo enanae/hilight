@@ -19,6 +19,7 @@ import { shelf } from './shelf';
 import { Modal } from './components/Modal';
 import { PickOne } from './components/PickOne';
 import { Icon } from './components/Icon';
+import { ReasonLine } from './components/ReasonLine';
 import { BEFORE_ROUND } from '../pile/pile';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch } from './input-modality';
@@ -167,6 +168,8 @@ export function BeforeYouStartPage(): JSX.Element | null {
       onClose={() => asked.answer(null)}
       footer={
         <div class="before-band">
+          {/* Why it waits, while it waits (round B, S4): new readers read a greyed "Open the book" as a label. */}
+          <ReasonLine reason={knowsSome === null ? `Choose how much ${name} you know first` : null} />
           {/* The button says what comes next (finding 28): with "I know some", a round of the most common words. */}
           <button type="button" class="btn btn-primary before-open" disabled={knowsSome === null} onClick={() => asked.answer(knowsSome)}>
             {knowsSome ? (

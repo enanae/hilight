@@ -19,6 +19,7 @@ import { isNotForMe, notForMeVersion } from '../../../vocab/not-for-me';
 import { correctionBehind, describeCorrection, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
 import { panelStepBack, wordTab } from '../../panel-state';
 import { useBackCloses } from '../../back-closes';
+import { ReasonLine } from '../ReasonLine';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
 import { keepWordAfter, toggleName } from '../../word-mode';
 import { nameLabel } from '../WordFix';
@@ -215,15 +216,11 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
             <span class="fix-preview-around">{after}</span>
             <span class="fix-preview-says">{cut ? 'After the change' : 'As it is now'}</span>
           </p>
+          <ReasonLine id={hintId} reason={cut ? null : 'Tap a gap first'} />
           <div class="fix-actions">
             <button type="button" class="btn btn-primary fix-split" disabled={!cut} aria-describedby={cut ? undefined : hintId} onClick={() => act(() => splitWord(lang, printed, parts))}>
               Split
             </button>
-            {!cut && (
-              <span class="fix-hint" id={hintId}>
-                Tap a gap first
-              </span>
-            )}
           </div>
         </div>
       )}

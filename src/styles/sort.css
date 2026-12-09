@@ -28,21 +28,9 @@
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
   padding: var(--space-4) var(--practice-pad) var(--space-5);
   /* A bar that stays put, on the same paper sheet with no line (layer look A, guidelines GB2); a long check scrolls
-     under it and fades out above it (::before), and the band stays in the thumb's reach. */
-  background: var(--paper);
-  position: sticky;
-  bottom: calc(-1 * var(--practice-pad));
-  z-index: 1;
-}
-.practice-content .sort-band::before {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: var(--space-6);
-  background: linear-gradient(to bottom, transparent, var(--paper));
-  pointer-events: none;
+     under it and fades out above it (pinned-band.css), and the band stays in the thumb's reach. */
+  --band-bg: var(--paper);
+  --band-bottom: calc(-1 * var(--practice-pad));
 }
 .sort-wide {
   width: 100%;
