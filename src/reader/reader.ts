@@ -28,9 +28,9 @@ import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type Sli
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { createSectionSearch } from './section-search';
+import { createPageMeasure } from './page-measure';
 import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
-import { readStored, writeStored } from '../storage';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
@@ -350,15 +350,6 @@ const FOUND_CLASS = 'hl-found';
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
-/**
- * Once text this many screens long is measured at a layout, the measure of charsPerScreen stays while the layout
- * does: a page is then the same length in every chapter, and Contents' counts do not change from one visit to the next.
- */
-const SETTLED_SCREENS = 6;
-/** Where the settled measure of charsPerScreen is stored, for the book and layout it was taken at (see keepMeasure). */
-const PAGE_MEASURE_KEY = 'hilight-page-measure';
-/** A book, as told apart from others when stored. */
-const bookKey = (b: Book): string => `${b.title}\u0000${b.author}\u0000${b.sectionCount}`;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
@@ -528,8 +519,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
   let releasePlace: (() => void) | null = null;
-  /** The measure of charsPerScreen kept (see keepMeasure): for a book, at a layout, over so many screens of text. */
-  let measure: { book: Book; layout: string; perScreen: number; screens: number } | null = null;
+  /** The measure of charsPerScreen kept for the open book at the layout on screen. */
+  const pageMeasure = createPageMeasure(() => book.value, () => (mounted ? layoutNow() : null));
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -690,45 +681,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!mounted) return '';
     const style = getComputedStyle(mounted.view.content);
     return [mounted.scroller.clientWidth, mounted.scroller.clientHeight, style.fontSize, style.lineHeight, style.fontFamily, vertical.value].join('|');
-  }
-
-  /**
-   * Keep a measure of charsPerScreen, over so many screens of text: the first at a layout, then a longer one until one
-   * is SETTLED_SCREENS long. Measured on each chapter shown, the pages of every chapter in Contents changed with the
-   * chapter on screen (R21 graham-9, stefan-7, inspect-3). A settled one is stored, so the pages stay when the app is
-   * opened again (R21 hana-1).
-   */
-  function keepMeasure(perScreen: number, screens: number): void {
-    const b = book.value;
-    if (!b) return;
-    const layout = layoutNow();
-    const kept = keptMeasure();
-    if (kept && kept.book === b && kept.layout === layout && (kept.screens >= SETTLED_SCREENS || screens <= kept.screens)) return;
-    measure = { book: b, layout, perScreen, screens };
-    if (screens >= SETTLED_SCREENS) writeStored(PAGE_MEASURE_KEY, JSON.stringify({ book: bookKey(b), layout, perScreen, screens }));
-  }
-
-  /** The measure kept for the book and layout on screen: the one stored when this one is for another; else the last. */
-  function keptMeasure(): typeof measure {
-    const b = book.value;
-    if (!b || !mounted) return measure;
-    const layout = layoutNow();
-    if (measure && measure.book === b && measure.layout === layout) return measure;
-    try {
-      const saved = JSON.parse(readStored(PAGE_MEASURE_KEY) ?? 'null') as { book?: unknown; layout?: unknown; perScreen?: unknown; screens?: unknown } | null;
-      if (saved && saved.book === bookKey(b) && saved.layout === layout && typeof saved.perScreen === 'number' && saved.perScreen > 0 && typeof saved.screens === 'number') {
-        measure = { book: b, layout, perScreen: saved.perScreen, screens: saved.screens };
-      }
-    } catch {
-      // Not a measure: one is taken again.
-    }
-    return measure;
-  }
-
-  /** Whether the measure kept is settled for the book and layout on screen: then nothing is measured again. */
-  function settled(): boolean {
-    const kept = keptMeasure();
-    return kept !== null && kept.book === book.value && kept.screens >= SETTLED_SCREENS && kept.layout === layoutNow();
   }
 
   /**
@@ -1911,15 +1863,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (pages && mounted && shown && !busy.value && !marking.value) {
         const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
         const { of } = pages.place();
-        if (chars > 0 && of >= MEASURED_SCREENS) keepMeasure(chars / of, of);
-        return keptMeasure()?.perScreen ?? null;
+        if (chars > 0 && of >= MEASURED_SCREENS) pageMeasure.keep(chars / of, of);
+        return pageMeasure.kept()?.perScreen ?? null;
       }
       if (vertical.value) return null;
-      if (!mounted || !shown || busy.value || marking.value || settled()) return keptMeasure()?.perScreen ?? null;
+      if (!mounted || !shown || busy.value || marking.value || pageMeasure.settled()) return pageMeasure.kept()?.perScreen ?? null;
       const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
       const total = markedOffsets()?.total ?? 0;
       const screen = mounted.scroller.getBoundingClientRect().height;
-      if (chars <= 0 || total <= 0 || screen <= 0) return keptMeasure()?.perScreen ?? null;
+      if (chars <= 0 || total <= 0 || screen <= 0) return pageMeasure.kept()?.perScreen ?? null;
       // Measured on the paragraphs drawn (guessed-text.ts); on the whole text drawn in a book with its text in no paragraphs.
       const { content } = mounted.view;
       const text = paragraphText(content);
@@ -1927,8 +1879,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
       const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
       // A short section's headings and white space make too large a share of it to measure the text by.
-      if (drawnChars > 0 && screens >= MEASURED_SCREENS) keepMeasure((drawnChars * chars) / total / screens, screens);
-      return keptMeasure()?.perScreen ?? null;
+      if (drawnChars > 0 && screens >= MEASURED_SCREENS) pageMeasure.keep((drawnChars * chars) / total / screens, screens);
+      return pageMeasure.kept()?.perScreen ?? null;
     },
 
     screensLeft() {
