@@ -425,19 +425,21 @@
 
 /* A word just marked while the word panel moves on (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and
    afterimage", first or second for 30 of 66 readers, best average place 2.9 of 8; today's settling wash came seventh).
-   The word takes its level at once and gives one small downward knock, like a typebar striking the paper, so the
+   The word takes its level at once and is struck down 5 px and springs back, like a typebar striking the paper, so the
    finger feels it landed; the fill of the word in focus jumps to the next word at once and leaves a fading copy of
    itself on the word just marked (.hl-word-trail below, outline.ts leaveWordFillTrail), so the eye sees which word
    was marked and where it went next. Nothing waits for either. Moved with `top`, as .hl-unchanged is: a transform does
    not move an inline word, and inline-block would change where the line breaks. With reduced motion there is none:
    the mark itself shows the change (style guide 2.13). */
+/* Struck down 5 px in the first quarter and sprung back, over --dur-knock: Ane (9 Dec, second board) found the first
+   2 px knock over 0.15 s too small to see, and liked this one. */
 .hl-word.hl-word-knock {
   position: relative;
-  animation: hl-word-knock var(--dur-fast) var(--ease-arrive) 1;
+  animation: hl-word-knock var(--dur-knock) ease-out 1;
 }
 @keyframes hl-word-knock {
-  from {
-    top: 2px;
+  25% {
+    top: 5px;
   }
   to {
     top: 0;
