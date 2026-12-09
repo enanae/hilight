@@ -125,6 +125,12 @@ export function VocabPanel(): JSX.Element {
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
+  /**
+   * The row of the word whose page the reader just came back from: it keeps a soft fill until the reader scrolls the
+   * list, presses in it or uses a key, so the eye finds its place again (motion round 5, study 2B). Only the reader's
+   * own scrolling lets go of it, not the list bringing that row on screen.
+   */
+  const [cameBackTo, setCameBackTo] = useState<string | null>(null);
   // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const panelElement = useRef<HTMLDivElement>(null);
@@ -562,6 +568,11 @@ export function VocabPanel(): JSX.Element {
     }
   }
 
+  /** The reader moves on in the list: the row they came back to lets go of its fill. */
+  const letGoOfCameBack = () => {
+    if (cameBackTo !== null && entries.length === 0) setCameBackTo(null);
+  };
+
   /** Open a row's word, and remember it as the word looked at last. */
   function openWord(key: string): void {
     // The search field lets go of the keyboard, or iOS leaves its selection and autocorrect bubble over the word's page.
@@ -699,6 +710,7 @@ export function VocabPanel(): JSX.Element {
     language: lang,
     levelOf: levelOfGroup,
     focused,
+    cameBackTo,
     // The list's one Tab stop (roving tabindex): the row the keys are on, else the first row.
     tabStop: focused !== null && rows.includes(focused) ? focused : (rows[0] ?? null),
     // A row reached with Tab is the row the keys are on, so that ↑, ↓, Enter and the digits go on from it.
@@ -933,7 +945,7 @@ export function VocabPanel(): JSX.Element {
       <FrameHandle />
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onWheel={letGoOfCameBack} onTouchMove={letGoOfCameBack} onPointerDown={letGoOfCameBack} onKeyDown={letGoOfCameBack}>
         {inScroll && topParts}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
@@ -1072,7 +1084,10 @@ export function VocabPanel(): JSX.Element {
               ) : null
             }
             backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
-            onBack={() => setEntries(entries.slice(0, -1))}
+            onBack={() => {
+              if (entries.length === 1) setCameBackTo(entries[0]!);
+              setEntries(entries.slice(0, -1));
+            }}
             onOpenWord={(word) => setEntries([...entries, word])}
           />
         </>

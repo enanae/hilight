@@ -247,6 +247,11 @@
 .vb-row.kb > .vb-row-btn {
   box-shadow: inset 3px 0 0 var(--focus-ring);
 }
+/* The row of the word whose page the reader just came back from (motion round 5, study 2B): a soft fill that stays
+   until the reader scrolls, presses or uses a key, as the bar beside a line does in the book. */
+.vb-row.came-back > .vb-row-btn {
+  background-color: var(--selected);
+}
 .vb-row.kb > .vb-row-btn:focus-visible {
   outline: none;
 }

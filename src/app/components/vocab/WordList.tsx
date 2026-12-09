@@ -21,6 +21,8 @@ export interface RowProps {
   levelOf: (group: WordGroup) => Level;
   /** The row the list's keys are on (story W2), shown with a blue edge; the open word's row on a laptop. */
   focused?: string | null;
+  /** The row of the word whose page the reader just came back from, which keeps a soft fill (motion round 5). */
+  cameBackTo?: string | null;
   /** The row Tab stops at, the list's one Tab stop (roving tabindex); ↑ and ↓ move through the rest. */
   tabStop?: string | null;
   /** A row's button took focus. */
@@ -44,14 +46,14 @@ export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly 
   );
 }
 
-function WordRow({ group, language, levelOf, focused, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
+function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   const times = timesOf?.(group);
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
-    <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
+    <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '') + (cameBackTo === group.key ? ' came-back' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
       <button
         type="button"
         class={'vb-row-btn' + (chosen ? ' vt-choosing' : '')}
