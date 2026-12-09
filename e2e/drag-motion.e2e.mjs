@@ -47,22 +47,20 @@ async function openSheet(ctx) {
   return page;
 }
 
-export async function theSheetGivesPastItsLargeHeightAndSpringsBack(ctx) {
+/** Motion round 2 (9 Dec, 3B): a sheet is firm at its highest stop; a pull past it gives nothing. */
+export async function theSheetIsFirmPastItsHighestStop(ctx) {
   const page = await openSheet(ctx);
   const first = await sheet(page);
   await drag(page, first.handle.x, first.handle.y, -500);
-  const large = await sheet(page);
-  assert.ok(large.large, 'a slow drag up ends at the large height');
+  const top = await sheet(page);
 
-  await drag(page, large.handle.x, large.handle.y, -300, { hold: true });
+  await drag(page, top.handle.x, top.handle.y, -300, { hold: true });
   const pulled = await sheet(page);
-  const give = pulled.height - large.height;
-  assert.ok(give > 5, `pulled past its large height, the sheet gives a little (${give} px)`);
-  assert.ok(give < 0.1 * large.height, `but much less than the finger moved (${give} px for 300)`);
+  assert.ok(Math.abs(pulled.height - top.height) <= 1, `pulled past its highest stop, the sheet stays firm (${top.height} → ${pulled.height})`);
   await page.touch('touchEnd', []);
   await wait(page, 800);
   const back = await sheet(page);
-  assert.ok(back.large && Math.abs(back.height - large.height) < 1, `let go, it springs back to its large height (${back.height}, ${large.height})`);
+  assert.ok(Math.abs(back.height - top.height) < 1, `let go, it is where it was (${back.height}, ${top.height})`);
 }
 
 export async function aPullDownOnTheDefinitionAtItsTopPullsTheSheetDown(ctx) {

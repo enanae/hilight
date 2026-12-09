@@ -64,9 +64,10 @@ export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   await page.clickButton('Sort 6 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
-  const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under)')));
+  // On the card's sentence: a finger along the book's bar over it reads other places instead (R21 C, SortBar.tsx).
+  const card = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under) .sort-sentence') ?? document.querySelector('.sort-card:not(.under)')));
   await recordMoves(page);
-  await fingerDrag(page, { x: card.x - 60, y: card.y - 20 }, 200, 110);
+  await fingerDrag(page, { x: card.x - 60, y: card.y }, 200, 110);
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'the drifting swipe is Know it' }, word);
   await heldStill(page, 'Sort card');
   await page.close();
