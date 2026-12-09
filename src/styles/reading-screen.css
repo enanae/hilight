@@ -2811,3 +2811,50 @@ body:has(.message-line) .vertical-foot {
   height: 1em;
   border-width: 2px;
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true'],
+.also-seen-same[aria-pressed='true'] {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+
+.shelf-open-epub,
+.word-panel-say,
+.panel-button {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.as-read-field,
+.note-tab-field,
+.definition-box > input {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.here-translate,
+
+.open-failure-file,
+
+.open-failure-store,
+
+.fix-row {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .panel-button.panel-button,
+  .here-translate.here-translate,
+  .what-changed-back.what-changed-back,
+  .shelf-open-epub.shelf-open-epub {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
