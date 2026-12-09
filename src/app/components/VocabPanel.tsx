@@ -33,8 +33,7 @@ import { storyChapters } from '../chapter-place';
 import { openStory } from '../story-range';
 import { formatCount } from '../format';
 import { offPath, shownLevels } from '../level-order';
-import { digitOf } from '../popup-keys';
-import { listKeyAction } from './vocab/list-keys';
+import { useListKeys } from './vocab/use-list-keys';
 import { Icon, type IconName } from './Icon';
 import { LevelMark } from './LevelMark';
 import { ActionMenu, type MenuAction } from './ActionMenu';
@@ -52,7 +51,7 @@ import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { definition, language, lastLooked, levels, modal, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
@@ -645,72 +644,47 @@ export function VocabPanel(): JSX.Element {
     setEntry(key);
   }
 
-  // The list's keys (story W2). Taken before the page's shortcuts, while nothing lies over the list (the word card, a
-  // dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
-  const keyState = useRef({ rows: [] as string[], focused, peeked: null as string | null, entry: entryGroup !== null });
-  // A phrase's page is an entry too: Escape goes back from it to the list (R19), as from a word's.
-  keyState.current = { rows: showingPhrases ? [] : groups.slice(0, limit).map((group) => group.key), focused, peeked: null, entry: entryGroup !== null || openPhrase !== null };
-  const keyActions = useRef<(event: KeyboardEvent) => boolean>(() => false);
-  keyActions.current = (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (definition.value || modal.value || target?.closest('.hl-popup, [role="menu"], select, textarea')) return false;
-    if (target?.closest('[aria-haspopup]')) return false;
-    const inSearch = target?.matches('input') ?? false;
-    // Escape in the search goes back one step, as everywhere else (R19): it clears what was typed, then leaves the
-    // field; it closes Vocabulary only from the list.
-    if (inSearch && event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      if (search) setSearch('');
-      else (target as HTMLInputElement).blur();
-      return true;
-    }
-    if (inSearch && event.key !== 'ArrowDown') return false;
-    // Enter on another button of the panel presses that button.
-    if (event.key === 'Enter' && target?.closest('button, a') && !target.closest('.vb-row-btn')) return false;
-    if (event.ctrlKey || event.metaKey || event.altKey) return false;
-    const action = listKeyAction(event.key, digitOf(event), keyState.current);
-    if (!action) return false;
-    switch (action.kind) {
-      case 'focus':
-        setGoingTo(null);
-        setFocused(action.key);
-        break;
-      case 'peek':
-      case 'entry':
-        openWord(action.key);
-        break;
-      case 'back':
-        if (openPhrase !== null) setOpenPhraseId(null);
-        // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
-        else if (entries.length === 1 && openedFromCard.current) panel.value = null;
-        else setEntries(entries.slice(0, -1));
-        break;
-      case 'close-peek':
-      case 'close':
-        panel.value = null;
-        break;
-      case 'search':
-        panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus();
-        break;
-      case 'level': {
-        const chosen = shownLevels.value[action.index]?.id;
-        const group = action.key === null ? entryGroup : groups.find((g) => g.key === action.key);
-        if (chosen === undefined || !group) return false;
-        void save([...new Set([group.key, ...group.words.map((w) => w.word)])].map((word) => ({ word, level: chosen })));
-        break;
+  // The list's keys (story W2): vocab/use-list-keys.ts. A phrase's page is an entry too: Escape goes back from it to
+  // the list (R19), as from a word's.
+  const keyRows = showingPhrases ? [] : groups.slice(0, limit).map((group) => group.key);
+  useListKeys(open, {
+    view: { rows: keyRows, focused, peeked: null, entry: entryGroup !== null || openPhrase !== null },
+    search,
+    clearSearch: () => setSearch(''),
+    act(action) {
+      switch (action.kind) {
+        case 'focus':
+          setGoingTo(null);
+          setFocused(action.key);
+          break;
+        case 'peek':
+        case 'entry':
+          openWord(action.key);
+          break;
+        case 'back':
+          if (openPhrase !== null) setOpenPhraseId(null);
+          // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
+          else if (entries.length === 1 && openedFromCard.current) panel.value = null;
+          else setEntries(entries.slice(0, -1));
+          break;
+        case 'close-peek':
+        case 'close':
+          panel.value = null;
+          break;
+        case 'search':
+          panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus();
+          break;
+        case 'level': {
+          const chosen = shownLevels.value[action.index]?.id;
+          const group = action.key === null ? entryGroup : groups.find((g) => g.key === action.key);
+          if (chosen === undefined || !group) return false;
+          void save([...new Set([group.key, ...group.words.map((w) => w.word)])].map((word) => ({ word, level: chosen })));
+          break;
+        }
       }
-    }
-    return true;
-  };
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!keyActions.current(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [open]);
+      return true;
+    },
+  });
   // The row in focus takes the keyboard's focus and comes on screen; an entry opened from it gives focus to its Back.
   const showingEntry = entryGroup !== null || openPhrase !== null;
   useEffect(() => {
@@ -767,7 +741,7 @@ export function VocabPanel(): JSX.Element {
   useCompactBar(listScroll, shortcuts, open && inScroll);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
-  const rows = keyState.current.rows;
+  const rows = keyRows;
   const rowProps: RowProps = {
     language: lang,
     levelOf: levelOfGroup,
