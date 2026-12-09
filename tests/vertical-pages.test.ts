@@ -47,6 +47,11 @@ describe('whole pages of vertical text (story VR7)', () => {
     expect(pageAt([0, 166, 326], 400)).toBe(2);
   });
 
+  it('is on the last page at the end of the scroll, where that page starts past it (a chapter’s end on a spread)', () => {
+    expect(pageAt([0, 840, 1660], 1600, 1600)).toBe(2);
+    expect(pageAt([0, 840, 1660], 1500, 1600)).toBe(1);
+  });
+
   it('hides the next page’s column past the page’s end, and on a last page the page before’s', () => {
     const all = columns(10);
     const starts = pageStarts(all, 200);
