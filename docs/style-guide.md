@@ -426,7 +426,8 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 
 **From:** iPhone round, IN2 and IN3 (6 Dec); consistency build CS15.
 
-**(gap)** About 40 font sizes are still hard-coded outside the tokens. Chinese, Japanese, Korean and Arabic pages fall back to a sans face on some devices and lose the book look.
+**(gap)** About 40 font sizes are still hard-coded outside the tokens.
+- **Book faces for other scripts (9 Dec):** Korean, Japanese, Chinese, Arabic, Hindi and Thai each have a book face that comes with the app, so every device shows the book look (see `design.md`). Readers chose them blind from 4 or 5 per script.
 
 ---
 
@@ -649,7 +650,6 @@ See `numbers.md` for every count.
   **From:** vertical reading round, 8 Dec (project folder `vertical-design/`); Ane's pick 8 Dec 12:31 UTC.
 - **Right-to-left books:** the frame follows the book, and the interface's own labels stay as they are.
 - **Examples:** shown in the reader's own language, never in Spanish for everyone. Nearly every R16 and R17 reader hit this.
-- **(gap)** Chinese, Japanese, Korean and Arabic need a book face that is there on every device.
 
 ---
 

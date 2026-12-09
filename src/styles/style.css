@@ -726,6 +726,14 @@ input[type='range'] {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.book-lang:lang(hi),
+.book-lang :lang(hi) {
+  --book-lang-family: var(--font-book-hi);
+}
+.book-lang:lang(th),
+.book-lang :lang(th) {
+  --book-lang-family: var(--font-book-th);
+}
 .book-lang:lang(ar),
 .book-lang :lang(ar) {
   --book-lang-family: var(--font-book-ar);

@@ -38,9 +38,19 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-/* Clear of the dots below Arabic letters. */
+/* Arabic, Hindi and Thai have marks below the letters (dots and kasra; u and uu; the lower vowels and the tail of ญ):
+   the line runs unbroken below them all, so one word never reads as two pieces (font study, 9 Dec). */
+#hilight-book .hl-word:is(:lang(ar), :lang(hi), :lang(th)) {
+  text-decoration-skip-ink: none;
+}
 #hilight-book .hl-word:lang(ar) {
-  text-underline-offset: 0.28em;
+  text-underline-offset: 0.36em;
+}
+#hilight-book .hl-word:lang(hi) {
+  text-underline-offset: 0.38em;
+}
+#hilight-book .hl-word:lang(th) {
+  text-underline-offset: 0.44em;
 }
 /* A name or another word the reader ignores is set aside whatever its level: dots, the text's own colour (one Ignore,
    Ane 6 Dec). */
@@ -274,8 +284,11 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-#hilight-book .hl-partial:lang(ar) {
+#hilight-book .hl-partial:is(:lang(ar), :lang(hi)) {
   text-underline-offset: 0.5em;
+}
+#hilight-book .hl-partial:lang(th) {
+  text-underline-offset: 0.58em;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-partial {
   text-underline-position: left;
