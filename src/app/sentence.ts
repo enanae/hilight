@@ -1,12 +1,14 @@
 /** The sentence around a word: its text as printed, and its words. */
 import { blockOf, textRuns } from '../text/blocks';
 import { isGoodExample, tidyExample } from '../text/examples';
-import { sentenceBounds } from '../text/tokenizer';
+import { isListLike, sentenceBounds } from '../text/tokenizer';
 
 export interface Sentence {
   text: string;
   /** The word spans inside the sentence. */
   spans: HTMLElement[];
+  /** It is an entry of a list, such as the book's glossary or index (see isListLike), not running text. */
+  inList?: true;
 }
 
 /**
@@ -21,10 +23,10 @@ let forgetting = false;
 export function sentenceAround(span: HTMLElement, language: string): Sentence | null {
   const kept = found.get(span);
   if (kept && kept.language === language && kept.node === span.firstChild && (kept.sentence?.spans.every((s) => s.isConnected) ?? true)) {
-    return kept.sentence && { text: kept.sentence.text, spans: [...kept.sentence.spans] };
+    return kept.sentence && { ...kept.sentence, spans: [...kept.sentence.spans] };
   }
   const sentence = searchSentence(span, language);
-  found.set(span, { language, node: span.firstChild, sentence: sentence && { text: sentence.text, spans: [...sentence.spans] } });
+  found.set(span, { language, node: span.firstChild, sentence: sentence && { ...sentence, spans: [...sentence.spans] } });
   if (!forgetting) {
     forgetting = true;
     setTimeout(() => {
@@ -57,7 +59,7 @@ function searchSentence(span: HTMLElement, language: string): Sentence | null {
     const parent = textNode.parentElement;
     if (offset >= start && offset < end && parent?.classList.contains('hl-word')) spans.push(parent);
   });
-  return { text, spans };
+  return { text, spans, ...(isListLike(run.text) && { inList: true as const }) };
 }
 
 /** Not running text: a heading, the book's own contents, a table. */
@@ -65,12 +67,14 @@ const NOT_RUNNING_TEXT = 'h1, h2, h3, h4, h5, h6, nav, table, [epub|type~="toc"]
 
 /**
  * The sentence around the span's word as an example for a practice card (src/text/examples.ts), tidied;
- * null when it is not running text or not a whole sentence.
+ * null when it is not running text (a heading, a table, a glossary) or not a whole sentence.
  */
 export function exampleAround(span: HTMLElement, language: string): string | null {
   if (closestOutside(span, NOT_RUNNING_TEXT)) return null;
-  const sentence = sentenceAround(span, language)?.text;
-  return sentence && isGoodExample(sentence, language) ? tidyExample(sentence) : null;
+  const sentence = sentenceAround(span, language);
+  // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
+  if (!sentence || sentence.inList) return null;
+  return isGoodExample(sentence.text, language) ? tidyExample(sentence.text) : null;
 }
 
 /** span.closest(selector), with a selector the browser may not parse (a namespaced attribute) left out. */

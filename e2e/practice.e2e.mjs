@@ -175,3 +175,54 @@ export async function warmUpOnADesktop(ctx) {
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('#practice-column'), { message: 'the footline closed practice' });
 }
+
+/**
+ * R22 (Ruth): a word's example on a card is never a page of the book's glossary saved as one sentence, and what
+ * "Show the ..." shows comes into view under the sentence.
+ */
+export async function cardsLeaveOutAGlossaryPage(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  // A page of a glossary, kept as one sentence where each word was looked up before the fix.
+  const glossary = Array.from({ length: 40 }, (_, i) => `palabra${String.fromCharCode(97 + (i % 26))}, word.`).join(' ');
+  await page.evaluate((text) => {
+    const at = Date.now() + 60_000;
+    const words = Object.fromEntries(['casa', 'hablaba', 'río'].map((word) => [word, { sentence: `Glosario: ${word}, house. ${text}`, book: 'Libro', at }]));
+    localStorage.setItem('hilight-encounters', JSON.stringify({ es: words }));
+  }, glossary);
+  await page.key('l').catch(() => {});
+  await page.evaluate(() => {
+    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
+  });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  let state = await cardState(page);
+  for (let i = 0; i < 12 && !state.end; i++) {
+    const sentence = await page.waitFor(() => document.querySelector('.practice-card .practice-sentence')?.textContent ?? null, { message: 'the card sentence' });
+    assert.doesNotMatch(sentence, /Glosario|palabra/, `the card's sentence is a sentence of the story: ${sentence}`);
+    assert.ok(sentence.length <= 202, `the card's sentence is of readable length (${sentence.length})`);
+    if (state.choices.length === 3) {
+      await page.key('1');
+      await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning shown' });
+      await page.key('Enter');
+    } else {
+      await page.clickButton('Show the', { within: '.practice', partial: true }).catch(() => page.key(' '));
+      const inView = await page.waitFor(() => {
+        const card = document.querySelector('.practice-card');
+        const answer = card?.querySelector('.practice-answer');
+        if (!card || !answer) return null;
+        const c = card.getBoundingClientRect();
+        const a = answer.getBoundingClientRect();
+        return { inView: a.top < c.bottom && a.bottom > c.top };
+      }, { message: 'the answer shown' });
+      assert.ok(inView.inView, 'the answer is in view in the card');
+      await page.clickButton('Knew it', { within: '.practice', partial: true });
+    }
+    await page.waitFor(() => !document.querySelector('.practice-choice.right'), { message: 'the next card' });
+    state = await cardState(page);
+  }
+}
