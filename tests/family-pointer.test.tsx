@@ -11,7 +11,7 @@ describe('the way from Context to the parts on the Family tab (root cause 5)', (
     render(<FamilyPointer parts={{ kind: 'parts', parts: [{ text: 'Schlaf', meaning: 'sleep' }, { text: 'Zimmer', meaning: 'room' }] }} lang="de" word="Schlafzimmer" onOpen={onOpen} />);
     const button = document.querySelector<HTMLButtonElement>('.family-pointer')!;
     expect(button.textContent).toBe('Schlaf + Zimmer');
-    expect(button.getAttribute('aria-label')).toBe('The parts of Schlafzimmer, on the Family tab');
+    expect(button.getAttribute('aria-label')).toBe('The parts of Schlafzimmer, and its family');
     fireEvent.click(button);
     expect(onOpen).toHaveBeenCalledOnce();
   });
