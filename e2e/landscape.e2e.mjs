@@ -124,11 +124,11 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'practice' });
   await shot(page, 'sideways-04-practice-start');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-start'), [], 'Start is on screen');
-  // The warm-up comes first, and the other choice is under the bar with Start: a finger scrolls it clear, then taps it.
+  // The choices below the first are under the bar with Start: a finger scrolls them clear. Then the first is tapped.
   const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-content .modal-body')));
   await scrollBy(page, { x: body.x, y: body.y }, 400);
-  assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choice is clear of the bar');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choices are clear of the bar');
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   await new Promise((resolve) => setTimeout(resolve, 400));

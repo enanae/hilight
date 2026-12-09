@@ -1,27 +1,38 @@
-// GP2: the How many row agrees with the start button when fewer words are waiting than a cell asks for.
+// GP2 and R21 D: the How many row (5, 12, 20, All due) agrees with the start button when fewer words are waiting.
 import { describe, expect, it } from 'vitest';
-import { sizeCells } from '../src/practice/settings';
+import { readPracticeSize, sizeCells, sizeCount, type PracticeSize } from '../src/practice/settings';
 
-const faces = (available: number, size: 6 | 12 | 20) => {
+const faces = (available: number, size: PracticeSize) => {
   const { cells, chosen } = sizeCells(available, size);
-  return { cells: cells.map((cell) => (cell.all ? `All ${cell.count}` : String(cell.size)) + (cell.dimmed ? ' (dimmed)' : '')), chosen };
+  return { cells: cells.map((cell) => (cell.size === 'all' ? 'All due' : String(cell.size)) + (cell.dimmed ? ' (dimmed)' : '')), chosen };
 };
 
 describe('sizeCells', () => {
-  it('leaves the row as it is when enough words are waiting', () => {
-    expect(faces(40, 12)).toEqual({ cells: ['6', '12', '20'], chosen: 12 });
+  it('offers 5, 12, 20 and All due when enough words are waiting', () => {
+    expect(faces(40, 12)).toEqual({ cells: ['5', '12', '20', 'All due'], chosen: 12 });
+    expect(faces(40, 'all')).toEqual({ cells: ['5', '12', '20', 'All due'], chosen: 'all' });
   });
 
-  it('says "All 5" in the first cell and dims the larger ones when five are waiting', () => {
-    expect(faces(5, 6)).toEqual({ cells: ['All 5', '12 (dimmed)', '20 (dimmed)'], chosen: 6 });
+  it('greys out the numbers as large as the words waiting, and shows All due chosen for them', () => {
+    expect(faces(8, 20)).toEqual({ cells: ['5', '12 (dimmed)', '20 (dimmed)', 'All due'], chosen: 'all' });
+    expect(faces(8, 5)).toEqual({ cells: ['5', '12 (dimmed)', '20 (dimmed)', 'All due'], chosen: 5 });
+    expect(faces(12, 12)).toEqual({ cells: ['5', '12 (dimmed)', '20 (dimmed)', 'All due'], chosen: 'all' });
   });
+});
 
-  it('shows the "All" cell chosen when the size kept is larger, without changing what is kept', () => {
-    expect(faces(8, 20)).toEqual({ cells: ['6', 'All 8', '20 (dimmed)'], chosen: 12 });
-    expect(faces(8, 6)).toEqual({ cells: ['6', 'All 8', '20 (dimmed)'], chosen: 6 });
+describe('sizeCount', () => {
+  it('takes the number chosen, or every item for All due, never more than there are', () => {
+    expect(sizeCount(5, 34)).toBe(5);
+    expect(sizeCount('all', 34)).toBe(34);
+    expect(sizeCount(20, 3)).toBe(3);
   });
+});
 
-  it('needs no "All" cell when exactly a cell\'s number are waiting', () => {
-    expect(faces(12, 20)).toEqual({ cells: ['6', '12', '20 (dimmed)'], chosen: 12 });
+describe('readPracticeSize', () => {
+  it('reads the 6 kept before R21 as 5, and keeps All due', () => {
+    expect(readPracticeSize('6')).toBe(5);
+    expect(readPracticeSize('12')).toBe(12);
+    expect(readPracticeSize('all')).toBe('all');
+    expect(readPracticeSize(null)).toBe(5);
   });
 });

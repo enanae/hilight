@@ -47,7 +47,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
   }, [hidden, languageInProgress(shelf.value)]);
-  // Back from a book (More books, closing it): the page opens at its top, not where it was left before (R17 S16).
+  // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!hidden && area.current) area.current.scrollTop = 0;

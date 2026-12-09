@@ -541,9 +541,18 @@ const SCENES = [
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are on the Fix tab.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
-        // The fixes have their own tab, Fix, on the whole panel (PR 201).
-        await page.wholeSheet();
-        await page.clickButton('Fix', { within: '.hl-popup' });
+        // The fixes have their own page (PR 201), opened by the low panel's Fix button (WP7: the pulled-up panel has no
+        // Fix tab). The button must be on screen and pressable, as a reader would press it.
+        await closePopup(page);
+        await openPopup(page, name, { low: true });
+        const fix = await page.waitFor(() => {
+          const button = window.__e2e.popup()?.querySelector('.word-panel-low-fix');
+          if (!button) return null;
+          const r = button.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return r.width > 0 && r.bottom <= innerHeight && hit !== null && button.contains(hit) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+        }, { message: "the low panel's Fix button, on screen and uncovered" });
+        await page.click(fix.x, fix.y);
         await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
         await settle(page);
         const inside = await page.evaluate(() => {
@@ -1114,18 +1123,19 @@ const SCENES = [
         localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
       });
       await ctx.chapterTop();
-      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise).
+      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise). era was missed twice lately, so
+      // the start offers "Words you often miss" (R21 D).
       await page.evaluate(() => {
         const due = Date.now() - 1000;
         const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
-        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
+        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1, answers: 'rmrmr' }, ser: { box: 2, due, step: 2, level: 1 } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+      await page.clickButton('Words due today', { within: '.practice', partial: true });
       await page.evaluate(() => document.querySelector('.practice-start').click());
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
@@ -1351,7 +1361,7 @@ const SCENES = [
     async run(page, ctx) {
       // A returning reader: a book open before (also when this scene runs alone, with --only).
       if (ctx.current === null) await ctx.ensureBook('es');
-      // The start page is behind the shelf's "More books" now (no Close book on the desk).
+      // The start page is behind the shelf's "Start page" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });

@@ -1,10 +1,12 @@
 /**
  * A word opened from Vocabulary's list (stories VT6, VT9, VT12, VT15, VT16; Context tab option C, picked 8 Dec): a sheet
- * over the list. Its top bar, on the desk tone, holds only the word in its mark, its definition and the reader's note,
- * so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Context (every
- * sentence of the book with the word, once, as one list under its chapters), Forms (a conjugation table where the
- * language has one, seen forms wearing their highlight), Family (the tree) and History (the word's history, only when
- * it has one). The last row is Back to list.
+ * over the list. Its top bar, on the desk tone, holds only the word in its mark, its definition and, under it, the
+ * word's last practice answers as dots (R21 D: green for right, a larger hollow ring for missed, as a session draws
+ * them), so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Context
+ * (every sentence of the book with the word, once, as one list under its chapters), Forms (a conjugation table where
+ * the language has one, seen forms wearing their highlight), Family (the tree), Note (the reader's note, the same
+ * field as the book's word panel's Note tab, R21 D) and History (the word's history, only when it has one). The last
+ * row is Back to list.
  */
 import { bookText } from '../../../text/script';
 import { shownForm } from '../../../vocab/shown-forms';
@@ -41,8 +43,14 @@ import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
+import { NoteBox } from '../word-panel/NoteTab';
+import { notes } from '../../../notes/notes';
+import { notesVersion } from '../../../notes/store';
+import { offerUndo } from '../../popup-undo';
+import { records } from '../../../practice/store';
+import { HISTORY_LENGTH } from '../../../practice/schedule';
 
-export type WordTab = 'context' | 'forms' | 'family' | 'history';
+export type WordTab = 'context' | 'forms' | 'family' | 'note' | 'history';
 
 interface Props {
   group: WordGroup;
@@ -51,7 +59,6 @@ interface Props {
   /** No book is open and the one the sentences come from is still being read (use-shelf-book.ts). */
   findingBook?: boolean;
   splitting: number;
-  note: string | null;
   /** The chapter a section is in, for "14 · ¡Zama es genial!"; null without a book. */
   chapterOf: ((section: number) => ChapterName | null) | null;
   onReadThere(occurrence: Occurrence): void;
@@ -79,6 +86,7 @@ export function WordSheet(props: Props): JSX.Element {
     ['context', 'Context'],
     ['forms', 'Forms'],
     ...(family ? [['family', 'Family'] as [WordTab, string]] : []),
+    ['note', 'Note'],
     ...(history ? [['history', 'History'] as [WordTab, string]] : []),
   ];
 
@@ -92,7 +100,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} note={props.note} met={occurrences?.[0] ?? null} />}
+      head={<WordHead group={group} language={language} met={occurrences?.[0] ?? null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -129,14 +137,15 @@ export function WordSheet(props: Props): JSX.Element {
         />
       )}
       {tab === 'family' && family}
+      {tab === 'note' && <WordNote key={group.key} word={group.key} language={language} />}
       {tab === 'history' && history && <WordHistory history={history} language={language} word={history.of} onOpenWord={props.onOpenWord} />}
     </SheetFrame>
   );
 }
 
-/** The word in its mark, "to have · verb" on the line under it, and the reader's note. */
-function WordHead(props: { group: WordGroup; language: string; note: string | null; met: Occurrence | null }): JSX.Element {
-  const { group, language, note, met } = props;
+/** The word in its mark, "to have · verb" on the line under it, and its practice dots. */
+function WordHead(props: { group: WordGroup; language: string; met: Occurrence | null }): JSX.Element {
+  const { group, language, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
@@ -188,14 +197,51 @@ function WordHead(props: { group: WordGroup; language: string; note: string | nu
           Look up again
         </button>
       )}
+      <PracticeDots word={group.key} language={language} />
       {marked && <p class="vt-word-marked-by">{marked}</p>}
-      {note && (
-        <p class="vt-word-note vb-entry-note" dir="auto">
-          <span class="vt-word-note-label">Your note: </span>
-          <span class="vt-word-note-text">“{note}”</span>
-        </p>
-      )}
     </div>
+  );
+}
+
+/**
+ * The word's last practice answers, oldest first, as a session's dots draw them (R21 D, M3): green for right, a larger
+ * hollow ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
+ */
+export function PracticeDots({ word, language }: { word: string; language: string }): JSX.Element | null {
+  const record = records(language)[vocabulary.levelWord(language, word)];
+  const answers = [...(record?.answers ?? '')].slice(-HISTORY_LENGTH);
+  if (answers.length === 0) return null;
+  const missed = answers.filter((a) => a === 'm').length;
+  return (
+    <p class="vt-word-dots practice-dots">
+      {answers.map((a, i) => (
+        <i key={i} class={`practice-dot ${a === 'm' ? 'missed' : 'done'}`} aria-hidden="true" />
+      ))}
+      <span class="visually-hidden">
+        Last {answers.length === 1 ? 'practice' : `${formatCount(answers.length)} practices`}: {formatCount(answers.length - missed)} right, {formatCount(missed)} missed
+      </span>
+    </p>
+  );
+}
+
+/** The Note tab (R21 D): the book's word panel's field, saved under the word as the reader types. */
+function WordNote({ word, language }: { word: string; language: string }): JSX.Element {
+  notesVersion.value;
+  useEffect(() => {
+    void notes.load(language).then(() => notesVersion.value++);
+  }, [language]);
+  return (
+    <NoteBox
+      stored={notes.get(language, word) ?? ''}
+      printed={word}
+      line="Saved with the word as you type."
+      save={(text, before) =>
+        void notes.set(language, word, text).then(() => {
+          notesVersion.value++;
+          if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(language, word, before).then(() => notesVersion.value++));
+        })
+      }
+    />
   );
 }
 
@@ -542,7 +588,7 @@ function likelyWord(words: readonly string[], language: string, key: string, lik
 
 /** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
 function kindsOf(table: ParadigmTable, word: string): string {
-  const names = { verb: 'verb', noun: 'noun', adj: 'adjective' } as const;
+  const names = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun' } as const;
   const kinds = [...new Set(table.of(word).map((p) => names[p.kind]))];
   return kinds.join(' and ');
 }
