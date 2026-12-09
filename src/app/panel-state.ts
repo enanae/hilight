@@ -45,6 +45,8 @@ export const keepSheetSizeOnce = { next: false };
 export interface HeaderNote {
   text: string;
   undo?: () => void;
+  /** What the line says once undone (undoneMessage), when the note knows better than its text does. */
+  undone?: string;
 }
 
 export const headerNote = signal<HeaderNote | null>(null);

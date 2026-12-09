@@ -15,6 +15,7 @@ import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
 import { requestSettingsPlace, type SettingsPlace } from './settings-book';
 import { textSheetOpen } from './light-surfaces';
+import { undoneMessage } from './message-words';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -753,6 +754,8 @@ export interface Toast {
   change?: LevelChange;
   /** Several words changed: named by the first and a count, with "See N" in place of Undo. */
   changed?: ChangedWords;
+  /** What the line says once undone, when it knows better than undoneMessage(message) (motion round 9). */
+  undone?: string;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -856,10 +859,28 @@ export const undoTarget: { current: ((message: string, undo: () => Promise<unkno
  * Offer to undo an action: in the panel's top row while an action of the panel runs (undoTarget), in the action's own
  * place when it has one (`at`, story MA4), else as a toast.
  */
-export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }, change?: LevelChange): void {
+export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }, change?: LevelChange, undone?: string): void {
   if (undoTarget.current) undoTarget.current(message, undo);
   else if (at) sayInPlace(at.place, at.key, message, undo);
-  else showToast({ kind: 'undo', message, undo, ...(change && { change }) });
+  else showToast({ kind: 'undo', message, undo, ...(change && { change }), ...(undone && { undone }) });
+}
+
+/**
+ * Undo was pressed on a message line (motion round 9, 2B): the line stays until the reader's next step and says what
+ * was taken back, "casa: back to Unknown", with × and no button.
+ */
+export function sayUndone(toast: Toast): void {
+  toasts.value = toasts.value.filter((t) => t !== toast);
+  showNotice(toast.undone ?? undoneMessage(toast.message));
+}
+
+/**
+ * The reader read on (motion round 9): the book scrolled by half a screen since the line's message came. A word's
+ * message has had its moment and gives way, so it does not cover the lines being read on a short screen, and an offer
+ * waiting behind it ("Reload to update") gets the line. Errors stay; a message in its own place is not over the book.
+ */
+export function readOn(): void {
+  if (toasts.value.some((toast) => toast.kind !== 'error')) toasts.value = toasts.value.filter((toast) => toast.kind === 'error');
 }
 
 /**

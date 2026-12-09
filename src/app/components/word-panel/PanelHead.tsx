@@ -7,10 +7,11 @@
  */
 import { Icon } from '../Icon';
 import type { ComponentChildren } from 'preact';
-import { clearHeaderNote, headerNote, type HeaderNote } from '../../panel-state';
+import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
 import { offerAboveSheet } from '../../offers';
+import { undoneMessage } from '../../message-words';
 
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -47,6 +48,7 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
         clearPopupUndo();
         void offer.undo();
       },
+      undone: undoneMessage(offer.message),
       dismiss: clearPopupUndo,
     };
   }
@@ -95,6 +97,8 @@ export function PanelMessage() {
         undo: (event: MouseEvent) => {
           keepFocusInPanel(event);
           undo();
+          // The line stays and says what was taken back, until the next step (motion round 9, 2B).
+          showHeaderNote({ text: message.undone ?? undoneMessage(message.text) });
         },
       })}
       onClose={(event) => {

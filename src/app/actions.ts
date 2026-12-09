@@ -109,6 +109,7 @@ import {
   type WordContext,
   type MessagePlace,
 } from './state';
+import { undoneMessage } from './message-words';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -353,12 +354,15 @@ onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
   if (source !== 'tap' && source !== 'ring') return;
   if (!span?.classList.contains('hl-word') || !change.before) return;
   const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
+  const was = change.before[0]?.level;
+  const undone = undoneMessage(message, was === undefined ? undefined : levelLabel(was));
   // Made once every listener has heard of this change, so that the change itself does not count as a later one.
   const made = Promise.resolve().then(() => undoSet(vocabulary, change.language, change.before!));
   const undo = async () => (await made)();
   if (definition.peek() !== null) {
     showHeaderNote({
       text: message,
+      undone,
       undo: () => {
         clearHeaderNote();
         void undo();
@@ -366,7 +370,7 @@ onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
     });
     return;
   }
-  showUndo(message, undo);
+  showUndo(message, undo, undefined, undefined, undone);
   // Read out by the page's live region with the message itself (Toasts.tsx), not a second time (edge paths).
   return 'said';
 });
