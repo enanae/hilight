@@ -475,30 +475,74 @@ function ThisSittingLine({ section }: { section: number }): JSX.Element | null {
 /**
  * The request waiting for a chapter end (story MA6): its message, its button and Not now. One per chapter end: the one
  * shown when it came into view stays the one this chapter end asks, and another waits for the next chapter end.
+ *
+ * Answered or put away, the card keeps its room (Ane's press-in-place rule): what came of its button is said in it, as
+ * "Saved …" after Back up, and nothing below slides up under the finger that pressed (R21 inspect-5, lucia-6).
  */
 function RequestCard(): JSX.Element | null {
   const waiting = requestForChapterEnd.value;
   const [asked, setAsked] = useState<Request | null>(null);
+  // The card's height when its button or Not now was pressed; null while it asks.
+  const [kept, setKept] = useState<number | null>(null);
+  const card = useRef<HTMLDivElement | null>(null);
   const shown = asked ?? waiting;
   const seen = useSeen(() => {
     chapterEndReached();
     setAsked(requestForChapterEnd.peek());
   });
-  if (!shown || !waitingRequests.value.includes(shown)) return <div ref={seen} class="hl-request-place" />;
-  return (
-    <div ref={seen} class="hl-end-card hl-request" role="group" aria-label={shown.message}>
-      <p class="hl-request-text">{shown.message}</p>
-      {shown.detail && <p class="hl-end-legend">{shown.detail}</p>}
-      <div class="hl-request-buttons">
-        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => answer(shown)}>
-          {shown.label}
-        </button>
-        <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => putAway(shown)}>
-          Not now
-        </button>
+  const place = (element: HTMLDivElement | null) => {
+    card.current = element;
+    seen.current = element;
+  };
+  const keep = () => setKept(card.current?.getBoundingClientRect().height ?? null);
+  if (shown && waitingRequests.value.includes(shown)) {
+    return (
+      <div ref={place} class="hl-end-card hl-request" role="group" aria-label={shown.message}>
+        <p class="hl-request-text">{shown.message}</p>
+        {shown.detail && <p class="hl-end-legend">{shown.detail}</p>}
+        <div class="hl-request-buttons">
+          <button
+            type="button"
+            class="hl-end-small-button"
+            tabIndex={-1}
+            onClick={() => {
+              keep();
+              answer(shown, { place: 'request', key: shown.id });
+            }}
+          >
+            {shown.label}
+          </button>
+          <button
+            type="button"
+            class="hl-end-small-button"
+            tabIndex={-1}
+            onClick={() => {
+              keep();
+              putAway(shown);
+            }}
+          >
+            Not now
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
+  if (shown && kept !== null) {
+    const done = messageAt('request', shown.id);
+    return (
+      <div ref={place} class="hl-end-card hl-request hl-request-done" style={{ minHeight: `${kept}px` }}>
+        {done && (
+          <div class="placed-message" role={done.error ? 'alert' : 'status'}>
+            <p class="hl-request-text">{done.message}</p>
+            <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => dismissPlaced(done)}>
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return <div ref={place} class="hl-request-place" />;
 }
 
 /** How many of a sitting's words the chapter end names; the diary has them all. */

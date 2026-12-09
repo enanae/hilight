@@ -557,3 +557,66 @@ export async function desktopWhatYouMarkedShowsAPaleTintAsThePageDoes(ctx) {
   assert.ok(onList >= 10, `Seen before's tint stands out from the list (${onList.toFixed(1)}; ${onPage.toFixed(1)} on the page; ${JSON.stringify(seen)})`);
   await page.close();
 }
+
+/**
+ * A request's card at the chapter end keeps its room once answered (Ane's press-in-place rule; R21 inspect-5,
+ * lucia-6): Back up or Not now took the card away, and "Warm up with 6 words" or whatever came below slid up under
+ * the same finger. Back up says what it saved in the card, where its button was.
+ */
+async function requestKeepsItsRoom(ctx, press) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  // Many words changed, and over a week since the first change with no backup: a request to back up waits for a chapter
+  // end (the reminder, or the note that this browser may delete the words, which comes first where it applies).
+  await page.evaluate(() => localStorage.setItem('hilight-backup-reminder', JSON.stringify({ changed: 260, reminded: 0, since: Date.now() - 9 * 86_400_000 })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-request'), { message: 'the backup reminder at the chapter end' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-request').scrollIntoView({ block: 'center' }));
+  await page.settled({ atLeast: 300 });
+  const layout = () =>
+    page.evaluate(() => {
+      const root = window.__e2e.root();
+      const card = root.querySelector('.hl-request');
+      const next = root.querySelector('.hl-end-toggle');
+      return { card: card && window.__e2e.rect(card), next: next && window.__e2e.rect(next), parts: [...root.querySelector('.hl-end-open').children].map((c) => `${c.className}:${Math.round(c.getBoundingClientRect().top)}+${Math.round(c.getBoundingClientRect().height)}`) };
+    });
+  const before = await layout();
+  const button = await page.waitFor(
+    (name) => {
+      // The request's own button is the first ("Back up" for the storage note, "Back up now" for the reminder).
+      const buttons = [...window.__e2e.root().querySelectorAll('.hl-request button')];
+      const b = name === 'Not now' ? buttons.find((x) => x.textContent.trim() === name) : buttons[0];
+      return b ? window.__e2e.rect(b) : null;
+    },
+    { message: press },
+    press,
+  );
+  await page.click(button.x, button.y);
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-request-buttons'), { message: 'the card answered' });
+  await page.settled({ atLeast: 500 });
+  const after = await layout();
+  const under = await page.evaluate(({ x, y }) => {
+    const el = window.__e2e.root().elementFromPoint(x, y);
+    return el?.closest('button')?.textContent.trim() ?? null;
+  }, button);
+  const said = await page.evaluate(() => window.__e2e.root().querySelector('.hl-request-done')?.textContent.trim() ?? '');
+  await shot(page, `chapter-end-request-${press === 'Not now' ? 'put-away' : 'answered'}`);
+  await page.close();
+  assert.ok(after.card && Math.abs(after.card.top - before.card.top) <= 2 && after.card.height >= before.card.height - 2, `the card keeps its room (${JSON.stringify(before.card)} -> ${JSON.stringify(after.card)})`);
+  assert.ok(Math.abs(after.next.top - before.next.top) <= 2, `what comes below stays put (${before.next.top} -> ${after.next.top}; ${before.parts} -> ${after.parts})`);
+  assert.equal(under, null, `no other button slid under the finger (${under})`);
+  return said;
+}
+
+export async function phoneBackUpAtTheChapterEndSaysWhatItSavedInPlace(ctx) {
+  const said = await requestKeepsItsRoom(ctx, 'Back up');
+  assert.match(said, /\S/, 'the card says what Back up did');
+}
+
+export async function phoneNotNowAtTheChapterEndKeepsTheCardsRoom(ctx) {
+  await requestKeepsItsRoom(ctx, 'Not now');
+}

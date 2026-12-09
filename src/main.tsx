@@ -113,7 +113,7 @@ async function start(): Promise<void> {
   refreshShelf();
   await loadVocabulary();
   await restoreLastBook();
-  void keepStoredData().then((kept) => tellIfDataNotKept(kept, () => void import('./app/backup').then((m) => m.downloadBackup())));
+  void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   preloadLazyParts();
 }
 

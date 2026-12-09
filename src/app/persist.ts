@@ -1,7 +1,7 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
 import { currentPlace } from './home-screen';
-import { ask, isWaiting } from './requests';
+import { ask, isWaiting, type RequestAnswerAt } from './requests';
 
 /**
  * Ask the browser to keep this site's data (saved words, the open book)
@@ -37,7 +37,7 @@ export const NOT_KEPT_ON_HOME_SCREEN = 'Back up now and then, or your device may
  * button: at the next chapter end (story MA6). Waits for a later start after a
  * storage problem. It counts as said once the reader answers or puts it away.
  */
-export function tellIfDataNotKept(kept: boolean, backUp: () => void): void {
+export function tellIfDataNotKept(kept: boolean, backUp: (at?: RequestAnswerAt) => void): void {
   if (kept || readStored(KEEP_DATA_NOTE_KEY) === 'shown' || changesSinceBackup() === 0) return;
   // One storage message at a time: after a problem this page load, this waits for a later start (story M7).
   if (isWaiting('storage') || storageProblemReported()) return;
@@ -46,9 +46,9 @@ export function tellIfDataNotKept(kept: boolean, backUp: () => void): void {
     id: 'storage',
     message: notKeptMessage(),
     label: 'Back up',
-    run: () => {
+    run: (at) => {
       said();
-      backUp();
+      backUp(at);
     },
     dismissed: said,
     atRisk: true,

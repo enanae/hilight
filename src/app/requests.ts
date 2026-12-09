@@ -7,6 +7,7 @@
  * bottom bar instead, until it is answered or put away (overdueRequest).
  */
 import { computed, signal } from '@preact/signals';
+import type { MessagePlace } from './state';
 
 export type RequestId = 'storage' | 'backup' | 'home-screen';
 
@@ -17,11 +18,18 @@ export interface Request {
   detail?: string;
   /** The button's name ("Back up", "How"). */
   label: string;
-  run(): void;
+  /** What the button does; what came of it is said `at` the card, when given (a toast otherwise). */
+  run(at?: RequestAnswerAt): void;
   /** Runs when the reader puts it away (Not now or ×). */
   dismissed?(): void;
   /** About words that could be lost: it does not wait past READING_CAP_MS of reading for a chapter end. */
   atRisk: boolean;
+}
+
+/** Where a request's card says what came of its button: the chapter end's card, in place of its buttons (MA4). */
+export interface RequestAnswerAt {
+  place: MessagePlace;
+  key: string;
 }
 
 /** Most urgent first. */
@@ -58,10 +66,10 @@ export function isWaiting(id: RequestId): boolean {
   return waitingRequests.peek().some((r) => r.id === id);
 }
 
-/** The reader pressed the request's button. */
-export function answer(request: Request): void {
+/** The reader pressed the request's button; what came of it is said `at` the card, when given. */
+export function answer(request: Request, at?: RequestAnswerAt): void {
   withdraw(request.id);
-  request.run();
+  request.run(at);
 }
 
 /** The reader put the request away (Not now or ×). */
