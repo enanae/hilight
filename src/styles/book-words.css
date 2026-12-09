@@ -461,9 +461,9 @@
     display: none;
   }
 }
-/* The place a reader comes back to (motion round 3, study 2C, place-mark.ts): a short bar in the margin beside its
-   line, in the text's colour at half strength so it stays dim at night. It is simply there, and goes when the
-   reader scrolls on. */
+/* The place a reader comes back to (motion round 3 done wide, place-mark.ts): a short ribbon in --ribbon, like the
+   silk one in a hardback, under the start of its line, hanging into the margin. It is drawn out of the margin over
+   --dur-notice, then lies still until the reader scrolls on. With reduced motion it is simply there. */
 .hl-place-mark {
   position: absolute;
   left: 0;
@@ -475,9 +475,30 @@
 }
 .hl-place-mark > span {
   position: absolute;
-  border-radius: 2px;
+  border-radius: 0 3px 3px 0;
   /* Drawn as an inset shadow: the book's colour reset (book-theme.css) takes every background away. */
-  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--text) 50%, transparent);
+  box-shadow: inset 0 0 0 6px var(--ribbon);
+}
+.hl-place-mark > span.hl-place-ribbon-in {
+  animation: hl-place-ribbon-in var(--dur-notice) var(--ease-arrive) 1;
+}
+@keyframes hl-place-ribbon-in {
+  from {
+    transform: scale(0, 1);
+  }
+}
+:host([data-writing='vertical-rl']) .hl-place-mark > span.hl-place-ribbon-in {
+  animation-name: hl-place-ribbon-down;
+}
+@keyframes hl-place-ribbon-down {
+  from {
+    transform: scale(1, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-place-mark > span.hl-place-ribbon-in {
+    animation: none;
+  }
 }
 @media (forced-colors: active) {
   .hl-place-mark > span {

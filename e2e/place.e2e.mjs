@@ -173,10 +173,11 @@ export async function chapterNameFollowsTheTextOnScreenWithoutScrollAnchoring(ct
 }
 
 /**
- * Motion round 3, study 2C: a reopened book shows its place at once with a short bar in the margin beside the line
- * of its first word, on the text's start side; it stays while the place settles, and goes once the reader scrolls on.
+ * Motion round 3 done wide: a reopened book shows its place at once with a short ribbon under the start of the line of
+ * its first word, hanging into the margin on the text's start side; it stays while the place settles, and goes once
+ * the reader scrolls on.
  */
-export async function aReopenedBookMarksItsPlaceInTheMarginUntilTheReaderScrolls(ctx) {
+export async function aReopenedBookMarksItsPlaceWithARibbonUntilTheReaderScrolls(ctx) {
   const page = await newPage(ctx, true);
   await page.openBook(ctx.books.spanish);
   await chooseChapter(page, 'La montaña');
@@ -196,10 +197,10 @@ export async function aReopenedBookMarksItsPlaceInTheMarginUntilTheReaderScrolls
     });
     const w = word.getBoundingClientRect();
     const text = word.closest('p').getBoundingClientRect();
-        return { besideTheLine: b.top < w.bottom && b.bottom > w.top, inTheMargin: b.right <= text.left, thin: b.width <= 4 };
+    return { underTheLine: b.top >= w.bottom - 3 && b.top <= w.bottom + 4, hangsIntoTheMargin: b.left < text.left && b.right > text.left, aRibbon: b.height <= 7 && b.width > 20 };
   });
-  assert.deepEqual(mark, { besideTheLine: true, inTheMargin: true, thin: true }, `a thin bar in the margin beside the first line on screen`);
+  assert.deepEqual(mark, { underTheLine: true, hangsIntoTheMargin: true, aRibbon: true }, `a ribbon under the start of the first line on screen`);
   const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
   await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: 200 });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-place-mark') === null, { message: 'the bar goes once the reader scrolls on' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-place-mark') === null, { message: 'the ribbon goes once the reader scrolls on' });
 }
