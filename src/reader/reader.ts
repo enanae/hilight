@@ -32,6 +32,7 @@ import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
 import { readStored, writeStored } from '../storage';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
+import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
 import { notePageTurn } from './page-turns';
@@ -1294,6 +1295,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     counts.value = next;
   }
 
+  /** Show a kept place, and mark its line in the margin when it is inside a section (motion round 3, place-mark.ts). */
+  async function showPlace(place: ReadingPlace): Promise<void> {
+    const shownHere = await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset });
+    if (shownHere && mounted && place.textOffset !== undefined && place.textOffset > 0) markPlace(mounted.view.content, mounted.scroller, place.textOffset);
+  }
+
   function scrollTo(arrival: Arrival): void {
     if (!mounted) return;
     const { scroller, view } = mounted;
@@ -1707,7 +1714,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       measuring?.abort();
       measuring = null;
       sectionLengths.value = null;
-      if (at) await show(at.sectionIndex, { fraction: at.scrollFraction, textOffset: at.textOffset });
+      if (at) await showPlace(at);
       else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
       // Measured after the book is shown, so that the first section is not kept waiting.
       if (book.value === newBook && !sectionLengths.value && !measuring) measureText(newBook);
@@ -1789,7 +1796,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async returnTo(place) {
-      await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset });
+      await showPlace(place);
     },
 
     async revealWord({ sectionIndex: index, word, nth }) {
