@@ -69,7 +69,7 @@ async function tour(page, tag, book) {
   await page.clickButton('Learning', { within: '.hl-popup' }).catch(() => {});
   await page.key('Escape');
   await sleep(400);
-  for (const place of ['Contents', 'Vocabulary', 'Practice', 'Sort', 'Help']) {
+  for (const place of ['Contents', 'Vocabulary', 'Practice', 'Sort words', 'Help']) {
     try {
       await page.openPlace(place);
       await page.settled({ atLeast: 700 });
@@ -78,7 +78,7 @@ async function tour(page, tag, book) {
         const st = await page.evaluate(() => { const b = document.querySelector('.practice-start'); return b ? window.__e2e.rect(b) : null; });
         if (st) { await page.evaluate(() => document.querySelector('.practice-start').scrollIntoView({ block: 'center' })); const s2 = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-start'))); await page.click(s2.x, s2.y); await page.settled({ atLeast: 700 }); await check(page, `${tag} Practice card`); }
       }
-      if (place === 'Sort') {
+      if (place === 'Sort words') {
         await page.clickButton('In the next pages', { partial: true }).catch(() => {});
         const sb = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Sort \d+ words?/.test(x.textContent.trim())); if (b) b.scrollIntoView({ block: 'center' }); return b ? window.__e2e.rect(b) : null; });
         if (sb) { await page.click(sb.x, sb.y); await page.settled({ atLeast: 700 }); await check(page, `${tag} Sort card`); }
@@ -160,7 +160,7 @@ export async function darkAtNight(ctx) {
   log('[dark messy book] bright bg / dark text in the book', JSON.stringify(p2bright));
   // Places in dark: sample the first frames after opening each.
   const p = page2;
-  for (const place of ['Vocabulary', 'Practice', 'Sort', 'Contents', 'Help', 'Settings']) {
+  for (const place of ['Vocabulary', 'Practice', 'Sort words', 'Contents', 'Help', 'Settings']) {
     await p.openDesk();
     await p.evaluate((n) => window.__e2e.button(n, '#desk')?.scrollIntoView({ block: 'nearest' }), place);
     const rect = await p.buttonCenter(place, { within: '#desk' });

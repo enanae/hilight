@@ -68,7 +68,7 @@ export async function screenReaderPlaces(ctx) {
   await audit(page, 'word panel whole');
   await page.key('Escape');
   await sleep(300);
-  for (const place of ['Vocabulary', 'Practice', 'Sort', 'Contents', 'Help']) {
+  for (const place of ['Vocabulary', 'Practice', 'Sort words', 'Contents', 'Help']) {
     await page.openPlace(place).catch((e) => log(place, 'did not open', e.message));
     await sleep(800);
     await audit(page, place);
@@ -84,7 +84,7 @@ export async function screenReaderPlaces(ctx) {
   await audit(page, 'Settings levels');
   await page.escapeOut().catch(() => {});
   // Sort card
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await sleep(500);
   await page.clickButton('In the next pages', { partial: true }).catch(() => {});
   const sb = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Sort \d+ words?/.test(x.textContent.trim())); return b ? window.__e2e.rect(b) : null; });

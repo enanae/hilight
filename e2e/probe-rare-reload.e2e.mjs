@@ -77,7 +77,7 @@ export async function sortDoubleTapsAndReload(ctx) {
   const sortText = () => text(page, '.sort');
   const current = () => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
   const savedCount = () => page.evaluate(() => window.__e2e.words().filter((s) => s.dataset.level !== '0').length);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'sort start' });
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');
@@ -104,7 +104,7 @@ export async function sortDoubleTapsAndReload(ctx) {
   await page.waitForBook();
   await settle(page, 800);
   log('after reload, saved words in chapter', await savedCount());
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await settle(page, 800);
   log('sort after reload', await sortText());
 }

@@ -188,7 +188,7 @@ export async function slowPhonePlaces(ctx) {
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   for (const [name, sel] of [
     ['Settings', '.settings-book[open]'],
-    ['Sort', '.sort-column[open]'],
+    ['Sort words', '.sort-column[open]'],
     ['Vocabulary', '#vocab-panel.open'],
     ['Contents', '#toc-panel.open'],
   ]) {

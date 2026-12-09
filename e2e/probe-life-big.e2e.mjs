@@ -133,7 +133,7 @@ async function measure(ctx, label, profile, rate) {
   await closeAll(page);
   // Sort.
   out.sortOpen = await timed(async () => {
-    await page.openPlace('Sort');
+    await page.openPlace('Sort words');
     await page.waitFor(() => document.querySelector('.sort-column[open]'), { timeout: 60_000, message: 'sort' });
   }).catch((e) => `failed: ${e.message}`);
   await closeAll(page);
@@ -292,7 +292,8 @@ async function placeTimes(ctx, profile, rate, label) {
   const places = [
     ['Vocabulary', () => document.querySelectorAll('#vocab-panel.open li').length > 5],
     ['Practice', () => !!document.querySelector('.practice-content[open] .practice-sources')],
-    ['Sort', () => !!document.querySelector('.sort-column[open] button')],
+    // Named "Sort words" since R21 C (PR 511).
+    ['Sort words', () => !!document.querySelector('.sort-column[open] button')],
     ['Contents', () => !!document.querySelector('#toc-panel.open .toc-name')],
     ['History', () => !!document.querySelector('.diary-content[open]') && document.querySelector('.diary-content[open]').innerText.length > 50],
   ];
