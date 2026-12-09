@@ -295,8 +295,13 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
   );
 }
 
-/** The book's scroller around an element inside the book's shadow root. */
+/**
+ * What scrolls the end up and down: in vertical text the end's own strip (book-theme.css), else the book's scroller
+ * around the book's shadow root.
+ */
 function scrollerOf(element: HTMLElement): HTMLElement | null {
+  const end = element.closest<HTMLElement>('.hl-chapter-end');
+  if (end && getComputedStyle(end).overflowY === 'auto') return end;
   const root = element.getRootNode();
   return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
 }
@@ -368,14 +373,20 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
  * later chapter ends, which show ThisSittingLine.
  */
 function ThisSitting({ section }: { section: number }): JSX.Element | null {
-  const sitting = sittingNow();
+  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
+  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
+  const drawn = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? drawn.current;
   const n = sitting ? markedWords(sitting).length : 0;
+  if (sitting && n > 0) drawn.current = { ...sitting, words: [] };
+  /** Drawn with words in this reading session (a new one with none yet has no card). */
+  const stays = sitting !== null && drawn.current?.id === sitting.id;
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   }, n > 0);
   if (!sitting || !inFullHere(sitting, section)) return null;
   // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
-  if (n === 0) return null;
+  if (!stays) return null;
   const { rows, known } = splitKnown(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
@@ -410,11 +421,9 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
-      {n > 0 && (
-        <div class="hl-diary-buttons">
-          <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
-        </div>
-      )}
+      <div class="hl-diary-buttons">
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+      </div>
     </div>
   );
 }
@@ -626,7 +635,7 @@ const KEEP_UNDO_MS = 1500;
  */
 function keepUndoUnder(button: HTMLElement): void {
   const root = button.getRootNode();
-  const scroller = root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : button.closest<HTMLElement>('.epub-scroller');
+  const scroller = scrollerOf(button);
   if (!scroller) return;
   const top = button.getBoundingClientRect().top;
   const until = performance.now() + KEEP_UNDO_MS;

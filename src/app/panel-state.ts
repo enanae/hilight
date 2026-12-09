@@ -29,7 +29,10 @@ export const panelStepBack = signal<{ label: string; name: string; onBack(): voi
 
 /**
  * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
- * phrase made one word (story FX6), which comes back where the phrase was (iPhone check, 6 Dec: it dropped to low).
+ * step to another word (Previous, Next, a line up or down, a level that moves on): a sheet the reader pulled up for
+ * focus stays up while they step, and the buttons just pressed stay under the finger (edge paths, motion finding 5:
+ * it dropped 371 px to low in one frame). For a phrase made one word (story FX6), which comes back where the phrase
+ * was (iPhone check, 6 Dec: it dropped to low). A tap on a word on the page still opens it low.
  */
 export const keepSheetSizeOnce = { next: false };
 

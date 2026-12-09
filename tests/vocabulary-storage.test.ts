@@ -25,6 +25,9 @@ vi.mock('../src/vocab/db', () => {
       if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
       for (const word of words) db.stored.delete(key(language, word));
     }),
+    getWordRows: vi.fn(async (language: string, words: string[]) =>
+      words.flatMap((word) => (db.stored.has(key(language, word)) ? [{ language, word, level: db.stored.get(key(language, word))! }] : [])),
+    ),
     writeWords: vi.fn(async (language: string, rows: { language: string; word: string; level: number }[], words: string[]) => {
       if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
       for (const row of rows) db.stored.set(key(row.language, row.word), row.level);
@@ -35,6 +38,7 @@ vi.mock('../src/vocab/db', () => {
 
 const { createVocabulary } = await import('../src/vocab/vocabulary');
 const { putWords } = await import('../src/vocab/db');
+import type { VocabChange } from '../src/types';
 
 beforeEach(() => {
   db.stored = new Map([
@@ -137,5 +141,45 @@ describe('a read that fails for a while', () => {
     db.failReads = false;
     await vocab.set('es', [{ word: 'perro', level: 2 }]);
     expect(db.stored.get('es\nperro')).toBe(2);
+  });
+});
+
+describe('two tabs of the app', () => {
+  /** Two vocabularies on one channel, as two tabs on one device, each with Spanish loaded. */
+  async function twoTabs(name: string) {
+    const a = createVocabulary({ tabs: name });
+    const b = createVocabulary({ tabs: name });
+    await Promise.all([a.load('es'), b.load('es')]);
+    return { a, b };
+  }
+  /** Until the other tab has heard (a BroadcastChannel message arrives as a task). */
+  const heard = (vocab: ReturnType<typeof createVocabulary>) => new Promise<VocabChange>((resolve) => {
+    const stop = vocab.subscribe((change) => {
+      stop();
+      resolve(change);
+    });
+  });
+
+  it('shows a level set in one tab in the other without a reload, told apart from its own changes', async () => {
+    const { a, b } = await twoTabs('words-two-tabs-1');
+    const told = heard(b);
+    await a.set('es', [{ word: 'perro', level: 2 }, { word: 'casa', level: 0 }]);
+    const change = await told;
+    expect(change).toMatchObject({ language: 'es', elsewhere: true });
+    expect(change.before).toBeUndefined();
+    expect(b.level('es', 'perro')).toBe(2);
+    expect(b.level('es', 'casa')).toBe(0);
+  });
+
+  it('keeps a change of its own that is not stored yet', async () => {
+    const { a, b } = await twoTabs('words-two-tabs-2');
+    db.failWrites = true;
+    await b.set('es', [{ word: 'perro', level: 1 }]);
+    db.failWrites = false;
+    const told = heard(b);
+    await a.set('es', [{ word: 'perro', level: 2 }, { word: 'gato', level: 1 }]);
+    await told;
+    expect(b.level('es', 'perro')).toBe(1);
+    expect(b.level('es', 'gato')).toBe(1);
   });
 });

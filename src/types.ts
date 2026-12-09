@@ -65,6 +65,8 @@ export interface VocabChange {
   merged?: LevelMerge[];
   /** Any word's shown level may have changed (a table of forms came or went): show every word again. */
   all?: boolean;
+  /** Stored by another tab of the app (vocabulary.ts): shown here, but counted and noted where it was made. */
+  elsewhere?: boolean;
 }
 
 // ─── Books ───────────────────────────────────────────────────────────

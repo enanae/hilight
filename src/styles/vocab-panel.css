@@ -938,10 +938,13 @@
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
-/* The bar, its "when you began" notch and the label under the notch (story GT3). */
+/* The bar, its "when you began" notch and the label under the notch (story GT3). The label takes its own line under
+   the bar, so that it pushes the key down as the text grows rather than lying over it; without one the room stays. */
 .vt-share-track {
   position: relative;
   margin: 10px 0 0;
+}
+.vt-share-track:not(:has(> .vt-share-began-label)) {
   padding-bottom: 22px;
 }
 .vt-share-bar {
@@ -963,9 +966,12 @@
   margin-inline-start: -1px;
   background: var(--text);
 }
+/* Moved along the bar by its inline start (KnownTextShare.tsx), in a share of the bar's width. */
 .vt-share-began-label {
-  position: absolute;
-  top: 18px;
+  position: relative;
+  display: block;
+  inline-size: max-content;
+  margin-top: 6px;
   translate: -50% 0;
   font-size: var(--text-base);
   color: var(--text);
