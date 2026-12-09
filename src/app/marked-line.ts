@@ -1,6 +1,7 @@
 /**
  * The line a word the app marked shows in its panels (story KW11): "Known since 5 Dec, marked when you turned the
- * page." A word the reader marked shows none. The level counts like any other: there is no lesser kind of Known.
+ * page." A word the reader marked shows none; one from a backup, the date it had there: "Learning since 22 Nov." The
+ * level counts like any other: there is no lesser kind of Known.
  */
 import { levelName } from './components/LevelMark';
 import { levels } from './state';
@@ -12,15 +13,13 @@ function day(at: number): string {
   return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-export function markedLineOf(marked: MarkedBy, name: string): string {
-  const how =
-    marked.how === 'read-past'
-      ? 'marked when you turned the page'
-      : marked.how === 'rest-of-chapter'
-        ? 'marked with the rest of the chapter'
-        : marked.savedAt !== undefined
-          ? `from the ${day(marked.savedAt)} backup`
-          : 'from a backup';
+/**
+ * The line for a word the app marked. A word from a backup keeps the date it had there (R21 design A, graham-5): its
+ * line gives that date, `own`, and no backup, which is told once, in Backups; with no date of its own it has no line.
+ */
+export function markedLineOf(marked: MarkedBy, name: string, own?: number): string | null {
+  if (marked.how === 'copy') return own === undefined ? null : `${name} since ${day(own)}.`;
+  const how = marked.how === 'read-past' ? 'marked when you turned the page' : 'marked with the rest of the chapter';
   return `${name} since ${day(marked.at)}, ${how}.`;
 }
 
@@ -28,5 +27,5 @@ export function markedLineOf(marked: MarkedBy, name: string): string {
 export function markedLine(language: string, word: string): string | null {
   const key = vocabulary.levelWord(language, word);
   const marked = markedBy(vocabulary, language, key);
-  return marked ? markedLineOf(marked, levelName(levels.value, marked.level)) : null;
+  return marked ? markedLineOf(marked, levelName(levels.value, marked.level), vocabulary.changedAt(language, key)) : null;
 }
