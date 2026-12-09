@@ -11,6 +11,7 @@ import { UNKNOWN, type Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { AnswerMark } from './SortCheck';
 import { outcomeName } from './sort-parts';
+import { isRightToLeft } from '../../../text/script';
 
 // After the pass, a Know it answer is named by its level, as everywhere else (R18 Q8).
 const ANSWER_NAMES: Record<Answer, string> = {
@@ -44,11 +45,12 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
   // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
   useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
   return (
-    <ul ref={list} class="sort-list" aria-label="Words to sort">
+    // A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15).
+    <ul ref={list} class="sort-list" aria-label="Words to sort" dir={isRightToLeft(sort.language) ? 'rtl' : undefined}>
       {folded.size > 0 && (
         <li>
           <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
-            <span>
+            <span dir="ltr">
               {folded.size} {ANSWER_NAMES.know}
             </span>
             <Icon name="chevron-down" class="sort-fold-arrow" />
@@ -73,7 +75,9 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
                 {shownWord(item)}
               </ListWord>
             )}
-            <span class="sort-list-said">{said}</span>
+            <span class="sort-list-said" dir="ltr">
+              {said}
+            </span>
           </>
         );
         return (

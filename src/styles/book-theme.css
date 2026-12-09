@@ -545,8 +545,8 @@
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
 .hl-banner:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 
 .hl-end-button {
@@ -1175,16 +1175,12 @@
 .hl-book-end .hl-first-page-again {
   margin: 0 0 var(--space-6);
 }
-/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it, and a soft shadow
-   (no line) shows that it goes on under the band. */
+/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it and fades out above
+   the band, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+  --band-bg: var(--desk-deep);
   margin: var(--space-2) calc(-1 * var(--book-pad)) 0;
   padding: var(--space-4) var(--book-pad) var(--space-5);
-  background: var(--desk-deep);
-  box-shadow: 0 -6px 12px -8px rgba(0, 0, 0, 0.18);
 }
 .hl-book-end .hl-end-band > .hl-end-toggle {
   background: var(--paper);

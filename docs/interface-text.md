@@ -2102,7 +2102,8 @@ Missing and still to be written when built: a control in Settings for removing t
 | No definition found / Could not look this word up | On a word's line in the sheet. |
 | ← Back to the phrase | At the top of a word's definition opened from the sheet. |
 | Slide along the line from a word: Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words. | Help entry. |
-| Shift+← →: Add the next / previous word, to translate a phrase | Row in the shortcut table. |
+| Shift+← →: Add the next or previous word, to make a phrase you can translate or save | Row in the shortcut table. |
+| Z: Undo the last change, when an Undo button is shown | Row in the shortcut table (General). Z, or Ctrl+Z, presses the Undo on screen (R23 daniel-5). |
 
 Labels that do not fit at sizes between phone and desktop: the chapter name beside the position is cut to one letter at 768 px with the reference pane open; "Mark unknown words in this chapter as known" takes two lines in the vocabulary panel.
 

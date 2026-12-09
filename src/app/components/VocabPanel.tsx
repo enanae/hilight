@@ -5,6 +5,7 @@
  * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
  */
 import { PlacedMessage } from './PlacedMessage';
+import { ReasonLine } from './ReasonLine';
 import { useBookScan, type Scan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
@@ -51,7 +52,7 @@ import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
@@ -83,6 +84,7 @@ import { useSwipeDownToClose } from '../swipe-close';
 import { whenIdle } from '../../reader/slices';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
+import { withBookText } from './BookText';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
@@ -313,10 +315,13 @@ export function VocabPanel(): JSX.Element {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them. The reader's
     // own list (no book) is grouped by them alone: each row is one word as every count of the reader's words counts it
     // (src/vocab/word-count.ts), so that "Search 855 words" and the level totals agree (R22 hana-2, lucia-2).
+    // Where a word's level is kept under another word, that word's row is its row, before the panel's own dictionary
+    // form: one saved word is one row, as the counts count it (R23 youssef-5: نَائِمَةٌ, kept under نام, made three
+    // rows, نام, نائم by its definition and تنام by its own, and "15 words" for 12 saved).
     const known = new Map(bookMode ? lemmas : []);
     for (const w of words) {
       const key = vocabulary.levelWord(lang, w.word);
-      if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
+      if (key !== w.word) known.set(w.word, key);
     }
     return groupWords(words, known, undefined, lang);
   }, [words, lemmas, lang, bookMode]);
@@ -814,16 +819,19 @@ export function VocabPanel(): JSX.Element {
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
+  // The language is named with the count, as Practice names it ("240 Norwegian words are due"): a reader of several
+  // languages sees which list this is (R23 nina-2). The book's own words are that book's.
+  const tongue = languageName(lang);
   const searchHint =
     filter !== 'all'
-      ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
+      ? `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
         ? 'Search the book’s words'
         : listed > 0
-          ? `Search ${formatCount(listed)} ${noun}`
+          ? `Search ${formatCount(listed)} ${tongue} ${noun}`
           : showingPhrases
-            ? 'Search your phrases'
-            : 'Search your words';
+            ? `Search your ${tongue} phrases`
+            : `Search your ${tongue} words`;
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
@@ -895,6 +903,8 @@ export function VocabPanel(): JSX.Element {
             <input
               type="search"
               class="vocab-search input-full"
+              // Arabic typed here runs and lines up from the right (R23 youssef-15), as in every field a reader types book words in.
+              dir="auto"
               placeholder={searchHint}
               aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
               value={search}
@@ -985,15 +995,15 @@ export function VocabPanel(): JSX.Element {
           )}
           {showingPhrases ? (
             visiblePhrases.length === 0 ? (
-              <div class="vb-empty">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
+              <div class="vb-empty" dir="ltr">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
             // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
-            <div class="vb-empty vt-none-marked">You have not marked any words in this book yet.</div>
+            <div class="vb-empty vt-none-marked" dir="ltr">You have not marked any words in this book yet.</div>
           ) : groups.length === 0 ? (
-            <div class="vb-empty">
+            <div class="vb-empty" dir="ltr">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
               {/* A search typed under a level finds nothing there but may elsewhere (round finding): one press widens it. */}
               {query && filter !== 'all' && (
@@ -1008,7 +1018,9 @@ export function VocabPanel(): JSX.Element {
                 // Words spelled like the search, above those found in its sentences or by a note (R21).
                 <section class="vt-day vt-found" aria-label={`Words that match “${search.trim()}”`}>
                   <h3 class="vt-day-head">
-                    <span class="vt-day-name">Words that match “{search.trim()}”</span>
+                    <span class="vt-day-name" dir="ltr">
+                      Words that match “<bdi>{search.trim()}</bdi>”
+                    </span>
                     <span class="vt-day-count">{formatCount(view.lead.length)}</span>
                   </h3>
                   <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
@@ -1027,7 +1039,7 @@ export function VocabPanel(): JSX.Element {
                 <WordList groups={groups.slice(Math.max(view.lead.length, from), limit)} {...rowProps} />
               )}
               {groups.length > limit && (
-                <button ref={showMore} type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
+                <button ref={showMore} type="button" class="btn btn-secondary vb-show-more" dir="ltr" onClick={() => setLimit(limit + PAGE)}>
                   Show more ({formatCount(groups.length - limit)} remaining)
                 </button>
               )}
@@ -1044,9 +1056,12 @@ export function VocabPanel(): JSX.Element {
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>
           {chosen ? (
-            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
-              Give them a level…
-            </button>
+            <>
+              <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
+              <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+                Give them a level…
+              </button>
+            </>
           ) : (
           <LevelFilter
             config={config}
@@ -1167,9 +1182,16 @@ function DayList(props: {
         return (
           <section key={part.day ?? 'earlier'} class="vt-day" aria-label={dayTitle(part, now)}>
             <h3 class="vt-day-head">
-              <span class="vt-day-name">{dayTitle(part, now)}</span>
+              {/* The app's words keep their own order in a right-to-left book's list (R23 youssef-13), the book's in them theirs. */}
+              <span class="vt-day-name" dir="ltr">
+                {dayTitle(part, now)}
+              </span>
               {part.unmarked ? <span class="vt-day-count">{formatCount(part.items.length)}</span> : <DayCount count={countByHow(part.items, (group) => atOnce(group, part.day))} />}
-              {line && <span class="vt-day-line">{line}</span>}
+              {line && (
+                <span class="vt-day-line" dir="ltr">
+                  {withBookText(line)}
+                </span>
+              )}
             </h3>
             <WordList groups={items} {...rowProps} />
           </section>

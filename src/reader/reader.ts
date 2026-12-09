@@ -238,6 +238,8 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving. */
   position(): ReadingPlace;
+  /** How far through the shown section the place is (0..1), by its text rather than the scroll (see textFraction). */
+  placeInSection(): number;
   /** The shown section's text on screen (see ScreenSpan), or null while a section loads or nothing is laid out. */
   screenSpan(): ScreenSpan | null;
   /**
@@ -990,8 +992,27 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       progress.value = null;
       return;
     }
-    const fraction = scrollFraction();
+    const fraction = textFraction();
     progress.value = textProgress(sectionLengths.value, sectionIndex.value, fraction) ?? Math.min(1, (sectionIndex.value + fraction) / count);
+  }
+
+  /**
+   * How far through the shown section the place is, by its text: the characters before the first word on screen, out
+   * of the section's text. Rows the app draws between the text (a part's end, a chapter's end, a title page) take room
+   * on screen but hold none of the book's text, and how many are drawn changes once a book's chapters are known: by the
+   * scroll alone, one place read 25% on the start page and 21% once the book was open again (R23 nina-10). The scroll
+   * stands in while there is no word to count from (a section being marked, a page of pictures) and at either edge.
+   */
+  function textFraction(): number {
+    if (!mounted || markJob || busy.value || atSectionStart() || atSectionEnd()) return scrollFraction();
+    // Nothing laid out (a hidden page): no word is on screen more than another.
+    const box = mounted.scroller.getBoundingClientRect();
+    if (box.width === 0 && box.height === 0) return scrollFraction();
+    const offsets = markedOffsets();
+    if (!offsets || offsets.total === 0) return scrollFraction();
+    const first = firstVisibleWord(words.spans);
+    const at = first ? offsets.of(first) : undefined;
+    return at === undefined ? scrollFraction() : Math.min(1, at / offsets.total);
   }
 
   /** Take the open book's section lengths from the store, or measure them in the background and keep them. */
@@ -1601,6 +1622,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       } else {
         await readOn(() => reader.previousSection());
       }
+    },
+
+    placeInSection() {
+      return textFraction();
     },
 
     position() {

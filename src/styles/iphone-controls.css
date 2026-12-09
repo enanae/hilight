@@ -89,7 +89,8 @@ textarea {
 
 /* --- Every other button drawn with an outline: a fill instead (IN5) --- */
 .footline-end.footline-close,
-.practice-choice {
+.practice-choice,
+.practice-choice-waiting {
   border-color: transparent;
   background-color: var(--fill);
 }
@@ -103,7 +104,7 @@ textarea {
 }
 :is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .hl-note-input,
     .word-fix-input, .vocab-search):focus-within {
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
 
 /* More buttons that were drawn with an outline. */
@@ -140,7 +141,8 @@ textarea {
 /* Capsules on a phone, the frame's last row, the word panel's arrows and Close, and the book's own buttons. The
    doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
 @media (pointer: coarse), (max-width: 600px) {
-  .practice-choice.practice-choice {
+  .practice-choice.practice-choice,
+  .practice-choice-waiting.practice-choice-waiting {
     border-radius: var(--radius-pill);
     font-weight: 600;
   }

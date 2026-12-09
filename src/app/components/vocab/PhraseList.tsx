@@ -42,7 +42,9 @@ export function PhraseList({
                     <span class="visually-hidden">Has a note</span>
                   </span>
                 )}
-                <span class={'vb-row-gloss' + (definition ? '' : ' vb-row-gloss-missing')}>{definition ? definition.text : 'No definition yet'}</span>
+                <span class={'vb-row-gloss' + (definition ? '' : ' vb-row-gloss-missing')} dir="auto">
+                  {definition ? definition.text : 'No definition yet'}
+                </span>
                 <Icon name="chevron-right" size={18} class="vb-row-open" />
               </span>
             </button>

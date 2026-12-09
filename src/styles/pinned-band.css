@@ -1,0 +1,22 @@
+/* === A band pinned at the foot of a scrolling page: one look everywhere (style guide 2.4, first-hour walk 9 Dec) ===
+   The band stays in the thumb's reach while the page scrolls under it, on its own tone (--band-bg), with no line and no
+   shadow (layer look A, guidelines GB2); what scrolls under it fades out above it, so the page reads as going on under
+   the band instead of being cut off. Before, the start page's band cut the free book's card off flat, the book end's
+   band had a shadow, and Practice and Sort each drew this fade for themselves. A band joins by being listed here and
+   setting --band-bg (and --band-bottom when its page has padding at the foot). Loaded in the app and in the book. */
+:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band) {
+  position: sticky;
+  bottom: var(--band-bottom, 0);
+  z-index: 1;
+  background: var(--band-bg);
+}
+:is(.start-band, .practice-content .practice-actions, .practice-content .sort-band, .hl-book-end .hl-end-band)::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-6);
+  background: linear-gradient(to bottom, transparent, var(--band-bg));
+  pointer-events: none;
+}

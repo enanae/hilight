@@ -627,12 +627,13 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
-/** What Settings goes back to when it closes, when it was opened from inside something else: one press of Close (or
- * Escape) returns to that place and task, not to the bare page. */
+/** What Settings goes back to, one step back, when it was opened from inside something else: Escape and the phone's
+ * back return to that place and task. Its Close closes, to the book or the page under it (R23 sam-6, margit-12: Close
+ * from Settings opened in the Text sheet gave the sheet back, and a second Close was needed to read on). */
 export type SettingsReturn = 'help' | 'text-sheet';
 const settingsReturn = signal<SettingsReturn | null>(null);
 
-/** Open Settings at `place`; closing it goes back to `returnTo` when given. */
+/** Open Settings at `place`; a step back out of it goes back to `returnTo` when given. */
 export function openSettingsAt(place: SettingsPlace, returnTo: SettingsReturn | null = null): void {
   settingsReturn.value = returnTo;
   requestSettingsPlace(place);
@@ -649,8 +650,15 @@ effect(() => {
   if (modal.value !== 'settings') settingsReturn.value = null;
 });
 
-/** Close Settings, back to where it was opened from. */
+/** Close Settings all the way: its Close, a swipe down. What it was opened from stays closed. */
 export function closeSettings(): void {
+  if (modal.value !== 'settings') return;
+  settingsReturn.value = null;
+  modal.value = null;
+}
+
+/** One step back out of Settings (Escape, the phone's back): to where it was opened from, else closed. */
+export function backOutOfSettings(): void {
   // Escape closes it twice over (the shortcut, then the dialog's own cancel): the second finds it gone.
   if (modal.value !== 'settings') return;
   const back = settingsReturn.value;
@@ -659,10 +667,11 @@ export function closeSettings(): void {
   if (back === 'text-sheet') textSheetOpen.value = true;
 }
 
-/** Escape in an open dialog place: one step back inside it, else close it the way its own Close button does. */
+/** Escape in an open dialog place: one step back inside it, else out of it, to where it was opened from. */
 export function escapeDialog(): void {
   const back = dialogStepBack.value;
   if (back) back();
+  else if (modal.value === 'settings') backOutOfSettings();
   else closeDialog();
 }
 

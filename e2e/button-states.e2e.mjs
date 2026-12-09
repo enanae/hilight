@@ -57,14 +57,14 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.undo-button')), null, 'no Undo with nothing to take back');
 
   if (kind === 'recognise') {
-    assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), 'Pick a definition first', 'the reason line says why Next waits');
+    assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), 'Pick a definition first', 'the reason line says why Next waits');
     assert.equal((await page.evaluate(looks, '.practice-next')).dimmed, true, 'Next is greyed out until a pick');
     const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
     await tap(page, '.practice-choice');
     await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right definition shown' });
     const after = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
     assert.ok(Math.abs(before.y - after.y) <= 1 && Math.abs(before.x - after.x) <= 1, 'Next stays put when its reason goes');
-    assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), '', 'no reason once Next can be pressed');
+    assert.equal(await page.evaluate(() => document.querySelector('.reason-line').textContent), '', 'no reason once Next can be pressed');
     assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Next Enter'], 'one main button on the card');
   }
 

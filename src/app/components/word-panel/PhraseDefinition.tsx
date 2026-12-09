@@ -134,6 +134,7 @@ export function DefinitionBox({
         enterKeyHint="done"
         autoComplete="off"
         placeholder="Your definition"
+        dir="auto"
         aria-label="Your definition"
         onInput={(event) => setText(event.currentTarget.value)}
         onKeyDown={(event) => {

@@ -12,13 +12,14 @@ import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { readingStarted, sortBeforeReading } from './sort';
-import { languageName, modal, showsHanja, wordSplitting } from './state';
+import { appLanguage, languageName, modal, showsHanja, wordSplitting } from './state';
 import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
-import { shelf } from './shelf';
+import { openOnShelf, shelf } from './shelf';
 import { Modal } from './components/Modal';
 import { PickOne } from './components/PickOne';
 import { Icon } from './components/Icon';
+import { ReasonLine } from './components/ReasonLine';
 import { BEFORE_ROUND } from '../pile/pile';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch } from './input-modality';
@@ -98,11 +99,27 @@ export async function offerSortFirst(lang: string, firstOpen = false): Promise<v
   else sortFirstOffered.value = false;
 }
 
+/** Whether the shelf holds a book in another language than `lang`, besides the one being opened (kept, maybe, before its language was found). */
+function bookInAnotherLanguage(lang: string): boolean {
+  const open = reader.book.peek();
+  const isOpen = (b: { id: string; title: string; author: string }) => b.id === openOnShelf.peek()?.id || (open !== null && b.title === open.title && b.author === open.author);
+  return shelf.peek().some((b) => !isOpen(b) && b.language !== '' && primary(b.language) !== primary(lang));
+}
+
+/** A language's code as the app knows it, without its region ("pt-BR", "nb"): to tell one language from another. */
+function primary(code: string): string {
+  const own = code.toLowerCase().split('-')[0]!;
+  return appLanguage(own) ?? own;
+}
+
 /** Open the setup page and wait for its answer: true for "I know some", false for "New to …" or closed without one. */
 function askBeforeYouStart(lang: string): Promise<boolean> {
   // In the reader's first book ever, the page also asks what a tap does (QM1); shown, it has been asked.
   // On a device with no touch screen a tap does nothing: the row is left out (QM7, R18).
-  const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch();
+  // The first book ever is the first with no book in another language on the shelf: a reader whose earlier languages
+  // never needed this page (100 words or more in them) was asked again for a third language, though the answer is for
+  // all books (R23 nina-6).
+  const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch() && !bookInAnotherLanguage(lang);
   if (asksTap) keepTapChoice();
   const asksHanja = lang.split('-')[0] === 'ko' && showsHanja.peek() === null;
   return new Promise((resolve) => {
@@ -161,12 +178,16 @@ export function BeforeYouStartPage(): JSX.Element | null {
   return (
     <Modal
       title="Before you start"
-      subtitle="For all books"
+      // What a tap does is for every book; how much of a language the reader knows is for that language's books only
+      // (R23 nina-6: "For all books" over the Italian question read as changing the French and Norwegian books too).
+      subtitle={asked.asksTap ? 'For all books' : `For your ${name} books`}
       class="before-page"
       openedByApp
       onClose={() => asked.answer(null)}
       footer={
         <div class="before-band">
+          {/* Why it waits, while it waits (round B, S4): new readers read a greyed "Open the book" as a label. */}
+          <ReasonLine reason={knowsSome === null ? `Choose how much ${name} you know first` : null} />
           {/* The button says what comes next (finding 28): with "I know some", a round of the most common words. */}
           <button type="button" class="btn btn-primary before-open" disabled={knowsSome === null} onClick={() => asked.answer(knowsSome)}>
             {knowsSome ? (

@@ -2,7 +2,8 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import type { ShelfBook } from '../../vocab/db';
+import { languagesWithWords, type ShelfBook } from '../../vocab/db';
+import { orderLanguages } from '../language-order';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
@@ -251,6 +252,10 @@ function LanguageQuestion() {
     chooseLearningLanguage();
     void changeLanguage(code);
   };
+  // The reader's own languages first, the one used last at the top (R23 nina-1).
+  const withWords = useLanguagesWithWords();
+  const books = shelf.value.map((book) => ({ language: appLanguage(book.language) ?? book.language, openedAt: book.openedAt }));
+  const ordered = orderLanguages(LANGUAGES, { books, withWords, current: language.value, chosenAt: learningChosenAt.value });
   return (
     <div class="start-language ink-sentence">
       <p class="ink-sentence-text start-language-sentence">
@@ -259,12 +264,31 @@ function LanguageQuestion() {
           name="Language you are learning"
           question="Which language are you learning?"
           value={language.value}
-          options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+          options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group }))}
           onChange={choose}
         />
       </p>
     </div>
   );
+}
+
+/**
+ * The languages with saved words on this device. Read again when the language changes, not at each word marked: words
+ * are saved only in the language read in, which is the chosen one, listed first anyway.
+ */
+function useLanguagesWithWords(): ReadonlySet<string> {
+  const [found, setFound] = useState<ReadonlySet<string>>(new Set());
+  const version = language.value;
+  useEffect(() => {
+    let live = true;
+    void languagesWithWords(LANGUAGES.map((l) => l.code))
+      .then((codes) => live && setFound(codes))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [version]);
+  return found;
 }
 
 function FreeBooks({ language: lang }: { language: string }) {

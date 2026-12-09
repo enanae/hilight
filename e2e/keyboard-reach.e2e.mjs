@@ -1,0 +1,116 @@
+/**
+ * The keyboard only, on a laptop (R23 daniel): a step inside Settings keeps the focus on screen, the focus ring never
+ * looks like a chosen cell, the arrow keys move along a pick-one row, Z undoes a mark in the book, and the digits that
+ * set a level in Vocabulary are shown on its level row.
+ */
+import assert from 'node:assert/strict';
+import { openSettingsAt } from './lib/settings.mjs';
+import { setupButton, waitForSetup } from './lib/before-reading.mjs';
+
+const LAPTOP = { width: 1440, height: 900, mobile: false };
+const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
+
+/** What has focus: its tag, class and words. */
+const focused = (page) =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    return a ? { tag: a.tagName, cls: a.className, text: a.textContent.trim(), visible: a.matches(':focus-visible') } : null;
+  });
+
+export async function settingsStepKeepsTheFocus(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openSettingsAt(page, 'reading');
+  // From the keyboard: the Text row, then Enter.
+  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Text/.test(b.textContent.trim())).focus());
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.book-page[data-page="text"]'), { message: 'the Text page' });
+  const inside = await focused(page);
+  assert.equal(inside?.tag, 'H2', `focus is on the page's title, not the body (${JSON.stringify(inside)})`);
+  assert.equal(inside.text, 'Text');
+  assert.ok(inside.visible, 'and its ring shows');
+  // Escape goes back to the tabs, with focus on the row the step was taken from.
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('.book-page[data-page="reading"]'), { message: 'back on the Reading tab' });
+  const back = await focused(page);
+  assert.match(back?.text ?? '', /^Text/, `focus is back on the Text row (${JSON.stringify(back)})`);
+  assert.ok(back.visible, 'with its ring');
+  // "‹ Settings" works the same as Escape.
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.book-page[data-page="text"]'), { message: 'the Text page again' });
+  await page.evaluate(() => document.querySelector('.modal .frame-back')?.focus());
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.book-page[data-page="reading"]'), { message: 'back by ‹ Settings' });
+  assert.match((await focused(page))?.text ?? '', /^Text/, 'focus is back on the Text row after ‹ Settings');
+}
+
+export async function focusRingIsNotTheChosenLine(ctx) {
+  const page = await ctx.newPage({ ...LAPTOP, sortFirst: true });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', 'dark'); } catch {}` });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(RATON);
+  await waitForSetup(page);
+  const cells = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('dialog.before-page .joined-row > button')].map((b) => {
+        const style = getComputedStyle(b);
+        return { text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'), focus: b === document.activeElement, outline: style.outlineStyle === 'none' ? null : `${style.outlineWidth} ${style.outlineOffset}`, shadow: style.boxShadow };
+      }),
+    );
+  const first = await setupButton(page, 'New to');
+  assert.ok(first, 'the first choice');
+  // Tab to the first choice (as a reader does), then Space picks it.
+  await page.evaluate(() => [...document.querySelectorAll('dialog.before-page .joined-row > button')][0].focus());
+  await page.key(' ');
+  // The arrow moves to the next choice and picks it (R23 daniel-4).
+  await page.key('ArrowRight');
+  let row = await cells();
+  assert.deepEqual(row.map((c) => [c.pressed, c.focus]), [['false', false], ['true', true]], `the arrow moved and picked: ${JSON.stringify(row)}`);
+  await page.key('ArrowLeft');
+  row = await cells();
+  assert.deepEqual(row.map((c) => [c.pressed, c.focus]), [['true', true], ['false', false]], 'and back');
+  // The ring stands outside the cell, 3 px wide and 2 px off it; the chosen cell's line is 2 px on its own edge.
+  // Picked by the arrow, then Shift+Tab back to the other cell: the ring and the chosen line side by side.
+  await page.key('ArrowRight');
+  await page.key('Tab', { shift: true });
+  row = await cells();
+  assert.equal(row[0].outline, '3px 2px', `the ring on the cell in focus: ${JSON.stringify(row[0])}`);
+  assert.match(row[1].shadow, /0px 0px 0px 2px inset|inset 0px 0px 0px 2px/, 'the chosen cell keeps its 2 px inner line');
+  assert.equal(row[1].outline, null, 'and no ring');
+}
+
+export async function zUndoesAMarkInTheBook(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.startStepping();
+  const at = await page.waitFor(() => {
+    const f = window.__e2e.root().querySelector('.hl-pressed');
+    return f && window.__e2e.popup() ? { index: window.__e2e.words().indexOf(f), level: f.dataset.level } : null;
+  }, { message: 'Tab opened the first word' });
+  await page.key('3');
+  await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: '3 made the word known' }, at.index);
+  await page.waitFor(() => [...document.querySelectorAll('button.undo-button')].some((b) => b.getClientRects().length > 0), { message: 'a named Undo is offered' });
+  await page.key('z');
+  await page.waitFor((i, l) => window.__e2e.words()[i].dataset.level === l, { message: 'Z took the mark back' }, at.index, at.level);
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the word panel is still open');
+}
+
+export async function vocabularyShowsTheLevelKeys(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the first word' });
+  await page.key('2');
+  await page.key('Escape');
+  await page.key('v');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'Vocabulary with a word' });
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn').click());
+  await page.evaluate(() => document.querySelector('#vocab-panel .vb-row-btn')?.click());
+  await page.waitFor(() => document.querySelector('.vt-word-levels'), { message: "the word's page" });
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.vt-word-levels > button')].map((b) => [b.querySelector('kbd.key-chip')?.textContent ?? null, b.getAttribute('aria-keyshortcuts')]));
+  assert.deepEqual(keys, [['1', '1'], ['2', '2'], ['3', '3']]);
+}

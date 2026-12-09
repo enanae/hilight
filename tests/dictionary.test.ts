@@ -490,6 +490,14 @@ describe('fallback forms', () => {
     expect(fallbackForms('ar', 'كـتاب')).toEqual(['كتاب', 'تاب']);
   });
 
+  it('takes a first و or ف for a conjunction only when it carries the conjunction\'s fatha, or no vowel at all (R23 youssef-4)', () => {
+    // فِيلٌ "elephant": the ف has a kasra, so it is the word's own letter, not "and" (it was looked up as يل).
+    expect(fallbackForms('ar', 'فِيلٌ')).toEqual(['فيل']);
+    expect(fallbackForms('ar', 'وُجُوهٌ')).not.toContain('جوه');
+    expect(fallbackForms('ar', 'فَقَالَ')).toContain('قال');
+    expect(fallbackForms('ar', 'فيل')).toContain('يل');
+  });
+
   it('strips the article after a particle', () => {
     expect(fallbackForms('ar', 'بالكتاب')).toEqual(['كتاب']);
     expect(fallbackForms('ar', 'كالبيت')).toEqual(['بيت']);

@@ -93,6 +93,15 @@ export function knewLately(record: PracticeRecord | undefined, now: number): boo
   return record !== undefined && !record.missed && record.due > now;
 }
 
+/**
+ * Whether a learning word or phrase counts as known on the pages ahead, in the figures about them: got right the last
+ * time it was practised. Not whether it is due again: the same chapter then read 5% after a warm-up and 0% the next
+ * day, with nothing done in between, as the words fell due (R23 tomas-3). Which words a warm-up takes is knewLately's.
+ */
+export function gotRightLast(record: PracticeRecord | undefined): boolean {
+  return record !== undefined && !record.missed;
+}
+
 /** The running words of the pages ahead: Known, learning but known lately, learning, unknown. */
 export interface Readiness {
   total: number;

@@ -1,7 +1,7 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
-import { focusReturn } from '../focus';
+import { findControl, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
@@ -21,6 +21,8 @@ interface ModalProps {
   /** Opened by the app (a book opening), not from a control: Close starts without a focus ring, whatever had focus before. */
   openedByApp?: boolean;
   onClose(): void;
+  /** Escape and the phone's back out of the place, when they go back to where it was opened from rather than close (Settings from the Text sheet). Else onClose. */
+  onBackOut?(): void;
   children: ComponentChildren;
   /** Below the body, above the last row, outside its scrolling: the settings book's tabs, a sitting's ‹ and ›. */
   footer?: ComponentChildren;
@@ -59,7 +61,7 @@ let standInLeftAt = -Infinity;
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -70,8 +72,10 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   useSwipeDownToClose(dialog, onClose);
   // A low sheet (Sort) can be pulled up to the full height, for focus.
   usePullUp(dialog, slots);
-  // The phone's back: one history entry for the place, one more for a step inside it (CF8).
-  useBackCloses(true, onClose);
+  // The phone's back: one history entry for the place, one more for a step inside it (CF8). Out of the place it goes
+  // one step too, to where it was opened from; Close and the swipe close (R23 sam-6).
+  const backOut = onBackOut ?? onClose;
+  useBackCloses(true, backOut);
   useBackCloses(back !== null, () => back?.onBack());
   const latestBack = useRef(back);
   latestBack.current = back;
@@ -83,6 +87,27 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
       if (dialogStepBack.value === step) dialogStepBack.value = null;
     };
   }, [back !== null]);
+
+  // A step inside the place (a Settings page, a Help page, a sitting of History) draws its page anew, and the control
+  // that took the reader there goes with the old page: focus fell to the page's body, with no ring anywhere (R23
+  // daniel-1). Stepping in puts focus on the title, as opening a place does; stepping back puts it on the control the
+  // step was taken from. That control is remembered as focus moves, since it is gone by the time the step is drawn.
+  const lastFocused = useRef<ControlMark | null>(null);
+  const stepOpener = useRef<ControlMark | null>(null);
+  const stepped = useRef(back !== null);
+  useLayoutEffect(() => {
+    const inside = back !== null;
+    const box = dialog.current;
+    if (stepped.current === inside || !box) return;
+    stepped.current = inside;
+    if (inside) stepOpener.current = lastFocused.current;
+    const active = document.activeElement;
+    // Focus that is still on a control (a tab, ‹ and › of a sitting) stays where the reader put it; on the title, which
+    // stays as the step is taken, it moves on as if it had been lost.
+    if (active !== null && active !== document.body && box.contains(active) && !active.matches('.frame-title')) return;
+    const opener = !inside && stepOpener.current ? findControl(box, stepOpener.current) : null;
+    (opener ?? box.querySelector<HTMLElement>('.frame-title'))?.focus({ preventScroll: true });
+  });
 
   // Read while rendering, before focus moves into the dialog.
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
@@ -116,6 +141,10 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
       id={column ? columnId : undefined}
       class={classes}
       aria-labelledby={titleId}
+      onFocusIn={(event) => {
+        const mark = event.target instanceof Element ? markControl(event.currentTarget, event.target) : null;
+        if (mark) lastFocused.current = mark;
+      }}
       onKeyDown={(event) => {
         showFocus();
         // Escape goes one step: back inside the place, else closed (CF8). An open menu inside takes it first; taken
@@ -124,7 +153,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
         if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
         event.preventDefault();
         if (latestBack.current) latestBack.current.onBack();
-        else onClose();
+        else backOut();
       }}
       onCancel={(event) => {
         // Escape is taken on its keydown, above; a file chooser closed without a file fires its own cancel, which

@@ -42,7 +42,8 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'pass', sort.at);
-  useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at);
+  // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
+  useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at, body);
   const cameBack = useCameBack(sort.at);
   const notAWord = offersNotAWord(sort.language);
   // Not a word's sheet, for the word shown: null when shut, undefined while the longer word is looked for.

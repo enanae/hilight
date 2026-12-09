@@ -712,14 +712,11 @@ nav.start-group-card {
   background: var(--paper);
 }
 /* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
-   it, on the desk tone of the page, the whole width of the screen. */
+   it, on the desk tone of the page, the whole width of the screen. Pinned and faded as every band (pinned-band.css). */
 .start-band {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+  --band-bg: var(--desk);
   margin-inline: calc(-1 * var(--space-8));
   padding: var(--space-5) var(--space-8) max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--desk);
 }
 @media (max-width: 600px) {
   .start-band {

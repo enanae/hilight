@@ -89,8 +89,11 @@ function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFoc
                 <span class="visually-hidden">Has a note</span>
               </span>
             )}
-            <span class="vb-row-gloss">{gloss}</span>
-            {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
+            {/* A definition, in the reader's own language: its own direction in a right-to-left book's list (R23 youssef-14). */}
+            <span class="vb-row-gloss" dir="auto">
+              {gloss}
+            </span>
+            {times !== undefined && <span class="vb-row-times" dir="ltr">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
             {!chosen && <Icon name="chevron-right" size={18} class="vb-row-open" />}
           </span>
         </span>
