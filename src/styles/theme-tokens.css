@@ -23,6 +23,10 @@
   --chosen-fill: var(--text);
   --on-chosen: var(--bg);
   --chosen-outline: none;
+  /* The chosen level in a colour-only level row (focus group, 9 Dec): a raised cell, lighter than its track, with a
+     shadow under it; by day white, at night a lighter warm grey. */
+  --level-chosen-cell: color-mix(in srgb, var(--text) 22%, var(--surface, #26221d));
+  --level-chosen-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.3);
   /* Corners (IN9): a track of a pick-one row; its thumb sits --track-inset inside it with the track's corner less
      the inset, so the two curves run side by side. */
   --radius-track: 10px;
@@ -274,6 +278,8 @@
   --fill: rgba(110, 85, 30, 0.075);
   --fill-strong: rgba(110, 85, 30, 0.12);
   --thumb: #ffffff;
+  --level-chosen-cell: #ffffff;
+  --level-chosen-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
   --separator: rgba(110, 85, 30, 0.18);
   --selected: #e8e3d8;
   --surface-hover-faint: rgba(110, 85, 30, 0.03);
@@ -364,6 +370,8 @@
   --fill: rgba(70, 50, 20, 0.08);
   --fill-strong: rgba(70, 50, 20, 0.14);
   --thumb: #fffdf7;
+  --level-chosen-cell: #fffdf7;
+  --level-chosen-shadow: 0 1px 3px rgba(60, 40, 10, 0.18), 0 0 0 0.5px rgba(60, 40, 10, 0.1);
   --separator: rgba(70, 50, 20, 0.2);
   --selected: #e4dbc9;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
