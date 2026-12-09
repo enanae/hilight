@@ -312,7 +312,7 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   // The missed phrase comes first.
