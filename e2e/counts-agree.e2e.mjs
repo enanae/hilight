@@ -97,7 +97,8 @@ async function readVocabulary(page) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
   const count = (label) => Number(all.buttons.find((b) => b?.startsWith(`${label}, `))?.match(/, ([\d,]+)$/)?.[1].replace(/,/g, '') ?? NaN);
-  return { listed: Number(all.search.match(/Search ([\d,]+) words?/)?.[1].replace(/,/g, '') ?? NaN), buttons: { Learning: count('Learning'), Known: count('Known') }, totals, found };
+  // The language is named with the count, as Practice names it (R23 nina-2).
+  return { listed: Number(all.search.match(/Search ([\d,]+) Spanish words?/)?.[1].replace(/,/g, '') ?? NaN), buttons: { Learning: count('Learning'), Known: count('Known') }, totals, found };
 }
 
 /** Back up now on the start page: how many words its message says the file holds. */
@@ -167,8 +168,19 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   await page.clickButton('Continue reading');
   await page.waitForBook();
   await tableInUse(page);
-  const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under its dictionary form[^\n]*/)?.[0] ?? null, { message: 'the join said' });
-  assert.match(notice, /preguntaba of preguntar/);
+  const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under (its|their) dictionary forms?[^\n]*/)?.[0] ?? null, { message: 'the join said' });
+  assert.match(notice, /preguntaba under preguntar/);
+  // It stays through the reader's next steps, until put away, and names no place: its button opens the words (R23 nina-3).
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /Backups, under Recent changes/);
+  await page.key('ArrowDown');
+  await page.evaluate(() => window.__e2e.scroller().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await page.settled({ atLeast: 300 });
+  assert.match(await page.evaluate(() => document.body.innerText), /listed under their dictionary forms/, 'the message stays after a step');
+  await page.clickButton('Show the words');
+  await page.waitFor(() => document.querySelector('.copies-change [aria-expanded="true"]') || null, { message: 'Backups open at the change, its words shown' });
+  assert.match(await page.evaluate(() => document.querySelector('.copies-change')?.textContent ?? ''), /listed under their dictionary forms|listed under its dictionary form/);
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'the message went with its button');
+  await page.escapeOut();
   await toStartPage(page);
 
   const after = await readVocabulary(page);
@@ -195,6 +207,23 @@ export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx)
   await page.choose('Language you are learning', 'fr', { within: '#upload-area' });
   await page.settled({ atLeast: 500 });
   assert.match(await pill(), /French/);
+  // The menu lists the reader's own languages first, the one chosen last at the top and marked, then a band and the
+  // rest in the app's order (R23 nina-1).
+  await page.evaluate(() => document.querySelector('#upload-area [aria-label^="Language you are learning"]').click());
+  const menu = await page.waitFor(
+    () => {
+      const box = document.querySelector('#upload-area .ink-menu');
+      if (!box) return null;
+      const rows = [...box.querySelectorAll('.ink-menu-option, .ink-menu-gap')].map((el) => (el.classList.contains('ink-menu-gap') ? '|' : el.dataset.value + (el.getAttribute('aria-checked') === 'true' ? '*' : '')));
+      const chosen = box.querySelector('[aria-checked="true"]').getBoundingClientRect();
+      const card = box.getBoundingClientRect();
+      return { rows, inView: chosen.top >= card.top && chosen.bottom <= card.bottom };
+    },
+    { message: 'the language menu' },
+  );
+  assert.deepEqual(menu.rows.slice(0, 4), ['fr*', 'es', '|', 'en'], 'French, then Spanish, then the rest');
+  assert.equal(menu.inView, true, 'the chosen language is in view');
+  await page.key('Escape');
   // No French book: Continue reading does not open the Spanish one.
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Continue reading')), false, 'no Continue reading for a language with no book');
   // Opened again: still French.

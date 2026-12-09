@@ -5,7 +5,7 @@
  * messages.
  *
  * One shows at a time, and a message waiting behind another is kept, never dropped: a request about words at risk comes
- * first, then the app's own, then the offer of a new version (R22 ruth-3: "A new version of HiLight is ready" took the
+ * first, then the app's own, then a change made to the word list, then the offer of a new version (R22 ruth-3: "A new version of HiLight is ready" took the
  * place of the backup warning, which never came back).
  */
 import { signal, type Signal } from '@preact/signals';
@@ -43,6 +43,13 @@ function offerOf(toast: ActionToast, slot: Signal<ActionToast | null>): Offer {
   };
 }
 
+/**
+ * A change the app made to the reader's word list on its own, such as forms joined under their dictionary form (R23
+ * nina-3): it stays until the reader looks at the words or puts it away with ×, and is never taken away by a step
+ * elsewhere (a reader pressed Read on in another box, and the line saying 395 words were joined was gone for good).
+ */
+export const wordListOffer = signal<ActionToast | null>(null);
+
 /** A request that waited 30 minutes of reading for a chapter end (story MA6): above the bottom bar, until answered or ×. */
 function requestOffer(request: Request): Offer {
   return { message: request.message, detail: request.detail, label: request.label, act: () => answer(request), dismiss: () => putAway(request) };
@@ -54,6 +61,8 @@ export function waitingOffer(): Offer | null {
   if (overdue) return requestOffer(overdue);
   const app = actionToast.value;
   if (app) return offerOf(app, actionToast);
+  const words = wordListOffer.value;
+  if (words) return offerOf(words, wordListOffer);
   const update = updateOffer.value;
   return update ? offerOf(update, updateOffer) : null;
 }

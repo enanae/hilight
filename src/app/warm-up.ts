@@ -9,7 +9,7 @@ import { displayLevel, type LevelConfig } from '../levels/config';
 import { offPathOf } from '../levels/path';
 import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
-import { PAGE_WORDS, chapterAhead, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
+import { PAGE_WORDS, chapterAhead, gotRightLast, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
@@ -96,7 +96,8 @@ export async function pagesAheadNow(language: string): Promise<PagesAhead | null
   const index = reader.sectionIndex.peek();
   if (atChapterEnd()) return nextChapter(book, language, index);
   const blocks = await book.textBlocks(index).catch(() => []);
-  const from = Math.round(reader.position().scrollFraction * wordCount(blocks, language));
+  // Counted by the text on screen, not the scroll, as the bottom bar and Contents count it (reader.ts, textFraction).
+  const from = Math.round((reader.placeInSection?.() ?? reader.position().scrollFraction) * wordCount(blocks, language));
   // On a chapter's first page, before reading on, the pages ahead are that chapter as its chapter end before counted it.
   if (from < PAGE_WORDS) {
     const chapter = await nextChapter(book, language, index - 1);
@@ -172,15 +173,19 @@ export function inTurn<T>(words: readonly T[], phrases: readonly T[]): T[] {
   return out;
 }
 
-/** How much of the pages ahead the reader knows now. */
-export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number): Readiness {
+/**
+ * How much of the pages ahead the reader knows now: Known, and the learning words got right the last time they were
+ * practised (gotRightLast). It changes only with what the reader does (a mark, an answer), never with the date, so the
+ * chapter end, a warm-up and Practice say the same for the same chapter (R23 tomas-3).
+ */
+export function readinessOf(ahead: PagesAhead, config: LevelConfig, _now?: number): Readiness {
   const { language } = ahead;
   const wordRecords = records(language);
   const starts = practisedStarts(config);
   return readiness(
     ahead.scan.words,
     (key) => displayLevel(config, vocabulary.level(language, key)),
-    (key) => knewLately(wordRecords[vocabulary.levelWord(language, key)], now),
+    (key) => gotRightLast(wordRecords[vocabulary.levelWord(language, key)]),
     offPathOf(config, (level) => starts.get(level)),
   );
 }

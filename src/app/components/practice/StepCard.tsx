@@ -46,6 +46,8 @@ import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
+import { notes } from '../../../notes/notes';
+import { notesVersion } from '../../../notes/store';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -316,6 +318,9 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;
   // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
   const arrived = useArrivesAfterWait(result === null);
+  // The reader's own note on the word comes with the answer (R23 nina-4, jiwoo-10: "nonna = grandmother" was written,
+  // and the card said only "No definition found."): in place of a definition when there is none, else under it.
+  const note = useWordNote(lang, word);
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
       <>
@@ -337,7 +342,16 @@ export function WordCard(props: WordCardProps): JSX.Element {
   }
   const definitions =
     result === null ? <CardPlaceholder /> : result.ok ? (
-      <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
+      <>
+        <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
+        {note && (
+          <p class="practice-own-note">
+            <span class="practice-own-note-label">Your note:</span> {note}
+          </p>
+        )}
+      </>
+    ) : note ? (
+      <p class="practice-def-main practice-own-note-main">{note}</p>
     ) : fromSentence ? (
       <p class="practice-def-main">
         <FromSentence text={fromSentence} />
@@ -437,6 +451,16 @@ export function WordCard(props: WordCardProps): JSX.Element {
       }
     />
   );
+}
+
+/** The reader's note on a word (kept under its dictionary form, notes.ts), or null; read again when notes change. */
+function useWordNote(lang: string, word: string): string | null {
+  void notesVersion.value;
+  useEffect(() => {
+    void notes.load(lang).then(() => notesVersion.value++);
+  }, [lang]);
+  const text = notes.get(lang, word)?.trim();
+  return text ? text : null;
 }
 
 /**

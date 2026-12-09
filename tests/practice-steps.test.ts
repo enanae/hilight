@@ -1,7 +1,7 @@
 // The step model of practice (P1, P8), the pages ahead (P4) and the choices at Recognise.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
-import { chapterAhead, knewLately, knownThere, readiness, restAhead, scanAhead, sliceWords, wordCount, PAGE_WORDS, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
+import { chapterAhead, gotRightLast, knewLately, knownThere, readiness, restAhead, scanAhead, sliceWords, wordCount, PAGE_WORDS, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, threeChoices } from '../src/practice/choices';
 import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
@@ -115,6 +115,10 @@ describe('the pages ahead', () => {
     expect(knewLately({ box: 1, due: 10 }, 5)).toBe(true);
     expect(knewLately({ box: 0, due: 10, missed: true }, 5)).toBe(false);
     expect(knewLately({ box: 1, due: 4 }, 5)).toBe(false);
+    // The figures count a word got right the last time, due again or not (R23 tomas-3): they change only with the reader.
+    expect(gotRightLast({ box: 1, due: 4 })).toBe(true);
+    expect(gotRightLast({ box: 0, due: 10, missed: true })).toBe(false);
+    expect(gotRightLast(undefined)).toBe(false);
   });
 });
 

@@ -18,6 +18,7 @@ import { forms } from '../src/phrases/forms';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../src/sound/feedback';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { notes } from '../src/notes/notes';
 
 vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 
@@ -453,6 +454,29 @@ describe('practice: three steps', () => {
     expect(records('es').casa?.step).toBe(2);
   });
 
+  it("shows the reader's own note on the card, in place of a definition when there is none, else under it (R23 nina-4, jiwoo-10)", async () => {
+    vi.mocked(lookupWord).mockImplementation(async (_lang, word) => (word === 'casa' ? { ok: false, reason: 'not-found' } : found(word)));
+    await notes.load('es');
+    await notes.set('es', 'casa', 'casa = house');
+    await notes.set('es', 'perro', 'sounds like pero');
+    await save(['casa', 'perro']);
+    await open();
+    await start();
+    const seen: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const show = screen.queryByRole('button', { name: 'Show the definition' });
+      if (!show) break;
+      await act(() => void fireEvent.click(show));
+      seen.push(document.querySelector('.practice-answer')?.textContent ?? '');
+      await answer(true);
+    }
+    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('No definition found');
+    const perro = seen.find((text) => text.includes('perro-meaning'));
+    if (perro !== undefined) expect(perro).toContain('Your note: sounds like pero');
+    await notes.set('es', 'casa', '');
+    await notes.set('es', 'perro', '');
+  });
+
   it('lets a card the dictionary could not be reached for be skipped, or tried again', async () => {
     vi.mocked(lookupWord).mockResolvedValueOnce({ ok: false, reason: 'offline' } as LookupResult);
     await save(['casa']);
@@ -842,7 +866,7 @@ describe('phrases in practice (P9)', () => {
     saveRecord('es', 'de vez', { box: 3, due: NOW + 3 * DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
     await open();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Phrases' })));
-    expect(screen.getByText('You have 2 saved phrases.')).toBeTruthy();
+    expect(screen.getByText('You have 2 saved Spanish phrases.')).toBeTruthy();
     await start();
     expect(dots().every((dot) => dot.includes('phrase'))).toBe(true);
     expect(dots()).toHaveLength(2);
