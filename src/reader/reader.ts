@@ -11,7 +11,6 @@ import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/s
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
-import { tokenizeBlock } from '../text/book-text';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
@@ -28,6 +27,7 @@ import { appText, createSectionView, partEndBox, type SectionView } from './sect
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
+import { createSectionSearch } from './section-search';
 import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
 import { readStored, writeStored } from '../storage';
@@ -508,8 +508,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
-  /** Per section of the open book: whether it has anything to read or look at. */
-  let hasContentCache = new Map<number, Promise<boolean>>();
+  /** Finds the chapters to go to: those with words or pictures, those with a word to stop at. */
+  const search = createSectionSearch(() => book.value, () => language, vocabulary);
   /** Characters of text per section of the open book, once measured; the measuring in progress. */
   const sectionLengths = signal<readonly number[] | null>(null);
   let measuring: AbortController | null = null;
@@ -620,56 +620,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     }
     for (const type of inputs) scroller.addEventListener(type, release, { capture: true, passive: true });
     releasePlace = release;
-  }
-
-  function hasContent(b: Book, index: number): Promise<boolean> {
-    let result = hasContentCache.get(index);
-    if (!result) {
-      const locale = language;
-      result = b.textBlocks(index).then(async (blocks) => {
-        if (blocks.some((block) => tokenizeBlock(block, locale).some((t) => t.isWord))) return true;
-        // A page that is only a picture (a cover, a photo, a map) is worth stopping at.
-        return /<(img|image|svg)\b/i.test((await b.section(index)).html);
-      });
-      hasContentCache.set(index, result);
-    }
-    return result;
-  }
-
-  /** The first section with words or pictures from index `from` on, in direction dir, or null. */
-  async function sectionWithWords(from: number, dir: 1 | -1): Promise<number | null> {
-    const b = book.value;
-    if (!b) return null;
-    for (let i = from; i >= 0 && i < b.sectionCount; i += dir) {
-      if (await hasContent(b, i)) return i;
-    }
-    return null;
-  }
-
-  /** Whether a section has a word the word-by-word mode stops at; found on an inert copy, so that nothing on screen changes. */
-  async function hasStop(b: Book, index: number, includeKnown: boolean): Promise<boolean> {
-    const lang = language;
-    const copy = document.implementation.createHTMLDocument('').createElement('div');
-    copy.innerHTML = (await b.section(index)).html;
-    let found = false;
-    for (const run of wordRuns(copy)) {
-      markRun(run, lang, (word) => vocabulary.level(lang, word), (span) => {
-        if (stopsAt(span, includeKnown)) found = true;
-      });
-      if (found) return true;
-    }
-    return false;
-  }
-
-  /** The first section from index `from` on, in direction dir, with a word to stop at, or null. */
-  async function sectionWithStop(from: number, dir: 1 | -1, includeKnown: boolean): Promise<number | null> {
-    const b = book.value;
-    let index = await sectionWithWords(from, dir);
-    while (b && index !== null) {
-      if (await hasStop(b, index, includeKnown)) return index;
-      index = await sectionWithWords(index + dir, dir);
-    }
-    return null;
   }
 
   /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */
@@ -1459,7 +1409,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
     startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
     end.textContent = goOnLabel(b, null, noun, backward);
-    const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
+    const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
     end.textContent = goOnLabel(b, next, noun, backward);
     start.hidden = previous === null;
@@ -1635,7 +1585,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    */
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
-    const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
+    const loading = show(search.withWords(sectionIndex.value + dir, dir), arrival).then(() => {});
     stepping = loading;
     const done = () => {
       if (stepping === loading) stepping = null;
@@ -1781,13 +1731,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         busy.value = true;
       });
       language = newLanguage;
-      hasContentCache = new Map();
+      search.forget();
       lastTapped = null;
       measuring?.abort();
       measuring = null;
       sectionLengths.value = null;
       if (at) await showPlace(at);
-      else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
+      else await show(search.withWords(0, 1).then((index) => index ?? 0), 'top');
       // Measured after the book is shown, so that the first section is not kept waiting.
       if (book.value === newBook && !sectionLengths.value && !measuring) measureText(newBook);
     },
@@ -1819,7 +1769,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     setLanguage(newLanguage) {
       language = newLanguage;
-      hasContentCache = new Map();
+      search.forget();
       if (!mounted || !shown) return;
       // The spans are replaced, so a remembered tap would point at nothing.
       lastTapped = null;
@@ -2140,7 +2090,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const inSection = stopFrom(around.part + dir, dir, includeKnown);
       if (inSection) return inSection;
       // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
-      const target = sectionWithStop(sectionIndex.value + dir, dir, includeKnown);
+      const target = search.withStop(sectionIndex.value + dir, dir, includeKnown);
       const shownNow = await readOn(() => show(target, dir === 1 ? 'top' : 'bottom'));
       if (!shownNow || !mounted) return null;
       settle();
