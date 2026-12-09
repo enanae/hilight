@@ -32,14 +32,16 @@ import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { KNOWN, UNKNOWN, type Book, type DictionaryEntry, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
-  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, shelfIdHolding, type ShelfBook } from '../vocab/db';
+import { carriedPlace, editionOfBook, ownPlace, type CarriedPlace } from './edition-places';
+import { placeText } from './editions';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { storyProgress } from './story-range';
 import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
-import { reportStorageProblem } from '../storage';
+import { onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -53,7 +55,7 @@ import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { joinSameWords } from './join-words';
 import { ask } from './requests';
-import { changesSinceBackup, countChanges, remindIfDue } from './backup-reminder';
+import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
 import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
@@ -73,6 +75,7 @@ import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
 import { matchingAt } from './forms-apart';
 import {
+  actionToast,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -94,11 +97,11 @@ import {
   referenceSplit,
   rememberBookLanguage,
   rememberedLanguage,
-  rememberedPosition,
   rememberPosition,
   dismissToast,
   showError,
   showNotice,
+  languageName,
   showUndo,
   showWordsChanged,
   toasts,
@@ -384,12 +387,24 @@ const defining = computed(() => definition.value !== null);
 const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
-// Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
-// last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
-// A change another tab stored is counted there (the tallies are shared).
-vocabulary.subscribe(({ entries, moved, merged, elsewhere }) => {
+// Every change to the words here counts toward "changed since your last backup", words taken from another backup too:
+// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before
+// its first change, and a change that puts both back (an undo) takes it off the count again (R22, stefan-2). Only
+// levels moved to their dictionary form are not new words. A change another tab stored is counted there (the tallies
+// are shared).
+vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewhere }) => {
   if (moved || merged || elsewhere) return;
-  countChanges(entries.length, reminderBusy, backUpNow);
+  const was = new Map((before ?? []).map((b) => [b.word, b]));
+  countWordChanges(
+    lang,
+    entries.map(({ word, level }) => {
+      const b = was.get(word);
+      const after = { level, ...(level !== 0 && { changed: vocabulary.changedAt(lang, word) }) };
+      return b ? { word, before: { level: b.level, ...(b.changed !== undefined && { changed: b.changed }) }, after } : { word, after };
+    }),
+    reminderBusy,
+    backUpNow,
+  );
   // Once, with no backup yet, the next chapter end says where the words are kept (motion round 12, 1B).
   if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
 });
@@ -400,9 +415,10 @@ vocabulary.subscribe(({ entries, elsewhere }) => {
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 
-vocabulary.subscribe(({ language: lang, moved, merged }) => {
+vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // A form's place in practice goes with its level, unless the dictionary form has one of its own.
   if (moved && moved.length > 0) moveRecords(lang, moved);
+  if (joined && moved && moved.length > 0) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
   // Placeholder text, for the writer.
@@ -414,12 +430,13 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
       : `Forms of ${formatCount(n)} words had different levels. Each word now has ${which}.`;
   // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card (MA4), not over the round.
   const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
-  const undo = undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier })));
+  const earlier = merged.map(({ word, earlier, earlierChanged }) => ({ word, level: earlier, ...(earlierChanged !== undefined && { changed: earlierChanged }) }));
+  const undo = undoSet(vocabulary, lang, earlier);
   // Kept in Changes too, where it can be undone for 30 days (story KW4).
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelOf = new Map(merged.map((m) => [m.word, m.level]));
-  const recorded = recordChange(lang, cause, merged.map(({ word, earlier }) => ({ word, level: earlier })), (word) => levelOf.get(word) ?? 0);
+  const recorded = recordChange(lang, cause, earlier, (word) => levelOf.get(word) ?? 0);
   showUndo(message, async () => {
     const back = await undo();
     const id = await recorded;
@@ -427,6 +444,25 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
     return back;
   }, onCard);
 });
+/**
+ * Saved forms joined under their dictionary form all at once (the table of forms came into use when a book opened):
+ * said once, with one example, and kept under Backups, Recent changes, where the forms are listed (R22 hana-1, lucia-2,
+ * mats-5, priya-3: the count of words went down with no word, and readers thought words were lost). Nothing to undo:
+ * the forms had one level, and a form and its dictionary form are one word.
+ */
+function sayJoined(lang: string, moved: readonly { from: string; to: string }[]): void {
+  const n = moved.length;
+  const [first] = moved;
+  if (!first) return;
+  const level = vocabulary.level(lang, first.to);
+  void recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from }) => ({ word: from, level })), () => 0);
+  const message =
+    n === 1
+      ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
+      : `${formatCount(n)} of your saved ${languageName(lang)} words are forms of other words, such as ${first.from} of ${first.to}. Each is now listed under its dictionary form and counted once.`;
+  showNotice(message, 'You can see them in Backups, under Recent changes.');
+}
+
 // The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
 // it is about the page left behind, and would cover the bottom of the place's own buttons.
 let shownModal: typeof modal.value = null;
@@ -486,8 +522,11 @@ export async function loadVocabulary(): Promise<void> {
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
-  if (key) rememberBookLanguage(key, code);
-  else learningLanguage.value = code;
+  if (key) {
+    rememberBookLanguage(key, code);
+    // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
+    refreshShelf();
+  } else learningLanguage.value = code;
   await switchLanguage(code);
   if (book) {
     offerAnalyser(code);
@@ -570,6 +609,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   let keptOnShelf: (kept: boolean) => void = () => {};
   let firstOpen: AsRead | null = null;
   let openedIn: string | null = null;
+  let carried: CarriedPlace | null = null;
   try {
     if (language) rememberLanguageOnce(book, language);
     const choice = await bookLanguage(book);
@@ -583,12 +623,16 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
       if (overtaken()) return;
     }
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
+    // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
     const key = bookKey(book);
-    const remembered = key === null ? null : rememberedPosition(key);
-    const start = remembered ? null : await findStoryStart(book, lang);
+    const keptId = key === null ? null : await shelfIdHolding(key, file).catch(() => null);
+    const own = key === null ? null : await ownPlace(book, key, keptId);
+    const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
+    carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
+    const start = remembered || carried?.at ? null : await findStoryStart(book, lang);
     if (overtaken()) return;
-    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined;
-    firstOpen = remembered ? null : { language: lang, source: choice.source, tag: book.language, start };
+    at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
+    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     await showBook(book, at);
@@ -603,9 +647,34 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
+  if (carried) sayOtherEdition(book, carried);
   if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
+}
+
+/**
+ * The book opened is another edition of one read before (R22, graham-1): say so, and whether the place from the other
+ * copy was found in it. When it was not, the chapter of the same name is offered.
+ */
+function sayOtherEdition(book: Book, carried: CarriedPlace): void {
+  const title = titleOf(book);
+  const kept = 'Each copy keeps its own place.';
+  if (carried.at) return showNotice(`Opened where you were in your other copy of ${title}.`, `This file is a different edition of the book. ${kept}`);
+  const missing = `Could not find your place from your other copy of ${title} in this edition.`;
+  const was = carried.from ? `You were in ${carried.from}.` : '';
+  const chapter = carried.chapter;
+  if (!chapter?.location) return showNotice(missing, [was, `This copy opened at its start. ${kept}`].filter(Boolean).join(' '));
+  const location = chapter.location;
+  actionToast.value = {
+    message: missing,
+    detail: `${was} In this edition it is ${chapter.label.trim()}.`.trim(),
+    label: 'Go to that chapter',
+    run: () => {
+      if (reader.book.peek() !== book) return;
+      void reader.goTo(location).then(saveReadingPosition);
+    },
+  };
 }
 
 /** Say, in the page's place, why a file did not open and what to do next (story O4). */
@@ -813,11 +882,11 @@ export async function restoreLastBook(): Promise<void> {
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
-async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : rememberedPosition(key)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
@@ -929,10 +998,52 @@ export function saveReadingPosition(): void {
   const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
   const position = kept?.place ?? reader.position();
   const progress = kept ? (kept.progress ?? null) : reader.progress.value;
-  saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});
+  // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
+  const onShelf = openOnShelf.peek();
+  if (onShelf?.book === book) {
+    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset, onShelf.id) };
+    void writePlace();
+  }
   const key = bookKey(book);
-  if (key) rememberPosition(key, position);
+  if (key) rememberPosition(key, position, { edition: editionOfBook(book), ...(kept ? {} : textOnScreen()) });
 }
+
+/** The text at the top of the screen and its chapter, kept with the place to find it in another edition (R22, graham-1). */
+function textOnScreen(): { sentence?: string; chapter?: string } {
+  // Optional: the tests' stand-ins for the reader may not have them.
+  const first = reader.firstWordOnScreen?.() ?? null;
+  const chapter = reader.partLabel?.peek()?.trim() || undefined;
+  if (!first) return chapter ? { chapter } : {};
+  const range = first.ownerDocument.createRange();
+  range.setStartBefore(first);
+  range.setEndAfter(blockOf(first));
+  const sentence = placeText(range.toString()) || undefined;
+  return { ...(sentence && { sentence }), ...(chapter && { chapter }) };
+}
+
+/** The open book's place, until it is stored: a place that could not be stored is written again once there is room (R22 mats-1). */
+let placeWaiting: { book: Book; write: () => Promise<void> } | null = null;
+
+/** Store the waiting place; true when nothing waits any more. */
+async function writePlace(): Promise<boolean> {
+  const waiting = placeWaiting;
+  if (!waiting) return true;
+  // Another book is open now: its own place is written as it is read.
+  if (reader.book.peek() !== waiting.book) {
+    placeWaiting = null;
+    return true;
+  }
+  try {
+    await waiting.write();
+  } catch (error) {
+    saveFailed('place', error);
+    return false;
+  }
+  if (placeWaiting === waiting) placeWaiting = null;
+  storedOnce();
+  return true;
+}
+onRetrySaving(writePlace);
 
 // ─── Words ───────────────────────────────────────────────────────────
 

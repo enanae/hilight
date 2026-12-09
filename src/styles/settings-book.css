@@ -1722,3 +1722,41 @@ p.help-card-text {
 .step-sample-choice.right {
   outline: 1.5px solid var(--known);
 }
+
+/* Space on this device (R22 mats-2): what HiLight keeps, biggest first, each with its size and Remove where it can go. */
+.space-warning {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+.space-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.space-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.space-part-text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+}
+.space-part-name {
+  overflow-wrap: anywhere;
+}
+.space-part-size {
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.space-part-confirm {
+  display: inline-flex;
+  gap: var(--gap-buttons);
+}

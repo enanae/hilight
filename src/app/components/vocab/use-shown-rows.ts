@@ -7,7 +7,7 @@ import { useMemo, useRef } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Book, Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
-import { vocabulary } from '../../../vocab/vocabulary';
+import { levelOrder, vocabulary } from '../../../vocab/vocabulary';
 import { lastChangeDates } from '../../../diary/sittings';
 import { sittings } from '../../diary';
 
@@ -63,9 +63,14 @@ export function useShownRows(open: boolean, book: Book | null, lang: string, see
   return { dateOf, neverMarked, forget, diaryDates };
 }
 
-/** A row's level: its dictionary form's, else the first of its forms that has one. */
+/**
+ * A row's level: its dictionary form's, else the level furthest along among its forms, as every count of the
+ * reader's words takes it (src/vocab/word-count.ts), so that the level totals add up to the words listed (R22 hana-2).
+ */
 export function groupLevel(language: string, group: WordGroup): Level {
   const own = vocabulary.level(language, group.key);
   if (own !== 0 || group.words.some((w) => w.word === group.key)) return own;
-  return group.words.find((w) => w.level !== 0)?.level ?? 0;
+  let best: Level = 0;
+  for (const { level } of group.words) if (level !== 0 && (best === 0 || levelOrder(level) > levelOrder(best))) best = level;
+  return best;
 }

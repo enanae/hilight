@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
-import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
+import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
@@ -66,6 +66,7 @@ import { copySavedVersion } from '../backup-reminder';
 import { openCopies } from '../copies';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
+import { savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
@@ -303,14 +304,16 @@ export function VocabPanel(): JSX.Element {
   const foldedQuery = searchFold(search, lang);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
-    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
-    const known = new Map(lemmas);
+    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them. The reader's
+    // own list (no book) is grouped by them alone: each row is one word as every count of the reader's words counts it
+    // (src/vocab/word-count.ts), so that "Search 855 words" and the level totals agree (R22 hana-2, lucia-2).
+    const known = new Map(bookMode ? lemmas : []);
     for (const w of words) {
       const key = vocabulary.levelWord(lang, w.word);
       if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
     }
     return groupWords(words, known, undefined, lang);
-  }, [words, lemmas, lang]);
+  }, [words, lemmas, lang, bookMode]);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   // Each word by the search fold, worked out once and kept for the language (a row's forms change as dictionary forms
@@ -340,14 +343,18 @@ export function VocabPanel(): JSX.Element {
     })();
     return () => void (live = false);
   }, [open, allGroups, folds]);
+  // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
+  // skole): the row of the word whose level it shows.
+  const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
+  const byForm = (group: WordGroup) => queryKey !== null && queryKey !== query && group.key === queryKey;
   const matchesText = (group: WordGroup) =>
     (!query && !noteQuery) ||
-    (query !== '' && foldsOfRow(group).some((folded) => folded.includes(foldedQuery))) ||
+    (query !== '' && (byForm(group) || foldsOfRow(group).some((folded) => folded.includes(foldedQuery)))) ||
     (noteQuery !== '' && rowWords(group).some(noteMatches));
   // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
   const spellingRank = (group: WordGroup): number | undefined => {
     if (query === '' || foldedQuery === '') return undefined;
-    let best: number | undefined;
+    let best: number | undefined = byForm(group) ? 0 : undefined;
     for (const folded of foldsOfRow(group)) {
       const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
       if (rank !== undefined && (best === undefined || rank < best)) best = rank;
@@ -747,7 +754,8 @@ export function VocabPanel(): JSX.Element {
   // With a book open the search looks through every word of the book, the ones never marked too, and the field says
   // so, with no count: "Search 7,745 words" beside about 3,900 saved read as a count of the reader's words, and the
   // book's count does not fit a phone's field beside its name (R21).
-  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
+  // Words at no level (a note kept on a word set back to Unknown) are listed but are not the reader's saved words.
+  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
   const searchHint =
@@ -873,7 +881,7 @@ export function VocabPanel(): JSX.Element {
           markedSaid={markedFilter === null ? null : MARKED_SAID[markedFilter]}
           notesOnly={notesOnly}
           level={filter === 'all' ? null : filter}
-          levelCount={() => (filter === 'all' ? 0 : levelTotal(config, showingPhrases ? savedPhrases : vocabulary.saved(lang), filter))}
+          levelCount={() => (filter === 'all' ? 0 : showingPhrases ? levelTotal(config, savedPhrases, filter) : (savedWordCount(lang, config).byLevel.get(filter) ?? 0))}
           phrasesFound={phrasesFound}
           search={search}
           bySentence={view.bySentence}

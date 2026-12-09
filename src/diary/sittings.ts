@@ -16,12 +16,14 @@
  * marked, so that they can be looked over later. How many times a word was met
  * and looked up across sittings is worked out from these (metIn).
  *
- * Stored as JSON under one localStorage key, newest sittings last, at most
- * MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
+ * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so
+ * that reads are synchronous; before R22 as JSON under one localStorage key,
+ * which is moved there once (loadSittings). At most MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
  * MAX_PHRASES phrases and MAX_BULK notes of at most MAX_PASSED words each.
  */
 import { searchFold } from '../text/word-key';
-import { readStored, writeStored } from '../storage';
+import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
+import { getSittings, writeSittingRows } from './db';
 import { isStoredLevel, type Level } from '../types';
 
 export const DIARY_KEY = 'hilight-diary';
@@ -43,6 +45,8 @@ export interface DiaryWord {
   word: string;
   looked?: true;
   from?: Level;
+  /** When `from` was set, when known: undoing the sitting's marks puts that date back too. */
+  fromAt?: number;
   to?: Level;
 }
 
@@ -119,13 +123,15 @@ export function withLookup(sitting: Sitting, word: string): Sitting {
  * The sitting with a change of `word`'s level noted: the first change keeps its `from`, the last its `to`. A word
  * changed back to where it was and never looked up leaves the sitting.
  */
-export function withLevel(sitting: Sitting, word: string, from: Level, to: Level): Sitting {
+export function withLevel(sitting: Sitting, word: string, from: Level, to: Level, fromAt?: number): Sitting {
   const words = [...sitting.words];
   const at = words.findIndex((w) => w.word === word);
   const before = at >= 0 ? words[at]! : null;
-  const start = before?.from ?? from;
+  const first = before?.from === undefined;
+  const start = first ? from : before.from!;
+  const startAt = first ? fromAt : before.fromAt;
   const next: DiaryWord = { word, ...(before?.looked && { looked: true as const }) };
-  if (start !== to) Object.assign(next, { from: start, to });
+  if (start !== to) Object.assign(next, { from: start, ...(startAt !== undefined && { fromAt: startAt }), to });
   if (!next.looked && next.from === undefined) {
     if (at >= 0) words.splice(at, 1);
   } else if (at >= 0) words[at] = next;
@@ -134,8 +140,10 @@ export function withLevel(sitting: Sitting, word: string, from: Level, to: Level
 }
 
 /** The words whose level the sitting changed, and the level each goes back to. */
-export function marksOf(sitting: Sitting): { word: string; from: Level; to: Level }[] {
-  return sitting.words.flatMap((w) => (w.from !== undefined && w.to !== undefined ? [{ word: w.word, from: w.from, to: w.to }] : []));
+export function marksOf(sitting: Sitting): { word: string; from: Level; fromAt?: number; to: Level }[] {
+  return sitting.words.flatMap((w) =>
+    w.from !== undefined && w.to !== undefined ? [{ word: w.word, from: w.from, ...(w.fromAt !== undefined && { fromAt: w.fromAt }), to: w.to }] : [],
+  );
 }
 
 /** The sitting after its marks were undone: each word keeps only its lookup. */
@@ -261,7 +269,10 @@ function cleanWord(value: unknown): DiaryWord | undefined {
   if (typeof w !== 'object' || w === null || typeof w.word !== 'string' || w.word === '') return undefined;
   const word: DiaryWord = { word: w.word };
   if (w.looked === true) word.looked = true;
-  if (isLevel(w.from) && isLevel(w.to) && w.from !== w.to) Object.assign(word, { from: w.from, to: w.to });
+  if (isLevel(w.from) && isLevel(w.to) && w.from !== w.to) {
+    const fromAt = Number.isSafeInteger(w.fromAt) && (w.fromAt as number) > 0 ? (w.fromAt as number) : undefined;
+    Object.assign(word, { from: w.from, ...(fromAt !== undefined && { fromAt }), to: w.to });
+  }
   return word.looked || word.from !== undefined ? word : undefined;
 }
 
@@ -318,16 +329,103 @@ export function cleanSittings(value: unknown): Sitting[] {
     .slice(-MAX_SITTINGS);
 }
 
-export function readSittings(): Sitting[] {
+/** The sittings held in memory: the stored ones once loadSittings has read them, with every change since. */
+let held: Sitting[] | null = null;
+/** The sittings as last written to the database, by id: a write puts only those that changed (each change makes a new object). */
+let written = new Map<string, Sitting>();
+let loading: Promise<Sitting[]> | null = null;
+let loaded = false;
+
+/** The localStorage copy kept before R22 (or put there by an older version since), or null. */
+function legacySittings(): Sitting[] | null {
+  const raw = readStored(DIARY_KEY);
+  if (raw === null) return null;
   try {
-    return cleanSittings(JSON.parse(readStored(DIARY_KEY) ?? '[]'));
+    return cleanSittings(JSON.parse(raw));
   } catch {
     return [];
   }
 }
 
+/** Every sitting kept, oldest first: what is held in memory, or, before the diary is loaded, the old localStorage copy. */
+export function readSittings(): Sitting[] {
+  return held ?? legacySittings() ?? [];
+}
+
+/**
+ * Read the diary from the database, once: with the old localStorage copy moved in (its sittings win, as it was written
+ * last by whatever wrote it) and with the changes made before the read on top. The localStorage copy is removed once
+ * the database holds it.
+ */
+export function loadSittings(): Promise<Sitting[]> {
+  loading ??= (async () => {
+    const legacy = legacySittings();
+    let stored: Sitting[] = [];
+    try {
+      stored = cleanSittings(await getSittings());
+      written = new Map(stored.map((s) => [s.id, s]));
+    } catch {
+      // No database: the diary goes on in memory, and its writes say they failed.
+    }
+    // What was written while the database was read (held from the start's localStorage copy, or a sitting begun since).
+    const before = held;
+    const byId = new Map(stored.map((s) => [s.id, s]));
+    for (const s of legacy ?? []) byId.set(s.id, s);
+    for (const s of before ?? []) byId.set(s.id, s);
+    held = [...byId.values()].sort((a, b) => a.start - b.start).slice(-MAX_SITTINGS);
+    loaded = true;
+    if (await writeHeld()) {
+      if (legacy !== null) removeStored(DIARY_KEY);
+    }
+    return held;
+  })();
+  return loading;
+}
+
+/** Keep the sittings (in memory at once, in the database after); a write that fails is said and tried again (storage.ts). */
 export function writeSittings(sittings: readonly Sitting[]): void {
-  writeStored(DIARY_KEY, JSON.stringify(sittings.slice(-MAX_SITTINGS)));
+  held = sittings.slice(-MAX_SITTINGS);
+  // Before the diary is read, its changes wait and are written with what is stored (loadSittings).
+  if (!loaded) {
+    void loadSittings();
+    return;
+  }
+  void writeHeld();
+}
+
+let writing: Promise<boolean> = Promise.resolve(true);
+
+/** Write what changed since the last write, one write at a time; true once the database holds what is in memory. */
+function writeHeld(): Promise<boolean> {
+  writing = writing.then(async () => {
+    const now = held ?? [];
+    const ids = new Set(now.map((s) => s.id));
+    const put = now.filter((s) => written.get(s.id) !== s);
+    const removed = [...written.keys()].filter((id) => !ids.has(id));
+    if (put.length === 0 && removed.length === 0) return true;
+    try {
+      await writeSittingRows(put, removed);
+    } catch (error) {
+      saveFailed('diary', error);
+      return false;
+    }
+    for (const s of put) written.set(s.id, s);
+    for (const id of removed) written.delete(id);
+    storedOnce();
+    return true;
+  });
+  return writing;
+}
+
+onRetrySaving(() => (loaded ? writeHeld() : Promise.resolve(true)));
+
+/** For tests: forget what is held, as a new page would. */
+export function forgetHeldSittings(): void {
+  held = null;
+  written = new Map();
+  loading = null;
+  loaded = false;
+  writing = Promise.resolve(true);
 }
 
 /** A restored list merged into the stored one, sitting by sitting: the one that ended later wins. */

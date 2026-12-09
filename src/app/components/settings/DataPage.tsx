@@ -22,9 +22,10 @@ import { LANGUAGES, analyserDownloaded, language, languageName } from '../../sta
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';
 import { openBookWords } from '../../book-words';
-import { showUndo, vocabularyVersion } from '../../state';
+import { levels, showUndo, vocabularyVersion } from '../../state';
 import { formatCount } from '../../format';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { savedWordCount } from '../../../vocab/word-count';
 import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
 import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
@@ -35,6 +36,7 @@ import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
 import { wifiHint } from './DictionaryChoices';
 import { WhereDataGoes } from './WhereDataGoes';
+import { freePart, nearlyFull, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
 
 export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Element {
   const dictionary = usesOwnDictionary(language.value) ? 'your dictionary' : 'Wiktionary';
@@ -77,9 +79,68 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
         <TickRow label="Include my notes in backups" checked={backupNotes.value} onChange={(on) => (backupNotes.value = on)} />
         <TickRow label="Include my reading times in backups" checked={backupTimes.value} onChange={(on) => (backupTimes.value = on)} />
       </CardSection>
+      <SpaceCard />
       <ForgetCard />
       <DeleteEverythingCard />
     </div>
+  );
+}
+
+/**
+ * Space on this device (R22 mats-2): how much HiLight keeps and how much more fits, a warning when it is nearly full,
+ * and what takes the room, biggest first, with Remove on the parts that can go safely (a book's file, the older
+ * entries of the reading diary, an older copy of the words). Removing one saves at once whatever waited for room.
+ */
+function SpaceCard(): JSX.Element {
+  const [use, setUse] = useState<SpaceUse | null>(null);
+  const [parts, setParts] = useState<SpacePart[] | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const refresh = () => {
+    void spaceUse().then(setUse);
+    void spaceParts().then(setParts);
+  };
+  useEffect(refresh, []);
+  const noun = deviceNoun();
+  const free = async (part: SpacePart) => {
+    setConfirming(null);
+    await freePart(part);
+    refresh();
+  };
+  return (
+    <CardSection title={`Space on this ${noun}`}>
+      <div class="settings-row-block space-card">
+        {use && <p class="settings-row-hint space-summary">{`HiLight keeps ${sizeText(use.usage)} on this ${noun}. About ${sizeText(Math.max(0, use.quota - use.usage))} more fits.`}</p>}
+        {nearlyFull(use) && <p class="space-warning">{`This ${noun} is nearly full. Remove something below to make room, or HiLight may soon be unable to save your changes.`}</p>}
+        {parts === null ? null : parts.length === 0 ? (
+          <p class="settings-row-hint">No books, reading diary or notes are kept yet.</p>
+        ) : (
+          <ul class="space-parts">
+            {parts.map((part) => (
+              <li key={part.key} class="space-part">
+                <span class="space-part-text">
+                  <span class="space-part-name">{part.name}</span>
+                  <span class="settings-row-hint">{part.hint}</span>
+                </span>
+                <span class="space-part-size">{sizeText(part.bytes)}</span>
+                {part.free &&
+                  (confirming === part.key ? (
+                    <span class="space-part-confirm">
+                      <SmallAction danger label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => void free(part)}>
+                        {part.freeLabel ?? 'Remove'}
+                      </SmallAction>
+                      <SmallAction onClick={() => setConfirming(null)}>Keep</SmallAction>
+                    </span>
+                  ) : (
+                    <SmallAction label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => setConfirming(part.key)}>
+                      {part.freeLabel ?? 'Remove'}
+                    </SmallAction>
+                  ))}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </CardSection>
   );
 }
 
@@ -193,6 +254,7 @@ interface Stored {
 const MB = 1e6;
 
 function sizeText(bytes: number): string {
+  if (bytes < 0.1 * MB) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
   return bytes >= 10 * MB ? `${Math.round(bytes / MB)} MB` : `${(bytes / MB).toFixed(1)} MB`;
 }
 
@@ -478,7 +540,8 @@ function ForgetCard(): JSX.Element {
   // Read so that the counts and buttons follow every change of level.
   void vocabularyVersion.value;
   const bookWords = openBookWords();
-  const saved = vocabulary.saved(lang).length;
+  // Counted as Vocabulary counts them (src/vocab/word-count.ts).
+  const saved = savedWordCount(lang, levels.value).total;
   const forget = async (inBook: ReadonlySet<string> | null) => {
     setConfirming(false);
     const entries = vocabulary

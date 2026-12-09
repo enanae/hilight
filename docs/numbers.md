@@ -30,6 +30,17 @@ changes meaning.
    in Korean, Japanese and Chinese. Sittings from before 7 Dec 2026 have no count of words read and are left out.
    Code: `src/diary/look-ups.ts`, counting in `src/app/reading-tracker.ts`.
 
+8. **The reader's words** (R22): every place that counts the saved words of a language (Vocabulary's search field,
+   its level buttons and level totals, the end of Practice, a backup's message, the restore preview, Forget all my
+   words) counts them one way, `savedWordCount` in `src/vocab/word-count.ts`: each word once, under the word whose
+   level it shows (its dictionary form where one is known), at that word's level, or, where only its forms are saved
+   at different levels, the one further along. Names are left out. So the levels add up to the whole. When a book's
+   table of forms joins saved forms under their dictionary form, a notice says how many, with one example, and the
+   forms are listed under Backups, Recent changes (no Undo: a form and its dictionary form are one word). A join never
+   lowers a level: forms at different levels stay apart until the reader matches them at a chapter's end.
+9. **Due** (R22): a word is due when it was practised before and its time has come, or it was missed. A word never
+   practised is not due; it comes after the due ones.
+
 ## The list
 
 | Where | What it says | What it counts |
@@ -60,6 +71,8 @@ changes meaning.
 | Book end | "64%" on the bar, "51% on 4 October" at its notch | Same measure as the bottom bar's "% known", now and at the first opening, taken as in Vocabulary (R21 B). |
 | Book end, under "How the words were marked" | "8 words marked while you read it, and 793 with Mark the rest known" | Words of this book given a level since the first opening, one by one and all at once. |
 | Practice, start | "Capítulo III: you know 64% of its text." | As the warm-up. At a chapter's end, and on the next chapter's first page, the very same count of the next chapter as the chapter end, worked out once (`nextChapter` in `src/app/warm-up.ts`; R21 B). |
+| Practice, start (Words due today) | "101 words are due. 450 more you have not practised yet." | Rule 9: the practised words and phrases due now, then those never practised. "All due" takes the due ones; 5, 12 and 20 take the due ones first, then the others. With none due, "All due" is greyed out. |
+| Vocabulary, search field | "Search 855 words" | Rule 8, the words the search finds (all of them with nothing typed). A word typed in full also finds the word it is a form of ("skolen" finds skole). |
 | Practice end, summary | "12 words: 9 right, 3 missed." | Answers in this session. |
 | Practice end (not a warm-up) | "Your words in Norwegian: 111 Known · 40 Learning" | Saved words per level in the language. No bar: it read as "almost done". |
 | Sort end | "40 words sorted", "20 in this round" | Every word sorted since Sort opened; the round apart once there is more than one. "Undo this round" undoes the last round only. |

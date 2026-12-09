@@ -5,11 +5,11 @@
  */
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
-import { shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
+import { setShelfLanguages, shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from './percent';
-import { textLengthsOf } from './state';
+import { rememberedLanguage, textLengthsOf } from './state';
 import { placeShare } from './story-share';
 import type { Strip } from './chapter-strip';
 
@@ -27,9 +27,31 @@ export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
 /** Read the shelf again; a shelf that cannot be read shows as empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
-    (books) => (shelf.value = books),
+    (books) => (shelf.value = withChosenLanguages(books)),
     () => (shelf.value = []),
   );
+}
+
+/**
+ * The shelf with each book in the language the reader chose for it (hilight-book-languages), which wins over the
+ * language the entry was kept in: the epub's tag when the reader changed the language after opening, as
+ * earlier versions left it (R22 ruth-1, a French book tagged "en" put the start page in English). A stored entry
+ * that differs is put right, so that what reads the shelf from storage agrees.
+ */
+function withChosenLanguages(books: readonly ShelfBook[]): ShelfBook[] {
+  const chosen = new Map<string, string>();
+  for (const book of books) {
+    const language = chosenLanguage(book.id);
+    if (language !== null && language !== book.language) chosen.set(book.id, language);
+  }
+  if (chosen.size === 0) return [...books];
+  void setShelfLanguages(chosen).catch(() => {});
+  return books.map((book) => (chosen.has(book.id) ? { ...book, language: chosen.get(book.id)! } : book));
+}
+
+/** The reader's choice for a shelf id: its title and author, or, for a second file of the same title, without its "\n2". */
+function chosenLanguage(id: string): string | null {
+  return rememberedLanguage(id) ?? (/\n\d+$/.test(id) ? rememberedLanguage(id.replace(/\n\d+$/, '')) : null);
 }
 
 /**
@@ -86,4 +108,17 @@ export function shelfStrip(book: ShelfBook): Strip | null {
   const done = new Set(record?.read);
   const finished = shelfFinished(book);
   return { chapters: chapters.length, read: new Set(chapters.flatMap((key, i) => (finished || done.has(key) ? [i] : []))), lit: null };
+}
+
+/**
+ * What tells a shelf book apart from another copy with the same title and author (R22, graham-2: two editions of one
+ * novel were two identical rows): its file's name when the names differ, else the day it was added; null when no other
+ * copy shares its title.
+ */
+export function copyNote(book: ShelfBook, all: readonly ShelfBook[]): string | null {
+  const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+  const others = all.filter((other) => other.id !== book.id && same(other.title, book.title) && same(other.author, book.author));
+  if (others.length === 0) return null;
+  if (others.every((other) => other.name !== book.name)) return book.name.replace(/\.epub$/i, '');
+  return book.firstOpenedAt === undefined ? null : `Added ${new Date(book.firstOpenedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
 }

@@ -90,4 +90,33 @@ describe('changes to many words at once (story KW4)', () => {
     expect(levels.now).toEqual({ casa: 0, gato: 1, luna: 1 });
     expect(await listChanges(T)).toEqual([]);
   });
+
+  it('undo puts back each word\'s earlier date with its level, so it is not a change made today (R22)', async () => {
+    const { createVocabulary } = await import('../src/vocab/vocabulary');
+    const vocab = createVocabulary();
+    const OLD = new Date(2026, 9, 1).getTime();
+    await vocab.set('es', [{ word: 'casa', level: 1, changed: OLD }, { word: 'sol', level: 2 }], { exact: true, dated: true });
+    const previous = await vocab.set('es', [{ word: 'casa', level: 3 }, { word: 'sol', level: 3 }, { word: 'luna', level: 3 }]);
+    const id = await recordChange('es', { kind: 'forget' }, previous, (w) => vocab.level('es', w), T);
+    const [record] = await listChanges(T);
+    expect(record!.id).toBe(id);
+    expect(record!.words).toEqual([
+      { word: 'casa', before: 1, changed: OLD, after: 3 },
+      { word: 'sol', before: 2, after: 3 },
+      { word: 'luna', before: 0, after: 3 },
+    ]);
+    expect(await undoChange(record!, vocab)).toBe(3);
+    expect(vocab.saved('es')).toEqual([{ word: 'casa', level: 1 }, { word: 'sol', level: 2 }]);
+    expect(vocab.changedAt('es', 'casa')).toBe(OLD);
+    // It had no date before: it has none again, not today's.
+    expect(vocab.changedAt('es', 'sol')).toBeUndefined();
+  });
+
+  it('pages turned twice keep the date from before the first time', async () => {
+    const a = await recordChange('es', { kind: 'read-past', book: 'M' }, [{ word: 'casa', level: 1, changed: 5 }], () => 2, T);
+    await recordChange('es', { kind: 'read-past', book: 'M' }, [{ word: 'casa', level: 2, changed: T }], () => 3, T + 1000);
+    const [record] = await listChanges(T + 1000);
+    expect(record!.id).toBe(a);
+    expect(record!.words).toEqual([{ word: 'casa', before: 1, changed: 5, after: 3 }]);
+  });
 });

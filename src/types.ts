@@ -44,6 +44,8 @@ export interface LevelMerge {
   level: Level;
   /** The other level, which an undo gives the word: the other one set last, else the one furthest back. */
   earlier: Level;
+  /** When `earlier` was set, when known: an undo puts that date back too. */
+  earlierChanged?: number;
   /** The printed forms whose levels moved to it. */
   forms: string[];
   /** How the level kept was chosen: the reader set it last ('set'), or none was set and it is further along. */
@@ -55,16 +57,23 @@ export interface VocabChange {
   language: string;
   /** The stored rows that changed, with their new levels (0: no row any more). */
   entries: WordLevel[];
-  /** From a set() call: the same rows with the levels they had before it (the reading diary keeps both). */
-  before?: WordLevel[];
+  /** From a set() call (or rows added from a backup): the same rows with the levels they had before it, each with its date when known (the reading diary keeps both). */
+  before?: (WordLevel & { changed?: number })[];
   /** Other words whose shown level may have changed: printed forms that show a changed word's level. Read it with level(). */
   forms?: string[];
   /** Printed forms whose levels moved to their dictionary form. */
   moved?: { from: string; to: string }[];
+  /**
+   * The moves came from tidying the language's saved words as a whole (its words read, or its table of forms came into
+   * use when a book of it opened), not from one word met while reading: the app says so once (R22 hana-1).
+   */
+  joined?: boolean;
   /** Words whose forms had different levels when they were joined: the app offers one undo. */
   merged?: LevelMerge[];
   /** Any word's shown level may have changed (a table of forms came or went): show every word again. */
   all?: boolean;
+  /** Rows taken from a backup or word list (importRows), not set by the reader: the reading diary leaves them out. */
+  imported?: boolean;
   /** Stored by another tab of the app (vocabulary.ts): shown here, but counted and noted where it was made. */
   elsewhere?: boolean;
 }

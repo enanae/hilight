@@ -41,14 +41,14 @@ async function lookUpAndMark(page, level = 'Learning', nth = 0) {
 }
 
 /** The diary kept on the device. */
-const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]'));
+const stored = (page) => page.evaluate(async () => (await window.__e2e.diary()));
 
 export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   const page = await openSpanish(ctx);
   // A lookup and a level set while reading go on the sitting under way.
   await lookUpAndMark(page, 'Learning', 0);
   await lookUpAndMark(page, 'Known', 0);
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.length >= 2), { message: 'the sitting kept with its words' });
+  await page.waitFor(async () => (await window.__e2e.diary()).some((s) => s.words.length >= 2), { message: 'the sitting kept with its words' });
   const [sitting] = await stored(page);
   assert.equal(sitting.title.length > 0, true, 'the sitting names its book');
   assert.ok(sitting.words.some((w) => w.looked), 'the lookup is on the sitting');
@@ -96,7 +96,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
 export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
   const page = await openSpanish(ctx);
   const word = await lookUpAndMark(page, 'Known', 0);
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.some((x) => x.from !== undefined)), { message: 'the mark on the sitting' });
+  await page.waitFor(async () => (await window.__e2e.diary()).some((s) => s.words.some((x) => x.from !== undefined)), { message: 'the mark on the sitting' });
   await page.openPlace('History');
   await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
@@ -114,13 +114,26 @@ export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
 
 export async function phoneLastTimeAfterALongGap(ctx) {
   const page = await openSpanish(ctx);
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').length > 0, { message: 'a sitting under way' });
+  await page.waitFor(async () => (await window.__e2e.diary()).length > 0, { message: 'a sitting under way' });
   // A sitting with this book that ended three weeks ago.
-  await page.evaluate(() => {
-    const kept = JSON.parse(localStorage.getItem('hilight-diary') ?? '[]');
+  await page.evaluate(async () => {
+    const kept = await window.__e2e.diary();
     const book = kept[0]?.book;
     const end = Date.now() - 21 * 86_400_000;
     const old = { id: 'old', language: 'es', book, title: kept[0]?.title ?? '', start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
+    // The diary is in IndexedDB (R22): it is emptied there, and the old sitting put where an older version kept it,
+    // which the next start moves in.
+    await new Promise((resolve) => {
+      const open = indexedDB.open('hilight-diary');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('sittings', 'readwrite');
+        tx.objectStore('sittings').clear();
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+    });
     localStorage.setItem('hilight-diary', JSON.stringify([old]));
   });
   await page.settled({ atLeast: 200 });
@@ -221,7 +234,7 @@ export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the definition of ${looked}` });
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
-  await page.waitFor((w) => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.words.some((x) => x.word === w && x.looked), { message: 'the lookup noted in History' }, looked);
+  await page.waitFor(async (w) => (await window.__e2e.diary()).at(-1)?.words.some((x) => x.word === w && x.looked), { message: 'the lookup noted in History' }, looked);
   // The next word: the one looked up is still the first without a level.
   const marked = await lookUpAndMark(page, 'Learning', 1);
   await page.evaluate(() => {
@@ -250,8 +263,8 @@ export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
  */
 export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   const page = await openSpanish(ctx);
-  const sittingOf = () => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1) ?? null);
-  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words on screen noted as passed' });
+  const sittingOf = () => page.evaluate(async () => (await window.__e2e.diary()).at(-1) ?? null);
+  await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.passed?.length ?? 0) > 0, { message: 'the words on screen noted as passed' });
   const first = await sittingOf();
   const onScreen = await page.evaluate(() => {
     const h = window.__e2e;
@@ -276,13 +289,13 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
-  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 1, { message: 'the note of the marks' });
+  await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.bulk?.length ?? 0) === 1, { message: 'the note of the marks' });
   const note = (await sittingOf()).bulk[0];
   assert.equal(note.level, 2);
   assert.ok(note.words.length > 0 && typeof note.at === 'number', 'the note keeps its words and time');
   // Undo sits in the chapter end's card, where Mark Known was pressed (round A, MA4).
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo in the card' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo').click());
-  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
+  await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
   await page.close();
 }

@@ -11,8 +11,8 @@ export const knownDefects = {};
 
 /** The words of the reading diary's latest session that it counts as looked up. */
 function lookedUp(page) {
-  return page.evaluate(() => {
-    const all = JSON.parse(localStorage.getItem('hilight-diary') ?? '[]');
+  return page.evaluate(async () => {
+    const all = await window.__e2e.diary();
     return (all.at(-1)?.words ?? []).filter((w) => w.looked).map((w) => w.word);
   });
 }
@@ -99,7 +99,7 @@ export async function aTapOnAWordInTheDiaryDoesWhatItDoesInTheBook(ctx) {
   await page.clickButton('Learning', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa set to Learning' });
   await page.key('Escape');
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.some((w) => w.word === 'casa')), { message: 'casa in the diary' });
+  await page.waitFor(async () => (await window.__e2e.diary()).some((s) => s.words.some((w) => w.word === 'casa')), { message: 'casa in the diary' });
 
   const openWordInDiary = async () => {
     await page.openPlace('History');

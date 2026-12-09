@@ -22,8 +22,8 @@ import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { choosesIn } from '../../practice/choose';
-import { answerAtStep, answerCard, answeredToday, counts, dueWords, isDue, isReturn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { practicePhrases, sessionSize, sizeCount, type PracticeSize } from '../../practice/settings';
+import { answerAtStep, answerCard, answeredToday, counts, dueAgain, dueWords, isDue, neverPractised, isReturn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { practicePhrases, sessionSize, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -140,13 +140,23 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const withPhrases = practicePhrases.value !== 'off';
 
   // Words due today: the practised words and phrases due now, the longest waiting first, in turn.
-  const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, vocabulary.levelWord(lang, word)));
+  // The level the word shows in the book: a form kept apart from its dictionary form shows its own (R22 hana-5: "vokst",
+  // Learning, was drawn Unknown, the level of "vokse", which has no row of its own).
+  const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, word));
   const wordRecords = useMemo(() => records(lang), [lang, answers, run === null]);
   const phraseRecords = useMemo(() => records(lang, PHRASE_PRACTICE_KEY), [lang, answers, run === null]);
-  const anyItems = (): string[] => {
+  // The due ones first, then those never practised (R22 lucia-1): "All due" takes the first `anyDue().length`.
+  const anyParts = (): { due: string[]; fresh: string[] } => {
     const words = saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => s.word);
     const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => p.id) : [];
-    return inTurn(dueWords(words, wordRecords, now()), dueWords(phrases, phraseRecords, now()).map(phraseItem));
+    return {
+      due: inTurn(dueAgain(words, wordRecords, now()), dueAgain(phrases, phraseRecords, now()).map(phraseItem)),
+      fresh: inTurn(neverPractised(words, wordRecords), neverPractised(phrases, phraseRecords).map(phraseItem)),
+    };
+  };
+  const anyItems = (): string[] => {
+    const { due, fresh } = anyParts();
+    return [...due, ...fresh];
   };
 
   // My phrases: every practised saved phrase not known today, the due ones first, then the soonest due (FS4).
@@ -176,6 +186,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    * A session of the chosen source, as many items as the size chosen (5, 12, 20 or all of them) takes (R21 D), the
    * warm-up too; `items`, when given, are the items to take ("Practise 5 more" passes the ones still due).
    */
+  /** How many of `items` (in the order of anyItems) are due: the rest were never practised. */
+  function dueCountOf(items: readonly string[]): number {
+    const practised = (item: string) => {
+      const id = phraseIdOf(item);
+      return id !== null ? Object.hasOwn(phraseRecords, id) : Object.hasOwn(wordRecords, item);
+    };
+    let n = 0;
+    while (n < items.length && practised(items[n]!)) n++;
+    return n;
+  }
+
   function start(chosen: Source = source, size: PracticeSize | number = sessionSize.value, from: 'book' | 'menu' = 'menu', items: readonly string[] = itemsOf(chosen)): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
@@ -187,7 +208,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.clear();
     forgetChooseCards();
     setUndos([]);
-    const session = startSession(items, sizeCount(size, items.length));
+    // "All due" takes the items due, never those not practised yet (R22 lucia-1); a number takes that many.
+    const due = chosen === 'any' ? dueCountOf(items) : items.length;
+    const session = startSession(items, typeof size === 'number' ? sizeCount(size, items.length) : sizeCells(items.length, size, due).count);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
     lookAll(session.queue);
@@ -465,7 +488,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const warmUpOffered = !run && ahead !== null && itemsOf('ahead').length > 0;
   const missedOffered = !run && missedItems().length > 0;
   const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) ? 'any' : source;
-  const available = run ? 0 : itemsOf(shownSource).length;
+  const shownItems = run ? [] : itemsOf(shownSource);
+  const available = shownItems.length;
+  // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
+  const dueShown = shownSource === 'any' ? dueCountOf(shownItems) : available;
   const tabbed = useRef(false);
   useEffect(() => {
     if (run || available === 0) return;
@@ -531,6 +557,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           missed={missedOffered}
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
+          due={dueShown}
           onStart={() => start(shownSource)}
           paused={paused && { ...progressOf(paused), source: paused.source as Source }}
           onResume={() => paused && resume(paused)}
@@ -640,6 +667,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   function endOf(current: Run): JSX.Element {
+    const apartForms = new Set(vocabulary.apart(lang).flatMap((group) => group.forms));
     const rows: EndRow[] = current.session.answered.flatMap((target): EndRow[] => {
       const before = current.firstSteps.get(target);
       if (before === undefined) return [];
@@ -650,7 +678,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       // Known is offered once the word has passed Produce in a few sessions, so spaced repetition runs its course.
       const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
       const offer = correct ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
-      const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : vocabulary.levelWord(lang, target);
+      // A form kept apart from its dictionary form is named as it is: its level is its own (R22 hana-5).
+      const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : apartForms.has(target) ? target : vocabulary.levelWord(lang, target);
       return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, correct, offer }];
     });
     // The pages ahead before and after: for a warm-up, and for any session that practised words found there (FS7).
