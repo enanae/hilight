@@ -606,6 +606,9 @@
    frame sets a smaller pad (the laptop column, 16 px): no strips of paper beside or under it (R19). */
 .practice-content > .modal-body {
   padding: var(--practice-pad);
+  /* A choice brought into view (a keyboard's focus, a tap on a part showing above the bar) comes clear of the bar
+     with Start that stays at the foot, and of its fade, not under them. */
+  scroll-padding-bottom: calc(var(--space-4) + var(--control-h) + var(--space-5) + var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 600px) {
   .practice-content .modal-body {
@@ -784,7 +787,7 @@
 @media (min-width: 601px) {
   .epub-viewer.answer-hidden > .epub-scroller {
     filter: blur(6px);
-    transition: filter var(--dur-fast) ease-out;
+    transition: filter var(--dur-fast) var(--ease-arrive);
   }
 }
 
@@ -793,4 +796,10 @@
   margin-top: var(--space-3);
   padding-top: 0;
   font-size: var(--text-base);
+}
+
+/* "Move all 3 up a level" (R21 D): a small soft button under the words offered a new level, its arrow before the words. */
+.practice-end > .practice-move-all {
+  align-self: flex-start;
+  gap: var(--space-2);
 }

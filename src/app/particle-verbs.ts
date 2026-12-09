@@ -63,6 +63,7 @@ export async function learnParticleVerb(
   index: number,
   entry: DictionaryEntry,
   signal?: AbortSignal,
+  background = false,
 ): Promise<string | null> {
   if (!hasParticleVerbs(language)) return null;
   const token = tokens[index];
@@ -80,19 +81,29 @@ export async function learnParticleVerb(
     return null;
   }
   const joined = normalize(result.entry.word);
-  keep(language, particleVerbKey(normalize(token.text), found), joined);
+  keep(language, particleVerbKey(normalize(token.text), found), joined, background);
   return joined;
 }
 
-/** Keep a joined verb and split the text again. */
-function keep(language: string, key: string, joined: string): void {
+/** How long verbs learned ahead of reading are gathered before the text is split again, once for all of them. */
+const SPLIT_AGAIN_AFTER_MS = 1500;
+let splitLater: ReturnType<typeof setTimeout> | null = null;
+
+/** Keep a joined verb and split the text again: at once for the verb the reader opened, else once for a batch. */
+function keep(language: string, key: string, joined: string, background: boolean): void {
   const all = stored();
   const verbs = { ...(all[language] ?? {}), [key]: joined };
   all[language] = verbs;
   // Not kept when storage is refused: the verb holds until the page is closed.
   writeStored(STORAGE_KEY, JSON.stringify(all));
   setParticleVerbs(language, new Map(Object.entries(verbs)));
-  wordSplitting.value = { count: wordSplitting.value.count + 1, language };
+  const splitAgain = () => {
+    splitLater = null;
+    wordSplitting.value = { count: wordSplitting.value.count + 1, language };
+  };
+  if (splitLater) clearTimeout(splitLater);
+  if (background) splitLater = setTimeout(splitAgain, SPLIT_AGAIN_AFTER_MS);
+  else splitAgain();
 }
 
 /** Forget the joined verbs, for tests. */

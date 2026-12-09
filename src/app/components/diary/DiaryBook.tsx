@@ -10,6 +10,7 @@
  * each word ("looked up", "marked Known"), and Undo the marks from this
  * sitting. ‹ and › step to the sitting before and after, in the same place.
  */
+import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { clockTime, dayName, dayOf, placeOf, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
@@ -152,12 +153,15 @@ function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): 
 
 /**
  * Sort, for the words of this sitting (story SP10): the words passed without a level and those looked up. Shown for
- * the open book's sittings only, since a sort reads its sentences from the book.
+ * the open book's sittings only, since a sort reads its sentences from the book, and only while one of those words
+ * still has no level: a sitting whose words all have one has nothing to sort (edge paths, rare 6).
  */
 function SortSitting({ sitting }: { sitting: Sitting }): JSX.Element | null {
   const book = reader.book.value;
+  void vocabularyVersion.value;
   const words = new Set([...(sitting.passed ?? []).map((p) => p.word), ...sitting.words.map((w) => w.word)]);
-  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book) || words.size === 0) return null;
+  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book)) return null;
+  if (![...words].some((word) => vocabulary.level(sitting.language, word) === 0)) return null;
   return (
     <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words, `${dayName(sitting.start)}, ${timeOfDay(sitting.start).toLowerCase()}`)}>
       Sort these words
@@ -175,7 +179,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
         {firstLine && (
           <>
             <h4 class="diary-label">Where you began</h4>
-            <blockquote class="diary-line book-lang" lang={sitting.language}>
+            <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {firstLine}
             </blockquote>
           </>
@@ -183,7 +187,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
         {lastLine && lastLine !== firstLine && (
           <>
             <h4 class="diary-label">Where you stopped</h4>
-            <blockquote class="diary-line book-lang" lang={sitting.language}>
+            <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {lastLine}
             </blockquote>
           </>
@@ -192,12 +196,13 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
     );
   }
   return (
-    <p class="diary-lines book-lang" lang={sitting.language}>
-      <span>{quoted(clip(firstLine ?? lastLine!, 'start'), sitting.language)}</span>
+    // Each line in its own direction; "to" between them is the app's.
+    <p class="diary-lines book-lang">
+      <span {...bookText(sitting.language)}>{quoted(clip(firstLine ?? lastLine!, 'start'), sitting.language)}</span>
       {lastLine && lastLine !== firstLine && (
         <>
           {' '}
-          <span class="diary-to">to</span> <span>{quoted(clip(lastLine, 'end'), sitting.language)}</span>
+          <span class="diary-to">to</span> <span {...bookText(sitting.language)}>{quoted(clip(lastLine, 'end'), sitting.language)}</span>
         </>
       )}
     </p>

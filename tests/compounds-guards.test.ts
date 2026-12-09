@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compoundSplits } from '../src/dictionary/compounds';
+import { compoundSplits, tableSplit } from '../src/dictionary/compounds';
 
 /** The splits as "first+head" for every head offered. */
 const read = (language: string, word: string) => compoundSplits(language, word).flatMap(({ first, heads }) => heads.map((head) => `${first}+${head}`));
@@ -71,5 +71,36 @@ describe('real compounds still split', () => {
 
   it('burs + dag may split either way', () => {
     expect(() => read('nb', 'bursdag')).not.toThrow();
+  });
+});
+
+describe('a linking s gives way to a head that starts with s (tableSplit)', () => {
+  // A small table: each part's dictionary form.
+  const table: Record<string, string> = {
+    banan: 'banan', elger: 'elg', elgeren: 'elg', selger: 'selger', selgeren: 'selger', hår: 'hår', trå: 'trå', strå: 'strå',
+    krig: 'krig', akademi: 'akademi', akademiet: 'akademi', forsamling: 'forsamling', hus: 'hus', sus: 'sus',
+  };
+  const formOf = (part: string) => table[part] ?? null;
+
+  it('bananselgeren is banan + selger, not banan + s + elger ("moose")', () => {
+    expect(tableSplit('nb', 'bananselgeren', formOf)).toEqual({ first: 'banan', head: 'selger' });
+  });
+
+  it('hårstrå is hår + strå', () => {
+    expect(tableSplit('nb', 'hårstrå', formOf)).toEqual({ first: 'hår', head: 'strå' });
+  });
+
+  it('a linking s whose head has no s-word stays: krigsakademiet', () => {
+    expect(tableSplit('nb', 'krigsakademiet', formOf)).toEqual({ first: 'krig', head: 'akademi' });
+  });
+
+  it('the head as printed comes before a guessed base form: fruktselger is frukt + selger, not selge "sell"', () => {
+    const withSell = (part: string) => ({ frukt: 'frukt', selge: 'selge', selger: 'selger', morgen: 'morgen', lyse: 'lyse', lyset: 'lys' })[part] ?? null;
+    expect(tableSplit('nb', 'fruktselger', withSell)).toEqual({ first: 'frukt', head: 'selger' });
+    expect(tableSplit('nb', 'morgenlyset', withSell)).toEqual({ first: 'morgen', head: 'lys' });
+  });
+
+  it('a first part that always takes a linking s keeps it: forsamlingshus', () => {
+    expect(tableSplit('nb', 'forsamlingshus', formOf)).toEqual({ first: 'forsamling', head: 'hus' });
   });
 });

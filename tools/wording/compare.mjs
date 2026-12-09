@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 const OLD_WORDS = [
   /\bquiet(er)?\b/i, /\bmeanings?\b/i, /\bsay it\b/i, /\bfootline\b/i, /\bshelf\b/i, /\bsitting\b/i,
   /\boff the path\b/i, /\bnot for me\b/i, /\bgive back\b/i, /\bword data\b/i, /\bdiary\b/i, /\bcopies\b/i,
-  /\bstart page\b/i, /\bmet\b/i, /\bout of practice\b/i, /\bunmarked\b/i, /\brecent books\b/i,
+  /\bstart page\b/i, /\bmet\b/i, /\bout of practice\b/i, /\bunmarked\b/i,
   /\bwhat leaves this device\b/i, /\bsay hello\b/i, /\bwhat changed\b/i, /\bin one go\b/i,
 ];
 const SYMBOLS_AS_WORDS = /\s[·›‹→↓↑\/]\s|^[·›‹→]\s|\s[·›‹→]$/;

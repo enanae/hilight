@@ -145,19 +145,60 @@ function koreanSplits(word: string): CompoundSplit[] {
 }
 
 /**
+ * First parts that always take a linking s before a head (Norwegian, Danish and Swedish): forsamling-s-hus,
+ * kjærlighet-s-sang, stasjon-s-by, ungdom-s-tid, regjering-s-skifte, vennskap-s-bånd.
+ */
+const S_TAKING_ENDINGS: Readonly<Record<string, readonly string[]>> = {
+  nb: ['ing', 'het', 'sjon', 'dom', 'else', 'skap', 'tet', 'nad'],
+  da: ['ing', 'hed', 'tion', 'dom', 'else', 'skab', 'tet'],
+  sv: ['ing', 'het', 'tion', 'dom', 'else', 'skap', 'tet', 'nad'],
+};
+
+/**
+ * Where a split reads an s as a linking letter (banan + s + elger, hår + s + trå), the same split with the s kept on
+ * the head, when the table knows that head too: banan + selger, hår + strå. Heads that start with s (st, sk, sl, sp,
+ * sv) are far more common than a linking s whose head also reads as a word without it, so the kept s wins; a first
+ * part that always takes a linking s (forsamling-s-hus) keeps its linker. Null when the split has no linking s or
+ * the table lacks the head with it.
+ */
+function headKeepingS(
+  language: string,
+  word: string,
+  first: string,
+  head: string,
+  formOfPart: (part: string) => string | null,
+): string | null {
+  const endings = S_TAKING_ENDINGS[language];
+  const firstLower = first.toLocaleLowerCase();
+  if (!endings || endings.some((ending) => firstLower.endsWith(ending))) return null;
+  const rest = word.toLocaleLowerCase().slice(firstLower.length);
+  if (!rest.startsWith('s') || !rest.slice(1).startsWith(head.slice(0, 2))) return null;
+  return formOfPart(`s${head}`) ?? formOfPart(rest);
+}
+
+/**
  * The likeliest split whose two parts a table of forms knows, as the
  * dictionary forms to look up ("militærledelsen": militær + ledelse, the
  * second part an inflected form), or null. `formOfPart` gives a part's
  * dictionary form from the table, null when the table lacks it. Tried before
- * the splits of compoundSplits are looked up one by one.
+ * the splits of compoundSplits are looked up one by one. A linking s gives way
+ * to a head that starts with s (headKeepingS: bananselgeren is banan + selger). `formOfHead` gives the head's
+ * dictionary form, where a noun may come first (tableHeadForm); by default the same as `formOfPart`.
  */
-export function tableSplit(language: string, word: string, formOfPart: (part: string) => string | null): { first: string; head: string } | null {
+export function tableSplit(
+  language: string,
+  word: string,
+  formOfPart: (part: string) => string | null,
+  formOfHead: (part: string) => string | null = formOfPart,
+): { first: string; head: string } | null {
   for (const { first, heads } of compoundSplits(language, word)) {
     const firstForm = formOfPart(first);
     if (!firstForm) continue;
-    for (const head of heads) {
-      const headForm = formOfPart(head);
-      if (headForm) return { first: firstForm, head: headForm };
+    // The table knows the head as printed (lyset: lys), so that comes before the guessed base forms (lyse).
+    const printed = heads.at(-1);
+    for (const head of printed === undefined ? heads : [printed, ...heads.slice(0, -1)]) {
+      const headForm = formOfHead(head);
+      if (headForm) return { first: firstForm, head: headKeepingS(language, word, first, head, formOfHead) ?? headForm };
     }
   }
   return null;

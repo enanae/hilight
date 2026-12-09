@@ -108,6 +108,41 @@ export async function wideTablesFitASmallPhone(ctx) {
   }
 }
 
+/**
+ * Norwegian (Bokmål) got its tables after the others: "gikk" in the book is listed as gå (its level follows the dictionary
+ * form) and opens gå's forms with "gikk" marked as seen and the -et past of a weak verb (åpnet, the spelling most Bokmål books print); "jenta" (listed as jente) opens
+ * jente's four noun forms. Both fit a 320 px phone.
+ */
+export async function aNorwegianVerbAndNounShowTheirForms(ctx) {
+  const verbPage = await openWordOnForms(ctx, ctx.books.norwegian, 'gå', { width: 320, height: 700 });
+  if (process.env.FORMS_SHOTS) await verbPage.screenshot(`${process.env.FORMS_SHOTS}/nb-phone-verb.png`);
+  const verb = (await tableText(verbPage))[0];
+  assert.ok(verb, 'a table of forms');
+  const row = (label) => verb.rows.find(([name]) => name === label)?.[1];
+  assert.equal(row('infinitive'), 'gå');
+  assert.equal(row('present'), 'går');
+  assert.equal(row('past'), 'gikk');
+  assert.equal(row('past participle (har …)'), 'gått');
+  assert.ok(verb.seen.includes('gikk'), `gikk is marked as seen (${verb.seen})`);
+  assert.deepEqual(await tablesThatOverflow(verbPage), [], 'the verb table fits');
+  await verbPage.close();
+
+  const nounPage = await openWordOnForms(ctx, ctx.books.norwegian, 'jente', { width: 320, height: 700 });
+  if (process.env.FORMS_SHOTS) await nounPage.screenshot(`${process.env.FORMS_SHOTS}/nb-phone-noun.png`);
+  const noun = (await tableText(nounPage))[0];
+  assert.deepEqual(noun.rows, [
+    ['indefinite (en, ei, et)', 'jente', 'jenter'],
+    ['definite', 'jenta', 'jentene'],
+  ]);
+  assert.deepEqual(await tablesThatOverflow(nounPage), [], 'the noun table fits');
+  await nounPage.close();
+
+  const weakPage = await openWordOnForms(ctx, ctx.books.norwegian, 'åpne');
+  const weak = (await tableText(weakPage))[0];
+  assert.equal(weak.rows.find(([name]) => name === 'past')?.[1], 'åpnet', 'a weak verb shows its -et past');
+  await weakPage.close();
+}
+
 /** A laptop look for the design review only (FORMS_SHOTS=dir). */
 export async function laptopGermanForms(ctx) {
   if (!process.env.FORMS_SHOTS) return;

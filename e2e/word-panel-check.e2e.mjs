@@ -61,19 +61,20 @@ export async function translateShowsItsProgressInsideItsButton(ctx) {
   assert.equal(after.top, before.top, 'the panel did not grow');
 }
 
-export async function aWordJustMarkedPulsesAsThePanelMovesOn(ctx) {
+/** Motion round 1 (9 Dec): the pulse is the word settling into its new level's colour (study B). */
+export async function aWordJustMarkedSettlesIntoItsColourAsThePanelMovesOn(ctx) {
   const page = await germanPhone(ctx);
   const opened = await openWordAt(page, 12);
   await page.evaluate(() => {
     window.__pulsed = [];
     new MutationObserver((records) => {
-      for (const r of records) if (r.target.classList?.contains('hl-word-pulse')) window.__pulsed.push(r.target.textContent);
+      for (const r of records) if (r.target.classList?.contains('hl-word-settle')) window.__pulsed.push(r.target.textContent);
     }).observe(window.__e2e.root(), { attributes: true, attributeFilter: ['class'], subtree: true });
   });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor((w) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent !== w, { message: 'moved on to the next word' }, opened.word);
   const pulsed = await page.evaluate(() => window.__pulsed);
-  assert.ok(pulsed.includes(opened.word), `the marked word pulsed: ${JSON.stringify(pulsed)}`);
+  assert.ok(pulsed.includes(opened.word), `the marked word settled into its colour: ${JSON.stringify(pulsed)}`);
 }
 
 export async function settingsDrawsGoingOnAndStaying(ctx) {

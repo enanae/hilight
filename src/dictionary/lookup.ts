@@ -1,7 +1,7 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
-import { tableForm } from '../forms/registry';
+import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { fallbackForms, fallbackLimit } from './fallback-forms';
@@ -170,7 +170,12 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
     return entry;
   };
   // A split whose parts the language's table of forms knows is looked up first.
-  const fromTable = tableSplit(lookup.language, word, (part) => tableForm(lookup.language, part));
+  const fromTable = tableSplit(
+    lookup.language,
+    word,
+    (part) => tableForm(lookup.language, part),
+    (part) => tableHeadForm(lookup.language, part),
+  );
   const splits = [
     ...(fromTable ? [{ first: start(fromTable.first), heads: [start(fromTable.head)] }] : []),
     ...compoundSplits(lookup.language, word).map(({ first, heads }) => ({ first: start(first), heads: heads.map(start) })),

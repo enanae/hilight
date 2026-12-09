@@ -6,6 +6,7 @@
  * come back for this opening. It quotes the reader's own last line and never
  * writes a summary of the story.
  */
+import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
 import { dayName, placeOf } from '../../../diary/sittings';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -32,7 +33,7 @@ export function LastTime(): JSX.Element | null {
         {place ? `, in ${place}` : ''}.
       </p>
       {sitting.lastLine && (
-        <blockquote class="diary-line book-lang" lang={sitting.language}>
+        <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
           {sitting.lastLine}
         </blockquote>
       )}

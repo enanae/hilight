@@ -61,11 +61,11 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
-import { levelSetBy, movedBy, setLevelBy } from './level-source';
+import { levelLabel, levelSetBy, movedBy, onLevelSet, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
-import { clearPanelMessage } from './panel-state';
+import { clearHeaderNote, clearPanelMessage, showHeaderNote } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import {
   bookKey,
@@ -329,6 +329,32 @@ function showUnchanged(span: HTMLElement): void {
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;
+
+/**
+ * Every level set on a word of the book by a click, a finger's tap or the ring of levels gets the message line, named
+ * by the word, with Undo named by it too (R21 design A: a laptop click changed a level with no sign, graham-1,
+ * daniel-1). Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
+ * line. The panel's buttons and keys say theirs already.
+ */
+onLevelSet(({ source, printed, level, span, change }) => {
+  if (source !== 'tap' && source !== 'ring') return;
+  if (!span?.classList.contains('hl-word') || !change.before) return;
+  const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
+  // Made once every listener has heard of this change, so that the change itself does not count as a later one.
+  const made = Promise.resolve().then(() => undoSet(vocabulary, change.language, change.before!));
+  const undo = async () => (await made)();
+  if (definition.peek() !== null) {
+    showHeaderNote({
+      text: message,
+      undo: () => {
+        clearHeaderNote();
+        void undo();
+      },
+    });
+    return;
+  }
+  showUndo(message, undo);
+});
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
 
@@ -872,8 +898,8 @@ export function saveReadingPosition(): void {
     });
     return;
   }
-  // After a jump the reader has not read on from (Open in book, Contents), the place left stays the saved one (R21, graham-7).
-  const kept = keptPlace.peek();
+  // After a look the reader has not read on from (Open in book), the place left stays the saved one (R21, graham-7).
+  const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
   const position = kept?.place ?? reader.position();
   const progress = kept ? (kept.progress ?? null) : reader.progress.value;
   saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});
@@ -1295,7 +1321,7 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
  * (anfangen) is looked up, and when the dictionary has it the text is split again with the verb saved under it, and
  * its panel opens on it (see keepOpenWordThrough).
  */
-function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry, signal: AbortSignal): void {
+export function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry, signal: AbortSignal, background = false): void {
   const lang = language.value;
   if (!span || !hasParticleVerbs(lang) || span.dataset.joined !== undefined) return;
   const block = blockWordsAt(span.firstChild);
@@ -1308,8 +1334,9 @@ function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry,
     position += token.text.length;
     return start === word.start;
   });
-  if (index >= 0) void learnParticleVerb(lang, tokens, index, entry, signal).catch(() => null);
+  if (index >= 0) void learnParticleVerb(lang, tokens, index, entry, signal, background).catch(() => null);
 }
+
 
 /** How long Mark known may take before a message says it is working. */
 const WORKING_NOTICE_MS = 60;

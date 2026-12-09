@@ -11,9 +11,9 @@ vi.mock('../src/families/families', async (actual) => ({
 }));
 
 /** The History tab as the word page shows it: there only once the word's history is found. */
-function HistoryTab(props: { language: string; word: string; shownPartOfSpeech: string | null; onOpenWord(word: string): void }) {
-  const history = useWordHistory(props.language, props.word, props.shownPartOfSpeech);
-  return history ? <WordHistory history={history} language={props.language} word={props.word} onOpenWord={props.onOpenWord} /> : null;
+function HistoryTab(props: { language: string; word: string; shownPartOfSpeech: string | null; lemma?: string; onOpenWord(word: string): void }) {
+  const history = useWordHistory(props.language, props.word, props.shownPartOfSpeech, props.lemma ?? null);
+  return history ? <WordHistory history={history} language={props.language} word={history.of} onOpenWord={props.onOpenWord} /> : null;
 }
 
 const answers = new Map<string, HistoryAnswer>();
@@ -73,6 +73,19 @@ describe("a word's history in its History tab (WH3, Context tab option C)", () =
     await waitFor(() => expect(screen.getByRole('button', { name: /学/ }).textContent).toBe('がっ学learning'));
     // 校 has no meaning that fits its words: none is shown, and the dictionary's first one is not looked up.
     expect(screen.getByRole('button', { name: /校/ }).textContent).toBe('こう校');
+  });
+
+  it("shows a form's dictionary form's history, ending at the dictionary form, when the form's own page tells none", async () => {
+    answers.set('hacer', group('From Old Spanish fazer.', { steps: [{ language: 'Old Spanish', word: 'fazer' }] }));
+    render(<HistoryTab language="es" word="hicimos" lemma="hacer" shownPartOfSpeech="verb" onOpenWord={() => {}} />);
+    await waitFor(() => expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['fazer', 'hacer']));
+  });
+
+  it("keeps a word's own history over its dictionary form's", async () => {
+    answers.set('era', group('From Latin aera.', { steps: [{ language: 'Latin', word: 'aera' }] }, ['Noun']));
+    answers.set('ser', group('From Latin sedere.', { steps: [{ language: 'Latin', word: 'sedere' }] }, ['Noun']));
+    render(<HistoryTab language="es" word="era" lemma="ser" shownPartOfSpeech="noun" onOpenWord={() => {}} />);
+    await waitFor(() => expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['aera', 'era']));
   });
 
   it('shows nothing for a word without a history, or whose history is above another part of speech', async () => {

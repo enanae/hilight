@@ -27,6 +27,10 @@ const PAGES: Record<string, unknown> = {
   Bis: german('Noun', 'B-sharp'),
   bis: german('Preposition', 'until'),
   Feuer: german('Noun', 'fire'),
+  Claire: { fr: [{ partOfSpeech: 'Proper noun', language: 'French', definitions: [{ definition: 'a female given name' }] }] },
+  claire: { fr: [{ partOfSpeech: 'Adjective', language: 'French', definitions: [{ definition: 'clear' }] }] },
+  Mamma: { it: [{ partOfSpeech: 'Proper noun', language: 'Italian', definitions: [{ definition: 'Mum' }] }] },
+  mamma: { nb: [{ partOfSpeech: 'Noun', language: 'Norwegian Bokmål', definitions: [{ definition: 'mum' }] }] },
   feuer: german('Verb', formOf('feuern', 'inflection of')),
   feuern: german('Verb', 'to fire'),
 };
@@ -60,7 +64,16 @@ describe('which entries a German word printed with a capital may be', () => {
     expect(lookupCasing('de', 'bis', 'Bis', true)).toEqual({ casing: 'either', capital: 'Bis' });
     expect(lookupCasing('de', 'äpfel', 'Äpfel', undefined)?.casing).toBe('either');
     expect(lookupCasing('de', 'lese', 'lese', false)).toBeNull();
-    expect(lookupCasing('nb', 'mamma', 'Mamma', false)).toBeNull();
+    expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
+  });
+
+  it('in other languages asks for a word printed with a capital inside a sentence capitalised first, as a name', () => {
+    expect(lookupCasing('fr', 'claire', 'Claire', false)).toEqual({ casing: 'capital', capital: 'Claire' });
+    expect(lookupCasing('ru', 'том', 'Том', false)).toEqual({ casing: 'capital', capital: 'Том' });
+    expect(lookupCasing('tr', 'istanbul', 'İstanbul', false)?.capital).toBe('İstanbul');
+    expect(lookupCasing('fr', 'claire', 'Claire', true)).toBeNull();
+    expect(lookupCasing('fr', 'claire', 'Claire', undefined)).toBeNull();
+    expect(lookupCasing('fr', 'claire', 'claire', false)).toBeNull();
     expect(lookupCasing('de', 'mutter', undefined, false)).toBeNull();
   });
 
@@ -75,6 +88,12 @@ describe('looking up a German word printed with a capital', () => {
     const result = await lookupWord('de', 'mutter', { printed: 'Mutter', opening: false });
     expect(meanings(result)).toEqual(['mother']);
     expect(askedFor()).toEqual(['Mutter']);
+  });
+
+  it('finds a name inside a sentence under its capital, and the word in lower case when the capital has no entry in the language', async () => {
+    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: false }))).toEqual(['a female given name']);
+    expect(meanings(await lookupWord('fr', 'claire', { printed: 'Claire', opening: true }))).toEqual(['clear']);
+    expect(meanings(await lookupWord('nb', 'mamma', { printed: 'Mamma', opening: false }))).toEqual(['mum']);
   });
 
   it('asks for the lower-case word first when the print gives no capital', async () => {

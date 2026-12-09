@@ -15,6 +15,8 @@ vi.mock('../src/app/actions', async () => {
       pageForward: vi.fn(async () => {}),
       pageBack: vi.fn(async () => {}),
       setLevel: vi.fn(async () => {}),
+      firstStop: vi.fn(() => null),
+      endControls: vi.fn(() => []),
     },
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
@@ -343,6 +345,71 @@ describe('handleKeydown with a focused control', () => {
     expect(startWordMode).not.toHaveBeenCalled();
     press('Tab');
     expect(startWordMode).toHaveBeenCalledOnce();
+  });
+
+  describe('at the end of a chapter', () => {
+    const endReader = actions.reader as unknown as {
+      endControls: ReturnType<typeof vi.fn>;
+      firstStop: ReturnType<typeof vi.fn>;
+    };
+
+    function showEnd(): HTMLButtonElement[] {
+      const footline = document.createElement('button');
+      footline.id = 'btn-desk';
+      const buttons = ['Mark them Known', 'Go on to Chapter 2'].map((name) => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.tabIndex = -1;
+        return button;
+      });
+      document.body.replaceChildren(...buttons, footline);
+      endReader.endControls.mockReturnValue(buttons);
+      return buttons;
+    }
+
+    afterEach(() => endReader.endControls.mockReturnValue([]));
+
+    it('takes Tab from the page to its first button when no word to stop at is on screen', () => {
+      const [first] = showEnd();
+      expect(press('Tab').defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(first);
+      expect(startWordMode).not.toHaveBeenCalled();
+    });
+
+    it('still opens the first word on screen first, and Enter always does', () => {
+      const [first] = showEnd();
+      endReader.firstStop.mockReturnValueOnce({ span: document.createElement('span'), onScreen: true });
+      press('Tab');
+      expect(startWordMode).toHaveBeenCalledOnce();
+      expect(document.activeElement).not.toBe(first);
+      press('Enter');
+      expect(startWordMode).toHaveBeenCalledTimes(2);
+    });
+
+    it('goes along its buttons with Tab and Shift+Tab, then on to the footline', () => {
+      const [first, second] = showEnd();
+      first!.focus();
+      expect(press('Tab', {}, first).defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(second);
+      press('Tab', { shiftKey: true }, second);
+      expect(document.activeElement).toBe(first);
+      press('Tab', {}, second);
+      expect(document.activeElement?.id).toBe('btn-desk');
+    });
+
+    it('goes on from the definition\'s last control to the first button, closing the definition', () => {
+      const [first] = showEnd();
+      definition.value = { word: 'casa' } as never;
+      const popup = document.createElement('div');
+      popup.className = 'hl-popup';
+      const close = document.createElement('button');
+      popup.append(close);
+      document.body.append(popup);
+      close.focus();
+      expect(press('Tab', {}, close).defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(first);
+      expect(definition.value).toBeNull();
+    });
   });
 
   it('closes a side panel on Escape typed into its field', () => {

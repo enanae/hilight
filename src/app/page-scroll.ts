@@ -18,6 +18,7 @@ export function startPageScrollReset(view: VisualViewport | null = typeof window
   };
 }
 
-function isTextField(element: Element | null): boolean {
+/** A field the reader types in: a key pressed there is typing, not a move in the book. */
+export function isTextField(element: EventTarget | null): boolean {
   return element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'range'].includes(element.type)) || (element instanceof HTMLElement && element.isContentEditable);
 }

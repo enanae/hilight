@@ -73,7 +73,8 @@ describe('last lookups in a backup', () => {
     const summary = await restoreBackup(
       file({ es: { casa: seen(400, 'older'), perro: seen(50), luna: seen(20, 'newer') }, fr: { chat: seen(5) } }),
     );
-    expect(summary.lookups).toBe(3);
+    // Counted as added: the words with no lookup here (perro, chat), not luna, whose lookup here was only older.
+    expect(summary.lookups).toBe(2);
     expect(read()).toEqual({
       es: { casa: seen(500, 'mine'), luna: seen(20, 'newer'), perro: seen(50) },
       xx: { word: seen(1) },

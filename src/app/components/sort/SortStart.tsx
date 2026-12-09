@@ -14,6 +14,11 @@ import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
 import { PickOne } from '../PickOne';
 import { Key } from './sort-parts';
+import { openBookWords } from '../../book-words';
+import { isNameKey } from '../../corrections';
+import { language } from '../../state';
+import { notForMe } from '../../../vocab/not-for-me';
+import { vocabulary } from '../../../vocab/vocabulary';
 
 interface Props {
   sources: { id: SourceId; words: Candidate[] }[];
@@ -47,7 +52,11 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
         {sitting && source && <p class="sort-note">Only the words of your reading session on {sitting}.</p>}
         {!sitting && sortOnlyNote.value && source && <p class="sort-note">{sortOnlyNote.value}</p>}
         {!source ? (
-          <EmptyPage drawing="sort" line="Words you often read past come here." button={{ label: 'Continue reading', onClick: onBack }} />
+          <EmptyPage
+            drawing="sort"
+            line={everyWordHasALevel() ? 'Every word in this book has a level, so there is nothing to sort.' : 'Words you often read past come here.'}
+            button={{ label: 'Continue reading', onClick: onBack }}
+          />
         ) : (
           <>
             <p class="sort-label" id="sort-which">
@@ -116,4 +125,13 @@ function carryLine(draft: Sort): string {
   if (draft.step === 'check') return 'You stopped at the check, before anything was saved.';
   const left = wordsLeft(draft);
   return left === 1 ? 'You stopped with 1 word left.' : `You stopped with ${left} words left.`;
+}
+
+/** Whether every word of the open book has a level (a name, or a word put outside the levels, needs none): nothing is left to sort. */
+function everyWordHasALevel(): boolean {
+  const words = openBookWords();
+  if (!words || words.size === 0) return false;
+  const lang = language.value;
+  const outside = notForMe(lang);
+  return [...words.keys()].every((word) => vocabulary.level(lang, word) !== 0 || isNameKey(lang, word) || outside.has(word));
 }

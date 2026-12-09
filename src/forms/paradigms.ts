@@ -26,7 +26,7 @@ export interface Paradigm {
 }
 
 /** The languages with a table file (public/forms/paradigms.<language>.txt.gz), by primary language subtag. */
-export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'en', 'ru', 'pl', 'fi', 'hi']);
+export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
 
 /** The table file a language tag reads (pt-BR reads pt's), or null when it has none. */
 export function paradigmLanguage(language: string): string | null {

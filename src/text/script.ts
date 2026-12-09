@@ -52,6 +52,15 @@ export function isRightToLeft(language: string): boolean {
 }
 
 /**
+ * The attributes of an element that holds the book's text outside the page (a sentence in Vocabulary, Sort, History):
+ * its language, for the typeface and the voice, and its direction when it is written right to left, since the app's
+ * own text around it runs left to right. Spread on the element: `<p {...bookText(language)}>`.
+ */
+export function bookText(language: string): { lang: string; dir?: 'rtl' } {
+  return isRightToLeft(language) ? { lang: language, dir: 'rtl' } : { lang: language };
+}
+
+/**
  * The arrow from a form as printed to its dictionary form ("casa → casas"),
  * pointing the way the language is read: "←" in right-to-left text, where the
  * printed form stands on the right.

@@ -298,10 +298,12 @@ async function main() {
       // every language, as the tests written before it (2026-12-05) assume.
       // titlePage: a book opened for the first time shows its title page (story SP5); off unless asked, as the tests
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = !test.oldSettings, gestures = newReaderDefaults ? null : 'ring', sortFirst = false, titlePage = sortFirst } = {}) {
+      // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
+      // a test reads every position once it is set.
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = !test.oldSettings, gestures = newReaderDefaults ? null : 'ring', sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
-        const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
+        const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
         pages.push(page);
         await page.init();
         // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab

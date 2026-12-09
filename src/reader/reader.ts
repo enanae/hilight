@@ -300,6 +300,12 @@ export interface Reader {
    */
   firstStop(includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
   /**
+   * The buttons under the shown chapter's text, in the order they show: the chapter's or the book's end
+   * (ReaderOptions.chapterEnd) and "Go on to …"; with `onScreen`, only those on screen. They stay out of the browser's
+   * Tab order (Shift+Tab from the text would jump there); the shortcuts take Tab to them (shortcuts.ts).
+   */
+  endControls(onScreen?: boolean): HTMLElement[];
+  /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
@@ -356,6 +362,26 @@ const FIRST_SHOWN_CHARS = 10_000;
 const PUT_BACK_CHARS = 15_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
 const PAINT_AT_ONCE = 2000;
+/** Past this many spans a change is not drawn word by word: a whole chapter marked at once is told by its message. */
+const DRAW_AT_MOST = 200;
+/** The class that draws a word's new mark on it (book-words.css, .hl-word-drawn). */
+export const DRAWN_CLASS = 'hl-word-drawn';
+
+/**
+ * The word's new mark draws itself on, left to right, in one --dur-fast stroke (R21 design A, "the word shows it"):
+ * the eye sees where the change happened. Started again when the same word changes twice in a row; nothing moves with
+ * reduced motion (book-words.css).
+ */
+function drawMarks(spans: HTMLElement[]): void {
+  if (spans.length === 0) return;
+  for (const span of spans) span.classList.remove(DRAWN_CLASS);
+  // One style flush for all of them, so that a word drawn a moment ago starts again.
+  void spans[0]!.offsetWidth;
+  for (const span of spans) {
+    span.classList.add(DRAWN_CLASS);
+    span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
+  }
+}
 /** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
 const PAINT_STEP = 1000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
@@ -636,13 +662,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /**
    * The next or previous chapter turns in from the side it comes from, as a page does (the one motion rule, motion.css 3):
    * the next from the end of the line (the right, or the left in a right-to-left book and in vertical text). Only the
-   * scroller's transform moves: the text is not laid out again. A jump from Contents does not turn.
+   * text's transform moves: it is not laid out again, and the chapter buttons around it, one of them just pressed, stay
+   * under the finger (2.1). A jump from Contents does not turn.
    */
   function turnChapter(by: 1 | -1): void {
-    if (!mounted || !canAnimate(mounted.scroller) || !laidOut()) return;
+    const text = mounted?.view.content;
+    if (!text || !canAnimate(text) || !laidOut()) return;
     const endSide = vertical.value || rtl.value ? -1 : 1;
     const shift = motionToken('--turn-shift', '24px');
-    mounted.scroller.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+    text.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
       duration: motionMs('--dur-turn'),
       easing: motionEase('--ease-arrive'),
     });
@@ -1069,7 +1097,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted.
    * Each word is painted with the level it shows now (a printed form shows its dictionary form's).
    */
-  function repaint(changed: string[]): void {
+  function repaint(changed: string[], draw = false): void {
     if (!mounted) return;
     // The writes of an earlier change come first, so that a later change to the same word wins.
     if (paintJob) {
@@ -1093,6 +1121,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     };
     if (targets.length <= PAINT_AT_ONCE) {
       targets.forEach(paint);
+      // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
+      if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
       countWords();
       return;
     }
@@ -1655,7 +1685,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
+        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();
@@ -2014,6 +2044,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
       }
       return null;
+    },
+
+    endControls(onScreen = false) {
+      if (!mounted) return [];
+      const { endOffer, end, scroller } = mounted;
+      const buttons = [...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end];
+      return buttons.filter(
+        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
+      );
     },
 
     wordBeside(from, dir, includeKnown = false) {

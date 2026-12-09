@@ -47,6 +47,7 @@ import { FromSentence } from './FromSentence';
 import { sentenceParts } from './word-panel/sentence-window';
 import { fittingSense, type SentenceTranslations } from '../sense-fit';
 import { entryFittingSentence, useSentenceTranslations, wordFromSentence } from '../sentence-help';
+import { pickedSense } from '../sense-picks';
 import { definitionOf, NOTHING_FOUND, ownDefinition, shownOf, translationUnder, withFound, type Found, type ShownDefinition } from '../../phrases/definition';
 import type { PhraseDefinition } from '../../phrases/db';
 import { targetLanguage } from '../../translate/translator';
@@ -728,13 +729,24 @@ function printedOf(span: HTMLElement): string {
  * word's part of the sentence translation when the dictionary has none, why there is none, or a placeholder while it
  * is looked up.
  */
-function lineDefinition(line: Line | null, translations: SentenceTranslations | null, wordClass?: string): ComponentChildren {
-  const shown = (line?.gloss ? glossFitting(line.gloss, translations) : null) ?? (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations, wordClass)) : null);
+function lineDefinition(line: Line | null, translations: SentenceTranslations | null, wordClass?: string, picked: string | null = null): ComponentChildren {
+  const shown =
+    pickedIn(line, picked) ??
+    (line?.gloss ? glossFitting(line.gloss, translations) : null) ??
+    (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations, wordClass)) : null);
   if (shown) return shown;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
   const fromSentence = line.missing ? wordFromSentence(translations) : null;
   if (fromSentence) return <FromSentence text={fromSentence} short />;
   return line.missing ? 'No definition found' : 'Could not look up this word';
+}
+
+/** The meaning the reader picked for the word in its panel, where the word's entry or gloss still has it: the panel and the phrase say the same. */
+export function pickedIn(line: Line | null, picked: string | null): string | null {
+  if (!line || !picked) return null;
+  const texts = [...(line.entry?.definitions ?? []), ...(line.entry?.lemmaDefinitions ?? [])].map((d) => d.text);
+  const glossed = line.gloss?.split('\n').flatMap((reading) => (reading.split('\t').at(-1) ?? '').split(/[;；]/).map((text) => text.trim())) ?? [];
+  return [...texts, ...glossed].includes(picked) ? picked : null;
 }
 
 /** Of the analyser's gloss (one line per reading, "reading\tsense; sense"), the sense the sentence fits, else the first. */
@@ -766,7 +778,7 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
             {lemma}:{' '}
           </span>
         )}
-        {lineDefinition(line, translations, around?.wordClass)}
+        {lineDefinition(line, translations, around?.wordClass, pickedSense(lang, word))}
       </span>
     </button>
   );

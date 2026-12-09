@@ -10,6 +10,7 @@ import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
+import { offerAboveSheet } from '../../offers';
 
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -54,7 +55,7 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
 }
 
 /** Whether the message line above the panel is showing (read in a render, it re-renders when that changes). */
-export const panelMessageShown = (): boolean => popupUndo.value !== null || headerNote.value !== null;
+export const panelMessageShown = (): boolean => popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
 
 /**
  * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
@@ -83,7 +84,7 @@ function keepFocusInPanel(event: MouseEvent): void {
  */
 export function PanelMessage() {
   const message = panelNote();
-  if (!message) return null;
+  if (!message) return <OfferMessage />;
   const { undo } = message;
   return (
     <MessageLine
@@ -100,6 +101,26 @@ export function PanelMessage() {
         if (event) keepFocusInPanel(event);
         message.dismiss();
       }}
+    />
+  );
+}
+
+/**
+ * A message with a button ("Reload to update") while the sheet lies over the page's slip on a phone: in the same line
+ * above the sheet, where the panel's own messages show, rather than hidden under the sheet. The panel's own message
+ * comes first; this one waits for it.
+ */
+function OfferMessage() {
+  const offer = offerAboveSheet();
+  if (!offer) return null;
+  return (
+    <MessageLine
+      kind="notice"
+      class="panel-message-line action-toast"
+      text={offer.message}
+      detail={offer.detail}
+      action={{ label: offer.label, run: () => offer.act() }}
+      onClose={() => offer.dismiss()}
     />
   );
 }

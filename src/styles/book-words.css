@@ -433,30 +433,61 @@
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }
 
-/* A word just marked while the word panel moves on (Ane, 8 Dec, word panel check): it pulses once, a soft ring that
-   grows and fades, so the reader sees the mark land on the word they left. With reduced motion the ring only fades. */
-.hl-word.hl-word-pulse {
+/* A word just marked while the word panel moves on settles into its new level's own colour (Ane, 8 Dec: "Move on,
+   marked word pulses"; motion round 1, 9 Dec, study B: first for 23 of 66 readers; the grey ring that spread for
+   0.9 s came last, as it said nothing about the level and glared in dark mode). A soft wash and edge of the level's
+   colour (--level-text, src/levels/marks.ts) shows over the mark and fades as it settles. Only paint changes, on this
+   one word. With reduced motion there is none: the mark itself shows the change (style guide 2.13). */
+.hl-word.hl-word-settle {
   border-radius: 4px;
-  animation: hl-word-pulse 900ms ease-out 1;
+  animation: hl-word-settle var(--dur-panel) var(--ease-arrive) 1;
 }
-@keyframes hl-word-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 45%, transparent);
+@keyframes hl-word-settle {
+  from {
+    background-color: color-mix(in srgb, var(--level-text, var(--text)) 30%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--level-text, var(--text)) 50%, transparent);
   }
-  100% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--text) 0%, transparent);
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 5px transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hl-word.hl-word-pulse {
-    animation: hl-word-pulse-still 900ms ease-out 1;
+  .hl-word.hl-word-settle {
+    animation: none;
   }
-  @keyframes hl-word-pulse-still {
-    0% {
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 45%, transparent);
-    }
-    100% {
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 0%, transparent);
-    }
+}
+
+/* A word whose level the reader just changed (reader.ts, drawMarks; R21 design A): its new mark draws itself on in one
+   --dur-fast stroke, left to right like a highlighter, and a line fades in, so the eye sees where the change happened.
+   A level with no mark (Known) has nothing to draw: the message line names it. Nothing moves with reduced motion. */
+#hilight-book .hl-word.hl-word-drawn {
+  animation: hl-word-draw var(--dur-fast) var(--ease-arrive) 1;
+}
+@keyframes hl-word-draw {
+  from {
+    background-size: 0% var(--mark-edge-width), 0% 60%;
+    text-decoration-color: transparent;
+  }
+}
+#hilight-book .hl-word.hl-word-drawn:is(:lang(zh), :lang(ja), :lang(th)) {
+  animation-name: hl-word-draw-spaceless;
+}
+@keyframes hl-word-draw-spaceless {
+  from {
+    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), 0% 60%;
+  }
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word.hl-word-drawn {
+  animation-name: hl-word-draw-down;
+}
+@keyframes hl-word-draw-down {
+  from {
+    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hilight-book .hl-word.hl-word-drawn {
+    animation: none;
   }
 }

@@ -67,7 +67,7 @@ export const PAGE_HELPERS = `(() => {
       const buttons = [...(scope?.querySelectorAll('button, [role="button"], input[type="checkbox"], [role^="menuitem"]') ?? [])].filter(h.visible);
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
-    popup: () => document.querySelector('.hl-popup[role="dialog"]'),
+    popup: () => document.querySelector('.hl-popup[role="dialog"]:not(.leaving)'),
     /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
     labelOf: (el) => {
       if (!el) return null;
@@ -118,9 +118,10 @@ export class Page {
   /**
    * @param {import('./cdp.mjs').Connection} connection
    * @param {{ targetId: string, sessionId: string, mobile: boolean, width: number, height: number, origin: string, fixtures: object,
-   *   live?: { fonts?: boolean, wiktionary?: boolean } }} options  `live`: hosts let through to the network (see network.mjs); none in the tests.
+   *   live?: { fonts?: boolean, wiktionary?: boolean }, motion?: boolean }} options  `live`: hosts let through to the network (see
+   *   network.mjs); none in the tests. `motion`: the page moves as on a phone with motion on; otherwise it starts with reduced motion.
    */
-  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {}, formTables = 'none' }) {
+  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {}, formTables = 'none', motion = false }) {
     this.connection = connection;
     this.targetId = targetId;
     this.session = connection.session(sessionId);
@@ -130,6 +131,7 @@ export class Page {
     this.origin = origin;
     this.fixtures = fixtures;
     this.live = live;
+    this.motion = motion;
     /** Which tables of word forms the app gets: 'none', 'small' or 'real' (see network.mjs). */
     this.formTables = formTables;
     /** Requests let through to the network because of `live`. */
@@ -240,9 +242,14 @@ export class Page {
       // The tab behaves as focused, as the one a person is using does (focus events, :focus-visible, key input).
       session.send('Emulation.setFocusEmulationEnabled', { enabled: true }),
       session.send('Emulation.setTouchEmulationEnabled', { enabled: this.mobile, maxTouchPoints: this.mobile ? 5 : 1 }),
-      // Paging and review scroll instantly, so a test reads positions once the scroll is done.
-      session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
+      // Paging and review scroll instantly, so a test reads positions once the scroll is done; motion-on.e2e.mjs asks for motion.
+      this.setReducedMotion(!this.motion),
     ]);
+  }
+
+  /** Reduced motion, as the tests start with, or motion as most phones have it (prefers-reduced-motion). */
+  setReducedMotion(reduced) {
+    return this.session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
   }
 
   // ─── Navigation and evaluation ─────────────────────────────────────

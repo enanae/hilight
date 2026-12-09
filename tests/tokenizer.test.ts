@@ -39,6 +39,15 @@ describe('tokenize', () => {
     expect(tokenize('a-t-il', 'fr').map((t) => t.text).join('')).toBe('a-t-il');
   });
 
+  it('keeps a Russian word with a hyphen inside it whole, its pieces kept as its parts, but not across a dash or a line break', () => {
+    expect(wordsOf('Жила-была семья. Кто-то шёл по-русски — из-за дома, брата-птицу.', 'ru')).toEqual(['жила-была', 'семья', 'кто-то', 'шёл', 'по-русски', 'из-за', 'дома', 'брата-птицу']);
+    expect(tokenize('Кто-то', 'ru')[0]?.parts).toEqual(['кто', 'то']);
+    expect(tokenize('кое-кто-нибудь', 'ru')[0]?.parts).toEqual(['кое', 'кто', 'нибудь']);
+    expect(wordsOf('слово -\nдругое, мать- и мачеха', 'ru')).toEqual(['слово', 'другое', 'мать', 'и', 'мачеха']);
+    // Other languages as before.
+    expect(wordsOf('well-known', 'en')).toEqual(['well', 'known']);
+  });
+
   it('keeps words whose apostrophe is not an elision, and other languages, whole', () => {
     expect(wordsOf("aujourd'hui quelqu'un", 'fr')).toEqual(["aujourd'hui", "quelqu'un"]);
     expect(wordsOf("don't", 'en')).toEqual(["don't"]);

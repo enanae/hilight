@@ -153,7 +153,8 @@ export function Footline() {
   // The keys only where there is a keyboard to press them.
   const keys = pointsWithMouse();
   // Vertical text on a phone turns whole pages: a round ‹ at the line's start turns to the next one (story VR8).
-  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null;
+  // Not at the end of the book, where the bar says Finished and there is no next page to turn to.
+  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null && !finishedHere();
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -232,6 +233,12 @@ function PageButton() {
   );
 }
 
+/** At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book. */
+function finishedHere(): boolean {
+  const story = storyProgress.value;
+  return story !== null && story >= 1 && readingOf(reader.book.value).finished === true;
+}
+
 /**
  * The left of the bottom bar (story RK2): the chapter on screen, cut short to fit, and what the reader chose to see
  * of how far they are (bottom-bar.ts): the pages left in the chapter, how far through the book's story, the chapter's
@@ -252,8 +259,7 @@ function Position() {
   if (opening.value !== null) return <span class="footline-place" />;
   const label = reader.partLabel.value;
   const story = storyProgress.value;
-  // At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book.
-  if (story !== null && story >= 1 && readingOf(reader.book.value).finished) return <span class="footline-place">Finished</span>;
+  if (finishedHere()) return <span class="footline-place">Finished</span>;
   const shows = bottomBarShows.value;
   const how = howFar(shows, story);
   return (

@@ -58,6 +58,15 @@ describe('partial matches (V.1)', () => {
     expect(marks('no se dio cuenta de nada', patternsOf([SAVED]))).toEqual({ chunks: [], partials: [[2, 3, 'dar cuenta']] });
   });
 
+  it('needs every content word of a phrase of up to three, and all but one of a longer one: two words of a long phrase are another phrase', () => {
+    const long = row(['de', 'barbas', 'largas', 'blancas']);
+    expect(marks('las barbas largas del rey', patternsOf([long])).partials).toEqual([]);
+    expect(marks('las barbas largas y blancas', patternsOf([long])).partials).toEqual([[1, 4, 'barbas largas blancas']]);
+    const four = row(['echó', 'mucho', 'agua', 'fría']);
+    expect(marks('echó mucho agua', patternsOf([four])).partials).toEqual([[0, 2, 'echar mucho agua']]);
+    expect(marks('echó mucho', patternsOf([four])).partials).toEqual([]);
+  });
+
   it('"la cuenta" alone is not: one content word', () => {
     expect(marks('pidió la cuenta', patternsOf([SAVED])).partials).toEqual([]);
   });

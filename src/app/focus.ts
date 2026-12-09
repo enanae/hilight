@@ -4,6 +4,7 @@
  * panel. Keeping Tab inside a dialog is left to the browser (Modal.tsx).
  */
 import { useLayoutEffect } from 'preact/hooks';
+import { focusedByKeyboard } from './input-modality';
 
 type ElementRef = { readonly current: HTMLElement | null };
 
@@ -16,15 +17,32 @@ function focusables(root: Element): HTMLElement[] {
   );
 }
 
+/** The element with focus, inside the book's shadow root too (document.activeElement stops at the root's host). */
+function deepActive(): Element | null {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+/** Whether an element is in the book's text, or in the book's shadow root (a button at the chapter's end). */
+function inTheText(element: Element): boolean {
+  const root = element.getRootNode();
+  const outside = root instanceof ShadowRoot ? root.host : element;
+  return outside.closest('.epub-scroller') !== null;
+}
+
 /**
- * Where focus goes back to: the opener, or the footline's button when the
- * opener was a place on the desk (the desk is closed by then, its places gone).
+ * Where focus goes back to: the opener; the text when the opener was a place of the menu (the desk is closed by then,
+ * and back on the menu's button Space would open it again instead of turning the page), or something in the text the
+ * reader had not tabbed to (a button the app gave focus to); the text, too, when nothing had focus.
  */
-function returnTarget(opener: Element | null): HTMLElement | null {
-  // A detached element still knows its detached parents: a place of the desk that closed is found by them.
-  if (opener instanceof HTMLElement && opener.closest('#desk')) return document.querySelector<HTMLElement>('#footline .footline-row');
+function returnTarget(opener: Element | null, openerTabbedTo: boolean): HTMLElement | null {
+  // A detached element still knows its detached parents: a place of the desk that closed is found by them. The desk
+  // gives focus back to the menu's button as it closes, before the place opens.
+  if (opener instanceof HTMLElement && opener.closest('#desk, #btn-desk')) return openText() ?? document.querySelector<HTMLElement>('#footline .footline-row');
   // Opened by a key while reading (nothing had focus): back to the text, so that Tab opens the first word and Shift+Tab reaches the footline.
   if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return openText();
+  if (inTheText(opener) && !openerTabbedTo) return openText() ?? opener;
   return opener;
 }
 
@@ -35,15 +53,18 @@ function openText(): HTMLElement | null {
 
 /**
  * Remembers what has focus now. The function returned gives focus back to
- * it if focus is then inside `root` or was lost with it.
+ * it if focus is then inside `root` or was lost with it. A dialog closing puts focus back on its opener itself; that
+ * counts as lost too, so that focus goes where returnTarget says.
  */
 export function focusReturn(root: Element): () => void {
-  const opener = document.activeElement;
+  const opener = deepActive();
+  // Read now: focus inside the dialog changes it. Focus in the book's shadow root is seen at the root's host.
+  const openerTabbedTo = focusedByKeyboard(document.activeElement);
   return () => {
-    const active = document.activeElement;
-    const lost = active === null || active === document.body || root.contains(active);
-    const back = returnTarget(opener);
-    if (lost && back) back.focus({ preventScroll: true });
+    const active = deepActive();
+    const lost = active === null || active === document.body || root.contains(active) || active === opener;
+    const back = returnTarget(opener, openerTabbedTo);
+    if (lost && back && back !== active) back.focus({ preventScroll: true });
   };
 }
 

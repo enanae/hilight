@@ -15,7 +15,8 @@ import type { Readiness } from '../../../practice/ahead';
 import { missedText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
-import { languageName, levels, vocabularyVersion } from '../../state';
+import { languageName, levels, showUndo, vocabularyVersion } from '../../state';
+import { Icon } from '../Icon';
 import { displayLevel } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { middleLevels } from '../../known-words';
@@ -110,6 +111,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  const moveAllButton = useRef<HTMLButtonElement>(null);
   // With no main action here, the frame's Close is the one way on: it wears the main look and takes the focus.
   useLayoutEffect(() => {
     if (doneLabel !== null) return void done.current?.focus({ preventScroll: true });
@@ -128,6 +130,28 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
     onLevel(row, level);
+  }
+
+  // "Move all 3 up a level" (R21 D): every word offered a new level takes it with one press, and the message line's
+  // Undo, named with the count, puts each back where it was. It stays in its place, greyed out once all have moved.
+  const offered = rows.filter((row) => row.offer !== null);
+  const notMoved = offered.filter((row) => (chosen.get(row.item) ?? row.level) !== row.offer);
+  function moveAll(): void {
+    const before = new Map(chosen);
+    const after = new Map(chosen);
+    for (const row of notMoved) {
+      after.set(row.item, row.offer!);
+      onLevel(row, row.offer!);
+    }
+    setChosen(after);
+    const moved = [...notMoved];
+    const count = moved.length === 1 ? '1 word' : `${formatCount(moved.length)} words`;
+    showUndo(`${count}: Moved up`, async () => {
+      for (const row of moved) onLevel(row, before.get(row.item) ?? row.level);
+      setChosen(before);
+    });
+    // The message line takes its room at the list's end once placed; a button pressed at the very end stays in sight.
+    requestAnimationFrame(() => requestAnimationFrame(() => moveAllButton.current?.scrollIntoView?.({ block: 'nearest' })));
   }
 
   return (
@@ -220,6 +244,12 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
             );
           })}
         </ul>
+        {offered.length > 1 && (
+          <button ref={moveAllButton} type="button" class="btn-secondary practice-move-all" disabled={notMoved.length === 0} onClick={moveAll}>
+            <Icon name="arrow-up" size={16} />
+            Move all {formatCount(offered.length)} up a level
+          </button>
+        )}
       </div>
       {/* The main action ("Read on", "Start chapter III") above the Close row; with none, no second Close (CF9). */}
       {doneLabel !== null && (

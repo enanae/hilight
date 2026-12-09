@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const dialog = () => screen.getByRole('dialog');
-const openTab = () => within(dialog()).getByRole('navigation', { name: 'Settings pages' }).querySelector('[aria-current="page"]')?.textContent;
+const openTab = () => within(dialog()).getByRole('tablist', { name: 'Settings pages' }).querySelector('[aria-selected="true"]')?.textContent;
 
 /** A finger's swipe from (x0, y0) to (x1, y1), starting on `target`. */
 function swipe(target: Element, [x0, y0]: [number, number], [x1, y1]: [number, number]): void {
@@ -58,10 +58,27 @@ describe('the settings tabs (SP2, SP3)', () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
     const tabs = [...dialog().querySelectorAll('.place-tab')];
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Data' }));
+    fireEvent.click(within(dialog()).getByRole('tab', { name: 'Data' }));
     expect(openTab()).toBe('Data');
     // The same four buttons, in the same order: none moved under the finger.
     expect([...dialog().querySelectorAll('.place-tab')]).toEqual(tabs);
+  });
+
+  it('are one Tab stop, and the arrow keys, Home and End pick a tab and take focus with them', () => {
+    render(<SettingsBook />);
+    const tab = (name: string) => within(dialog()).getByRole('tab', { name });
+    expect([...dialog().querySelectorAll('[role="tab"][tabindex="0"]')]).toEqual([tab('Reading')]);
+    tab('Reading').focus();
+    fireEvent.keyDown(tab('Reading'), { key: 'ArrowRight' });
+    expect(openTab()).toBe('Study');
+    expect(document.activeElement).toBe(tab('Study'));
+    fireEvent.keyDown(tab('Study'), { key: 'End' });
+    expect(openTab()).toBe('Data');
+    fireEvent.keyDown(tab('Data'), { key: 'ArrowLeft' });
+    expect(openTab()).toBe('Edits');
+    fireEvent.keyDown(tab('Edits'), { key: 'Home' });
+    expect(openTab()).toBe('Reading');
+    expect(document.activeElement).toBe(tab('Reading'));
   });
 
   it('goes one step in from a row, with ‹ Settings in place of the tabs, and back again', () => {

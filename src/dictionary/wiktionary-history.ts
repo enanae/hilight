@@ -45,6 +45,9 @@ export interface HistoryGroup {
   partsOfSpeech: string[];
 }
 
+/** A history that only points elsewhere: "See the etymology of the corresponding lemma form." (Arabic plurals, verb forms). */
+const POINTER = /^See the etymology of the (?:corresponding|main) (?:lemma|entry|form)\b/i;
+
 /** Wiktionary's own words that a reader would not know, said plainly. */
 const PLAIN_WORDS: [RegExp, string][] = [
   [/^Inherited from\b/, 'From'],
@@ -161,6 +164,8 @@ function historyFrom(paragraphs: Element[], language: string): WordHistory | nul
   const firstText = texts[0];
   if (!firstParagraph || !firstText) return null;
   const first = firstSentence(firstText);
+  // A form's page that only sends the reader to its dictionary form tells no history (useWordHistory asks that one).
+  if (POINTER.test(first)) return null;
   const rest = [firstText.slice(first.length).trim(), ...texts.slice(1)].filter(Boolean);
   return {
     first,

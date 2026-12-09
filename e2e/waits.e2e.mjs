@@ -799,7 +799,8 @@ export async function phone9Restore(ctx) {
     page,
     {
       event: 'change',
-      done: fn(() => [...document.querySelectorAll('.copies-place button')].some((b) => b.textContent.trim() === 'Add from this backup') || document.querySelector('.data-row-message') !== null),
+      // A word list is called a word list, not a backup (edge paths, rare 6).
+      done: fn(() => [...document.querySelectorAll('.copies-place button')].some((b) => b.textContent.trim() === 'Add from this word list') || document.querySelector('.data-row-message') !== null),
       frame: fn(() => document.querySelector('.copies-rows, .data-row-message') !== null),
       tracked: [
         { name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) },
@@ -809,7 +810,7 @@ export async function phone9Restore(ctx) {
     },
     () => page.setInputFiles('.copies-place .backup-open-input', [file]),
   );
-  await page.clickButton('Add from this backup', { within: '.copies-place', reveal: true });
+  await page.clickButton('Add from this word list', { within: '.copies-place', reveal: true });
   const notice = await page.waitFor(() => document.querySelector('.copies-place .data-row-message')?.textContent ?? null, { message: 'what opening the copy did', timeout: 60_000 });
   const got = record(ctx, PHONE, '9 show what a ~2,000-word word list (JSON array of rows) would do, in Copies of your words', r, { extra: { notice } });
   ctx.measure('phone 9 restore | notice shown', notice ?? 'none', '');
