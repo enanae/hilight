@@ -19,7 +19,7 @@ export const SPANISH: RootsData = {
 export const KOREAN: SyllablesData = {
   format: 1,
   kind: 'syllables',
-  words: { 학교: { g: 'school', h: '學校' }, 학생: { g: 'student', h: '學生' }, 대학: { g: 'university', h: '大學' }, 생일: { g: 'birthday', h: '生日' } },
+  words: { 학교: { g: 'school', h: '學校' }, 학생: { g: 'student', h: '學生' }, 대학: { g: 'university', h: '大學' }, 생일: { g: 'birthday', h: '生日' }, 생일날: { g: 'birthday', h: '生日날' } },
   syllables: { 학學: ['학교', '학생', '대학'], 생生: ['학생', '생일'] },
   hanja: { 學: ['학', 'to learn'], 生: ['생', 'life'], 大: ['대', 'big'] },
 };

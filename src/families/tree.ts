@@ -77,6 +77,9 @@ export interface BuildPart {
   meaning?: string;
 }
 
+/** One Han character. */
+const HAN = /^\p{Script=Han}$/u;
+
 /**
  * How a word is built, from what the file says: its parts with the meanings
  * of its prefixes and suffixes ("des-" "undo", "hacer"), or for Korean each
@@ -89,8 +92,17 @@ export function howBuilt(data: FamilyData, word: string): BuildPart[] {
   if (data.kind === 'syllables') {
     const hanja = facts?.h;
     if (!hanja) return [];
+    // A word written partly in Hanja (經驗하다): the Hangul after the Hanja is one part ("경 經 + 험 驗 + 하다").
     const sounds = [...word];
-    return [...hanja].map((char, i) => ({ part: sounds[i] ?? '', hanja: char, meaning: data.hanja[char]?.[1] }));
+    const parts: BuildPart[] = [];
+    [...hanja].forEach((char, i) => {
+      const sound = sounds[i] ?? '';
+      const last = parts.at(-1);
+      if (HAN.test(char)) parts.push({ part: sound, hanja: char, meaning: data.hanja[char]?.[1] });
+      else if (last && last.hanja === undefined) last.part += sound;
+      else parts.push({ part: sound });
+    });
+    return parts;
   }
   if (data.kind === 'letters') return [];
   if (data.kind === 'characters') {

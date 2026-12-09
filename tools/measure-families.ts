@@ -2,14 +2,19 @@
  * How many of a starter book's words open a word family on the Family tab, as the app finds it: the word itself, else
  * its one dictionary form in the language's form table, else (for a compound) a part of the word with a family.
  *
- *   npx rolldown tools/measure-families.ts --platform node --format esm --file /tmp/measure-families.mjs
+ *   TOOL=measure-families npx rolldown -c tools/rolldown-tool.config.mjs
  *   node /tmp/measure-families.mjs sv da ... [--misses N]
  *
  * Book words: Intl.Segmenter word segments with a letter, as word keys are (lower case, Russian stress marks off).
+ * Korean words are the dictionary forms the Kiwi analyser gives, as the reader saves them (학교에 is 학교): spaced
+ * words would count every noun with its particle as a different word. Needs the model files (npm run kiwi-model).
  * Shares are of running words ("tokens") and of different words ("types"). --misses lists the book's most common words
  * that open no family, to look for causes.
  */
 import { execFileSync } from 'node:child_process';
+import { KiwiBuilder } from 'kiwi-nlp';
+import kiwiFiles from '../src/text/analysers/kiwi-files.json';
+import { kiwiAnalyser, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { familyOf, lettersFamily, parseFamilies } from '../src/families/families';
@@ -29,9 +34,25 @@ function bookText(path: string): string {
     .replace(/&[a-z]+;/gu, ' ');
 }
 
-function bookWords(language: string): string[] {
+/** The Korean book's words as the reader saves them: Kiwi's dictionary forms. */
+async function koreanWords(text: string): Promise<string[]> {
+  const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
+  const modelFiles = Object.fromEntries(kiwiFiles.files.map((f) => [f.name, readFileSync(`public/kiwi/${kiwiFiles.version}/${f.name}`)]));
+  const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
+  const analyser = kiwiAnalyser(kiwi as unknown as KiwiTokenizer);
+  return text
+    .split(/\n+/u)
+    .filter((paragraph) => paragraph.trim())
+    .flatMap((paragraph) => analyser.tokenize(paragraph))
+    .filter((token) => token.isWord && /\p{L}/u.test(token.text))
+    .map((token) => token.lemma ?? token.text);
+}
+
+async function bookWords(language: string): Promise<string[]> {
+  const text = bookText(`public/starters/${language}.epub`);
+  if (language === 'ko') return koreanWords(text);
   const words: string[] = [];
-  for (const part of new Intl.Segmenter(language, { granularity: 'word' }).segment(bookText(`public/starters/${language}.epub`))) {
+  for (const part of new Intl.Segmenter(language, { granularity: 'word' }).segment(text)) {
     if (!part.isWordLike || !/\p{L}/u.test(part.segment)) continue;
     words.push(part.segment.normalize('NFD').replace(/[̀́]/gu, language === 'ru' ? '' : '$&').normalize('NFC').toLocaleLowerCase(language).replace(/’/gu, "'"));
   }
@@ -63,7 +84,7 @@ const languages = args.filter((a, i) => !a.startsWith('--') && (missesAt < 0 || 
 for (const language of languages) {
   const data = parseFamilies(gunzipSync(readFileSync(`public/families/${language}.json.gz`)).toString('utf8'));
   const paradigms = table(language);
-  const words = bookWords(language);
+  const words = await bookWords(language);
   const counts = new Map<string, number>();
   for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
   const ways = new Map<string, Way>([...counts.keys()].map((w) => [w, wayOf(data, paradigms, w, language)]));

@@ -392,6 +392,36 @@ function* readCompounds(path) {
   }
 }
 
+/**
+ * The words a Korean entry's etymology says it is built from: the parts of {{com}}/{{af}} ("늙은이" from 늙— + —은),
+ * {{ko-compound-verb}} (돌아가다: 돌 + 가다) and a stem that {{ko-l}} links to. A verb or adjective stem ("늙—", "짚-")
+ * stands for its dictionary form (늙다); an ending or suffix ("-쟁이", "—은") is no word of its own. A part with its
+ * Hanja ("겁(怯)") gives the Hanja too.
+ */
+function koreanParts(entry) {
+  const parts = [];
+  const add = (raw, stemOnly = false) => {
+    if (typeof raw !== 'string') return;
+    const hanja = /\((\p{Script=Han}+)\)$/u.exec(raw)?.[1];
+    let part = raw.replace(/\(.*\)$/u, '').trim();
+    if (/^[-—–]/u.test(part)) return;
+    const stem = /[-—–]$/u.test(part);
+    if (stemOnly && !stem) return;
+    if (stem) part = `${part.replace(/[-—–]+$/u, '')}다`;
+    if (!/^\p{Script=Hangul}+$/u.test(part)) return;
+    parts.push({ word: part, hanja: hanja && [...hanja].length === [...part].length ? hanja : undefined });
+  };
+  for (const t of entry.etymology_templates ?? []) {
+    const args = t.args ?? {};
+    if (['com', 'compound', 'af', 'affix'].includes(t.name) && args['1'] === 'ko') for (const key of ['2', '3', '4', '5']) add(args[key]);
+    else if (t.name === 'ko-compound-verb') {
+      add(`${args['1'] ?? ''}-`);
+      add(args['3']);
+    } else if (t.name === 'ko-l') add(args['1'], true);
+  }
+  return parts;
+}
+
 /** Whether `hanja` writes the Hangul word syllable by syllable, all in Hanja ("歎息" for "탄식"). */
 function isHanjaSpelling(word, hanja) {
   return typeof hanja === 'string' && [...hanja].length === [...word].length && /^\p{Script=Han}+$/u.test(hanja) && /^\p{Script=Hangul}+$/u.test(word);
@@ -407,6 +437,7 @@ async function buildSyllables() {
   const listedWithHanja = new Map(); // word -> Hanja, from the Hanja pages' lists
   const glossOf = new Map(); // every single word with an entry -> its short meaning
   const builtFrom = new Map(); // native root -> the words built from it
+  const mixedParts = new Map(); // a word that begins with a part written in Hanja (겁쟁이: 겁 怯) -> that part
   const addBuilt = (root, word) => {
     if (root === word || !/^\p{Script=Hangul}+$/u.test(root) || !/^\p{Script=Hangul}+$/u.test(word)) return;
     const list = builtFrom.get(root) ?? new Set();
@@ -438,12 +469,11 @@ async function buildSyllables() {
     if (!isFormOf && !isInsult(entry) && gloss && !glossOf.has(word) && !POINTER_GLOSS.test(gloss)) glossOf.set(word, shortGloss(gloss));
     if (!isFormOf) {
       for (const derived of singles(entry.derived)) addBuilt(word, derived);
-      for (const t of entry.etymology_templates ?? []) {
-        if (!['com', 'compound', 'af', 'affix'].includes(t.name) || t.args?.['1'] !== 'ko') continue;
-        for (const key of ['2', '3', '4', '5']) {
-          const part = t.args[key];
-          if (isSingleWord(part)) addBuilt(part, word);
-        }
+      for (const part of koreanParts(entry)) {
+        // A part written with Hanja at the start of a mixed word (겁(怯) + -쟁이): the word shares that syllable's family,
+        // and not the family of a native word that sounds the same (외 外 "outside" is not 외 "cucumber").
+        if (!part.hanja) addBuilt(part.word, word);
+        else if (word.startsWith(part.word) && !mixedParts.has(word)) mixedParts.set(word, part);
       }
     }
     if (!written || [...written].length !== [...word].length || info.has(word)) continue;
@@ -453,6 +483,13 @@ async function buildSyllables() {
   }
   for (const [word, written] of listedWithHanja) if (!info.has(word) && !native.has(word)) info.set(word, { h: written });
   for (const word of native) info.delete(word);
+  // Its spelling with that part in Hanja (怯쟁이), as its own etymology writes it: the part may have homographs (간단 簡單/間斷).
+  const mixed = new Map();
+  for (const [word, part] of mixedParts) {
+    if (info.has(word) || listedWithHanja.has(word)) continue;
+    mixed.set(word, part.hanja + word.slice(part.word.length));
+    info.set(word, { g: glossOf.get(word), h: mixed.get(word) });
+  }
   const syllables = {};
   for (const [word, { h }] of info) {
     const sounds = [...word];
@@ -485,9 +522,11 @@ async function buildSyllables() {
   const families = {};
   const roots = {};
   for (const [root, built] of [...builtFrom].sort(([a], [b]) => a.localeCompare(b))) {
-    if (!native.has(root) || info.has(root) || !glossOf.has(root)) continue;
+    // A word written partly in Hanja (외할머니: 外할머니) belongs both to its Hanja syllable's family and to its native part's.
+    const writtenInHanja = (w) => info.has(w) && !mixed.has(w);
+    if (!native.has(root) || writtenInHanja(root) || !glossOf.has(root)) continue;
     // A word written with Hanja (물질 物質) is Sino-Korean, not built from the native word that sounds like its syllable.
-    const members = [...built].filter((w) => glossOf.has(w) && !info.has(w) && !listedWithHanja.has(w));
+    const members = [...built].filter((w) => glossOf.has(w) && !writtenInHanja(w) && !listedWithHanja.has(w));
     if (members.length < MIN_RELATIVES) continue;
     families[root] = members.sort((a, b) => rank(b) - rank(a) || [...a].length - [...b].length || a.localeCompare(b)).slice(0, MAX_RELATIVES);
   }
