@@ -186,6 +186,8 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
       return {
         top: Math.round(p.getBoundingClientRect().top),
         cut: body.scrollHeight - body.clientHeight,
+        // Empty room under what the tab holds.
+        room: Math.round(body.getBoundingClientRect().bottom - Math.max(...[...body.querySelectorAll('.forms-view > *, .meanings-view > *')].map((el) => el.getBoundingClientRect().bottom), 0)),
         name: p.querySelector('.word-panel-head > .word-panel-low-level b')?.textContent ?? null,
         bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
         levels: Math.round(p.querySelector('.level-band-row').getBoundingClientRect().top),
@@ -200,8 +202,9 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   assert.equal(context.name, 'Unknown', `the word's row names the level: ${JSON.stringify(context)}`);
   assert.equal(context.bandLine, false, 'no line naming the level over the levels');
   const forms = await tab('Forms');
-  assert.ok(forms.top > context.top + 40, `Forms holds little, so its panel is lower than Context's: ${forms.top} vs ${context.top}`);
+  // Forms holds its tense (lesen → lese, then ich lese beside wir lesen): the panel ends where the tense ends.
   assert.ok(forms.cut <= 1, `Forms shows whole: ${forms.cut} px cut`);
+  assert.ok(forms.room < 48, `no empty band under Forms: ${forms.room} px`);
   const define = await tab('Define');
   assert.ok(define.top < context.top - 60, `Define, with four definitions, rises above Context: ${define.top} vs ${context.top}`);
   assert.ok(define.cut <= 1, `Define shows whole: ${define.cut} px cut`);
