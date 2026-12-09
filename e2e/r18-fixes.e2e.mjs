@@ -58,7 +58,7 @@ export async function thePanelsMessageCanBeClosed(ctx) {
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the panel stays open');
 }
 
-/** Ignore on the Fix tab moves on to the next word, which opens on its first tab, not on Fix (R18, R11). */
+/** Ignore in Fix moves on to the next word, which opens as usual, not on Fix (R18, R11). */
 export async function theWordAfterAnIgnoreOpensOnItsFirstTab(ctx) {
   const page = await ctx.newPage({});
   await page.goto(ctx.appUrl);
@@ -69,8 +69,8 @@ export async function theWordAfterAnIgnoreOpensOnItsFirstTab(ctx) {
   });
   await page.longPress(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
-  await page.wholeSheet();
-  await page.clickButton('Fix', { within: '.hl-popup' });
+  // Fix is a button on the low word panel's row; the page that grows from it has no Fix tab (PR 449).
+  await page.clickButton('Fix', { within: '.hl-popup .word-panel-low' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
   await page.evaluate(() => window.__e2e.popup().querySelector('.fix-tab button[aria-keyshortcuts="I"], .fix-tab button')?.scrollIntoView({ block: 'nearest' }));
   await page.clickButton('Ignore', { within: '.fix-tab', partial: true });

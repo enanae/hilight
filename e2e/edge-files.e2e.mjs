@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { writeEdgeBooks } from './edge-books.mjs';
-import { DESKTOP, PHONE, active, define, openApp, snap } from './edge-lib.mjs';
+import { DESKTOP, PHONE, active, bookKept, define, openApp, snap } from './edge-lib.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -295,6 +295,8 @@ export async function backAndForwardWithASurfaceOpen(ctx) {
 /** The app opened on a phone, a book opened, the page reloaded three times in a row: the same book each time and no duplicate reader. */
 export async function repeatedReloads(ctx) {
   const page = await openApp(ctx, PHONE);
+  // A reload in the few milliseconds before the book is kept would rightly find nothing to reopen.
+  await bookKept(page);
   for (let i = 0; i < 3; i++) {
     await page.reload();
     await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 10_000, message: 'book restored' });
