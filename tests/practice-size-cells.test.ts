@@ -36,3 +36,21 @@ describe('readPracticeSize', () => {
     expect(readPracticeSize(null)).toBe(5);
   });
 });
+
+describe('sizeCells with words never practised (R22 lucia-1, graham-4)', () => {
+  it('lets All due take the due words only, and keeps the smallest number that takes them all', () => {
+    // 101 due of 599 waiting: every number is open, All due takes 101.
+    expect(sizeCells(599, 'all', 101)).toMatchObject({ chosen: 'all', count: 101 });
+    expect(sizeCells(599, 12, 101)).toMatchObject({ chosen: 12, count: 12 });
+    // 2 due of 4: 5 takes all four, 12 and 20 would give no more.
+    expect(sizeCells(4, 'all', 2).cells.map((c) => c.dimmed)).toEqual([false, true, true, false]);
+    expect(sizeCells(4, 20, 2)).toMatchObject({ chosen: 5, count: 4 });
+  });
+
+  it('greys out All due when nothing is due, and shows the largest number open chosen in its place', () => {
+    const { cells, chosen, count } = sizeCells(30, 'all', 0);
+    expect(cells.map((c) => c.dimmed)).toEqual([false, false, false, true]);
+    expect(chosen).toBe(20);
+    expect(count).toBe(20);
+  });
+});

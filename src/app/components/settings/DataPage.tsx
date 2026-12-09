@@ -22,9 +22,10 @@ import { LANGUAGES, analyserDownloaded, language, languageName } from '../../sta
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';
 import { openBookWords } from '../../book-words';
-import { showUndo, vocabularyVersion } from '../../state';
+import { levels, showUndo, vocabularyVersion } from '../../state';
 import { formatCount } from '../../format';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { savedWordCount } from '../../../vocab/word-count';
 import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
 import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
@@ -539,7 +540,8 @@ function ForgetCard(): JSX.Element {
   // Read so that the counts and buttons follow every change of level.
   void vocabularyVersion.value;
   const bookWords = openBookWords();
-  const saved = vocabulary.saved(lang).length;
+  // Counted as Vocabulary counts them (src/vocab/word-count.ts).
+  const saved = savedWordCount(lang, levels.value).total;
   const forget = async (inBook: ReadonlySet<string> | null) => {
     setConfirming(false);
     const entries = vocabulary

@@ -258,6 +258,16 @@ export const defaultBookLanguage = signal<string | null>(readStored('hilight-def
  */
 export const learningAsked = signal(readStored(LEARNING_ASKED_KEY) !== null || readStored('hilight-book-positions') !== null); // BOOK_POSITIONS_KEY, below
 
+/** When the reader last picked the language they are learning on the start page (ms), or 0 when never. */
+const LEARNING_CHOSEN_KEY = 'hilight-learning-chosen';
+export const learningChosenAt = signal(Number(readStored(LEARNING_CHOSEN_KEY)) || 0);
+
+/** The reader picked the language under "I am learning": it stays until they read a book again (R22 hana-3). */
+export function chooseLearningLanguage(at = Date.now()): void {
+  learningChosenAt.value = at;
+  writeStored(LEARNING_CHOSEN_KEY, String(at));
+}
+
 export function markLearningAsked(): void {
   learningAsked.value = true;
   writeStored(LEARNING_ASKED_KEY, 'yes');

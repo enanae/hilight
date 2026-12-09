@@ -171,7 +171,9 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   /** The level a word shows: its own while it is kept apart from its dictionary form, else its dictionary form's. */
   const shownLevel = (language: string, words: Map<string, Level>, word: string): Level => {
     const own = held.get(language)?.has(word) ? words.get(word) : undefined;
-    return own ?? words.get(keyOf(language, word)) ?? 0;
+    // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
+    // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
+    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? 0;
   };
 
   function notify(change: VocabChange): void {
@@ -270,10 +272,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       const shown = before ?? new Map<string, Level>();
       const appeared = [...words].filter(([word, level]) => shown.get(word) !== level).map(([word, level]) => ({ word, level }));
       await flush(language);
-      if (appeared.length > 0 || tidied) notify({ language, entries: appeared, ...(tidied && { forms: tidied.forms, moved: tidied.moved, merged: tidied.merged }) });
+      if (appeared.length > 0 || tidied) notify({ language, entries: appeared, ...(tidied && { forms: tidied.forms, moved: tidied.moved, merged: tidied.merged, joined: true }) });
     } else if (tidied) {
       await flush(language);
-      notify({ language, ...tidied });
+      notify({ language, ...tidied, joined: true });
     }
     return words;
   }
@@ -357,7 +359,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * wins (one with a date); where none has a date, the one further along.
    * Returns the change to announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported' | 'joined'>> | null {
     if (!forms || forms.settled?.(language) === false) return null;
     const apart = heldOf(language);
     const groups = new Map<string, string[]>();
@@ -451,7 +453,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       if (!words || unread.has(language)) return;
       const tidied = consolidate(language, words, [...words.keys()]);
       if (tidied) void flush(language);
-      notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged }) });
+      notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged, joined: true }) });
     };
     const pending = reading.get(language);
     if (pending) void pending.then(run, () => {});

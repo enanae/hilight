@@ -146,7 +146,7 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Recent changes">
-      <p class="try-hint">These are changes that touched many words at once. You can undo each one for 30 days.</p>
+      <p class="try-hint">These are changes that touched many words at once. You can undo each one for 30 days, except forms of words listed under their dictionary form, which are one word.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
       {list && list.length === 0 && <p class="copies-none">No changes to many words at once in the last 30 days.</p>}
       {shown && shown.length > 0 && (
@@ -189,9 +189,12 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
             <button type="button" class="btn btn-secondary btn-small" aria-expanded={open} onClick={() => setOpen(!open)}>
               {open ? 'Hide words' : 'Show words'}
             </button>
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
-              Undo
-            </button>
+            {/* Forms joined at one level are one word: there is nothing to give back (R22 hana-1). */}
+            {record.cause.kind !== 'joined' && (
+              <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
+                Undo
+              </button>
+            )}
           </span>
         )}
       </div>
@@ -361,6 +364,8 @@ export function changeTitle(record: ChangeRecord): string {
     case 'forms':
       if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}`;
       return `Forms of ${words} now listed under one word each`;
+    case 'joined':
+      return n === 1 ? '1 saved form of a word now listed under its dictionary form' : `${formatCount(n)} saved forms of words now listed under their dictionary forms`;
     case 'read-past':
       return `${words} marked ${knownName()} when you turned the page`;
     case 'rest-of-chapter':
@@ -388,6 +393,9 @@ export function changeDetail(record: ChangeRecord, now = Date.now()): string {
     case 'forms':
       if (cause.into && n === 1)
         parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set' : ', the one further along'}`);
+      break;
+    case 'joined':
+      if (cause.example) parts.push(`such as ${cause.example.from} under ${cause.example.to}`);
       break;
     case 'read-past':
     case 'forget':

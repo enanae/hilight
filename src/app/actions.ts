@@ -101,6 +101,7 @@ import {
   dismissToast,
   showError,
   showNotice,
+  languageName,
   showUndo,
   showWordsChanged,
   toasts,
@@ -414,9 +415,10 @@ vocabulary.subscribe(({ entries, elsewhere }) => {
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 
-vocabulary.subscribe(({ language: lang, moved, merged }) => {
+vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // A form's place in practice goes with its level, unless the dictionary form has one of its own.
   if (moved && moved.length > 0) moveRecords(lang, moved);
+  if (joined && moved && moved.length > 0) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
   // Placeholder text, for the writer.
@@ -442,6 +444,25 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
     return back;
   }, onCard);
 });
+/**
+ * Saved forms joined under their dictionary form all at once (the table of forms came into use when a book opened):
+ * said once, with one example, and kept under Backups, Recent changes, where the forms are listed (R22 hana-1, lucia-2,
+ * mats-5, priya-3: the count of words went down with no word, and readers thought words were lost). Nothing to undo:
+ * the forms had one level, and a form and its dictionary form are one word.
+ */
+function sayJoined(lang: string, moved: readonly { from: string; to: string }[]): void {
+  const n = moved.length;
+  const [first] = moved;
+  if (!first) return;
+  const level = vocabulary.level(lang, first.to);
+  void recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from }) => ({ word: from, level })), () => 0);
+  const message =
+    n === 1
+      ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
+      : `${formatCount(n)} of your saved ${languageName(lang)} words are forms of other words, such as ${first.from} of ${first.to}. Each is now listed under its dictionary form and counted once.`;
+  showNotice(message, 'You can see them in Backups, under Recent changes.');
+}
+
 // The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
 // it is about the page left behind, and would cover the bottom of the place's own buttons.
 let shownModal: typeof modal.value = null;

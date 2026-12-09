@@ -17,8 +17,7 @@ import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { languageName, levels, showUndo, vocabularyVersion } from '../../state';
 import { Icon } from '../Icon';
-import { displayLevel } from '../../../levels/config';
-import { vocabulary } from '../../../vocab/vocabulary';
+import { savedWordCount } from '../../../vocab/word-count';
 import { middleLevels } from '../../known-words';
 import { offPath } from '../../level-order';
 import { PickOne } from '../PickOne';
@@ -73,9 +72,10 @@ interface Props {
 function YourWords({ lang }: { lang: string }): JSX.Element {
   const config = levels.value;
   void vocabularyVersion.value;
-  const saved = vocabulary.saved(lang);
+  // Counted as every screen counts the reader's words (src/vocab/word-count.ts).
+  const { byLevel } = savedWordCount(lang, config);
   const shown = [config.find((level) => level.id === KNOWN), ...[...middleLevels(config, offPath.value)].reverse()].filter((level) => level !== undefined);
-  const counts = shown.map((level) => ({ level: level.id, name: level.name, count: saved.filter((w) => displayLevel(config, w.level) === level.id).length }));
+  const counts = shown.map((level) => ({ level: level.id, name: level.name, count: byLevel.get(level.id) ?? 0 }));
   return (
     <div class="practice-known">
       <p class="practice-known-heading">Your words in {languageName(lang)}</p>

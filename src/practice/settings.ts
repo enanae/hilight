@@ -45,27 +45,46 @@ export function readPracticeSize(value: unknown): PracticeSize {
 export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESSION_SIZE_KEY)));
 effect(() => void writeStored(SESSION_SIZE_KEY, String(sessionSize.value)));
 
-/** How many of `available` items a session of `size` takes. */
-export function sizeCount(size: PracticeSize | number, available: number): number {
-  return size === 'all' ? available : Math.min(size, available);
+/**
+ * How many of `available` items a session of `size` takes: "All due" takes the `due` ones (the first of them; every
+ * item when not given), a number that many, never more than there are.
+ */
+export function sizeCount(size: PracticeSize | number, available: number, due = available): number {
+  return size === 'all' ? Math.min(due, available) : Math.min(size, available);
 }
 
 /** A cell of the How many row: the size it sets, and whether it can be picked. */
 export interface SizeCell {
   size: PracticeSize;
-  /** A number as large as the words waiting, or larger: it would give what "All due" gives (greyed out). */
+  /** A number as large as the words waiting, or larger: it would give what "All due" or a smaller number gives (greyed out). */
   dimmed: boolean;
 }
 
 /**
- * The How many row when `available` items are waiting: 5, 12, 20 and "All due", the numbers that would take every
- * item greyed out, so that the chosen cell always agrees with the start button (guidelines round GP2). `chosen` is the
- * cell shown chosen for the stored size: "All due" when the stored number is greyed out; what is stored stays.
+ * The How many row when `available` items are waiting, `due` of them due (the rest never practised, R22 lucia-1): 5,
+ * 12, 20 and "All due". Numbers that would take every item are greyed out when "All due" takes every item too, so
+ * that the chosen cell always agrees with the start button (guidelines round GP2); when some items are not due, the
+ * smallest such number stays, as the one way to take them all. "All due" is greyed out when nothing is due. `chosen`
+ * is the cell shown chosen for the stored size, and `count` how many items it takes; what is stored stays.
  */
-export function sizeCells(available: number, size: PracticeSize): { cells: SizeCell[]; chosen: PracticeSize } {
-  const cells: SizeCell[] = [...PRACTICE_SIZES.map((n) => ({ size: n, dimmed: n >= available })), { size: 'all', dimmed: false }];
-  const chosen = size !== 'all' && size >= available ? 'all' : size;
-  return { cells, chosen };
+export function sizeCells(available: number, size: PracticeSize, due = available): { cells: SizeCell[]; chosen: PracticeSize; count: number } {
+  const dueNow = Math.min(due, available);
+  let covering = dueNow < available;
+  const cells: SizeCell[] = PRACTICE_SIZES.map((n) => {
+    if (n < available) return { size: n, dimmed: false };
+    if (covering) {
+      covering = false;
+      return { size: n, dimmed: false };
+    }
+    return { size: n, dimmed: true };
+  });
+  cells.push({ size: 'all', dimmed: dueNow === 0 });
+  const enabled = (s: PracticeSize) => cells.some((cell) => cell.size === s && !cell.dimmed);
+  const lastNumber = [...cells].reverse().find((cell) => cell.size !== 'all' && !cell.dimmed)?.size ?? 'all';
+  // A number greyed out takes every item: the cell that does that too, the number left open or else All due.
+  const takesAll = typeof lastNumber === 'number' && lastNumber >= available ? lastNumber : 'all';
+  const chosen: PracticeSize = enabled(size) ? size : size !== 'all' ? (enabled(takesAll) ? takesAll : lastNumber) : lastNumber;
+  return { cells, chosen, count: sizeCount(chosen, available, dueNow) };
 }
 
 /** The starting step the reader chose for a level, by level id; a level not listed takes the spread (steps.ts). */
