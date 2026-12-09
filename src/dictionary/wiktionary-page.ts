@@ -63,9 +63,14 @@ function topSections(data: unknown): { index: string; line: string }[] {
   );
 }
 
-/** The index of the section headed by the language name, or null. */
-export function languageSectionIndex(data: unknown, languageName: string): string | null {
-  return topSections(data).find((s) => s.line === languageName && s.index !== '')?.index ?? null;
+/** The index of the section headed by the language name, or by the first of several names that the page has; null when none. */
+export function languageSectionIndex(data: unknown, languageName: string | readonly string[]): string | null {
+  const sections = topSections(data);
+  for (const name of typeof languageName === 'string' ? [languageName] : languageName) {
+    const index = sections.find((s) => s.line === name && s.index !== '')?.index;
+    if (index) return index;
+  }
+  return null;
 }
 
 /** Whether the page keeps most of its languages on subpages (Wiktionary does this for very long pages such as "a"). */
