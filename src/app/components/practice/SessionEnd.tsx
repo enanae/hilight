@@ -23,6 +23,7 @@ import { offPath } from '../../level-order';
 import { PickOne } from '../PickOne';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
+import { shownForm } from '../../../vocab/shown-forms';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
 import { StepLadder } from './StepLadder';
@@ -198,7 +199,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                       <LevelMark level={pick}>{row.text}</LevelMark>
                     ) : (
                       <PanelWord word={row.text} level={pick} lang={row.lang} opens>
-                        {row.text}
+                        {shownForm(row.lang, row.text)}
                       </PanelWord>
                     )}
                   </span>
@@ -209,7 +210,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                     <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Ready for ${name(row.offer)}?`}</p>
                     {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
                     <PickOne
-                      label={`Level of ${row.text}`}
+                      label={`Level of ${row.phrase ? row.text : shownForm(row.lang, row.text)}`}
                       class="practice-end-choice"
                       value={pick}
                       onChange={(level) => choose(row, level)}

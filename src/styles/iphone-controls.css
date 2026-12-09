@@ -102,6 +102,7 @@ textarea {
 .hl-end-small-button,
 .hl-assumed-change,
 .practice-choice,
+.practice-choice-waiting,
 .help-levels-cell {
   border-color: transparent;
   background-color: var(--fill);
@@ -191,6 +192,7 @@ textarea {
   .panel-button.panel-button,
   .here-translate.here-translate,
   .practice-choice.practice-choice,
+  .practice-choice-waiting.practice-choice-waiting,
   .what-changed-back.what-changed-back,
   .hl-assumed-change.hl-assumed-change,
   .shelf-open-epub.shelf-open-epub,

@@ -512,6 +512,16 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 4px;
+  /* A slider (PageTab.tsx): the whole row's height takes a tap or a slide, and a slide along it is not a scroll. */
+  align-self: stretch;
+  min-height: var(--target-min);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.size-stops:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 .size-stop {
   width: 8px;

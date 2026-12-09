@@ -184,8 +184,16 @@ function SizeRow({ unit, available, due }: { unit: 'words' | 'phrases'; availabl
         onChange={(n) => (sessionSize.value = n)}
         options={cells.map((cell) => ({ value: cell.size, label: cell.size === 'all' ? 'All due' : cell.size, disabled: cell.dimmed }))}
       />
+      {/* Why some numbers are greyed out (R23 margit-9: "5, 12, 20" were taken for missing, with no reason given). */}
+      {cells.some((cell) => cell.size !== 'all' && cell.dimmed) && <p class="practice-size-note">{fewerThan(available, unit)}</p>}
     </div>
   );
+}
+
+/** Why the larger numbers are greyed out: "There are only 4 words to practise." */
+export function fewerThan(available: number, unit: 'words' | 'phrases'): string {
+  const noun = available === 1 ? unit.slice(0, -1) : unit;
+  return `There ${available === 1 ? 'is' : 'are'} only ${formatCount(available)} ${noun} to practise.`;
 }
 
 /**

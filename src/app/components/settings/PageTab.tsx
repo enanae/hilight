@@ -4,7 +4,7 @@
  * The first three are also the desk's Text sheet (story DD3), so the two never show the same setting differently.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId } from 'preact/hooks';
+import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
@@ -81,13 +81,55 @@ function nearestStop(size: number): number {
   return SIZE_STOPS.reduce<number>((best, stop) => (Math.abs(stop - size) < Math.abs(best - size) ? stop : best), SIZE_STOPS[0]);
 }
 
-/** A small A, a row of dots with the chosen size's dot filled, a large A; the size in px on the label's line. Both buttons stay put. */
+/** The stop whose dot is nearest `x` along the track, from the dots as they are laid out. */
+function stopAt(track: HTMLElement, x: number): number | null {
+  let best: { stop: number; distance: number } | null = null;
+  track.querySelectorAll<HTMLElement>('[data-stop]').forEach((dot) => {
+    const r = dot.getBoundingClientRect();
+    const distance = Math.abs(r.left + r.width / 2 - x);
+    if (!best || distance < best.distance) best = { stop: Number(dot.dataset.stop), distance };
+  });
+  return (best as { stop: number } | null)?.stop ?? null;
+}
+
+/**
+ * A small A, a row of dots with the chosen size's dot filled, a large A; the size in px on the label's line. Both
+ * buttons stay put. The dots are a slider, as they look (R23 leif-4, youssef-18: a tap or a slide along them did
+ * nothing, and only the big A at the far edge made the text bigger): a tap on a dot takes that size, and a finger or
+ * the pointer slid along them takes each size it passes; the arrow keys step it.
+ */
 export function TextSizeChoice(): JSX.Element {
   const id = useId();
   const size = fontSize.value;
   const larger = SIZE_STOPS.find((stop) => stop > size);
   const smaller = [...SIZE_STOPS].reverse().find((stop) => stop < size);
   const shown = nearestStop(size);
+  const sliding = useRef<number | null>(null);
+  const take = (stop: number | null) => {
+    if (stop !== null && stop !== fontSize.value) fontSize.value = stop;
+  };
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    const track = event.currentTarget as HTMLElement;
+    sliding.current = event.pointerId;
+    track.setPointerCapture?.(event.pointerId);
+    take(stopAt(track, event.clientX));
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    if (sliding.current !== event.pointerId) return;
+    take(stopAt(event.currentTarget as HTMLElement, event.clientX));
+  };
+  const onPointerEnd = (event: PointerEvent) => {
+    if (sliding.current === event.pointerId) sliding.current = null;
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    const at = SIZE_STOPS.indexOf(shown as (typeof SIZE_STOPS)[number]);
+    const to =
+      event.key === 'ArrowRight' || event.key === 'ArrowUp' ? SIZE_STOPS[at + 1] : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? SIZE_STOPS[at - 1] : event.key === 'Home' ? SIZE_STOPS[0] : event.key === 'End' ? SIZE_STOPS.at(-1) : undefined;
+    if (to === undefined) return;
+    event.preventDefault();
+    take(to);
+  };
   return (
     <div class="try-field" role="group" aria-labelledby={id}>
       <p class="try-label-line">
@@ -100,9 +142,23 @@ export function TextSizeChoice(): JSX.Element {
         <button type="button" class="size-step size-smaller" aria-label="Smaller text" disabled={smaller === undefined} onClick={() => smaller !== undefined && (fontSize.value = smaller)}>
           A
         </button>
-        <span class="size-stops" aria-hidden="true">
+        <span
+          class="size-stops"
+          role="slider"
+          tabIndex={0}
+          aria-label="Text size"
+          aria-valuemin={SIZE_STOPS[0]}
+          aria-valuemax={SIZE_STOPS.at(-1)}
+          aria-valuenow={size}
+          aria-valuetext={`${size} px`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onKeyDown={onKeyDown}
+        >
           {SIZE_STOPS.map((stop) => (
-            <i key={stop} class={stop === shown ? 'size-stop size-stop-on' : 'size-stop'} />
+            <i key={stop} data-stop={stop} class={stop === shown ? 'size-stop size-stop-on' : 'size-stop'} />
           ))}
         </span>
         <button type="button" class="size-step size-larger" aria-label="Larger text" disabled={larger === undefined} onClick={() => larger !== undefined && (fontSize.value = larger)}>

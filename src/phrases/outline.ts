@@ -143,7 +143,10 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
   const after = nodeAfter(last);
   const range = doc.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (after && after.contains(node)) break;
+    // Past `last`: at or after the node that follows it. Not only inside that node: when it holds no text (an empty
+    // element, a comment, an image after a heading's last word), the walk ran on through the rest of the chapter,
+    // and the one word's fill grew a stem down to the next lines (R23 margit-11, a grey keyhole under "djur").
+    if (after && (after.contains(node) || after.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
     const text = node as Text;
     for (const run of text.data.matchAll(/\S+/gu)) {
       range.setStart(text, run.index);
