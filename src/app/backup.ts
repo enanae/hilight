@@ -6,7 +6,7 @@
  */
 import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
-import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
+import { DIARY_KEY, cleanSittings, loadSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
@@ -188,6 +188,8 @@ interface Setting {
   merge?(value: unknown): void;
   /** Kept in a backup, never restored from one. */
   backupOnly?: true;
+  /** Read the value from where it is kept, when that is not localStorage under `key`. */
+  read?(): unknown;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -319,6 +321,8 @@ const SETTINGS: Setting[] = [
     name: 'diary',
     key: DIARY_KEY,
     format: 'json',
+    // Kept in IndexedDB since R22, read into memory at start (diary/sittings.ts); makeBackup and restore wait for it.
+    read: () => readSittings(),
     clean: (v) => {
       const kept = cleanSittings(v);
       return kept.length > 0 ? kept : undefined;
@@ -643,7 +647,8 @@ export function wordsHere(language: string): WordsHere {
   };
 }
 
-function readSetting({ key, format }: Setting): unknown {
+function readSetting({ key, format, read }: Setting): unknown {
+  if (read) return read();
   try {
     const raw = readStored(key);
     if (raw === null) return undefined;
@@ -654,6 +659,7 @@ function readSetting({ key, format }: Setting): unknown {
 }
 
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
+  await loadSittings();
   const settings: Record<string, unknown> = {};
   for (const setting of SETTINGS) {
     // The reading log's times stay on this device when the reader chose so (story KW15).
@@ -722,6 +728,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
   if (data.backup !== 1) throw new BackupError(NEWER_BACKUP);
 
   const given = isObject(data.settings) ? data.settings : {};
+  await loadSittings();
   const summary: RestoreSummary = {
     kind: 'backup',
     ...(await importWords(Array.isArray(data.words) ? data.words : [], answer)),
