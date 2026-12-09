@@ -567,7 +567,13 @@ export class Page {
       (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
-        if (s && !window.__e2e.inView(span)) span.scrollIntoView({ block: 'center' });
+        // Brought to the middle when off screen or covered (a message line over the last lines), as a reader would scroll it clear.
+        const covered = () => {
+          const r = span.getBoundingClientRect();
+          const hit = window.__e2e.root().elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !span.contains(hit);
+        };
+        if (s && (!window.__e2e.inView(span) || covered())) span.scrollIntoView({ block: 'center' });
         return { ...window.__e2e.rect(span), word: span.dataset.word, level: span.dataset.level };
       },
       text,
