@@ -89,7 +89,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await runAnyOfMyWords();
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
     // GT2: where, with the share before → now, then a key of two totals: Known alone, and with the Learning words got right.
     expect(document.querySelector('.practice-end-share-head')!.textContent).toMatch(/^Chapter III of \S.*\d+% → \d+%$/);
     const key = [...document.querySelectorAll('.known-share-key li')].map((line) => line.textContent);

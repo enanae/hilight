@@ -37,6 +37,11 @@ export interface BookReading {
   end?: StoryEdge;
   /** A book read before story RK1, not opened since: its old ticks are worked out once its text is measured. */
   legacy?: LegacyPlace;
+  /**
+   * The story's chapters, keyed as `read` is, as the book was last measured (book-chapters.ts): so that the start
+   * page can draw a book's chapters, those read filled, without opening it (R21 B).
+   */
+  chapters?: string[];
 }
 
 /** Where a book's story starts and ends: the reader's corrections, else what was found; null while neither is known. */
@@ -69,6 +74,10 @@ function cleanEntry(value: unknown): BookReading | undefined {
   if (end) entry.end = end;
   if (isObject(value.legacy) && isIndex(value.legacy.sectionIndex) && isShare(value.legacy.scrollFraction)) {
     entry.legacy = { sectionIndex: value.legacy.sectionIndex, scrollFraction: value.legacy.scrollFraction };
+  }
+  if (Array.isArray(value.chapters)) {
+    const chapters = value.chapters.filter((key): key is string => typeof key === 'string' && /^\d+(\/\d+)*$/u.test(key));
+    if (chapters.length > 0) entry.chapters = [...new Set(chapters)];
   }
   return entry;
 }

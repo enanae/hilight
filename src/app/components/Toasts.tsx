@@ -2,8 +2,9 @@ import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
-import type { Toast } from '../state';
+import { actionToast, changedList, dismissToast, panel, showError, stepTaken, toasts } from '../state';
+import type { ChangedWords, Toast } from '../state';
+import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
 import { sheetOverSlip, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
@@ -39,7 +40,7 @@ function undo(toast: Toast): void {
 
 /** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
@@ -102,10 +103,15 @@ function keepRoomAbove(footer: Element | null, height: number): void {
     if (other === footer) continue;
     other.removeAttribute('data-message-above');
     (other as HTMLElement).style.removeProperty('--message-room');
+    other.parentElement?.style.removeProperty('--message-room');
   }
   if (!(footer instanceof HTMLElement)) return;
   const room = `${Math.round(height)}px`;
   if (footer.style.getPropertyValue('--message-room') !== room) footer.style.setProperty('--message-room', room);
+  // The room is kept by the element before the footer (practice.css), which reads it from their parent: a custom
+  // property set on the footer alone does not reach its sibling, which then kept 44 px whatever the line's height.
+  const parent = footer.parentElement;
+  if (parent && parent.style.getPropertyValue('--message-room') !== room) parent.style.setProperty('--message-room', room);
   if (!footer.hasAttribute('data-message-above')) footer.setAttribute('data-message-above', '');
 }
 
@@ -249,6 +255,7 @@ const KIND_OF: Record<Toast['kind'], MessageKind> = { undo: 'word', notice: 'not
  */
 function ToastLine({ toast }: { toast: Toast }) {
   const gone = () => close(toast);
+  const changed = toast.changed;
   return (
     <MessageLine
       kind={KIND_OF[toast.kind]}
@@ -256,11 +263,20 @@ function ToastLine({ toast }: { toast: Toast }) {
       text={toast.message}
       detail={toast.detail}
       level={toast.level}
-      change={toast.change}
-      {...(toast.kind === 'undo' && { undo: () => undo(toast) })}
+      change={changed ? undefined : toast.change}
+      // Several words: one action on the line, "See 4", which opens the list with an Undo on each (R21 design A).
+      {...(changed
+        ? { action: { label: `See ${formatCount(changed.words.length)}`, run: () => openChangedList(toast, changed) } }
+        : toast.kind === 'undo' && { undo: () => undo(toast) })}
       onClose={gone}
     />
   );
+}
+
+/** The list of the words changed opens over the page; the line it came from goes, as it is said there in full. */
+function openChangedList(toast: Toast, changed: ChangedWords): void {
+  dismissToast(toast);
+  changedList.value = changed;
 }
 
 /** Keys that only move about or hold a modifier: no step (Tab reaches a toast's Undo). */

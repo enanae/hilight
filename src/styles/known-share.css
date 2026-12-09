@@ -1,8 +1,9 @@
 /* Shared by the app and the book's shadow root (section-view.ts), as the chapter end's Warm up card draws it too. */
-/* How much of some pages the reader knows, drawn (KnownShareBar.tsx, stories GT1 and GT2): one bar and a key of two
-   totals. Known in ink (the text's own colour, so cream on a chosen ink card), the Learning words got right in the
+/* How much of some pages the reader knows, drawn (KnownShareBar.tsx, stories GT1 and GT2, R21 B): one bar and one row
+   of two totals, Known at its start and the middle levels' samples at the bar's yellow end. Known in ink (the text's own colour, so cream on a chosen ink card), the Learning words got right in the
    first middle level's colour, the rest the Unknown tint; each total after an "Aa" in its level's look (GP1). */
 .known-share {
+  position: relative;
   align-self: stretch;
 }
 .known-share-bar {
@@ -29,8 +30,9 @@
 .modal-body .known-share-key,
 .known-share-key {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px var(--space-4, 16px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,6 +45,25 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
+}
+/* The middle levels' samples sit side by side, touching as in the mockup (flex gap 6px less 6px). */
+.known-share-middle {
+  margin-inline-start: auto;
+}
+.known-share-middle > .known-share-sample + .known-share-sample {
+  margin-inline-start: -6px;
+}
+.known-share-middle > .known-share-sample {
+  min-width: 0;
+}
+/* What each total counts, in words, for screen readers only: the samples say it on screen (R21 B). */
+.known-share-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .known-share-key b {
   font-weight: 600;
@@ -72,4 +93,51 @@
 .joined-row > [aria-pressed='true'] .known-share-sample > .level-mark[data-level='2'] {
   background-color: transparent;
   color: inherit;
+}
+
+/* The book's chapters above a Known bar, and the lens from the part the bar counts (ChapterStrip.tsx, R21 B): the
+   mockup's 7 px segments 2 px apart, read ones filled, the counted one lit in ink with a ring; a 16 px lens in a faint
+   ink, widening down to the bar. Ink is the text's own colour, so it holds on a chosen ink card too. */
+.chapter-strip {
+  --strip-gap: 2px;
+  display: block;
+  margin-top: 8px;
+}
+.chapter-strip[data-many] {
+  --strip-gap: 1px;
+}
+/* Past 80 chapters the gaps would take the width: the segments touch, read ones still darker. */
+.chapter-strip[data-many='very'] {
+  --strip-gap: 0px;
+}
+.chapter-strip[data-many='very'] .chapter-strip-row > i {
+  border-radius: 0;
+}
+.chapter-strip-row {
+  display: flex;
+  gap: var(--strip-gap);
+  height: 7px;
+}
+.chapter-strip-row > i {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.chapter-strip-row > i[data-read] {
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+.chapter-strip-row > i[data-lit] {
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.chapter-strip-lens {
+  display: block;
+  height: 16px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+/* The bar hangs right under the lens. */
+.chapter-strip + .known-share-bar,
+.chapter-strip + .vt-share-track {
+  margin-top: 0;
 }

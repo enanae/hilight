@@ -207,6 +207,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       go: c.querySelector('.hl-warmup-go').textContent,
       bar: c.querySelectorAll('.known-share-bar i').length,
       key: [...c.querySelectorAll('.known-share-key li')].map((li) => li.textContent),
+      strip: [...c.querySelectorAll('.chapter-strip-row > i')].map((i) => (i.hasAttribute('data-lit') ? 'lit' : i.hasAttribute('data-read') ? 'read' : '-')),
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
@@ -217,6 +218,9 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 2);
+  // The figure sits on the book's chapters, the next one lit (R21 B).
+  assert.equal(card.strip.filter((x) => x === 'lit').length, 1, `one chapter lit: ${card.strip}`);
+  assert.equal(card.strip.indexOf('lit'), 1, `El puente, the second chapter, lit: ${card.strip}`);
   await shot(page, 'chapter-end-warm-up');
   // The diary's "This session" card may come first; Mark the rest comes before the warm-up.
   const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));

@@ -131,7 +131,7 @@ export async function phoneSetupPageOpensARound(ctx) {
   assert.ok(Math.abs((await firstWord()) - under) <= 12, `the page starts at the story: word ${await firstWord()}, was ${under}`);
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await onScreen(page, ['Which words'], 'the start screen');
   await page.close();
 }
@@ -213,7 +213,7 @@ export async function phoneNewReaderIsNotOfferedToMarkTheChapterKnown(ctx) {
 export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
   await startReading(page);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await onScreen(page, ['Most common in this book', 'The words this book uses most, most used first'], 'the source');
   const first = await page.evaluate(() => document.querySelector('.sort-sources button')?.innerText ?? '');
   assert.match(first, /Most common in this book/, 'listed first');
