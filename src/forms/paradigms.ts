@@ -5,6 +5,7 @@
  * after that, as it keeps the rest of the site.
  */
 import { gunzipText } from './download';
+import { withLastVerbs } from './last-verb';
 
 /** A personal pronoun's table ('pron', 9 Dec): its subject, object and possessive forms, or its cases; an article's ('art'). */
 export type ParadigmKind = 'verb' | 'noun' | 'adj' | 'pron' | 'art';
@@ -27,7 +28,7 @@ export interface Paradigm {
 }
 
 /** The languages with a table file (public/forms/paradigms.<language>.txt.gz), by primary language subtag. */
-export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
+export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi', 'ja']);
 
 /** The table file a language tag reads (pt-BR reads pt's), or null when it has none. */
 export function paradigmLanguage(language: string): string | null {
@@ -125,6 +126,11 @@ function decode(code: string, word: string): string | null {
   return word.slice(0, Number(match[1])) + match[2];
 }
 
+/** A language's table file as the app reads it: Korean and Japanese verbs the file has no row for take their last verb's forms. */
+export function languageParadigms(language: string, text: string): ParadigmTable {
+  return withLastVerbs(language, parseParadigms(text));
+}
+
 const loads = new Map<string, Promise<ParadigmTable | null>>();
 
 /** The language's tables, fetched once; null when it has none or the file could not be fetched (tried again next time). */
@@ -135,7 +141,7 @@ export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetc
   if (!pending) {
     const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
     pending = fetcher(`${base}forms/paradigms.${language}.txt.gz`)
-      .then(async (response) => (response.ok ? parseParadigms(await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
+      .then(async (response) => (response.ok ? languageParadigms(language, await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
       .catch(() => null)
       .then((table) => {
         if (!table) loads.delete(language);

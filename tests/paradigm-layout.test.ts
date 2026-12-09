@@ -175,4 +175,15 @@ describe('layParadigm for more languages (story CH8)', () => {
     expect(layParadigm('fi', paradigm('talo', 'noun', { 'ine.sg': 'talossa' }), () => 0)!.groups[0]!.cards[0]!.cells[0]!.label).toBe('singular inessive (in)');
     expect(layParadigm('hi', paradigm('बोलना', 'verb', { 'hab.m.sg': 'बोलता', inf: 'बोलना' }), () => 0)!.groups.map((g) => g.name)).toEqual(['Tenses', '']);
   });
+
+  it('lays a Japanese verb out as plain and polite rows, each said and denied, then its other forms', () => {
+    const table = layParadigm('ja', paradigm('食べる', 'verb', { 'plain.now': '食べる', 'plain.not': '食べない', 'polite.past': '食べました', te: '食べて' }), () => 0)!;
+    expect(table.groups.map((g) => g.name)).toEqual(['Plain and polite', 'Other forms']);
+    expect(table.groups[0]!.cards[0]!.cells.map((c) => c.form)).toEqual(['食べる', '食べない', '食べました']);
+    expect(table.groups[1]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([['and, and then', '食べて']]);
+  });
+
+  it('lays a Korean pronoun out as a noun with its particles', () => {
+    expect(layParadigm('ko', paradigm('나', 'pron', { topic: '나는', subject: '내가' }), () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.form)).toEqual(['나는', '내가']);
+  });
 });

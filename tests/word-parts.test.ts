@@ -118,7 +118,7 @@ describe("a Sino-Korean word's shared syllable", () => {
   const korean: SyllablesData = {
     format: 1,
     kind: 'syllables',
-    words: { 미술관: { g: 'art museum, art gallery', h: '美術館' }, 도서관: { g: 'library', h: '圖書館' }, 박물관: { g: 'museum', h: '博物館' }, 미인: { g: 'beauty', h: '美人' } },
+    words: { 미술관: { g: 'art museum, art gallery', h: '美術館' }, 도서관: { g: 'library', h: '圖書館' }, 박물관: { g: 'museum', h: '博物館' }, 미인: { g: 'beauty', h: '美人' }, 미술관답다: { g: 'like an art museum', h: '美術館답다' } },
     syllables: { 관館: ['박물관', '도서관', '미술관'], 미美: ['미술관', '미인'] },
     hanja: { 館: ['관', 'hotel, inn, public building'] },
   };
@@ -140,5 +140,8 @@ describe("a Sino-Korean word's shared syllable", () => {
       ['관', '도서관 library', true],
     ]);
     expect(familyParts(korean, '미술관', true, 'ko', (w) => w === '도서관')?.[2]?.under).toBe('館 · 도서관 library');
+  });
+  it('offers only the syllables written in Hanja of a word written partly in Hanja', () => {
+    expect(familyParts(korean, '미술관답다', false, 'ko')?.map((part) => part.text)).toEqual(['미', '술', '관']);
   });
 });
