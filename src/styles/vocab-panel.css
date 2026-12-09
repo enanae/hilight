@@ -1881,11 +1881,12 @@
    Words / Phrases share one row, as they did before the row joined the list there (Ane 8 Dec). */
 @media (max-width: 600px) {
   @container vt-list (max-width: 22rem) {
-    .vocab-scroll > .vocab-header.frame-head,
-    .vocab-scroll:has(> .vocab-header) .vt-day-head {
+    /* Only while Words / Phrases is in the title row: on a phone held upright it is at the bottom (ergonomics round 3). */
+    .vocab-scroll > .vocab-header.frame-head:has(.vt-kind),
+    .vocab-scroll:has(> .vocab-header .vt-kind) .vt-day-head {
       --vt-title-h: 108px;
     }
-    .vocab-scroll > .vocab-header.frame-head {
+    .vocab-scroll > .vocab-header.frame-head:has(.vt-kind) {
       flex-wrap: wrap;
       align-content: center;
       row-gap: 4px;
@@ -2168,4 +2169,22 @@
 .vocab-panel > .vocab-header .frame-title,
 .vocab-scroll > .vocab-header .frame-title {
   font-size: 1.25rem;
+}
+
+/* === A phone held upright: search, ⋯ and Words / Phrases at the bottom (ergonomics round 3, 9 Dec, study C) ===
+   Above the level row, in the thumb's easy sweep; at the top they were out of reach of the hand holding the phone.
+   Search first, so the keyboard opens right under it; Words / Phrases across the band's width, as under a word page's
+   tabs. */
+.vt-thumb-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin-bottom: var(--gap-buttons);
+}
+.vt-thumb-bars > .vt-kind {
+  display: flex;
+}
+.vt-thumb-bars > .vt-kind > .place-tab {
+  flex: 1 1 0;
+  justify-content: center;
 }
