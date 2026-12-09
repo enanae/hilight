@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { APP_CACHE_PREFIX, cacheName, fillWorker, precacheFiles } from '../offline-plugin';
+import { APP_CACHE_PREFIX, cacheName, fillWorker, laterFiles, precacheFiles } from '../offline-plugin';
 import source from '../src/service-worker.js?raw';
 
 const BUNDLE = [
@@ -80,5 +80,78 @@ describe('fillWorker', () => {
 
   it('refuses a source whose placeholders are missing', () => {
     expect(() => fillWorker('const FILES = [];', 'hilight-app-abc', [])).toThrow(/placeholder/);
+  });
+});
+
+describe('files only some readers need', () => {
+  it("are the other languages' analysers and word lists, the translation engine and other scripts' fonts", () => {
+    expect(
+      laterFiles([
+        'index.html',
+        'assets/index-a1b2c3d4.js',
+        'assets/hanzi-table-CYrkn6NR.js',
+        'assets/kiwi.worker-Ce4iJ14q.js',
+        'assets/bergamot-BPdj7Ae3.js',
+        'assets/literata-latin-opsz-normal-BHZsWIlc.woff2',
+        'assets/literata-greek-opsz-normal-DFglUmAd.woff2',
+      ]),
+    ).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/kiwi.worker-Ce4iJ14q.js', 'assets/bergamot-BPdj7Ae3.js', 'assets/literata-greek-opsz-normal-DFglUmAd.woff2']);
+  });
+
+  it('leave out the link-preview picture', () => {
+    expect(precacheFiles(['index.html'], ['preview.png', 'icon.svg'])).toEqual(['icon.svg', 'index.html']);
+  });
+
+  /** The filled worker run against a stand-in for the browser: its caches, fetch and events. */
+  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}) {
+    const scope = 'https://x.test/hilight/';
+    const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
+    const fetched: string[] = [];
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const open = async (name: string) => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name)!;
+      return {
+        put: async (url: string, response: { body: string }) => void store.set(url, response.body),
+        match: async (url: string) => (store.has(url) ? { ok: true, body: store.get(url) } : undefined),
+        keys: async () => [...store.keys()].map((url) => ({ url })),
+      };
+    };
+    const env = {
+      self: { location: { href: scope + 'sw.js' }, addEventListener: (type: string, fn: (event: unknown) => void) => (listeners[type] = fn), skipWaiting() {}, clients: { claim: async () => {} } },
+      caches: { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) },
+      fetch: async (url: string | { url: string }) => {
+        const href = typeof url === 'string' ? url : url.url;
+        fetched.push(href.slice(scope.length));
+        return { ok: true, redirected: false, body: 'new', clone() { return this; } };
+      },
+    };
+    const code = fillWorker(source, 'hilight-app-new', files);
+    new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(env.self, env.caches, env.fetch, URL, class {});
+    const waits: Promise<unknown>[] = [];
+    listeners.install!({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+    const installed = [...fetched];
+    const request = async (path: string) => {
+      let answer: Promise<unknown> | undefined;
+      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, respondWith: (p: Promise<unknown>) => (answer = p) });
+      await answer;
+      await new Promise((ok) => setTimeout(ok, 0));
+    };
+    return { installed, request, stored: () => [...(stores.get('hilight-app-new')?.keys() ?? [])].map((u) => u.slice(scope.length)).sort() };
+  }
+
+  const FILES = ['index.html', 'assets/index-a1b2c3d4.js', 'assets/hanzi-table-CYrkn6NR.js', 'assets/korean-B1_2KUDA.js'];
+
+  it('are not stored at install, but stored once the page asks for one', async () => {
+    const worker = await runWorker(FILES);
+    expect(worker.installed.sort()).toEqual(['assets/index-a1b2c3d4.js', 'index.html']);
+    await worker.request('assets/hanzi-table-CYrkn6NR.js');
+    expect(worker.stored()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
+  });
+
+  it('are stored at install when the last version had stored them, so a reader who used one keeps it offline', async () => {
+    const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/hanzi-table-OLDhash1.js'] });
+    expect(worker.installed.sort()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
   });
 });
