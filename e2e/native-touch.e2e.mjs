@@ -159,3 +159,70 @@ export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
   });
   assert.deepEqual(misses, [], 'no point on the bar between its first and last button falls outside a button');
 }
+
+/**
+ * A press is seen at once under the finger and fades when the finger lifts (style guide 2.13; motion thread, 9 Dec).
+ * Before, the cells of every joined row (Vocabulary's order and level filter, the word panel's levels) were pressed
+ * in the row's own colour, so no press showed, and a secondary button's tint faded in over 0.15 s, so a quick tap
+ * showed nothing. Each control is held as DevTools' "force :active" holds it, so nothing is pressed for real.
+ */
+export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.session.send('DOM.enable');
+  await page.session.send('CSS.enable');
+  const lookOf = (selector) =>
+    page.evaluate((s) => {
+      const el = document.querySelector(`[data-press-check="${s}"]`);
+      const style = getComputedStyle(el);
+      return [style.backgroundColor, style.backgroundImage, style.opacity].join(' | ');
+    }, selector);
+  const hold = async (index, held) => {
+    await page.session.send('DOM.getDocument', { depth: -1, pierce: true });
+    const { result } = await page.session.send('Runtime.evaluate', { expression: `document.querySelector('[data-press-check="${index}"]')` });
+    const { nodeId } = await page.session.send('DOM.requestNode', { objectId: result.objectId });
+    await page.session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: held ? ['active'] : [] });
+  };
+  const faults = [];
+  const checkAll = async (surface, selector) => {
+    const count = await page.evaluate((sel) => {
+      document.querySelectorAll('[data-press-check]').forEach((el) => el.removeAttribute('data-press-check'));
+      let n = 0;
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight || el.disabled || el.matches('[aria-pressed="true"], [aria-selected="true"], .current, .active')) continue;
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (!top || !el.contains(top)) continue;
+        el.setAttribute('data-press-check', String(n++));
+      }
+      return n;
+    }, selector);
+    assert.ok(count > 0, `${surface}: controls to press`);
+    for (let i = 0; i < count; i++) {
+      const before = await lookOf(i);
+      await hold(i, true);
+      const held = await lookOf(i);
+      await hold(i, false);
+      const lifted = await lookOf(i);
+      const name = await page.evaluate((s) => document.querySelector(`[data-press-check="${s}"]`).textContent.trim().slice(0, 24), i);
+      if (held === before) faults.push(`${surface}: no press at once on "${name}"`);
+      // A tint over a fill fades out (a joined cell with a divider swaps its divider back, which cannot fade).
+      const fades = await page.evaluate((s) => document.querySelector(`[data-press-check="${s}"]`).matches('.btn-secondary'), i);
+      if (fades && lifted === before && held !== before) faults.push(`${surface}: the press on "${name}" went at once instead of fading`);
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+    }
+  };
+
+  await page.openPlace('Vocabulary');
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
+  await checkAll('Vocabulary', '.joined-row > button, .btn-secondary');
+  await page.key('Escape');
+
+  const word = await page.wordRect('casa');
+  await page.longPress(word.x + word.width / 2, word.y + word.height / 2);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel' });
+  await checkAll('word panel', '.hl-popup .level-band-row > button');
+
+  assert.deepEqual(faults, []);
+}

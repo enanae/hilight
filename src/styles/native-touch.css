@@ -16,6 +16,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Every control shows a press, by role rather than by a list of classes (press audit, 9 Dec: 10 of 75 controls on a
+   phone showed none, the controls drawn after the lists below were written; tools/press-audit.mjs). As on an iPhone,
+   the tint comes at once under the finger and fades over --dur-fast when the finger lifts, so even a quick tap is
+   seen. :where keeps all of this at no weight: a control that draws its own press, or its own background image,
+   keeps it. A chosen control shows it is chosen, and a text field is not a control to press. --hover-wash is
+   registered in hover.css, so the tint itself can fade. */
+:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place) {
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  transition-property: background-color, border-color, color, opacity, --hover-wash;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: ease-out;
+}
+:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):active {
+  --hover-wash: var(--surface-hover-strong);
+}
+/* The press itself never fades in, whatever a control's own transition says (a secondary button's tint took 0.15 s to
+   show, so a quick tap showed nothing). At a class's weight and a little more, so that it wins over those. */
+:is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):active {
+  transition-duration: 0s;
+}
+
 /* Boxes, rows, tabs and pills: the same tint as the buttons (style.css), over whatever fill they have. */
 :is(
     .desk-place, .here-translate, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
@@ -24,6 +45,11 @@
     .hl-end-cover, button.settings-row, .settings-play, .action-menu-button, .panel-button
   ):active:not(:disabled) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
+/* The round Close of a message draws its fill with the background shorthand, which a tint image cannot reach. */
+:is(.message-line-close, .hl-assumed-close, .hl-message-close):active {
+  background-color: var(--fill-strong);
 }
 
 /* The chapter end's main button: as the app's main button (style.css .btn-primary). */
