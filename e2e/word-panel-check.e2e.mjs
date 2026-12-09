@@ -129,20 +129,27 @@ export async function translateShowsItsProgressInsideItsButton(ctx) {
   assert.equal(after.top, before.top, 'the panel did not grow');
 }
 
-/** Motion round 1 (9 Dec): the pulse is the word settling into its new level's colour (study B). */
-export async function aWordJustMarkedSettlesIntoItsColourAsThePanelMovesOn(ctx) {
+/** Motion round 1 done wide (9 Dec, study B): the word just marked knocks once and keeps a fading copy of the fill. */
+export async function aWordJustMarkedKnocksAndLeavesAFadingFillAsThePanelMovesOn(ctx) {
   const page = await germanPhone(ctx);
   const opened = await openWordAt(page, 12);
   await page.evaluate(() => {
     window.__pulsed = [];
     new MutationObserver((records) => {
-      for (const r of records) if (r.target.classList?.contains('hl-word-settle')) window.__pulsed.push(r.target.textContent);
-    }).observe(window.__e2e.root(), { attributes: true, attributeFilter: ['class'], subtree: true });
+      for (const r of records) {
+        if (r.type === 'attributes' && r.target.classList?.contains('hl-word-knock')) window.__pulsed.push(r.target.textContent);
+        for (const added of r.addedNodes ?? []) if (added.classList?.contains('hl-word-trail')) window.__pulsed.push('trail');
+      }
+    }).observe(window.__e2e.root(), { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
   });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor((w) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent !== w, { message: 'moved on to the next word' }, opened.word);
   const pulsed = await page.evaluate(() => window.__pulsed);
-  assert.ok(pulsed.includes(opened.word), `the marked word settled into its colour: ${JSON.stringify(pulsed)}`);
+  assert.ok(pulsed.includes(opened.word), `the marked word knocked: ${JSON.stringify(pulsed)}`);
+  assert.ok(pulsed.includes('trail'), `the fill left a fading copy on it: ${JSON.stringify(pulsed)}`);
+  // Gone soon after, so copies never pile up in the book.
+  await settle(page, 800);
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-word-trail').length), 0, 'the copy is gone');
 }
 
 export async function settingsDrawsGoingOnAndStaying(ctx) {

@@ -36,6 +36,7 @@ import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
 import { placeOf, spanAt } from './word-place';
+import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
 
 /** Stored as 'on' when the mode also stops on known words. */
@@ -317,20 +318,22 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (move) stepAfterMark(word, level);
 }
 
-/** How long a marked word's settling lasts (book-words.css, .hl-word-settle: --dur-panel), with a little to spare. */
-const SETTLE_MS = 400;
+/** How long a marked word's knock lasts (book-words.css, .hl-word-knock: --dur-fast), with a little to spare. */
+const KNOCK_MS = 250;
 
 /**
- * The word just marked settles into its new level's own colour as the panel moves on (Ane, 8 Dec: "Move on, marked
- * word pulses"; motion round 1, 9 Dec: study B, the colour settles, first for 23 of 66 readers, where today's grey
- * ring came last), so the reader sees which word took which level. Started again in the next frame if the same word
- * is marked twice in a row: never by reading the book's layout to restart it, which lays out the whole chapter.
+ * The word just marked gives one small knock as the panel moves on, and the fill of the word in focus leaves a fading
+ * copy on it (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and afterimage", where today's settling wash
+ * came seventh of eight), so the reader feels the mark land and sees which word took it. Neither is waited on. Started
+ * again in the next frame if the same word is marked twice in a row: never by reading the book's layout to restart it,
+ * which lays out the whole chapter.
  */
-function settle(span: HTMLElement): void {
-  span.classList.remove('hl-word-settle');
+function knock(span: HTMLElement): void {
+  leaveWordFillTrail();
+  span.classList.remove('hl-word-knock');
   requestAnimationFrame(() => {
-    span.classList.add('hl-word-settle');
-    window.setTimeout(() => span.classList.remove('hl-word-settle'), SETTLE_MS);
+    span.classList.add('hl-word-knock');
+    window.setTimeout(() => span.classList.remove('hl-word-knock'), KNOCK_MS);
   });
 }
 
@@ -339,7 +342,7 @@ function settle(span: HTMLElement): void {
  * old level then, so it is passed over here, as Next will pass it over once the level shows.
  */
 function stepAfterMark(marked: HTMLElement, level: Level): void {
-  settle(marked);
+  knock(marked);
   const includeKnown = stopAtKnown.value;
   const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
   nextOpenMovesOn();
