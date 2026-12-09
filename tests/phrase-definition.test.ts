@@ -93,6 +93,16 @@ describe("a phrase's dictionary forms (PD2)", () => {
     expect(phraseCandidates('fr', "J'ai faim", ["j'", 'ai', 'faim'], frOf)).toContain('avoir faim');
     expect(phraseCandidates('fr', 'Allons nous promener', ['allons', 'nous', 'promener'], frOf)).toContain('aller se promener');
     expect(phraseCandidates('fr', 'Ma mère', ['ma', 'mère'], frOf)).not.toContain('mon mère');
+  });
+
+  it('drops a helper verb before a past participle and tries the second verb of a verb pair on its own (French set phrases)', () => {
+    const fr: Record<string, string> = { ai: 'avoir', allons: 'aller', promener: 'promener', assis: 'asseoir', est: 'être', a: 'avoir', pris: 'prendre', peur: 'peur', faut: 'falloir', partir: 'partir' };
+    const frOf = (w: string) => fr[w] ?? w;
+    expect(phraseCandidates('fr', "s'est assis", ["s'", 'est', 'assis'], frOf)).toContain("s'asseoir");
+    expect(phraseCandidates('fr', 'a pris peur', ['a', 'pris', 'peur'], frOf)).toContain('prendre peur');
+    expect(phraseCandidates('fr', 'Allons nous promener', ['allons', 'nous', 'promener'], frOf)).toContain('se promener');
+    expect(phraseCandidates('fr', "J'ai faim", ["j'", 'ai', 'faim'], frOf)).toContain('avoir faim');
+    expect(phraseCandidates('fr', "J'ai faim", ["j'", 'ai', 'faim'], frOf)).not.toContain('faim');
     const ru: Record<string, string> = { машет: 'махать', рукой: 'рука' };
     expect(phraseCandidates('ru', 'машет рукой', ['машет', 'рукой'], (w) => ru[w] ?? w)).toContain('махать рукой');
     expect(phraseCandidates('ru', 'машет рукой', ['машет', 'рукой'], (w) => ru[w] ?? w)).not.toContain('махать рука');
