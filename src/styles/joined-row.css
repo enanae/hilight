@@ -7,10 +7,10 @@
    A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
 
    Drawn as an iPhone segmented control (round "iPhone-native", locked 6 Dec, IN4 and IN9): a soft grey track with
-   no outline. The chosen cell is a raised cell (--chosen-cell, --chosen-cell-shadow) with a tick, its label in ink
-   (word panel focus group, 9 Dec, 102 simulated readers: raised cell with a tick 1.96, outline with a tick 2.29, the
-   ink fill of 6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it;
-   without the tick a raised cell nearly disappears at night). The cell sits --track-inset inside the
+   no outline. The chosen cell has no fill: a 2 px outline in ink drawn inside it (--chosen-cell, --chosen-cell-shadow)
+   and a tick, its label in ink and bold (word panel focus group, 9 Dec, 102 simulated readers: outline with a tick
+   2.29, a raised cell with a tick 1.96 but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec); the ink fill of
+   6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it). The cell sits --track-inset inside the
    track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
    neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
 
@@ -97,7 +97,7 @@
   cursor: pointer;
 }
 
-/* The chosen cell: raised, above its neighbours, with a tick at its start. The tick stands in the cell's own padding,
+/* The chosen cell: outlined, above its neighbours, with a tick at its start. The tick stands in the cell's own padding,
    out of the flow, so choosing never changes a cell's width and the row stays where it is under the finger. */
 .joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
   z-index: 1;

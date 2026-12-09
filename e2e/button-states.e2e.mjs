@@ -111,8 +111,9 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
 }
 
-export async function phoneChosenOptionsAreARaisedCellWithATick(ctx) {
-  // Word panel focus group (9 Dec): every pick-one row's chosen cell is a raised cell with a tick, as the level row's.
+export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
+  // Word panel focus group (9 Dec): every pick-one row's chosen cell is an outline with a tick, as the level row's; no
+  // raised white cell (Ane, 6 Dec: "too iPhone gimmicky").
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -122,21 +123,17 @@ export async function phoneChosenOptionsAreARaisedCellWithATick(ctx) {
     ['.theme-thumbs', '.spacing-choice'].map((row) => {
       const chosen = document.querySelector(`#text-sheet ${row} > label:has(> input:checked)`);
       const other = document.querySelector(`#text-sheet ${row} > label:has(> input:not(:checked))`);
-      const probe = document.createElement('i');
-      probe.style.backgroundColor = 'var(--chosen-cell)';
-      document.body.append(probe);
-      const cell = getComputedStyle(probe).backgroundColor;
-      probe.remove();
+      const outlined = (el) => /inset/.test(getComputedStyle(el).boxShadow) && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(el).backgroundColor);
       return {
         row,
         tick: getComputedStyle(chosen, '::before').content.includes('✓'),
         otherTick: getComputedStyle(other, '::before').content.includes('✓'),
-        raised: getComputedStyle(chosen).backgroundColor === cell && getComputedStyle(chosen).boxShadow !== 'none',
-        otherRaised: getComputedStyle(other).backgroundColor === cell,
+        outlined: outlined(chosen),
+        otherOutlined: /inset/.test(getComputedStyle(other).boxShadow),
       };
     }),
   );
-  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, raised: true, otherRaised: false }, `the chosen cell of ${m.row} is raised, with a tick`);
+  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, outlined: true, otherOutlined: false }, `the chosen cell of ${m.row} is an outline, with a tick`);
   await page.key('Escape');
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content'), { message: 'practice open' });
