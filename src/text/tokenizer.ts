@@ -198,6 +198,7 @@ function splitWords(text: string, locale: string): Token[] {
   if (language === 'ja') return withoutPrintedReadings(tokens);
   if (language === 'vi') return joinVietnameseWords(tokens);
   if (language === 'th') return withThaiCompounds(tokens);
+  if (HYPHEN_JOINS.has(language)) return withHyphenatedWords(tokens);
   return PROCLITICS[language] ? withProclitics(tokens, PROCLITICS[language]) : tokens;
 }
 
@@ -249,6 +250,38 @@ function withoutEuphonicT(tokens: Token[]): Token[] {
     const between = HYPHEN.test(tokens[i - 1]?.text ?? '') && HYPHEN.test(tokens[i + 1]?.text ?? '');
     return token.isWord && between && token.text.toLowerCase() === 't' ? { text: token.text, isWord: false } : token;
   });
+}
+
+/**
+ * Languages whose spelling puts a hyphen only inside a word (Russian дефис: кто-то, по-русски, из-за, жил-был), and a
+ * dash, with spaces, between words. The browser's splitter cuts at the hyphen, so кто-то was the words кто and то, and
+ * Жила-была gave жила "sinew" (first-page check, 8 Dec).
+ */
+const HYPHEN_JOINS = new Set(['ru']);
+
+/**
+ * The tokens with each run of words joined by single hyphens made one word, its pieces kept as its parts: the
+ * dictionary has most such words whole (кто-то, по-моему), and the panel shows the pieces' entries for one it lacks
+ * (брата-птицу). A hyphen with a space or a line break beside it is no joiner.
+ */
+function withHyphenatedWords(tokens: Token[]): Token[] {
+  const out: Token[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (!token.isWord) {
+      out.push(token);
+      continue;
+    }
+    const pieces = [token.text.toLowerCase()];
+    let text = token.text;
+    while (HYPHEN.test(tokens[i + 1]?.text ?? '') && tokens[i + 2]?.isWord) {
+      text += tokens[i + 1]!.text + tokens[i + 2]!.text;
+      pieces.push(tokens[i + 2]!.text.toLowerCase());
+      i += 2;
+    }
+    out.push(pieces.length > 1 ? { text, isWord: true, parts: pieces } : token);
+  }
+  return out;
 }
 
 /** Kana only, with the long-vowel mark: how a reading is written. */

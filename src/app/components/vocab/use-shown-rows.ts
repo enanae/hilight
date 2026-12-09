@@ -24,7 +24,7 @@ export interface ShownRows {
 
 /** `seeking`: a word pointed at in the book, read afresh, as the click that points at it may have marked it. */
 export function useShownRows(open: boolean, book: Book | null, lang: string, seeking: RefObject<string | null>): ShownRows {
-  const diaryDates = useMemo(() => (open ? lastChangeDates(sittings.value, lang) : new Map<string, number>()), [open, lang, sittings.value]);
+  const diaryDates = useMemo(() => (open ? lastChangeDates(sittings.value, lang) : new Map<string, number>()), [open, lang, open && sittings.value]);
   const datesShown = useRef(new Map<string, number | undefined>());
   const unmarkedShown = useRef(new Map<string, boolean>());
   const forget = () => {

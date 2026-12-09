@@ -98,6 +98,29 @@ export function lookUpForms(table: FormTable, language: string, word: string): T
   return null;
 }
 
+/**
+ * Noun endings of the languages that write compounds as one word, for a compound's head: the head is almost always a
+ * noun, so a dictionary form the head is a noun form of comes before the table's first (selger is the noun, not a form
+ * of selge "sell"; lyset is lys "light", not a form of lyse).
+ */
+const NOUN_ENDINGS: Readonly<Record<string, readonly string[]>> = {
+  nb: ['', 'en', 'et', 'a', 'er', 'r', 'ene', 'ne', 'e', 'n'],
+  da: ['', 'en', 'et', 'n', 'er', 'r', 'ene', 'ne', 'e'],
+  sv: ['', 'en', 'et', 'n', 't', 'ar', 'or', 'er', 'r', 'arna', 'orna', 'erna', 'na', 'a'],
+};
+
+/** The dictionary form of a compound's head (its last part): as tableForm, but a noun the head is a form of first. */
+export function tableHeadForm(language: string, head: string): string | null {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, head);
+  if (!answer) return null;
+  const endings = NOUN_ENDINGS[primary(language)] ?? [];
+  // A head that is a dictionary form itself (selger, which is also a form of selge) is one of its own candidates.
+  const own = !answer.candidates.includes(answer.self) && table.family(answer.self) > 0 ? [answer.self] : [];
+  const noun = [...answer.candidates, ...own].find((form) => endings.some((ending) => form + ending === answer.self));
+  return noun ?? answer.candidates[0] ?? answer.self;
+}
+
 /** The dictionary form to look up for a word the table knows (directly or as a genitive): the table's first, else the word; null when the table lacks it. */
 export function tableForm(language: string, word: string): string | null {
   const table = formTable(language);

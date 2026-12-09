@@ -898,8 +898,8 @@ export function saveReadingPosition(): void {
     });
     return;
   }
-  // After a jump the reader has not read on from (Open in book, Contents), the place left stays the saved one (R21, graham-7).
-  const kept = keptPlace.peek();
+  // After a look the reader has not read on from (Open in book), the place left stays the saved one (R21, graham-7).
+  const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
   const position = kept?.place ?? reader.position();
   const progress = kept ? (kept.progress ?? null) : reader.progress.value;
   saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});

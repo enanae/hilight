@@ -77,8 +77,8 @@ describe('Choose options in languages whose words don\'t change form', () => {
 describe('where Choose is on the path', () => {
   it('is on in the languages with form tables and in Chinese, Vietnamese and Thai, off elsewhere until a form table comes', () => {
     expect(['es', 'zh', 'zh-Hant', 'vi', 'th'].map(choosesIn)).toEqual([true, true, true, true, true]);
-    expect(['fr', 'it', 'pt-BR', 'de', 'nl', 'sv', 'da', 'en', 'ru', 'pl', 'fi', 'hi'].every(choosesIn)).toBe(true);
-    expect(['ja', 'nb', 'ko', 'ar', 'tr'].map(choosesIn)).toEqual([false, false, false, false, false]);
+    expect(['fr', 'it', 'pt-BR', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi'].every(choosesIn)).toBe(true);
+    expect(['ja', 'ko', 'ar', 'tr'].map(choosesIn)).toEqual([false, false, false, false]);
   });
 
   it('counts one or two letters apart in long words as look-alikes, not short different words', () => {

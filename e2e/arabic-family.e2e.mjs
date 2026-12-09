@@ -135,3 +135,31 @@ export async function aLaptopShowsTheRootInTheVocabularyColumn(ctx) {
   checkTree(await familyTab(page));
   await shot(page, 'laptop-family');
 }
+
+/**
+ * The book's sentences outside the page run right to left (readers finding 2): on a word's page in Vocabulary, the
+ * sentences; the chapter's heading keeps its count after the Arabic name.
+ */
+export async function arabicSentencesOutsideThePageRunRightToLeft(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.arabic);
+  const word = await page.wordRect('كتاب', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
+  await wait(page, 400);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vt-sentence') != null, { message: 'the word page with its sentences' });
+  const sentences = await page.evaluate(() => {
+    const root = window.__e2e.popup();
+    const head = root.querySelector('.vt-chapter-head');
+    return {
+      directions: [...root.querySelectorAll('.vt-sentence')].map((s) => getComputedStyle(s).direction),
+      headName: head?.querySelector('bdi')?.textContent ?? null,
+      head: head?.textContent ?? null,
+    };
+  });
+  assert.ok(sentences.directions.length > 0 && sentences.directions.every((d) => d === 'rtl'), `the sentences run right to left: ${sentences.directions}`);
+  assert.ok(sentences.headName && /[؀-ۿ]/u.test(sentences.headName), `the chapter's Arabic name is set apart in the heading: ${sentences.head}`);
+  assert.match(sentences.head, /^Chapter 1 · .+ · \d+ sentences?$/u);
+}

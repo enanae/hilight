@@ -13,7 +13,7 @@ import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
 import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
-import { TAB_ICONS, TabFace } from '../PlaceTabs';
+import { TAB_ICONS, TabFace, tabKeyTarget } from '../PlaceTabs';
 import { reader } from '../../actions';
 import { LevelBand, type BandIgnore } from './LevelBand';
 import { readingHand } from '../../word-sheet';
@@ -160,15 +160,6 @@ function focusNoteField(tabs: HTMLElement): boolean {
   return field !== null && field !== undefined;
 }
 
-/** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */
-export function tabKeyTarget(key: string, at: number, count: number): number | null {
-  if (key === 'ArrowRight') return (at + 1) % count;
-  if (key === 'ArrowLeft') return (at - 1 + count) % count;
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
-  return null;
-}
-
 /**
  * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
@@ -201,16 +192,19 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
       </div>
     );
   }
+  // A right-to-left book reads on to the left, as its ← key, its swipes and its "← Next chapter" do: the row is mirrored,
+  // Next word on the left pointing left (motion.css point 3: the next comes from the end of the line).
+  const rtl = !vertical && reader.rtl?.value === true;
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
-      <Icon name={vertical ? 'chevron-up' : 'chevron-left'} size={20} />
+      <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
       {vertical && <StepWord dir={-1} />}
     </button>
   );
   const next = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
       {vertical && <StepWord dir={1} />}
-      <Icon name={vertical ? 'chevron-down' : 'chevron-right'} size={20} />
+      <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>
   );
   const close = (
@@ -221,7 +215,7 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
   // Held in the left hand, › and ‹ swap ends on a phone's sheet (story LP7, style.css); the order read stays the same.
   const classes = ['hl-popup-moves', 'panel-nav', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
-    <div class={classes} role="group" aria-label="Step through words">
+    <div class={classes} role="group" aria-label="Step through words" dir={rtl ? 'rtl' : undefined}>
       {back}
       {close}
       {next}

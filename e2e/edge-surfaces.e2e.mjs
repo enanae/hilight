@@ -33,7 +33,8 @@ const SURFACES = {
       await page.openPlace('Help');
     },
     isOpen: (s) => s.dialog === 'Help',
-    opener: '#btn-desk',
+    // A place of the menu gives focus back to the text, where Space turns the page (readers finding 9).
+    opener: 'div.epub-scroller',
     // On a computer every place opens in the column, and the footline's Close closes it (story CF2).
     closeButton: '#btn-desk',
   },
@@ -42,7 +43,8 @@ const SURFACES = {
       await page.openPlace('Settings');
     },
     isOpen: (s) => s.dialog === 'Settings',
-    opener: '#btn-desk',
+    // A place of the menu gives focus back to the text, where Space turns the page (readers finding 9).
+    opener: 'div.epub-scroller',
     // On a computer every place opens in the column, and the footline's Close closes it (story CF2).
     closeButton: '#btn-desk',
   },
@@ -55,7 +57,8 @@ const SURFACES = {
   contents: {
     open: (page) => page.openPlace('Contents'),
     isOpen: (s) => s.toc,
-    opener: '#btn-desk',
+    // A place of the menu gives focus back to the text, where Space turns the page (readers finding 9).
+    opener: 'div.epub-scroller',
     // With a book open, the footline's Close closes the panel (story DD2).
     closeButton: '#btn-desk',
     toggle: (page) => page.openPlace('Contents'),
@@ -63,7 +66,8 @@ const SURFACES = {
   vocabulary: {
     open: (page) => page.openPlace('Vocabulary'),
     isOpen: (s) => s.vocab,
-    opener: '#btn-desk',
+    // A place of the menu gives focus back to the text, where Space turns the page (readers finding 9).
+    opener: 'div.epub-scroller',
     closeButton: '#btn-desk',
     toggle: (page) => page.openPlace('Vocabulary'),
   },
@@ -350,12 +354,12 @@ export async function practiceClosedAfterTabbingToTheDeskThenTabStartsTheWords(c
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'practice closed' });
   await settle(page);
-  assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
+  assert.equal(await active(page), 'div.epub-scroller', 'focus is back on the text');
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus is on ${s.focus})`);
 }
 
-/** After that case a further Escape gives focus back to the text, and Tab then starts the words. */
+/** After that case focus is on the text, a further Escape keeps it there, and Tab then starts the words. */
 export async function secondEscapeOnTheFootlineReturnsToTheText(ctx) {
   const page = await openApp(ctx);
   assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
@@ -367,7 +371,7 @@ export async function secondEscapeOnTheFootlineReturnsToTheText(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
   await settle(page);
-  assert.equal(await active(page), '#btn-desk');
+  assert.equal(await active(page), 'div.epub-scroller', 'focus is back on the text');
   await page.key('Escape');
   await settle(page);
   assert.notEqual(await active(page), '#btn-desk', 'a second Escape took focus off the button');

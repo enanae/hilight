@@ -37,13 +37,13 @@ import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { hasForms, PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { HereView, type Waiting } from './word-panel/HereView';
+import { HereView, lookupFailedText, type Waiting } from './word-panel/HereView';
 import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
 import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
@@ -65,6 +65,7 @@ import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
+import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
 import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
@@ -760,7 +761,13 @@ export function DefinitionPopup() {
   });
 
   // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
-  useBackCloses(surface !== null && asSheet(), close);
+  const overSlip = surface !== null && asSheet();
+  useBackCloses(overSlip, close);
+  // The sheet lies over the page's slip: a message with a button shows above the sheet instead (offers.ts).
+  useEffect(() => {
+    sheetOverSlip.value = overSlip;
+  }, [overSlip]);
+  useEffect(() => () => void (sheetOverSlip.value = false), []);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
   useBackCloses(lowFits && popup !== null && isPage(sheetHeight), () => settleSheet('low'));
   // From the whole page, a step back first brings it to the stop under the word's line, where the book shows again.
@@ -923,7 +930,7 @@ export function DefinitionPopup() {
   // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
   // the page is open, so that a word looked up in passing costs no fetch.
   const pageWord = popup !== null && lowFits && placement?.sheet && isPage(sheetHeight) && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
-  const extras = usePageExtras(language.value, pageWord, null);
+  const extras = usePageExtras(language.value, pageWord, null, pageWord !== null ? lemmaOf(entryOf(result), pageWord) : null);
   const page = pageWord !== null ? { word: pageWord, extras } : null;
 
   if (!surface) return null;
@@ -1236,6 +1243,7 @@ function WordPanelBody(props: {
         <MeaningsView
           word={popup.word}
           entry={entry}
+          result={result}
           senses={senses}
           here={here}
           glossSource={popup.glossSource}
@@ -1507,7 +1515,8 @@ function stepText(note: WordModeNote): string {
 
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
-  return result.ok ? 'Definition loaded.' : 'No definition found.';
+  if (result.ok) return 'Definition loaded.';
+  return result.reason === 'not-found' ? 'No definition found.' : lookupFailedText(result.reason);
 }
 
 /**

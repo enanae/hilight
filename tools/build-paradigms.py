@@ -6,7 +6,7 @@ through the Wiktextract export (kaikki.org), into public/forms/paradigms.<langua
 
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | python3 tools/build-paradigms.py es
 
-The languages: es, fr, it, pt, de, nl, sv, da, en, ru, pl, fi, hi and ko (see LANGS below).
+The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi and ko (see LANGS below).
 
 The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
@@ -50,10 +50,11 @@ class Cell:
         self.skip = set(skip)
         self.nth = nth
 
-    def find(self, word, forms):
+    def find(self, word, forms, prefer=None):
         if self.needs is None: return word
         for need in self.needs:
             found = [f for f, t in forms if need <= t and not (t & self.skip)]
+            if prefer: found = [f for f in found if f.endswith(prefer)] + [f for f in found if not f.endswith(prefer)]
             if len(found) > self.nth: return found[self.nth]
         return None
 
@@ -182,6 +183,21 @@ DA = {
     'adj': [word_cell('base'), Cell('neut', {'neuter'}, {'comparative', 'superlative'}), Cell('def', {'attributive', 'plural'}, {'comparative', 'superlative'}),
             Cell('comp', {'comparative'}), Cell('sup', {'superlative'}, {'attributive'}), Cell('sup.def', {'attributive', 'superlative'})],
 }
+
+# Norwegian Bokmål: Wiktionary lists each of a cell's spellings (kasta / kastet, boka / boken); the cell takes the first,
+# apart from the past, past participle and definite plural, where the spelling most Bokmål books print comes first (kastet,
+# husene: NB_PREFER).
+NB = {
+    'verb': [word_cell('inf'), Cell('pres', {'present'}, {'participle', 'passive'}), Cell('past', {'past'}, {'participle', 'passive'}),
+             Cell('perf', [{'supine'}, {'participle', 'past'}], {'definite', 'plural'}), Cell('imp', {'imperative'}, {'present'}),
+             Cell('pass', {'passive'}, {'past'}), Cell('part.pres', {'participle', 'present'}, {'past'})],
+    'noun': [word_cell('indef.sg'), Cell('def.sg', {'definite', 'singular'}), Cell('indef.pl', {'indefinite', 'plural'}),
+             Cell('def.pl', {'definite', 'plural'})],
+    'adj': [word_cell('base'), Cell('neut', {'neuter'}, {'comparative', 'superlative', 'definite'}),
+            Cell('def', {'definite', 'singular'}, {'comparative', 'superlative'}), Cell('pl', {'plural'}, {'comparative', 'superlative'}),
+            Cell('comp', {'comparative'}), Cell('sup', {'superlative'}, {'definite'}), Cell('sup.def', {'definite', 'superlative'})],
+}
+NB_PREFER = {'past': 'et', 'perf': 'et', 'def.pl': 'ene'}
 
 EN = {
     'verb': [word_cell('inf'), Cell('3s', {'present', 'singular', 'third-person'}), Cell('ing', {'participle', 'present'}),
@@ -340,8 +356,9 @@ def first_table(forms):
 class Lang:
     """A language's tables, and how many cells a verb must fill to be kept (a page with only its head line is not a table)."""
 
-    def __init__(self, kinds, min_verb=12, keep_case=False, strip_marks='', gender=None, stress_marked=False, min_senses=1):
+    def __init__(self, kinds, min_verb=12, keep_case=False, strip_marks='', gender=None, stress_marked=False, min_senses=1, prefer=None):
         self.kinds = kinds
+        self.prefer = prefer or {}
         self.min_senses = min_senses
         self.stress_marked = stress_marked
         self.min_verb = min_verb
@@ -387,6 +404,26 @@ def gender_from(d, head_codes, joined=None):
 
 GENDER_CODES = {'m': 'm', 'f': 'f', 'n': 'n', 'c': 'c', 'mf': ('m', 'f')}
 
+
+def nb_gender(d):
+    """A Bokmål noun's gender: m, f, n, or mf for a noun that takes en or ei (bok: boka, boken). From the senses' tags, the
+    head line's g argument ("f,m", "n-p") or the template's name (nb-noun-m1, nb-noun-c for en/ei nouns)."""
+    found = set()
+    for s in d.get('senses', []):
+        found |= {SENSE_GENDERS[t] for t in s.get('tags', []) if t in SENSE_GENDERS}
+    for h in d.get('head_templates', []):
+        if found: break
+        g = (h.get('args') or {}).get('g') or ''
+        found |= {part[0] for part in g.split(',') if part[:1] in ('m', 'f', 'n')}
+        m = re.match(r'nb-noun-([mfnc])', h.get('name') or '')
+        if not found and m: found = {'m', 'f'} if m.group(1) == 'c' else {m.group(1)}
+    if 'c' in found: found = (found - {'c'}) | {'m', 'f'}
+    if len(found) == 1: return found.pop()
+    if found == {'m', 'f'}: return 'mf'
+    if found == {'m', 'n'}: return 'mn'
+    return None
+
+
 LANGS = {
     'es': Lang(ES, gender=romance_gender),
     'fr': Lang(FR, gender=romance_gender),
@@ -398,6 +435,7 @@ LANGS = {
     'sv': Lang(SV, min_verb=5, gender=lambda d: gender_from(d, GENDER_CODES)),
     'da': Lang(DA, min_verb=4, gender=lambda d: gender_from(d, GENDER_CODES)),
     # English: Wiktionary has a page for almost every noun, so only words with two senses or more are kept (1.3 MB otherwise).
+    'nb': Lang(NB, min_verb=4, gender=nb_gender, prefer=NB_PREFER),
     'en': Lang(EN, min_verb=3, min_senses=2),
     'ru': Lang(RU, strip_marks='̀́', gender=lambda d: gender_from(d, GENDER_CODES)),
     'pl': Lang(PL, gender=lambda d: gender_from(d, GENDER_CODES)),
@@ -491,7 +529,7 @@ def main():
                  for f in raw if f.get('form') and f.get('tags')]
         forms = [(f, t) for f, t, all_tags in forms if usable(f) and f != '-' and not (all_tags & SKIP_ALWAYS)]
         if not forms: continue
-        cells = [cell.find(word, forms) for cell in kinds[kind]]
+        cells = [cell.find(word, forms, lang.prefer.get(cell.name)) for cell in kinds[kind]]
         names = [cell.name for cell in kinds[kind]]
         if kind == 'adj' and 'f.sg' in names:
             m, f = cells[names.index('m.pl')], cells[names.index('f.pl')]

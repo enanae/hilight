@@ -9,7 +9,7 @@ import { SESSION_SIZES, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
-import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
+import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
@@ -182,13 +182,15 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
+  const outside = notForMe(lang);
   const facts: PileFacts = {
     counts: countsAround(sections, place),
     family: (word) => levelForms.formOf(lang, word),
     early: atTheStart(book, place),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
-    outside: (word) => isNameKey(lang, word) || isNotForMe(lang, word),
+    // Read once for the whole book, not from storage for each of its words.
+    outside: (word) => isNameKey(lang, word) || outside.has(word),
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),

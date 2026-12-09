@@ -2,6 +2,7 @@
  * Parts shared by the screens of a sort (stories SP4 to SP7): the top line with its dots and Undo, the word's
  * sentence and a short piece of it, the strip of where it is met, and the row of answers outside the levels.
  */
+import { bookText } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
@@ -69,7 +70,7 @@ export function CardSentence({ item, lang }: { item: SortItem; lang: string }): 
   if (!item.sentence) return null;
   const text = item.sentence.length > LONG_SENTENCE_CHARS ? pieceOf(item.sentence, lang, matcher(item, lang)) : item.sentence;
   return (
-    <p class="sort-sentence book-lang" lang={lang}>
+    <p class="sort-sentence book-lang" {...bookText(lang)}>
       <SentenceText text={text} language={lang} matches={matcher(item, lang)} />
     </p>
   );
@@ -81,7 +82,7 @@ export function Snippet({ item, lang }: { item: SortItem; lang: string }): JSX.E
   const matches = matcher(item, lang);
   const piece = pieceOf(item.sentence, lang, matches);
   return (
-    <span class="sort-snippet book-lang" lang={lang}>
+    <span class="sort-snippet book-lang" {...bookText(lang)}>
       {tokenize(piece, lang).map((token, i) => (token.isWord && !token.isName && matches(wordKey(token, lang)) ? <b key={i}>{token.text}</b> : token.text))}
     </span>
   );

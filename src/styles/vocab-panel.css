@@ -49,7 +49,7 @@
   left: 4px;
   width: 2px;
   background: transparent;
-  transition: background-color var(--dur-panel) ease;
+  transition: background-color var(--dur-panel) var(--ease-arrive);
 }
 .panel-resizer:hover::after,
 .vocab-panel.resizing .panel-resizer::after {
@@ -2050,7 +2050,8 @@
 
 /* The word's parts above the family tree (word parts round, WP3): a pick-one row, the part in the book's face and its
    meaning (or a Korean syllable's hanja) small under it. A part no other word shares is greyed out. */
-.vb-family .vb-parts {
+.vb-family .vb-parts,
+.vt-forms .vt-forms-choice {
   margin-bottom: var(--space-4);
 }
 .vb-parts > button {
