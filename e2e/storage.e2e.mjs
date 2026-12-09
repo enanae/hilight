@@ -235,6 +235,51 @@ export async function anUpdateWhileAWordSheetIsOpenShowsAboveTheSheet(ctx) {
   }
 }
 
+/**
+ * R22 ruth-3: "A new version of HiLight is ready" took the place of the backup warning, and after Reload to update the
+ * warning never came back. Here the reminder is due (260 words changed, none in a backup, over a week ago) and was
+ * marked shown by an older build a minute before; the update comes and the reader reloads at once. After the reload the
+ * reminder still waits, and the chapter end asks it.
+ */
+export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    const now = Date.now();
+    localStorage.setItem('hilight-backup-reminder', JSON.stringify({ changed: 260, reminded: 260, since: now - 9 * 86_400_000, remindedAt: now - 60_000 }));
+    // The note that this browser may delete the words was answered: the chapter end's one request is the reminder.
+    localStorage.setItem('hilight-keep-data-note', 'answered');
+  });
+  await page.reload();
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'the worker controls the page' });
+  await page.settled({ atLeast: 300 });
+
+  const worker = join(ctx.buildDir, 'sw.js');
+  const versionA = readFileSync(worker, 'utf8');
+  const cacheA = versionA.match(/hilight-app-[0-9a-f]+/)[0];
+  const cacheB = `${cacheA.slice(0, -4)}e0e0`;
+  try {
+    writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: "the new version's files are stored" }, cacheB);
+    await page.waitForBook();
+  } finally {
+    writeFileSync(worker, versionA);
+  }
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book after the update' });
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  const asked = await page.waitFor(() => window.__e2e.root().querySelector('.hl-request .hl-request-text')?.textContent ?? null, {
+    timeout: 8000,
+    message: 'the backup reminder at the chapter end after the update',
+  });
+  assert.equal(asked, '260 words changed, and you have no backup yet.');
+}
+
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */
 export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   const page = await openSpanish(ctx);

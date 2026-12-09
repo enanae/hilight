@@ -65,3 +65,13 @@ export function downloadsHere(kind: DeviceKind = thisDevice()): string {
   if (kind === 'Android phone' || kind === 'Android tablet') return 'Saved in Downloads.';
   return 'Saved in your Downloads folder.';
 }
+
+/**
+ * The first step of moving to another device: where to send the backup file, in the places this device has (R22
+ * graham-5: an Android phone was told of iCloud Drive and AirDrop).
+ */
+export function sendFileStep(kind: DeviceKind = thisDevice()): string {
+  if (kind === 'iPhone' || kind === 'iPad' || kind === 'Mac') return 'Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.';
+  if (kind === 'Android phone' || kind === 'Android tablet') return 'Back up now, then send the file: email it to yourself, save it in Google Drive, or share it to the other device.';
+  return 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.';
+}

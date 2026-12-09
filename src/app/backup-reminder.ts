@@ -5,10 +5,13 @@
  * delete a site's data after seven days without a visit: the weekly rule covers that too. A finished backup starts
  * the count again. The reader can turn the reminder off in Settings (KW15). The counts are kept in localStorage, so
  * they survive reloads.
+ *
+ * The week starts again only once the reader has answered the reminder or put it away, never when it was merely asked
+ * for: a reminder that a reload took away before it was answered (Reload to update, R22 ruth-3) comes again.
  */
 import { readStored, writeStored } from '../storage';
 import { signal } from '@preact/signals';
-import { ask, withdraw, type RequestAnswerAt } from './requests';
+import { ask, isWaiting, withdraw, type RequestAnswerAt } from './requests';
 import { backupRemind } from './backup-settings';
 import { formatCount } from './format';
 
@@ -43,12 +46,15 @@ interface Tally {
    * was, and a word changed twice counts once.
    */
   words: Record<string, Was>;
-  /** The count when the reminder was last shown. */
+  /** The count when the reminder was last answered or put away. */
   reminded: number;
   /** When the first of the counted words was changed (ms since 1970), if any is. */
   since?: number;
-  /** When the reminder was last shown. */
-  remindedAt?: number;
+  /**
+   * When the reader last answered the reminder or put it away. Builds before 9 Dec kept `remindedAt`, set as the
+   * reminder was shown, even when a newer message took its place at once (R22 ruth-3): it is not read.
+   */
+  answeredAt?: number;
   /** When a copy was last saved here (story KW5). */
   savedAt?: number;
 }
@@ -79,7 +85,7 @@ function read(): Tally {
       words,
       reminded: Math.min(count(parsed?.reminded), total({ changed, words })),
       since: time(parsed?.since),
-      remindedAt: time(parsed?.remindedAt),
+      answeredAt: time(parsed?.answeredAt),
       savedAt: time(parsed?.savedAt),
     };
   } catch {
@@ -137,10 +143,10 @@ export function countWordChanges(language: string, changes: readonly WordChanged
   remindIfDue(busy, backUp);
 }
 
-/** Whether many words changed and a week has passed since the last reminder (else the last backup, else the first change). */
-export function isDue(tally: Pick<Tally, 'changed' | 'words' | 'remindedAt' | 'savedAt' | 'since'>, now: number): boolean {
+/** Whether many words changed and a week has passed since the last reminder was answered (else the last backup, else the first change). */
+export function isDue(tally: Pick<Tally, 'changed' | 'words' | 'answeredAt' | 'savedAt' | 'since'>, now: number): boolean {
   if (total(tally) < REMIND_AFTER_CHANGES) return false;
-  const from = tally.remindedAt ?? tally.savedAt ?? tally.since;
+  const from = tally.answeredAt ?? tally.savedAt ?? tally.since;
   return from !== undefined && now - from >= REMIND_AFTER_MS;
 }
 
@@ -148,17 +154,28 @@ export function isDue(tally: Pick<Tally, 'changed' | 'words' | 'remindedAt' | 's
 export function remindIfDue(busy: () => boolean, backUp: (at?: RequestAnswerAt) => void): void {
   const tally = read();
   const now = Date.now();
-  if (!backupRemind.peek() || !isDue(tally, now) || busy()) return;
-  write({ ...tally, reminded: total(tally), remindedAt: now });
+  // Asked already: it waits as it is, and a card showing it stays (a new count would replace it under the reader's eyes).
+  if (!backupRemind.peek() || isWaiting('backup') || !isDue(tally, now) || busy()) return;
   const changed = `${formatCount(total(tally))} words changed`;
-  // It waits for the next chapter end (story MA6).
+  // It waits for the next chapter end (story MA6). Until it is answered or put away nothing is written, so a reload
+  // before then (Reload to update) asks again at the next start.
   ask({
     id: 'backup',
     message: tally.savedAt !== undefined ? `${changed} since your last backup, ${daysAgoText(tally.savedAt, now)}.` : `${changed}, and you have no backup yet.`,
     label: 'Back up now',
-    run: backUp,
+    run: (at) => {
+      answered();
+      backUp(at);
+    },
+    dismissed: answered,
     atRisk: true,
   });
+}
+
+/** The reader answered the reminder or put it away: the next comes a week from now. */
+function answered(): void {
+  const tally = read();
+  write({ ...tally, reminded: total(tally), answeredAt: Date.now() });
 }
 
 /** When a copy of the words was last saved here (ms), if ever. */
