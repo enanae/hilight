@@ -42,8 +42,6 @@ interface Props {
   class?: string;
   /** Right-click with a mouse; the browser's own menu when absent. */
   onMeaning?: () => void;
-  /** The word heads a row of Vocabulary's list: a change of its level is said in that row, with Undo (MA4). */
-  inRow?: boolean;
   /**
    * Where a level chosen on the word goes when it is not saved at once (Sort's review list, where nothing counts before
    * Save): the word's level is then `level`, not the saved one, and a click's change needs no Undo of its own.
@@ -64,7 +62,7 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, inRow, opens = false, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, opens = false, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
   // A word that stands alone opens its page by a right-click too, as a word in the book shows its definition.
   const meaning = onMeaning ?? (opens ? () => openVocabularyAt(word) : undefined);
@@ -75,6 +73,19 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   const lastPointer = useRef('');
 
   useEffect(() => () => cancel(), []);
+
+  // A new level draws itself on the word, as in the book (R21 design A); not when the row first shows.
+  const shownLevel = useRef(level);
+  useEffect(() => {
+    if (shownLevel.current === level) return;
+    shownLevel.current = level;
+    const span = element.current;
+    if (!span) return;
+    span.classList.remove('level-mark-drawn');
+    void span.offsetWidth;
+    span.classList.add('level-mark-drawn');
+    span.addEventListener('animationend', () => span.classList.remove('level-mark-drawn'), { once: true });
+  }, [level]);
 
   function cancel(): void {
     const current = press.current;
@@ -191,7 +202,8 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     if (!(await store(chosen))) return;
     const name = levels.value.find((l) => l.id === chosen)?.name ?? '';
     // Made after the change, so that only a later change of the word keeps it from being undone.
-    showUndo(`“${word}” is now ${name}`, undoSet(vocabulary, lang, previous), inRow ? { place: 'vocab-row', key: word } : undefined);
+    // The one message line, above the list's band, named by the word as everywhere else (R21 design A).
+    showUndo(`${word}: ${name}`, undoSet(vocabulary, lang, previous));
   }
 
   return (

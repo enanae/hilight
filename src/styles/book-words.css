@@ -477,3 +477,37 @@
     background-image: var(--next-line-image), none, var(--next-tint-image);
   }
 }
+
+/* A word whose level the reader just changed (reader.ts, drawMarks; R21 design A): its new mark draws itself on in one
+   --dur-fast stroke, left to right like a highlighter, and a line fades in, so the eye sees where the change happened.
+   A level with no mark (Known) has nothing to draw: the message line names it. Nothing moves with reduced motion. */
+#hilight-book .hl-word.hl-word-drawn {
+  animation: hl-word-draw var(--dur-fast) var(--ease-arrive) 1;
+}
+@keyframes hl-word-draw {
+  from {
+    background-size: 0% var(--mark-edge-width), 0% 60%;
+    text-decoration-color: transparent;
+  }
+}
+#hilight-book .hl-word.hl-word-drawn:is(:lang(zh), :lang(ja), :lang(th)) {
+  animation-name: hl-word-draw-spaceless;
+}
+@keyframes hl-word-draw-spaceless {
+  from {
+    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), 0% 60%;
+  }
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word.hl-word-drawn {
+  animation-name: hl-word-draw-down;
+}
+@keyframes hl-word-draw-down {
+  from {
+    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hilight-book .hl-word.hl-word-drawn {
+    animation: none;
+  }
+}

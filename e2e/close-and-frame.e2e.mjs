@@ -28,7 +28,7 @@ const PLACES = [
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],
-  ['Sort', '.sort-column[open]'],
+  ['Sort words', '.sort-column[open]'],
 ];
 
 async function openBook(ctx, size) {
@@ -210,7 +210,7 @@ export async function laptopEscapeGoesOneStepAtATime(ctx) {
 export async function phoneSwipeDownClosesEverySurface(ctx) {
   const page = await openBook(ctx, PHONE);
   const problems = [];
-  for (const [name, shown] of PLACES.filter(([n]) => n !== 'Sort')) {
+  for (const [name, shown] of PLACES.filter(([n]) => n !== 'Sort words')) {
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
     await settle(page, 600);

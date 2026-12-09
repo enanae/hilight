@@ -173,19 +173,52 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   }
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
-  await page.waitFor(() => document.querySelector('.start-compared'), { timeout: 30_000, message: 'a cover compared' });
-  const line = await page.evaluate(() => {
-    const el = document.querySelector('.start-compared');
-    el.closest('.start-starter, .start-recent-open').scrollIntoView({ block: 'center' });
-    return { text: el.textContent, note: document.querySelector('.start-compared-note')?.lastChild?.textContent ?? null };
+  // Under "Start another book" the cover draws the comparison (R21 C): a green fill and the dashed line of the book
+  // being read, no hint line and no sample cover; held, the numbers sit on the cover and nothing else changes.
+  await page.waitFor(() => document.querySelector('.start-starter .start-compared'), { timeout: 30_000, message: 'a cover compared' });
+  const atRest = await page.evaluate(() => {
+    const row = document.querySelector('.start-starter');
+    row.scrollIntoView({ block: 'center' });
+    const cover = row.querySelector('.start-compared-cover');
+    const fill = cover.querySelector('.start-compared-fill');
+    const mark = cover.querySelector('.start-compared-mark');
+    return {
+      line: row.querySelector('.start-compared').firstChild.textContent,
+      hint: document.querySelector('.start-compared-note') !== null || /see its number/.test(document.body.textContent),
+      fill: fill ? fill.getBoundingClientRect().height / cover.getBoundingClientRect().height : null,
+      mark: mark !== null,
+      numbers: cover.querySelectorAll('.start-compared-number').length,
+      rowHeight: row.getBoundingClientRect().height,
+    };
   });
-  assert.match(line.text, /^(Easier for you than El reloj|About as hard as El reloj for you|Harder for you than El reloj)$/);
-  assert.equal(line.note, 'Hold a cover to see its number');
+  assert.match(atRest.line, /^(Easier for you than El reloj|About as hard as El reloj for you|Harder for you than El reloj)$/);
+  assert.equal(atRest.hint, false, 'no hint line and no sample cover');
+  assert.ok(atRest.fill > 0 && atRest.fill <= 1, `the cover fills green up to how much is known (${atRest.fill})`);
+  assert.ok(atRest.mark, 'the book being read has its line on the cover');
+  assert.equal(atRest.numbers, 0, 'no numbers at rest');
   await page.settled({ atLeast: 300 });
   await shot(page, 'pg6-start');
-  const cover = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-compared').closest('.start-starter, .start-recent-open').querySelector('.book-cover')));
+  const cover = await page.evaluate(() => window.__e2e.rect(document.querySelector('.start-starter .start-compared-cover')));
   await page.longPress(cover.x, cover.y);
-  await page.waitFor(() => /^You know \d+% of its text, and \d+% of El reloj\.$/.test(document.querySelector('.start-compared').textContent), { message: 'the numbers in place' });
+  await page.waitFor(() => document.querySelectorAll('.start-starter .start-compared-number').length === 2, { message: 'the numbers on the cover' });
+  const held = await page.evaluate(() => {
+    const row = document.querySelector('.start-starter');
+    return {
+      numbers: [...row.querySelectorAll('.start-compared-number')].map((n) => n.textContent),
+      line: row.querySelector('.start-compared').firstChild.textContent,
+      rowHeight: row.getBoundingClientRect().height,
+      inside: [...row.querySelectorAll('.start-compared-number')].every((n) => {
+        const c = row.querySelector('.start-compared-cover').getBoundingClientRect();
+        const r = n.getBoundingClientRect();
+        return r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5 && r.left >= c.left - 0.5 && r.right <= c.right + 0.5;
+      }),
+    };
+  });
+  assert.ok(held.numbers.every((n) => /^\d+%$/.test(n)), `two numbers: ${held.numbers}`);
+  assert.ok(held.inside, 'the numbers sit inside the cover');
+  assert.equal(held.line, atRest.line, 'the line under the title stays');
+  assert.equal(held.rowHeight, atRest.rowHeight, 'the card keeps its height');
+  await shot(page, 'pg6-start-held');
   assert.ok(await page.evaluate(() => document.querySelector('#upload-area:not(.hidden)') !== null), 'the long press opened nothing');
   await page.close();
 }

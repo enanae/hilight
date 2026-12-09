@@ -7,9 +7,9 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
-import { FingerSpeed, rubberBand } from '../drag-motion';
+import { FingerSpeed } from '../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
-import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, RUBBER_SHARE, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, visibleArea, type SheetHeight, type SheetPlacement } from './popup-place';
+import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, visibleArea, type SheetHeight, type SheetPlacement } from './popup-place';
 
 /** How long after a drag of the sheet the word is checked to be clear of the book's bar, when no scroll ends before. */
 const REVEAL_AFTER_DRAG_MS = 700;
@@ -140,12 +140,12 @@ export function useSheetDrag(ctx: SheetDragContext) {
     }
     d.moved = true;
     d.speed.add(y, t);
-    // Up to the large height it grows, and past it gives less and less (never more than RUBBER_SHARE of it, and it
-    // springs back when let go); below the default height it moves down, keeping its size.
+    // Up to its highest stop it grows, and there it stops, firm, with no give past it (motion round 2, 3B); below the
+    // default height it moves down, keeping its size.
     const wanted = d.start - dy;
-    // The page a word's low panel grew into goes on up to the whole page, where there is one, before it gives less.
+    // The page a word's low panel grew into goes on up to the whole page, where there is one.
     const top = popup && placement.full !== undefined ? placement.full : placement.large;
-    const height = wanted > top ? top + rubberBand(wanted - top, RUBBER_SHARE * top) : wanted;
+    const height = Math.min(wanted, top);
     const placed = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
     // Pulled up from the low line, the line stays until the finger lifts, and the whole panel shows then. Safari on an
     // iPhone sends the rest of a touch to the part it went down on, even once that part has left the page: the line
@@ -197,7 +197,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     // The whole panel's height as last placed, or measured; when neither is known yet (pulled from the low line, the
     // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
     const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large, full: popup ? placement.full : undefined, page: popup }), shownPose, velocity);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, began: d.start, velocity, low: d.low, rest, large: placement.large, full: popup ? placement.full : undefined, page: popup }), shownPose, velocity);
   };
 
   /**

@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FingerSpeed, rubberBand, springFrames, springShare } from '../src/app/drag-motion';
-
-describe('the give past an edge', () => {
-  it('gives less and less, and never reaches its limit', () => {
-    const limit = 80;
-    const gives = [10, 50, 100, 400, 4000].map((beyond) => rubberBand(beyond, limit));
-    for (let i = 1; i < gives.length; i++) expect(gives[i]!).toBeGreaterThan(gives[i - 1]!);
-    expect(gives[0]!).toBeLessThan(10);
-    expect(gives.at(-1)!).toBeLessThan(limit);
-  });
-
-  it('gives nothing before the edge', () => {
-    expect(rubberBand(0, 80)).toBe(0);
-    expect(rubberBand(-5, 80)).toBe(0);
-  });
-});
+import { FingerSpeed, springFrames, springShare } from '../src/app/drag-motion';
 
 describe('the spring after a release', () => {
   it('starts where the finger left it and ends where it goes', () => {

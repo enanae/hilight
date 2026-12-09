@@ -18,8 +18,8 @@ export const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
 /** The sheet's large height, as a share of the visible height. */
 const SHEET_LARGE_SHARE = 0.9;
-/** The most a sheet pulled past its large height gives, as a share of that height. */
-export const RUBBER_SHARE = 0.1;
+/** A pull shorter than this, in px, goes back where it began when let go, even as a flick (motion round 2, 3B). */
+export const SHORT_PULL_PX = 40;
 /** A release faster than this, in px per ms, is a flick. */
 const FLICK_SPEED = 0.5;
 /** A press on the handle that moves less than this is a tap. */
@@ -170,29 +170,28 @@ export const isPage = (height: SheetHeight): boolean => height === 'large' || he
  * thirds of the lowest height, the sheet closes. Otherwise the nearest height
  * wins, with the middle between two heights as the border.
  */
-export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; low?: number; rest: number; large: number; full?: number; page?: boolean }): SheetHeight | 'closed' {
-  const { from, shown, velocity, low, rest, large, full, page = false } = drag;
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; began?: number; low?: number; rest: number; large: number; full?: number; page?: boolean }): SheetHeight | 'closed' {
+  const { from, shown, velocity, began, low, rest, large, full, page = false } = drag;
   // A word's sheet on a phone (`page`) stops low or at the page it grows into (WP7), with no height between them, and
   // above that at the whole page when there is one; a phrase's low sheet keeps its three heights.
   const pageStops: [SheetHeight, number][] = full === undefined ? [['low', low ?? 0], ['large', large]] : [['low', low ?? 0], ['large', large], ['full', full]];
   const stops: [SheetHeight, number][] =
     low === undefined ? [['default', rest], ['large', large]] : page ? pageStops : [['low', low], ['default', rest], ['large', large]];
   const at = Math.max(0, stops.findIndex(([name]) => name === from));
-  // A flick goes on to the next height past where the finger let go, and at least one height from where it began: a
-  // long pull ending in a flick, from low past the page's stop, goes on to the whole page (Ane, 8 Dec).
-  if (velocity < -FLICK_SPEED) {
-    const above = stops.findIndex(([, height]) => height > shown + 0.5);
-    return stops[Math.min(stops.length - 1, Math.max(at + 1, above < 0 ? stops.length - 1 : above))]![0];
-  }
+  // A short pull goes back where it began, flick or not: a slip of the thumb changes nothing (motion round 2, 3B).
+  if (began !== undefined && Math.abs(shown - began) < SHORT_PULL_PX) return from;
+  // The stop nearest to where the finger let go, the middle between two stops as the border.
+  let nearest = 0;
+  for (let i = 1; i < stops.length; i++) if (shown > (stops[i - 1]![1] + stops[i]![1]) / 2) nearest = i;
+  // A flick moves one stop from where the sheet began, never two: a flick from the low panel stops at the page, and
+  // the whole screen is one more pull (motion round 2, 3B). A pull the finger carried most of the way to a further
+  // stop still ends there: the flick never takes the sheet back against the finger.
+  if (velocity < -FLICK_SPEED) return stops[Math.min(stops.length - 1, Math.max(at + 1, nearest))]![0];
   if (shown < (2 / 3) * stops[0]![1]) return 'closed';
   if (velocity > FLICK_SPEED) {
     if (at === 0) return 'closed';
-    let below = -1;
-    for (let i = 0; i < stops.length; i++) if (stops[i]![1] < shown - 0.5) below = i;
-    return stops[Math.max(0, Math.min(at - 1, below))]![0];
+    return stops[Math.max(0, Math.min(at - 1, nearest))]![0];
   }
-  let nearest = 0;
-  for (let i = 1; i < stops.length; i++) if (shown > (stops[i - 1]![1] + stops[i]![1]) / 2) nearest = i;
   return stops[nearest]![0];
 }
 

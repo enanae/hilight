@@ -406,6 +406,27 @@ function previewNextLevel(content: HTMLElement, clickMovesOn: () => boolean, nex
     for (const span of content.querySelectorAll<HTMLElement>('.hl-word[data-next]')) delete span.dataset.next;
   };
 }
+
+/** Past this many spans a change is not drawn word by word: a whole chapter marked at once is told by its message. */
+const DRAW_AT_MOST = 200;
+/** The class that draws a word's new mark on it (book-words.css, .hl-word-drawn). */
+export const DRAWN_CLASS = 'hl-word-drawn';
+
+/**
+ * The word's new mark draws itself on, left to right, in one --dur-fast stroke (R21 design A, "the word shows it"):
+ * the eye sees where the change happened. Started again when the same word changes twice in a row; nothing moves with
+ * reduced motion (book-words.css).
+ */
+function drawMarks(spans: HTMLElement[]): void {
+  if (spans.length === 0) return;
+  for (const span of spans) span.classList.remove(DRAWN_CLASS);
+  // One style flush for all of them, so that a word drawn a moment ago starts again.
+  void spans[0]!.offsetWidth;
+  for (const span of spans) {
+    span.classList.add(DRAWN_CLASS);
+    span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
+  }
+}
 /** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
 const PAINT_STEP = 1000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
@@ -1121,7 +1142,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted.
    * Each word is painted with the level it shows now (a printed form shows its dictionary form's).
    */
-  function repaint(changed: string[]): void {
+  function repaint(changed: string[], draw = false): void {
     if (!mounted) return;
     // The writes of an earlier change come first, so that a later change to the same word wins.
     if (paintJob) {
@@ -1145,6 +1166,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     };
     if (targets.length <= PAINT_AT_ONCE) {
       targets.forEach(paint);
+      // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
+      if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
       countWords();
       return;
     }
@@ -1711,7 +1734,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
+        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();

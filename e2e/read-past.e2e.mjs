@@ -45,10 +45,14 @@ export async function readingPastMarksWordsKnownWithOneUndo(ctx) {
   const page = await readerWith(ctx, true);
   const words = await turnOnce(page);
   const toast = await page.waitFor(() => document.querySelector('.undo-toast .message-line-text')?.textContent ?? null, { message: 'an Undo for the page' });
-  assert.match(toast, /^Marked \d+ words? Known as you read past them\.$/);
+  // The first word and a count (R21 design A), and "See N" opens the list, with "Undo all N" under it.
+  const match = /^(?:Aa)?\S+ and (\d+) more: Known$/.exec(toast);
+  assert.ok(match, toast);
   const levels = await page.evaluate((ws) => ws.map((w) => window.__e2e.levelsOf(w)[0]), words);
   assert.ok(levels.every((l) => l === '2'), `the words read past are Known (${levels.join(',')})`);
-  await page.clickButton('Undo', { within: '.undo-toast', partial: true });
+  const count = Number(match[1]) + 1;
+  await page.clickButton(`See ${count}`, { within: '.undo-toast' });
+  await page.clickButton(`Undo all ${count}`, { within: '.changed-list' });
   await page.waitFor((ws) => ws.every((w) => (window.__e2e.levelsOf(w)[0] ?? '0') === '0'), { message: 'Undo gave the words back' }, words);
 }
 
