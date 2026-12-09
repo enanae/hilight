@@ -289,7 +289,9 @@ export async function oneUndoOffer(ctx) {
   await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
   await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
-  await page.waitFor(() => !/ is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo used' });
+  // The line stays and says it was taken back, with no Undo left on it (motion round 9, 2B).
+  await page.waitFor(() => /^Taken back: .* is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo used' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .panel-message-line .undo-button')), null, 'no Undo left');
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
 }
