@@ -94,10 +94,11 @@ export function reviewedAt(record: PracticeRecord): number {
 }
 
 /** Merge restored records into stored ones: per word, the one with the greater `when` wins. Returns the result and how many restored records won. */
-function mergeWords<T>(stored: Entries<T>, restored: Entries<T>, when: (entry: T) => number): { merged: Entries<T>; won: number } {
+function mergeWords<T>(stored: Entries<T>, restored: Entries<T>, when: (entry: T) => number): { merged: Entries<T>; won: number; added: number } {
   const merged = empty<Record<string, T>>();
   for (const [language, words] of Object.entries(stored)) merged[language] = Object.assign(empty<T>(), words);
   let won = 0;
+  let added = 0;
   for (const [language, words] of Object.entries(restored)) {
     const target = (merged[language] ??= empty<T>());
     for (const [word, entry] of Object.entries(words)) {
@@ -105,18 +106,20 @@ function mergeWords<T>(stored: Entries<T>, restored: Entries<T>, when: (entry: T
       if (current !== undefined && when(entry) <= when(current)) continue;
       target[word] = entry;
       won++;
+      if (current === undefined) added++;
     }
   }
-  return { merged, won };
+  return { merged, won, added };
 }
 
 /**
  * Merge restored lookups into this device's: per word the later one wins. The
  * oldest beyond 1,000 a language are dropped, as when a lookup is recorded.
- * Returns how many lookups of the file were taken.
+ * Returns how many words of the file had no lookup here: the restore's message
+ * counts what it added, not the lookups this device had already.
  */
 export function mergeLookups(restored: Lookups): number {
-  const { merged, won } = mergeWords(storedLookups(), restored, (e) => e.at);
+  const { merged, won, added } = mergeWords(storedLookups(), restored, (e) => e.at);
   if (won === 0) return 0;
   const result: Lookups = {};
   for (const [language, words] of Object.entries(merged)) {
@@ -127,7 +130,7 @@ export function mergeLookups(restored: Lookups): number {
     result[language] = Object.fromEntries(newest);
   }
   writeStored(LOOKUPS_KEY, JSON.stringify(result));
-  return won;
+  return added;
 }
 
 /** Merge restored practice records into this device's: per word the later review wins. Returns how many records of the file were taken. */

@@ -121,6 +121,13 @@ export function knownToday(record: PracticeRecord | undefined, now: number): boo
   return new Date(answered).toDateString() === new Date(now).toDateString();
 }
 
+/** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Nothing more due today"). */
+export function answeredToday(record: PracticeRecord | undefined, now: number): boolean {
+  if (record === undefined) return false;
+  const answered = record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
+  return new Date(answered).toDateString() === new Date(now).toDateString();
+}
+
 /** Whether the word is due: never practised, or its time has come. */
 export function isDue(record: PracticeRecord | undefined, now: number): boolean {
   return record === undefined || record.due <= now;

@@ -28,6 +28,7 @@ vi.mock('../src/forms/paradigms', async () => {
     '@adj m.sg f.sg m.pl f.pl',
     'chico\tadj\t= 4a 5s 4as',
     'chico\tnoun\t= 5s 4a 4as\tm',
+    'canto\tnoun\t= 5s - -\tm',
   ].join('\n');
   return { ...actual, loadParadigms: vi.fn(async () => actual.parseParadigms(text)) };
 });
@@ -140,6 +141,20 @@ describe('Other forms of a noun or adjective (VT17)', () => {
     ]);
     expect(document.querySelector('.vt-tense-head')).toBeNull();
     expect(document.querySelector('.vt-noun-line')?.textContent).toBe('As a noun: el chico, los chicos, la chica, las chicas.');
+  });
+});
+
+describe('a word that is two dictionary words in the Forms tab', () => {
+  it('offers both as a pick-one row, starting on the word itself, and shows the chosen one’s table', async () => {
+    const group = { key: 'canto', words: [{ word: 'canto', level: 1 as const }] };
+    sheet({ group, book: bookOf(['Yo canto.']) });
+    fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
+    const row = await screen.findByRole('group', { name: 'Which word this is' });
+    expect([...row.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['cantonoun', 'cantarverb']);
+    expect(row.querySelector('[aria-pressed="true"]')?.textContent).toBe('cantonoun');
+    fireEvent.click(row.querySelectorAll('button')[1]!);
+    await waitFor(() => expect(document.querySelector('.vt-forms')?.textContent).toContain('cantamos'));
+    expect(row.querySelector('[aria-pressed="true"]')?.textContent).toBe('cantarverb');
   });
 });
 

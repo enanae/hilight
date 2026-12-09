@@ -7,7 +7,7 @@ import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/se
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
-import { seeTarget } from '../src/dictionary/wiktionary-see';
+import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
 import { limiter } from '../src/dictionary/limit';
 import {
@@ -596,7 +596,55 @@ const JA_SEE_HTML = [
   '<p><small>(The following entries do not have a page created for them yet: <a href="/w/index.php?title=%E3%83%9E%E3%83%80&amp;action=edit&amp;redlink=1" class="new" title="マダ (page does not exist)">マダ</a>.)</small></p>',
 ].join('');
 
+/** Modelled on the Japanese section of the live page とまる (8 Dec 2026): two spellings, the second only a pointer. */
+const row = (spelling: string, lines: string) =>
+  `<tr><td><table><tbody><tr><td><span lang="ja" class="Jpan">【<a href="/wiki/${encodeURIComponent(spelling)}#Japanese" title="${spelling}">${spelling}</a>】</span></td><td><dl>${lines}</dl></td></tr></tbody></table></td></tr>`;
+const line = (wordClass: string, html: string) => `<dd><span style="font-size:80%">[${wordClass}]</span> ${html}</dd>`;
+const TOMARU_HTML = [
+  heading(2, 'Japanese'),
+  '<table class="wikitable ja-see"><tbody><tr><td><b>For pronunciation and definitions of <span lang="ja" class="Jpan">とまる</span> – see the following entries.</b></td></tr>',
+  row(
+    '止まる',
+    line('verb', 'to <a href="/wiki/stop">stop</a>, to be stopped') +
+      line('verb', '<span class="usage-label-sense">(of a bird or insect)</span> to <a href="/wiki/perch">perch</a>') +
+      '<dd><div>Alternative spelling<br><a href="/wiki/x" title="留まる">留まる</a></div></dd>',
+  ),
+  row('泊まる', line('verb', 'to stay overnight')),
+  row('留まる', line('verb', '<span class="form-of-definition use-with-mention">alternative form of <a title="止まる">止まる</a></span>')),
+  '</tbody></table>',
+].join('');
+
 describe('"see" pointers', () => {
+  it('keeps each line of a Japanese box with two or more spellings, named by its spelling, but not lines that only point', () => {
+    const sections = seeSections(textAnswer(TOMARU_HTML));
+    expect(sections.map((s) => [s.partOfSpeech, s.headword, s.definitions.length])).toEqual([
+      ['Verb', '止まる', 2],
+      ['Verb', '泊まる', 1],
+    ]);
+    const entry = entryFrom(sections, 'とまる', undefined, 'ja');
+    expect(entry?.definitions.map((d) => d.text)).toEqual(['【止まる】 to stop, to be stopped', '【止まる】 to perch', '【泊まる】 to stay overnight']);
+  });
+
+  it('reads every box of a page with several histories, each box of one spelling (やむ)', () => {
+    const two = TOMARU_HTML.replace(row('泊まる', line('verb', 'to stay overnight')), '</tbody></table>' + heading(3, 'Etymology 2') + '<table class="wikitable ja-see"><tbody>' + row('泊まる', line('verb', 'to stay overnight')));
+    expect(seeSections(textAnswer(two)).map((s) => s.headword)).toEqual(['止まる', '泊まる']);
+  });
+
+  it('keeps no lines of a box with one spelling: its page is read instead', () => {
+    expect(seeSections(textAnswer(JA_SEE_HTML))).toEqual([]);
+  });
+
+  it('reads a Japanese word in kana from its page, where the box is, not from the definition endpoint, which leaves it out', async () => {
+    routeFetch({
+      rest: () => jsonResponse({ ja: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'a rafter' }] }] }),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Japanese']])),
+      text: () => jsonResponse(textAnswer(TOMARU_HTML)),
+    });
+    const result = await lookupWord('ja', 'とまる');
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toContain('【泊まる】 to stay overnight');
+    expect(requested('rest')).toEqual([]);
+  });
+
   it('reads the target of a Chinese box from the bold "see" text, past the links to the word\'s own characters', () => {
     expect(seeTarget(textAnswer(ZH_SEE_HTML))).toBe('電話');
     expect(sectionsFromPageHtml(textAnswer(ZH_SEE_HTML))).toEqual([]);

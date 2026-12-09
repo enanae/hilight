@@ -12,6 +12,7 @@
 import { levelOf } from '../levels/config';
 import { piecesOf } from '../phrases/selection';
 import { vocabulary } from '../vocab/vocabulary';
+import type { VocabChange } from '../types';
 import { say } from './announce';
 import { levels } from './state';
 
@@ -22,14 +23,23 @@ export type MoveSource = 'step' | 'tap';
 /** A source older than this is not used: the change it was told for did not come (the level was already that one). */
 const SOURCE_MS = 2000;
 
-let pendingLevel: { source: LevelSource; printed: string; at: number } | null = null;
+let pendingLevel: { source: LevelSource; printed: string; span: HTMLElement | null; at: number } | null = null;
 let pendingMove: { source: MoveSource; at: number } | null = null;
 
-const listeners = new Set<(set: { source: LevelSource; printed: string; level: number }) => void>();
+/** A level set with its source told: the word's printed text, its new level, the element it was set on, and the change itself. */
+export interface LevelSet {
+  source: LevelSource;
+  printed: string;
+  level: number;
+  span: HTMLElement | null;
+  change: VocabChange;
+}
+
+const listeners = new Set<(set: LevelSet) => void>();
 
 /** Tell what is about to set the level of the word `span` (its printed text is what a screen reader hears). */
 export function levelSetBy(source: LevelSource, span: HTMLElement | null): void {
-  pendingLevel = { source, printed: printedWord(span), at: Date.now() };
+  pendingLevel = { source, printed: printedWord(span), span, at: Date.now() };
 }
 
 /**
@@ -59,7 +69,7 @@ export function takeMoveSource(): MoveSource | null {
 }
 
 /** Hear each level set with a source told. Returns a function that stops. */
-export function onLevelSet(listener: (set: { source: LevelSource; printed: string; level: number }) => void): () => void {
+export function onLevelSet(listener: (set: LevelSet) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -83,5 +93,5 @@ vocabulary.subscribe((change) => {
   // The word's level as shown now (the first entry is the word set; any others are its forms, cleared).
   const level = change.entries[0]!.level;
   say(`${told.printed || change.entries[0]!.word}: ${levelLabel(level)}`);
-  for (const listener of [...listeners]) listener({ source: told.source, printed: told.printed, level });
+  for (const listener of [...listeners]) listener({ source: told.source, printed: told.printed, level, span: told.span, change });
 });

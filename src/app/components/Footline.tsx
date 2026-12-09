@@ -54,14 +54,14 @@ const GROUPS: Place[][] = [
     { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
     { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
     // Sort (story SP2): no count, no dot, no badge, ever (D6).
-    { icon: 'sort', name: 'Sort', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
+    { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
   ],
   [
     { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
     { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'diary', name: 'History', title: 'Your reading log: where you read and the words you saw', run: () => openDiary() },
+    { icon: 'tab-history', name: 'History', title: 'Where you read and the words you saw', run: () => openDiary() },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
     { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },
@@ -153,7 +153,8 @@ export function Footline() {
   // The keys only where there is a keyboard to press them.
   const keys = pointsWithMouse();
   // Vertical text on a phone turns whole pages: a round ‹ at the line's start turns to the next one (story VR8).
-  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null;
+  // Not at the end of the book, where the bar says Finished and there is no next page to turn to.
+  const paged = pagedScreen && reader.vertical?.value === true && opening.value === null && !finishedHere();
   const go = (place: Place) => () => {
     // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
     if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
@@ -232,6 +233,12 @@ function PageButton() {
   );
 }
 
+/** At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book. */
+function finishedHere(): boolean {
+  const story = storyProgress.value;
+  return story !== null && story >= 1 && readingOf(reader.book.value).finished === true;
+}
+
 /**
  * The left of the bottom bar (story RK2): the chapter on screen, cut short to fit, and what the reader chose to see
  * of how far they are (bottom-bar.ts): the pages left in the chapter, how far through the book's story, the chapter's
@@ -252,8 +259,7 @@ function Position() {
   if (opening.value !== null) return <span class="footline-place" />;
   const label = reader.partLabel.value;
   const story = storyProgress.value;
-  // At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book.
-  if (story !== null && story >= 1 && readingOf(reader.book.value).finished) return <span class="footline-place">Finished</span>;
+  if (finishedHere()) return <span class="footline-place">Finished</span>;
   const shows = bottomBarShows.value;
   const how = howFar(shows, story);
   return (

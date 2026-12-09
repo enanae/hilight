@@ -217,6 +217,19 @@ export async function phoneVerticalFootShowsTheWayAndHowFar(ctx) {
   await page.waitFor(() => document.querySelector('.vertical-foot .book-progress'), { message: 'the reading order is shown once' });
 }
 
+/** At the end of a vertical book on a phone the bar says Finished, with no "Next page" beside it (readers finding 11). */
+export async function phoneVerticalEndHasNoNextPage(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  const finished = () => page.evaluate(() => document.querySelector('#footline .footline-place')?.textContent === 'Finished');
+  for (let i = 0; i < 60 && !(await finished()); i++) {
+    await page.evaluate(() => document.querySelector('.footline-page')?.click() ?? document.querySelector('.hl-end-banner:not([hidden])')?.click());
+    await page.settled({ atLeast: 150 });
+  }
+  assert.ok(await finished(), 'reading on reached the end: the bar says Finished');
+  assert.equal(await page.evaluate(() => document.querySelector('.footline-page')), null, 'no Next page beside Finished');
+}
+
 /** Story VR5: in vertical Chinese the Unknown line stands on the column's right, where a line on the left would mean a name. */
 export async function verticalChineseUnknownLineOnTheRight(ctx) {
   const page = await ctx.newPage(PHONE);

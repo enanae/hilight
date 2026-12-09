@@ -4,9 +4,8 @@
  * works for a book read before the reading record existed. Little words (de, la, och) are counted too, in every
  * language: met so often, they come first, and a reader can give them a level early on (Ane, 4 Dec).
  */
-import { tokenizeBlock } from '../text/book-text';
-import { isVocabulary, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
+import { readBook, readSection } from '../vocab/book-scan';
 
 /** One section's vocabulary in reading order: each word's key and where it ends in the section's text. */
 export interface SectionWords {
@@ -31,23 +30,9 @@ export interface Around {
   soon: number;
 }
 
-/** One section's words, from its blocks of text. */
+/** One section's words, from its blocks of text (what is not the book's text is left out, see readSection). */
 export function sectionWords(blocks: readonly string[], language: string): SectionWords {
-  const keys: string[] = [];
-  const ends: number[] = [];
-  let offset = 0;
-  for (const block of blocks) {
-    let position = offset;
-    // What is not the book's text (another language, initials, readings in brackets) is left out by tokenizeBlock.
-    for (const token of tokenizeBlock(block, language)) {
-      position += token.text.length;
-      if (!isVocabulary(token)) continue;
-      keys.push(wordKey(token, language));
-      ends.push(position);
-    }
-    offset += block.length;
-  }
-  return { keys, ends, length: offset };
+  return readSection(blocks, language);
 }
 
 /** Every word's counts around the place, given the book's sections in order. */
@@ -69,22 +54,7 @@ export function countsAround(sections: readonly SectionWords[], place: PilePlace
   return counts;
 }
 
-/** Per book, language and word splitting: its sections' words, read once. */
-const read = new WeakMap<Book, Map<string, Promise<SectionWords[]>>>();
-
-/** The book's sections' words, read once per book, language and word splitting. Sections that fail to load count as empty. */
+/** The book's sections' words, from the one read of the book that Vocabulary and the footline share (see readBook). */
 export function bookSections(book: Book, language: string, splitting: number): Promise<SectionWords[]> {
-  const key = `${language}\n${splitting}`;
-  const forBook = read.get(book) ?? new Map<string, Promise<SectionWords[]>>();
-  read.set(book, forBook);
-  const known = forBook.get(key);
-  if (known) return known;
-  const reading = (async () => {
-    const sections: SectionWords[] = [];
-    for (let i = 0; i < book.sectionCount; i++) sections.push(sectionWords(await book.textBlocks(i).catch(() => []), language));
-    return sections;
-  })();
-  forBook.set(key, reading);
-  reading.catch(() => forBook.delete(key));
-  return reading;
+  return readBook(book, language, splitting);
 }

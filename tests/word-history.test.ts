@@ -69,6 +69,14 @@ describe('word history from a Wiktionary page (WH2)', () => {
     expect(historiesFromSectionHtml({ error: { code: 'missingtitle' } }, 'ja')).toEqual([]);
   });
 
+  it('gives nothing for a form whose history only sends the reader to its dictionary form', () => {
+    const data = section(
+      '<div class="mw-heading mw-heading3"><h3>Etymology</h3></div><p>See the etymology of the corresponding lemma form.</p>' +
+        '<div class="mw-heading mw-heading3"><h3>Noun</h3></div><ol><li>plural of طير</li></ol>',
+    );
+    expect(historiesFromSectionHtml(data, 'ar')).toEqual([]);
+  });
+
   it('keeps a short gloss the page gives for a step, and says Wiktionary’s own terms plainly', () => {
     const data = section(`<div class="mw-heading mw-heading3"><h3>Etymology</h3></div>
       <p>Inherited from <span class="etyl">Vulgar Latin</span> <i class="Latn mention" lang="la-vul">*ventāna</i>, from <span class="etyl">Latin</span> <i class="Latn mention" lang="la">ventus</i> <span class="mention-gloss-paren">(</span><span class="mention-gloss-double-quote">“</span><span class="mention-gloss">wind</span><span class="mention-gloss-double-quote">”</span><span class="mention-gloss-paren">)</span>.</p>
@@ -84,5 +92,29 @@ describe('word history from a Wiktionary page (WH2)', () => {
   it('cuts the first sentence at a full stop that ends a sentence, not at an abbreviation', () => {
     expect(firstSentence('From Latin faciō (e.g. faciō > hago). More here.')).toBe('From Latin faciō (e.g. faciō > hago).');
     expect(firstSentence('un- + glauben + -lich')).toBe('un- + glauben + -lich');
+  });
+});
+
+describe('fetching a word history', () => {
+  it('takes the history of the spelling a page sends the reader to, when the page tells none (出来る: see できる)', async () => {
+    const { fetchWordHistory } = await import('../src/dictionary/word-history');
+    const pages: Record<string, string> = {
+      出来る:
+        '<h2 id="Japanese">Japanese</h2><div class="mw-heading mw-heading3"><h3>Etymology 1</h3></div>' +
+        '<table class="wikitable ja-see"><tbody><tr><td><b>see</b></td></tr><tr><td><table><tbody><tr><td>【<a href="/wiki/x" title="できる">できる</a>】</td><td><dl><dd><span>[verb]</span> to be able to</dd></dl></td></tr></tbody></table></td></tr></tbody></table>',
+      できる: '<h2 id="Japanese">Japanese</h2><div class="mw-heading mw-heading3"><h3>Etymology</h3></div><p>From Middle Japanese いでく.</p><div class="mw-heading mw-heading3"><h3>Verb</h3></div><ol><li>to be able to</li></ol>',
+    };
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = new URL(String(input));
+      const page = url.searchParams.get('page') ?? '';
+      const body =
+        url.searchParams.get('prop') === 'sections'
+          ? { parse: { sections: [{ toclevel: 1, level: '2', line: 'Japanese', number: '1', index: '1', anchor: 'Japanese' }] } }
+          : section(pages[page] ?? '');
+      return new Response(JSON.stringify(body));
+    });
+    const answer = await fetchWordHistory('ja', '出来る');
+    vi.unstubAllGlobals();
+    expect(answer.kind === 'found' && answer.groups[0]?.history.first).toBe('From Middle Japanese いでく.');
   });
 });

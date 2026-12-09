@@ -21,7 +21,7 @@ export const PLACES = [
   ['Contents', '#toc-panel.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],
-  ['Sort', '.sort-column[open]'],
+  ['Sort words', '.sort-column[open]'],
   ['Text', '#text-sheet.open'],
 ];
 

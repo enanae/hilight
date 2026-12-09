@@ -329,3 +329,37 @@ export async function contentsClosesAfterAJumpOnAPhone(ctx) {
   await page.waitFor(() => window.__e2e.button('Back to my place', document, true), { message: 'the slip offers the way back' });
 }
 
+
+/**
+ * Tab reaches the list (readers finding 8): the list is one Tab stop, the first row until the keys move to another
+ * (roving tabindex); from it ↓ goes on to the next row, and Tab back into the list comes to the row the keys are on.
+ */
+export async function vocabularyListIsOneTabStop(ctx) {
+  const page = await openBook(ctx, WIDE);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
+  const stops = () => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row-btn[tabindex="0"]')].map((b) => b.closest('.vb-row').dataset.key));
+  const keys = (await vocabState(page)).keys;
+  assert.deepEqual(await stops(), [keys[0]], 'one row is a Tab stop: the first');
+  const onRow = () => page.evaluate(() => document.activeElement?.closest('#vocab-panel .vb-row')?.dataset.key ?? null);
+  let row = null;
+  for (let i = 0; i < 30 && row === null; i++) {
+    await page.key('Tab');
+    row = await onRow();
+  }
+  assert.equal(row, keys[0], 'Tab reaches the first row');
+  await page.key('ArrowDown');
+  await settle(page, 250);
+  assert.equal(await onRow(), keys[1], '↓ goes on to the second row');
+  assert.deepEqual(await stops(), [keys[1]], 'the Tab stop moved with it');
+  await page.key('Tab', { shift: true });
+  assert.equal(await onRow(), null, 'Shift+Tab leaves the list');
+  assert.ok(await page.evaluate(() => document.activeElement?.closest('#vocab-panel') !== null), 'Shift+Tab goes back along the panel, not to the footline');
+  await page.key('Tab');
+  assert.equal(await onRow(), keys[1], 'Tab comes back to the row the keys are on');
+  await page.key('Enter');
+  await settle(page, 250);
+  assert.ok((await vocabState(page)).entry, 'Enter opens its word');
+}

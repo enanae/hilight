@@ -844,8 +844,11 @@ const SCENES = [
       await page.key('k');
       await page.waitFor(() => document.querySelector('.undo-toast .message-line-text'), { message: 'the undo toast' });
       await ctx.capture('toast-undo');
-      await page.clickButton('Undo', { within: '.toast-area', partial: true });
-      await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast)'), { message: 'the undo toast gone' });
+      // Many words: "See N" opens their list (R21 design A), whose "Undo all N" takes them back.
+      await page.clickButton('See', { within: '.toast-area', partial: true });
+      await page.waitFor(() => document.querySelector('.changed-list'), { message: 'the list of words changed' });
+      await page.clickButton('Undo all', { within: '.changed-list', partial: true });
+      await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast), .changed-list'), { message: 'the undo toast gone' });
 
       // A file that is not a book has its own screen now (story O4); an error toast comes from a backup that is not one.
       await openCopies(page);
@@ -1306,7 +1309,7 @@ const SCENES = [
         await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents' });
       });
       await shot('layers-sort', async () => {
-        await openMenuItem(page, 'Sort');
+        await openMenuItem(page, 'Sort words');
         await page.waitFor(() => document.querySelector('.modal.sort-column, .modal .sort-card, .modal'), { message: 'Sort' });
       });
       await shot('layers-vocab', async () => {
@@ -1457,7 +1460,7 @@ const SCENES = [
 
       await open('Practice');
       await ctx.capture('full-practice');
-      await open('Sort');
+      await open('Sort words');
       await ctx.capture('full-sort');
       await open('History');
       await ctx.capture('full-history');

@@ -188,6 +188,20 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
  * The search field's place, brought into view first: on a phone Vocabulary opens on the word looked at last, with the
  * field scrolled away under the title row (VT17); a reader then presses the Search button that has faded in there.
  */
+/** A note typed a moment before the page reloads (or a tab closes, or a phone puts the app away) is kept, not lost with the wait for the keys to stop. */
+export async function aNoteTypedJustBeforeAReloadIsKept(ctx) {
+  const page = await openBook(ctx, { 'hilight-fetch-ahead': 'off' });
+  await toMountain(page);
+  await define(page, 'mostraba');
+  await openNoteTab(page);
+  await page.session.send('Input.insertText', { text: 'typed at the last moment' });
+  await page.reload();
+  await page.waitForBook();
+  await toMountain(page);
+  await define(page, 'mostraba');
+  assert.equal(await noteShown(page), 'typed at the last moment', 'the note is there after the reload');
+}
+
 async function searchField(page) {
   const hidden = await page.evaluate(() => {
     const shortcut = document.querySelector('#vocab-panel .vt-search-shortcut');

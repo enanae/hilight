@@ -20,7 +20,7 @@ const MESSAGES: Record<FailureKind, FailureMessage> = {
   'app-part': { kind: 'app-part', message: 'Part of HiLight could not load, perhaps because a new version just came out. Reload to get it.', label: 'Reload' },
   network: { kind: 'network', message: 'HiLight could not reach the internet just now. Check your connection, then try again.' },
   'storage-full': { kind: 'storage-full', message: STORAGE_MESSAGES.full },
-  'storage-lost': { kind: 'storage-lost', message: 'HiLight lost its link to the storage on this device. Reload to keep saving your words.', label: 'Reload' },
+  'storage-lost': { kind: 'storage-lost', message: 'HiLight can no longer save to this device. Reload the page so it can keep saving your words.', label: 'Reload' },
   unknown: { kind: 'unknown', message: 'Something went wrong. If it happens again, please tell us what you were doing.', label: 'Report a problem' },
 };
 

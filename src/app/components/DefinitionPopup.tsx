@@ -15,6 +15,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
+import { joinParticleVerbAhead } from '../particle-ahead';
 import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
@@ -37,13 +38,13 @@ import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { hasForms, PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { HereView, type Waiting } from './word-panel/HereView';
+import { HereView, lookupFailedText, type Waiting } from './word-panel/HereView';
 import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
 import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
@@ -55,6 +56,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
+import { leaveAfterRemoval, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
@@ -65,6 +67,7 @@ import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
+import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
 import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
@@ -760,7 +763,13 @@ export function DefinitionPopup() {
   });
 
   // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
-  useBackCloses(surface !== null && asSheet(), close);
+  const overSlip = surface !== null && asSheet();
+  useBackCloses(overSlip, close);
+  // The sheet lies over the page's slip: a message with a button shows above the sheet instead (offers.ts).
+  useEffect(() => {
+    sheetOverSlip.value = overSlip;
+  }, [overSlip]);
+  useEffect(() => () => void (sheetOverSlip.value = false), []);
   // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
   useBackCloses(lowFits && popup !== null && isPage(sheetHeight), () => settleSheet('low'));
   // From the whole page, a step back first brings it to the stop under the word's line, where the book shows again.
@@ -916,6 +925,7 @@ export function DefinitionPopup() {
             void reader.sectionIndex?.value;
             untracked(listener);
           }),
+        onEntry: joinParticleVerbAhead,
       }),
     [],
   );
@@ -923,7 +933,7 @@ export function DefinitionPopup() {
   // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
   // the page is open, so that a word looked up in passing costs no fetch.
   const pageWord = popup !== null && lowFits && placement?.sheet && isPage(sheetHeight) && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
-  const extras = usePageExtras(language.value, pageWord, null);
+  const extras = usePageExtras(language.value, pageWord, null, pageWord !== null ? lemmaOf(entryOf(result), pageWord) : null);
   const page = pageWord !== null ? { word: pageWord, extras } : null;
 
   if (!surface) return null;
@@ -991,6 +1001,7 @@ export function DefinitionPopup() {
       onPointerDown={onPointerDown}
       onClickCapture={onClickCapture}
     >
+      <SinksWhenClosed element={element} />
       <span id={POPUP_KIND_ID} hidden>
         {popup ? 'Definition of' : 'Phrase:'}
       </span>
@@ -1236,6 +1247,7 @@ function WordPanelBody(props: {
         <MeaningsView
           word={popup.word}
           entry={entry}
+          result={result}
           senses={senses}
           here={here}
           glossSource={popup.glossSource}
@@ -1507,7 +1519,8 @@ function stepText(note: WordModeNote): string {
 
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
-  return result.ok ? 'Definition loaded.' : 'No definition found.';
+  if (result.ok) return 'Definition loaded.';
+  return result.reason === 'not-found' ? 'No definition found.' : lookupFailedText(result.reason);
 }
 
 /**
@@ -1550,4 +1563,25 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
       )}
     </div>
   );
+}
+
+/** The name the word panel's leaving copy is kept under (motion.ts). */
+const LEAVING_PANEL = 'word-panel';
+
+/**
+ * The phone's word panel, closed by any way but a drag (which already sends it off, settleSheet), sinks away down
+ * the screen as the Menu's places do, so the reader sees it go rather than wonder whether it was there (motion
+ * round 2, study 1B). Rendered inside the panel: its clean-up runs only as the panel goes, while it is still in the page.
+ */
+function SinksWhenClosed({ element }: { element: { current: HTMLDivElement | null } }) {
+  useLayoutEffect(() => {
+    // Opened again while the last one is still sinking: only this one shows.
+    stopLeaving(LEAVING_PANEL);
+    const sheet = element.current;
+    return () => {
+      // Only the phone's sheet: the laptop's card goes at once, as it comes (style guide 2.13).
+      if (sheet?.isConnected && sheet.classList.contains('hl-popup-sheet')) leaveAfterRemoval(sheet, 'down', LEAVING_PANEL);
+    };
+  }, []);
+  return null;
 }

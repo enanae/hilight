@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { App } from '../src/app/App';
 import { reader } from '../src/app/actions';
 import { PracticeView } from '../src/app/components/PracticeView';
-import { language, levels, modal, panel } from '../src/app/state';
+import { language, levels, modal, panel, toasts } from '../src/app/state';
 import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
@@ -200,8 +200,8 @@ describe('practice: the start', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });
     await open();
     expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
-    // A greyed Start names no number (story M8).
-    expect((screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement).disabled).toBe(true);
+    // No greyed Start: the line says why there is nothing to start (story M8, edge paths rare 6).
+    expect(screen.queryByRole('button', { name: /^Start/ })).toBeNull();
   });
 
   it('is shorter, with no message, when fewer words are due than chosen', async () => {
@@ -409,7 +409,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(true);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
     expect(records('es').casa).toBeDefined();
     await act(() => void fireEvent.keyDown(document.body, { key: 'Backspace' }));
     expect(currentWord()).toBe('casa');
@@ -519,7 +519,7 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
     // A row only to offer the new level: the ladder already says it passed (GP5).
     expect(endRows()).toEqual(['casa']);
     const keep = screen.getByRole('button', { name: 'Keep practising' });
@@ -595,13 +595,66 @@ describe('practice: levels set the starting step (P8)', () => {
     await answer(true);
     await answer(false);
     await answer(true);
-    for (let i = 0; i < 2 && !screen.queryByText('Done for now'); i++) await answer(true);
+    for (let i = 0; i < 2 && !document.querySelector('.practice-end'); i++) await answer(true);
     expect(document.querySelector('.practice-calm')?.textContent).toBe('2 words are ready for a new level.');
     expect([...document.querySelectorAll('.practice-end-ask')].map((p) => p.textContent)).toEqual(['Ready for Seen?', 'Ready for Seen?']);
     expect(screen.getAllByRole('button', { name: 'Keep New' })).toHaveLength(2);
     await act(async () => void fireEvent.click(screen.getAllByRole('button', { name: 'Move to Seen' })[0]!));
     expect(vocabulary.level('es', 'casa')).toBe(3);
     expect(records('es').casa).toMatchObject({ step: 1, level: 3 });
+  });
+
+  it('Move all up a level gives every word offered one its new level, and its named Undo puts them back (R21 D)', async () => {
+    levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
+    await save(['casa', 'perro', 'gato']);
+    await open();
+    await start();
+    await answer(true);
+    await answer(false);
+    await answer(true);
+    for (let i = 0; i < 2 && !document.querySelector('.practice-end'); i++) await answer(true);
+    const moveAll = screen.getByRole('button', { name: 'Move all 2 up a level' });
+    await act(async () => void fireEvent.click(moveAll));
+    expect(vocabulary.level('es', 'casa')).toBe(3);
+    expect(vocabulary.level('es', 'gato')).toBe(3);
+    expect(screen.getAllByRole('button', { name: 'Move to Seen' }).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
+    // It stays where it was pressed, greyed out now that nothing is left to move.
+    expect((screen.getByRole('button', { name: 'Move all 2 up a level' }) as HTMLButtonElement).disabled).toBe(true);
+    const toast = toasts.value.at(-1)!;
+    expect(toast.message).toBe('2 words: Moved up');
+    await act(async () => void (await toast.undo!()));
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(vocabulary.level('es', 'gato')).toBe(1);
+    expect(screen.getAllByRole('button', { name: 'Keep New' }).map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
+  });
+
+  it('says "Nothing more due today" once every due word was practised today, with Close as the way on (R21 D)', async () => {
+    await save(['casa', 'perro']);
+    await open();
+    await start();
+    await answer(false);
+    await answer(true);
+    for (let i = 0; i < 4 && !document.querySelector('.practice-end'); i++) await answer(true);
+    // casa was missed: due again at once, but it was practised today.
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
+  });
+
+  it('offers "Practise 5 more" while words are still due, and it starts them (R21 D)', async () => {
+    const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'];
+    await save(words);
+    await open();
+    await start();
+    // The first session takes 5, the smallest size (R21 D); 4 are left, all of them due.
+    for (let i = 0; i < 5; i++) await answer(true);
+    expect(screen.getByText('Done for now')).toBeTruthy();
+    const more = screen.getByRole('button', { name: 'Practise 4 more' });
+    await act(() => void fireEvent.click(more));
+    await lookupsSettle();
+    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0']);
+    for (let i = 0; i < 4; i++) await answer(true);
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
   });
 
   it('draws in Help the step each of the reader\'s levels starts on', async () => {
@@ -745,7 +798,7 @@ describe('phrases in practice (P9)', () => {
     expect(cardText()).toContain('no mostraba señales');
     await answer(true);
     await answer(true);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
     expect(document.querySelectorAll('.step-ladder-chip')).toHaveLength(2);
   });
 

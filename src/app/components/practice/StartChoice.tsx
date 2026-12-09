@@ -3,9 +3,11 @@
  * tick on the chosen one: the words due today (most overdue first), a warm-up for the next pages of the open book
  * (with how much of them the reader knows, drawn), and the words the reader often misses (drawn as three missed dots,
  * not said); then how many, 5, 12, 20 or "All due", the same row for every source; and a start button that names the
- * session with the number it will give (story M8). The warm-up is offered only when those pages have words to
+ * session with the number it will give (story M8), and no button when there is nothing: the line above it says why
+ * (a greyed Start added nothing, edge paths, rare 6). The warm-up is offered only when those pages have words to
  * practise (guidelines round GP1), and the often-missed words only when there are some. Numbers as large as the
- * words waiting are greyed out, so the row agrees with the button (GP2). No separate count of words due is shown
+ * words waiting are greyed out, so the row agrees with the button (GP2); with nothing to practise, the rows that
+ * choose words are not shown. No separate count of words due is shown
  * (design rule 2: "All due", not "All 34"). "My phrases", the saved phrases alone, is reached from the words due
  * and says how many there are, or why it has nothing (fix story FS4). "Practice settings" folds out the practice
  * choices of Settings' Study page here (pattern B8), so the reader never leaves the session being set up.
@@ -20,6 +22,7 @@ import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { KnownShareBar } from './KnownShareBar';
+import type { Strip } from '../../chapter-strip';
 import { chapterPlace } from '../../chapter-place';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases';
@@ -29,7 +32,7 @@ interface Props {
   source: Source;
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null when they have nothing to practise. */
-  ahead: { title: string; scope: string; readiness: Readiness } | null;
+  ahead: { title: string; scope: string; readiness: Readiness; strip?: Strip | null } | null;
   /** Whether the reader has words they often miss (R21 D): the row is offered only then. */
   missed: boolean;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
@@ -91,7 +94,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
                       <span class="practice-source-where">
                         {ahead.title} · {whereAhead(ahead.scope)}
                       </span>
-                      <KnownShareBar readiness={ahead.readiness} />
+                      <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
                       <Tick />
                     </>
                   ),
@@ -148,11 +151,13 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
         </div>
       )}
       <ReasonLine reason={available === 0 ? emptyReason(source, phrases.reason) : null} />
-      <div class="practice-actions">
-        <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
-          {startLabel(verb, sizeCount(size, available), unit)}
-        </button>
-      </div>
+      {available > 0 && (
+        <div class="practice-actions">
+          <button type="button" class="btn-primary practice-start" onClick={onStart}>
+            {startLabel(verb, sizeCount(size, available), unit)}
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -185,7 +190,7 @@ function Tick(): JSX.Element {
 }
 
 /**
- * Why Start is greyed out (story RT3, round B S4), in one short line that agrees with the choice above it: My phrases,
+ * Why there is no Start (story RT3, round B S4), in one short line that agrees with the choice above it: My phrases,
  * or any of the reader's words. A warm-up with nothing to practise is not offered at all (GP1).
  */
 function emptyReason(source: Source, phrases: string | null): string {

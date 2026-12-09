@@ -207,6 +207,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       go: c.querySelector('.hl-warmup-go').textContent,
       bar: c.querySelectorAll('.known-share-bar i').length,
       key: [...c.querySelectorAll('.known-share-key li')].map((li) => li.textContent),
+      strip: [...c.querySelectorAll('.chapter-strip-row > i')].map((i) => (i.hasAttribute('data-lit') ? 'lit' : i.hasAttribute('data-read') ? 'read' : '-')),
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
@@ -214,9 +215,14 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
   assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
-  assert.deepEqual(card.sizes, ['5:true', '12:false', '20:false', 'All due:false']);
+  // Fewer words than 5 are waiting: every number is greyed out and All due shows chosen, as the button agrees (GP2).
+  assert.deepEqual(card.sizes, ['5:false', '12:false', '20:false', 'All due:true']);
+  assert.equal(await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-sizes button:disabled')].length), 3);
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 2);
+  // The figure sits on the book's chapters, the next one lit (R21 B).
+  assert.equal(card.strip.filter((x) => x === 'lit').length, 1, `one chapter lit: ${card.strip}`);
+  assert.equal(card.strip.indexOf('lit'), 1, `El puente, the second chapter, lit: ${card.strip}`);
   await shot(page, 'chapter-end-warm-up');
   // The diary's "This session" card may come first; Mark the rest comes before the warm-up.
   const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));

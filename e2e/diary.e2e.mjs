@@ -56,7 +56,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
   await shot(page, 'diary-desk');
   await page.clickButton('History', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
@@ -66,7 +66,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
   }));
-  assert.equal(list.title, 'Reading log');
+  assert.equal(list.title, 'History');
   assert.equal(list.days, 1);
   assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
   assert.ok(list.words >= 1, 'the entry shows its words');

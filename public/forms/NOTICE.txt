@@ -21,7 +21,7 @@ HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz 
 3. Labelled form tables (paradigms.<lang>.txt.gz)
    The tables of Other forms (a word's forms by tense, person, number, case and gender) in paradigms.es.txt.gz,
    paradigms.fr.txt.gz, paradigms.it.txt.gz, paradigms.pt.txt.gz, paradigms.de.txt.gz, paradigms.nl.txt.gz,
-   paradigms.sv.txt.gz, paradigms.da.txt.gz, paradigms.en.txt.gz, paradigms.ru.txt.gz, paradigms.pl.txt.gz,
+   paradigms.sv.txt.gz, paradigms.da.txt.gz, paradigms.nb.txt.gz, paradigms.en.txt.gz, paradigms.ru.txt.gz, paradigms.pl.txt.gz,
    paradigms.fi.txt.gz and paradigms.hi.txt.gz, and the Korean verb and adjective tables (by speech level and kind
    of sentence) in paradigms.ko.txt.gz, are
    derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,

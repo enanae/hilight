@@ -95,6 +95,8 @@ const SHAPES = {
   'chevron-up': <path d="M6 14.5l6-6 6 6" />,
   // A level change drawn as before → after, in the message line (GR6).
   'arrow-right': <path d="M5 12h13.5M13.5 7l5 5-5 5" />,
+  // The same arrow pointing up: words moved up a level (R21 D, Practice's "Move all up a level").
+  'arrow-up': <path d="M12 19V5.5M7 10.5l5-5 5 5" />,
   // An arrow up and out to the right: the button opens a web page outside the app, in a new tab.
   out: <path d="M7.5 16.5l9-9M9.5 7.5h7v7" />,
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,

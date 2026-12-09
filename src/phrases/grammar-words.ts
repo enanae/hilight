@@ -40,6 +40,7 @@ const GRAMMAR: Record<string, ReadonlySet<string>> = {
     ikke også bare jo vel nok visst noe noen ingen alle hver hvert
     er var vært har hadde blir ble blitt kan kunne skal skulle vil ville må måtte bør burde
     hva hvem hvor hvordan hvorfor hvilken hvilket hvilke
+    eg ein eit dei dykk ho me frå då ikkje òg berre noko nokon nokre kva kven kvar korleis kvifor vere vore
   `),
   ar: words(`
     في من إلى الى على عن مع عند لدى منذ حتى بين نحو دون
@@ -96,6 +97,7 @@ const GRAMMAR: Record<string, ReadonlySet<string>> = {
     há tem têm tinha foi era é são
   `),
 };
+// A Norwegian book written in Nynorsk is read as Norwegian (nb): the list above has Nynorsk's grammar words too.
 GRAMMAR.nn = GRAMMAR.nb!;
 GRAMMAR.no = GRAMMAR.nb!;
 

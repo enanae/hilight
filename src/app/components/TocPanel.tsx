@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
+import { useComesInFirstTime } from '../comes-in';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
@@ -48,6 +49,8 @@ export function TocPanel() {
   const list = useRef<HTMLUListElement>(null);
   const scrollPending = useRef(false);
   const panelElement = useRef<HTMLDivElement>(null);
+  // The first opening comes in as later ones do.
+  useComesInFirstTime(open, panelElement);
   // Opening moves focus to the entry of the chapter on screen, else the first entry (with a book open the panel has no
   // close button of its own, story DD2; the slider is not first, as letter keys typed on it would not reach the
   // shortcuts); closing returns it to the button that opened the panel.

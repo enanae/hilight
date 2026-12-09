@@ -9,7 +9,7 @@ import { displayLevel, type LevelConfig } from '../levels/config';
 import { offPathOf } from '../levels/path';
 import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
-import { chapterAhead, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
+import { PAGE_WORDS, chapterAhead, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
@@ -49,13 +49,44 @@ export function labelOf(book: Book, sectionIndex: number): string | null {
   return entriesIn(book.toc, sectionIndex)[0]?.label ?? null;
 }
 
-/** The chapter after section `after`, as the warm-up offered at a chapter's end takes it; null at the book's end. */
-export async function nextChapter(book: Book, language: string, after: number): Promise<PagesAhead | null> {
+/**
+ * The chapter after section `after`, as the warm-up offered at a chapter's end takes it; null at the book's end. Worked
+ * out once per book, language and chapter, and shared: the chapter end and Practice's start then count the very same
+ * words, so their figures can never differ (R21 B, lucia-8: 79% at the chapter end, 78% in Practice a minute later).
+ */
+export function nextChapter(book: Book, language: string, after: number): Promise<PagesAhead | null> {
+  const patterns = chunkSource.patterns(language);
+  let kept = nextChapters.get(book);
+  if (!kept) nextChapters.set(book, (kept = new Map()));
+  const key = `${language}\n${after}`;
+  const found = kept.get(key);
+  if (found && found.patterns === patterns) return found.ahead;
+  const ahead = scanNextChapter(book, language, after, patterns);
+  kept.set(key, { patterns, ahead });
+  // A failed read is not kept, so that the next asks again.
+  ahead.catch(() => kept.delete(key));
+  return ahead;
+}
+
+const nextChapters = new WeakMap<Book, Map<string, { patterns: ReturnType<typeof chunkSource.patterns>; ahead: Promise<PagesAhead | null> }>>();
+
+async function scanNextChapter(book: Book, language: string, after: number, patterns: ReturnType<typeof chunkSource.patterns>): Promise<PagesAhead | null> {
   const index = await sectionWithWords(book, language, after + 1);
   if (index === null) return null;
   const blocks = await book.textBlocks(index).catch(() => []);
-  const patterns = chunkSource.patterns(language);
   return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', scan: scanAhead(chapterAhead(blocks, language), language, patterns) };
+}
+
+/**
+ * Whether the reader is at the end of the chapter on screen: its end (the chapter end's cards) is on screen, or no
+ * screen of the chapter is left below. There the pages ahead are the next chapter, as the chapter end shows them.
+ */
+function atChapterEnd(): boolean {
+  const end = reader.firstWordOnScreen?.()?.getRootNode() as ParentNode | undefined;
+  const box = end?.querySelector?.('.hl-chapter-end-row')?.getBoundingClientRect();
+  if (box && box.width > 0 && box.top < window.innerHeight && box.bottom > 0 && box.left < window.innerWidth && box.right > 0) return true;
+  const left = reader.screensLeft?.() ?? null;
+  return left !== null && left <= 0.02;
 }
 
 /** The pages ahead of the place being read in the open book; null without a book, or at its end. */
@@ -63,8 +94,14 @@ export async function pagesAheadNow(language: string): Promise<PagesAhead | null
   const book = reader.book.peek();
   if (!book) return null;
   const index = reader.sectionIndex.peek();
+  if (atChapterEnd()) return nextChapter(book, language, index);
   const blocks = await book.textBlocks(index).catch(() => []);
   const from = Math.round(reader.position().scrollFraction * wordCount(blocks, language));
+  // On a chapter's first page, before reading on, the pages ahead are that chapter as its chapter end before counted it.
+  if (from < PAGE_WORDS) {
+    const chapter = await nextChapter(book, language, index - 1);
+    if (chapter?.sectionIndex === index) return chapter;
+  }
   const rest = restAhead(blocks, language, from);
   if (rest === null) return nextChapter(book, language, index);
   return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'rest', scan: scanAhead(rest, language, chunkSource.patterns(language)) };

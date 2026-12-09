@@ -108,10 +108,12 @@ function familiesOf(facts: PileFacts, open: (word: string) => boolean): Map<stri
 
 const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** The words a source offers, best first: one word per dictionary form. */
-export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
-  const open = (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
-  const families = familiesOf(facts, open);
+/** Whether the reader can sort a word here: not put outside the levels, and among the words asked for, if any. */
+const openIn = (facts: PileFacts) => (word: string) => !facts.outside(word) && (!facts.only || facts.only.has(word));
+
+/** The words a source offers, best first: one word per dictionary form (`families`: the book's, when worked out already). */
+export function wordsOf(source: SourceId, facts: PileFacts, families = familiesOf(facts, openIn(facts))): Candidate[] {
+  const open = openIn(facts);
   const counts = (word: string): Around => families.get(word)?.counts ?? facts.counts.get(word) ?? { met: 0, ahead: 0, soon: 0 };
   const looked = (word: string) => families.get(word)?.looked ?? facts.looked(word);
   const candidate = (word: string): Candidate => {
@@ -166,7 +168,9 @@ export function sourcesWithWords(facts: PileFacts): { id: SourceId; words: Candi
   // "Marked while reading" always leads (QM6); "Before you read" follows it at the book's start, and comes last after it (SF1).
   const [tapped, before, ...rest] = SOURCES;
   const order = facts.early ? SOURCES : [tapped!, ...rest, before!];
-  return order.map(({ id }) => ({ id, words: wordsOf(id, facts) })).filter((s) => s.words.length > 0);
+  // The book's words by dictionary form, worked out once for every source.
+  const families = familiesOf(facts, openIn(facts));
+  return order.map(({ id }) => ({ id, words: wordsOf(id, facts, families) })).filter((s) => s.words.length > 0);
 }
 
 /** How many words a sort from a source takes: a round of 20 from "Before you read", else the reader's choice. */

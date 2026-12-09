@@ -1,0 +1,272 @@
+/**
+ * With motion on, as most phones have it. Every other test starts with reduced motion (lib/page.mjs), so none of them
+ * saw a place while it came in: on a phone the Text sheet opened 1 px tall, measured below the screen at the start of
+ * its rise. Here every place and sheet of the menu, and the book's details sheet, opens on a phone and on a laptop with
+ * motion on: each comes in (something moves on it, the first time too), and once still it is whole on screen, at the
+ * place and size it has when opened again with reduced motion. Then what moves while it moves (the one motion rule, motion.css): a place
+ * closed while it comes in goes back out from where it is, opened again while it leaves shows once, the book on a
+ * laptop moves with the place, and a chapter turn leaves the button just pressed under the finger.
+ */
+import assert from 'node:assert/strict';
+
+const PHONE = { motion: true };
+const LAPTOP = { width: 1280, height: 800, mobile: false, motion: true };
+
+/** The places and sheets, and what each one is when open. */
+const PLACES = [
+  ['Contents', '#toc-panel.open'],
+  ['Vocabulary', '#vocab-panel.open'],
+  ['Practice', '.practice-content[open]'],
+  ['History', '.diary-content[open]'],
+  ['Backups', '.copies-place[open]'],
+  ['Text', '#text-sheet.open'],
+  ['Settings', '.settings-book[open]'],
+  ['Help', '.help-content:not(.diary-content)[open]'],
+  ['Sort words', '.sort-column[open]'],
+];
+const DETAILS = '#book-as-read.open';
+const HELP = '.help-content:not(.diary-content)';
+
+export const timeouts = { phoneEveryPlaceComesInWholeAndWhereItRests: 180_000, laptopEveryPlaceComesInWholeAndWhereItRests: 180_000 };
+
+/** Until nothing moves: the motion of a place has ended (Page.settled). */
+const settle = (page, ms = 300) => page.settled({ atLeast: ms });
+
+/** A book whose first page says what was assumed about it, with Change for its details sheet (opening.e2e.mjs). */
+async function openBook(ctx, size, book = ctx.books.messy) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(book);
+  await settle(page, 600);
+  return page;
+}
+
+/** Whether something moves on `selector` (a transition or an animation, its own or the stylesheet's). */
+const moves = (selector) => document.querySelector(selector)?.getAnimations().some((a) => a.playState === 'running') ?? false;
+
+/** Its box once still, and whether all of it is on screen and is what is drawn at its middle. */
+const restingBox = (selector) => {
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  const box = [r.left, r.top, r.width, r.height].map(Math.round);
+  const whole = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+  return { box, whole, drawn: hit !== null && el.contains(hit) };
+};
+
+/** Open the place `name` with `selector`, or the details sheet: returns whether it moved, and its box once still. */
+async function openAndMeasure(page, name, selector, { motion = true } = {}) {
+  if (name === 'Book details') await openDetails(page);
+  else await page.openPlace(name);
+  const moved = motion && (await page.waitFor(moves, { timeout: 3000, interval: 10 }, selector).catch(() => false));
+  await page.waitFor((s) => document.querySelector(s), { message: `${name} open`, timeout: 15_000 }, selector);
+  await settle(page);
+  return { moved, ...(await page.evaluate(restingBox, selector)) };
+}
+
+/** The details sheet, from Change on the line that says what was assumed. */
+async function openDetails(page) {
+  const change = await page.evaluate(() =>
+    window.__e2e.rect(window.__e2e.root().querySelector('.hl-chapter-start-row')?.shadowRoot?.querySelector('.hl-assumed-change')),
+  );
+  await page.click(change.x, change.y);
+}
+
+/** Close the place open as `selector` with Escape, a step at a time, and wait until it has gone. */
+async function close(page, selector) {
+  for (let i = 0; i < 3 && (await page.evaluate((s) => document.querySelector(s) !== null, selector)); i++) {
+    await page.key('Escape');
+    await settle(page, 100);
+  }
+  assert.equal(await page.evaluate((s) => document.querySelector(s), selector), null, `${selector} closed`);
+}
+
+/** Every place and sheet with motion on, then with reduced motion: whole, drawn, and in the same place. */
+async function everyPlace(ctx, size) {
+  const phone = size.mobile !== false;
+  // Before the page with motion, which then is the tab in front: a tab behind draws no frames.
+  const details = phone ? await detailsWithReducedMotion(ctx, size) : null;
+  const page = await openBook(ctx, size);
+  // The details sheet first: its Change is on the book's first page, where the book opens.
+  const places = [...(phone ? [['Book details', DETAILS]] : []), ...PLACES];
+  for (const [name, selector] of places) {
+    const seen = await openAndMeasure(page, name, selector);
+    await close(page, selector);
+    const still = name === 'Book details' ? details : await withReducedMotion(page, name, selector);
+    assert.ok(seen.moved, `${name} comes in with motion on (the first time too)`);
+    assert.ok(seen.whole && seen.drawn, `${name} is whole on screen and drawn once still: ${JSON.stringify(seen)}`);
+    for (let i = 0; i < 4; i++) {
+      assert.ok(Math.abs(seen.box[i] - still.box[i]) <= 1, `${name} rests where it does with reduced motion: ${seen.box} against ${still.box}`);
+    }
+  }
+}
+
+/** The place opened and closed again with reduced motion, then motion on again: its box once open. */
+async function withReducedMotion(page, name, selector) {
+  await page.setReducedMotion(true);
+  const still = await openAndMeasure(page, name, selector, { motion: false });
+  await close(page, selector);
+  await page.setReducedMotion(false);
+  return still;
+}
+
+/** The details sheet on a book of its own with reduced motion: once the sheet has closed, the line with its Change goes. */
+async function detailsWithReducedMotion(ctx, size) {
+  const page = await openBook(ctx, { ...size, motion: false });
+  const still = await openAndMeasure(page, 'Book details', DETAILS, { motion: false });
+  await page.close();
+  return still;
+}
+
+export async function phoneEveryPlaceComesInWholeAndWhereItRests(ctx) {
+  await everyPlace(ctx, PHONE);
+}
+
+export async function laptopEveryPlaceComesInWholeAndWhereItRests(ctx) {
+  await everyPlace(ctx, LAPTOP);
+}
+
+/**
+ * Record `read()` (a function's source, run in the page) every frame while `action` runs and for `ms` after it; the
+ * frames come back in order.
+ */
+async function everyFrame(page, read, action, ms = 600) {
+  await page.evaluate((source) => {
+    const frames = [];
+    const read = (0, eval)(`(${source})`);
+    window.__frames = frames;
+    const tick = () => {
+      if (window.__frames !== frames) return;
+      frames.push(read());
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, read.toString());
+  await action();
+  await new Promise((done) => setTimeout(done, ms));
+  return page.evaluate(() => {
+    const frames = window.__frames;
+    window.__frames = null;
+    return frames;
+  });
+}
+
+/** Help's place and its copy on the way out, by their left and top edges, each frame. */
+const helpFrames = () => {
+  const at = (el) => (el ? [Math.round(el.getBoundingClientRect().left), Math.round(el.getBoundingClientRect().top)] : null);
+  return { open: at(document.querySelector('.help-content:not(.diary-content):not(.leaving)[open]')), leaving: [...document.querySelectorAll('.help-content.leaving')].map(at) };
+};
+
+/** Help, closed while it comes in and opened again while it leaves. */
+async function helpInterrupted(ctx, size, axis) {
+  const page = await openBook(ctx, size, ctx.books.spanish);
+  const focusBook = () => page.evaluate(() => document.querySelector('.epub-scroller').focus({ preventScroll: true }));
+  await focusBook();
+  const closing = await everyFrame(page, helpFrames, async () => {
+    await page.key('?');
+    await page.waitFor((s) => document.querySelector(s)?.getAnimations().some((a) => a.currentTime > 60), { interval: 10 }, `${HELP}[open]`);
+    await page.key('Escape');
+  });
+  await settle(page);
+  const lastOpen = closing.filter((f) => f.open).at(-1)?.open;
+  const firstCopy = closing.find((f) => f.leaving.length > 0)?.leaving[0];
+  assert.ok(firstCopy, `Help closed while it came in goes back out, not at once: ${JSON.stringify(closing)}`);
+  assert.ok(Math.abs(firstCopy[axis] - lastOpen[axis]) <= 30, `it goes back out from where it had got to (${lastOpen}), not from its place: ${firstCopy}`);
+
+  await focusBook();
+  await page.key('?');
+  await settle(page);
+  const reopening = await everyFrame(page, helpFrames, async () => {
+    await page.key('Escape');
+    await page.waitFor(() => document.querySelector('.help-content.leaving')?.getAnimations()[0]?.currentTime > 60, { interval: 10 });
+    await focusBook();
+    await page.key('?');
+  });
+  await settle(page);
+  const twice = reopening.filter((f) => f.open && f.leaving.length > 0);
+  assert.deepEqual(twice, [], 'Help opened again while it leaves shows once, not a copy going and one coming');
+  assert.ok(reopening.at(-1).open, 'and it is open');
+}
+
+export async function phoneHelpClosedWhileComingInGoesBackFromWhereItIs(ctx) {
+  await helpInterrupted(ctx, PHONE, 1);
+}
+
+export async function laptopHelpClosedWhileComingInGoesBackFromWhereItIs(ctx) {
+  await helpInterrupted(ctx, LAPTOP, 0);
+}
+
+/** On a laptop the book moves aside, and back, in the same frames as Settings comes in and goes, with its curve. */
+export async function laptopTheBookMovesWithThePlace(ctx) {
+  const page = await openBook(ctx, LAPTOP, ctx.books.spanish);
+  const frame = () => {
+    const place = document.querySelector('.settings-book');
+    const host = document.querySelector('.book-host');
+    return { place: place ? Math.round(place.getBoundingClientRect().left) : null, book: Math.round(host.getBoundingClientRect().left) };
+  };
+  /** The frame each starts moving in, and how far through its way each is at every frame. */
+  const ways = (frames) => {
+    const placed = frames.filter((f) => f.place !== null);
+    const share = (key) => {
+      const [from, to] = [placed[0][key], placed.at(-1)[key]];
+      return placed.map((f) => (to === from ? 1 : (f[key] - from) / (to - from)));
+    };
+    const start = (shares) => shares.findIndex((s) => s > 0.001);
+    const [place, book] = [share('place'), share('book')];
+    return { place, book, starts: [start(place), start(book)] };
+  };
+
+  const opening = ways(await everyFrame(page, frame, () => page.openPlace('Settings')));
+  await settle(page);
+  const closing = ways(await everyFrame(page, frame, () => page.key('Escape')));
+  for (const [what, way] of [['opening', opening], ['closing', closing]]) {
+    assert.ok(way.starts[0] >= 0 && way.starts[1] >= 0, `${what}: both move: ${JSON.stringify(way)}`);
+    assert.ok(Math.abs(way.starts[0] - way.starts[1]) <= 1, `${what}: the book starts moving with the place: frames ${way.starts}`);
+    const apart = Math.max(...way.place.map((s, i) => Math.abs(s - way.book[i])));
+    assert.ok(apart <= 0.2, `${what}: the book keeps up with the place, with the same time and curve (at most ${apart.toFixed(2)} of the way apart)`);
+  }
+}
+
+/** A chapter turned from the button above the text: the text turns in, and the button stays under the finger. */
+export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  const next = await page.waitFor(() => {
+    const el = window.__e2e.root()?.querySelector('.hl-start-next:not([hidden])');
+    return el ? window.__e2e.rect(el) : null;
+  }, { message: 'Next chapter above the text' });
+  const frames = await everyFrame(
+    page,
+    () => {
+      const root = window.__e2e.root();
+      const button = root.querySelector('.hl-start-next:not([hidden])');
+      const r = button?.getBoundingClientRect();
+      const turning = [root.querySelector('.book-content'), window.__e2e.scroller()].some((el) => el.getAnimations().length > 0);
+      return { at: r ? [Math.round(r.left), Math.round(r.top)] : null, turning };
+    },
+    () => page.click(next.x, next.y),
+  );
+  const places = new Set(frames.filter((f) => f.at).map((f) => f.at.join(',')));
+  assert.deepEqual([...places], [`${Math.round(next.left)},${Math.round(next.top)}`], 'Next chapter stays where it was pressed on every frame');
+  assert.ok(frames.some((f) => f.turning), 'the next chapter turns in');
+}
+
+/**
+ * Motion round 2, study 1B: the phone's word panel, closed with its Close button, sinks away down the screen as the
+ * Menu's places do; the book is there at once under it, and nothing can be pressed on the panel on its way out.
+ */
+export async function phoneWordPanelSinksAwayWhenClosed(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  const word = await page.wordRect('casa');
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'the word panel on a phone' });
+  await settle(page);
+  await page.clickButton('Close', { within: '.hl-popup' });
+  const leaving = await page.evaluate(() => {
+    const copy = document.querySelector('.hl-popup.leaving');
+    return copy && { hidden: copy.getAttribute('aria-hidden'), inert: copy.inert, live: window.__e2e.popup() !== null };
+  });
+  assert.deepEqual(leaving, { hidden: 'true', inert: true, live: false }, 'a copy that nothing can press sinks away; the panel itself is gone');
+  await page.waitFor(() => document.querySelector('.hl-popup.leaving') === null, { message: 'the copy is gone once it has left' });
+}

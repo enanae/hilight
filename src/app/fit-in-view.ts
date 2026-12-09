@@ -11,7 +11,7 @@ export function fitInView(el: HTMLElement | null): void {
   if (!el) return;
   el.style.removeProperty('max-height');
   el.style.removeProperty('translate');
-  const box = el.getBoundingClientRect();
+  const box = restingBox(el);
   if (box.width === 0 && box.height === 0) return;
   const fixed = getComputedStyle(el).position === 'fixed';
   // A sheet the window's width (the Text sheet on a phone) lies edge to edge, as drawn.
@@ -19,6 +19,25 @@ export function fitInView(el: HTMLElement | null): void {
   if (!fixed && !edgeToEdge && box.left < MARGIN) el.style.translate = `${MARGIN - box.left}px 0`;
   const room = window.innerHeight - Math.max(box.top, 0) - (fixed ? 0 : MARGIN);
   if (box.height > room) el.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
+}
+
+/**
+ * Where `el` lies once it has come in: its box as laid out, without the translate or transform of its own that moves
+ * it meanwhile. A sheet starts its rise from below the screen (motion.css); measured as drawn, it would seem to have
+ * no room at all (fitted to 0 px tall).
+ */
+function restingBox(el: HTMLElement): DOMRect {
+  const { width, height } = el.getBoundingClientRect();
+  const origin = offsetOrigin(el);
+  return new DOMRect(origin.left + el.offsetLeft, origin.top + el.offsetTop, width, height);
+}
+
+/** Where `el`'s offsets count from on screen: its offset parent's padding edge, or the window's corner for a fixed box. */
+function offsetOrigin(el: HTMLElement): { left: number; top: number } {
+  const parent = el.offsetParent;
+  if (!parent || parent === el.ownerDocument.body) return { left: 0, top: 0 };
+  const box = parent.getBoundingClientRect();
+  return { left: box.left + parent.clientLeft, top: box.top + parent.clientTop };
 }
 
 /** Fit `el` now and whenever the window changes size; returns a function that stops. */

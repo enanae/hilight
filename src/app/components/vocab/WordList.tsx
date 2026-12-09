@@ -5,7 +5,6 @@
  * the row opens the word. Every marked word in it answers as in the book (PanelWord).
  */
 import { shownForm } from '../../../vocab/shown-forms';
-import { PlacedMessage } from '../PlacedMessage';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -22,6 +21,10 @@ export interface RowProps {
   levelOf: (group: WordGroup) => Level;
   /** The row the list's keys are on (story W2), shown with a blue edge; the open word's row on a laptop. */
   focused?: string | null;
+  /** The row Tab stops at, the list's one Tab stop (roving tabindex); ↑ and ↓ move through the rest. */
+  tabStop?: string | null;
+  /** A row's button took focus. */
+  onFocusRow?: (key: string) => void;
   onOpen: (key: string) => void;
   hasNote: (word: string) => boolean;
   /** How often the row's words come up from the reader's place on, in Most frequent; absent otherwise. */
@@ -41,7 +44,7 @@ export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly 
   );
 }
 
-function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
+function WordRow({ group, language, levelOf, focused, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
@@ -53,9 +56,10 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
         type="button"
         class={'vb-row-btn' + (chosen ? ' vt-choosing' : '')}
         // One Tab stop for the whole list (R19: Tab walked 2,000 rows before reaching the level filter): the row the
-        // keys are on; ↑ and ↓ move through the rest (story W2). While choosing, each row is a box to tick with Tab and Space.
-        tabIndex={chosen || focused === group.key ? 0 : -1}
+        // keys are on, or the first; ↑ and ↓ move through the rest (story W2). While choosing, each row is a box to tick with Tab and Space.
+        tabIndex={chosen || (tabStop === undefined ? focused : tabStop) === group.key ? 0 : -1}
         onClick={() => onOpen(group.key)}
+        onFocus={() => onFocusRow?.(group.key)}
         {...(chosen && { role: 'checkbox', 'aria-checked': chosen.has(group.key) })}
       >
         <span class="vb-row-line">
@@ -68,7 +72,7 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
               {shownForm(language, group.key)}
             </LevelMark>
           ) : (
-            <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
+            <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)}>
               {shownForm(language, group.key)}
             </PanelWord>
           )}
@@ -82,7 +86,6 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
           {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
         </span>
       </button>
-      <PlacedMessage place="vocab-row" itemKey={group.key} class="vb-row-message" />
     </li>
   );
 }

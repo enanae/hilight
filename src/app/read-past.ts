@@ -8,6 +8,7 @@
  * never read, and it stays as it was. Going back up and down again passes the same words again, so a word the reader
  * set back to Unknown with Undo is marked again only if they read past it once more.
  */
+import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { KNOWN, UNKNOWN } from '../types';
@@ -16,8 +17,9 @@ import { dropWords, recordChange, rowLevels } from '../vocab/changes';
 import { titleOf } from './book-titles';
 import { reader } from './actions';
 import { noteBulkMark } from './diary';
-import { definition, language, levels, showUndo } from './state';
-import { formatCount } from './format';
+import { definition, language, showWordsChanged } from './state';
+import { changedRows } from './changed-rows';
+import { levelLabel } from './level-source';
 
 export const READ_PAST_KEY = 'hilight-read-past-known';
 /** Off for every reader until they turn it on. */
@@ -114,14 +116,21 @@ async function markReadPast(): Promise<void> {
   // Kept in Changes too, one line per book and day, where it can be undone for 30 days (story KW4).
   const book = reader.book.peek();
   const recorded = recordChange(lang, { kind: 'read-past', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
-  const count = words.length === 1 ? '1 word' : `${formatCount(words.length)} words`;
-  showUndo(`Marked ${count} ${levels.peek().at(-1)!.name} as you read past them.`, async () => {
-    const back = await undo();
-    noteBulkMark(lang, words, KNOWN, true);
-    // The line in Changes keeps the day's other pages: only these words leave it.
-    await dropWords(await recorded, previous.map((p) => p.word));
-    return back;
-  }, undefined, { from: UNKNOWN, to: KNOWN });
+  // The first word and a count, and the list of them a press away, each with its Undo (R21 design A).
+  showWordsChanged(
+    {
+      language: lang,
+      words: changedRows(lang, previous, KNOWN),
+      undo: async (only) => {
+        const back = await undo(only);
+        noteBulkMark(lang, only ? [...only] : words, KNOWN, true);
+        // The line in Changes keeps the day's other pages: only these words leave it.
+        await dropWords(await recorded, only ? [...only] : previous.map((p) => p.word));
+        return back;
+      },
+    },
+    levelLabel,
+  );
 }
 
 /** Follow the reader: words opened, and each move forward once the page rests. Returns a stop function. */
@@ -158,7 +167,9 @@ export function watchReadPast(): () => void {
   window.addEventListener('scroll', onScroll, { capture: true, passive: true });
   // A page turn without a glide (a key, a tap at the edge, reduced motion) moves before its first scroll event: the
   // screen is looked at as the reader acts, before it moves.
-  const beforeMove = () => {
+  const beforeMove = (event: Event) => {
+    // A key typed in a field (Vocabulary's search, a note) moves nothing: the screen is not read at each key.
+    if (event.type === 'keydown' && isTextField(event.target)) return;
     if (timer === undefined) look();
   };
   const acts = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;

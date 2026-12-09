@@ -28,7 +28,7 @@ const text = (page) => page.evaluate(() => document.querySelector('.sort')?.inne
 const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
 
 async function openSort(page) {
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   // "Before you read" is chosen first at a book's start (SF1): it has no How many row, rounds being 20.
   await onScreen(page, ['Which words', 'Most common in this book'], 'the start screen');
 }
@@ -159,7 +159,7 @@ export async function desktopSortOpensBesideTheBook(ctx) {
 export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
   // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
   const page = await openFullReader(ctx, LAPTOP);
-  await openPlace(page, 'Sort', '.sort-column[open]');
+  await openPlace(page, 'Sort words', '.sort-column[open]');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('20');
   await page.clickButton('Sort 20 words');
@@ -267,7 +267,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary')).at(-1).passed.map((p) => p.word));
   await page.openPlace('History');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
-  await page.clickButton('Sort', { within: '.diary-entry' });
+  await page.clickButton('Sort these words', { within: '.diary-entry' });
   await onScreen(page, ['Which words', 'Only the words of your reading session on'], 'the start screen, naming the sitting');
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
   await onScreen(page, ['Know it'], 'the first card');

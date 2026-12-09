@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const dialog = () => screen.getByRole('dialog');
-const openTab = () => within(dialog()).getByRole('navigation', { name: 'Settings pages' }).querySelector('[aria-current="page"]')?.textContent;
+const openTab = () => within(dialog()).getByRole('tablist', { name: 'Settings pages' }).querySelector('[aria-selected="true"]')?.textContent;
 
 /** A finger's swipe from (x0, y0) to (x1, y1), starting on `target`. */
 function swipe(target: Element, [x0, y0]: [number, number], [x1, y1]: [number, number]): void {
@@ -46,11 +46,11 @@ describe('the place Settings opens at', () => {
 });
 
 describe('the settings tabs (SP2, SP3)', () => {
-  it('opens on Reading, with four tabs: Reading, Study, Edits, Data', () => {
+  it('opens on Reading, with four tabs: Reading, Study, Language, Data', () => {
     render(<SettingsBook />);
     expect(openTab()).toBe('Reading');
     const tabs = [...dialog().querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Edits', 'Data']);
+    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
     expect(dialog().textContent).toContain('For all books');
   });
 
@@ -58,10 +58,27 @@ describe('the settings tabs (SP2, SP3)', () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);
     const tabs = [...dialog().querySelectorAll('.place-tab')];
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Data' }));
+    fireEvent.click(within(dialog()).getByRole('tab', { name: 'Data' }));
     expect(openTab()).toBe('Data');
     // The same four buttons, in the same order: none moved under the finger.
     expect([...dialog().querySelectorAll('.place-tab')]).toEqual(tabs);
+  });
+
+  it('are one Tab stop, and the arrow keys, Home and End pick a tab and take focus with them', () => {
+    render(<SettingsBook />);
+    const tab = (name: string) => within(dialog()).getByRole('tab', { name });
+    expect([...dialog().querySelectorAll('[role="tab"][tabindex="0"]')]).toEqual([tab('Reading')]);
+    tab('Reading').focus();
+    fireEvent.keyDown(tab('Reading'), { key: 'ArrowRight' });
+    expect(openTab()).toBe('Study');
+    expect(document.activeElement).toBe(tab('Study'));
+    fireEvent.keyDown(tab('Study'), { key: 'End' });
+    expect(openTab()).toBe('Data');
+    fireEvent.keyDown(tab('Data'), { key: 'ArrowLeft' });
+    expect(openTab()).toBe('Language');
+    fireEvent.keyDown(tab('Language'), { key: 'Home' });
+    expect(openTab()).toBe('Reading');
+    expect(document.activeElement).toBe(tab('Reading'));
   });
 
   it('goes one step in from a row, with ‹ Settings in place of the tabs, and back again', () => {
@@ -78,7 +95,7 @@ describe('the settings tabs (SP2, SP3)', () => {
     render(<SettingsBook />);
     const page = () => dialog().querySelector('.book-page')!;
     swipe(page(), [300, 400], [150, 410]);
-    expect(openTab()).toBe('Edits');
+    expect(openTab()).toBe('Language');
     expect(page().classList.contains('turn-from-end')).toBe(true);
     swipe(page(), [100, 400], [260, 395]);
     expect(openTab()).toBe('Study');
@@ -184,7 +201,7 @@ describe('what the pages show, as the mockups draw them', () => {
     expect(new Set(words).size).toBe(words.length);
   });
 
-  it('asks on Edits what books that don’t say their language are read as, and opens such books in it', () => {
+  it('asks on Language what books that don’t say their language are read as, and opens such books in it', () => {
     requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
     expect(dialog().textContent).toContain('Books that don\'t say their language are read as');

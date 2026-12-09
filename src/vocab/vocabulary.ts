@@ -531,13 +531,14 @@ function changeLog(vocab: Pick<Vocabulary, 'subscribe'>): { count: number; words
  * reader set again (even to the same level) keeps that. With `dated`, for a
  * set() that was `dated`: each word gets back its earlier date too.
  */
-export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: DatedWordLevel[], { dated = false } = {}): () => Promise<DatedWordLevel[]> {
+export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: DatedWordLevel[], { dated = false } = {}): (only?: readonly string[]) => Promise<DatedWordLevel[]> {
   const log = changeLog(vocab);
   const since = log.count;
-  return () =>
+  // `only`: these words alone, as the list of words changed undoes one row (R21 design A).
+  return (only?: readonly string[]) =>
     vocab.set(
       language,
-      previous.filter(({ word }) => (log.words.get(`${language}\n${word}`) ?? 0) <= since),
+      previous.filter(({ word }) => (only === undefined || only.includes(word)) && (log.words.get(`${language}\n${word}`) ?? 0) <= since),
       { exact: true, dated },
     );
 }

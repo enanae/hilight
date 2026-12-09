@@ -34,7 +34,7 @@ export const CATALOG = [
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese language pack, on opening the Japanese book.'],
   ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
   ['review-marked', 'review-marked', BOTH, 'The word-by-word mode after 2 (desktop) or the Learning button (phone): the word marked, the definition still on it.'],
-  ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known" (the K key).'],
+  ['toast-undo', 'toast-undo', BOTH, 'The message line after "Mark known" (the K key): the first word and the count, with "See N".'],
   ['toast-backup', 'toast-backup', BOTH, 'The backup reminder, a card at the chapter\'s end: 260 words changed and no backup for over a week (stories KW14, MA6).'],
   ['toast-notice', 'toast-notice', BOTH, 'A notice: the word-by-word mode moved into the next chapter.'],
   ['toast-error', 'toast-error', BOTH, 'An error, shown in place in Backups: a file that is not a backup was chosen.'],

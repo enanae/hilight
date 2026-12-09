@@ -416,6 +416,42 @@ const SWEDISH: KindLayouts = {
   ],
 };
 
+// Norwegian Bokmål: as Danish, with the past participle the reader meets after "har" (har kastet), and one passive (kastes).
+const NORWEGIAN: KindLayouts = {
+  verb: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Verb', [
+          ['inf', 'infinitive'],
+          ['pres', 'present'],
+          ['past', 'past'],
+          ['perf', 'past participle (har …)'],
+          ['imp', 'imperative'],
+          ['pass', 'passive'],
+          ['part.pres', 'present participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: scandinavianNoun('indefinite (en, ei, et)', 'definite'),
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Adjective', [
+          ['base', 'with en, ei'],
+          ['neut', 'with et'],
+          ['def', 'definite (den, det)'],
+          ['pl', 'plural'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+          ['sup.def', 'superlative, definite'],
+        ]),
+      ],
+    },
+  ],
+};
 const DANISH: KindLayouts = {
   verb: [
     {
@@ -848,6 +884,7 @@ export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   nl: DUTCH,
   sv: SWEDISH,
   da: DANISH,
+  nb: NORWEGIAN,
   en: ENGLISH,
   ru: RUSSIAN,
   pl: POLISH,

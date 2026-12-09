@@ -1,10 +1,12 @@
 import { signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
-import type { ActionToast, Toast } from '../state';
-import { answer, overdueRequest, putAway, type Request } from '../requests';
+import { actionToast, changedList, dismissToast, panel, showError, stepTaken, toasts } from '../state';
+import type { ChangedWords, Toast } from '../state';
+import { formatCount } from '../format';
+import { overdueRequest } from '../requests';
+import { sheetOverSlip, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
@@ -38,7 +40,7 @@ function undo(toast: Toast): void {
 
 /** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
@@ -101,39 +103,16 @@ function keepRoomAbove(footer: Element | null, height: number): void {
     if (other === footer) continue;
     other.removeAttribute('data-message-above');
     (other as HTMLElement).style.removeProperty('--message-room');
+    other.parentElement?.style.removeProperty('--message-room');
   }
   if (!(footer instanceof HTMLElement)) return;
   const room = `${Math.round(height)}px`;
   if (footer.style.getPropertyValue('--message-room') !== room) footer.style.setProperty('--message-room', room);
+  // The room is kept by the element before the footer (practice.css), which reads it from their parent: a custom
+  // property set on the footer alone does not reach its sibling, which then kept 44 px whatever the line's height.
+  const parent = footer.parentElement;
+  if (parent && parent.style.getPropertyValue('--message-room') !== room) parent.style.setProperty('--message-room', room);
   if (!footer.hasAttribute('data-message-above')) footer.setAttribute('data-message-above', '');
-}
-
-/** A message with a button in the slip: the app's (actionToast), or a request about words at risk that waited too long. */
-interface Offer {
-  message: string;
-  detail?: string;
-  label: string;
-  act(): void;
-  dismiss(): void;
-}
-
-function offerOf(toast: ActionToast): Offer {
-  return {
-    ...toast,
-    act: () => {
-      actionToast.value = null;
-      toast.run();
-    },
-    dismiss: () => {
-      actionToast.value = null;
-      toast.dismissed?.();
-    },
-  };
-}
-
-/** A request that waited 30 minutes of reading for a chapter end (story MA6): above the bottom bar, until answered or ×. */
-function requestOffer(request: Request): Offer {
-  return { message: request.message, detail: request.detail, label: request.label, act: () => answer(request), dismiss: () => putAway(request) };
 }
 
 /** The desk, the shelf or the Text sheet takes the slip's place over an open book. */
@@ -168,12 +147,13 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   void footersMoved.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
-  const action = overdue ? requestOffer(overdue) : app ? offerOf(app) : null;
+  const action = waitingOffer();
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;
   // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
   // the vocabulary panel is open, where it covered their last rows for minutes.
-  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null ? action : null;
+  // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
+  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
 
   // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
   useEffect(() => {
@@ -254,11 +234,14 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   }
 
   return (
-    <div ref={area} class="toast-area">
-      {all.map((toast) => (
-        <ToastLine key={toast} toast={toast} />
-      ))}
-    </div>
+    <>
+      <DialogLiveRegion />
+      <div ref={area} class="toast-area">
+        {all.map((toast) => (
+          <ToastLine key={toast} toast={toast} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -272,6 +255,7 @@ const KIND_OF: Record<Toast['kind'], MessageKind> = { undo: 'word', notice: 'not
  */
 function ToastLine({ toast }: { toast: Toast }) {
   const gone = () => close(toast);
+  const changed = toast.changed;
   return (
     <MessageLine
       kind={KIND_OF[toast.kind]}
@@ -279,11 +263,20 @@ function ToastLine({ toast }: { toast: Toast }) {
       text={toast.message}
       detail={toast.detail}
       level={toast.level}
-      change={toast.change}
-      {...(toast.kind === 'undo' && { undo: () => undo(toast) })}
+      change={changed ? undefined : toast.change}
+      // Several words: one action on the line, "See 4", which opens the list with an Undo on each (R21 design A).
+      {...(changed
+        ? { action: { label: `See ${formatCount(changed.words.length)}`, run: () => openChangedList(toast, changed) } }
+        : toast.kind === 'undo' && { undo: () => undo(toast) })}
       onClose={gone}
     />
   );
+}
+
+/** The list of the words changed opens over the page; the line it came from goes, as it is said there in full. */
+function openChangedList(toast: Toast, changed: ChangedWords): void {
+  dismissToast(toast);
+  changedList.value = changed;
 }
 
 /** Keys that only move about or hold a modifier: no step (Tab reaches a toast's Undo). */
@@ -317,3 +310,14 @@ if (typeof window !== 'undefined') {
 
 /** Toasts already said. */
 const said = new WeakSet<object>();
+
+/**
+ * The page's live region, again inside a modal dialog: the dialog makes the page inert, which takes the page's region
+ * out of what a screen reader hears, so the messages said while Sort, Practice, Help or Settings is open (undo offers,
+ * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before it.
+ */
+function DialogLiveRegion() {
+  const [before] = useState(() => pageSaid.peek());
+  const text = pageSaid.value;
+  return <LiveRegion text={text === before ? '' : text} />;
+}

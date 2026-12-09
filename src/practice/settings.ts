@@ -46,7 +46,7 @@ export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESS
 effect(() => void writeStored(SESSION_SIZE_KEY, String(sessionSize.value)));
 
 /** How many of `available` items a session of `size` takes. */
-export function sizeCount(size: PracticeSize, available: number): number {
+export function sizeCount(size: PracticeSize | number, available: number): number {
   return size === 'all' ? available : Math.min(size, available);
 }
 
