@@ -121,3 +121,36 @@
 .place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
   background: var(--fill-strong);
 }
+
+/* The full word panel on a phone (panel band round, 9 Dec, 17 simulated readers, study S2 first): the tabs are their
+   words alone, the chosen one in the soft pill, in a 40 px row with 8 px under it. The tabs, levels and moves under
+   the content took 240 px on every phone, over half of a 320 px phone's panel; this gives the content 24 px back. The
+   levels and moves below do not move (press in place). */
+.word-panel-page .word-panel-tabs.place-tabs {
+  grid-auto-rows: 40px;
+  gap: 6px;
+  padding: 8px var(--panel-gutter, 16px) 0;
+}
+.word-panel-page .word-panel-tabs .place-tab-icon {
+  display: none;
+}
+.word-panel-page .word-panel-tabs > .place-tab {
+  margin: 2px 0;
+  border-radius: 18px;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.word-panel-page .word-panel-tabs > .place-tab:is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) {
+  background: var(--fill-strong);
+}
+/* Where the soft pill barely shows (an e-ink screen, more contrast asked for), the chosen tab is outlined as well. */
+@media (prefers-contrast: more), (monochrome) {
+  .word-panel-page .word-panel-tabs > .place-tab:is([aria-current='page'], [aria-selected='true'], [aria-pressed='true']) {
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+}
+@media (hover: hover) {
+  .word-panel-page .word-panel-tabs > .place-tab:not([aria-current='page'], [aria-selected='true'], [aria-pressed='true']):hover {
+    background: var(--fill);
+  }
+}

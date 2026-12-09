@@ -798,6 +798,10 @@
   padding-top: 16px;
   padding-bottom: 4px;
 }
+/* Under the full panel's tabs, 8 px: the tabs' own row is room enough (panel band round, 9 Dec, place-tabs.css). */
+.hl-popup-sheet.word-panel.word-panel-page .word-panel-band:has(> .panel-nav) {
+  padding-top: 8px;
+}
 /* The handle: the whole 40 px top row, with the 36 × 4 bar in its middle. Only it drags (design rule 5); the message
    and Undo lie over it (round A, story MA1). */
 .word-panel .hl-popup-handle {

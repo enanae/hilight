@@ -391,7 +391,7 @@ export function DefinitionPopup() {
       // Held where it was, too: its top as far from the word as it was when the height was held.
       if (locked !== null && placed.maxHeight >= locked) {
         const top = word.top + heldHeight.current!.fromWord;
-        const grown = fixGrowth(top, locked, needed, word, room, area);
+        const grown = fixGrowth(top, locked, needed, word, room, area, placed.left, placed.width);
         return setPlacement({ left: placed.left, width: placed.width, top: top - grown, maxHeight: locked + grown, minHeight: locked + grown, sheet, cramped: false });
       }
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (asPanel ? fixed : least) });
@@ -764,11 +764,11 @@ export function DefinitionPopup() {
     for (const part of parts) observer.observe(part);
     return () => observer.disconnect();
   });
-  // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens). So does the
+  // A card grows for its Fix and Forms tabs (fixGrowth): placed again when what the tab shows changes (a tool opens). So does the
   // page a phone's low word panel grew into, which is as tall as what its tab holds (keptPage): a family or a
   // definition that arrives after the tab opened grows it.
   useMoreBelow(body, () => {
-    if (asSheet() ? lowFits && isPage(sheetHeight) && !lowShown : wordTab.peek() === 'fix') latestPlace.current();
+    if (asSheet() ? lowFits && isPage(sheetHeight) && !lowShown : (wordTab.peek() === 'fix' || wordTab.peek() === 'forms')) latestPlace.current();
   });
 
   useOfflineNotice();

@@ -314,15 +314,22 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
+/** The tabs a word's card grows for: Fix (its list and tools), and Forms (the tense that holds the form, 9 Dec). */
+const GROWING_TABS: readonly string[] = ['fix', 'forms'];
+
 /**
- * How much taller a word's card grows while its Fix tab is open, so that the list and its tools show whole rather than
- * scroll in a card held at Here's height (a word low on the page). Only a card above its word grows, and only upwards:
- * its bottom, with the tabs, the levels and ‹ Close ›, stays under the pointer. Up to the room above it and 60 % of the
- * visible height.
+ * How much taller a word's card grows while its Fix or Forms tab is open, so that what the tab holds shows whole
+ * rather than scroll in a card held at Here's height. Only upwards: its bottom, with the tabs, the levels and
+ * ‹ Close ›, stays under the pointer. Only where growing up keeps it off the word: a card above its word, or one
+ * beside it (`left` and `width` given, clear of the word's sides). Up to the room above it and 60 % of the visible
+ * height (75 % for Forms).
  */
-export function fixGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box): number {
-  if (wordTab.value !== 'fix' || top + held > word.top) return 0;
-  const cap = CARD_SHARE * (area.bottom - area.top);
+export function fixGrowth(top: number, held: number, needed: number, word: Box, room: Box, area: Box, left?: number, width?: number): number {
+  if (!GROWING_TABS.includes(wordTab.value ?? '')) return 0;
+  const beside = left !== undefined && width !== undefined && (left >= word.right || left + width <= word.left);
+  if (top + held > word.top && !beside) return 0;
+  // Forms grows as far as a card ever does (CARD_MOST_SHARE), so that a six-person tense shows whole on a laptop.
+  const cap = (wordTab.value === 'forms' ? CARD_MOST_SHARE : CARD_SHARE) * (area.bottom - area.top);
   return Math.max(0, Math.min(needed - held, top - (room.top + GAP), cap - held));
 }
 
