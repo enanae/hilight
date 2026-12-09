@@ -394,10 +394,12 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* A small action is the app's button, sized to its words (see SmallAction). */
+/* A small action is the app's button, sized to its words (see SmallAction). Its height is its least: where its words
+   don't fit the row's width (the phone's own larger text), they take two lines and it grows, rather than run past the
+   screen's edge. */
 .settings-action {
-  flex: none;
-  padding-inline: var(--space-3);
+  flex: 0 1 auto;
+  padding: var(--space-1) var(--space-3);
 }
 
 /* The book card: 164 px whatever its text, so nothing under it moves when the text changes. */
@@ -528,17 +530,32 @@
 .theme-thumb-name {
   font-size: var(--text-sm);
 }
+/* With large text the four don't fit side by side (under 17rem, style.css): two by two, still one track. The divider
+   stands only between the two cells of a line, not at a line's start. */
+@container (max-width: 17rem) {
+  .joined-row.theme-thumbs {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Its colour, not its image: the image is also the press and hover wash (joined-row.css). */
+  .theme-thumbs > .theme-thumb:nth-child(odd) {
+    --separator: transparent;
+  }
+}
 
-/* Page: text size, a small A and a large A around a track with the size's place on it */
+/* Page: text size, a small A and a large A around a track with the size's place on it. A step's size is its least:
+   with larger text its A grows and the button with it, rather than run out of it. */
 .size-stepper {
   display: grid;
-  grid-template-columns: var(--target-min) 1fr var(--target-min);
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-4);
 }
 .size-step {
-  width: var(--target-min);
-  height: var(--target-min);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  line-height: 1.2;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
@@ -701,7 +718,8 @@
 }
 .level-card-head {
   display: grid;
-  grid-template-columns: 2rem 1fr var(--target-min);
+  /* The middle never wider than the card leaves it: what it holds wraps instead (.level-card-open). */
+  grid-template-columns: 2rem minmax(0, 1fr) var(--target-min);
   align-items: center;
   min-height: 3.5rem;
 }
@@ -724,13 +742,17 @@
 .level-handle-fixed {
   cursor: default;
 }
+/* The sample word, and the level's name at the far end. Where the two don't fit side by side (the phone's own larger
+   text), the name goes under the word rather than past the card's edge. */
 .level-card-open {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: 0 var(--space-5);
+  min-width: 0;
   min-height: 3.5rem;
-  padding: 0 var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
   border: none;
   background: none;
   color: var(--text);
@@ -739,12 +761,16 @@
   cursor: pointer;
 }
 .level-card-word {
+  min-width: 0;
   font-family: var(--font-book);
   font-size: var(--text-xl);
+  overflow-wrap: anywhere;
 }
 .level-card-name {
+  min-width: 0;
   font-size: var(--text-base);
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 .level-bin {
   width: var(--target-min);
@@ -1597,7 +1623,8 @@ button.settings-row {
 .settings-row-hint {
   margin: 0;
   font-size: var(--text-sm);
-  line-height: 16px;
+  /* 16 px at the usual sizes; with larger text the lines spread with it rather than run into each other. */
+  line-height: max(16px, 1.2em);
   color: var(--text-muted);
 }
 

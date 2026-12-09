@@ -1,14 +1,19 @@
 /**
  * The foot margin of a vertical page on a phone (story VR1): the columns end above the height of the word's low panel,
  * so that the low panel never covers a word and opening it moves no text. The height is the low panel's own, as last
- * drawn, kept between visits so that the page is laid out at the right height before the panel first opens.
+ * drawn with room for a definition of the most lines it shows (the panel is as tall as its definition), kept between
+ * visits so that the page is laid out at the right height before the panel first opens.
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 
 const KEY = 'hilight-low-panel-height';
-/** The low panel's height on a 375 × 812 phone with the default text size, until it has been drawn once: 206 px, and 47 px more since the row of Listen, Translate the sentence and Fix (WP2). */
-const FIRST_GUESS = 253;
+/**
+ * The low panel's height on a 375 × 812 phone with the default text size, until it has been drawn once: 206 px, 47 px
+ * more since the row of Listen, Translate the sentence and Fix (WP2), and 7 px more for a definition of three lines,
+ * the most it shows (focus group, 9 Dec).
+ */
+const FIRST_GUESS = 260;
 /** A change smaller than this is the same height: the page is not laid out again for it. */
 const SAME = 1;
 

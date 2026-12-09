@@ -156,6 +156,57 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
 }
 
+/** A definition the low panel cuts at three lines, its most (reading-screen.css). */
+const THREE_LINES = "to read, to peruse, to recite (a sutra), to chant; to read aloud from a text; to guess, to predict, to read someone's mind, to fathom";
+
+export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) {
+  // The low panel is as tall as its definition (focus group, 9 Dec). The foot margin is kept from the panel drawn with a
+  // one-line definition ("No definition found"); a word with a three-line definition after it must still cover no text
+  // and move none.
+  const fixtures = ctx.fixtures;
+  const definitions = fixtures.definitions;
+  const state = { long: false };
+  fixtures.definitions = new Proxy(definitions, {
+    get: (all, word) => all[word] ?? (state.long && typeof word === 'string' && /\p{Script=Han}/u.test(word) ? { ja: [{ partOfSpeech: 'Noun', language: 'Japanese', definitions: [{ definition: THREE_LINES, examples: [] }] }] } : undefined),
+  });
+  try {
+    const page = await verticalBook(ctx, PHONE);
+    await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
+    const lowWord = () =>
+      page.evaluate(() => {
+        const h = window.__e2e;
+        const words = h.words().filter((s) => h.inView(s, true) && s.dataset.word && /\p{Script=Han}/u.test(s.textContent) && s.getBoundingClientRect().height > 0);
+        words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+        const r = words[0].getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+    const definitionHas = (text, message) => page.waitFor((t) => document.querySelector('.hl-popup.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss')?.textContent.includes(t), { message }, text);
+    const margin = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--hl-low-panel'));
+    let at = await lowWord();
+    await page.longPress(at.x, at.y);
+    await definitionHas('No definition', 'a one-line definition');
+    await page.settled();
+    const short = await margin();
+    // Back in the book, the page laid out with the margin kept from that panel.
+    state.long = true;
+    await page.reload();
+    await page.waitForBook();
+    await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out again' });
+    await page.settled();
+    const before = await page.evaluate(() => ({ scrollLeft: window.__e2e.scroller().scrollLeft, lowest: Math.max(...window.__e2e.words().filter((s) => window.__e2e.inView(s, true)).map((s) => s.getBoundingClientRect().bottom)) }));
+    at = await lowWord();
+    await page.longPress(at.x, at.y);
+    await definitionHas('peruse', 'a three-line definition');
+    await page.settled();
+    const open = await page.evaluate(() => ({ top: document.querySelector('.hl-popup[role="dialog"]').getBoundingClientRect().top, scrollLeft: window.__e2e.scroller().scrollLeft }));
+    assert.ok(open.top >= before.lowest, `the taller panel is below every column (panel ${open.top}, lowest text ${before.lowest})`);
+    assert.equal(await margin(), short, 'the foot margin kept room for it already');
+    assert.equal(open.scrollLeft, before.scrollLeft, 'no text moved');
+  } finally {
+    fixtures.definitions = definitions;
+  }
+}
+
 /** A finger swiped across the page from x0 to x1, at height y. */
 async function swipe(page, x0, x1, y) {
   await page.touch('touchStart', [{ x: x0, y }]);
