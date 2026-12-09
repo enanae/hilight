@@ -41,13 +41,17 @@ interface Props {
   available: number;
   /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
   due?: number;
+  /** The language's name, said in the due line, so a reader of two languages sees which one this is (R22 hana-4). */
+  languageName?: string;
+  /** When the longest-waiting due word fell due: said when that was weeks ago, after time away (R22 hana-4). */
+  oldestDue?: number | null;
   onStart(): void;
   /** A session left halfway, to go on with (R16 P1): how many of its items were answered, out of how many. */
   paused?: { done: number; total: number; source: Source } | null;
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, available, due = available, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, available, due = available, languageName = '', oldestDue = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -143,7 +147,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
       {source === 'phrases' && phrases.saved > 0 && available > 0 && (
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
       )}
-      {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due)}</p>}
+      {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due, languageName, oldestDue)}</p>}
       {available > 0 && <SizeRow unit={unit} available={available} due={due} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
@@ -188,11 +192,22 @@ function SizeRow({ unit, available, due }: { unit: 'words' | 'phrases'; availabl
  * How many words are due, said before Start (R22 lucia-1, graham-4, hana-4: "All due" said nothing until it was
  * pressed, and then counted the words never practised too): "101 words are due. 450 more you have not practised yet."
  */
-export function dueText(due: number, fresh: number): string {
-  const words = (n: number) => `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
-  const dueLine = due === 0 ? 'No words are due.' : `${words(due)} ${due === 1 ? 'is' : 'are'} due.`;
+export function dueText(due: number, fresh: number, language = '', oldestDue: number | null = null, now = Date.now()): string {
+  // The language named with the words ("240 Norwegian words are due"): Practice looks the same in every language (R22 hana-4).
+  const kind = language ? `${language} ` : '';
+  const words = (n: number) => `${formatCount(n)} ${kind}${n === 1 ? 'word' : 'words'}`;
+  const dueLine = due === 0 ? `No ${kind}words are due.` : `${words(due)} ${due === 1 ? 'is' : 'are'} due.${waitedSince(due, oldestDue, now)}`;
   if (fresh === 0) return dueLine;
   return `${dueLine} ${formatCount(fresh)}${due === 0 ? '' : ' more'} you have not practised yet.`;
+}
+
+/** How long a due word has waited, after time away: two weeks or more ("Some have waited since 12 September."). */
+const LONG_WAIT_MS = 14 * 24 * 60 * 60 * 1000;
+function waitedSince(due: number, oldestDue: number | null, now: number): string {
+  if (oldestDue === null || now - oldestDue < LONG_WAIT_MS) return '';
+  const date = new Date(oldestDue);
+  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
+  return ` ${due === 1 ? 'It has' : 'Some have'} waited since ${day}.`;
 }
 
 /** The tick at the end of the chosen source's row (drawn only on the chosen one, by its style). */
