@@ -9,16 +9,20 @@ import { KNOWN, UNKNOWN } from '../../../types';
 import { percentText } from '../../percent';
 import { levels } from '../../state';
 import { levelName } from '../LevelMark';
+import { ChapterStrip } from '../ChapterStrip';
+import type { Strip } from '../../chapter-strip';
 
 interface Props {
   /** The share known now, 0 to 1. */
   known: number;
   /** The share known before, and what "before" is ("when you began"); none when unknown. */
   before: { share: number; when: string } | null;
+  /** The open book's chapters, the whole strip under the lens (R21 B); none outside a book. */
+  strip?: Strip | null;
   children?: ComponentChildren;
 }
 
-export function KnownTextShare({ known, before, children }: Props): JSX.Element {
+export function KnownTextShare({ known, before, strip = null, children }: Props): JSX.Element {
   const config = levels.value;
   return (
     <div class="vt-share">
@@ -30,6 +34,7 @@ export function KnownTextShare({ known, before, children }: Props): JSX.Element 
           you marked {levelName(config, KNOWN)}
         </span>
       </p>
+      {strip && <ChapterStrip strip={strip} />}
       <div class="vt-share-track">
         <div class="vt-share-bar" aria-hidden="true">
           <i data-level={KNOWN} style={{ width: `${known * 100}%` }} />

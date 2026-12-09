@@ -13,14 +13,18 @@ import { offPath } from '../../level-order';
 import { percentText } from '../../percent';
 import { levels } from '../../state';
 import { LevelMark, levelName } from '../LevelMark';
+import { ChapterStrip } from '../ChapterStrip';
+import type { Strip } from '../../chapter-strip';
 
 interface Props {
   readiness: Readiness;
+  /** The book's chapters, with the one the figures count lit (R21 B); none where the part is not a chapter of the open book. */
+  strip?: Strip | null;
 }
 
 export const share = (part: number, r: Readiness) => (r.total === 0 ? 0 : part / r.total);
 
-export function KnownShareBar({ readiness }: Props): JSX.Element {
+export function KnownShareBar({ readiness, strip = null }: Props): JSX.Element {
   const config = levels.value;
   const middle = middleLevels(config, offPath.value);
   const middleLevel = middle[0]?.id ?? UNKNOWN;
@@ -29,6 +33,7 @@ export function KnownShareBar({ readiness }: Props): JSX.Element {
   const withMiddle = share(readiness.known + readiness.lately, readiness);
   return (
     <div class="known-share">
+      {strip && <ChapterStrip strip={strip} />}
       <div class="known-share-bar" aria-hidden="true">
         <i data-level={KNOWN} style={{ width: `${known * 100}%` }} />
         {names && <i data-level={middleLevel} style={{ width: `${(withMiddle - known) * 100}%` }} />}

@@ -40,7 +40,7 @@ changes meaning.
 | Contents | "You are here · 4 pages left" | The chapter you are in and the pages left in it. "You are here" wins over "Read" while you are in it. |
 | Contents | thin line after each entry | The entry's length, not progress. |
 | Contents | "Title page", "Before the story", "After the story" | Entries outside the story (rule 2). |
-| Start page, Your books, book end covers | "15% read", "Finished" | Story read so far (rule 2), rounded down, counted from the place kept exactly as the bottom bar counts it (`src/app/story-share.ts`). A book whose text was never measured on this device shows what was kept when it was last read, or no percentage: never a guess from its number of files. "Finished" as in the bottom bar. |
+| Start page, Your books, book end covers | "15% read", "Finished", "Under 1% read" | Story read so far (rule 2), rounded down ("Under 1% read" once begun and below 1%, so a first chapter read does not say 0%), counted from the place kept exactly as the bottom bar counts it (`src/app/story-share.ts`). A book whose text was never measured on this device shows what was kept when it was last read, or no percentage: never a guess from its number of files. "Finished" as in the bottom bar. |
 | Vocabulary, top | "You know 64% of this book’s text · 51% when you began it" | Same as the bottom bar's "64% known". |
 | Vocabulary, under it | "In this book you look up about 1 word in every 90 you read. When you began it, 1 in every 25." | The look-up rate (rule 7): now over this book's last sittings up to 2,000 words read, then over its first sittings up to 2,000. Left out until both spans exist with no sitting in both. |
 | Vocabulary, under it | "This counts the words you have marked Known…" with "Sort this book's unknown words" | What "% known" counts. Folds to "What this counts" once a round of Sort has been finished. The Sort button opens Sort with the words met in this book that are still unknown. |
@@ -62,13 +62,26 @@ changes meaning.
 | Back to your place | "You were 40% into Capítulo II." | Place in that chapter, rounded down. |
 | Word peek | "Sentence 3 of 12 · 40% in" | Where in the book that sentence is. |
 
+## The chapter strip (R21 B)
+
+Every Known figure (the chapter end's warm-up, Practice's start, Vocabulary's top) sits on a strip of the open book's
+story chapters (`bookChapters`), one small segment each, the chapters read (rule 1) filled. A lens widens from the part
+the figure counts down to its bar: the lit chapter at the chapter end and Practice's start (the chapter the pages
+ahead are in), the whole strip in Vocabulary. So 79% for the next chapter and 77% for the book look different before
+they are read. Left out for a book of one chapter. Code: `src/app/chapter-strip.ts`, `components/ChapterStrip.tsx`.
+
+The same strip, with no lens, sits under each book in Your books on the start page in place of the "% read" bar, so
+reading chapter 1 of 29 fills a segment though the book is still under 1% read. The chapters are kept with the book's
+reading record (`chapters` in `src/app/book-reading.ts`) whenever it is open and measured; a book not opened since
+keeps the plain bar.
+
 ## Bars that stay (RK8)
 
 - Bottom bar's small bar: the whole book's text at Known (only when turned on, PG1).
 - Diary's Over time bars: words read per look-up, by month (accent colour).
 - Vocabulary band: the same, with marks at 95% and 98%.
 - Warm-up, practice start and chapter end bars: the next chapter's text known.
-- Start page "% read" bar under a book: the story read.
+- Start page "% read" bar under a book: the story read (the chapter strip once the book's chapters are kept).
 - Download and marking progress bars, and the practice session's dots: work under way.
 - The Data page's storage bar: a breakdown, not progress.
 

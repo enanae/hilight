@@ -11,6 +11,7 @@ import { formatCount } from './format';
 import { percentOf } from './percent';
 import { textLengthsOf } from './state';
 import { placeShare } from './story-share';
+import type { Strip } from './chapter-strip';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
@@ -63,9 +64,26 @@ export function shelfShare(book: ShelfBook): number | null {
   return kept === undefined ? null : Math.min(1, Math.max(0, kept));
 }
 
-/** "15% read" or "Finished", as a shelf book's cover says it; null when how far is not known. */
+/**
+ * "15% read" or "Finished", as a shelf book's cover says it; null when how far is not known. A book begun but not yet
+ * 1% in says "Under 1% read" (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done).
+ */
 export function shelfReadText(book: ShelfBook): string | null {
   if (shelfFinished(book)) return 'Finished';
   const share = shelfShare(book);
-  return share === null ? null : `${formatCount(percentOf(share))}% read`;
+  if (share === null) return null;
+  return share > 0 && percentOf(share) === 0 ? 'Under 1% read' : `${formatCount(percentOf(share))}% read`;
+}
+
+/**
+ * A shelf book's chapters as its strip (R21 B), those read filled, as kept when the book was last open; null for a
+ * book of one chapter, or one whose chapters were not kept yet (the plain bar then shows how far).
+ */
+export function shelfStrip(book: ShelfBook): Strip | null {
+  const record = bookReading.value[book.id];
+  const chapters = record?.chapters ?? [];
+  if (chapters.length < 2) return null;
+  const done = new Set(record?.read);
+  const finished = shelfFinished(book);
+  return { chapters: chapters.length, read: new Set(chapters.flatMap((key, i) => (finished || done.has(key) ? [i] : []))), lit: null };
 }

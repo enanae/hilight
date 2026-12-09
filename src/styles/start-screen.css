@@ -672,6 +672,13 @@ nav.start-group-card {
   margin-top: 7px;
   background: var(--fill-strong);
 }
+/* How far, as the book's chapters with those read filled (R21 B), where the bar was. */
+.start-books .start-recent-text .start-strip {
+  display: block;
+}
+.start-books .start-recent-text .start-strip .chapter-strip {
+  margin-top: 7px;
+}
 .start-books .start-recent-text .start-progress-bar > span {
   background: var(--text);
 }

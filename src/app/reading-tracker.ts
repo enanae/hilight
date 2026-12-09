@@ -5,11 +5,12 @@
  * where it landed. A short chapter that fits on one screen is read once it has been on screen while reading on, not
  * when jumped over. The story is finished (story RK3) the same way, when its last page comes on screen.
  */
-import { effect } from '@preact/signals';
+import { effect, untracked } from '@preact/signals';
 import type { ScreenSpan } from '../reader/reader';
 import type { TocItem } from '../types';
 import { reader } from './actions';
 import { readingOf, updateReading, type BookReading } from './book-reading';
+import { bookChapters } from './book-chapters';
 import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
 import { openStory, storyChars, storyEdges } from './story-range';
 import { currentSitting, noteWordsRead } from './diary';
@@ -178,9 +179,22 @@ export function watchReading(): () => void {
     updateReading(open, ({ legacy: _done, ...entry }) => adding(entry, open.toc, entriesBefore(open.toc, lengths, place, story), finished));
   });
 
+  // The book's chapters, kept with its record so that the start page can draw them (R21 B, the shelf's strip).
+  const stopChapters = effect(() => {
+    const open = reader.book.value;
+    const lengths = reader.sectionLengths.value;
+    const story = openStory.value;
+    if (!open || !lengths || !story) return;
+    const chapters = bookChapters(open.toc, lengths, story);
+    const kept = untracked(() => readingOf(open).chapters) ?? [];
+    if (chapters.length === kept.length && chapters.every((key, i) => key === kept[i])) return;
+    updateReading(open, (entry) => (chapters.length > 0 ? { ...entry, chapters } : (({ chapters: _gone, ...rest }) => rest)(entry)));
+  });
+
   return () => {
     clearTimeout(timer);
     stopLooking();
     stopKeeping();
+    stopChapters();
   };
 }

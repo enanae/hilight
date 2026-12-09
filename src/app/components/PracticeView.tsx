@@ -43,6 +43,7 @@ import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
+import { stripOf } from '../chapter-strip';
 import { StartChoice, type Source } from './practice/StartChoice';
 import { PhraseCard, WordCard } from './practice/StepCard';
 import { NothingSaved } from './practice/NothingSaved';
@@ -684,7 +685,7 @@ function keepStep(lang: string, item: string, level: Level, key?: string): void 
 
 /** The warm-up choice on the start screen: the book, which pages, and what the reader knows there. */
 function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): ComponentProps<typeof StartChoice>['ahead'] {
-  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
+  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now), strip: stripOf(ahead.book, ahead.sectionIndex) };
 }
 
 /** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */
