@@ -36,6 +36,8 @@ import { LevelRow, SheetFrame } from './SheetFrame';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { useWordHistory, WordHistory } from './WordHistory';
+import { FamilyPointer } from '../word-panel/FamilyPointer';
+import { useWordParts } from '../word-panel/use-word-parts';
 
 export type WordTab = 'context' | 'forms' | 'family' | 'history';
 
@@ -66,6 +68,8 @@ export function WordSheet(props: Props): JSX.Element {
   const occurrences = found?.occurrences ?? null;
   const lookup = useLookup(language, group.key, 0);
   const history = useWordHistory(language, group.key, lookup?.ok ? partOfSpeech(lookup.entry) || null : null);
+  // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
+  const parts = useWordParts(language, family ? group.key : null);
   const tabs: [WordTab, string][] = [
     ['context', 'Context'],
     ['forms', 'Forms'],
@@ -93,6 +97,7 @@ export function WordSheet(props: Props): JSX.Element {
       backLabel={props.backLabel}
       onBack={props.onBack}
     >
+      {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={group.key} onOpen={() => setTab('family')} />}
       {tab === 'context' && (
         <ContextTab
           group={group}
