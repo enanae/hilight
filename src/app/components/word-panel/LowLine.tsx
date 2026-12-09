@@ -24,6 +24,7 @@ import { WordPartsLine } from './WordPartsLine';
 import { ChosenLevelName } from './LevelBand';
 import { vocabulary } from '../../../vocab/vocabulary';
 import type { ShownParts } from './use-word-parts';
+import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -106,6 +107,8 @@ export function LowLine(props: {
   // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
   const formsShown = !(name && name.kind !== 'word') && forms !== null;
   const line = useKeptHeight(word, result !== null);
+  const looking = result === null && sense === null;
+  const arrived = useArrivesAfterWait(looking);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
     <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
@@ -170,7 +173,10 @@ export function LowLine(props: {
               Show definition
             </button>
           ) : (
-            <span class="word-panel-low-gloss" dir="auto">{lineText(result, sense, machine)}</span>
+            // "Looking up…" only after a wait worth showing; the definition fades in if it was seen (motion round 8).
+            <span class={`word-panel-low-gloss${looking ? ' hl-wait-words' : arrived ? ' hl-arrived' : ''}`} dir="auto">
+              {lineText(result, sense, machine)}
+            </span>
           )}
         </div>
         {/* The line's end (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is

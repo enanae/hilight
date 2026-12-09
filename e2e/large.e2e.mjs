@@ -125,7 +125,7 @@ export async function largeSectionTimings(ctx) {
 
 /**
  * Sprint 23: on a phone-like processor (4× slower) the old chapter stays on
- * screen, dimmed, while the 30,000-word section is read; the section then
+ * screen, with "Opening the chapter…" in the footline, while the 30,000-word section is read; the section then
  * shows with the words on screen marked while the rest are still being
  * marked; frames keep coming; and a reload in the middle of it comes back to
  * the same place.
@@ -138,7 +138,7 @@ export async function largeSectionShowsInSlices(ctx) {
   await page.openPlace('Contents');
   const entry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
   await page.evaluate(() => {
-    const seen = { frames: 0, blank: 0, dimmedBeforeShown: false, firstShown: null, markedOnScreen: null, wordsWhenShown: null, partialSeen: false, maxGap: 0, done: false };
+    const seen = { frames: 0, blank: 0, waitSaidBeforeShown: false, firstShown: null, markedOnScreen: null, wordsWhenShown: null, partialSeen: false, maxGap: 0, done: false };
     window.__slices = seen;
     addEventListener('click', () => {
       let last = performance.now();
@@ -152,7 +152,7 @@ export async function largeSectionShowsInSlices(ctx) {
         const content = h.content();
         if (!content?.textContent.trim()) seen.blank++;
         const large = h.root()?.querySelector('#larga');
-        if (!large && document.querySelector('.hl-loading-overlay.visible')) seen.dimmedBeforeShown = true;
+        if (!large && document.querySelector('.footline-wait')?.textContent === 'Opening the chapter…') seen.waitSaidBeforeShown = true;
         if (large && seen.firstShown === null) {
           seen.firstShown = now - start;
           const word = h.root().querySelector('.hl-word');
@@ -172,7 +172,8 @@ export async function largeSectionShowsInSlices(ctx) {
   ctx.measure('CPU slowed 4×: words marked when it was first shown', seen.wordsWhenShown, 'words');
   ctx.measure('CPU slowed 4×: longest gap between frames until all were marked', seen.maxGap);
   assert.equal(seen.blank, 0, 'the page was never blank: the old chapter stayed until the new one was shown');
-  assert.ok(seen.dimmedBeforeShown, 'the old chapter was dimmed while the new one was read');
+  // The page is not dimmed (motion round 8, 1C): the footline says the chapter is opening.
+  assert.ok(seen.waitSaidBeforeShown, 'the footline said the chapter was opening while it was read');
   assert.ok(seen.markedOnScreen, 'the first word on screen was marked when the section was first shown');
   assert.ok(seen.partialSeen && seen.wordsWhenShown < 25_000, `the rest was marked after the section was shown (${seen.wordsWhenShown} words at first)`);
   // Loose: about twice what it is now, so that a slow machine does not fail the run. Until 6 Dec the reading diary
