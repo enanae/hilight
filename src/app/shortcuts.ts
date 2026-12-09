@@ -44,9 +44,9 @@ const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
 const vertical = () => reader.vertical?.value === true;
 
-/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text. */
+/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text (a stand-in reader may lack the signals). */
 function forwardArrow(): string {
-  return reader.rtl.value || vertical() ? 'ArrowLeft' : 'ArrowRight';
+  return reader.rtl?.value === true || vertical() ? 'ArrowLeft' : 'ArrowRight';
 }
 
 /** The other arrow, back against the text. */
