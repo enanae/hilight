@@ -5,7 +5,8 @@
  * motion on: each comes in (something moves on it, the first time too), and once still it is whole on screen, at the
  * place and size it has when opened again with reduced motion. Then what moves while it moves (the one motion rule, motion.css): a place
  * closed while it comes in goes back out from where it is, opened again while it leaves shows once, the book on a
- * laptop moves with the place, and a chapter turn leaves the button just pressed under the finger.
+ * laptop moves with the place, a chapter turn leaves the button just pressed under the finger, and Text and Sort's
+ * dimmed page go the way they came.
  */
 import assert from 'node:assert/strict';
 
@@ -250,4 +251,84 @@ export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
   const places = new Set(frames.filter((f) => f.at).map((f) => f.at.join(',')));
   assert.deepEqual([...places], [`${Math.round(next.left)},${Math.round(next.top)}`], 'Next chapter stays where it was pressed on every frame');
   assert.ok(frames.some((f) => f.turning), 'the next chapter turns in');
+}
+
+/**
+ * Text goes back the way it came (motion.css 1 and 2): on a phone the sheet goes back down, on a laptop the card sinks
+ * a little as it fades. It vanished in one frame before (edge paths, motion 10): closing only dropped its class.
+ * With reduced motion it is gone at once.
+ */
+async function textLeavesTheWayItCame(ctx, size) {
+  const page = await openBook(ctx, size, ctx.books.spanish);
+  const frame = () => {
+    const copy = document.querySelector('.text-sheet.leaving');
+    const r = copy?.getBoundingClientRect();
+    return { open: document.querySelector('#text-sheet') !== null, copy: r ? { top: Math.round(r.top), opacity: Number(getComputedStyle(copy).opacity) } : null };
+  };
+  await page.openPlace('Text');
+  await settle(page);
+  const rest = await page.evaluate(() => Math.round(document.querySelector('#text-sheet').getBoundingClientRect().top));
+  const frames = await everyFrame(page, frame, () => page.key('Escape'));
+  const copies = frames.filter((f) => f.copy).map((f) => f.copy);
+  assert.ok(copies.length >= 3, `Text is seen leaving, not gone at once: ${JSON.stringify(frames)}`);
+  assert.ok(frames.every((f) => !(f.open && f.copy)), 'only one of it shows at a time');
+  const last = copies.at(-1);
+  if (size.mobile === false) {
+    assert.ok(last.top > rest && last.top <= rest + 16, `the card sinks a little (from ${rest} to ${last.top})`);
+    assert.ok(last.opacity < 0.5, `and fades (${last.opacity})`);
+  } else {
+    assert.ok(last.top > rest + 100, `the sheet goes back down (from ${rest} to ${last.top})`);
+  }
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.querySelector('.text-sheet.leaving')), null, 'and once gone, nothing of it is left');
+
+  await page.setReducedMotion(true);
+  await page.openPlace('Text');
+  await settle(page);
+  const still = await everyFrame(page, frame, () => page.key('Escape'), 300);
+  assert.deepEqual(still.filter((f) => f.copy), [], 'with reduced motion it is gone at once');
+  await page.close();
+}
+
+export async function phoneTextGoesBackDown(ctx) {
+  await textLeavesTheWayItCame(ctx, PHONE);
+}
+
+export async function laptopTextCardSinksAndFades(ctx) {
+  await textLeavesTheWayItCame(ctx, LAPTOP);
+}
+
+/**
+ * Sort's dimmed page goes as it came: it fades in as the sheet rises, and fades out as the sheet goes back down, over
+ * the same frames. It vanished in one frame before (edge paths, motion 10): the sheet's copy on its way out is not a
+ * modal dialog, so it had no backdrop.
+ */
+export async function phoneSortsDimmedPageFadesOutWithIt(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.openPlace('Sort');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
+  // Once the sheet has risen: its choices move under the finger until then.
+  await settle(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  await settle(page);
+  const dimmed = await page.evaluate(() => getComputedStyle(document.querySelector('.practice-content[open]'), '::backdrop').backgroundColor);
+  const frames = await everyFrame(
+    page,
+    () => {
+      const dim = document.querySelector('.leaving-backdrop');
+      const sheet = document.querySelector('.practice-content.leaving');
+      return { dim: dim ? Number(getComputedStyle(dim).opacity) : null, colour: dim ? getComputedStyle(dim).backgroundColor : null, sheet: sheet !== null };
+    },
+    () => page.key('Escape'),
+  );
+  const leaving = frames.filter((f) => f.dim !== null);
+  assert.ok(leaving.length >= 3, `the dimmed page is seen going, not gone at once: ${JSON.stringify(frames)}`);
+  assert.equal(leaving[0].colour, dimmed, 'dimmed as it was while Sort was open');
+  assert.ok(leaving.some((f) => f.dim > 0.2 && f.dim < 0.8), `it fades: ${leaving.map((f) => f.dim.toFixed(2))}`);
+  assert.ok(leaving.every((f) => f.sheet), 'over the frames the sheet goes down');
+  await settle(page);
+  assert.equal(await page.evaluate(() => document.querySelector('.leaving-backdrop')), null, 'and once gone, nothing of it is left');
+  await page.close();
 }
