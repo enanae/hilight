@@ -2,9 +2,11 @@
  * Vocabulary's top part folds away while the list scrolls, on a computer as on a phone (VT17, Ane 8 Dec 2026): the
  * title row stays at the top, and the search, the share line, Sort and the order row scroll away with the list, so the
  * list gets almost the whole panel. In a window too short for that (under 500 px) the top part sits beside the list
- * instead (S5), and the list has the whole height.
+ * instead (S5), and the list has the whole height. On a phone held upright the search, ⋯ and Words / Phrases are at the
+ * bottom above the level row, in the thumb's reach (ergonomics round 3, 9 Dec): only the order row scrolls away there.
  */
 import assert from 'node:assert/strict';
+import { reachOf } from '../tools/thumb-model.mjs';
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const SHORT_LAPTOP = { width: 1280, height: 480, mobile: false };
@@ -70,8 +72,35 @@ export async function theTopPartFoldsAwayOnAComputer(ctx) {
   await foldsAway(ctx, LAPTOP, 'computer');
 }
 
-export async function theTopPartFoldsAwayOnAPhone(ctx) {
-  await foldsAway(ctx, PHONE, 'phone');
+export async function onAPhoneSearchAndWordsPhrasesStayInTheThumbsReach(ctx) {
+  const page = await vocabularyWithALongList(ctx, PHONE);
+  const state = await scrolledDown(page);
+  assert.ok(state.titleShown, 'the title row stays');
+  assert.ok(state.listHeight >= state.panelHeight * 0.5, `the list shows in half the panel or more (${Math.round(state.listHeight)} of ${Math.round(state.panelHeight)} px)`);
+  const found = await page.evaluate(() => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    const band = document.querySelector('#vocab-panel > .vt-bottom');
+    const levels = band.querySelector('.vt-level-row').getBoundingClientRect();
+    const parts = [...band.querySelectorAll('.vocab-search, .vt-kind > .place-tab')];
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      parts: parts.map((el) => ({ name: el.getAttribute('placeholder') ?? el.textContent.trim(), box: box(el), aboveLevels: el.getBoundingClientRect().bottom <= levels.top + 1 })),
+      orderInList: !!document.querySelector('#vocab-panel .vocab-scroll .vt-orders'),
+    };
+  });
+  assert.equal(found.parts.length, 3, 'the search field, Words and Phrases are in the bottom band');
+  assert.ok(found.orderInList, 'the order row stays at the top of the list');
+  for (const part of found.parts) {
+    assert.ok(part.aboveLevels, `${part.name}: above the level row`);
+    // A thumb's base is 34-68 mm away from what it presses easily (tools/thumb-model.mjs); the field is wide, so its
+    // middle is checked, and each of Words and Phrases is easy for at least the hand on its side.
+    const zones = ['right', 'left'].map((hand) => reachOf(part.box, found.viewport, hand).zone);
+    assert.ok(zones.includes('easy') && !zones.includes('stretch'), `${part.name}: in a thumb's easy reach (${zones.join(', ')})`);
+  }
+  await page.close();
 }
 
 export async function aShortWindowKeepsTheTopPartBesideTheList(ctx) {
