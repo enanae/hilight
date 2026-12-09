@@ -42,6 +42,9 @@ export async function jumpTo(location: BookLocation, to: string | null, from: Om
   if (!keptPlace.value) {
     keptAt = reader.progress.value;
     keptPlace.value = { place: reader.position(), progress: keptAt, ...from };
+  } else if (keptPlace.value.onlyLooking) {
+    // Chosen in Contents after a look: now the reader means to read there.
+    keptPlace.value = { ...keptPlace.value, onlyLooking: false };
   }
   landedAt = null;
   await reader.goTo(location);
@@ -60,7 +63,7 @@ export async function goKeepingPlace(go: () => Promise<void>, to: string | null)
     const toc = reader.book.peek()?.toc ?? [];
     const path = pathTo(toc, reader.sectionIndex.peek(), chosenEntry.peek()?.path ?? null);
     keptAt = reader.progress.value;
-    keptPlace.value = { place: reader.position(), progress: keptAt, path, label: path ? (entryLabel(toc, path) ?? null) : null, done: null };
+    keptPlace.value = { place: reader.position(), progress: keptAt, path, label: path ? (entryLabel(toc, path) ?? null) : null, done: null, onlyLooking: true };
   }
   landedAt = null;
   await go();
