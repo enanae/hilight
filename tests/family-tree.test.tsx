@@ -4,11 +4,13 @@ import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
 import type { RootsData } from '../src/families/families';
 import { ARABIC, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { showsHanja } from '../src/app/state';
+import { pickSense } from '../src/app/sense-picks';
+import { likelyChoice, wordChoices } from '../src/families/word-choice';
 
 // The table of forms: "hicimos" is a form of hacer only (story CH8 data, here a stand-in).
 vi.mock('../src/forms/paradigms', async (actual) => ({
   ...(await actual<typeof import('../src/forms/paradigms')>()),
-  loadParadigms: vi.fn(async () => ({ of: () => [], lemmasOf: (form: string) => (form === 'hicimos' ? ['hacer'] : []) })),
+  loadParadigms: vi.fn(async () => ({ of: () => [], lemmasOf: (form: string) => ({ hicimos: ['hacer'], kon: ['ko'] })[form] ?? [] })),
 }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
 
@@ -207,5 +209,55 @@ describe('a Chinese or Japanese family tree (WF6)', () => {
     expect(parts()).toEqual([]);
     expect(relatives()).toEqual(['食べる', '食事']);
     expect(panel().querySelector('.vb-tp-note')?.textContent).toBe('Every word here is written with 食.');
+  });
+});
+
+/** Swedish "kon" is a word of its own (a cone) and a form of "ko" (a cow): two families. */
+const SWEDISH: RootsData = {
+  format: 1,
+  kind: 'roots',
+  words: {
+    kon: { g: 'cone' },
+    konisk: { g: 'conical' },
+    ko: { g: 'cow' },
+    kalv: { g: 'calf' },
+    komjölk: { g: "cow's milk" },
+  },
+  families: { kon: ['konisk'], ko: ['komjölk'] },
+  roots: { konisk: 'kon', komjölk: 'ko' },
+  stems: {},
+  affixes: {},
+};
+
+describe('a printed word that is two dictionary words', () => {
+  it('offers both as a pick-one row, starting on the word itself, and grows the chosen one\'s family', async () => {
+    renderTree({ data: SWEDISH, word: 'kon', language: 'sv' });
+    const row = await screen.findByRole('group', { name: 'Which word this is' });
+    expect([...row.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['koncone', 'kocow']);
+    expect(circle('kon').classList.contains('vb-node-centre')).toBe(true);
+    fireEvent.click(row.querySelectorAll('button')[1]!);
+    expect(circle('ko').classList.contains('vb-node-centre')).toBe(true);
+    expect(circle('komjölk')).toBeTruthy();
+    expect(row.querySelectorAll('button')[1]!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('starts on the word the reader\'s picked meaning names', async () => {
+    pickSense('sv', 'kon', 'definite singular of ko');
+    renderTree({ data: SWEDISH, word: 'kon', language: 'sv' });
+    await screen.findByRole('group', { name: 'Which word this is' });
+    expect(circle('ko').classList.contains('vb-node-centre')).toBe(true);
+  });
+
+  it('reads the likely word off the sentence\'s translation, else keeps the word itself', () => {
+    const choices = wordChoices(SWEDISH, 'kon', ['ko']);
+    expect(likelyChoice(choices, null, { whole: 'The cow ate grass.', own: ['cow'], to: 'en' })).toBe(1);
+    expect(likelyChoice(choices, null, { whole: 'A cone of ice cream.', own: ['cone'], to: 'en' })).toBe(0);
+    expect(likelyChoice(choices, null, null)).toBe(0);
+    expect(likelyChoice(choices, 'cow', null)).toBe(1);
+  });
+
+  it('offers nothing when the forms are of one family', () => {
+    expect(wordChoices(SWEDISH, 'konisk', ['kon'])).toHaveLength(1);
+    expect(wordChoices(SPANISH, 'hicimos', ['hacer'])).toHaveLength(1);
   });
 });
