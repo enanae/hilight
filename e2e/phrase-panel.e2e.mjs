@@ -273,11 +273,12 @@ export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
   const shape = await page.evaluate(() => {
     const row = window.__e2e.popup().querySelector('.panel-message-line');
     const head = row;
-    const text = row.querySelector('.message-line-text');
+    // On a phone the line is one wide Undo naming the phrase and its level (ergonomics round 3): the level stays whole.
+    const state = row.querySelector('.message-line-state').getBoundingClientRect();
     const undo = row.querySelector('.undo-button');
     const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
-      textCut: text.scrollWidth > text.clientWidth + 1,
+      textCut: state.right > undo.getBoundingClientRect().right + 1 || state.width < 10,
       undoCut: undo.scrollWidth > undo.clientWidth + 1 || undo.getBoundingClientRect().right > head.getBoundingClientRect().right + 1,
       phraseCut: phrase.scrollWidth > phrase.clientWidth + 1,
       phraseLines: Math.round(phrase.getBoundingClientRect().height / parseFloat(getComputedStyle(phrase).lineHeight)),
