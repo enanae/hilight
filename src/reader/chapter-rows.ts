@@ -6,7 +6,8 @@ import type { Book, TocItem } from '../types';
 import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
 import type { ChapterEnd, ChapterStart } from './reader';
 import type { SectionSearch } from './section-search';
-import type { SectionView } from './section-view';
+import { linePosition } from './axis';
+import { appText, type SectionView } from './section-view';
 
 /** The parts of the reading frame the rows live in, while a book's text is mounted. */
 export interface RowFrame {
@@ -119,4 +120,65 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
   }
 
   return { show, hide };
+}
+
+/** Where a pressed row button was on screen: the button and its line along the scroll axis (see linePosition). */
+export interface RowPress {
+  keep: HTMLElement;
+  line: number;
+}
+
+interface RowParts {
+  vertical: () => boolean;
+  onPrevious: (pressed: RowPress) => void;
+  onNext: (pressed: RowPress) => void;
+  onGoOn: () => void;
+  chapterEnd?: ((doc: Document) => ChapterEnd) | undefined;
+  chapterStart?: ((doc: Document) => ChapterStart) | undefined;
+}
+
+/**
+ * Put the rows around the view's text: Previous and Next above it, in a row; "Go on to …" alone below it, the
+ * chapter's end above it. Returns the parts the frame keeps.
+ */
+export function buildChapterRows(host: HTMLElement, view: SectionView, { vertical, onPrevious, onNext, onGoOn, chapterEnd, chapterStart }: RowParts): Omit<RowFrame, 'host' | 'view'> {
+  const doc = host.ownerDocument;
+
+  /** onPress is given where the button was on screen when pressed (see the reader's keepOnScreen). */
+  function banner(className: string, onPress: (pressed: RowPress) => void): HTMLElement {
+    // The app's words, in its direction and language (appText); the row they sit in runs the way the book's pages go.
+    const button = appText(doc.createElement('button'));
+    button.type = 'button';
+    button.classList.add('hl-banner', className);
+    button.hidden = true;
+    // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
+    button.tabIndex = -1;
+    button.addEventListener('click', () => {
+      // Shown as pressed until the section it leads to is shown (ChapterRows.show hides it then).
+      button.setAttribute('aria-busy', 'true');
+      onPress({ keep: button, line: linePosition(button.getBoundingClientRect(), vertical()).line });
+    });
+    return button;
+  }
+
+  function row(className: string, ...buttons: HTMLElement[]): HTMLElement {
+    const div = doc.createElement('div');
+    div.className = `hl-banner-row ${className}`;
+    div.hidden = true;
+    div.append(...buttons);
+    return div;
+  }
+
+  const start = banner('hl-start-banner', onPrevious);
+  const end = banner('hl-end-banner', onGoOn);
+  const startNext = banner('hl-start-next', onNext);
+  // The rows' places are kept (book-theme.css): the bottom one at the screen's bottom edge under a short section.
+  host.dataset.chapterRows = '';
+  view.content.before(row('hl-banner-row-start', start, startNext));
+  const endRow = row('hl-banner-row-end', end);
+  view.content.after(endRow);
+  const endOffer = chapterEnd?.(doc) ?? null;
+  if (endOffer) endRow.before(endOffer.row);
+  const startNote = chapterStart?.(doc) ?? null;
+  return { start, end, startNext, endOffer, startNote };
 }
