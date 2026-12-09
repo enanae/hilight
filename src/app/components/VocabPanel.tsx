@@ -66,7 +66,8 @@ import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
-import { openBookStart } from '../book-words';
+import { openBookBegan } from '../book-words';
+import { dateSaid } from '../../diary/then-levels';
 import { KnownTextShare } from './vocab/KnownTextShare';
 import { stripOf } from '../chapter-strip';
 import { WordList, type RowProps } from './vocab/WordList';
@@ -1099,9 +1100,10 @@ function unitOf(n: number, phrases: boolean): string {
 
 /** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
-  const start = openBookStart();
+  // Dated (R21 B): "40% on 4 October", the day the book was first opened; a book kept before that was says "when you began".
+  const began = openBookBegan();
   return (
-    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }} strip={stripOf(book, null)}>
+    <KnownTextShare known={knownShare(coverage)} before={began && { share: began.start.known, when: began.at === null ? 'when you began' : `on ${dateSaid(began.at)}` }} strip={stripOf(book, null)}>
       {book && <KnownNote book={book} />}
     </KnownTextShare>
   );

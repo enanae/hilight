@@ -65,7 +65,7 @@ import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
-import { daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
+import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
 import { firstPageOf, type PagePiece } from './first-page';
 import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
@@ -904,7 +904,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
       {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
           text is Known now and when the reader began, as a bar, then its first lines then and today. */}
       <div ref={area} class="hl-book-end-area">
-        {now && <BookKnownBar start={from} now={now.known} />}
+        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
         <EndSteps
           place={markRestKey(sectionIndex)}
@@ -968,10 +968,10 @@ function useEndInView(): { current: HTMLDivElement | null } {
 /**
  * How much of the book's text the reader marked Known, as the Vocabulary bar (story GE1, option A): "41%" large with
  * "of this book's text you marked Known", the bar with its Known part in ink and the rest underlined-word lilac, a
- * mark where it stood when the reader began with "12% when you began", and a key of "Aa" samples: plain for Known,
+ * mark where it stood when the reader began with "12% on 4 October" ("12% when you began" when that day is not known), and a key of "Aa" samples: plain for Known,
  * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
  */
-export function BookKnownBar({ start, now }: { start: number | null; now: number }): JSX.Element {
+export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const percent = (share: number) => Math.floor(share * 100);
   const known = levels.value.at(-1)!.name;
   const began = start !== null && percent(start) !== percent(now) ? start : null;
@@ -987,7 +987,8 @@ export function BookKnownBar({ start, now }: { start: number | null; now: number
       </div>
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
-          {percent(began)}% when you began
+          {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
+          {percent(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">
