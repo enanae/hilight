@@ -3,8 +3,8 @@
  * choices, a warm-up for the next pages of the open book (with how much of
  * them the reader knows, drawn) and any of the reader's words; how many words, 6, 12
  * or 20; and a start button that names the session with the number it will
- * give: the size chosen, or fewer when fewer are waiting, and no number when
- * there is nothing (story M8). The warm-up takes the Learning words of the pages ahead, so it has no How many row,
+ * give: the size chosen, or fewer when fewer are waiting, and no button when
+ * there is nothing: the line above it says why (story M8; a greyed Start added nothing, edge paths, rare 6). The warm-up takes the Learning words of the pages ahead, so it has no How many row,
  * and it is offered only when those pages have words to practise (guidelines round GP1). When fewer words are waiting
  * than a cell asks for, that cell says "All 5" and the larger ones are dimmed, so the row agrees with the button
  * (GP2); with nothing to practise, the rows that choose words are not shown. No separate count of words due is shown (design rule 2). "My phrases", the saved
@@ -123,11 +123,13 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         </div>
       )}
       <ReasonLine reason={available === 0 ? emptyReason(source, phrases.reason) : null} />
-      <div class="practice-actions">
-        <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
-          {startLabel(verb, Math.min(source === 'ahead' ? WARM_UP_MOST : size, available), unit)}
-        </button>
-      </div>
+      {available > 0 && (
+        <div class="practice-actions">
+          <button type="button" class="btn-primary practice-start" onClick={onStart}>
+            {startLabel(verb, Math.min(source === 'ahead' ? WARM_UP_MOST : size, available), unit)}
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -151,7 +153,7 @@ function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: nu
 }
 
 /**
- * Why Start is greyed out (story RT3, round B S4), in one short line that agrees with the choice above it: My phrases,
+ * Why there is no Start (story RT3, round B S4), in one short line that agrees with the choice above it: My phrases,
  * or any of the reader's words. A warm-up with nothing to practise is not offered at all (GP1).
  */
 function emptyReason(source: Source, phrases: string | null): string {

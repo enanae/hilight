@@ -152,12 +152,15 @@ function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): 
 
 /**
  * Sort, for the words of this sitting (story SP10): the words passed without a level and those looked up. Shown for
- * the open book's sittings only, since a sort reads its sentences from the book.
+ * the open book's sittings only, since a sort reads its sentences from the book, and only while one of those words
+ * still has no level: a sitting whose words all have one has nothing to sort (edge paths, rare 6).
  */
 function SortSitting({ sitting }: { sitting: Sitting }): JSX.Element | null {
   const book = reader.book.value;
+  void vocabularyVersion.value;
   const words = new Set([...(sitting.passed ?? []).map((p) => p.word), ...sitting.words.map((w) => w.word)]);
-  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book) || words.size === 0) return null;
+  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book)) return null;
+  if (![...words].some((word) => vocabulary.level(sitting.language, word) === 0)) return null;
   return (
     <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words, `${dayName(sitting.start)}, ${timeOfDay(sitting.start).toLowerCase()}`)}>
       Sort
