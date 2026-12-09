@@ -13,7 +13,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { comparisonSaid, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
-import { LONG_PRESS_MS } from '../../reader/gestures';
+import { LONG_PRESS_MS } from '../../reader/long-press';
 import { percentText } from '../percent';
 import { shelf } from '../shelf';
 import { language, vocabularyVersion } from '../state';

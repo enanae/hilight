@@ -5,8 +5,7 @@
  * sideways, as × puts it away (swipe-away.ts): the word panel's and the tips' did not, the page's toasts did.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { language, levels } from '../state';
-import { reader } from '../actions';
+import { language, levels, verticalShown } from '../state';
 import { levelSample } from '../../levels/sample';
 import type { Level } from '../../types';
 import type { LevelChange } from '../state';
@@ -115,7 +114,7 @@ function ChangeDrawn({ text, change }: { text: string; change: LevelChange }): J
 export function MessageLine(props: MessageLineProps): JSX.Element {
   const { text, kind, undo, action, onClose, change } = props;
   const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
-  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', reader.vertical?.value === true && 'message-line-vertical', props.class].filter(Boolean).join(' ');
+  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', verticalShown.value && 'message-line-vertical', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...swipeAway(() => onClose())}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>

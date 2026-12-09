@@ -5,7 +5,7 @@
  * frame that ends in its own Close row.
  */
 import { signal } from '@preact/signals';
-import { reader } from '../../actions';
+import { shownBook } from '../../state';
 
 /** A computer's screen: wider than a phone held either way (the vocabulary panel's line, vocab-panel.css). */
 export const COLUMN_QUERY = '(min-width: 601px) and (min-height: 501px)';
@@ -17,7 +17,7 @@ export function wideScreen(): boolean {
 
 /** Whether a place opened now goes in the column beside the book. */
 export function opensInColumn(): boolean {
-  return reader.book.value !== null && wideScreen();
+  return shownBook.value !== null && wideScreen();
 }
 
 /** The dialog place (Settings, Help, the Diary, Practice, Sort) open in the column now, by its title; null when none. */
