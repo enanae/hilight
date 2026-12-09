@@ -5,7 +5,7 @@
  * chapter end's "This sitting".
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { marksOf, type Sitting } from '../../../diary/sittings';
 import { undoSittingMarks } from '../../diary';
 import { formatCount } from '../../format';
@@ -39,12 +39,23 @@ export function UndoMarks({
   onAsking?.(asking);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
+  // Focus follows the question and its answer, never the first drawing, as Mark them Known's does (chapter-end.tsx):
+  // the button pressed goes, and focus left on <body> sent a keyboard reader back to the top (edge paths, readers).
+  const button = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const said = useRef<HTMLParagraphElement>(null);
+  const drawn = useRef(false);
+  useEffect(() => {
+    if (drawn.current) (done !== null ? said : asking ? keep : button).current?.focus({ preventScroll: true });
+    drawn.current = true;
+  }, [asking, done]);
   const marks = marksOf(sitting);
-  if (done !== null) return <p class={c.said} role="status">{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
+  // What was done shows until there are marks to undo again.
+  if (done !== null && marks.length === 0) return <p ref={said} class={c.said} role="status" tabIndex={-1}>{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
   if (marks.length === 0) return null;
   if (!asking) {
     return (
-      <button type="button" class={`${c.button} diary-undo`} onClick={() => setAsking(true)}>
+      <button ref={button} type="button" class={`${c.button} diary-undo`} onClick={() => setAsking(true)}>
         {label}
       </button>
     );
@@ -68,7 +79,7 @@ export function UndoMarks({
         Set {listOf(named)} back to {words.length === 1 ? 'the level it had' : 'the levels they had'} before?
       </p>
       <div class={c.pair}>
-        <button type="button" class={c.button} disabled={busy} onClick={() => setAsking(false)}>
+        <button ref={keep} type="button" class={c.button} disabled={busy} onClick={() => setAsking(false)}>
           Keep them
         </button>
         <button type="button" class={c.primary} disabled={busy} onClick={() => void undo()}>

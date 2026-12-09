@@ -138,15 +138,17 @@ export function DefinitionPopup() {
   const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
   const noting = surface !== null && noteFor === surface.anchor;
   /**
-   * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each new word or
-   * phrase opens low (Ane, 4 Dec: Next should not leave the panel covering half the screen); a size the reader picks
-   * is for the word or phrase it was picked for; in vertical text too, where the page's foot margin holds it (VR1). Not
-   * while writing its note.
+   * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each word or
+   * phrase tapped opens low; a size the reader picks goes on with the steps from it (Previous, Next, a level that
+   * moves on: keepSheetSizeOnce), so that a sheet taken back low stays low (Ane, 4 Dec: Next should not leave the panel
+   * covering half the screen) and one pulled up for focus stays up; in vertical text too, where the page's foot margin
+   * holds it (VR1). Not while writing its note.
    */
   const lowFits = surface !== null && asSheet() && !noting;
   // The same word or phrase opened again keeps its size: a word after following its dictionary form, an undo, or a
   // join or split made on the Fix tab (which comes back at the whole panel); a phrase
-  // with an end moved, or back from one of its words. Another word or phrase opens low.
+  // with an end moved, or back from one of its words. So does a word stepped to (keepSheetSizeOnce). Another word or
+  // phrase opens low.
   const lastSurface = useRef<{ anchor: DOMRect; spot: Spot | null; height: SheetHeight | null } | null>(null);
   const keptFor = useRef<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   /** The phrase open while one of its words is looked at, and its size, for "Back to the phrase". */
@@ -154,14 +156,14 @@ export function DefinitionPopup() {
   if (phraseSignal.value === null) phraseLeft.current = null;
   const last = lastSurface.current;
   const spot = popup ? spotOf(popup) : phrase ? phraseSpot(phrase) : null;
-  if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor && keepSheetSizeOnce.next && popup) {
-    keepSheetSizeOnce.next = false;
-    keptFor.current = last.height ? { anchor: surface.anchor, height: last.height } : null;
-  }
+  if (!surface) keepSheetSizeOnce.next = false;
   if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
+    // Told for this word only: a phrase opened in its place takes the flag away too.
+    const stepped = keepSheetSizeOnce.next && popup !== null;
+    keepSheetSizeOnce.next = false;
     const back = phrase && phraseLeft.current && sameSpot(phraseLeft.current.spot, spot) ? phraseLeft.current.height : null;
     keptFor.current =
-      last.height && sameSpot(last.spot, spot)
+      last.height && (stepped || sameSpot(last.spot, spot))
         ? { anchor: surface.anchor, height: last.height }
         : back
           ? { anchor: surface.anchor, height: back }
