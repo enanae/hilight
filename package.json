@@ -21,6 +21,13 @@
   "license": "MIT",
   "dependencies": {
     "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource/eczar": "^5.3.1",
+    "@fontsource/noto-sans-thai-looped": "^5.3.1",
+    "@fontsource/noto-serif-kr": "^5.3.2",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "@fontsource/noto-serif-tc": "^5.3.2",
+    "@fontsource/scheherazade-new": "^5.3.1",
+    "@fontsource/zen-old-mincho": "^5.3.2",
     "@preact/signals": "^2.11.4",
     "dompurify": "^3.5.0",
     "fflate": "^0.8.3",

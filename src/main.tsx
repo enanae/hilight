@@ -50,6 +50,7 @@ import { startSoundFeedback } from './sound/feedback';
 import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
+import { startBookFonts } from './reader/book-fonts';
 
 startTheme();
 startPressFeedback();
@@ -57,6 +58,7 @@ titleTapGoesToTop();
 keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
+startBookFonts();
 startSoundFeedback();
 registerServiceWorker();
 void countVisit();

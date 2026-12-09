@@ -79,10 +79,14 @@ Book text:
 | | |
 |---|---|
 | Typeface, Latin, Greek, Cyrillic | Literata, then Georgia. Literata comes with the app (the `@fontsource-variable/literata` package, stored for offline use) with its optical-size axis (opsz 7 to 72) and weights 200 to 900; the browser picks the optical size from the font size (`font-optical-sizing: auto`), so 18 px text gets the cut drawn for 18 px, a little lighter and finer than the 12-point text cut |
-| Japanese | Hiragino Mincho ProN, Yu Mincho, Noto Serif JP |
-| Chinese | Songti SC, Noto Serif SC, Source Han Serif SC |
-| Korean | Noto Serif KR, AppleMyungjo |
-| Arabic | Noto Naskh Arabic, Geeza Pro, at 1.15 times the size |
+| Japanese | Zen Old Mincho (comes with the app), then Hiragino Mincho ProN, Yu Mincho |
+| Chinese | Noto Serif SC, or Noto Serif TC for a reader of Taiwan Mandarin (both come with the app), then Songti |
+| Korean | Noto Serif KR (comes with the app), then AppleMyungjo |
+| Arabic | Scheherazade New (comes with the app), then Noto Naskh Arabic, at 1.2 times the size |
+| Hindi (Devanagari) | Eczar (comes with the app), after Literata, so Latin letters and quote marks stay in Literata |
+| Thai | Noto Sans Thai Looped (comes with the app; looped letters, which Thai readers and learners tell apart more easily), after Literata |
+| How the script faces load | Only for a book in that script: the face's rules are fetched when such a book opens (never on a first visit), and its font files only for the characters on the page (Chinese, Japanese and Korean come in about a hundred slices). The files are kept for offline use once fetched. Latin letters in these books stay in Literata. Chosen in the font study of 9 Dec: 61 faces narrowed to 4 or 5 per script, ranked blind by 17 simulated readers (`tools/book-fonts.mjs` writes the rules) |
+| Underline under scripts with marks below the letters | Arabic, Hindi and Thai: the Unknown line runs unbroken, lower down (0.36, 0.38 and 0.44 em), clear of the dots, vowel signs and tails below the letters |
 | Size | 18 px on phones, 21 px from 1024 px wide; the reader's setting (12 to 32) scales both |
 | Line height | 1.6 Latin; 1.8 Chinese and Japanese; 2.0 vertical text; 1.9 Arabic; a setting scales these |
 | Measure | 34 em of the reader's base size (about 66 characters), for every script: Arabic's larger text does not widen the column; 36 em for Chinese and Japanese. On a phone (up to 600 px) the column fills the screen less 16 px at each side, the same as the bars' ends: 343 px on a 375 px screen, about 39 characters a line at 18 px (24 px margins gave about 35 to 37). Wider screens keep 24 px before the centring margins |

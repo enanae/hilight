@@ -112,6 +112,13 @@
   --book-measure: calc(34em / var(--book-scale-ar));
   --book-family: var(--font-book-ar);
 }
+/* Hindi and Thai: Literata for any Latin letters, the script's own book face for the rest (theme-tokens.css). */
+.book-content:lang(hi) {
+  --book-family: var(--font-book-hi);
+}
+.book-content:lang(th) {
+  --book-family: var(--font-book-th);
+}
 /* The font preview in Settings: the text alone, inside the preview's box. */
 :host([data-preview]) .book-content {
   max-width: none;
