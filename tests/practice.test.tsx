@@ -796,7 +796,8 @@ describe('phrases in practice (P9)', () => {
     await act(() => void fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: 'now and then' } }));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Done' })));
     await waitFor(() => expect(phraseStore.get('es', 'de vez')?.definition).toEqual({ text: 'now and then', from: 'yours' }));
-    expect(cardText()).toContain('now and then');
+    // The card shows it once the store's change has reached it, a moment after the store has it.
+    await waitFor(() => expect(cardText()).toContain('now and then'));
     expect(cardText()).toContain('Yours');
   });
 

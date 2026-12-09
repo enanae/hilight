@@ -89,7 +89,8 @@ describe('where Choose is on the path', () => {
   });
 });
 
-describe('Choose options from the form tables of story CH8', () => {
+// Each test parses a whole language's real form table (about a second alone): a busy machine needs more than 5 s.
+describe('Choose options from the form tables of story CH8', { timeout: 20_000 }, () => {
   let read: (language: string) => ParadigmTable;
   beforeAll(async () => {
     const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');

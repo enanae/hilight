@@ -32,3 +32,11 @@ if (typeof window !== 'undefined') {
   const { afterAll } = await import('vitest');
   afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)));
 }
+
+// A screen reader's copy of a message (LiveRegion.tsx) takes its text 150 ms after its region is drawn, so on a busy
+// machine a test could find a message twice, once on screen and once in the hidden copy, and fail now and then.
+// Text queries look only at what is on screen; tests about what is said read the region itself.
+if (typeof window !== 'undefined') {
+  const { configure } = await import('@testing-library/preact');
+  configure({ defaultIgnore: 'script, style, .visually-hidden[aria-live]' });
+}

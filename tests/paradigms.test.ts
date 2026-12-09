@@ -54,7 +54,8 @@ describe('parseParadigms (story VT15)', () => {
   });
 });
 
-describe('the form tables of story CH8, as built', () => {
+// Each test parses a whole language's real form table (about a second alone): a busy machine needs more than 5 s.
+describe('the form tables of story CH8, as built', { timeout: 20_000 }, () => {
   const read = (language: string) => parseParadigms(new TextDecoder().decode(gunzipSync(readFileSync(`public/forms/paradigms.${language}.txt.gz`))));
   const cell = (table: ReturnType<typeof read>, word: string, kind: string, name: string) => table.of(word).find((t) => t.kind === kind)?.cells.get(name);
 
