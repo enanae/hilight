@@ -386,7 +386,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   });
   await shot(page, 'chapter-end-calm');
   assert.equal(calm.open, false, 'a later chapter end starts calm');
-  assert.equal(calm.sub, '1 new word in this reading session');
+  assert.equal(calm.sub, `1 new word ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
   assert.deepEqual(calm.buttons, ['See what you marked']);
   const before = await rectOf(page, '.hl-end-toggle');
@@ -491,6 +491,57 @@ export async function phoneWhatYouMarkedShowsALevelGivenAfterALookUp(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-end-row').length === 3, { message: 'three rows in What you marked' });
   const rows = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => [w.textContent, w.dataset.level]));
   assert.deepEqual(rows.filter(([, level]) => level !== '1'), [], 'every word wears Learning in What you marked, as in the book');
+  await page.close();
+}
+
+/** "this evening", "tonight": the part of the day now, as History names a reading (diary/sittings.ts whenSaid). */
+const partOfDay = (page) =>
+  page.evaluate(() => {
+    const hour = new Date().getHours();
+    return hour >= 5 && hour < 12 ? 'this morning' : hour >= 12 && hour < 17 ? 'this afternoon' : hour >= 17 && hour < 23 ? 'this evening' : 'tonight';
+  });
+
+/**
+ * R21 B (kasia-14): at a later chapter end of the same reading, the line above Go on to names the reading as History
+ * does ("This evening"), with the count of words marked beside it, and Open.
+ */
+export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
+  // Six chapters: a chapter end that is not the book's end comes after the first one.
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.chapters);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  // One word marked: with these settings a tap gives it a level.
+  const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
+  const at = await page.wordRect(word, 0, { scroll: true });
+  await page.click(at.x, at.y);
+  await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the first chapter end, in full' });
+  await page.settled({ atLeast: 600 });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Go on to') && b.offsetParent).click());
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the next chapter' });
+  await page.settled({ atLeast: 500 });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle, .hl-chapter-end .hl-sitting-line'), { message: "El puente's end" });
+  await page.evaluate(() => {
+    const toggle = window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle');
+    if (toggle && toggle.textContent.trim() === 'See what you marked') toggle.click();
+  });
+  const line = await page.waitFor(
+    () => {
+      const el = window.__e2e.root().querySelector('.hl-sitting-line');
+      return el ? { label: el.getAttribute('aria-label'), text: el.querySelector('.hl-sitting-line-text').textContent, count: el.querySelector('.hl-sitting-line-count')?.textContent ?? null, button: el.querySelector('button').textContent.trim() } : null;
+    },
+    { timeout: 10_000, message: 'the line for this reading' },
+  );
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-sitting-line').scrollIntoView({ block: 'center' }));
+  await page.settled({ atLeast: 300 });
+  await shot(page, 'chapter-end-this-evening');
+  const when = await partOfDay(page);
+  const named = when.charAt(0).toUpperCase() + when.slice(1);
+  assert.deepEqual(line, { label: `${named}, 1 word marked`, text: named, count: '1', button: 'Open' });
   await page.close();
 }
 

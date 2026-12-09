@@ -818,6 +818,11 @@
   min-width: 0;
   margin: 0 !important;
 }
+/* The count of words marked, at the end of the line before Open, as a day's count in Vocabulary (R21 B). */
+.hl-sitting-line-count {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Undo after Mark them Known: small as drawn, centred where Mark N Known was pressed (press in place). */
 .hl-mark-rest-undo {
