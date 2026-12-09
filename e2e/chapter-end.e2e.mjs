@@ -491,6 +491,14 @@ export async function phoneWhatYouMarkedShowsALevelGivenAfterALookUp(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-end-row').length === 3, { message: 'three rows in What you marked' });
   const rows = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => [w.textContent, w.dataset.level]));
   assert.deepEqual(rows.filter(([, level]) => level !== '1'), [], 'every word wears Learning in What you marked, as in the book');
+  // Under what was marked, a tick and where it is kept (motion round 12).
+  const kept = await page.evaluate(() => window.__e2e.root().querySelector('.hl-this-sitting .hl-end-kept')?.textContent ?? null);
+  assert.match(kept ?? '', /^Kept on this (phone|tablet|computer|iPhone|iPad)$/, `the chapter end says the marks are kept (${kept})`);
+  if (process.env.E2E_SHOTS) {
+    await page.evaluate(() => window.__e2e.root().querySelector('.hl-this-sitting').scrollIntoView({ block: 'center' }));
+    await page.settled({ atLeast: 300 });
+    await page.screenshot(`${process.env.E2E_SHOTS}/kept-chapter-end.png`);
+  }
   await page.close();
 }
 

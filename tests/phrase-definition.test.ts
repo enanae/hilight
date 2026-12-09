@@ -78,8 +78,45 @@ describe("a phrase's dictionary forms (PD2)", () => {
   const formOf = (word: string) => ({ echo: 'echar', dio: 'dar', da: 'dar' })[word] ?? word;
 
   it('asks as printed, then its words, then each in its dictionary form', () => {
-    expect(phraseCandidates('es', 'Echo de menos', ['echo', 'de', 'menos'], formOf)).toEqual(['echo de menos', 'echar de menos']);
-    expect(phraseCandidates('es', 'da en el clavo', ['da', 'en', 'el', 'clavo'], formOf)).toEqual(['da en el clavo', 'dar en el clavo']);
+    // Last, the verb as a reflexive one, in case its pronoun was left out of the selection ("dio cuenta").
+    expect(phraseCandidates('es', 'Echo de menos', ['echo', 'de', 'menos'], formOf)).toEqual(['echo de menos', 'echar de menos', 'echarse de menos']);
+    expect(phraseCandidates('es', 'da en el clavo', ['da', 'en', 'el', 'clavo'], formOf)).toEqual(['da en el clavo', 'dar en el clavo', 'darse en el clavo']);
+    expect(phraseCandidates('es', 'dio cuenta', ['dio', 'cuenta'], formOf)).toContain('darse cuenta');
+  });
+
+  it('takes a first word that is a word of its own as the verb it is also a form of (phrase check, 9 Dec)', () => {
+    const fr: Record<string, string[]> = { dit: ['dit', 'dire'], a: ['a', 'avoir'] };
+    const frOf = (w: string) => fr[w]?.[0] ?? w;
+    const frForms = (w: string) => fr[w] ?? [w];
+    expect(phraseCandidates('fr', 'dit que', ['dit', 'que'], frOf, frForms)).toContain('dire que');
+    expect(phraseCandidates('fr', 'a peur', ['a', 'peur'], frOf, frForms)).toContain('avoir peur');
+  });
+
+  it('puts the verb of a Swedish, Danish or Norwegian phrase in its dictionary form, with its reflexive and without "not"', () => {
+    const sv: Record<string, string[]> = { bryr: ['bry'], var: ['var', 'vara'], kom: ['komma'] };
+    const svForms = (w: string) => sv[w] ?? [w];
+    const svOf = (w: string) => svForms(w)[0]!;
+    expect(phraseCandidates('sv', 'bryr mig inte om', ['bryr', 'mig', 'inte', 'om'], svOf, svForms)).toContain('bry sig om');
+    expect(phraseCandidates('sv', 'var till', ['var', 'till'], svOf, svForms)).toContain('vara till');
+    expect(phraseCandidates('sv', 'inte alls', ['inte', 'alls'], svOf, svForms)).toContain('inte alls');
+  });
+
+  it('puts a German phrase’s verb last with its reflexive first, and keeps its nouns’ capitals', () => {
+    const de: Record<string, string[]> = { machte: ['machen'], hatte: ['haben'], tages: ['Tag'], eines: ['ein'], hause: ['Haus'] };
+    const deForms = (w: string) => de[w] ?? [w];
+    const deOf = (w: string) => deForms(w)[0]!;
+    expect(phraseCandidates('de', 'machte sich auf den Weg', ['machte', 'sich', 'auf', 'den', 'weg'], deOf, deForms)).toContain('sich auf den Weg machen');
+    expect(phraseCandidates('de', 'hatte Spaß', ['hatte', 'spaß'], deOf, deForms)).toContain('Spaß haben');
+    expect(phraseCandidates('de', 'Eines Tages', ['eines', 'tages'], deOf, deForms)).toContain('eines Tages');
+    expect(phraseCandidates('de', 'nach Hause', ['nach', 'hause'], deOf, deForms)[0]).toBe('nach Hause');
+    expect(phraseCandidates('de', 'gibt es', ['gibt', 'es'], deOf, deForms)).toContain('es gibt');
+  });
+
+  it('looks a Polish phrase up with its verb and its nouns in their dictionary form', () => {
+    const pl: Record<string, string> = { boi: 'bać', porą: 'pora' };
+    const plOf = (w: string) => pl[w] ?? w;
+    expect(phraseCandidates('pl', 'boi się', ['boi', 'się'], plOf)).toContain('bać się');
+    expect(phraseCandidates('pl', 'porą dnia', ['porą', 'dnia'], plOf)).toContain('pora dnia');
   });
 
   it('puts a Spanish reflexive pronoun after the verb', () => {

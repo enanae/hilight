@@ -31,6 +31,7 @@
  *   1: apostrophes (7 Dec 2026).
  *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
  *   3: German and Luxembourgish dictionary forms in lower case (9 Dec 2026): Büffel and büffel are one word.
+ *      Thai: sara am typed in two parts is the one letter ำ (9 Dec 2026): ทํา and ทำ are one word.
  */
 import { straightApostrophes } from './apostrophes';
 import { ARABIC_MARKS } from './arabic-marks';
@@ -85,7 +86,7 @@ const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?
 
 /** The version of the language's key rule: saved words are joined again when it goes up. */
 export function keyVersion(language: string): number {
-  return capitalisesNouns(language) ? 3 : KEY_VERSION;
+  return capitalisesNouns(language) || primaryLanguage(language) === 'th' ? 3 : KEY_VERSION;
 }
 
 const letterPatterns = new Map<Readonly<Record<string, string>>, RegExp>();
@@ -113,16 +114,28 @@ function withoutKeyMarks(text: string, language: string): string {
 /** The word's spelling as its key writes it, case kept (see above): NFC, apostrophes, the language's marks. */
 export function spellingKeyOf(word: string, language: string): string {
   if (capitalisesNouns(language)) return wordKeyOf(word, language);
-  return withoutKeyMarks(straightApostrophes(word.normalize('NFC').trim()), language);
+  return withoutKeyMarks(straightApostrophes(composed(word, language).trim()), language);
 }
 
 /** Lower-cased without Turkish rules, İ is i and a combining dot above (U+0307). */
 const I_WITH_DOT = /i\u0307/gu;
 
+/**
+ * Thai sara am (ำ) typed as its two parts, nikhahit and sara aa (ํา), as text copied from a PDF often has it, with a
+ * tone mark between them or not (ทํา, น้ํา). Unicode's NFC does not join them; Wiktionary and the word list write ำ.
+ */
+const THAI_AM_IN_PARTS = /\u0E4D([\u0E48-\u0E4B]?)\u0E32/gu;
+
+/** The word in Unicode's composed form (NFC), with the language's own spellings of one letter made one (Thai ำ). */
+function composed(word: string, language: string): string {
+  const nfc = word.normalize('NFC');
+  return primaryLanguage(language) === 'th' ? nfc.replace(THAI_AM_IN_PARTS, '$1\u0E33') : nfc;
+}
+
 /** The key with the marks the language's key leaves out kept (Arabic vowels): how a saved word is shown (src/vocab/shown-forms.ts). */
 export function wordKeyWithMarks(word: string, language: string): string {
   const rule = ruleOf(language);
-  const lower = lowerCase(word.normalize('NFC'), rule.caseLocale ?? language);
+  const lower = lowerCase(composed(word, language), rule.caseLocale ?? language);
   return straightApostrophes((rule.caseLocale ? lower : lower.replace(I_WITH_DOT, 'i')).trim());
 }
 

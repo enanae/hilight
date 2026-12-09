@@ -825,6 +825,14 @@ const HINDI: KindLayouts = {
     {
       name: 'Tenses',
       cards: [
+        // Only होना has these two (है, था): the commonest words of a Hindi book (9 Dec). Other verbs show none.
+        listCard('Present', [
+          ['pres.1s', 'मैं'],
+          ['pres.3s', 'वह, तू'],
+          ['pres.2p', 'तुम'],
+          ['pres.3p', 'हम, वे, आप'],
+        ]),
+        hindiGenderGrid('Past', 'past'),
         hindiGenderGrid('Habitual', 'hab'),
         hindiGenderGrid('Perfective', 'perf'),
         namedGrid(
@@ -888,7 +896,8 @@ const HINDI: KindLayouts = {
     {
       name: 'Forms',
       cards: [
-        gridCard('Adjective', {
+        // Not only adjectives: का, अपना and ऐसा change the same way (9 Dec).
+        gridCard('By gender and number', {
           columns: ['masculine', 'feminine'],
           rows: [
             ['singular', ['dir.m.sg', 'dir.f.sg']],
@@ -897,6 +906,42 @@ const HINDI: KindLayouts = {
             ['oblique plural', ['obl.m.pl', 'obl.f.pl']],
           ],
         }),
+      ],
+    },
+  ],
+  // Pronouns (9 Dec): each case with the word after it, then the genitive, which changes as an adjective does.
+  pron: [
+    {
+      name: 'Cases',
+      cards: [
+        namedGrid(
+          'Pronoun',
+          [
+            ['dir', 'direct'],
+            ['obl', 'oblique'],
+            ['erg', 'with ने'],
+            ['dat', 'to'],
+            ['dat.ko', 'to (को)'],
+            ['se', 'from, with (से)'],
+            ['in', 'in (में)'],
+            ['on', 'on (पर)'],
+          ],
+          SINGULAR_PLURAL,
+        ),
+      ],
+    },
+    {
+      name: 'Whose',
+      cards: [
+        namedGrid(
+          'Whose (का, के, की)',
+          [
+            ['gen', 'masculine'],
+            ['gen.e', 'masculine plural, oblique'],
+            ['gen.i', 'feminine'],
+          ],
+          SINGULAR_PLURAL,
+        ),
       ],
     },
   ],

@@ -11,6 +11,12 @@ describe('a block in another language than the book’s', () => {
     expect(isForeignBlock('Han gikk over til byen for å se om det var noe nytt der.', 'nb')).toBe(false);
   });
 
+  it('is Project Gutenberg’s own lines around a book, but not Johannes Gutenberg', () => {
+    expect(isForeignBlock('*** START OF THE PROJECT GUTENBERG EBOOK SATUKIRJA LAPSILLE ***', 'fi')).toBe(true);
+    expect(isForeignBlock('Other information and formats: www.gutenberg.org/ebooks/74758', 'fi')).toBe(true);
+    expect(isForeignBlock('Gutenberg erfand den Buchdruck mit beweglichen Lettern.', 'de')).toBe(false);
+  });
+
   it('is Latin letters only in a book in another script', () => {
     expect(isForeignBlock('Produced by Rick Davis', 'ja')).toBe(true);
     expect(isForeignBlock('ある日の暮方の事である。一人の下人が', 'ja')).toBe(false);

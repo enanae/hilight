@@ -16,6 +16,9 @@ const SHAPES = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  // Where the words are kept (motion round 12): a phone or tablet, and a laptop.
+  'device-phone': <path d="M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3zM10.75 18h2.5" />,
+  'device-computer': <path d="M6.5 5h11A1.5 1.5 0 0 1 19 6.5V15H5V6.5A1.5 1.5 0 0 1 6.5 5zM3 15h18v1.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   // Lines of text with a check: every word of the chapter marked known.
   'mark-known': <path d="M3.5 6h13M3.5 10.5h13M3.5 15h6M12.5 17l2.75 2.75L20.5 14" />,
   // A word boxed in a line of text and an arrow on to the next: words one at a time.

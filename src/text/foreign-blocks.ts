@@ -14,6 +14,8 @@ const ONLY_ENGLISH = new Set(
 );
 
 const WORD = /[\p{L}\p{M}'’]+/gu;
+/** Project Gutenberg by name or address, never Johannes Gutenberg in a German book about printing. */
+const GUTENBERG = /project gutenberg|gutenberg\.org/iu;
 
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
@@ -34,6 +36,9 @@ export function isForeignBlock(text: string, language: string): boolean {
     return letters.length > 0 && letters.every((char) => LATIN.test(char));
   }
   if (code === 'en') return false;
+  // Project Gutenberg's own lines around a book (its title line, "*** START OF THE PROJECT GUTENBERG EBOOK …",
+  // "Other information and formats: www.gutenberg.org…") are always English, but have too few little words to tell.
+  if (GUTENBERG.test(text)) return true;
   // Little words of English that no other language here shares: a block full of them is English.
   const words = text.match(WORD) ?? [];
   if (words.length < MIN_WORDS) return false;

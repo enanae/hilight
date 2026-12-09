@@ -18,9 +18,10 @@ import { chineseAnalyser, parseHanziTable } from '../src/text/analysers/chinese'
 import { bookNames, commonCharacters } from '../src/text/analysers/chinese-names';
 import { chineseWords, loadChineseWords, setBookNames } from '../src/text/analysers/chinese-words';
 import hanziTable from '../src/text/analysers/hanzi-table';
-import { isForeignBlock } from '../src/text/foreign-blocks';
+import { withoutCjkLineBreaks } from '../src/epub/cjk-line-breaks';
+import { tokenizeBlock } from '../src/text/book-text';
 import { loadThaiWords } from '../src/text/thai-words';
-import { isVocabulary, setAnalyser, tokenize, wordKey, type Analyser } from '../src/text/tokenizer';
+import { isVocabulary, setAnalyser, wordKey, type Analyser, type Token } from '../src/text/tokenizer';
 
 export interface BookWord {
   word: string;
@@ -30,12 +31,15 @@ export interface BookWord {
 
 /** The book's text, a paragraph a line. */
 export function bookText(language: string): string {
+  // A plain text file in place of the starter book, a paragraph a line (Thai has no starter book).
+  if (process.env.BOOK_TEXT) return readFileSync(process.env.BOOK_TEXT, 'utf8');
   const path = `public/starters/${language}.epub`;
   const files = execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' })
     .split('\n')
     .filter((f) => /\.x?html?$/iu.test(f));
   return files
-    .map((f) => execFileSync('unzip', ['-p', path, f], { encoding: 'utf8', maxBuffer: 1 << 28 }))
+    // As the app does on opening a book: a printed edition's line break inside a word goes (cjk-line-breaks.ts).
+    .map((f) => withoutCjkLineBreaks(execFileSync('unzip', ['-p', path, f], { encoding: 'utf8', maxBuffer: 1 << 28 })))
     .join('\n')
     .replace(/<\/(?:p|div|h\d|li)>/giu, '\n')
     .replace(/<[^>]+>/gu, '')
@@ -79,11 +83,20 @@ async function analyserFor(language: string, paragraphs: readonly string[]): Pro
 export async function bookWords(language: string): Promise<BookWord[]> {
   const paragraphs = bookText(language)
     .split(/\n+/u)
-    // Gutenberg's English credits and licence, which the app passes over too (foreign-blocks.ts).
-    .filter((paragraph) => paragraph.trim() && !isForeignBlock(paragraph, language));
+    .filter((paragraph) => paragraph.trim());
   setAnalyser(language, await analyserFor(language, paragraphs));
   return paragraphs
-    .flatMap((paragraph) => tokenize(paragraph, language))
+    // As the reader does: English credits, web addresses, Roman numerals and the like are not words (book-text.ts).
+    .flatMap((paragraph) => tokenizeBlock(paragraph, language))
     .filter((token) => isVocabulary(token) && /\p{L}/u.test(token.text))
     .map((token) => ({ word: wordKey(token, language), wordClass: token.wordClass }));
+}
+
+/** A starter book's tokens, a paragraph at a time, as the reader shows them (words and the gaps between). */
+export async function bookTokens(language: string): Promise<Token[][]> {
+  const paragraphs = bookText(language)
+    .split(/\n+/u)
+    .filter((paragraph) => paragraph.trim());
+  setAnalyser(language, await analyserFor(language, paragraphs));
+  return paragraphs.map((paragraph) => tokenizeBlock(paragraph, language));
 }

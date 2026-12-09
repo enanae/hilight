@@ -27,6 +27,8 @@ describe('Chinese words split by how often they are used (first-page check, 8 De
     expect(split('河馬傷心地說')).toEqual(['河馬', '傷心', '地', '說']);
     expect(split('她不小心踩到了兔子的腳')).toContain('了');
     expect(split('他對火說')).toEqual(['他', '對', '火', '說']);
+    // CC-CEDICT's oath 奶奶的 "damn it" is grandma's bananas in a story (word splitting check, 9 Dec).
+    expect(split('奶奶的香蕉')).toEqual(['奶奶', '的', '香蕉']);
     expect(split('兔子找到了火')).toEqual(['兔子', '找到', '了', '火']);
   });
 

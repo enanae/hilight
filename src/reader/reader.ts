@@ -11,9 +11,8 @@ import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/s
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
-import { tokenizeBlock } from '../text/book-text';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
-import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
+import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
@@ -21,16 +20,18 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
-import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
+import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { appText, createSectionView, partEndBox, type SectionView } from './section-view';
+import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
-import { stopsAt, wordOnAdjacentLine } from './word-stops';
+import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
+import { createSectionSearch } from './section-search';
+import { createPageMeasure } from './page-measure';
+import { showsSpread, watchScreenShape } from './screen-shape';
 import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
-import { readStored, writeStored } from '../storage';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
@@ -334,8 +335,6 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
-/** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (style.css). */
-const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-foot.ts
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
@@ -350,15 +349,6 @@ const FOUND_CLASS = 'hl-found';
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
-/**
- * Once text this many screens long is measured at a layout, the measure of charsPerScreen stays while the layout
- * does: a page is then the same length in every chapter, and Contents' counts do not change from one visit to the next.
- */
-const SETTLED_SCREENS = 6;
-/** Where the settled measure of charsPerScreen is stored, for the book and layout it was taken at (see keepMeasure). */
-const PAGE_MEASURE_KEY = 'hilight-page-measure';
-/** A book, as told apart from others when stored. */
-const bookKey = (b: Book): string => `${b.title}\u0000${b.author}\u0000${b.sectionCount}`;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
@@ -438,15 +428,6 @@ function noCounts(levels: LevelConfig): WordCounts {
   return Object.fromEntries(levels.map((level) => [level.id, 0]));
 }
 
-function tocSize(items: TocItem[]): number {
-  return items.reduce((n, item) => n + 1 + tocSize(item.children), 0);
-}
-
-/**
- * What to call a spine section in the interface. A table of contents with
- * fewer entries than a fifth of the sections means the sections are not
- * chapters (a scanned book with one section per printed page, for example).
- */
 /**
  * Runs the text right to left when the book's language is written so. Many Arabic books set no direction of their
  * own (the browser would then lay them out left to right); a section's own dir="ltr" or dir="rtl" still wins.
@@ -456,9 +437,7 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
   else content.removeAttribute('dir');
 }
 
-export function sectionNoun(book: Book | null): 'chapter' | 'section' {
-  return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
-}
+export { sectionNoun };
 
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
@@ -508,8 +487,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
-  /** Per section of the open book: whether it has anything to read or look at. */
-  let hasContentCache = new Map<number, Promise<boolean>>();
+  /** Finds the chapters to go to: those with words or pictures, those with a word to stop at. */
+  const search = createSectionSearch(() => book.value, () => language, vocabulary);
+  /** Previous, Next and Go on around the text, the chapter start's line and the part ends. */
+  const chapterRows = createChapterRows({ frame: () => mounted, book: () => book.value, sectionIndex: () => sectionIndex.value, vertical: () => vertical.value, rtl: () => rtl.value, search });
   /** Characters of text per section of the open book, once measured; the measuring in progress. */
   const sectionLengths = signal<readonly number[] | null>(null);
   let measuring: AbortController | null = null;
@@ -528,8 +509,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
   let releasePlace: (() => void) | null = null;
-  /** The measure of charsPerScreen kept (see keepMeasure): for a book, at a layout, over so many screens of text. */
-  let measure: { book: Book; layout: string; perScreen: number; screens: number } | null = null;
+  /** The measure of charsPerScreen kept for the open book at the layout on screen. */
+  const pageMeasure = createPageMeasure(() => book.value, () => (mounted ? layoutNow() : null));
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -622,56 +603,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     releasePlace = release;
   }
 
-  function hasContent(b: Book, index: number): Promise<boolean> {
-    let result = hasContentCache.get(index);
-    if (!result) {
-      const locale = language;
-      result = b.textBlocks(index).then(async (blocks) => {
-        if (blocks.some((block) => tokenizeBlock(block, locale).some((t) => t.isWord))) return true;
-        // A page that is only a picture (a cover, a photo, a map) is worth stopping at.
-        return /<(img|image|svg)\b/i.test((await b.section(index)).html);
-      });
-      hasContentCache.set(index, result);
-    }
-    return result;
-  }
-
-  /** The first section with words or pictures from index `from` on, in direction dir, or null. */
-  async function sectionWithWords(from: number, dir: 1 | -1): Promise<number | null> {
-    const b = book.value;
-    if (!b) return null;
-    for (let i = from; i >= 0 && i < b.sectionCount; i += dir) {
-      if (await hasContent(b, i)) return i;
-    }
-    return null;
-  }
-
-  /** Whether a section has a word the word-by-word mode stops at; found on an inert copy, so that nothing on screen changes. */
-  async function hasStop(b: Book, index: number, includeKnown: boolean): Promise<boolean> {
-    const lang = language;
-    const copy = document.implementation.createHTMLDocument('').createElement('div');
-    copy.innerHTML = (await b.section(index)).html;
-    let found = false;
-    for (const run of wordRuns(copy)) {
-      markRun(run, lang, (word) => vocabulary.level(lang, word), (span) => {
-        if (stopsAt(span, includeKnown)) found = true;
-      });
-      if (found) return true;
-    }
-    return false;
-  }
-
-  /** The first section from index `from` on, in direction dir, with a word to stop at, or null. */
-  async function sectionWithStop(from: number, dir: 1 | -1, includeKnown: boolean): Promise<number | null> {
-    const b = book.value;
-    let index = await sectionWithWords(from, dir);
-    while (b && index !== null) {
-      if (await hasStop(b, index, includeKnown)) return index;
-      index = await sectionWithWords(index + dir, dir);
-    }
-    return null;
-  }
-
   /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */
   async function show(target: number | null | Promise<number | null>, arrival: Arrival): Promise<boolean> {
     const b = book.value;
@@ -740,45 +671,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!mounted) return '';
     const style = getComputedStyle(mounted.view.content);
     return [mounted.scroller.clientWidth, mounted.scroller.clientHeight, style.fontSize, style.lineHeight, style.fontFamily, vertical.value].join('|');
-  }
-
-  /**
-   * Keep a measure of charsPerScreen, over so many screens of text: the first at a layout, then a longer one until one
-   * is SETTLED_SCREENS long. Measured on each chapter shown, the pages of every chapter in Contents changed with the
-   * chapter on screen (R21 graham-9, stefan-7, inspect-3). A settled one is stored, so the pages stay when the app is
-   * opened again (R21 hana-1).
-   */
-  function keepMeasure(perScreen: number, screens: number): void {
-    const b = book.value;
-    if (!b) return;
-    const layout = layoutNow();
-    const kept = keptMeasure();
-    if (kept && kept.book === b && kept.layout === layout && (kept.screens >= SETTLED_SCREENS || screens <= kept.screens)) return;
-    measure = { book: b, layout, perScreen, screens };
-    if (screens >= SETTLED_SCREENS) writeStored(PAGE_MEASURE_KEY, JSON.stringify({ book: bookKey(b), layout, perScreen, screens }));
-  }
-
-  /** The measure kept for the book and layout on screen: the one stored when this one is for another; else the last. */
-  function keptMeasure(): typeof measure {
-    const b = book.value;
-    if (!b || !mounted) return measure;
-    const layout = layoutNow();
-    if (measure && measure.book === b && measure.layout === layout) return measure;
-    try {
-      const saved = JSON.parse(readStored(PAGE_MEASURE_KEY) ?? 'null') as { book?: unknown; layout?: unknown; perScreen?: unknown; screens?: unknown } | null;
-      if (saved && saved.book === bookKey(b) && saved.layout === layout && typeof saved.perScreen === 'number' && saved.perScreen > 0 && typeof saved.screens === 'number') {
-        measure = { book: b, layout, perScreen: saved.perScreen, screens: saved.screens };
-      }
-    } catch {
-      // Not a measure: one is taken again.
-    }
-    return measure;
-  }
-
-  /** Whether the measure kept is settled for the book and layout on screen: then nothing is measured again. */
-  function settled(): boolean {
-    const kept = keptMeasure();
-    return kept !== null && kept.book === book.value && kept.screens >= SETTLED_SCREENS && kept.layout === layoutNow();
   }
 
   /**
@@ -876,7 +768,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       ...(inFocus && { inFocus }),
       onPage: () => updateProgress(),
       // Wider than a phone, two pages side by side (story VR11).
-      spread: () => !(typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches),
+      spread: showsSpread,
     });
   }
 
@@ -1319,7 +1211,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function stopFrom(first: number, dir: 1 | -1, includeKnown: boolean): { span: HTMLElement; label: string | null } | null {
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
       const spans = partSpans(i);
-      const span = (dir === 1 ? spans : [...spans].reverse()).find((s) => stopsAt(s, includeKnown));
+      const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, includeKnown);
       if (span) return { span, label: words.parts[i]?.label ?? null };
     }
     return null;
@@ -1436,80 +1328,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
   }
 
-  /**
-   * Show Previous / Next above the text when a section with words lies in their direction, and
-   * "Go on to …" below it when one lies ahead (at the book's end the row goes: the end of the
-   * book is said in its place).
-   */
-  async function showBanners(): Promise<void> {
-    if (!mounted) return;
-    const { start, end, startNext } = mounted;
-    hideBanners();
-    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
-    const index = sectionIndex.value;
-    mounted.endOffer?.show(index);
-    mounted.startNote?.show(index);
-    placeStartNote();
-    placePartEnds(index);
-    const b = book.value;
-    const noun = sectionNoun(b);
-    // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
-    const backward = vertical.value || rtl.value;
-    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl.value ? 'rtl' : 'ltr');
-    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
-    startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    end.textContent = goOnLabel(b, null, noun, backward);
-    const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
-    if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    end.textContent = goOnLabel(b, next, noun, backward);
-    start.hidden = previous === null;
-    end.hidden = startNext.hidden = next === null;
-    if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
-    if (end.parentElement) end.parentElement.hidden = next === null;
-  }
-
-  /** The part-end boxes in the shown section's text. */
-  let partEnds: HTMLElement[] = [];
   /** The box above the first paragraph (showLead), while it is there. */
   let lead: { host: HTMLElement; remove: () => void } | null = null;
   function clearLead(): void {
     lead?.remove();
   }
 
-  /** Take the part-end boxes out of the text (chapter-marks.ts). */
-  function clearPartEnds(): void {
-    clearPartEndBoxes(partEnds, mounted?.endOffer);
-    partEnds = [];
+  function showBanners(): Promise<void> {
+    // As hideBanners: a block above the first paragraph whose section went is taken with it.
+    if (mounted && !lead?.host.isConnected) clearLead();
+    return chapterRows.show();
   }
 
-  function placeStartNote(): void {
-    const row = mounted?.startNote?.row;
-    if (mounted && row) placeStartNoteIn(mounted.view.content, row);
-  }
-
-  function placePartEnds(index: number): void {
-    clearPartEnds();
-    const offer = mounted?.endOffer;
-    const b = book.value;
-    if (mounted && offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
-  }
-
-  /**
-   * Hide the three buttons. While a section loads their rows keep their room (a hidden button is
-   * only invisible, see book-theme.css), so the text does not shift under a restored position
-   * when the buttons appear; with no book open the rows go too.
-   */
+  /** Hide the chapter rows (chapter-rows.ts); with `rows`, no book is open and the rows go too. */
   function hideBanners(rows = false): void {
     if (!mounted) return;
-    const { start, end, startNext } = mounted;
-    for (const button of [start, end, startNext]) {
-      button.hidden = true;
-      button.removeAttribute('aria-busy');
-      if (button.parentElement) button.parentElement.hidden = rows;
-    }
-    mounted.endOffer?.show(null);
-    mounted.startNote?.show(null);
-    clearPartEnds();
+    chapterRows.hide(rows);
     // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
     // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
     if (rows || !lead?.host.isConnected) clearLead();
@@ -1591,22 +1425,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
   }
 
-  /** onClick is given where the button was on screen when pressed (see keepOnScreen). */
-  function banner(doc: Document, className: string, onClick: (pressed: { keep: HTMLElement; line: number }) => void): HTMLElement {
-    // The app's words, in its direction and language (appText); the row they sit in runs the way the book's pages go.
-    const button = appText(doc.createElement('button'));
-    button.type = 'button';
-    button.classList.add('hl-banner', className);
-    button.hidden = true;
-    // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
-    button.tabIndex = -1;
-    button.addEventListener('click', () => {
-      // Shown as pressed until the section it leads to is shown (showBanners hides it then).
-      button.setAttribute('aria-busy', 'true');
-      onClick({ keep: button, line: lineOfButton(button) });
-    });
-    return button;
-  }
 
   /**
    * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
@@ -1635,7 +1453,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    */
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
-    const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
+    const loading = show(search.withWords(sectionIndex.value + dir, dir), arrival).then(() => {});
     stepping = loading;
     const done = () => {
       if (stepping === loading) stepping = null;
@@ -1661,34 +1479,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     mount({ scroller, host }) {
       const view = createSectionView(host);
-      const doc = host.ownerDocument;
       // A pressed button stays under the finger, so that it can be pressed again (see keepOnScreen); except
       // "Go on to …" under the text, which opens the next chapter at its start, to be read from there.
-      const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
-      const end = banner(doc, 'hl-end-banner', () => void readOn(() => reader.nextSection()));
-      // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
       // Next goes to the next contents entry: the next part of this section when it has one, else the next section.
-      const startNext = banner(doc, 'hl-start-next', (pressed) => {
-        // Within the section no new section is shown to end the pressed look: it ends here.
-        if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
-        else void step(1, pressed);
+      const rows = buildChapterRows(host, view, {
+        vertical: () => vertical.value,
+        onPrevious: (pressed) => void step(-1, pressed),
+        onNext: (pressed) => {
+          // Within the section no new section is shown to end the pressed look: it ends here.
+          if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
+          else void step(1, pressed);
+        },
+        onGoOn: () => void readOn(() => reader.nextSection()),
+        chapterEnd,
+        chapterStart,
       });
-      const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
-        const div = doc.createElement('div');
-        div.className = `hl-banner-row ${className}`;
-        div.hidden = true;
-        div.append(...buttons);
-        return div;
-      };
-      // The rows' places are kept (book-theme.css): the bottom one at the screen's bottom edge under a short section.
-      host.dataset.chapterRows = '';
-      view.content.before(row('hl-banner-row-start', start, startNext));
-      const endRow = row('hl-banner-row-end', end);
-      view.content.after(endRow);
-      const endOffer = chapterEnd?.(doc) ?? null;
-      if (endOffer) endRow.before(endOffer.row);
-      const startNote = chapterStart?.(doc) ?? null;
-      mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
+      const { start, end } = rows;
+      mounted = { scroller, host, view, ...rows };
 
       const stopPreview = clickMovesOn ? previewNextLevel(view.content, clickMovesOn, (span) => {
         const now = Number(span.dataset.level) || 0;
@@ -1714,21 +1521,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
-      // A phone turned on its side, or a window made wider, shows two pages side by side; narrower, one (VR7, VR11).
-      const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
-      const onScreenChange = () => pages?.measure();
-      pagedScreen?.addEventListener?.('change', onScreenChange);
-      // A section shown while the reading screen was hidden gets its pages once the screen shows.
-      const shownAgain = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
+      // pages once the screen shows.
+      const stopPagedScreen = watchScreenShape(scroller, () => pages?.measure(), () => {
         if (pages || !vertical.value) return;
         applyPages();
         (pages as VerticalPages | null)?.measure();
       });
-      shownAgain?.observe(scroller);
-      const stopPagedScreen = () => {
-        pagedScreen?.removeEventListener?.('change', onScreenChange);
-        shownAgain?.disconnect();
-      };
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),
@@ -1781,13 +1580,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         busy.value = true;
       });
       language = newLanguage;
-      hasContentCache = new Map();
+      search.forget();
       lastTapped = null;
       measuring?.abort();
       measuring = null;
       sectionLengths.value = null;
       if (at) await showPlace(at);
-      else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
+      else await show(search.withWords(0, 1).then((index) => index ?? 0), 'top');
       // Measured after the book is shown, so that the first section is not kept waiting.
       if (book.value === newBook && !sectionLengths.value && !measuring) measureText(newBook);
     },
@@ -1819,7 +1618,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     setLanguage(newLanguage) {
       language = newLanguage;
-      hasContentCache = new Map();
+      search.forget();
       if (!mounted || !shown) return;
       // The spans are replaced, so a remembered tap would point at nothing.
       lastTapped = null;
@@ -1961,15 +1760,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (pages && mounted && shown && !busy.value && !marking.value) {
         const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
         const { of } = pages.place();
-        if (chars > 0 && of >= MEASURED_SCREENS) keepMeasure(chars / of, of);
-        return keptMeasure()?.perScreen ?? null;
+        if (chars > 0 && of >= MEASURED_SCREENS) pageMeasure.keep(chars / of, of);
+        return pageMeasure.kept()?.perScreen ?? null;
       }
       if (vertical.value) return null;
-      if (!mounted || !shown || busy.value || marking.value || settled()) return keptMeasure()?.perScreen ?? null;
+      if (!mounted || !shown || busy.value || marking.value || pageMeasure.settled()) return pageMeasure.kept()?.perScreen ?? null;
       const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
       const total = markedOffsets()?.total ?? 0;
       const screen = mounted.scroller.getBoundingClientRect().height;
-      if (chars <= 0 || total <= 0 || screen <= 0) return keptMeasure()?.perScreen ?? null;
+      if (chars <= 0 || total <= 0 || screen <= 0) return pageMeasure.kept()?.perScreen ?? null;
       // Measured on the paragraphs drawn (guessed-text.ts); on the whole text drawn in a book with its text in no paragraphs.
       const { content } = mounted.view;
       const text = paragraphText(content);
@@ -1977,8 +1776,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
       const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
       // A short section's headings and white space make too large a share of it to measure the text by.
-      if (drawnChars > 0 && screens >= MEASURED_SCREENS) keepMeasure((drawnChars * chars) / total / screens, screens);
-      return keptMeasure()?.perScreen ?? null;
+      if (drawnChars > 0 && screens >= MEASURED_SCREENS) pageMeasure.keep((drawnChars * chars) / total / screens, screens);
+      return pageMeasure.kept()?.perScreen ?? null;
     },
 
     screensLeft() {
@@ -2096,11 +1895,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (tapped) return { span: tapped, onScreen: true };
       const first = firstVisibleWord(words.spans);
       const from = first ? words.spans.indexOf(first) : 0;
-      for (let i = Math.max(0, from); i < words.spans.length; i++) {
-        const span = words.spans[i]!;
-        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
-      }
-      return null;
+      const span = stopIn(words.spans, Math.max(0, from), 1, includeKnown);
+      return span ? { span, onScreen: onScreen(span) } : null;
     },
 
     endControls(onScreen = false) {
@@ -2117,12 +1913,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       settle();
       const around = partAround(from);
       if (!around) return null;
-      const { spans, at } = around;
-      for (let i = at + dir; i >= 0 && i < spans.length; i += dir) {
-        const span = spans[i]!;
-        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
-      }
-      return null;
+      const span = stopIn(around.spans, around.at + dir, dir, includeKnown);
+      return span ? { span, onScreen: onScreen(span) } : null;
     },
 
     wordOnLine(from, dir, includeKnown = false) {
@@ -2140,7 +1932,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const inSection = stopFrom(around.part + dir, dir, includeKnown);
       if (inSection) return inSection;
       // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
-      const target = sectionWithStop(sectionIndex.value + dir, dir, includeKnown);
+      const target = search.withStop(sectionIndex.value + dir, dir, includeKnown);
       const shownNow = await readOn(() => show(target, dir === 1 ? 'top' : 'bottom'));
       if (!shownNow || !mounted) return null;
       settle();

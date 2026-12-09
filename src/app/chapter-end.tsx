@@ -48,6 +48,7 @@ import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, reader } from './actions';
 import { Icon } from './components/Icon';
+import { keptHere } from './kept-here';
 import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
 import { quickMarksVersion } from '../vocab/quick-marks';
 import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
@@ -428,6 +429,11 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
+      {/* That what was marked is kept, and where (motion round 12, 2B): a tick and "Kept on this iPhone". */}
+      <p class="hl-end-kept">
+        <Icon name="check" size={18} />
+        {keptHere()}
+      </p>
       <div class="hl-diary-buttons">
         <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
       </div>

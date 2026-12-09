@@ -226,15 +226,6 @@
   margin-inline-start: auto;
 }
 
-.vb-band-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  /* The level's own colour at full strength: a tint as pale as the band's part would not show on the chip. */
-  background: var(--level-text);
-}
-
 /* --- Rows --- */
 .vb-row {
   border-bottom: 1px solid var(--border);
@@ -435,13 +426,6 @@
 /* Under the line that says why there is no definition. */
 .vb-refetch {
   margin: calc(-1 * var(--space-3)) 0 var(--space-6);
-}
-.vb-entry-note {
-  margin: var(--space-6) 0 0;
-  padding-inline-start: var(--space-5);
-  border-inline-start: 2px solid var(--border);
-  font: italic var(--text-lg) / 1.45 var(--font-book);
-  white-space: pre-wrap;
 }
 .vb-entry-section {
   margin-top: var(--space-8);
@@ -2130,4 +2114,26 @@
 .vt-level-total-where {
   font: 400 var(--text-sm) / 1.3 var(--font-book);
   color: var(--text-muted);
+}
+
+/* Where the words are kept (motion round 12, 1C): a soft row at the top of the list, the device drawn beside it. A tap
+   opens Backups and copies. It is a plain button in ink, not grey text, so it reads at a glance. */
+.vt-kept-here {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 2 * var(--space-6));
+  min-height: 44px;
+  margin: var(--space-3) var(--space-6) var(--space-2);
+  padding: 8px 12px;
+  border: 1px solid var(--border-faint);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: 400 var(--text-base) / 1.35 var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.vt-kept-here > .icon {
+  flex: none;
 }

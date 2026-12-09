@@ -88,6 +88,21 @@ describe('the form tables of story CH8, as built', () => {
     ['fi', 'olla', 'verb', 'pres.3p', 'ovat'],
     ['hi', 'बोलना', 'verb', 'hab.f.pl', 'बोलतीं'],
     ['hi', 'लड़का', 'noun', 'obl.pl', 'लड़कों'],
+    // Hindi pronouns (9 Dec): their cases, the -से form read by its ending, the genitive's feminine made from its masculine.
+    ['hi', 'वह', 'pron', 'erg.pl', 'उन्होंने'],
+    ['hi', 'वह', 'pron', 'se.sg', 'उससे'],
+    ['hi', 'मैं', 'pron', 'gen.i.sg', 'मेरी'],
+    ['hi', 'यह', 'pron', 'dir.pl', 'ये'],
+    ['hi', 'का', 'adj', 'dir.f.sg', 'की'],
+    ['hi', 'होना', 'verb', 'pres.3s', 'है'],
+    ['hi', 'होना', 'verb', 'past.f.sg', 'थी'],
+    // 9 Dec: Finnish se, joka and mikä decline as nouns do; Bokmål's commonest pronouns; possessives change as adjectives do.
+    ['fi', 'se', 'pron', 'gen.sg', 'sen'],
+    ['fi', 'joka', 'pron', 'gen.sg', 'jonka'],
+    ['fi', 'hän', 'pron', 'nom.pl', 'he'],
+    ['nb', 'jeg', 'pron', 'obj', 'meg'],
+    ['it', 'suo', 'adj', 'f.sg', 'sua'],
+    ['pt', 'meu', 'adj', 'f.sg', 'minha'],
     // Personal pronouns (9 Dec): each person's row of the pronoun table, named by its subject form.
     ['sv', 'han', 'pron', 'obj', 'honom'],
     ['sv', 'hon', 'pron', 'poss', 'hennes'],
