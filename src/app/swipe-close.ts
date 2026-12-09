@@ -34,6 +34,16 @@ function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boo
   return false;
 }
 
+/**
+ * Only a panel that shows its handle (the bar at its top) is swiped down. A place in the column beside the book, on a
+ * tablet as on a computer, has none: there a swipe down is a scroll, and closed Sort while its list was being
+ * scrolled on an iPad (R21, stefan-4).
+ */
+function showsHandle(root: HTMLElement): boolean {
+  const handle = root.querySelector(':scope > .frame-handle');
+  return handle !== null && getComputedStyle(handle).display !== 'none';
+}
+
 /** A form field takes a finger's moves for itself (a range slider, a text being selected). */
 function inField(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
@@ -71,6 +81,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   function onStart(event: TouchEvent): void {
     const touch = event.touches[0];
     press = null;
+    if (!showsHandle(root)) return;
     if (event.touches.length !== 1 || !touch || inField(event.target) || scrolledAwayFromTop(event.target, root)) return;
     press = { x: touch.clientX, y: touch.clientY, following: false, down: 0, speed: new FingerSpeed() };
     press.speed.add(touch.clientY, event.timeStamp);
