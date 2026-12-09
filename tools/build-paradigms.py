@@ -353,6 +353,113 @@ def first_table(forms):
 
 # ---- Languages -------------------------------------------------------------------------------------------------------
 
+# ---- Personal pronouns (9 Dec) -----------------------------------------------------------------------------------------
+# The most common words a book inflects are its pronouns (Swedish han, honom, hans; German er, ihn, ihm), and a reader
+# meeting "honom" wants to see it is a form of han. Wiktionary's pronoun pages carry the table of every person, so
+# each person's forms become one table, named by its subject form. A page that lists only its own forms (Finnish
+# hän, English he: him, his) becomes the table of the page's word.
+
+# What tells two persons' rows apart in a page's table.
+PERSON_TAGS = {'first-person', 'second-person', 'third-person', 'singular', 'plural', 'masculine', 'feminine', 'neuter',
+               'common-gender', 'gender-neutral', 'virile', 'nonvirile'}
+# Never a row of its own: forms that are not the plain personal pronoun.
+PRONOUN_SKIP = {'reflexive', 'neologism', 'informal', 'unstressed', 'enclitic', 'proclitic', 'clitic', 'emphatic', 'predicative',
+                'formal', 'error-unrecognized-form', 'archaic', 'dialectal', 'colloquial', 'pronunciation-spelling', 'romanization'}
+SUBJECT = [{'nominative'}, {'subjective'}]
+OBJECT = [{'oblique'}, {'objective'}, {'accusative'}]
+POSSESSIVE = [{'possessive', 'possessed-common'}, {'possessive'}, {'genitive'}]
+SUBJECT_OBJECT_POSSESSIVE = [Cell('subj', SUBJECT), Cell('obj', OBJECT, {'possessive'}), Cell('poss', POSSESSIVE)]
+SLAVIC_CASES = [('nom', 'nominative'), ('gen', 'genitive'), ('dat', 'dative'), ('acc', 'accusative'), ('ins', 'instrumental')]
+RU_PRONOUN = [Cell(c, {t}, {'possessive'}) for c, t in SLAVIC_CASES] + [Cell('prep', [{'prepositional'}, {'locative'}], {'possessive'})]
+PL_PRONOUN = [Cell(c, {t}, {'possessive'}) for c, t in SLAVIC_CASES + [('loc', 'locative')]]
+PRONOUNS = {
+    'sv': SUBJECT_OBJECT_POSSESSIVE, 'da': SUBJECT_OBJECT_POSSESSIVE, 'nb': SUBJECT_OBJECT_POSSESSIVE,
+    # English is left out: its export's pronoun pages give tables for we and she but none for I or he.
+    'nl': SUBJECT_OBJECT_POSSESSIVE,
+    'de': [Cell(c, {t}, {'possessive'}) for c, t in [('nom', 'nominative'), ('acc', 'accusative'), ('dat', 'dative'), ('gen', 'genitive')]],
+    'ru': RU_PRONOUN, 'pl': PL_PRONOUN,
+}
+
+
+# Senses that are not the plain personal pronoun of a modern book (Russian онъ, pre-1918; German sier, a neologism).
+NOT_PERSONAL = {'alt-of', 'form-of', 'obsolete', 'archaic', 'dated', 'rare', 'nonstandard', 'neologism', 'dialectal',
+                'idiomatic', 'demonstrative', 'possessive', 'humorous'}
+PERSONAL_GLOSS = re.compile(r"^(I|me|you|he|him|she|her|it|we|us|they|them)\b")
+
+
+def is_personal(d):
+    """A personal pronoun's page: Wiktionary files it as one, tags its forms "personal", or glosses it "he", "she"...
+    Other pronouns are left out (German dieser, der): their rows are genders, which would make "dem" a form of two words."""
+    senses = d.get('senses', [])
+    if all(set(x.get('tags') or []) & NOT_PERSONAL or x.get('form_of') or x.get('alt_of')
+           or re.search(r'possessive|demonstrative|spelling of', ' '.join(x.get('glosses', []))) for x in senses):
+        return False
+    listed = [c for x in senses for c in x.get('categories', [])] + d.get('categories', [])
+    names = {c.get('name', '') if isinstance(c, dict) else c for c in listed}
+    if f"{d.get('lang', '')} personal pronouns" in names: return True
+    if any('personal' in (f.get('tags') or []) for f in d.get('forms', [])): return True
+    glosses = [g for x in d.get('senses', []) for g in x.get('glosses', [])]
+    return bool(glosses) and PERSONAL_GLOSS.match(glosses[0]) is not None
+
+
+def script(text):
+    """The script of a word's first letter, as Unicode names it (LATIN, CYRILLIC)."""
+    return unicodedata.name(text[0], '').split(' ')[0]
+
+
+def fits(cell, tags):
+    return any(need <= tags for need in cell.needs) and not (tags & cell.skip)
+
+
+def pronoun_rows(code, d, norm):
+    """A pronoun page's tables: (subject form, cells) for each person its table holds, else for the page's own word.
+    A form belongs to a person when its person tags hold the person's (Russian его, "masculine neuter", is the genitive of
+    он and of оно); persons whose tags are alike (Russian я and мы, both "first-person") pair up in page order.
+    Finnish takes the noun's cells (its pronouns decline as nouns do), for the page's own word."""
+    cells = FI_NOUN if code == 'fi' else PRONOUNS.get(code)
+    if not cells or not is_personal(d): return []
+    word = norm(d['word'])
+    forms = []
+    for f in d.get('forms', []):
+        tags = set(f.get('tags') or [])
+        form = norm(f.get('form') or '')
+        if not form or not usable(form) or tags & SKIP_ALWAYS or tags & PRONOUN_SKIP: continue
+        # A table's transliteration line (Russian "menja") is not tagged as one: a form in another script is left out.
+        if script(form) != script(word): continue
+        # Russian spellings from before 1918 (онъ, онѣ) are not a modern book's.
+        if code == 'ru' and (re.search('[ѣіѳѵ]', form) or form.endswith('ъ')): continue
+        forms.append((form, tags, frozenset(tags & PERSON_TAGS) if code != 'fi' else frozenset()))
+    if code == 'fi':
+        found = [cell.find(word, [(f, t) for f, t, _ in forms]) for cell in cells]
+        if found[0] is None: found[0] = word
+        return [(word, found)] if sum(1 for c in found if c is not None) >= 2 else []
+    subjects = [(f, p) for f, t, p in forms if p and fits(cells[0], t)]
+    named = {p for _, p in subjects}
+    if not subjects:
+        # A page that names another subject form (Danish dem: de) is a form's page; the subject's page has the table.
+        if any(fits(cells[0], t) and f != word for f, t, _ in forms): return []
+        found = [word] + [cell.find(word, [(f, t) for f, t, _ in forms]) for cell in cells[1:]]
+        return [(word, found)] if sum(1 for c in found if c is not None) >= 2 else []
+    rows = []
+    for i, (subject, person) in enumerate(subjects):
+        alike = [s for s in subjects[:i] if s[1] == person]
+        nth = len(alike)
+        found = [subject]
+        for cell in cells[1:]:
+            same = [f for f, t, p in forms if p == person and fits(cell, t)]
+            # A form of a wider person (его: masculine and neuter) is his only where no person is named by its tags exactly.
+            wider = [f for f, t, p in forms if p > person and p not in named and fits(cell, t)]
+            twins = sum(1 for s in subjects if s[1] == person)
+            # Twins pair up only when each has one form: with a second spelling in the list (мной, мною) the order no longer
+            # tells whose is whose, and an empty cell is better than a wrong one.
+            if twins == 1 and same: found.append(same[0])
+            elif twins > 1 and len(same) == twins: found.append(same[nth])
+            elif wider: found.append(wider[0])
+            else: found.append(None)
+        if sum(1 for c in found if c is not None) >= 2: rows.append((subject, found))
+    return rows
+
+
 class Lang:
     """A language's tables, and how many cells a verb must fill to be kept (a page with only its head line is not a table)."""
 
@@ -509,12 +616,16 @@ def main():
     lang = LANGS[code]
     kinds = lang.kinds
     norm = normaliser(lang)
-    entries, senses = {}, {}
+    entries, senses, pronouns = {}, {}, {}
     for line in sys.stdin:
         try: d = json.loads(line)
         except ValueError: continue
         kind = d.get('pos')
         if code == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
+        if kind == 'pron':
+            if d.get('word'):
+                for lemma, cells in pronoun_rows(code, d, norm): pronouns.setdefault(lemma, cells)
+            continue
         if kind not in kinds or not d.get('word'): continue
         word = norm(d['word'])
         if ' ' in word or '-' in word: continue
@@ -540,6 +651,8 @@ def main():
         senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
         if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
     if code not in ('es', 'ko'): entries = main_kinds(entries, senses, lang.min_senses)
+    for lemma, cells in pronouns.items(): entries[(lemma, 'pron')] = (cells, None)
+    if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else PRONOUNS[code]}
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]
     for (word, kind), (cells, gender) in sorted(entries.items()):
         out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))

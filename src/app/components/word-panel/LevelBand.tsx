@@ -23,7 +23,7 @@ import { language, levels } from '../../state';
 import { reader } from '../../actions';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
-import { hasDefaultLevels, LEVEL_PURPOSE } from '../../level-purpose';
+import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
 /** More levels than this and the band takes two rows of three. */
 const ONE_ROW_MOST = 4;
@@ -143,16 +143,16 @@ export function LevelBand({
  * The chosen level's name, and with the app's own levels what it is for: "Unknown · New to you". Under the level row,
  * or at the end of the low word panel's button row, right above the levels (word panel focus group, 9 Dec).
  */
-export function ChosenLevelName({ current, class: className }: { current: number | null; class: string }) {
+export function ChosenLevelName({ current, class: className, short = false }: { current: number | null; class: string; short?: boolean }) {
   const chosen = current === null ? null : displayLevel(levels.value, current);
   const chosenLevel = shownLevels.value.find((level) => level.id === chosen) ?? null;
-  const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
+  const purpose = hasDefaultLevels(levels.value) ? (short ? LEVEL_PURPOSE_SHORT : LEVEL_PURPOSE) : null;
   return (
     <p class={className} aria-hidden="true">
       {chosenLevel ? (
         <>
           <b>{chosenLevel.name}</b>
-          {purpose?.[chosenLevel.id] && <span>{` · ${purpose[chosenLevel.id]}`}</span>}
+          {purpose?.[chosenLevel.id] && <span>{short ? purpose[chosenLevel.id] : ` · ${purpose[chosenLevel.id]}`}</span>}
         </>
       ) : (
         '\u00a0'

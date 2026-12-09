@@ -210,11 +210,32 @@ export interface SortItem extends Candidate {
   /** Where it is met in the book, 0 to 1, for the strip; and where the reader is. */
   places: number[];
   readTo: number | null;
+  /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar (R21 C). */
+  at?: number;
+  /**
+   * A sentence for each stretch of the bar where the word is met, in reading order, so that a finger along the bar
+   * reads the word in other places (R21 C). Sorts kept from before have none: their bar shows, and does not follow.
+   */
+  samples?: PlaceSample[];
   /**
    * The card's heading when it differs from the key: a name keeps its capital (Walter, not walter), and a form whose
    * dictionary form is known is headed with that form (miró: mirar), since the level is saved there.
    */
   shown?: string;
+}
+
+/** One place the word is met, with its sentence. */
+export interface PlaceSample {
+  at: number;
+  sentence: string;
+}
+
+/** The bar of where a word is met is cut into this many stretches: a tick for each stretch the word is met in. */
+export const BAR_STRETCHES = 40;
+
+/** The stretch of the bar a place falls in. */
+export function stretchOf(place: number): number {
+  return Math.min(Math.max(0, Math.floor(place * BAR_STRETCHES)), BAR_STRETCHES - 1);
 }
 
 /** The word as a card shows it. */

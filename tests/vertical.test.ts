@@ -128,6 +128,8 @@ describe('the reader with vertical text', () => {
     set: async () => [],
     importRows: async () => 0,
     exportRows: () => [],
+    apart: () => [],
+    matchForms: async () => {},
     subscribe: () => () => {},
   } satisfies Vocabulary;
 

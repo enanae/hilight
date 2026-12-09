@@ -88,6 +88,19 @@ describe('the form tables of story CH8, as built', () => {
     ['fi', 'olla', 'verb', 'pres.3p', 'ovat'],
     ['hi', 'बोलना', 'verb', 'hab.f.pl', 'बोलतीं'],
     ['hi', 'लड़का', 'noun', 'obl.pl', 'लड़कों'],
+    // Personal pronouns (9 Dec): each person's row of the pronoun table, named by its subject form.
+    ['sv', 'han', 'pron', 'obj', 'honom'],
+    ['sv', 'hon', 'pron', 'poss', 'hennes'],
+    ['da', 'han', 'pron', 'obj', 'ham'],
+    // Bokmål's own pages give no table for han, jeg or vi; hun has one.
+    ['nb', 'hun', 'pron', 'obj', 'henne'],
+    ['nl', 'hij', 'pron', 'obj', 'hem'],
+    ['de', 'er', 'pron', 'dat', 'ihm'],
+    ['de', 'ich', 'pron', 'acc', 'mich'],
+    ['ru', 'он', 'pron', 'dat', 'ему'],
+    ['ru', 'она', 'pron', 'prep', 'ней'],
+    ['pl', 'on', 'pron', 'dat', 'jemu'],
+    ['fi', 'hän', 'pron', 'all.sg', 'hänelle'],
   ];
 
   it.each(EXPECTED)('%s %s (%s): %s is %s', (language, word, kind, name, form) => {

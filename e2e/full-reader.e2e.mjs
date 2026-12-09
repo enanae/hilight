@@ -379,3 +379,43 @@ export const timeouts = Object.fromEntries(
     'laptopPlacesKeepTheBookWhereItWas',
   ].map((name) => [name, name === 'laptopScanEveryPlaceAtEverySize' ? 1_800_000 : 240_000]),
 );
+
+/**
+ * R21 design A (graham-5): after a restore, every old word said "Learning since 9 Dec, from the 7 Dec backup", as if
+ * the reader's November dates were gone. A word from a backup keeps its own date, and its line says that date and no
+ * backup (the restore is told once, in Backups).
+ */
+export async function laptopARestoredWordKeepsItsOwnDate(ctx) {
+  const page = await openFullReader(ctx, LAPTOP);
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  await openFirstWordPage(page);
+  const seen = await page.waitFor(
+    () => {
+      const head = document.querySelector('#vocab-panel .vt-word-head');
+      const word = head?.querySelector('.vt-word-word .level-mark')?.textContent;
+      return word ? { word, line: head.querySelector('.vt-word-marked-by')?.textContent ?? null } : null;
+    },
+    { message: "the word's page head" },
+  );
+  const own = await page.evaluate(
+    (word) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const request = open.result.transaction('words').objectStore('words').getAll();
+          request.onsuccess = () => {
+            const row = request.result.find((r) => r.language === 'es' && r.word === word);
+            open.result.close();
+            resolve(row?.changed ? new Date(row.changed).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null);
+          };
+        };
+      }),
+    seen.word,
+  );
+  assert.ok(own, `${seen.word} has a date of its own`);
+  assert.ok(seen.line, `${seen.word}: a line under the word`);
+  assert.ok(!/backup/i.test(seen.line), `no backup on the word: "${seen.line}"`);
+  assert.match(seen.line, new RegExp(` since ${own}\\.$`), `${seen.word}: its own date (${own})`);
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/restored-word-date.png`);
+}

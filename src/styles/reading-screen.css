@@ -1968,29 +1968,24 @@
 .word-panel-low-actions > .word-panel-low-fix {
   flex: none;
 }
-/* The chosen level's name at the row's end, right above the levels it names (focus group, 9 Dec). What the level is for
-   ("· New to you") goes to a second line, out of sight, when the row has no room for it; the name always shows. */
+/* The chosen level's name at the row's end, right above the levels it names (focus group, 9 Dec), and under it in
+   muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT): two lines in the buttons' height. */
 .word-panel-low-level {
-  /* Never narrower than the name: Translate the sentence gives way first, its words on two lines. */
-  flex: 1 1 0;
-  min-width: min-content;
+  flex: none;
+  margin-inline-start: auto;
   align-self: center;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  height: calc(1.3 * var(--text-sm));
-  margin: 0;
-  overflow: hidden;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-block: 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
-  line-height: 1.3;
+  line-height: 1.2;
+  text-align: end;
   white-space: nowrap;
 }
 .word-panel-low-level b {
   color: var(--text);
-}
-.word-panel-low-level span {
-  padding-inline-start: 0.3em;
 }
 /* In every other phone sheet (a phrase's, and the page a panel grows into) it has a line of its own above the levels, so
    that the levels stand where a word's low panel has them and stay under the finger as a panel grows (press in place). */

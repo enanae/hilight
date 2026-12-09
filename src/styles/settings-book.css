@@ -1856,26 +1856,97 @@ p.help-card-text {
   background: var(--paper);
 }
 
-/* "In practice, Learning words start at": the four steps in one row of equal cells, so a press (bold) moves nothing,
-   and Left out under them across the whole width (story CH7: five cells don't fit one row on a 375 px phone). Still
-   one joined track: pick one. A cell is never narrower than a step's name (on a 320 px phone "Recognise" ran out of
-   its cell); where the four don't fit one row (the phone's own larger text), they go on two. Equal wherever they fit. */
-.level-practice > .joined-row {
-  display: flex;
-  flex-wrap: wrap;
+/* "In practice, Learning words start at ◕ Choose" (R21 C): the five choices are their circles in one joined row of
+   equal cells (the steps' quarters as on the cards and the end's ladder, Left out an empty dashed circle), and the
+   sentence above ends with the chosen step's circle and name. */
+.level-practice > .book-switch-label {
+  margin: 0;
+}
+.level-practice-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 .level-practice > .joined-row > button {
-  flex: 1 1 0;
-  min-width: max-content;
   padding-inline: var(--space-1);
+}
+/* The circles take their cell's colour: the page's on the chosen (ink) cell. */
+.level-practice .step-ladder-circle {
+  color: inherit;
+}
+
+/* What the chosen step asks, with one of the reader's own words (StepSample.tsx): a small practice card, the
+   question on the left and the three answers, when the step has them, on the right. */
+.step-sample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--text);
+}
+.step-sample-front {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.step-sample-sentence {
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.step-sample-gap {
+  display: inline-block;
+  width: 2.6em;
+  height: 1em;
+  border-bottom: 1.5px solid var(--text-muted);
+  vertical-align: -0.2em;
+}
+.step-sample-meaning {
+  margin: 2px 0 0;
   font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.step-sample-asks {
+  margin: 0 0 2px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* Remember: the room where the meaning comes, empty. */
+.step-sample-room {
+  display: block;
+  width: 60%;
+  height: 0.6em;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+.step-sample-choices {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  max-width: 45%;
+}
+.step-sample-choice {
+  overflow: hidden;
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--control);
+  font-size: var(--text-sm);
+  text-align: center;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.level-practice > .joined-row > button:last-child {
-  flex-basis: 100%;
+.step-sample-choices.book-lang .step-sample-choice {
+  font-family: var(--book-lang-family, var(--font-book));
 }
-/* Left out's divider runs along its top, as in a joined column, not down its left edge. */
-.level-practice > .joined-row > button:last-child:not([aria-pressed='true']):not([aria-pressed='true'] + *) {
-  background-position: center top;
-  background-size: calc(100% - 2 * var(--space-5)) 1px;
+.step-sample-choice.right {
+  outline: 1.5px solid var(--known);
 }

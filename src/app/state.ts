@@ -787,9 +787,10 @@ export function stepTaken(when: number = now()): void {
 /**
  * Where a message about an action is shown, in the place the action happened (round A, story MA4), instead of a toast:
  * the chapter end's Mark the rest card, a row of Your books, the level list in Settings, a word's row in Vocabulary,
- * the What changed card, a word's Practice card, a choice in Settings, Settings → Data, a request's card at the chapter end.
+ * the What changed card, a word's Practice card, a choice in Settings, Settings → Data, a request's card at the chapter end,
+ * the chapter end's card about forms at different levels.
  */
-export type MessagePlace = 'request' | 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections' | 'copies';
+export type MessagePlace = 'request' | 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections' | 'copies' | 'forms-apart';
 
 /** A message in its place: which place, which row or item there (`key`), what it says, and Undo when there is one. */
 export interface PlacedMessage {

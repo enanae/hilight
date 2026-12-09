@@ -180,7 +180,7 @@ async function shootPractice(browser, theme, name) {
   await markLearning(page, PRACTICE_WORDS);
   await page.getByRole('button', { name: 'Menu' }).tap();
   await page.getByRole('button', { name: 'Practice', exact: true }).tap();
-  await page.getByRole('button', { name: /Any of my Spanish words/ }).tap();
+  await page.getByRole('button', { name: /Words due today/ }).tap();
   await page.getByRole('button', { name: /^Start with/ }).tap();
   await page.waitForTimeout(3500);
   await saveShot(page, name);

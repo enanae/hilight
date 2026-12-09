@@ -73,16 +73,17 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await openPractice();
     expect(screen.queryByRole('button', { name: /^Warm up for the next pages/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Any of my Spanish words/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('is offered and chosen when saved words are on those pages, with no How many row', async () => {
+  it('is offered and chosen when saved words are on those pages, with the same How many row as any source (R21 D)', async () => {
     await vocabulary.set('es', ['rabo', 'regalo'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByRole('group', { name: 'How many words?' })).toBeNull();
+    const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
     expect((screen.getByRole('button', { name: 'Warm up with 2 words' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

@@ -7,6 +7,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { forms } from '../src/phrases/forms';
+import { notes } from '../src/notes/notes';
+import { saveRecord } from '../src/practice/store';
 import type { Book } from '../src/types';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
@@ -45,7 +47,6 @@ function sheet(props: Partial<Parameters<typeof WordSheet>[0]> & { book: Book | 
       group={group}
       language="es"
       splitting={0}
-      note={null}
       chapterOf={null}
       onReadThere={() => {}}
       family={null}
@@ -172,20 +173,37 @@ describe('the last row', () => {
 
   it('has no Family tab where the language has no family data, and no History tab for a word without a history', () => {
     sheet({ book: null });
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'Note']);
   });
 
   it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {
     sheet({ book: null, group: { key: 'hacer', words: [{ word: 'hacer', level: 1 as const }] } });
-    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'History']));
+    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'Note', 'History']));
     expect(document.querySelector('.vt-word-top .vt-history')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'History' }));
     expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['facere', 'hacer']);
     expect(screen.getByRole('link', { name: 'Read more on Wiktionary' })).toBeTruthy();
   });
 
-  it('shows the note under the definition', async () => {
-    sheet({ book: null, note: 'like a bird' });
-    await waitFor(() => expect(document.querySelector('.vt-word-note')?.textContent).toBe('Your note: “like a bird”'));
+  it('keeps the note in a Note tab, the field of the book\'s word panel (R21 D)', async () => {
+    await notes.set('es', 'cantar', 'like a bird');
+    sheet({ book: null });
+    expect(document.querySelector('.vt-word-top .vt-word-note')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Note' }));
+    await waitFor(() => expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note about cantar' }).value).toBe('like a bird'));
+  });
+
+  it('draws the word\'s last practice answers under its definition, a miss as a larger ring (R21 D)', () => {
+    saveRecord('es', 'cantar', { box: 1, due: Date.now(), answers: 'rmrmrr' });
+    sheet({ book: null });
+    const dots = [...document.querySelectorAll('.vt-word-top .vt-word-dots .practice-dot')].map((d) => (d.classList.contains('missed') ? 'm' : 'r'));
+    expect(dots.join('')).toBe('rmrmrr');
+    expect(document.querySelector('.vt-word-dots')?.textContent).toBe('Last 6 practices: 4 right, 2 missed');
+    localStorage.clear();
+  });
+
+  it('draws no dots for a word never practised', () => {
+    sheet({ book: null });
+    expect(document.querySelector('.vt-word-dots')).toBeNull();
   });
 });

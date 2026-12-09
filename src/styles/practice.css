@@ -190,23 +190,37 @@
   margin-bottom: calc(-1 * var(--space-2));
 }
 
-/* The dots: one per card, wrapping onto a second line rather than shrinking (story P3). Ahead: filled in quarters
-   for the step (story CH5); answered right: green; missed: hollow, in the Unknown line (FS5); the card shown now: ringed; a missed word coming back: dashed. */
+/* The dots: one per card, always on one line (story P3; R21 C). Each dot stands in a slot; the slots of the cards
+   answered are narrow, so those dots close up into a run (green where right, hollow in the Unknown line where missed,
+   FS5); the card shown now opens into its circle and its step's name; the cards to come are filled in quarters for
+   their step (CH5), dashed for a missed word coming back. With many to come their slots narrow and the dots overlap
+   rather than wrap, so the card under the row never moves. */
 .practice-dots {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
-  min-height: 16px;
+  min-height: 24px;
+  overflow: hidden;
 }
 .practice-dot {
   --dot-fill: var(--border-control);
+  --dot-line: var(--border-control);
+  --dot-w: 10px;
+  --dot-h: 10px;
+  position: relative;
   display: inline-block;
-  flex: none;
+  flex: 0 1 calc(var(--dot-w) + 3px);
+  min-width: 2px;
+  height: var(--dot-h);
+}
+.practice-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
   box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid var(--border-control);
+  width: var(--dot-w);
+  height: var(--dot-h);
+  border: 1.5px solid var(--dot-line);
   border-radius: 50%;
   background: conic-gradient(var(--dot-fill) 0 var(--dot-part), transparent 0);
 }
@@ -216,40 +230,63 @@
 .practice-dot[data-step='3'] { --dot-part: 100%; }
 /* A phrase: a short bar, filled in quarters from the left. */
 .practice-dot.phrase {
-  width: 22px;
-  height: 10px;
+  --dot-w: 17px;
+  --dot-h: 9px;
+}
+.practice-dot.phrase::before {
   border-radius: var(--radius-pill);
   background: linear-gradient(to right, var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+/* Answered: a narrow slot, so that the answered cards close into one run. */
+.practice-dot.done,
+.practice-dot.missed {
+  flex: none;
+  width: 4px;
 }
 .practice-dot.done {
   --dot-part: 100%;
   --dot-fill: var(--known);
-  border-color: var(--known);
+  --dot-line: var(--known);
 }
 .practice-dot.missed {
   --dot-fill: transparent;
-  border-color: var(--unknown-line, var(--unknown));
+  --dot-line: var(--unknown-line, var(--unknown));
 }
-.practice-dot.now {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-.practice-dot.again {
+.practice-dot.again::before {
   border-color: var(--unknown-line, var(--unknown));
   border-style: dashed;
 }
-/* The card's step under the word (SP5): its circle and its name, small, in the second ink. */
-.practice-step {
-  display: flex;
+/* The card shown now: its circle, larger and in ink, and its step's name, in a pill outlined in ink. */
+.practice-now {
+  display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
-  margin: 4px 0 0;
-  font: 400 var(--text-sm) / 1.3 var(--font-ui);
-  color: var(--ink2);
+  margin: 0 5px 0 9px;
+  padding: 2px 9px 2px 3px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-pill);
+  background: var(--control);
 }
-.practice-step > .practice-dot {
-  width: 12px;
-  height: 12px;
+.practice-dots > .practice-now:first-child {
+  margin-left: 0;
+}
+.practice-now > .practice-dot {
+  --dot-w: 15px;
+  --dot-h: 15px;
+  --dot-fill: var(--text);
+  --dot-line: var(--text);
+  flex: none;
+  width: var(--dot-w);
+}
+.practice-now > .practice-dot.phrase {
+  --dot-w: 20px;
+  --dot-h: 10px;
+}
+.practice-step {
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--text);
+  white-space: nowrap;
 }
 /* The three answers in the bottom band, a column above Next (SP5, drawing 13). */
 .practice-actions-choices {
@@ -395,21 +432,72 @@
   font-weight: 400;
 }
 
-/* The start: two large choices, then how many words. */
+/* The start (R21 D, mix M1): what to practise as a short list of rows on one card, the chosen row in the soft strong
+   fill with a round tick at its end (not the ink fill: the start button stays the one light shape), then how many. */
+.practice-sources.joined-column {
+  padding: 0;
+  overflow: hidden;
+}
 .practice-sources > .practice-source {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  min-height: 56px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: 0;
+}
+.practice-sources > .practice-source > :not(.practice-source-tick) {
+  grid-column: 1;
+}
+.practice-sources > .practice-source[aria-pressed='true'] {
+  background-color: var(--fill-strong);
+  color: var(--text);
+  font-weight: 400;
 }
 .practice-source-name {
   font-family: var(--font-book);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.3;
 }
 .practice-source-detail {
-  font-size: var(--text-base);
-  /* Plain also in the chosen cell, whose name turns bold. */
+  font-size: var(--text-sm);
+  /* Plain also in the chosen cell. */
   font-weight: 400;
   color: var(--ink2, var(--text));
+}
+.practice-sources > .practice-source[aria-pressed='true'] .practice-source-detail {
+  color: var(--ink2, var(--text));
+  opacity: 1;
+}
+/* The tick: a round ink badge at the row's end, on the chosen row only. */
+.practice-source-tick {
+  display: none;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--chosen-fill);
+  color: var(--on-chosen);
+}
+.practice-source[aria-pressed='true'] > .practice-source-tick {
+  display: inline-flex;
+}
+/* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
+.practice-source-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.practice-source-dots > .practice-dot {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
 }
 .practice-size {
   display: flex;

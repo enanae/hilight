@@ -12,7 +12,7 @@ import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
-import { cleanSort, keepAnswered, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { cleanSort, keepAnswered, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { levelForms } from '../vocab/level-forms';
 import { reader } from './actions';
@@ -279,8 +279,24 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
     // The card's counts come from the same places as its strip, so the line and the dots agree.
     const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
     const shown = capital ?? cardHeading(lang, candidate.word);
-    return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
+    return {
+      ...candidate,
+      ...counted,
+      sentence: lastRead?.sentence ?? null,
+      places: mine.map((o) => o.at),
+      readTo,
+      ...(lastRead && { at: lastRead.at, samples: samplesOf(fitting(mine).length > 0 ? fitting(mine) : mine, lastRead) }),
+      ...(shown && { shown }),
+    };
   });
+}
+
+/** One sentence for each stretch of the bar the word is met in; in the stretch of the card's own sentence, that one. */
+export function samplesOf(occurrences: readonly Pick<Occurrence, 'at' | 'sentence'>[], own: Pick<Occurrence, 'at' | 'sentence'>): PlaceSample[] {
+  const byStretch = new Map<number, PlaceSample>();
+  for (const { at, sentence } of occurrences) if (!byStretch.has(stretchOf(at))) byStretch.set(stretchOf(at), { at, sentence });
+  byStretch.set(stretchOf(own.at), { at: own.at, sentence: own.sentence });
+  return [...byStretch.entries()].sort(([a], [b]) => a - b).map(([, sample]) => sample);
 }
 
 /** The next page's preview takes at least this many paragraphs, and this many characters, and at most this many paragraphs (SF2). */

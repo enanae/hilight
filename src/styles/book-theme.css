@@ -592,7 +592,8 @@
 .hl-diary-words {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-6);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
   margin: var(--space-3) 0 var(--space-5) !important;
   font: 400 var(--text-xl) / 2 var(--font-book);
 }
@@ -1270,4 +1271,21 @@
 :host([data-writing='vertical-rl']) .hl-title-page {
   writing-mode: horizontal-tb;
   padding: var(--space-4);
+}
+/* "These words have forms at different levels" (R21 design A): each word's forms side by side in a row, each in its
+   own mark, then the two answers stacked, the main one first. */
+.hl-forms-apart-head {
+  font-weight: 600;
+}
+.hl-forms-apart .hl-end-list {
+  margin-bottom: var(--space-4);
+}
+.hl-end-row.hl-forms-apart-row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+}
+.hl-forms-apart.hl-request-done > .placed-message > .hl-end-small-button {
+  margin-top: var(--space-3);
 }
