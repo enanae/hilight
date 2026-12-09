@@ -20,10 +20,10 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
-import { createChapterRows, sectionNoun } from './chapter-rows';
+import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { appText, createSectionView, partEndBox, type SectionView } from './section-view';
+import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
@@ -1426,22 +1426,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
   }
 
-  /** onClick is given where the button was on screen when pressed (see keepOnScreen). */
-  function banner(doc: Document, className: string, onClick: (pressed: { keep: HTMLElement; line: number }) => void): HTMLElement {
-    // The app's words, in its direction and language (appText); the row they sit in runs the way the book's pages go.
-    const button = appText(doc.createElement('button'));
-    button.type = 'button';
-    button.classList.add('hl-banner', className);
-    button.hidden = true;
-    // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
-    button.tabIndex = -1;
-    button.addEventListener('click', () => {
-      // Shown as pressed until the section it leads to is shown (showBanners hides it then).
-      button.setAttribute('aria-busy', 'true');
-      onClick({ keep: button, line: lineOfButton(button) });
-    });
-    return button;
-  }
 
   /**
    * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
@@ -1496,34 +1480,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     mount({ scroller, host }) {
       const view = createSectionView(host);
-      const doc = host.ownerDocument;
       // A pressed button stays under the finger, so that it can be pressed again (see keepOnScreen); except
       // "Go on to …" under the text, which opens the next chapter at its start, to be read from there.
-      const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
-      const end = banner(doc, 'hl-end-banner', () => void readOn(() => reader.nextSection()));
-      // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
       // Next goes to the next contents entry: the next part of this section when it has one, else the next section.
-      const startNext = banner(doc, 'hl-start-next', (pressed) => {
-        // Within the section no new section is shown to end the pressed look: it ends here.
-        if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
-        else void step(1, pressed);
+      const rows = buildChapterRows(host, view, {
+        vertical: () => vertical.value,
+        onPrevious: (pressed) => void step(-1, pressed),
+        onNext: (pressed) => {
+          // Within the section no new section is shown to end the pressed look: it ends here.
+          if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
+          else void step(1, pressed);
+        },
+        onGoOn: () => void readOn(() => reader.nextSection()),
+        chapterEnd,
+        chapterStart,
       });
-      const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
-        const div = doc.createElement('div');
-        div.className = `hl-banner-row ${className}`;
-        div.hidden = true;
-        div.append(...buttons);
-        return div;
-      };
-      // The rows' places are kept (book-theme.css): the bottom one at the screen's bottom edge under a short section.
-      host.dataset.chapterRows = '';
-      view.content.before(row('hl-banner-row-start', start, startNext));
-      const endRow = row('hl-banner-row-end', end);
-      view.content.after(endRow);
-      const endOffer = chapterEnd?.(doc) ?? null;
-      if (endOffer) endRow.before(endOffer.row);
-      const startNote = chapterStart?.(doc) ?? null;
-      mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
+      const { start, end } = rows;
+      mounted = { scroller, host, view, ...rows };
 
       const stopPreview = clickMovesOn ? previewNextLevel(view.content, clickMovesOn, (span) => {
         const now = Number(span.dataset.level) || 0;
