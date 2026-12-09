@@ -54,7 +54,7 @@ changes meaning.
 | Chapter end | "14 words in this chapter are still unknown." | Different words with no level in the chapter. |
 | Book end | "51% at the start, 64% now" | Same measure as the bottom bar's "% known", at the first opening and now. |
 | Book end, under "How the words were marked" | "8 words marked while you read it, and 793 with Mark the rest known" | Words of this book given a level since the first opening, one by one and all at once. |
-| Practice, start | "Capítulo III: you know 64% of its text." | As the warm-up. |
+| Practice, start | "Capítulo III: you know 64% of its text." | As the warm-up. At a chapter's end, and on the next chapter's first page, the very same count of the next chapter as the chapter end, worked out once (`nextChapter` in `src/app/warm-up.ts`; R21 B). |
 | Practice end, summary | "12 words: 9 right, 3 missed." | Answers in this session. |
 | Practice end (not a warm-up) | "Your words in Norwegian: 111 Known · 40 Learning" | Saved words per level in the language. No bar: it read as "almost done". |
 | Sort end | "40 words sorted", "20 in this round" | Every word sorted since Sort opened; the round apart once there is more than one. "Undo this round" undoes the last round only. |
