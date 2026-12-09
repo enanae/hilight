@@ -1057,8 +1057,11 @@ export function VocabPanel(): JSX.Element {
                 />
               ) : null
             }
-            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
+            // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
+            // (Ane, 9 Dec): "Back to list" led to a list they never opened.
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to list'}
             onBack={() => {
+              if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);
               setEntries(entries.slice(0, -1));
             }}
