@@ -1,5 +1,6 @@
 /**
- * The word panel check with 102 readers (8 Dec): the low word panel keeps one height from word to word, a word just
+ * The word panel check with 102 readers (8 Dec) and the focus group (9 Dec): the low word panel is as tall as its
+ * definition, Listen sits beside the word and the level's name above the levels, a word just
  * marked pulses once as the panel moves on (Ane: "Move on, marked word pulses"), and Settings draws the choice of
  * moving on or staying (Ane: "a setting with a nice illustration").
  */
@@ -35,16 +36,57 @@ async function openWordAt(page, index) {
   return page.evaluate(() => ({ top: Math.round(window.__e2e.popup().getBoundingClientRect().top), word: window.__e2e.popup().querySelector('.word-panel-low-word')?.textContent }));
 }
 
-export async function theLowWordPanelKeepsOneHeightFromWordToWord(ctx) {
+export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
+  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe, Schwester and mir have one-line
+  // definitions and share one top edge; gerne's longer one raises it by a line at most.
   const page = await germanPhone(ctx);
-  // Stufe has a one-line definition, gerne a two-line one: before the check the panel stood 9 px higher for gerne.
-  const tops = [];
-  for (const index of [3, 6, 12]) {
-    tops.push(await openWordAt(page, index));
+  const tops = {};
+  for (const index of [3, 12, 40, 6]) {
+    const opened = await openWordAt(page, index);
+    tops[opened.word] = opened.top;
     await page.key('Escape');
     await settle(page);
   }
-  assert.equal(new Set(tops.map((t) => t.top)).size, 1, `one top edge for every word: ${JSON.stringify(tops)}`);
+  const short = [tops.Stufe, tops.Schwester, tops.mir];
+  assert.equal(new Set(short).size, 1, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
+  assert.ok(812 - short[0] <= 230, `a one-line definition's panel is no taller than 230 px: ${812 - short[0]}`);
+  assert.ok(short[0] - tops.gerne > 0 && short[0] - tops.gerne <= 30, `a longer definition grows it by a line at most: ${JSON.stringify(tops)}`);
+}
+
+export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx) {
+  // Word panel focus group (9 Dec): Listen beside the word, as on the computer's card; Translate the sentence and Fix stay
+  // visible; the chosen level's name ends their row, right above the levels, and follows a new mark.
+  const page = await germanPhone(ctx);
+  await openWordAt(page, 12);
+  const read = () =>
+    page.evaluate(() => {
+      const p = window.__e2e.popup();
+      const box = (s) => p.querySelector(s)?.getBoundingClientRect() ?? null;
+      const word = box('.word-panel-low-word');
+      const listen = box('.word-panel-low-row > .word-panel-low-listen');
+      const named = box('.word-panel-low-actions > .word-panel-low-level');
+      const levels = box('.level-band-row');
+      return {
+        listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
+        buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.textContent.trim()),
+        name: p.querySelector('.word-panel-low-level b')?.textContent ?? null,
+        nameAbove: named !== null && named.bottom <= levels.top && levels.top - named.bottom < 30,
+        nameWhole: named !== null && p.querySelector('.word-panel-low-level b').scrollWidth <= Math.ceil(named.width),
+        bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
+      };
+    });
+  const before = await read();
+  assert.ok(before.listenBeside, 'Listen beside the word');
+  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix']);
+  assert.equal(before.name, 'Unknown');
+  assert.ok(before.nameAbove && before.nameWhole, `the level's name, whole, right above the levels: ${JSON.stringify(before)}`);
+  assert.equal(before.bandLine, false, 'no second line naming the level under the levels');
+  // Marked, the panel moves on to the next word (the setting's default); back on the word, its row names the new level.
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await settle(page, 800);
+  await page.clickButton('Previous word', { within: '.hl-popup' });
+  await settle(page, 800);
+  assert.equal((await read()).name, 'Learning', 'the name follows the mark');
 }
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
