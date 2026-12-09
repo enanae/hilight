@@ -48,10 +48,13 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await shot(page, 'sort-pass');
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
 
+  // The line under the card is kept while it is empty, so the answers do not move down on the first answer.
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), '', 'no answer yet');
   const before = await centre(page, 'Know it');
   await page.clickButton('Know it');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word at once' }, first);
   assert.deepEqual(await centre(page, 'Know it'), before, 'the pressed button stays where it was');
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), `${first}: Know it`, 'the line under the card says the answer');
   // Undo, at the end of the title row, names the word it takes back (GR3).
   assert.equal(await page.evaluate(() => document.querySelector('.frame-head .sort-undo')?.textContent.replace(/Z$/, '').trim()), `Undo ${first}`, 'Undo names the last word');
 
@@ -379,6 +382,8 @@ export async function phoneSortCardSwipes(ctx) {
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', -200);
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
+  // The last answer is also said in words under the card, where the eyes are (motion round 7, 2C).
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), `${second}: Not sure`, 'the line under the card says the last answer');
   await page.close();
 }
 
