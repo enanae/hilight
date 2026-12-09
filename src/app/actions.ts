@@ -74,7 +74,7 @@ import { levelLabel, levelSetBy, movedBy, onLevelSet, setLevelBy } from './level
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
-import { clearHeaderNote, clearPanelMessage, showHeaderNote } from './panel-state';
+import { clearPanelMessage, showHeaderNote } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
 import { matchingAt } from './forms-apart';
@@ -107,6 +107,7 @@ import {
   showNotice,
   languageName,
   showUndo,
+  showLevelSet,
   showWordsChanged,
   toasts,
   textLengthStore,
@@ -120,7 +121,6 @@ import {
   type WordContext,
   type MessagePlace,
 } from './state';
-import { undoneMessage } from './message-words';
 import { WIDER_THAN_PHONE } from '../screen-size';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
@@ -361,31 +361,19 @@ let ringWord: HTMLElement | null = null;
 
 /**
  * Every level set on a word of the book by a click, a finger's tap or the ring of levels gets the message line, named
- * by the word, with Undo named by it too (R21 design A: a laptop click changed a level with no sign, graham-1,
- * daniel-1). Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
+ * by the word (R21 design A: a laptop click changed a level with no sign, graham-1, daniel-1). It has no Undo (Ane,
+ * 9 Dec): a word marked wrongly is marked again, where it is. Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
  * line. The panel's buttons and keys say theirs already.
  */
 onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
   if (source !== 'tap' && source !== 'ring') return;
   if (!span?.classList.contains('hl-word') || !change.before) return;
   const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
-  const was = change.before[0]?.level;
-  const undone = undoneMessage(message, was === undefined ? undefined : levelLabel(was));
-  // Made once every listener has heard of this change, so that the change itself does not count as a later one.
-  const made = Promise.resolve().then(() => undoSet(vocabulary, change.language, change.before!));
-  const undo = async () => (await made)();
   if (definition.peek() !== null) {
-    showHeaderNote({
-      text: message,
-      undone,
-      undo: () => {
-        clearHeaderNote();
-        void undo();
-      },
-    });
+    showHeaderNote({ text: message });
     return;
   }
-  showUndo(message, undo, undefined, undefined, undone);
+  showLevelSet(message);
   // Read out by the page's live region with the message itself (Toasts.tsx), not a second time (edge paths).
   return 'said';
 });

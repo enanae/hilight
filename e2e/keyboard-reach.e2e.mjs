@@ -81,7 +81,7 @@ export async function focusRingIsNotTheChosenLine(ctx) {
   assert.equal(row[1].outline, null, 'and no ring');
 }
 
-export async function zUndoesAMarkInTheBook(ctx) {
+export async function aMarkInTheBookOffersNoUndoAndZLeavesIt(ctx) {
   const page = await ctx.newPage(LAPTOP);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -92,9 +92,12 @@ export async function zUndoesAMarkInTheBook(ctx) {
   }, { message: 'Tab opened the first word' });
   await page.key('3');
   await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: '3 made the word known' }, at.index);
-  await page.waitFor(() => [...document.querySelectorAll('button.undo-button')].some((b) => b.getClientRects().length > 0), { message: 'a named Undo is offered' });
+  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
+  await page.waitFor(() => document.querySelector('.panel-message-line'), { message: 'the line says the mark' });
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('button.undo-button')].some((b) => b.getClientRects().length > 0)), false, 'no Undo is offered');
   await page.key('z');
-  await page.waitFor((i, l) => window.__e2e.words()[i].dataset.level === l, { message: 'Z took the mark back' }, at.index, at.level);
+  await page.settled({ atLeast: 200 });
+  assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, at.index), '2', 'Z leaves the mark');
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the word panel is still open');
 }
 

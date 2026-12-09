@@ -101,16 +101,11 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel opened over it');
 }
 
-export async function phoneUndoTakesTheSavedPhraseBack(ctx) {
+export async function phoneASavedPhraseSaysItsLevelWithNoUndo(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await selectThree(page);
   await choose(page, 'Learning');
-  const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Undo')); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
-  await page.click(undo.x, undo.y);
-  await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]'), { message: 'the level taken back: none picked' });
-  // Closed without a level, the phrase is not saved (Ane, 4 Dec, in place of story M4), and nothing says it was.
-  await openPhrases(page);
-  assert.equal(await page.evaluate(() => /Phrase kept as/.test(document.querySelector('.toast-area')?.textContent ?? '')), false, 'no "Phrase kept as Unknown"');
-  await page.waitFor(() => document.querySelector('#vocab-panel .vb-empty')?.textContent.includes('No phrases yet'), { message: 'no phrases listed' });
-  assert.deepEqual(await rows(page), []);
+  // No Undo after a level (Ane, 9 Dec): the line says it, with × only.
+  await page.waitFor(() => /: Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the line says the level' });
+  assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('button')].some((x) => x.textContent.trim().startsWith('Undo'))), false, 'no Undo');
 }

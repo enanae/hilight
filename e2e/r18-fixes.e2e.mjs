@@ -52,9 +52,10 @@ export async function thePanelsMessageCanBeClosed(ctx) {
   await page.longPress(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
   await page.clickButton('Learning', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.panel-message-line .undo-button') !== null, { message: 'the message with Undo' });
+  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
+  await page.waitFor(() => document.querySelector('.panel-message-line') !== null, { message: 'the message' });
   await page.clickButton('Dismiss', { within: '.panel-message-line' });
-  await page.waitFor(() => document.querySelector('.panel-message-line .undo-button') === null, { message: 'the message put away' });
+  await page.waitFor(() => document.querySelector('.panel-message-line') === null, { message: 'the message put away' });
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the panel stays open');
 }
 

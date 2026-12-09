@@ -106,20 +106,15 @@ export async function onALaptopTheWordIsNotUnderTheMessageLine(ctx) {
 }
 
 /**
- * Motion round 9 (2B): Undo on the panel's message line takes the level back, and the line stays, saying what was
- * taken back ("casa: back to Unknown"), with × and no Undo to press twice by mistake.
+ * A level set on one word is said on the panel's message line with × and no Undo (Ane, 9 Dec: "you can just go back
+ * to the last word"): ‹ goes back, and another level changes it.
  */
-export async function phoneUndoSaysWhatWasTakenBack(ctx) {
+export async function phoneAMarkIsSaidWithNoUndo(ctx) {
   const page = await openAWord(ctx, { moveOn: false });
   await markLearning(page);
-  const line = () => page.evaluate(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.replace(/\s+/g, ' ').trim() ?? null);
-  // One wide Undo that names what it takes back (ergonomics round 3).
-  assert.match(await line(), /^Undo casa: Learning$/);
-  await page.clickButton('Undo casa: Learning', { within: '.hl-popup' });
-  await page.waitFor(() => /back to Unknown/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the line says what was taken back' });
-  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line .undo-button')), null, 'no Undo to press again');
-  // Its "Aa" mark now shows the level the word went back to.
-  assert.match(await line(), /^(Aa)?casa: back to Unknown$/);
+  const line = await page.evaluate(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.replace(/\s+/g, ' ').trim() ?? null);
+  assert.match(line, /^(Aa)?casa: Learning$/);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line .undo-button')), null, 'no Undo');
   await page.close();
 }
 

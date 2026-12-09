@@ -906,6 +906,11 @@ export function showError(message: string): void {
 }
 
 /** A neutral message, for something the app decided on the reader's behalf. */
+/** A level just set on one word, "casa: Learning", with its "Aa" and no Undo (Ane, 9 Dec): the word can be marked again. */
+export function showLevelSet(message: string): void {
+  showToast({ kind: 'undo', message });
+}
+
 export function showNotice(message: string, detail?: string): void {
   showToast({ kind: 'notice', message, ...(detail && { detail }) });
 }

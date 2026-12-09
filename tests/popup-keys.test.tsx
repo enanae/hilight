@@ -234,7 +234,8 @@ describe('a level digit in the word-by-word mode', () => {
     open();
     press({ key: '2', code: 'Digit2' });
     await vi.waitFor(() => expect(headerNote.value?.text).toBe('casa: Learning'));
-    expect(headerNote.value?.undo).toBeTypeOf('function');
+    // No Undo after a level (Ane, 9 Dec): ‹ goes back to the word.
+    expect(headerNote.value?.undo).toBeUndefined();
   });
 
   it('the top row names the word and its level while the panel stays on the word (MA1)', async () => {

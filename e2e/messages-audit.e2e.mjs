@@ -49,10 +49,10 @@ export async function topRowAfterAMark(ctx) {
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the panel' });
       await shot(page, `ma1-${label}-${theme}-before`);
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .undo-button'), { message: 'Undo in the message line' });
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
       const row = await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line').textContent);
-      // The phone's line is one wide Undo naming what it takes back (ergonomics round 3); a laptop's keeps Undo at its end.
-      assert.match(row, label === 'phone' ? /^Undo casa: Learning$/ : /^Aacasa: Learning\s*Undo casa$/);
+      // No Undo after a level (Ane, 9 Dec): the line says it, with × only.
+      assert.match(row, /^Aacasa: Learning$/);
       await shot(page, `ma1-${label}-${theme}-after`);
       await page.close();
     }

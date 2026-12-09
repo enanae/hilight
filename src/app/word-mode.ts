@@ -29,9 +29,8 @@ import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice, showUndo } from './state';
-import { clearHeaderNote, keepSheetSizeOnce, showHeaderNote, wordTab } from './panel-state';
+import { keepSheetSizeOnce, showHeaderNote, wordTab } from './panel-state';
 import { levelOf } from '../levels/config';
-import { putBack, vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -354,28 +353,16 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
 }
 
 /**
- * The panel's top row says the level just set, with Undo (stories Q11 and MA1), until the reader's next step: the word
- * the level was set on goes back to the level it had, wherever the panel is by then. The message always names the
+ * The message line above the panel says the level just set (stories Q11 and MA1), until the reader's next step. It has
+ * no Undo (Ane, 9 Dec: "you can just go back to the last word"): ‹ goes back to the word, and a level pressed there
+ * changes it. The message always names the
  * word ("hermano: Learning", story RT4), so a word moved on to does not look marked, and pressing the level a word
  * has already (Unknown on a word with no level) still says it took ("camina: Unknown").
  */
 function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>): void {
   const word = span.dataset.word;
   if (!word) return;
-  const lang = language.value;
-  const before = vocabulary.level(lang, word);
-  const beforeAt = before === 0 ? undefined : vocabulary.changedAt(lang, vocabulary.levelWord(lang, word));
-  void stored.then(() =>
-    showHeaderNote({
-      text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}`,
-      undone: `${wordAsWritten(span)}: back to ${levelOf(levels.value, before).name}`,
-      undo: () => {
-        clearHeaderNote();
-        // Level and date as they were (putBack): an undo is not a change the reader made today.
-        void putBack(vocabulary, lang, [{ word, level: before, ...(beforeAt !== undefined && { changed: beforeAt }) }], { byWord: true });
-      },
-    }),
-  );
+  void stored.then(() => showHeaderNote({ text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}` }));
 }
 
 /** A word as the text shows it, its pieces joined (a word split by markup is one word). */
