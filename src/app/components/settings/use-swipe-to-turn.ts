@@ -3,22 +3,21 @@
  * finger while it moves (motion rule 5, motion.css). Its first few pixels decide (sideways-swipe.ts): up or down is
  * the page's scroll, sideways is the swipe's, and the page does not scroll under it from then on.
  *
- * - While the finger moves, the page moves with it; towards a side with no page it gives less and less (rubberBand).
+ * - While the finger moves, the page moves with it; towards a side with no page it stays put (no give past an edge,
+ *   as the sheets have none since motion round 2, 3B).
  * - Let go far enough, the page carries on out at the finger's speed, and the next one turns in (motion.css 3).
  * - Let go too soon, it springs back from where the finger left it.
  * - With reduced motion it still follows the finger, and on letting go is at once where it goes.
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { canAnimate } from '../../../motion';
-import { FingerSpeed, rubberBand, springFrames } from '../../drag-motion';
+import { FingerSpeed, springFrames } from '../../drag-motion';
 import { keepSwipeFromScrolling, sidewaysOrScroll } from '../../sideways-swipe';
 
 /** A finger that moves this far sideways, and twice as far sideways as up or down, turns the page. */
 const SWIPE_PX = 60;
 /** Where a sideways swipe is the element's own (a slide on the book card, a drag, typing). */
 const OWN_SWIPES = '.book-card, .level-handle, input, textarea, select, .ink-menu, .level-ring';
-/** Towards a side with no page, the page gives at most this share of its width. */
-const RUBBER_SHARE = 0.2;
 /** A page leaving is aimed past the edge and turned at this share of its way, rather than in its slow last stretch. */
 const LEAVE_SHARE = 0.9;
 
@@ -40,9 +39,9 @@ export function useSwipeToTurn(body: { current: HTMLElement | null }, canTurn: (
     /** A page on its way out after a swipe: no new swipe starts until the next page is in. */
     let leaving: Animation | null = null;
 
-    /** The page `dx` px from its place, or less towards a side with no page. */
-    const follow = (page: HTMLElement, dx: number, width: number) => {
-      const x = dx === 0 || latest.current.canTurn(turnOf(dx)) ? dx : Math.sign(dx) * rubberBand(Math.abs(dx), RUBBER_SHARE * width);
+    /** The page `dx` px from its place, or in place towards a side with no page. */
+    const follow = (page: HTMLElement, dx: number) => {
+      const x = dx === 0 || latest.current.canTurn(turnOf(dx)) ? dx : 0;
       page.style.translate = `${x}px 0`;
       return x;
     };
@@ -70,7 +69,7 @@ export function useSwipeToTurn(body: { current: HTMLElement | null }, canTurn: (
         press.page?.getAnimations().forEach((animation) => animation.finish());
       }
       press.speed.add(event.clientX, event.timeStamp);
-      if (press.page) follow(press.page, dx, press.width);
+      if (press.page) follow(press.page, dx);
     };
     const onUp = (event: PointerEvent) => {
       const ended = press;
@@ -83,7 +82,7 @@ export function useSwipeToTurn(body: { current: HTMLElement | null }, canTurn: (
       const speed = ended.speed.at(event.clientX, event.timeStamp);
       const page = ended.page;
       if (!page) return void (turns && latest.current.turn(by));
-      const from = follow(page, dx, ended.width);
+      const from = follow(page, dx);
       page.style.translate = '';
       if (turns) carryOut(page, from, -by * ended.width, speed, () => latest.current.turn(by));
       else if (canAnimate(page)) {

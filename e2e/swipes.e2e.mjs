@@ -166,7 +166,7 @@ export async function aSettingsPageTurnsWithASidewaysSwipeAndScrollsWithADragUp(
 /**
  * Motion rule 5 (motion.css): a Settings page follows the finger while it swipes, and on letting go carries on.
  * Before, nothing moved until the finger lifted, and then the next page turned in from 24 px away. Now the page is
- * where the finger has moved it on every move, gives less and less towards a side with no page (the first tab),
+ * where the finger has moved it on every move, stays put towards a side with no page (the first tab; no give past an edge, motion round 2),
  * springs back when let go too soon, and once let go far enough carries on out before the next page turns in.
  */
 export async function aSettingsPageFollowsTheFingerAndCarriesOnWhenLetGo(ctx) {
@@ -200,9 +200,9 @@ export async function aSettingsPageFollowsTheFingerAndCarriesOnWhenLetGo(ctx) {
   assert.equal(await shift(), rest, 'let go too soon, it springs back to its place');
   assert.equal(await tab(), first, 'and turns no page');
 
-  // Towards no page (right, from the first tab): it gives, but less than the finger moves.
+  // Towards no page (right, from the first tab): it stays put, as a sheet does past its highest stop.
   const given = await hold({ x: body.x - 100, y: body.y }, 160);
-  assert.ok(given > 0 && given < 80, `towards a side with no page it gives less and less: ${given} px for a finger 160 px right`);
+  assert.equal(given, 0, `towards a side with no page it stays put: ${given} px for a finger 160 px right`);
   await page.touch('touchEnd', []);
   await settle(page);
   assert.equal(await shift(), rest, 'and goes back');
