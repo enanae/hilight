@@ -571,3 +571,40 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.frame-head-back.btn,
+.panel-nav-back,
+.panel-nav .panel-nav-arrow,
+.panel-nav-close {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.frame-last > .btn {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .frame-last > .btn.btn,
+  .frame-head-back.btn.btn,
+  .panel-nav .panel-nav-arrow.panel-nav-arrow,
+  .panel-nav .panel-nav-close.panel-nav-close {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .frame-last {
+    padding-inline: var(--space-6);
+  }
+}
+
+.frame-last > .btn-primary.btn-primary {
+  border-color: transparent;
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+}
