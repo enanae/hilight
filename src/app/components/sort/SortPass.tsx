@@ -10,7 +10,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { shownWord, skipName, type Answer, type Sort, type SortItem } from '../../../pile/pile';
 import { Icon } from '../Icon';
-import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
+import { CardSentence, Key, longestPiece, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { useSwipe } from './use-swipe';
 import { useSteadyHeight } from './use-steady-height';
@@ -73,8 +73,9 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
           <div class="sort-room" aria-hidden="true">
             {sort.items.map((each) => (
               <div key={each.word} class="sort-card sort-room-card">
-                <WordHead item={each} />
-                <CardSentence item={each} lang={sort.language} />
+                <WordHead item={each} lang={sort.language} />
+                {/* The longest sentence a finger along the bar can bring, so that it too fits the room. */}
+                <CardSentence item={{ ...each, sentence: longestPiece(each, sort.language) ?? each.sentence, samples: undefined }} lang={sort.language} />
               </div>
             ))}
           </div>
@@ -187,8 +188,9 @@ function PassCard({
           </span>
         </>
       )}
-      <WordHead item={item} />
+      <WordHead item={item} lang={lang} live={!under} />
       <CardSentence item={item} lang={lang} />
     </div>
   );
 }
+
