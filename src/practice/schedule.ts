@@ -149,6 +149,20 @@ export function dueWords(words: readonly string[], records: Readonly<Record<stri
   return due.sort((a, b) => rank(a) - rank(b) || (get(a)?.due ?? 0) - (get(b)?.due ?? 0));
 }
 
+/**
+ * The words among `words` whose practice is due (R22 lucia-1, graham-4): practised before, and their time has come or
+ * they were missed; the missed first, then the longest due. Words never practised are not due: they have no card yet
+ * ("All due" offered 599 words when 101 cards were due, and 949 when 600 cards existed).
+ */
+export function dueAgain(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>, now: number): string[] {
+  return dueWords(words, records, now).filter((word) => Object.hasOwn(records, word));
+}
+
+/** The words among `words` never practised, in the order given: they come after the due ones. */
+export function neverPractised(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>): string[] {
+  return words.filter((word) => !Object.hasOwn(records, word));
+}
+
 // ─── A session ───────────────────────────────────────────────────────
 
 /** How many cards later a missed word comes again in the same session. */
