@@ -5,7 +5,7 @@ import { useFocusReturn } from '../focus';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
-import { charsPerPage, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
+import { charsPerPage, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
 import { language, panel } from '../state';
@@ -102,8 +102,10 @@ export function TocPanel() {
       read: new Set(readingOf(book).read),
       story: openStory.value,
       // Chapters that share the file on screen are measured there.
-      shown: beside ? null : reader.screenSpan(),
+      shown: beside ? null : shownSpan(),
       charsPerPage: charsPerPage(),
+      // A chapter shown is counted in the screens it filled, as the bottom bar counted them there.
+      pagesOf: sectionPages,
     });
     // The pages left in the chapter on screen, as the bottom bar counts them.
     const placeFacts = !beside && placeKey ? worked.get(placeKey) : undefined;
