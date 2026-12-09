@@ -36,11 +36,11 @@ const PAGES = [
   ['Contents', '#toc-panel.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],
-  ['Sort', '.sort-column[open]'],
+  ['Sort words', '.sort-column[open]'],
 ];
 
 /** Places opened while reading that sit low over the page on a phone, sized to their content (BEFORE/DURING/AFTER rule). */
-const LOW_SHEETS = new Set(['Contents', 'Sort']);
+const LOW_SHEETS = new Set(['Contents', 'Sort words']);
 
 /** As the Home Screen app on an iPhone: the top 24 px kept clear of content (style.css --top-blur). */
 const topBlur = (page) =>

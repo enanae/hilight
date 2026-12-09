@@ -426,7 +426,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Start page | The first screen with no book open: recent books, a free book to try, Vocabulary and Practice. |
 | Reading screen | A book open: the book's name at the top, the page, and the bottom bar. |
 | Bottom bar | The row under the book: pages left in the chapter and the Menu button. |
-| Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort, Text, Contents, History, Backups, Settings, Help. |
+| Menu | The list of places that opens from the Menu button: Vocabulary, Practice, Sort words, Text, Contents, History, Backups, Settings, Help. |
 | Word panel | What opens when you tap a word in the book. On a laptop it sits beside the word. Its tabs are Context (Test on a Learning word), Define, Forms, Note and Fix, above the level row and ‹ Close ›. |
 | Low word panel | How the word panel opens on a phone: one line with the word and its definition, the level row and ‹ Close ›. Pull it up for the full word panel. |
 | Phrase panel | The word panel for a phrase you selected by sliding across words. Its tabs are Context, Words, Forms and Note. It also opens low on a phone. |
@@ -442,10 +442,10 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Vocabulary word page | One word's full page, opened from the Vocabulary list. Its tabs are Context (every sentence with the word), Forms and Family. |
 | Vocabulary phrase page | The same for one phrase. |
 | Practice | Practising your words with cards. |
-| Sort | Going through the words you read past without marking, a few at a time. |
+| Sort words | Going through the words you read past without marking, a few at a time. |
 | Text sheet | Text size, colour scheme and line spacing, opened from Text. |
 | Contents | The book's chapters. |
-| History | Your reading log: where you read and the words you saw. |
+| History | Where you read and the words you saw, sitting by sitting. Its title is History, as in the menu. |
 | Backups | Backing up or restoring your words. |
 | Settings | Choices only, in tabs. |
 | Help | Help with reading, gestures and keys. |

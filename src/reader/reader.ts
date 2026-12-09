@@ -84,6 +84,8 @@ export interface ReaderOptions {
   levels?: ReadonlySignal<LevelConfig>;
   /** The level a tap moves a word on to; the next in the order of `levels` when absent. */
   nextLevel?: (level: number) => Level;
+  /** Whether a mouse click on a word moves it on a level now: the word under the pointer then wears that level faintly. */
+  clickMovesOn?: () => boolean;
   /** How long work done in slices (marking words, repainting levels) runs between yields; the browser's defaults when absent (tests pass their own). */
   slices?: Pick<SliceOptions, 'budgetMs' | 'yieldTo' | 'now'>;
   /** Resolves once the browser has drawn the frame that shows a navigation has started (afterFrame when absent). */
@@ -363,6 +365,69 @@ const FIRST_SHOWN_CHARS = 10_000;
 const PUT_BACK_CHARS = 15_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
 const PAINT_AT_ONCE = 2000;
+
+/**
+ * On a laptop, the word under the pointer wears the level a click will give it, faintly (R21 design A, after A3's
+ * study: "the third click goes back to Unknown, which is no longer a surprise once the next level is shown"). The
+ * level is set as data-next (book-words.css draws it); a click puts it away until the pointer leaves the word, so the
+ * level the click gave shows unhidden. Returns a function that stops.
+ */
+function previewNextLevel(content: HTMLElement, clickMovesOn: () => boolean, next: (span: HTMLElement) => Level): () => void {
+  let clicked: HTMLElement | null = null;
+  const wordAt = (event: Event): HTMLElement | null => {
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-word') : null;
+    return target && isVocabularySpan(target) && target.dataset.word ? target : null;
+  };
+  const onOver = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    const span = wordAt(event);
+    if (!span || span === clicked || !clickMovesOn()) return;
+    span.dataset.next = String(next(span));
+  };
+  const onOut = (event: PointerEvent) => {
+    const span = wordAt(event);
+    if (!span) return;
+    if (event.relatedTarget instanceof Node && span.contains(event.relatedTarget)) return;
+    delete span.dataset.next;
+    if (span === clicked) clicked = null;
+  };
+  const onDown = (event: PointerEvent) => {
+    const span = wordAt(event);
+    if (!span) return;
+    delete span.dataset.next;
+    clicked = span;
+  };
+  content.addEventListener('pointerover', onOver);
+  content.addEventListener('pointerout', onOut);
+  content.addEventListener('pointerdown', onDown);
+  return () => {
+    content.removeEventListener('pointerover', onOver);
+    content.removeEventListener('pointerout', onOut);
+    content.removeEventListener('pointerdown', onDown);
+    for (const span of content.querySelectorAll<HTMLElement>('.hl-word[data-next]')) delete span.dataset.next;
+  };
+}
+
+/** Past this many spans a change is not drawn word by word: a whole chapter marked at once is told by its message. */
+const DRAW_AT_MOST = 200;
+/** The class that draws a word's new mark on it (book-words.css, .hl-word-drawn). */
+export const DRAWN_CLASS = 'hl-word-drawn';
+
+/**
+ * The word's new mark draws itself on, left to right, in one --dur-fast stroke (R21 design A, "the word shows it"):
+ * the eye sees where the change happened. Started again when the same word changes twice in a row; nothing moves with
+ * reduced motion (book-words.css).
+ */
+function drawMarks(spans: HTMLElement[]): void {
+  if (spans.length === 0) return;
+  for (const span of spans) span.classList.remove(DRAWN_CLASS);
+  // One style flush for all of them, so that a word drawn a moment ago starts again.
+  void spans[0]!.offsetWidth;
+  for (const span of spans) {
+    span.classList.add(DRAWN_CLASS);
+    span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
+  }
+}
 /** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
 const PAINT_STEP = 1000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
@@ -395,7 +460,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -1078,7 +1143,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted.
    * Each word is painted with the level it shows now (a printed form shows its dictionary form's).
    */
-  function repaint(changed: string[]): void {
+  function repaint(changed: string[], draw = false): void {
     if (!mounted) return;
     // The writes of an earlier change come first, so that a later change to the same word wins.
     if (paintJob) {
@@ -1102,6 +1167,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     };
     if (targets.length <= PAINT_AT_ONCE) {
       targets.forEach(paint);
+      // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
+      if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
       countWords();
       return;
     }
@@ -1623,6 +1690,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const startNote = chapterStart?.(doc) ?? null;
       mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
 
+      const stopPreview = clickMovesOn ? previewNextLevel(view.content, clickMovesOn, (span) => {
+        const now = Number(span.dataset.level) || 0;
+        return nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now);
+      }) : () => {};
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span, finger) => {
           if (onTapWord?.(span, finger)) return;
@@ -1670,7 +1741,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
+        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();
@@ -1688,6 +1759,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         delete host.dataset.writing;
         delete host.dataset.chapterRows;
         stopGestures();
+        stopPreview();
         unsubscribe();
         stopChunks?.();
         releasePlace?.();

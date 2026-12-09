@@ -2,6 +2,7 @@
  * What the interface shows, as signals. Components read these; the
  * operations that change several of them at once are in actions.ts.
  */
+import { formatCount } from './format';
 import { computed, effect, signal } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
@@ -729,6 +730,17 @@ export interface LevelChange {
   to: Level;
 }
 
+/**
+ * Several words changed at once (a page turn, Mark the rest, a restore; R21 design A): each word with its level before
+ * and after. The message line names the first and the count, and "See N" opens the list, with an Undo on each.
+ */
+export interface ChangedWords {
+  language: string;
+  words: { word: string; from: Level; to: Level }[];
+  /** Take back these words, or all of them when none are named. */
+  undo(only?: readonly string[]): Promise<unknown>;
+}
+
 export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
@@ -739,6 +751,8 @@ export interface Toast {
   level?: Level;
   /** Many words moved from one level to another: drawn as the two "Aa" samples, before → after, in place of the words. */
   change?: LevelChange;
+  /** Several words changed: named by the first and a count, with "See N" in place of Undo. */
+  changed?: ChangedWords;
   /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
   at: number;
 }
@@ -846,6 +860,24 @@ export function showUndo(message: string, undo: () => Promise<unknown>, at?: { p
   else if (at) sayInPlace(at.place, at.key, message, undo);
   else showToast({ kind: 'undo', message, undo, ...(change && { change }) });
 }
+
+/**
+ * Several words changed at once (R21 design A): one word alone is said as "casa: Known" with its Undo; more are said as
+ * "homme and 3 more: Known", and "See 4" opens the list of them (changedList) with an Undo on each.
+ */
+export function showWordsChanged(changed: ChangedWords, levelName: (level: Level) => string): void {
+  const [first, ...rest] = changed.words;
+  if (!first) return;
+  const name = levelName(first.to);
+  if (rest.length === 0) {
+    showToast({ kind: 'undo', message: `${first.word}: ${name}`, undo: () => changed.undo(), level: first.to });
+    return;
+  }
+  showToast({ kind: 'undo', message: `${first.word} and ${formatCount(rest.length)} more: ${name}`, undo: () => changed.undo(), level: first.to, changed });
+}
+
+/** The list of words changed at once, open over the page (ChangedList.tsx), or null. */
+export const changedList = signal<ChangedWords | null>(null);
 
 /** Offer to undo an answer about one word, whose level the message does not name ("leer: Knew it"). */
 export function showWordUndo(message: string, undo: () => Promise<unknown>, level: Level): void {

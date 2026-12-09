@@ -67,7 +67,7 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
       {parts ? (
         <>
           {mark}
-          <b class="message-line-word">{parts.word}</b>
+          <WordNamed word={parts.word} />
           <span class="message-line-state">{parts.joiner}{parts.state}</span>
         </>
       ) : (
@@ -75,6 +75,18 @@ function Words({ text, detail, mark }: { text: string; detail?: string; mark: JS
       )}
       {detail && <small class="message-line-detail">{detail}</small>}
     </p>
+  );
+}
+
+/** The word a message is about, set apart; of "homme and 3 more" (R21 design A) only the first word. */
+function WordNamed({ word }: { word: string }): JSX.Element {
+  const more = /^(.+?)( and \d[\d,.  ]* more)$/u.exec(word);
+  if (!more) return <b class="message-line-word">{word}</b>;
+  return (
+    <>
+      <b class="message-line-word">{more[1]}</b>
+      <span class="message-line-more">{more[2]}</span>
+    </>
   );
 }
 
