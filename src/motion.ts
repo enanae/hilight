@@ -79,23 +79,45 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay): void {
   copy.classList.add('leaving');
   // Not in the browser's top layer as the open dialog was: drawn above the page by z-index instead.
   if (copy instanceof HTMLDialogElement) copy.setAttribute('open', '');
+  // Nor does it come in again as an open place does (motion.css) in the frame before it starts to leave.
+  copy.style.animation = 'none';
+  // Read before the copy is in the page, while the place's layout is as it was drawn: read after, every box's scroll
+  // made the browser lay out the copy too, in a long frame that ate the start of the leave (edge paths, motion 2).
+  const scrolls = scrollsOf(element);
   parent.insertBefore(copy, element.nextSibling);
-  keepScroll(element, copy);
-  const out = copy.animate(leavingFrames(way), { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' });
-  const remove = () => copy.remove();
-  out.onfinish = remove;
-  out.oncancel = remove;
+  // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is
+  // scrolled in it and drawn at rest, and the leave starts with the next frame, so that all of it is seen.
+  requestAnimationFrame(() => {
+    keepScroll(copy, scrolls);
+    requestAnimationFrame(() => {
+      const out = copy.animate(leavingFrames(way), { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' });
+      const remove = () => copy.remove();
+      out.onfinish = remove;
+      out.oncancel = remove;
+    });
+  });
 }
 
-/** Each box of `copy` scrolled as the same box of `from` (a copy starts at the top of every list). */
-function keepScroll(from: HTMLElement, copy: HTMLElement): void {
-  const fromBoxes = [from, ...from.querySelectorAll<HTMLElement>('*')];
-  const copyBoxes = [copy, ...copy.querySelectorAll<HTMLElement>('*')];
-  fromBoxes.forEach((box, index) => {
-    if (box.scrollTop === 0 && box.scrollLeft === 0) return;
-    const twin = copyBoxes[index];
-    if (!twin) return;
-    twin.scrollTop = box.scrollTop;
-    twin.scrollLeft = box.scrollLeft;
+/** Where a box of a place is scrolled: its place among the place's boxes (the place itself is 0), and how far. */
+type Scroll = [index: number, top: number, left: number];
+
+/** The boxes of `from` that are scrolled away from their start (a copy starts at the top of every list). */
+function scrollsOf(from: HTMLElement): Scroll[] {
+  const scrolls: Scroll[] = [];
+  [from, ...from.querySelectorAll<HTMLElement>('*')].forEach((box, index) => {
+    if (box.scrollTop !== 0 || box.scrollLeft !== 0) scrolls.push([index, box.scrollTop, box.scrollLeft]);
   });
+  return scrolls;
+}
+
+/** Each box of `copy` scrolled as the same box of the place it copies was. */
+function keepScroll(copy: HTMLElement, scrolls: readonly Scroll[]): void {
+  if (scrolls.length === 0) return;
+  const boxes = [copy, ...copy.querySelectorAll<HTMLElement>('*')];
+  for (const [index, top, left] of scrolls) {
+    const twin = boxes[index];
+    if (!twin) continue;
+    twin.scrollTop = top;
+    twin.scrollLeft = left;
+  }
 }
