@@ -1023,3 +1023,130 @@
   background-color: var(--paper);
   color: var(--text);
 }
+
+/* Check or fix the definition (stories PD1 to PD8): a round button after the definition, and a low sheet over the card
+   listing every definition with where it comes from. Nothing else on the card moves. */
+.practice-meaning-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.practice-meaning-row > :first-child {
+  min-width: 0;
+}
+.practice-check-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-strong, var(--control));
+  color: var(--text);
+  cursor: pointer;
+}
+.practice-answer .practice-check-button {
+  margin-top: var(--space-4);
+}
+.practice-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.35);
+}
+.practice-definitions-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  box-sizing: border-box;
+  max-height: 88%;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px 20px 0 0;
+  background: var(--paper);
+  box-shadow: var(--shadow-popup);
+  overscroll-behavior: contain;
+}
+.practice-sheet-handle {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--text-muted);
+  opacity: 0.5;
+}
+.practice-sheet-title {
+  margin: 0;
+  font: 600 20px / 1.2 var(--font-book);
+  color: var(--text);
+}
+.practice-sheet-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.practice-sheet-senses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-sense {
+  justify-content: flex-start;
+  gap: var(--space-5);
+  font-size: var(--text-lg);
+  text-align: start;
+}
+.practice-sense-reading {
+  flex: none;
+  min-width: 2.5em;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.practice-sense-text {
+  flex: 1;
+  min-width: 0;
+}
+.practice-sense-tick {
+  flex: none;
+}
+.practice-sense[aria-current='true'] {
+  background: var(--selected);
+}
+.practice-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.practice-sheet-actions > .btn {
+  justify-content: center;
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+/* Its links are buttons: never underlined (style guide 2.3). */
+.practice-definitions-sheet a.btn {
+  text-decoration: none;
+}
+/* On a phone Practice is a page of its own: the sheet covers it to the bottom, its Close in the place of the page's. */
+.frame-modal.practice-content .practice-sheet-scrim {
+  position: fixed;
+}
+.practice-sheet-close {
+  width: 100%;
+}
+.practice-sheet-note textarea {
+  width: 100%;
+  box-sizing: border-box;
+}

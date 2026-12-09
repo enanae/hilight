@@ -58,6 +58,9 @@ import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, typ
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
+import { hanziTable, readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
+
+export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
@@ -86,42 +89,11 @@ export function allSensesOf(senseColumns: readonly string[]): string[] | undefin
   return senses.length > gloss.split('; ').length ? senses : undefined;
 }
 
-/** What the single-character table gives one character: the token fields it sets. */
-export interface HanziEntry {
-  /** One line per reading, `pinyin + '\t' + gloss`, commonest first. */
-  gloss: string;
-  /** The pinyin, only when the character has a single reading. */
-  reading?: string;
-  /** The traditional form, when it differs and is unambiguous. */
-  lookup?: string;
-}
-
-export type HanziTable = ReadonlyMap<string, HanziEntry>;
-
-/**
- * Read the table's text (hanzi-table.ts): one row per character, tab-separated:
- * the character, its traditional form or '', then pinyin and gloss per reading.
- */
-export function parseHanziTable(text: string): HanziTable {
-  const table = new Map<string, HanziEntry>();
-  for (const row of text.split('\n')) {
-    const [key, lookup, ...fields] = row.split('\t');
-    if (!key || fields.length < 2) continue;
-    const lines: string[] = [];
-    for (let i = 0; i + 1 < fields.length; i += 2) lines.push(`${fields[i]}\t${fields[i + 1]}`);
-    const entry: HanziEntry = { gloss: lines.join('\n') };
-    if (lines.length === 1) entry.reading = fields[0]!;
-    if (lookup) entry.lookup = lookup;
-    table.set(key, entry);
-  }
-  return table;
-}
-
 /** A table reading, one tone-marked syllable per character ("diàn"), written as the reader chose. */
 const characterReading = (marked: string) => (chineseReading() === 'pinyin' ? marked : readingText(numberedOf(marked)));
 
 /** The table's first (commonest) reading of a character, tone-marked. */
-const firstReading = (entry: HanziEntry) => entry.gloss.split('\n')[0]?.split('\t')[0] ?? '';
+const firstReading = (entry: HanziEntry) => readingsOf(entry)[0] ?? '';
 
 /** The table's entry for a character, its readings written as the reader chose. */
 function writtenEntry(entry: HanziEntry): HanziEntry {
@@ -215,19 +187,9 @@ export function chineseAnalyser(tokenizer: LinderaTokenizer, table?: HanziTable)
   };
 }
 
-/** The single-character table, from its own chunk; undefined when it fails to load. */
-async function loadHanziTable(): Promise<HanziTable | undefined> {
-  try {
-    return parseHanziTable((await import('./hanzi-table')).default);
-  } catch (error) {
-    console.warn('Chinese character table did not load; single characters get no entry', error);
-    return undefined;
-  }
-}
-
 /** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
 export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const tablePromise = loadHanziTable();
+  const tablePromise = hanziTable();
   // Without the counts (offline before they were ever fetched), lindera's own split is used.
   const wordsPromise = loadChineseWords();
   const bytes = await download(wasmUrl, onProgress);

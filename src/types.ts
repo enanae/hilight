@@ -149,6 +149,13 @@ export interface Definition {
    * Absent in entries cached before it was kept.
    */
   group?: number;
+  /** How the line's entry is read in Mandarin, tone-marked pinyin (地: "dì" for "earth", "de" for the adverb particle). */
+  readings?: string[];
+  /**
+   * Set when the line says what the word does instead of giving words for it ("Particle indicating the preceding word
+   * is used as an adverb"): a grammar word's use. Absent in entries cached before it was kept.
+   */
+  describes?: true;
 }
 
 export interface DictionaryEntry {

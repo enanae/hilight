@@ -1,0 +1,212 @@
+/**
+ * Check or fix the definition a Practice card uses (stories PD1 to PD7, round "practice-definition-check"): a button
+ * after the definition opens a low sheet over the card with every definition of the word, the one in use ticked, where
+ * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), write your own in a note,
+ * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
+ */
+import type { JSX } from 'preact';
+import { signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { sourceOf } from '../../../dictionary/definition-memory';
+import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
+import { notes } from '../../../notes/notes';
+import type { Definition, DictionaryEntry } from '../../../types';
+import { reportProblemUrl } from '../../feedback';
+import { lastInput } from '../../input-modality';
+import { languageName } from '../../state';
+import { Icon } from '../Icon';
+import { NoteEditor } from '../NoteField';
+import { withHidden } from './card-parts';
+
+/** How a pick was made: whether the card shows answers to pick from, and whether the card still hides the word. */
+export interface DefinitionPicked {
+  answersShown: boolean;
+  wordHidden: boolean;
+}
+
+/** What the sheet is about: the word, its entry as the card uses it, and how the card shows it now. */
+export interface DefinitionCheck {
+  lang: string;
+  word: string;
+  entry: DictionaryEntry;
+  /** The card's sentence, sent with a report. */
+  sentence: string | null;
+  /** Before Produce or Choose shows the word: the sheet must not name it. */
+  wordHidden: boolean;
+  /** The card has answers to pick from (Recognise, Choose): a pick waits for the next card. */
+  answersShown: boolean;
+  onPick(text: string, picked: DefinitionPicked): void;
+}
+
+/** The senses the card can ask, in the order the card uses them: the word's own, then its dictionary form's. */
+export function sensesOf(entry: DictionaryEntry): Definition[] {
+  const own = entry.definitions.filter((d) => !d.formOf);
+  const lemma = (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && !own.some((o) => o.text === d.text));
+  return [...own, ...lemma];
+}
+
+/** The round button after the definition that opens the sheet (PD1). */
+export function DefinitionCheckButton({ onOpen }: { onOpen(): void }): JSX.Element {
+  return (
+    <button
+      type="button"
+      class="practice-check-button"
+      aria-label="Check or fix the definition"
+      title="Check or fix the definition (F)"
+      aria-keyshortcuts="F"
+      onClick={(event) => {
+        // The card shows its answer on a tap; this button only opens the sheet.
+        event.stopPropagation();
+        onOpen();
+      }}
+    >
+      <Icon name="tab-fix" size={22} />
+    </button>
+  );
+}
+
+/** Where the definitions come from, as the sheet names it (PD2). */
+function sourceName(lang: string): string {
+  return sourceOf(lang).template ? 'your dictionary' : 'Wiktionary';
+}
+
+/** A new GitHub issue about the definition, filled in so that the reader only has to send it (PD7). */
+export function reportUrl(check: Pick<DefinitionCheck, 'lang' | 'word' | 'entry' | 'sentence'>): string {
+  return reportProblemUrl(`Wrong definition: ${check.word} (${languageName(check.lang)})`, [
+    `Word: ${check.word}`,
+    ...(check.sentence ? [`Sentence: ${check.sentence}`] : []),
+    `Definition shown: ${sensesOf(check.entry)[0]?.text ?? ''}`,
+    `From: ${sourceName(check.lang)}`,
+    '',
+    'What it should be:',
+  ]);
+}
+
+/** The definition being checked now, or null: one sheet for the Practice place, opened from its card's button. */
+const checking = signal<DefinitionCheck | null>(null);
+
+/** Open the sheet for a card's definition. */
+export function openDefinitionCheck(check: DefinitionCheck): void {
+  checking.value = check;
+}
+
+/** Close the sheet; the card is as it was. */
+export function closeDefinitionCheck(): void {
+  checking.value = null;
+}
+
+/** The sheet, in the Practice place over its card while a definition is being checked (PD2); closed with the place. */
+export function DefinitionsSheet(): JSX.Element | null {
+  useEffect(() => closeDefinitionCheck, []);
+  const check = checking.value;
+  return check ? <OpenSheet key={check.word} check={check} onClose={closeDefinitionCheck} /> : null;
+}
+
+function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void }): JSX.Element {
+  const { lang, word, entry, wordHidden } = check;
+  const sheet = useRef<HTMLDivElement>(null);
+  const [writing, setWriting] = useState(false);
+  const discard = useRef(false);
+  useSheetCloses(sheet, writing ? () => ((discard.current = true), setWriting(false)) : onClose);
+  const senses = sensesOf(entry);
+  const hide = wordHidden ? [word] : [];
+  const wiktionary = !sourceOf(lang).template;
+  const pick = (sense: Definition, at: number) => {
+    if (at > 0) check.onPick(sense.text, { answersShown: check.answersShown, wordHidden });
+    onClose();
+  };
+  return (
+    <div class="practice-sheet-scrim" onClick={onClose}>
+      <div
+        ref={sheet}
+        class="practice-definitions-sheet"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="practice-definitions-title"
+        onClick={(event) => event.stopPropagation()}
+        // Keys pressed in the sheet stay in it: 1 or 2 on one of its buttons never answers the card behind it.
+        onKeyDown={(event) => event.key !== 'Escape' && event.stopPropagation()}
+      >
+        <span class="practice-sheet-handle" aria-hidden="true" />
+        <div class="practice-sheet-head">
+          <h3 id="practice-definitions-title" class="practice-sheet-title">
+            {wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{word}</span></>}
+          </h3>
+          <p class="practice-sheet-source">
+            <span>From {sourceName(lang)}</span>
+            {wiktionary && !wordHidden && (
+              <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
+                Open the page
+                <Icon name="out" class="btn-arrow" />
+              </a>
+            )}
+          </p>
+        </div>
+        {writing ? (
+          <div class="practice-sheet-note">
+            <NoteEditor
+              text={notes.get(lang, word)}
+              onSave={(text) => void notes.set(lang, word, text)}
+              onDone={() => setWriting(false)}
+              discard={discard}
+            />
+          </div>
+        ) : (
+          <>
+            <ul class="practice-sheet-senses" aria-label="Pick the definition to practise">
+              {senses.map((sense, at) => (
+                <li key={at}>
+                  <button type="button" class="fix-row practice-sense" aria-current={at === 0 ? 'true' : undefined} onClick={() => pick(sense, at)}>
+                    {sense.readings && sense.readings.length > 0 && (
+                      <span class="practice-sense-reading" lang={`${lang}-Latn-pinyin`}>
+                        {sense.readings[0]}
+                      </span>
+                    )}
+                    <span class="practice-sense-text">{withHidden(sense.text, hide)}</span>
+                    {at === 0 && <Icon name="check" class="practice-sense-tick" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div class="practice-sheet-actions">
+              <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
+                Write your own
+              </button>
+              <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
+                Report a problem
+                <Icon name="out" class="btn-arrow" />
+              </a>
+            </div>
+          </>
+        )}
+        <button type="button" class="btn btn-secondary practice-sheet-close" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Escape closes the sheet (or leaves the note being written) and nothing behind it, and the card's own keys (1, 2,
+ * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
+ */
+function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        event.preventDefault();
+        latest.current();
+        return;
+      }
+      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
+      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, []);
+}

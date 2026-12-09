@@ -31,7 +31,8 @@ import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/sto
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
-import { entryForSentence } from '../sentence-help';
+import { entryForSentence, entryWithPick } from '../sentence-help';
+import { forgetPick, pickedSense, pickSense } from '../sense-picks';
 import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
@@ -39,7 +40,7 @@ import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { isRightToLeft } from '../../text/script';
-import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
+import { dismissUndo, language, languageName, levels, modal, practiceSource, sayInPlace, showWordUndo, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
@@ -48,6 +49,7 @@ import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { stripOf } from '../chapter-strip';
 import { StartChoice, type Source } from './practice/StartChoice';
 import { PhraseCard, WordCard } from './practice/StepCard';
+import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
 import { NothingSaved } from './practice/NothingSaved';
 import { definitionOf, definitionText } from '../../phrases/definition';
 
@@ -113,6 +115,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
   const lookups = useRef(new Map<string, LookupResult | null>());
+  /** Words whose picked definition waits for their card to move on (pickDefinition). */
+  const heldPicks = useRef(new Set<string>());
   const pool = useRef<string[]>([]);
   // Each word's Choose card once found (null: none is fair, the card goes to Produce), or 'looking'.
   const chooseCards = useRef(new Map<string, ChooseCard | null | 'looking'>());
@@ -335,7 +339,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.set(word, null);
     setLooked((n) => n + 1);
     void lookupWord(lang, word, { fresh, background })
-      .then(async (result) => (result.ok ? { ...result, entry: await fittedToCardSentence(word, result.entry) } : result))
+      // The reader's own pick (from the word panel, or this card's Definitions sheet) goes before the sentence's fit.
+      .then(async (result) => (result.ok ? { ...result, entry: entryWithPick(await fittedToCardSentence(word, result.entry), pickedSense(lang, word)) } : result))
       .then((result) => {
         lookups.current.set(word, result);
         setLooked((n) => n + 1);
@@ -490,7 +495,40 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   /** The next card, or the round's end, marked here inside the reader's tap (an iPhone vibrates only inside one). */
+  /**
+   * The reader picked the definition the word is practised with, in the card's Definitions sheet (story PD4): kept as
+   * the word panel keeps it, and asked at once where the card only shows it (Produce, Remember). A card with answers to
+   * pick from keeps its answers, and the next card of the word asks the pick (heldPicks). Undo puts back the pick and
+   * the entry as they were.
+   */
+  function pickDefinition(word: string, text: string, { answersShown, wordHidden }: DefinitionPicked): void {
+    const before = pickedSense(lang, word);
+    const entryBefore = lookups.current.get(word);
+    pickSense(lang, word, text);
+    if (answersShown) heldPicks.current.add(word);
+    else usePick(word);
+    // Before Produce shows the word, the message must not name it.
+    const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, word)}.`;
+    sayInPlace('practice-card', word, said, async () => {
+      if (before === null) forgetPick(lang, word);
+      else pickSense(lang, word, before);
+      heldPicks.current.delete(word);
+      lookups.current.set(word, entryBefore ?? null);
+      setLooked((n) => n + 1);
+    });
+  }
+
+  /** The word's entry with the reader's pick first, from now on. */
+  function usePick(word: string): void {
+    const result = lookups.current.get(word);
+    if (!result?.ok) return;
+    lookups.current.set(word, { ...result, entry: entryWithPick(result.entry, pickedSense(lang, word)) });
+    setLooked((n) => n + 1);
+  }
+
   function moveOn(after: Run, undo: Undo): void {
+    for (const word of heldPicks.current) usePick(word);
+    heldPicks.current.clear();
     setUndos([...undos, undo]);
     setRun(after);
     if (after.session.queue.length === 0 && after.session.answered.length > 0) practiceRoundDone();
@@ -644,6 +682,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         onShown={answerShown}
         onSkip={skip}
         onRetry={() => look(target, true)}
+        onPickDefinition={(text, picked) => pickDefinition(target, text, picked)}
       />
     );
   }
@@ -750,6 +789,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         {body}
       </div>
+      <DefinitionsSheet />
     </PracticeFrame>
   );
 }
