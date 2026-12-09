@@ -33,3 +33,12 @@ export function byDay<T>(items: readonly T[], dateOf: (item: T) => number | unde
   if (undated.length > 0) parts.push({ day: null, at: null, items: undated });
   return parts;
 }
+
+/**
+ * A day's count split by how its words got their level (R21 B, graham-21): one by one, and all at once (Mark the rest
+ * known, a page turn, a backup), so "Yesterday 6, stack 74" can be checked against the Reading log's 6 words.
+ */
+export function countByHow<T>(items: readonly T[], atOnce: (item: T) => boolean): { oneByOne: number; atOnce: number } {
+  const many = items.filter(atOnce).length;
+  return { oneByOne: items.length - many, atOnce: many };
+}
