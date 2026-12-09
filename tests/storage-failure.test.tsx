@@ -165,7 +165,8 @@ describe('a value this tab could not write', () => {
   });
 });
 
-describe('IndexedDB refused', () => {
+// These tests load the app's modules afresh (about two seconds alone): a busy machine needs more than 5 s.
+describe('IndexedDB refused', { timeout: 20_000 }, () => {
   it('keeps words in memory, counts follow, one notice, and Back up holds them', async () => {
     refuseIndexedDB();
     const { state, vocabulary } = await freshModules();
@@ -384,7 +385,8 @@ describe('a stored book that cannot be read back', () => {
   }
 });
 
-describe('the app with no storage at all', () => {
+// These tests load the app's modules afresh (about two seconds alone): a busy machine needs more than 5 s.
+describe('the app with no storage at all', { timeout: 20_000 }, () => {
   it('renders the upload screen and says once that nothing is stored', async () => {
     refuseLocalStorage();
     refuseIndexedDB();

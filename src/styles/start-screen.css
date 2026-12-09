@@ -317,12 +317,30 @@
   margin-top: 0;
 }
 
-/* A way back from an empty start (KW7): its note on where words are kept goes under the button, the whole width. */
-.start-back > .start-back-note {
-  flex-basis: 100%;
-  margin-top: 0;
+/* A way back from an empty start (KW7): one compact row on the desk at the top of a new reader's page, the question
+   and its line at the start, Restore from backup at the end; on a narrow phone the button goes under them (R22 priya).
+   A bigger gap under it than inside it keeps it apart from the headline. */
+.start-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.start-welcome > .start-back + * {
+  margin-top: var(--space-8);
+}
+.start-back-text {
+  flex: 1 1 14rem;
+}
+.start-back-note {
+  margin-top: var(--space-1);
   font-size: var(--text-sm);
+  line-height: 1.4;
   color: var(--text-muted);
+}
+.start-back-button {
+  flex: none;
 }
 
 /* --- Returning reader --- */

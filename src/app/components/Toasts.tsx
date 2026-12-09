@@ -6,7 +6,7 @@ import { actionToast, backUpUnsaved, changedList, dismissToast, panel, putAwayUn
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
-import { sheetOverSlip, waitingOffer, type Offer } from '../offers';
+import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
@@ -156,6 +156,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   void footersMoved.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
+  const update = updateOffer.value;
   const action = waitingOffer();
   const all = toasts.value;
   const unsaved = unsavedWarning.value;
@@ -219,7 +220,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       say(toast.message);
     }
   }, [all]);
-  const saidOf = overdue ?? app;
+  const saidOf = overdue ?? app ?? update;
   useEffect(() => {
     if (action && saidOf && !said.has(saidOf)) {
       said.add(saidOf);

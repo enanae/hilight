@@ -61,6 +61,7 @@ import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
+import { clipAroundWord } from '../text/examples';
 import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
@@ -1295,8 +1296,10 @@ function tookMoveOn(): boolean {
 /** Put the word's previous lookup on the popup, then remember this one in its place. */
 function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPopup, 'result'>): void {
   const lang = language.value;
-  // Remembered as a practice card's example (card-sentence.ts): only a whole sentence of running text.
-  const sentence = exampleAround(span, lang) ?? undefined;
+  // Remembered as a practice card's example (card-sentence.ts): only a whole sentence of running text, and of a long
+  // one the stretch around the word (R22), so that what is kept holds the word.
+  const whole = exampleAround(span, lang);
+  const sentence = whole === null ? undefined : clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;

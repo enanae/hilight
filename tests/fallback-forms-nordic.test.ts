@@ -161,3 +161,12 @@ describe('Nordic fallback forms', () => {
     expect(fallbackForms('en', 'jentene')).toEqual([]);
   });
 });
+
+describe('Turkish forms', () => {
+  it('takes a plural or "my" off a word, then a plural before it', () => {
+    expect(fallbackForms('tr', 'babam')).toEqual(['baba']);
+    expect(fallbackForms('tr', 'meşguller')).toEqual(['meşgul']);
+    expect(fallbackForms('tr', 'kitaplarım')).toEqual(['kitaplar', 'kitap']);
+    expect(fallbackForms('tr', 'su')).toEqual([]);
+  });
+});

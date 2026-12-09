@@ -376,7 +376,48 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || (STARTS_LOWER.test(part.segment) && ENDS_WITH_STOP.test(text.slice(last.start, last.end))))) last.end = end;
     else bounds.push({ start, end });
   }
-  return primaryTag(locale) === 'th' ? bounds.flatMap((bound) => atThaiSpaces(text, bound)) : bounds;
+  const whole = bounds.flatMap((bound) => (isListLike(text.slice(bound.start, bound.end)) ? atEntries(text, bound) : [bound]));
+  return primaryTag(locale) === 'th' ? whole.flatMap((bound) => atThaiSpaces(text, bound)) : whole;
+}
+
+/**
+ * List-like text, such as a book's glossary or index ("Dieu, God. différent,-e, different. difficile, hard."): its
+ * entries each end with a full stop, but most start in lower case, so the segmenter (and the joining of pieces after
+ * an abbreviation, above) takes a whole page of them as one sentence (R22, Ruth). It is told by its shape: at least
+ * LIST_LEAST_ENTRIES entries of two words or more, each ending in a full stop or semicolon, at least half of those
+ * after the first starting in lower case, and short (half of them at most LIST_ENTRY_WORDS words). A piece of one
+ * word is an abbreviation ("p.", "ej."), not an entry, and a sentence of running text with an abbreviation or two in
+ * it ("Vino a las 5 p. m. y se fue") has too few entries.
+ */
+const LIST_LEAST_ENTRIES = 6;
+const LIST_ENTRY_WORDS = 5;
+/** Where one entry of a list ends: a full stop or semicolon and a space. */
+const ENTRY_END = /[.;]\s+/gu;
+
+/** Whether the text is a run of short entries, as a glossary or an index is, and not running text. */
+export function isListLike(text: string): boolean {
+  const pieces = text.trim().split(ENTRY_END);
+  // Most sentences have no full stop inside them: told at once, as every sentence of a book is asked about.
+  if (pieces.length < LIST_LEAST_ENTRIES) return false;
+  const entries = pieces.map((entry) => entry.split(/\s+/u).filter((word) => /\p{L}/u.test(word))).filter((words) => words.length >= 2);
+  if (entries.length < LIST_LEAST_ENTRIES) return false;
+  const later = entries.slice(1);
+  if (later.filter((words) => /^\P{L}*\p{Ll}/u.test(words[0]!)).length * 2 < later.length) return false;
+  const sizes = entries.map((words) => words.length).sort((a, b) => a - b);
+  return sizes[Math.floor((sizes.length - 1) / 2)]! <= LIST_ENTRY_WORDS;
+}
+
+/** A list-like sentence cut into its entries, each ending after its full stop or semicolon and the space after it. */
+function atEntries(text: string, { start, end }: { start: number; end: number }): { start: number; end: number }[] {
+  const pieces: { start: number; end: number }[] = [];
+  let from = start;
+  for (const stop of text.slice(start, end).matchAll(ENTRY_END)) {
+    const to = start + stop.index + stop[0].length;
+    pieces.push({ start: from, end: to });
+    from = to;
+  }
+  if (from < end) pieces.push({ start: from, end });
+  return pieces;
 }
 
 /**

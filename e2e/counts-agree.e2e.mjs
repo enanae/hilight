@@ -160,7 +160,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   agree('before the book', before, await backupCount(page));
   assert.equal(before.listed, 7, 'seven words before the forms are known');
   const duesBefore = await practiceDue(page);
-  assert.equal(duesBefore.line, '1 word is due. 2 more you have not practised yet.');
+  assert.equal(duesBefore.line, '1 Spanish word is due. 2 more you have not practised yet.');
   assert.equal(duesBefore.start, 'Start with 1 word');
 
   // The book opens, the table comes into use, and the two forms of preguntar are joined, which is said.
@@ -177,7 +177,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   assert.deepEqual(after.totals, { Learning: 2, Known: 3 });
   assert.ok(after.found.includes('preguntar'), `a search for preguntó finds preguntar (${after.found})`);
   const duesAfter = await practiceDue(page);
-  assert.equal(duesAfter.line, '1 word is due. 1 more you have not practised yet.');
+  assert.equal(duesAfter.line, '1 Spanish word is due. 1 more you have not practised yet.');
   assert.deepEqual(problems, [], 'every screen counts the same words');
   await page.close();
 }

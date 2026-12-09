@@ -35,7 +35,8 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
 });
 
-describe('the real tables', () => {
+// Each test parses a whole language's real form table (about a second alone): a busy machine needs more than 5 s.
+describe('the real tables', { timeout: 20_000 }, () => {
   const store = storeFor({ es: load('es'), nb: load('nb') });
   const answers = (language: string, words: string[]) =>
     Object.fromEntries(words.map((word) => [word, `${store.formOf(language, word)}  [${store.candidates(language, word).join(', ')}]`]));

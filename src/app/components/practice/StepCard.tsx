@@ -199,6 +199,14 @@ function Recall({ hint, front, answer, onAnswer, onShown, asksForWord = false }:
   useHidesAnswer(asksForWord && !shown);
   const swipeCard = useRef<HTMLDivElement>(null);
   useSwipe(swipeCard, (side) => onAnswer(side === 'right'), shown);
+  // What was shown comes into view: a long sentence must not leave it below the card's fold, where showing it seemed
+  // to do nothing (R22, Ruth). The word back in its sentence at Produce, else the answer under the line.
+  useEffect(() => {
+    if (!shown) return;
+    const card = swipeCard.current;
+    const shownPart = (asksForWord && card?.querySelector('.practice-mark')) || card?.querySelector('.practice-answer');
+    if (card && shownPart && card.scrollHeight > card.clientHeight) shownPart.scrollIntoView?.({ block: 'nearest' });
+  }, [shown]);
   const show = () => {
     if (shown) return;
     setShown(true);
