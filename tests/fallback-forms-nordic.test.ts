@@ -86,6 +86,7 @@ const TABLE: Record<string, Row[]> = {
   sv: [
     ['flickorna', 'flicka'],
     ['flickan', 'flicka'],
+    ['upptagna', 'upptagen', 'upptag'],
     ['flickor', 'flicka'],
     ['pojkarna', 'pojke', 'pojk'],
     ['pojken', 'pojke', 'pojk'],
