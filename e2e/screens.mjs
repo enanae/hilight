@@ -546,12 +546,14 @@ const SCENES = [
         await closePopup(page);
         await openPopup(page, name, { low: true });
         const fix = await page.waitFor(() => {
-          const button = window.__e2e.popup()?.querySelector('.word-panel-low-fix');
+          // On a laptop the card has no low panel: its Fix tab opens the same page (style guide 11, the card's tab row).
+          const popup = window.__e2e.popup();
+          const button = popup?.querySelector('.word-panel-low-fix') ?? [...(popup?.querySelectorAll('[role="tab"]') ?? [])].find((tab) => tab.dataset.label === 'Fix' || tab.textContent.trim() === 'Fix');
           if (!button) return null;
           const r = button.getBoundingClientRect();
           const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
           return r.width > 0 && r.bottom <= innerHeight && hit !== null && button.contains(hit) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-        }, { message: "the low panel's Fix button, on screen and uncovered" });
+        }, { message: "the low panel's Fix button (on a laptop, the card's Fix tab), on screen and uncovered" });
         await page.click(fix.x, fix.y);
         await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
         await settle(page);
