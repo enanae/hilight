@@ -263,6 +263,7 @@ PL = {
 # ---- Hindi -----------------------------------------------------------------------------------------------------------
 
 HI_MF = [('m.sg', {'masculine', 'singular'}), ('m.pl', {'masculine', 'plural'}), ('f.sg', {'feminine', 'singular'}), ('f.pl', {'feminine', 'plural'})]
+HI_NOT_PLAIN = {'subjunctive', 'imperative', 'habitual', 'perfective', 'progressive', 'continuous', 'counterfactual', 'presumptive'}
 HI = {
     'verb': [Cell('inf', {'infinitive'}, {'oblique', 'feminine', 'plural'}), Cell('inf.obl', {'infinitive', 'oblique'}), Cell('stem', {'stem'}),
              Cell('conj', {'conjunctive'})] +
@@ -274,10 +275,56 @@ HI = {
             [Cell('sub.1s', {'subjunctive', 'first-person', 'singular'}), Cell('sub.3s', {'subjunctive', 'third-person', 'singular'}),
              Cell('sub.2p', {'subjunctive', 'second-person', 'plural'}, {'formal'}), Cell('sub.3p', {'subjunctive', 'third-person', 'plural'})] +
             [Cell('imp.intimate', {'imperative', 'present', 'second-person', 'singular'}), Cell('imp.familiar', {'imperative', 'present', 'second-person', 'plural'}, {'formal'}),
-             Cell('imp.polite', {'imperative', 'present', 'formal'})],
+             Cell('imp.polite', {'imperative', 'present', 'formal'})] +
+            # होना alone has a present and a past of its own (है, था): the words a Hindi book uses most (9 Dec).
+            [Cell(f'pres.{p}', {'indicative', 'present'} | pt, HI_NOT_PLAIN | sk) for p, pt, sk in
+             [('1s', {'first-person', 'singular'}, set()), ('3s', {'third-person', 'singular'}, set()), ('2p', {'second-person', 'plural'}, {'formal', 'third-person'}),
+              ('3p', {'third-person', 'plural'}, set())]] +
+            [Cell(f'past.{g}', {'imperfect', 'indicative'} | gt, HI_NOT_PLAIN | {'formal'}) for g, gt in HI_MF],
     'noun': [Cell(f'{c}.{n}', ct | nt) for c, ct in [('dir', {'direct'}), ('obl', {'oblique'}), ('voc', {'vocative'})] for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
     'adj': [Cell(f'{c}.{g}', ct | gt) for c, ct in [('dir', {'direct'}), ('obl', {'oblique'})] for g, gt in HI_MF],
 }
+
+# Hindi pronouns (9 Dec): Wiktionary's pronoun table ("l-self") gives each case once for one, once for more than one
+# (वह: उस, उसने, उसका, उसे, उसमें...). The "-से" form is read by its ending: the export does not know its tag.
+# The genitive changes as an adjective does (मेरा, मेरे, मेरी): those forms are the pronoun's, not a word of their
+# own, so मेरी is a form of मैं only, and the genitive's own pages (मेरा, उसका) make no table.
+HI_PRON_CASES = ['dir', 'obl', 'erg', 'gen', 'gen.e', 'gen.i', 'dat', 'dat.ko', 'se', 'in', 'on']
+HI_PRON = [Cell(f'{c}.{n}', None) for c in HI_PRON_CASES for n in ('sg', 'pl')]
+HI_PRON_TAGS = {'direct': 'dir', 'indirect': 'obl', 'ergative': 'erg', 'genitive': 'gen', 'inessive': 'in', 'adessive': 'on'}
+# सो's table is the old correlative (तिस, तिन), which today's books do not write.
+HI_NOT_PRONOUNS = {'सो'}
+HI_NOT_TODAY = {'archaic', 'obsolete', 'dated', 'rare', 'dialectal', 'poetic', 'form-of', 'alt-of'}
+
+
+def hi_pronoun(d, norm):
+    """A Hindi pronoun page's cells (HI_PRON order), or None when the page has no table or is not today's word (सो)."""
+    forms = d.get('forms', [])
+    if not any(f.get('form') == 'l-self' for f in forms): return None
+    senses = d.get('senses', [])
+    if not senses or all(set(x.get('tags') or []) & HI_NOT_TODAY or x.get('form_of') or x.get('alt_of') for x in senses): return None
+    word = norm(d['word'])
+    found = {}
+    for f in forms:
+        tags = set(f.get('tags') or [])
+        form = norm(f.get('form') or '')
+        if not form or not usable(form) or tags & {'romanization', 'Urdu', 'table-tags', 'inflection-template'}: continue
+        number = 'pl' if 'plural' in tags else 'sg'
+        case = next((HI_PRON_TAGS[t] for t in tags if t in HI_PRON_TAGS), None)
+        if 'dative' in tags: case = 'dat.ko' if form.endswith('को') else 'dat'
+        if 'error-unrecognized-form' in tags and form.endswith('से'): case = 'se'
+        if case is None: continue
+        # Two forms "on": पे and पर, the second the one books write.
+        if case == 'on' and form.endswith('पर'): found[(case, number)] = form
+        else: found.setdefault((case, number), form)
+    if found.get(('dir', 'sg')) != word: return None  # a form's page (तुमने) repeats its word's table
+    for number in ('sg', 'pl'):
+        gen = found.get(('gen', number))
+        if gen and gen.endswith('ा'):
+            found[('gen.e', number)], found[('gen.i', number)] = gen[:-1] + 'े', gen[:-1] + 'ी'
+    cells = [found.get((c, n)) for c in HI_PRON_CASES for n in ('sg', 'pl')]
+    return cells if sum(1 for c in cells if c) >= 4 else None
+
 
 # ---- Finnish ---------------------------------------------------------------------------------------------------------
 
@@ -864,6 +911,12 @@ def main():
             found = article_cells(code, d, norm) if d.get('word') else None
             if found: articles.setdefault(norm(d['word']), found)
             continue
+        if code == 'hi' and kind in ('pron', 'det'):
+            cells = hi_pronoun(d, norm) if d.get('word') else None
+            if cells: pronouns.setdefault(norm(d['word']), cells)
+            if cells or not any(f.get('form') == 'hi-adecl' for f in d.get('forms', [])): continue
+        if code == 'hi' and kind in ('pron', 'det', 'postp') and any(f.get('form') == 'hi-adecl' for f in d.get('forms', [])):
+            kind = 'adj'  # का, सा, ऐसा, कितना, अपना change as adjectives do
         if kind == 'pron' and code == 'ko':
             word = norm(d.get('word') or '')
             cells = ko_pronoun(word) if word and ' ' not in word and word not in KO_NOT_PRONOUNS and not ko_variant(d) else None
@@ -904,8 +957,15 @@ def main():
         senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
         if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
     if code not in ('es', 'ko', 'ja'): entries = main_kinds(entries, senses, lang.min_senses)
+    if code == 'hi':
+        # ये and वे have tables of their own, and are the "more than one" of यह and वह: they are kept as those words' forms.
+        plurals = {cells[1] for cells in pronouns.values() if cells[1] and cells[1] != cells[0]}
+        pronouns = {lemma: cells for lemma, cells in pronouns.items() if lemma not in plurals and lemma not in HI_NOT_PRONOUNS}
+        # A genitive's own page (मेरा, उसका) is the pronoun's form: it makes no table of its own.
+        theirs = {form for cells in pronouns.values() for form in cells if form}
+        entries = {key: value for key, value in entries.items() if key[1] != 'adj' or key[0] not in theirs}
     for lemma, cells in pronouns.items(): entries[(lemma, 'pron')] = (cells, None)
-    if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else KO['noun'] if code == 'ko' else PRONOUNS[code]}
+    if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else KO['noun'] if code == 'ko' else HI_PRON if code == 'hi' else PRONOUNS[code]}
     for word, cells in articles.items(): entries[(word, 'art')] = (cells, None)
     if articles: kinds = {**kinds, 'art': ARTICLES[code]}
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]

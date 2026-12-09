@@ -192,6 +192,13 @@ describe('layParadigm for more languages (story CH8)', () => {
     expect(noun.groups[1]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([['my', 'evim']]);
   });
 
+  it('lays a Hindi pronoun out by case, then whose', () => {
+    const laid = layParadigm('hi', paradigm('मैं', 'pron', { 'dir.sg': 'मैं', 'erg.sg': 'मैंने', 'gen.sg': 'मेरा', 'gen.i.sg': 'मेरी' }), () => 0)!;
+    expect(laid.groups.map((g) => g.name)).toEqual(['Cases', 'Whose']);
+    expect(laid.groups[0]!.cards[0]!.cells.map((c) => c.form)).toEqual(['मैं', 'मैंने']);
+    expect(laid.groups[1]!.cards[0]!.cells.map((c) => c.form)).toEqual(['मेरा', 'मेरी']);
+  });
+
   it('lays a Korean pronoun out as a noun with its particles', () => {
     expect(layParadigm('ko', paradigm('나', 'pron', { topic: '나는', subject: '내가' }), () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.form)).toEqual(['나는', '내가']);
   });
