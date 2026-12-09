@@ -1237,7 +1237,7 @@ function WordPanelBody(props: {
         onOpen={low.onOpen}
         name={forms ? null : name}
         forms={forms}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, levelOf: wordMarks(popup.word) ? popup.word : null, onFix: low.onFix, onResize }}
         parts={parts}
       />
     );

@@ -385,7 +385,8 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
     page.evaluate(() => {
       const popup = window.__e2e.popup();
       const state = popup.querySelector('.word-panel-state');
-      const levels = popup.querySelector('.level-band');
+      // The row of level buttons: the line naming the chosen level moves around it (focus group, 9 Dec).
+      const levels = popup.querySelector('.level-band-row');
       return {
         word: window.__e2e.labelOf(popup),
         // The top row is always there (round A, MA1): a message in it is the "state line".
