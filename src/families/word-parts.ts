@@ -14,7 +14,7 @@
  * A Sino-Korean word gets the syllable it shares with another word, with that word's definition (미술관: 관, as in
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
-import { familyOf, hanCharacters, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { characterFacts, familyOf, hanCharacters, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -249,13 +249,14 @@ export function familyParts(data: FamilyData, word: string, showHanja: boolean, 
  * first (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
  */
 function characterParts(data: CharactersData, word: string): PartChoice[] | null {
-  const characters = hanCharacters(word);
-  if (characters.length < 2) return null;
-  const readings = data.words[word]?.c ?? [];
-  const chars = [...word];
+  if (hanCharacters(word).length < 2) return null;
   const syllables = new Set(syllablesOf(data, word));
-  return characters.map((char) => {
-    const under = [readings[chars.indexOf(char)], data.meanings[char]].filter(Boolean).join(' · ') || null;
-    return { text: char, under, family: syllables.has(char) ? { key: char, word, syllable: char } : null };
-  });
+  const seen = new Set<string>();
+  return characterFacts(data, word)
+    .filter(({ character }) => !seen.has(character) && seen.add(character))
+    .map(({ character, reading, meaning }) => ({
+      text: character,
+      under: [reading, meaning].filter(Boolean).join(' · ') || null,
+      family: syllables.has(character) ? { key: character, word, syllable: character } : null,
+    }));
 }

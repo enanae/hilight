@@ -23,7 +23,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { characterFacts, familyOf, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
@@ -401,7 +401,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
   // Each circle's hanja only for a reader who reads them (WP2); the panel under the tree still says what the family shares.
   const hanja = data.kind === 'syllables' && showsHanja.value === true ? relative.h : undefined;
   // A Chinese or Japanese word's reading under it: readers of characters want the reading first (word parts round).
-  const reading = data.kind === 'characters' ? (readingOf(relative.word, language) ?? relative.r) : undefined;
+  const reading = data.kind === 'characters' ? (readingOf(relative.word, language) ?? wordReading(data, relative.word)) : undefined;
   return (
     <button
       type="button"
@@ -548,7 +548,7 @@ function SharedLook({ family, data, language, centre }: { family: Family; data: 
  */
 function SharedCharacter({ family, data, language, centre }: { family: Family; data: CharactersData; language: string; centre: string }): JSX.Element {
   const char = family.key;
-  const reading = data.words[centre]?.c?.[[...centre].indexOf(char)];
+  const reading = characterFacts(data, centre).find((facts) => facts.character === char)?.reading;
   const meaning = data.meanings[char];
   const example = meaning ? undefined : family.relatives.find((r) => r.g && vocabulary.level(language, r.word) !== UNKNOWN);
   return (

@@ -45,6 +45,7 @@ export const ARABIC: LettersData = {
 export const CHINESE: CharactersData = {
   format: 1,
   kind: 'characters',
+  language: 'zh',
   words: {
     学校: { g: 'school', r: 'xuéxiào', c: ['xué', 'xiào'], x: 's' },
     學校: { g: 'school', r: 'xuéxiào', c: ['xué', 'xiào'], x: 't' },
@@ -68,6 +69,7 @@ export const CHINESE: CharactersData = {
 export const JAPANESE: CharactersData = {
   format: 1,
   kind: 'characters',
+  language: 'ja',
   words: {
     学校: { g: 'school', r: 'がっこう', c: ['がっ', 'こう'] },
     大学: { g: 'a university', r: 'だいがく', c: ['だい', 'がく'] },
