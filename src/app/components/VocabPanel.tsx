@@ -939,8 +939,9 @@ export function VocabPanel(): JSX.Element {
           notesOnly={notesOnly}
           level={filter === 'all' ? null : filter}
           levelCount={() => (filter === 'all' ? 0 : showingPhrases ? levelTotal(config, savedPhrases, filter) : (savedWordCount(lang, config).byLevel.get(filter) ?? 0))}
-          phrasesFound={phrasesFound}
-          search={search}
+          // A to Z going to the word (jumping) lists every word: nothing "matches", so nothing is said about matches.
+          phrasesFound={jumping ? 0 : phrasesFound}
+          search={jumping ? '' : search}
           bySentence={view.bySentence}
           frequentFromHere={order === 'frequent'}
           reading={reading}
