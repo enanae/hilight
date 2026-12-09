@@ -27,15 +27,23 @@ export function opensSentence(before: string): boolean {
   return text === '' || OPENS_AFTER.test(text);
 }
 
-/** How a German word printed as `printed` is looked up; null in other languages and without a capital in print. */
+/**
+ * How a word printed as `printed` is looked up; null without a capital in print, or where the word is asked for as
+ * it is. German: as above. Other languages with capitals: a word printed with a capital inside a sentence is most
+ * often a name, so its capitalised page is asked for first, then the word in lower case when that page has no entry
+ * in the language (first-page check, 8 Dec: French Claire was "clear", Russian Том "volume", not the names). At the
+ * start of a sentence the capital says nothing, and the word is asked for in lower case only.
+ */
 export function lookupCasing(language: string, word: string, printed: string | undefined, opening: boolean | undefined): { casing: Casing; capital: string } | null {
-  if (language !== 'de' || !printed) return null;
+  if (!printed) return null;
+  const locale = language.toLowerCase().split('-')[0] ?? '';
   const [first = ''] = [...printed];
-  if (first === first.toLocaleLowerCase('de')) return null;
+  if (first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];
-  const capital = initial.toLocaleUpperCase('de') + rest.join('');
+  const capital = initial.toLocaleUpperCase(locale) + rest.join('');
   if (capital === word) return null;
-  return { casing: opening === false ? 'capital' : 'either', capital };
+  if (locale === 'de') return { casing: opening === false ? 'capital' : 'either', capital };
+  return opening === false ? { casing: 'capital', capital } : null;
 }
 
 /** The cache source a casing's answers are kept under: the lower-case lookup keeps the plain source. */
