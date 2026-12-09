@@ -39,7 +39,7 @@ function undo(toast: Toast): void {
 
 /** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
