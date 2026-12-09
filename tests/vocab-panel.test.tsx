@@ -505,12 +505,27 @@ describe('VocabPanel with a book open', () => {
     await saveWords([{ word: 'el', level: 1 }]);
     await openPanel();
     await scanned();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'A to Z' }));
+    // In Recent (A to Z goes to the word instead, as the next test shows).
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Pérro' } });
     await waitFor(() => expect(listedWords()).toEqual(['perro', 'el']));
     expect(document.querySelector('.vt-found .vt-day-name')?.textContent).toBe('Words that match “Pérro”');
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'abandonar' } });
     await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent).toBe('No words in this book match “abandonar”.'));
+  });
+
+  it('in A to Z, goes to the first word that starts with what is typed and keeps the whole list (letter jump 2D)', async () => {
+    await saveWords([{ word: 'el', level: 1 }]);
+    await openPanel();
+    await scanned();
+    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'A to Z' }));
+    await waitFor(() => expect(listedWords().length).toBeGreaterThan(1));
+    const all = listedWords();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'pe' } });
+    // The order stays in sight, and every word is still listed from a few rows above the one found.
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Order' })).toBeTruthy());
+    const at = all.indexOf('perro');
+    await waitFor(() => expect(listedWords()).toEqual(all.slice(Math.max(0, at - 3))));
+    expect(document.querySelector('.vt-found')).toBeNull();
   });
 
   it('starts with every level when another book is opened', async () => {

@@ -1,7 +1,7 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
-import { focusReturn } from '../focus';
+import { findControl, focusReturn, markControl, type ControlMark } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
 import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
@@ -88,6 +88,27 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
     };
   }, [back !== null]);
 
+  // A step inside the place (a Settings page, a Help page, a sitting of History) draws its page anew, and the control
+  // that took the reader there goes with the old page: focus fell to the page's body, with no ring anywhere (R23
+  // daniel-1). Stepping in puts focus on the title, as opening a place does; stepping back puts it on the control the
+  // step was taken from. That control is remembered as focus moves, since it is gone by the time the step is drawn.
+  const lastFocused = useRef<ControlMark | null>(null);
+  const stepOpener = useRef<ControlMark | null>(null);
+  const stepped = useRef(back !== null);
+  useLayoutEffect(() => {
+    const inside = back !== null;
+    const box = dialog.current;
+    if (stepped.current === inside || !box) return;
+    stepped.current = inside;
+    if (inside) stepOpener.current = lastFocused.current;
+    const active = document.activeElement;
+    // Focus that is still on a control (a tab, ‹ and › of a sitting) stays where the reader put it; on the title, which
+    // stays as the step is taken, it moves on as if it had been lost.
+    if (active !== null && active !== document.body && box.contains(active) && !active.matches('.frame-title')) return;
+    const opener = !inside && stepOpener.current ? findControl(box, stepOpener.current) : null;
+    (opener ?? box.querySelector<HTMLElement>('.frame-title'))?.focus({ preventScroll: true });
+  });
+
   // Read while rendering, before focus moves into the dialog.
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
   useLayoutEffect(() => {
@@ -120,6 +141,10 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
       id={column ? columnId : undefined}
       class={classes}
       aria-labelledby={titleId}
+      onFocusIn={(event) => {
+        const mark = event.target instanceof Element ? markControl(event.currentTarget, event.target) : null;
+        if (mark) lastFocused.current = mark;
+      }}
       onKeyDown={(event) => {
         showFocus();
         // Escape goes one step: back inside the place, else closed (CF8). An open menu inside takes it first; taken

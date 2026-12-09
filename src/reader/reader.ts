@@ -24,7 +24,8 @@ import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
-import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
+import { afterFrame, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
+import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
 import { createSectionSearch } from './section-search';
@@ -359,73 +360,6 @@ const MEASURED_SCREENS = 2;
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
 const PUT_BACK_CHARS = 15_000;
-/** Level changes to at most this many spans are painted at once; more are painted in slices. */
-const PAINT_AT_ONCE = 2000;
-
-/**
- * On a laptop, the word under the pointer wears the level a click will give it, faintly (R21 design A, after A3's
- * study: "the third click goes back to Unknown, which is no longer a surprise once the next level is shown"). The
- * level is set as data-next (book-words.css draws it); a click puts it away until the pointer leaves the word, so the
- * level the click gave shows unhidden. Returns a function that stops.
- */
-function previewNextLevel(content: HTMLElement, clickMovesOn: () => boolean, next: (span: HTMLElement) => Level): () => void {
-  let clicked: HTMLElement | null = null;
-  const wordAt = (event: Event): HTMLElement | null => {
-    const target = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-word') : null;
-    return target && isVocabularySpan(target) && target.dataset.word ? target : null;
-  };
-  const onOver = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return;
-    const span = wordAt(event);
-    if (!span || span === clicked || !clickMovesOn()) return;
-    span.dataset.next = String(next(span));
-  };
-  const onOut = (event: PointerEvent) => {
-    const span = wordAt(event);
-    if (!span) return;
-    if (event.relatedTarget instanceof Node && span.contains(event.relatedTarget)) return;
-    delete span.dataset.next;
-    if (span === clicked) clicked = null;
-  };
-  const onDown = (event: PointerEvent) => {
-    const span = wordAt(event);
-    if (!span) return;
-    delete span.dataset.next;
-    clicked = span;
-  };
-  content.addEventListener('pointerover', onOver);
-  content.addEventListener('pointerout', onOut);
-  content.addEventListener('pointerdown', onDown);
-  return () => {
-    content.removeEventListener('pointerover', onOver);
-    content.removeEventListener('pointerout', onOut);
-    content.removeEventListener('pointerdown', onDown);
-    for (const span of content.querySelectorAll<HTMLElement>('.hl-word[data-next]')) delete span.dataset.next;
-  };
-}
-
-/** Past this many spans a change is not drawn word by word: a whole chapter marked at once is told by its message. */
-const DRAW_AT_MOST = 200;
-/** The class that draws a word's new mark on it (book-words.css, .hl-word-drawn). */
-export const DRAWN_CLASS = 'hl-word-drawn';
-
-/**
- * The word's new mark draws itself on, left to right, in one --dur-fast stroke (R21 design A, "the word shows it"):
- * the eye sees where the change happened. Started again when the same word changes twice in a row; nothing moves with
- * reduced motion (book-words.css).
- */
-function drawMarks(spans: HTMLElement[]): void {
-  if (spans.length === 0) return;
-  for (const span of spans) span.classList.remove(DRAWN_CLASS);
-  // One style flush for all of them, so that a word drawn a moment ago starts again.
-  void spans[0]!.offsetWidth;
-  for (const span of spans) {
-    span.classList.add(DRAWN_CLASS);
-    span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
-  }
-}
-/** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
-const PAINT_STEP = 1000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
 const COLLECT_STEP = 2000;
 
@@ -506,11 +440,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let words: { spans: HTMLElement[]; parts: Part[] } = { spans: [], parts: [] };
   /** The part on screen. */
   let partIndex = 0;
-  /** The marking of the shown section's words that is still running, and the level repaint that is (see repaint). */
+  /** The marking of the shown section's words that is still running. */
   let markJob: SlicedJob | null = null;
-  let paintJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
+  /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
+  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
@@ -889,8 +824,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function stopMarking(): void {
     markJob?.cancel();
     markJob = null;
-    paintJob?.cancel();
-    paintJob = null;
+    painter.cancel();
     spansByWord = new Map();
     words = { spans: [], parts: [] };
     partIndex = -1;
@@ -984,12 +918,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       job.finish();
       marked();
     }
-    const paint = paintJob;
-    if (paint) {
-      paintJob = null;
-      paint.finish();
-      countWords();
-    }
+    if (painter.finish()) countWords();
   }
 
   /** The index of the first run inside a held block (they all come after the shown ones), or runs.length. */
@@ -1017,51 +946,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return runsNearScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: vertical.value }, runs);
   }
 
-  /**
-   * Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted.
-   * Each word is painted with the level it shows now (a printed form shows its dictionary form's).
-   */
-  function repaint(changed: string[], draw = false): void {
-    if (!mounted) return;
-    // The writes of an earlier change come first, so that a later change to the same word wins.
-    if (paintJob) {
-      const earlier = paintJob;
-      paintJob = null;
-      earlier.finish();
-    }
-    const lang = language;
-    // Only words with spans on the page: a change names every form of a word a table knows (a verb has a hundred), most not printed here.
-    const levelsByWord = new Map(changed.filter((word) => spansByWord.has(word)).map((word) => [word, String(vocabulary.level(lang, word))]));
-    const targets: HTMLElement[] = [];
-    const add = (span: HTMLElement) => {
-      const level = levelsByWord.get(span.dataset.word ?? '');
-      if (level !== undefined && span.dataset.level !== level) targets.push(span);
-    };
-    // Spans still to be made while words are being marked get their level when they are made.
-    for (const word of levelsByWord.keys()) spansByWord.get(word)?.forEach(add);
-    const paint = (span: HTMLElement) => {
-      const level = levelsByWord.get(span.dataset.word ?? '');
-      if (level !== undefined) span.dataset.level = level;
-    };
-    if (targets.length <= PAINT_AT_ONCE) {
-      targets.forEach(paint);
-      // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
-      if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
-      countWords();
-      return;
-    }
-    const job = runSliced(Math.ceil(targets.length / PAINT_STEP), (i) => targets.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
-      budgetMs: 0,
-      yieldTo: slices?.yieldTo ?? frameStep,
-      now: slices?.now,
-    });
-    paintJob = job;
-    void job.done.then((completed) => {
-      if (paintJob !== job) return;
-      paintJob = null;
-      if (completed) countWords();
-    });
-  }
 
   /**
    * Draw the saved phrases of the shown section anew (they or the dictionary
@@ -1093,7 +977,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Resolves when the shown section is marked and painted. */
   async function whenMarked(): Promise<void> {
-    for (let job = markJob ?? paintJob; job; job = markJob ?? paintJob) {
+    for (let job = markJob ?? painter.job; job; job = markJob ?? painter.job) {
       await job.done;
       // A finished marking job is dropped once the held blocks are back (see markWords).
       await puttingBack;
@@ -1526,7 +1410,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
+        painter.repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();

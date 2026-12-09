@@ -18,7 +18,7 @@ import { closeDialog, escapeDialog, definition, levels, modal, openPractice, pan
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
 
 export interface Shortcut {
-  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open. */
+  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open (and undo-key.ts Z). */
   mode: 'reading' | 'popup';
   section: ShortcutSection;
   /** KeyboardEvent.key values that trigger it. */
@@ -44,20 +44,40 @@ const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
 const vertical = () => reader.vertical?.value === true;
 
-/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text. */
+/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text (a stand-in reader may lack the signals). */
 function forwardArrow(): string {
-  return reader.rtl.value || vertical() ? 'ArrowLeft' : 'ArrowRight';
+  return reader.rtl?.value === true || vertical() ? 'ArrowLeft' : 'ArrowRight';
 }
 
+/** The other arrow, back against the text. */
+const backArrow = (): string => (forwardArrow() === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft');
+
+/** How the help writes an arrow key. */
+const arrowSign = (key: string): string => (key === 'ArrowLeft' ? '←' : '→');
+
 export const SHORTCUTS: Shortcut[] = [
+  // One row per arrow, each naming the arrow the book's direction gives it (R23 youssef-7: "← →" beside "Previous page,
+  // or select the first word" never said which was which, and in a right-to-left book → goes back).
   {
-    mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
-    help: 'Previous page, or select the first word on the page (or on the next page, if this one has no words)', needsClosedPanels: true, needsBook: true, repeats: true,
-    // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
+    mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'],
+    get label() {
+      return arrowSign(backArrow());
+    },
+    help: 'Previous page', needsClosedPanels: true, needsBook: true, repeats: true,
+    // Runs for both arrows, so that the table drives the keys as before; the row below, listed in Help only, names the forward arrow.
     run: (e) => {
       if (e.key !== forwardArrow()) return reader.pageBack();
+      // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
       return (!textSheetOpen.value && startWordMode()) || reader.pageForward();
     },
+  },
+  {
+    mode: 'popup', section: 'Reading', keys: [],
+    get label() {
+      return arrowSign(forwardArrow());
+    },
+    help: 'Select the first word on the page, or on the next page if this one has no words',
+    run: () => {},
   },
   {
     mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
@@ -103,18 +123,28 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: '← → / N / P',
+    mode: 'popup', section: 'In a definition', keys: [],
+    // Next first, as the help says it, by the book's direction (popup-keys.ts, arrowMove).
+    get label() {
+      return `${arrowSign(forwardArrow())} ${arrowSign(backArrow())} / N / P`;
+    },
     help: 'Next or previous word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: '↑ ↓',
-    help: 'Word on the line below or above',
+    mode: 'popup', section: 'In a definition', keys: [], label: '↓ ↑',
+    get help() {
+      // In vertical text ↓ and ↑ go along the column (popup-keys.ts, arrowMove); the row above says so.
+      return vertical() ? 'Next or previous word, down or up the column' : 'Word on the line below or above';
+    },
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+← →',
-    help: 'Add the next or previous word, to translate a phrase',
+    mode: 'popup', section: 'In a definition', keys: [],
+    get label() {
+      return `Shift+${arrowSign(forwardArrow())} ${arrowSign(backArrow())}`;
+    },
+    help: 'Add the next or previous word, to make a phrase you can translate or save',
     run: () => {},
   },
   {
@@ -185,6 +215,12 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
     help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
     run: () => closeBook(),
+  },
+  {
+    // Pressed by undo-key.ts, wherever an Undo button is shown (R23 daniel-5).
+    mode: 'popup', section: 'General', keys: [], label: 'Z',
+    help: 'Undo the last change, when an Undo button is shown',
+    run: () => {},
   },
   {
     mode: 'reading', section: 'General', keys: ['?'], label: '?',

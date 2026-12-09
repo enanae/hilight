@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { languagePackLoading, modal, toasts } from '../state';
 import { slipCovered, tipInSlip } from '../slip';
-import { closeTip, shownTip, type TipDemo } from '../tips';
+import { closeTip, forwardKeyArrow, nextWordButton, shownTip, type TipDemo } from '../tips';
 import { MessageLine } from './MessageLine';
 
 /** The space between the tip and the panel it sits above. */
@@ -55,8 +55,8 @@ export function TipLine() {
  * for less motion. Hidden from screen readers: the text says it all.
  */
 export function TipDemoDrawing({ demo }: { demo: TipDemo }) {
-  if (demo === 'key') return <kbd class="tip-demo tip-demo-key" aria-hidden="true">→</kbd>;
-  if (demo === 'arrows') return <span class="tip-demo tip-demo-key tip-demo-arrow" aria-hidden="true">›</span>;
+  if (demo === 'key') return <kbd class="tip-demo tip-demo-key" aria-hidden="true">{forwardKeyArrow()}</kbd>;
+  if (demo === 'arrows') return <span class="tip-demo tip-demo-key tip-demo-arrow" aria-hidden="true">{nextWordButton()}</span>;
   const mouse = demo === 'click' || demo === 'right-click' || demo === 'drag';
   return (
     <svg class={`tip-demo tip-demo-${demo}`} viewBox="0 0 48 32" width="48" height="32" aria-hidden="true">

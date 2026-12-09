@@ -190,6 +190,17 @@ describe('a pull and a flick, firm and one stop at a time (motion round 2, 3B)',
 });
 
 describe('placeCard', () => {
+  it("lines up with the word's start: its left edge in left-to-right text, its right edge in right-to-left text (R23 youssef-2)", () => {
+    const pressed = word(100, 600);
+    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50).left).toBe(600);
+    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, null, undefined, true).left).toBe(640 - 360);
+    // Kept clear of the sentence too.
+    const sentence = box(400, 100, 700, 120);
+    expect(placeCard(pressed, DESKTOP_ROOM, DESKTOP, 50, false, 0, sentence, undefined, true)).toMatchObject({ left: 280, top: 132 });
+    // Near the screen's edge it stays on screen.
+    expect(placeCard(word(100, 100), DESKTOP_ROOM, DESKTOP, 50, false, 0, null, undefined, true).left).toBe(GAP);
+  });
+
   it("goes 8 px below the word's outline (4 px round the word), 360 px wide, and grows downwards within 60 % of the height", () => {
     expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 132, maxHeight: 480 });
   });

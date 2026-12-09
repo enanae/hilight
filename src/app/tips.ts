@@ -18,6 +18,7 @@ import { readStored, writeStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { firstLevelName } from './level-order';
 import { levels } from './state';
+import { reader } from './actions';
 import { clickChangesLevel } from './level-ring';
 
 export const TIPS_KEY = 'hilight-tips';
@@ -48,10 +49,35 @@ export type LongWay = 'next-word-by-tap' | 'neighbours' | 'phrase-again';
 
 /** Dragging a phrase's ends, after the reader selected the phrase again with different ends. */
 const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag either end of a phrase to make it longer or shorter.', demo: 'drag-dot' };
+/**
+ * The arrow key that goes forward through the book, as the keys do (shortcuts.ts, popup-keys.ts): ← in a right-to-left
+ * book and in vertical text, where the text runs left (R23 youssef-7: the tip said → in an Arabic book, where → goes back).
+ */
+export function forwardKeyArrow(): '←' | '→' {
+  return reader.rtl?.value === true || reader.vertical?.value === true ? '←' : '→';
+}
+
+/** The word panel's step button to the next word, as drawn (PanelControls.tsx): ‹ in right-to-left text, ˅ in vertical text. */
+export function nextWordButton(): '›' | '‹' | '˅' {
+  return reader.vertical?.value === true ? '˅' : reader.rtl?.value === true ? '‹' : '›';
+}
+
 /** The arrows in an open word's panel (story R9), after three taps on the next new word. */
-const ARROWS: Tip = { event: 'word-by-word', text: 'When a word is open, the › arrow takes you to the next new word.', demo: 'arrows' };
+const ARROWS: Tip = {
+  event: 'word-by-word',
+  get text() {
+    return `When a word is open, the ${nextWordButton()} arrow takes you to the next new word.`;
+  },
+  demo: 'arrows',
+};
 /** The keyboard way (seam fix Q5), after three clicks on the next new word. */
-const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open the first new word on screen.', demo: 'key' };
+const KEYBOARD: Tip = {
+  event: 'word-by-word',
+  get text() {
+    return `Press ${forwardKeyArrow()} or Tab to open the first new word on screen.`;
+  },
+  demo: 'key',
+};
 
 /** The phrase tip by how the reader touches the page. */
 const PHRASE: Record<TipWay, Tip> = {

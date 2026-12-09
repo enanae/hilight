@@ -114,7 +114,7 @@ export function BookAsRead() {
           <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
-              <input class="as-read-field" type="text" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
+              <input class="as-read-field" type="text" dir="auto" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
             </label>
             <div class="as-read-row" role="group" aria-label="Language">
               <span class="as-read-label" aria-hidden="true">

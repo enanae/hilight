@@ -23,7 +23,8 @@ export interface Dot {
   again: boolean;
 }
 
-export function SessionDots({ dots }: { dots: readonly Dot[] }): JSX.Element {
+/** `rtl`: a right-to-left language's session, whose dots run from the right, the way its words do (R23 youssef-15). */
+export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?: boolean }): JSX.Element {
   const at = dots.findIndex((dot) => dot.state === 'now');
   const dot = (d: Dot, i: number) => (
     <i key={i} class={`practice-dot ${d.state}${d.phrase ? ' phrase' : ''}${d.again ? ' again' : ''}`} data-step={d.step} />
@@ -31,12 +32,14 @@ export function SessionDots({ dots }: { dots: readonly Dot[] }): JSX.Element {
   return (
     <div class="practice-dots-area">
       <p class="visually-hidden">{at >= 0 ? `Card ${at + 1} of ${dots.length}: ${STEP_NAMES[dots[at]!.step]}` : `${dots.length} cards`}</p>
-      <div class="practice-dots" aria-hidden="true">
+      <div class="practice-dots" aria-hidden="true" dir={rtl ? 'rtl' : undefined}>
         {dots.map((d, i) =>
           i === at ? (
             <span key={i} class="practice-now">
               {dot(d, i)}
-              <span class="practice-step">{STEP_NAMES[d.step]}</span>
+              <span class="practice-step" dir="ltr">
+                {STEP_NAMES[d.step]}
+              </span>
             </span>
           ) : (
             dot(d, i)

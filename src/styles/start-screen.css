@@ -808,3 +808,10 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.start-tile {
+  border-color: transparent;
+  background-color: var(--control);
+}

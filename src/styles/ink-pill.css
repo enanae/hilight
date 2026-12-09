@@ -36,8 +36,8 @@
   outline: 2px solid var(--text);
 }
 .ink-pill:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 @media (hover: hover) {
   .ink-pill:hover {
@@ -91,8 +91,8 @@
 }
 /* Only a row that deletes is red. */
 .ink-menu-option:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 @media (hover: hover) {
   .ink-menu-option:hover {

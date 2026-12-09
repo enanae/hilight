@@ -11,6 +11,7 @@ import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
 import { readingPart } from '../reading-part-loader';
+import { undoByKey } from '../undo-key';
 
 /**
  * A toast's button takes the focus with it when the toast goes: the focus goes back to the open Sort or Practice, whose
@@ -358,6 +359,8 @@ const PRESS_MS = 2000;
 function stepOutside(event: Event): void {
   // A key held down repeats: only its first press is a step, or holding K would clear the message its own first press gave.
   if (event instanceof KeyboardEvent && (NOT_A_STEP.has(event.key) || event.repeat)) return;
+  // Z presses the Undo on screen (undo-key.ts): it is that message's own button, not a step past it.
+  if (event instanceof KeyboardEvent && undoByKey(event)) return;
   const target = event.composedPath()[0];
   // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
   if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;

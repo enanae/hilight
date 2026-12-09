@@ -144,7 +144,13 @@ export function loadFamilies(language: string, fetchFile: (url: string) => Promi
   let data = loaded.get(code);
   if (!data) {
     data = fetchFile(`${base()}${code}.json.gz`)
-      .then(async (response) => (response.ok ? parseFamilies(await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
+        // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
+        await whenIdle();
+        return parseFamilies(text);
+      })
       .catch(() => null);
     // A failed fetch is tried again by the next entry.
     void data.then((result) => result === null && loaded.delete(code));
@@ -156,11 +162,27 @@ export function loadFamilies(language: string, fetchFile: (url: string) => Promi
 /**
  * A family file's data. Its tables are read as maps with no inherited keys: a plain object would answer the Spanish
  * word "constructor" (or "toString", "valueOf") with JavaScript's own function, and the Family tab broke on it.
+ * Only the tables are looked up by a word: the file itself, its tables, and the tables inside those (Korean's native
+ * words) and their entries. Parsed without a reviver, which called a function for every value: 270 ms for the
+ * Spanish file on a laptop, against 80 ms now, while Vocabulary was coming in (laptop feel check, 9 Dec).
  */
 export function parseFamilies(text: string): FamilyData {
-  return JSON.parse(text, (_key, value: unknown) =>
-    value !== null && typeof value === 'object' && !Array.isArray(value) ? Object.setPrototypeOf(value, null) : value,
-  ) as FamilyData;
+  const data = JSON.parse(text) as unknown;
+  withoutInheritedKeys(data, 2);
+  return data as FamilyData;
+}
+
+/** Take away `value`'s inherited keys if it is an object (not an array), and those of the objects in it, `depth` levels down. */
+function withoutInheritedKeys(value: unknown, depth: number): void {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return;
+  Object.setPrototypeOf(value, null);
+  if (depth === 0) return;
+  for (const key in value) withoutInheritedKeys((value as Record<string, unknown>)[key], depth - 1);
+}
+
+/** Once the browser is idle, or a second has passed. */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => resolve(), { timeout: 1000 }) : resolve()));
 }
 
 /** Forget the fetched files (tests). */
