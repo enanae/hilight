@@ -39,7 +39,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
+import { pickSize, practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
@@ -995,7 +995,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
         {cells.map(({ size: n, dimmed }) => (
-          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => (sessionSize.value = n)}>
+          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => pickSize(n)}>
             <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
           </button>
         ))}
