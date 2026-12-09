@@ -510,6 +510,20 @@ export async function renameOpenShelfBook(title: string): Promise<boolean> {
   return found;
 }
 
+/**
+ * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was
+ * kept in, which a later choice in the language menu did not change (R22 ruth-1). Returns whether any changed.
+ */
+export async function setShelfLanguages(languages: ReadonlyMap<string, string>): Promise<boolean> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = await tx.store.get(SHELF);
+  const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const changed = books.some((b) => languages.has(b.id) && languages.get(b.id) !== b.language);
+  if (changed) void tx.store.put(books.map((b) => (languages.has(b.id) ? { ...b, language: languages.get(b.id)! } : b)), SHELF);
+  await tx.done;
+  return changed;
+}
+
 function isQuotaError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'QuotaExceededError';
 }

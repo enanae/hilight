@@ -522,8 +522,11 @@ export async function loadVocabulary(): Promise<void> {
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
-  if (key) rememberBookLanguage(key, code);
-  else learningLanguage.value = code;
+  if (key) {
+    rememberBookLanguage(key, code);
+    // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
+    refreshShelf();
+  } else learningLanguage.value = code;
   await switchLanguage(code);
   if (book) {
     offerAnalyser(code);
