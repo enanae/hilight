@@ -31,12 +31,21 @@ export const REMIND_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 /** How many changed words count as many. */
 export const REMIND_AFTER_CHANGES = 20;
 
+/** A word's level and the date it was set (0: none), as the last backup holds it; null: not known. */
+type Was = [level: number, changed: number] | null;
+
 interface Tally {
-  /** Words saved or changed since the last backup. */
+  /** Words counted without knowing what they were before (kept from before the words were listed, see `words`). */
   changed: number;
-  /** `changed` when the reminder was last shown. */
+  /**
+   * Each word ("language\nword") whose level or date changed since the last backup, with its level and date then.
+   * A word put back as it was (an undo, R22 stefan-2) leaves the list, so Replace and its Undo leave the count where it
+   * was, and a word changed twice counts once.
+   */
+  words: Record<string, Was>;
+  /** The count when the reminder was last shown. */
   reminded: number;
-  /** When the first of the `changed` words was changed (ms since 1970), if any is. */
+  /** When the first of the counted words was changed (ms since 1970), if any is. */
   since?: number;
   /** When the reminder was last shown. */
   remindedAt?: number;
@@ -47,19 +56,34 @@ interface Tally {
 const count = (value: unknown): number => (Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : 0);
 const time = (value: unknown): number | undefined => (Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : undefined);
 
+function cleanWords(value: unknown): Record<string, Was> {
+  const words: Record<string, Was> = {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return words;
+  for (const [key, was] of Object.entries(value as Record<string, unknown>)) {
+    if (was === null) words[key] = null;
+    else if (Array.isArray(was) && was.length === 2 && Number.isSafeInteger(was[0]) && Number.isSafeInteger(was[1])) words[key] = [was[0] as number, was[1] as number];
+  }
+  return words;
+}
+
+/** The words counted: those changed without a level before, and those listed. */
+const total = (tally: Pick<Tally, 'changed' | 'words'>): number => tally.changed + Object.keys(tally.words).length;
+
 function read(): Tally {
   try {
     const parsed = JSON.parse(readStored(BACKUP_REMINDER_KEY) ?? 'null') as Record<string, unknown> | null;
     const changed = count(parsed?.changed);
+    const words = cleanWords(parsed?.words);
     return {
       changed,
-      reminded: Math.min(count(parsed?.reminded), changed),
+      words,
+      reminded: Math.min(count(parsed?.reminded), total({ changed, words })),
       since: time(parsed?.since),
       remindedAt: time(parsed?.remindedAt),
       savedAt: time(parsed?.savedAt),
     };
   } catch {
-    return { changed: 0, reminded: 0 };
+    return { changed: 0, words: {}, reminded: 0 };
   }
 }
 
@@ -67,13 +91,13 @@ function write(tally: Tally): void {
   writeStored(BACKUP_REMINDER_KEY, JSON.stringify(tally));
 }
 
-/** Words saved or changed since the last backup. */
+/** Words whose level differs from the last backup, or that the reader changed after it. */
 export function changesSinceBackup(): number {
-  return read().changed;
+  return total(read());
 }
 
 /**
- * Count `n` changed words, then show the reminder if it is due and `busy()`
+ * Count `n` changed words whose level before is not known, then show the reminder if it is due and `busy()`
  *  (a dialog open, the word-by-word mode on) is false. `backUp` starts the download.
  */
 export function countChanges(n: number, busy: () => boolean, backUp: (at?: RequestAnswerAt) => void): void {
@@ -83,9 +107,39 @@ export function countChanges(n: number, busy: () => boolean, backUp: (at?: Reque
   remindIfDue(busy, backUp);
 }
 
+/** A word's level and date (0: none) before and after a change. */
+export interface WordChanged {
+  word: string;
+  /** Before the change; absent when not known. */
+  before?: { level: number; changed?: number };
+  after: { level: number; changed?: number };
+}
+
+/**
+ * Count changed words of a language against what the last backup holds: a word joins the count with its level and
+ * date before its first change since the backup, and leaves it when a change puts back exactly that level and date
+ * (an undo does). Then the reminder, as countChanges.
+ */
+export function countWordChanges(language: string, changes: readonly WordChanged[], busy: () => boolean, backUp: (at?: RequestAnswerAt) => void): void {
+  if (changes.length === 0) return;
+  const tally = read();
+  const words = { ...tally.words };
+  const stamp = (state: { level: number; changed?: number }): [number, number] => [state.level, state.level === 0 ? 0 : (state.changed ?? 0)];
+  for (const { word, before, after } of changes) {
+    const key = `${language}\n${word}`;
+    const was = key in words ? words[key]! : before ? stamp(before) : null;
+    const now = stamp(after);
+    if (was !== null && was[0] === now[0] && was[1] === now[1]) delete words[key];
+    else words[key] = was;
+  }
+  const counted = total({ changed: tally.changed, words });
+  write({ ...tally, words, since: counted === 0 ? undefined : (tally.since ?? Date.now()) });
+  remindIfDue(busy, backUp);
+}
+
 /** Whether many words changed and a week has passed since the last reminder (else the last backup, else the first change). */
-export function isDue(tally: Tally, now: number): boolean {
-  if (tally.changed < REMIND_AFTER_CHANGES) return false;
+export function isDue(tally: Pick<Tally, 'changed' | 'words' | 'remindedAt' | 'savedAt' | 'since'>, now: number): boolean {
+  if (total(tally) < REMIND_AFTER_CHANGES) return false;
   const from = tally.remindedAt ?? tally.savedAt ?? tally.since;
   return from !== undefined && now - from >= REMIND_AFTER_MS;
 }
@@ -95,8 +149,8 @@ export function remindIfDue(busy: () => boolean, backUp: (at?: RequestAnswerAt) 
   const tally = read();
   const now = Date.now();
   if (!backupRemind.peek() || !isDue(tally, now) || busy()) return;
-  write({ ...tally, reminded: tally.changed, remindedAt: now });
-  const changed = `${formatCount(tally.changed)} words changed`;
+  write({ ...tally, reminded: total(tally), remindedAt: now });
+  const changed = `${formatCount(total(tally))} words changed`;
   // It waits for the next chapter end (story MA6).
   ask({
     id: 'backup',
@@ -114,7 +168,7 @@ export function lastCopySaved(): number | undefined {
 
 /** A backup was made: the count starts again, and a reminder still on screen goes. */
 export function backupMade(now = Date.now()): void {
-  write({ changed: 0, reminded: 0, savedAt: now });
+  write({ changed: 0, words: {}, reminded: 0, savedAt: now });
   copySavedVersion.value++;
   withdraw('backup');
 }

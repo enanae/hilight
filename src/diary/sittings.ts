@@ -43,6 +43,8 @@ export interface DiaryWord {
   word: string;
   looked?: true;
   from?: Level;
+  /** When `from` was set, when known: undoing the sitting's marks puts that date back too. */
+  fromAt?: number;
   to?: Level;
 }
 
@@ -119,13 +121,15 @@ export function withLookup(sitting: Sitting, word: string): Sitting {
  * The sitting with a change of `word`'s level noted: the first change keeps its `from`, the last its `to`. A word
  * changed back to where it was and never looked up leaves the sitting.
  */
-export function withLevel(sitting: Sitting, word: string, from: Level, to: Level): Sitting {
+export function withLevel(sitting: Sitting, word: string, from: Level, to: Level, fromAt?: number): Sitting {
   const words = [...sitting.words];
   const at = words.findIndex((w) => w.word === word);
   const before = at >= 0 ? words[at]! : null;
-  const start = before?.from ?? from;
+  const first = before?.from === undefined;
+  const start = first ? from : before.from!;
+  const startAt = first ? fromAt : before.fromAt;
   const next: DiaryWord = { word, ...(before?.looked && { looked: true as const }) };
-  if (start !== to) Object.assign(next, { from: start, to });
+  if (start !== to) Object.assign(next, { from: start, ...(startAt !== undefined && { fromAt: startAt }), to });
   if (!next.looked && next.from === undefined) {
     if (at >= 0) words.splice(at, 1);
   } else if (at >= 0) words[at] = next;
@@ -134,8 +138,10 @@ export function withLevel(sitting: Sitting, word: string, from: Level, to: Level
 }
 
 /** The words whose level the sitting changed, and the level each goes back to. */
-export function marksOf(sitting: Sitting): { word: string; from: Level; to: Level }[] {
-  return sitting.words.flatMap((w) => (w.from !== undefined && w.to !== undefined ? [{ word: w.word, from: w.from, to: w.to }] : []));
+export function marksOf(sitting: Sitting): { word: string; from: Level; fromAt?: number; to: Level }[] {
+  return sitting.words.flatMap((w) =>
+    w.from !== undefined && w.to !== undefined ? [{ word: w.word, from: w.from, ...(w.fromAt !== undefined && { fromAt: w.fromAt }), to: w.to }] : [],
+  );
 }
 
 /** The sitting after its marks were undone: each word keeps only its lookup. */
@@ -261,7 +267,10 @@ function cleanWord(value: unknown): DiaryWord | undefined {
   if (typeof w !== 'object' || w === null || typeof w.word !== 'string' || w.word === '') return undefined;
   const word: DiaryWord = { word: w.word };
   if (w.looked === true) word.looked = true;
-  if (isLevel(w.from) && isLevel(w.to) && w.from !== w.to) Object.assign(word, { from: w.from, to: w.to });
+  if (isLevel(w.from) && isLevel(w.to) && w.from !== w.to) {
+    const fromAt = Number.isSafeInteger(w.fromAt) && (w.fromAt as number) > 0 ? (w.fromAt as number) : undefined;
+    Object.assign(word, { from: w.from, ...(fromAt !== undefined && { fromAt }), to: w.to });
+  }
   return word.looked || word.from !== undefined ? word : undefined;
 }
 

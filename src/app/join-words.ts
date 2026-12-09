@@ -91,7 +91,7 @@ function keepShownForms(language: string, joins: readonly WordJoin[]): () => voi
 async function joinLevels(language: string, joins: readonly WordJoin[]): Promise<Undo> {
   const entries = joins.flatMap(({ row, from }) => [row, ...from.map((word) => ({ word, level: 0 as const }))]);
   const previous = await vocabulary.set(language, entries, { exact: true, dated: true });
-  const undoLevels = undoSet(vocabulary, language, previous, { dated: true });
+  const undoLevels = undoSet(vocabulary, language, previous);
   const undoPractice = moveRecords(language, joins.map(({ word, from, keptFrom }) => ({ to: word, from, first: keptFrom })), PRACTICE_KEY);
   const undoShown = keepShownForms(language, joins);
   return async () => {

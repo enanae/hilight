@@ -199,6 +199,8 @@ export type Outcome = { level: Level } | 'name' | 'skip';
 /** What a word was before the sort, for Undo. */
 export interface Before {
   level: Level;
+  /** When that level was set, when known: Undo puts the date back too. */
+  changed?: number;
   name: boolean;
   skip: boolean;
 }

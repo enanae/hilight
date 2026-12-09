@@ -17,7 +17,7 @@ import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { phraseStore } from '../phrases/store';
 import type { Book, Level } from '../types';
-import { vocabulary } from '../vocab/vocabulary';
+import { putBack, vocabulary } from '../vocab/vocabulary';
 import {
   continues,
   longAgo,
@@ -230,15 +230,15 @@ export function noteDiaryLookup(lang: string, word: string): void {
 }
 
 /** Levels changed while a book is open: each word's change goes on the sitting under way. */
-function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level }[]): void {
+function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
   if (undoing || !readerRef?.book.peek()) return;
   let sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
-  const was = new Map(before.map((b) => [b.word, b.level]));
+  const was = new Map(before.map((b) => [b.word, b]));
   for (const { word, level } of entries) {
     // A form that lost its own level to its dictionary form is not a change of its own.
     if (vocabulary.levelWord(lang, word) !== word) continue;
-    sitting = withLevel(sitting, word, was.get(word) ?? 0, level);
+    sitting = withLevel(sitting, word, was.get(word)?.level ?? 0, level, was.get(word)?.changed);
   }
   replace(sitting);
 }
@@ -285,15 +285,16 @@ export async function undoSittingMarks(id: string): Promise<number> {
   // Each mark is set back on the word its level belongs to now: a form marked before its dictionary word was known
   // (tenner, now under tann) keeps no level of its own, so setting the form back changed nothing (R20, Gwen).
   const lang = sitting.language;
-  const back = new Map<string, Level>();
+  const back = new Map<string, { word: string; level: Level; changed?: number }>();
   for (const m of marksOf(sitting)) {
     const key = vocabulary.levelWord(lang, m.word);
-    if (vocabulary.level(lang, key) === m.to && !back.has(key)) back.set(key, m.from);
+    if (vocabulary.level(lang, key) === m.to && !back.has(key)) back.set(key, { word: key, level: m.from, ...(m.fromAt !== undefined && { changed: m.fromAt }) });
   }
   let changed = 0;
   undoing = true;
   try {
-    if (back.size > 0) changed = (await vocabulary.set(lang, [...back].map(([word, level]) => ({ word, level })), { exact: true })).length;
+    // Level and date as they were (putBack): an undo is not a change the reader made today.
+    changed = (await putBack(vocabulary, lang, [...back.values()])).length;
   } finally {
     undoing = false;
   }
@@ -334,7 +335,7 @@ export function startDiary(reader: Reader): () => void {
     return () => clearTimeout(timer);
   });
   const stopVocab = vocabulary.subscribe((change) => {
-    if (change.before) noteLevels(change.language, change.entries, change.before);
+    if (change.before && !change.imported) noteLevels(change.language, change.entries, change.before);
   });
   const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;

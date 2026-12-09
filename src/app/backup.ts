@@ -15,7 +15,7 @@ import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadV
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
-import { levelOrder, vocabulary } from '../vocab/vocabulary';
+import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
@@ -1096,8 +1096,8 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
   }
 }
 
-/** Each language's saved words (word to level), for the languages whose words a parsed file holds. */
-type SavedLevels = Map<string, Map<string, Level>>;
+/** Each language's saved words (word to level and the date it was set), for the languages whose words a parsed file holds. */
+type SavedLevels = Map<string, Map<string, { level: Level; changed?: number }>>;
 
 async function levelsBefore(data: unknown): Promise<SavedLevels> {
   const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
@@ -1105,29 +1105,38 @@ async function levelsBefore(data: unknown): Promise<SavedLevels> {
   const before: SavedLevels = new Map();
   for (const language of languages) {
     await vocabulary.load(language);
-    before.set(language, new Map(vocabulary.saved(language).map(({ word, level }) => [word, level])));
+    before.set(
+      language,
+      new Map(
+        vocabulary.saved(language).map(({ word, level }) => {
+          const changed = vocabulary.changedAt(language, word);
+          return [word, changed === undefined ? { level } : { level, changed }];
+        }),
+      ),
+    );
   }
   return before;
 }
 
 /**
- * Put every word of those languages back to its level in `before`: a word
- * the restore added is forgotten again, a level it replaced comes back.
- * Phrases, notes, practice records and books it added stay; they are merged,
- * so nothing of the reader's was lost to them.
+ * Put every word of those languages back to its level and date in `before`
+ * (putBack): a word the restore added is forgotten again, a level it replaced
+ * comes back with its own date. Phrases, notes, practice records and books it
+ * added stay; they are merged, so nothing of the reader's was lost to them.
  */
 async function putLevelsBack(before: SavedLevels): Promise<void> {
-  for (const { language, previous } of levelsChangedSince(before)) await vocabulary.set(language, previous, { exact: true });
+  for (const { language, previous } of levelsChangedSince(before)) await putBack(vocabulary, language, previous);
 }
 
-/** Per language, the words whose level differs from `before`, each with its level there (0: not saved). */
-function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level }[] }[] {
+/** Per language, the words whose level differs from `before`, each with its level there (0: not saved) and its date there. */
+function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level; changed?: number }[] }[] {
   return [...before].flatMap(([language, levels]) => {
     const now = vocabulary.saved(language);
-    const previous = now.filter(({ word, level }) => levels.get(word) !== level).map(({ word }) => ({ word, level: levels.get(word) ?? 0 }));
+    const was = (word: string): { word: string; level: Level; changed?: number } => ({ word, ...(levels.get(word) ?? { level: 0 }) });
+    const previous = now.filter(({ word, level }) => levels.get(word)?.level !== level).map(({ word }) => was(word));
     // A word that is gone now (Replace removes words the backup does not hold) had its level before.
     const kept = new Set(now.map(({ word }) => word));
-    for (const [word, level] of levels) if (!kept.has(word)) previous.push({ word, level });
+    for (const word of levels.keys()) if (!kept.has(word)) previous.push(was(word));
     return previous.length > 0 ? [{ language, previous }] : [];
   });
 }

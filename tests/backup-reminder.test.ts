@@ -128,6 +128,24 @@ describe('the vocabulary and the reminder', () => {
     ]);
   });
 
+  it('a change put back as it was, level and date, leaves the count where it was (R22, stefan-2)', async () => {
+    const { vocabulary, undoSet } = await import('../src/vocab/vocabulary');
+    await import('../src/app/actions');
+    await vocabulary.set('fr', [{ word: 'lune', level: 1 }]);
+    backupMade();
+    await vocabulary.set('fr', [{ word: 'soleil', level: 2 }]);
+    expect(changesSinceBackup()).toBe(1);
+    const previous = await vocabulary.set('fr', [{ word: 'lune', level: 3 }, { word: 'soleil', level: 3 }, { word: 'mer', level: 3 }]);
+    expect(changesSinceBackup()).toBe(3);
+    await undoSet(vocabulary, 'fr', previous)();
+    expect(changesSinceBackup()).toBe(1);
+    // Set back by the reader, on another day: the level is as in the backup, but the change is new.
+    await vocabulary.set('fr', [{ word: 'lune', level: 2 }]);
+    await vocabulary.set('fr', [{ word: 'lune', level: 1 }]);
+    expect(changesSinceBackup()).toBe(2);
+    await vocabulary.set('fr', ['lune', 'soleil'].map((word) => ({ word, level: 0 as const })));
+  });
+
   it('a downloaded backup resets the count', async () => {
     const { downloadBackup } = await import('../src/app/backup');
     countChanges(50, isBusy, backUp);
