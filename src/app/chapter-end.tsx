@@ -390,7 +390,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
         {rows.length > 0 && (
           <ul class="hl-end-rows">
             {rows.slice(0, SHOWN_WORDS).map((word) => (
-              <SittingRow key={word} word={word} lang={sitting.language} />
+              <SittingRow key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} />
             ))}
           </ul>
         )}
@@ -438,13 +438,17 @@ function markedWords(sitting: Sitting): string[] {
   return [...new Set(marksOf(sitting).map(({ word }) => vocabulary.levelWord(sitting.language, word)))];
 }
 
-/** One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. */
-function SittingRow({ word, lang }: { word: string; lang: string }): JSX.Element {
+/**
+ * One word of the reading session as a Vocabulary row: the word in its mark, its short definition at the end. Its level
+ * comes from the list as a prop: a row that read it itself was skipped when the list was drawn again (Preact Signals
+ * skips a component whose props are unchanged), so a word looked up first kept the level it had then (R21 kasia-2).
+ */
+function SittingRow({ word, level, lang }: { word: string; level: Level; lang: string }): JSX.Element {
   const row = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(lang, word, row);
   return (
     <li ref={row} class="hl-end-row">
-      <PanelWord word={word} level={vocabulary.level(lang, word)} lang={lang} opens>
+      <PanelWord word={word} level={level} lang={lang} opens>
         {word}
       </PanelWord>
       <span class="hl-end-row-gloss">{gloss}</span>

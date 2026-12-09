@@ -199,6 +199,25 @@ export function hanCharacters(word: string): string[] {
   return [...new Set([...word].filter((char) => /\p{Script=Han}/u.test(char)))];
 }
 
+/** A character of a word as the file knows it: its reading in that word, its meaning where one fits its family. */
+export interface CharacterFacts {
+  character: string;
+  reading?: string;
+  meaning?: string;
+  /** Whether the file has the character: its meaning, when absent, was left out on purpose (it did not fit). */
+  known: boolean;
+}
+
+/** Each Han character of a Chinese or Japanese word, in order, with what the family file says about it. */
+export function characterFacts(data: CharactersData, word: string): CharacterFacts[] {
+  const readings = data.words[word]?.c ?? [];
+  return [...word].flatMap((character, i) =>
+    /\p{Script=Han}/u.test(character)
+      ? [{ character, reading: readings[i] || undefined, meaning: data.meanings[character], known: data.characters[character] !== undefined }]
+      : [],
+  );
+}
+
 /** The characters of a word that have a family beyond the word itself. */
 function charactersOf(data: CharactersData, word: string): string[] {
   return hanCharacters(word).filter((char) => characterRelatives(data, char, word).length > 0);

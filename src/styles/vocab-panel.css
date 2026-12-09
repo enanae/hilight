@@ -1266,6 +1266,11 @@
 .vt-history-part-word {
   font: 17px / 1.25 var(--font-book);
 }
+/* A character's reading in this word, over it, as furigana sits over a kanji. */
+.vt-history-part-reading {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
 .vt-history-part-gloss {
   font-size: var(--text-sm);
   color: var(--ink2);
