@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fittingSense, ownWords, type SenseLine } from '../src/app/sense-fit';
+import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/app/sense-fit';
 import { entryFittingSentence, splitAtWord } from '../src/app/sentence-help';
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
@@ -30,6 +30,13 @@ describe('the sense that fits the sentence', () => {
   it('gives a word that turned into no word of its own its grammar sense: 的 is the particle', () => {
     expect(fittingSense(de, { whole, own: [], to: 'en' })).toBe(2);
     expect(fittingSense(de, { whole: 'the house of my father', own: ['of'], to: 'en' })).toBe(2);
+  });
+
+  it('gives a grammar word its first sense outside the content-word classes when nothing else tells', () => {
+    expect(grammarWordSense(senses(['Noun', 'jug'], ['Verb', 'can, to be able to']))).toBe(1); // Dutch kan
+    expect(grammarWordSense(senses(['Abbreviation', 'min; minute'], ['Determiner', 'my']))).toBe(1); // Swedish min
+    expect(grammarWordSense(senses(['Verb', 'to be'], ['Determiner', 'his']))).toBe(-1); // Dutch zijn stays "to be"
+    expect(grammarWordSense(senses(['Adverb', 'also']))).toBe(-1);
   });
 
   it('counts a conjunction as a grammar sense: Arabic أَنْ in "I love to read" is "that", not the verb "to leave"', () => {
