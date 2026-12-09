@@ -102,10 +102,15 @@ function keepRoomAbove(footer: Element | null, height: number): void {
     if (other === footer) continue;
     other.removeAttribute('data-message-above');
     (other as HTMLElement).style.removeProperty('--message-room');
+    other.parentElement?.style.removeProperty('--message-room');
   }
   if (!(footer instanceof HTMLElement)) return;
   const room = `${Math.round(height)}px`;
   if (footer.style.getPropertyValue('--message-room') !== room) footer.style.setProperty('--message-room', room);
+  // The room is kept by the element before the footer (practice.css), which reads it from their parent: a custom
+  // property set on the footer alone does not reach its sibling, which then kept 44 px whatever the line's height.
+  const parent = footer.parentElement;
+  if (parent && parent.style.getPropertyValue('--message-room') !== room) parent.style.setProperty('--message-room', room);
   if (!footer.hasAttribute('data-message-above')) footer.setAttribute('data-message-above', '');
 }
 
