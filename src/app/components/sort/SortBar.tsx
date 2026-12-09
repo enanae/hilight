@@ -14,9 +14,9 @@ import { BAR_STRETCHES, stretchOf, type SortItem } from '../../../pile/pile';
 import { vocabulary } from '../../../vocab/vocabulary';
 
 /** A tick is this many px high for one place, and grows this much for each more, up to the most. */
-const TICK_BASE_PX = 3;
-const TICK_STEP_PX = 1.6;
-const TICK_MOST_PX = 14;
+const TICK_BASE_PX = 8;
+const TICK_STEP_PX = 1.5;
+const TICK_MOST_PX = 18;
 
 /** The sample a finger or pointer has chosen on the bar of the card on top, by the word it is for. */
 export const pickedPlace = signal<{ word: string; index: number } | null>(null);

@@ -393,7 +393,7 @@
 .sort-bar-tick {
   position: absolute;
   top: 20px;
-  width: 4px;
+  width: 3px;
   border-radius: 2px;
   background: var(--text);
   transform: translate(-50%, -50%);

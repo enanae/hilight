@@ -530,8 +530,8 @@ export async function phoneSortBarReadsOtherPlaces(ctx) {
   await shot(page, 'sort-bar-dragged');
 
   // The card still answers after a drag. A reader's tap comes a moment after the drag: Chrome drops the click of a
-  // tap that lands within its double-tap time of the drag's end.
-  await new Promise((r) => setTimeout(r, 500));
+  // tap that lands within its double-tap time of the drag's end (on a busy machine, later than 500 ms).
+  await new Promise((r) => setTimeout(r, 1500));
   await page.clickButton('Know it');
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, bar.word);
   await page.close();

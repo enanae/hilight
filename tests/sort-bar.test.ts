@@ -13,7 +13,7 @@ describe('the bar of where a word is met', () => {
     expect(counts[39]).toBe(1);
     expect(counts.reduce((a, b) => a + b, 0)).toBe(6);
     expect(tickHeight(1)).toBeLessThan(tickHeight(4));
-    expect(tickHeight(500)).toBe(14);
+    expect(tickHeight(500)).toBe(18);
   });
 
   it('keeps one sentence for each stretch, the card’s own in its stretch', () => {
