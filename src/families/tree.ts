@@ -4,7 +4,7 @@
  * in them. The tree has a fixed size, so that a family of three and a family
  * of twenty take the same room and nothing below it moves.
  */
-import { hanCharacters, type FamilyData, type Relative } from './families';
+import { characterFacts, hanCharacters, type FamilyData, type Relative } from './families';
 
 /** The tree's box, in CSS pixels at full size. */
 export const TREE_WIDTH = 328;
@@ -94,11 +94,8 @@ export function howBuilt(data: FamilyData, word: string): BuildPart[] {
   }
   if (data.kind === 'letters') return [];
   if (data.kind === 'characters') {
-    const chars = [...word];
-    const readings = facts?.c ?? [];
-    const characters = hanCharacters(word);
-    if (characters.length < 2) return [];
-    return characters.map((char) => ({ part: char, reading: readings[chars.indexOf(char)] || undefined, meaning: data.meanings[char] }));
+    if (hanCharacters(word).length < 2) return [];
+    return characterFacts(data, word).map(({ character, reading, meaning }) => ({ part: character, reading, meaning }));
   }
   return (facts?.p ?? []).map((part) => ({ part, meaning: data.affixes[part] }));
 }

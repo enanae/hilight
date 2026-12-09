@@ -56,7 +56,9 @@ import { chineseWords, loadChineseWords, resplit, setBookNames } from './chinese
 import { bookNames, commonCharacters } from './chinese-names';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
-import { numberedOf, zhuyinOf } from './zhuyin';
+import { numberedOf } from './zhuyin';
+import { readingText } from '../chinese-reading-style';
+
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
 export { pinyinWithToneMarks };
@@ -113,14 +115,6 @@ export function parseHanziTable(text: string): HanziTable {
     table.set(key, entry);
   }
   return table;
-}
-
-/** CC-CEDICT pinyin with tone numbers ("dian4 hua4") written as the reader chose: pinyin, Zhuyin, or both. */
-export function readingText(numbered: string): string {
-  const style = chineseReading();
-  if (style === 'pinyin') return pinyinWithToneMarks(numbered);
-  const zhuyin = zhuyinOf(numbered);
-  return style === 'zhuyin' ? zhuyin : `${zhuyin} ${pinyinWithToneMarks(numbered)}`;
 }
 
 /** A table reading, one tone-marked syllable per character ("diàn"), written as the reader chose. */
