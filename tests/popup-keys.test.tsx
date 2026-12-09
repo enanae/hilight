@@ -229,19 +229,16 @@ describe('a level digit in the word-by-word mode', () => {
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
   });
 
-  it('the header names the word a mark was for once the panel has moved on (RT4)', async () => {
+  it('a mark shows no message, moving on or staying (Ane, 9 Dec: "please take them away")', async () => {
     moveAfterMark.value = true;
     open();
     press({ key: '2', code: 'Digit2' });
-    await vi.waitFor(() => expect(headerNote.value?.text).toBe('casa: Learning'));
-    // No Undo after a level (Ane, 9 Dec): ‹ goes back to the word.
-    expect(headerNote.value?.undo).toBeUndefined();
-  });
-
-  it('the top row names the word and its level while the panel stays on the word (MA1)', async () => {
-    open();
-    press({ key: '2', code: 'Digit2' });
-    await vi.waitFor(() => expect(headerNote.value?.text).toMatch(/^.+: Learning$/));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    expect(headerNote.value).toBeNull();
+    moveAfterMark.value = false;
+    press({ key: '3', code: 'Digit3' });
+    await vi.waitFor(() => expect(mocked.setLevel).toHaveBeenCalledTimes(2));
+    expect(headerNote.value).toBeNull();
   });
 
   it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {

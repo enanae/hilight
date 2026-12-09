@@ -247,13 +247,15 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(screen.queryByText('A phrase can be up to 12 words long.')).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
-    await waitFor(() => expect(headerNote.value?.text).toBe(`${text}: Learning`));
+    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
+    // No message after a level (Ane, 9 Dec).
+    expect(headerNote.value).toBeNull();
     const saved = phraseStore.list('es');
     expect(saved).toHaveLength(1);
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
     expect(saved[0]!.translation).toBe(`[${text}]`);
-    expect(document.querySelector('.panel-message-line .message-line-text')?.textContent?.replace(/^Aa/, '')).toBe(`${text}: Learning`);
+    expect(document.querySelector('.panel-message-line')).toBeNull();
     expect(toasts.value).toEqual([]);
     // No Undo after a level (Ane, 9 Dec): another level or Forget changes it.
     expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
@@ -320,7 +322,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     await waitFor(() => expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true'));
   });
 
-  it('saves with a level, says so on the top row, and raises no toast when the panel closes', async () => {
+  it('saves with a level, shows no message (Ane, 9 Dec), and raises no toast when the panel closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
@@ -328,7 +330,8 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
-    await waitFor(() => expect(document.querySelector('.panel-message-line')?.textContent).toBe('AaEl gato duerme: Learning'));
+    expect(document.querySelector('.panel-message-line')).toBeNull();
+    expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true');
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());
