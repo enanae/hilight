@@ -1255,6 +1255,12 @@
   min-width: max-content;
   padding-inline: 6px;
 }
+/* Where its key shows (a mouse), "Ignore" starts after the I in its corner, not under it (R21 inspect-12). */
+@media (hover: hover) and (pointer: fine) {
+  .level-band-row > .level-band-ignore:has(> .level-band-key) {
+    padding-inline-start: 14px;
+  }
+}
 .level-band-row > .level-band-ignore:only-child {
   flex: 1 1 0;
   border-left: none;
