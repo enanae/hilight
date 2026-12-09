@@ -38,10 +38,6 @@ export function isStep(value: unknown): value is Step {
   return value === RECOGNISE || value === REMEMBER || value === CHOOSE || value === PRODUCE;
 }
 
-export function isStartStep(value: unknown): value is StartStep {
-  return value === 'off' || isStep(value);
-}
-
 /**
  * A step's stored code, and back (the same swap both ways): Produce keeps the code 2 it had before Choose came, and
  * Choose takes 3, so records, settings and backups kept by an earlier version keep their meaning.

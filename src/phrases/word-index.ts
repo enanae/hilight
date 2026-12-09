@@ -52,7 +52,3 @@ export function buildWordIndex(phrases: readonly SavedPhrase[], formOf: (word: s
   return index;
 }
 
-/** The ids of the saved phrases holding the form, each once, in the index's order. */
-export function phrasesOfForm(index: WordIndex, form: string): string[] {
-  return [...new Set((index.get(form) ?? []).map((entry) => entry.id))];
-}
