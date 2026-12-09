@@ -90,9 +90,6 @@
   /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
 }
 /* Only a row that deletes is red. */
-.ink-menu-option.ink-menu-delete {
-  color: var(--danger);
-}
 .ink-menu-option:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;

@@ -320,12 +320,6 @@ input[type='range'] {
   color: var(--text);
 }
 
-.upload-lead {
-  font-size: var(--text-base);
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
 .upload-browse {
   margin-top: var(--space-8);
   min-height: var(--target-min);
@@ -851,8 +845,7 @@ input[type='range'] {
 
 /* The hairline between rows, in Vocabulary, Contents and Settings' contents page. */
 .vocab-panel .vb-list > .vb-row + .vb-row::before,
-.toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before,
-.contents-group > .contents-line + .contents-line::before {
+.toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before {
   position: absolute;
   top: 0;
   right: 0;
@@ -864,8 +857,7 @@ input[type='range'] {
 }
 @media (min-resolution: 2dppx) {
   .vocab-panel .vb-list > .vb-row + .vb-row::before,
-  .toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before,
-  .contents-group > .contents-line + .contents-line::before {
+  .toc-list :is(.toc-entry + .toc-entry, .toc-entry > ul > .toc-entry) > .toc-row::before {
     transform: scaleY(0.5);
     transform-origin: top;
   }
@@ -1248,7 +1240,6 @@ input[type='range'] {
 .btn-secondary,
 .btn-danger,
 .vb-show-more,
-.hl-popup-retry,
 .toolbar-btn,
 .icon-btn,
 .hl-popup-close {
@@ -1279,7 +1270,6 @@ input[type='range'] {
   .btn-secondary,
   .btn-danger,
   .vb-show-more,
-  .hl-popup-retry,
   .toolbar-btn,
   .icon-btn,
   .hl-popup-close {
@@ -1681,11 +1671,6 @@ kbd,
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
-}
-
-.help-columns {
-  display: grid;
-  gap: var(--space-8);
 }
 
 /* "Say hello" and "Report a problem" (ContactButtons.tsx): two buttons side by side. */
@@ -2137,9 +2122,6 @@ kbd,
 .hl-popup-icon[aria-expanded='true'] {
   background-color: var(--surface-hover-strong);
 }
-.hl-popup-back {
-  margin-left: calc(-1 * var(--space-5));
-}
 .hl-popup-close {
   position: absolute;
   z-index: 1;
@@ -2151,29 +2133,6 @@ kbd,
   top: var(--space-6);
 }
 /* The menu, below its button at the header's end (or above it where the screen ends first). */
-.hl-popup-menu-wrap {
-  position: relative;
-  flex: none;
-  align-self: flex-start;
-}
-.hl-popup-menu.hl-popup-menu-up {
-  top: auto;
-  bottom: 100%;
-  margin: 0 0 var(--space-2);
-}
-.hl-popup-menu-label {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.hl-popup-menu-state {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-.hl-popup-menu-item[aria-checked='true'] .hl-popup-menu-state {
-  color: var(--text);
-  font-weight: 600;
-}
 /* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
    runs along the popup's edge and covers nothing. */
 .hl-popup-body {
@@ -2247,14 +2206,6 @@ kbd,
   color: var(--text);
 }
 /* A headword inside the body: another word's entry (the dictionary form), a part of a compound. One style. */
-.hl-popup-entry-word {
-  margin: var(--space-4) 0 var(--space-2);
-  font-weight: 600;
-  color: var(--text);
-}
-.hl-popup-body > .hl-popup-entry-word:first-child {
-  margin-top: 0;
-}
 .hl-popup-phonetic,
 .hl-popup-lemma {
   font-family: var(--font-ui);
@@ -2282,23 +2233,7 @@ kbd,
   vertical-align: -0.45em;
 }
 /* A source's name above its block ("CC-CEDICT"); the block keeps space under it. */
-.hl-popup-source {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-}
 /* Where the definitions come from, under them: quiet, small, the link plain. */
-.hl-popup-credit {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.hl-popup-credit a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-.hl-popup-source + .hl-popup-defs {
-  margin-bottom: var(--space-5);
-}
 .hl-popup-lemma {
   font-weight: 400;
   color: var(--text);
@@ -2319,7 +2254,7 @@ kbd,
   padding-top: var(--space-1);
   border-top: 1px solid var(--border);
 }
-.hl-popup-loading, .hl-popup-empty {
+.hl-popup-loading {
   color: var(--text-muted);
   font-style: italic;
 }
@@ -2371,19 +2306,7 @@ kbd,
 .modal-frame-body .hl-ph-line {
   height: 1em;
 }
-.hl-popup-slow-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-  margin-left: calc(-1 * var(--space-4));
-}
-.hl-popup-slow .hl-popup-empty {
-  margin: var(--space-4) 0 0;
-}
 /* "Try again": the popup's one secondary button (see Buttons). */
-.hl-popup-retry {
-  margin-top: var(--space-4);
-}
 .hl-popup-forms {
   margin-top: var(--space-3);
   color: var(--text-muted);
@@ -2462,30 +2385,8 @@ kbd,
   line-height: 1.4;
   color: var(--text);
 }
-.hl-popup-state-undo > span {
-  flex: 1 1 12em;
-  min-width: 0;
-}
 .hl-popup-state .btn-small {
   flex: none;
-}
-.hl-popup-owner {
-  color: var(--text-muted);
-}
-.hl-popup-owner[role='group'] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-1);
-}
-.hl-popup-owner-form {
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.hl-popup-owner-form[aria-pressed='true'] {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
 }
 /* The word-by-word mode's moves (word-mode.ts): Previous and Next side by side, each reaching to the middle, so that
    either thumb finds one on a phone; the same under a word and under a phrase. */
@@ -2594,33 +2495,6 @@ kbd,
 
 /* === Word corrections === */
 /* "Fix this word", in place of the popup's body (WordFix.tsx), and its list under Settings. */
-.word-fix-action {
-  /* A block, not a flex box: the space after "Join with next word:" would be dropped at the end of a flex item. */
-  display: block;
-  width: 100%;
-  min-height: var(--target-min);
-  padding: 0.6875rem 0;
-  line-height: 1.375rem;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  text-align: start;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) {
-  .word-fix-action:hover:not(:disabled) {
-    text-decoration: underline;
-    text-decoration-color: var(--border-control);
-    text-underline-offset: 3px;
-  }
-}
-.word-fix-action:active:not(:disabled) {
-  background-color: var(--surface-hover);
-}
 
 /* "This is a name" under "No definition found": a small button (.btn-small), right under the message. */
 .hl-popup-name {
@@ -2628,82 +2502,13 @@ kbd,
 }
 /* The fixes, one under another: the undo and the joins as plain rows with a hairline between them, then Split and
    the dictionary form, each under its label. */
-.word-fix {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-.word-fix-rows > .word-fix-action + .word-fix-action {
-  border-top: 1px solid var(--border);
-}
 .word-fix-save {
   min-height: var(--target-min);
   padding: var(--space-3) var(--space-5);
   font: inherit;
 }
-.word-fix-part {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.word-fix-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.word-fix-hint {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
-}
 /* "Split here" and, while it cannot be pressed, what to do first. */
-.word-fix-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-.word-fix-split {
-  min-height: var(--target-min);
-}
-.word-fix-chars {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  font-size: var(--text-xl);
-}
-.word-fix-gap {
-  position: relative;
-  width: 1.75rem;
-  height: var(--target-min);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
-}
 /* The gap's mark: faint until pressed, then a solid cut. */
-.word-fix-gap::after {
-  content: '';
-  position: absolute;
-  top: 0.5rem;
-  bottom: 0.5rem;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--border);
-}
-.word-fix-gap:focus-visible {
-  background: var(--fill);
-}
-@media (hover: hover) {
-  .word-fix-gap:hover {
-    background: var(--fill);
-  }
-}
-.word-fix-gap[aria-pressed='true']::after {
-  background: var(--text);
-  width: 0.1875rem;
-}
 /* The field and Save; Save goes under the field when the row is too narrow. */
 .word-fix-form {
   display: flex;
@@ -2772,8 +2577,6 @@ kbd,
 .hl-popup-lead .sentence-translation-text { font-size: var(--text-xl); line-height: 1.45; }
 
 /* === The word's last lookup (in the definition popup) === */
-.hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); }
-.hl-popup-last-sentence { margin: var(--space-2) 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
 
 /* === A phrase's panel (PhraseSheet.tsx, R12), in the word panel's layout === */
 /* The phrase as printed wraps like text, not like a headword. */
@@ -2850,12 +2653,6 @@ kbd,
   vertical-align: middle;
 }
 /* Words that are part of a saved phrase in another shape (LikePhrase.tsx): the phrase, then the two answers. */
-.hl-popup-state-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-}
 .hl-popup-like {
   display: flex;
   flex-wrap: wrap;
@@ -2907,11 +2704,6 @@ kbd,
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
-.phrase-sentence {
-  margin: var(--space-4) 0 0;
-  color: var(--text-muted);
-  font-style: italic;
-}
 .vb-phrase-head {
   display: flex;
   justify-content: space-between;
@@ -2928,28 +2720,6 @@ kbd,
 
 /* A tip for a new reader (TipLine.tsx, tips.ts): one line between the text and the bottom bar, or in
    a phrase's sheet, with a small drawing of the gesture on its left. */
-.tip-line {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-2) 0 var(--space-4);
-  border-top: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: var(--text-base);
-}
-.tip-line.tip-in-sheet {
-  padding: 0;
-  border-top: none;
-  background: none;
-  color: var(--text-muted);
-}
-.tip-text {
-  flex: 1;
-  margin: var(--space-2) 0;
-}
 
 /* The drawing: three words on a line, the middle one acted on. Each gesture
    moves the fingertip (or the pointer), the selection behind the words and the
@@ -3264,8 +3034,7 @@ kbd,
   height: 1.05em;
   color: var(--ink2);
 }
-.toc-link > .row-go,
-.contents-line > .row-go {
+.toc-link > .row-go {
   align-self: center;
 }
 

@@ -29,20 +29,12 @@
   outline: none;
 }
 
-.practice-position,
-.practice-note,
-.practice-due {
+.practice-note {
   margin: 0;
   font-size: var(--text-base);
   color: var(--text-muted);
 }
 
-.practice-position {
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.practice-due,
 .practice-summary {
   font-variant-numeric: tabular-nums;
 }
@@ -861,9 +853,6 @@
 /* Practice in the column on a computer is the one frame's column (panel-frame.css, round E). */
 
 /* When the warm-up cannot start, the way to the reader's other words (story RT3); why is said above Start. */
-.practice > .practice-any {
-  align-self: flex-start;
-}
 
 /* A short screen (a phone held sideways, story M3): Start and the answers' row stay at the dialog's foot while the
    rest scrolls, and the three choices sit side by side, so that a card's answers are on screen without scrolling. */

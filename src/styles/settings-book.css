@@ -94,48 +94,8 @@
 .contents {
   gap: var(--space-7);
 }
-.contents-group {
-  display: flex;
-  flex-direction: column;
-}
-.contents-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted) !important;
-}
-.contents-line {
-  display: flex;
-  gap: var(--space-3);
-  min-height: var(--row-h);
-  padding: var(--space-4) 0;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
 /* At very large text, a long name wraps onto a second line rather than running off the page (the value gives up its room first). */
-.contents-name {
-  flex-shrink: 1;
-}
 /* The value stays whole (Safari walk, 6 Dec: "Skips known · g…"); the name wraps instead, as a book's contents do. */
-.contents-value {
-  flex-shrink: 0;
-  max-width: 60%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
 
 /* --- Try on your book: the card and the tabs under it stay pinned while the settings scroll --- */
 .try-pinned {
@@ -156,28 +116,6 @@
   flex-direction: column;
   gap: var(--space-6);
   padding: var(--space-6) var(--book-gutter);
-}
-.try-tabs {
-  border-bottom: 1px solid var(--border);
-}
-.try-tab-button {
-  flex: 1 1 0;
-  /* Equal shares whatever the label: a chosen tab's bold label does not push its neighbours. */
-  min-width: 0;
-  min-height: var(--target-min);
-  margin-bottom: -1px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-lg);
-  cursor: pointer;
-}
-.try-tab-button[aria-selected='true'] {
-  border-bottom-color: var(--text);
-  color: var(--text);
-  font-weight: 600;
 }
 .try-field {
   display: flex;
@@ -889,102 +827,9 @@
 }
 
 /* Taps: the gesture map */
-.gesture-map {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-4);
-}
-.gesture-column {
-  font-size: var(--text-sm);
-  text-align: center;
-  color: var(--text-muted);
-}
-.gesture-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-base);
-}
-.gesture-square {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  min-height: 6rem;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  transition: background var(--dur-fast), border-color var(--dur-fast);
-}
-.gesture-square-lit {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  background: var(--selected);
-}
-.gesture-gives {
-  font-size: var(--text-base);
-  font-weight: 600;
-}
 /* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
-.gesture-square {
-  min-width: 0;
-}
-.gesture-square > * {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.gesture-meaning {
-  padding: var(--space-1) var(--space-4);
-  font-family: var(--font-book);
-  font-size: var(--text-base);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-popup);
-}
-.gesture-strip {
-  display: flex;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-}
-.gesture-strip-cell {
-  width: 0.875rem;
-  height: 1rem;
-}
 
 /* Sound */
-.sound-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sound-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  min-height: 3.25rem;
-  font-size: var(--text-lg);
-  border-bottom: 1px solid var(--border);
-}
-.sound-play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--target-min);
-  height: var(--target-min);
-  border: 1px solid var(--border-control);
-  border-radius: 50%;
-  background: var(--control);
-  color: var(--text);
-  cursor: pointer;
-}
 
 /* --- How you study: Word by word traced --- */
 .trace {
@@ -1288,46 +1133,6 @@
 .data-more {
   margin-top: 12px;
 }
-.data-rows {
-  display: flex;
-  flex-direction: column;
-}
-.data-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  min-height: 3.5rem;
-  font-size: var(--text-lg);
-  border-bottom: 1px solid var(--border);
-  /* At very large text the pill goes under its name rather than off the page. */
-  flex-wrap: wrap;
-  padding-block: var(--space-2);
-}
-.data-row-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  /* The words take the room left beside the pill; only below 12rem does the pill go under them. */
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-.data-row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-  flex-shrink: 0;
-  /* Two pills side by side wrap under each other rather than run off a narrow phone (R19). */
-  max-width: 100%;
-}
-.data-row-text > .try-hint {
-  font-size: var(--text-sm);
-}
-.data-row > .ink-pill {
-  font-family: var(--font-ui);
-  font-size: var(--text-lg);
-  flex-shrink: 0;
-}
 .storage-bar {
   display: flex;
   gap: 2px;
@@ -1483,49 +1288,8 @@
   border-radius: var(--radius-lg);
   background: var(--layer-card);
 }
-.contents-line {
-  align-items: center;
-}
-.contents-name {
-  font-family: inherit;
-  font-size: var(--text-lg);
-}
-.contents-value {
-  margin-inline-start: auto;
-}
-.try-tabs {
-  display: flex;
-  gap: 0;
-  padding: var(--track-inset);
-  border: none;
-  border-radius: var(--radius-track);
-  background: var(--fill);
-}
-.try-tabs > .try-tab-button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: calc(var(--target-min, 44px) - 2 * var(--track-inset));
-  margin: 0;
-  padding: 2px 4px;
-  border: none;
-  border-radius: calc(var(--radius-track) - var(--track-inset));
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: 400;
-}
-.try-tabs > .try-tab-button[aria-selected='true'] {
-  border: none;
-  background: var(--chosen-fill);
-  color: var(--on-chosen);
-  font-weight: 600;
-}
 .try-pinned {
   background: var(--paper);
-}
-.try-pinned > .try-tabs {
-  margin-top: var(--space-4);
 }
 .try-on > #try-panel > .try-tab {
   margin: var(--space-4) var(--book-gutter) var(--space-6);
@@ -1853,27 +1617,7 @@ p.help-card-text {
 }
 
 /* Settings' contents page: each part is a card under its heading. */
-.contents-group > .contents-line {
-  position: relative;
-  padding-inline: var(--space-6);
-  border-bottom: none;
-  background: var(--layer-card);
-}
-.contents-group > .contents-heading + .contents-line {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-.contents-group > .contents-line:last-child {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-.contents-group > .contents-heading {
-  padding-inline: var(--space-6);
-}
 /* The keyboard's ring inside the row: drawn outside, the next row's paper covered its lower edge on a laptop. */
-.contents-group > .contents-line:focus-visible {
-  outline-offset: -2px;
-}
 .book-page-body.contents {
   background: var(--paper);
 }

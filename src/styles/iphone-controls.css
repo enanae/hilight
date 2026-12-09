@@ -34,7 +34,6 @@
 /* --- Ordinary buttons and fields: a fill, no outline --- */
 .btn-secondary,
 .vb-show-more,
-.hl-popup-retry,
 .btn-danger,
 .hl-popup :is(.btn-secondary, .hl-popup-retry) {
   border-color: transparent;
@@ -72,7 +71,6 @@ textarea {
   .btn-secondary,
   .btn-danger,
   .vb-show-more,
-  .hl-popup-retry,
   .icon-btn,
   .hl-popup-close {
     border-radius: var(--radius-pill);
@@ -254,7 +252,6 @@ textarea {
 
 /* --- Cards that still had an outline: a fill on the desk tone instead --- */
 .hl-end-card.hl-end-card,
-.hl-end-cover.hl-end-cover,
 .help-map-note,
 .sort-box,
 .sort-card,
