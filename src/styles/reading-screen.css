@@ -2065,6 +2065,16 @@
     background-size: 100% 100%;
   }
 }
+/* Its two labels, "Translate the sentence" and "Translating...", in one place: the button keeps the longer one's width. */
+.word-panel-low-translate-words {
+  display: inline-grid;
+}
+.word-panel-low-translate-words > span {
+  grid-area: 1 / 1;
+}
+.word-panel-low-translate-words > .word-panel-low-translate-off {
+  visibility: hidden;
+}
 /* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
 .word-panel-low-actions > .word-panel-low-fix {
   margin-inline-start: 4px;

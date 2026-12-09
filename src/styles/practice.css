@@ -350,7 +350,8 @@
   flex-direction: column;
   gap: var(--gap-buttons);
 }
-.practice-choice {
+.practice-choice,
+.practice-choice-waiting {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -367,6 +368,11 @@
   cursor: pointer;
 }
 .practice-choice:disabled {
+  cursor: default;
+}
+/* The three choices' places while their definitions are looked for (StepCard's RecogniseWaiting): the same rows, a grey
+   bar in each, so that nothing in the band moves when they come. */
+.practice-choice-waiting {
   cursor: default;
 }
 /* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so
@@ -535,6 +541,12 @@
 }
 .practice-size .joined-row {
   align-self: stretch;
+}
+/* Why some numbers are greyed out, one short line under the row (StartChoice.tsx). */
+.modal-body .practice-size-note {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
 }
 .practice > .practice-settings-link {
   align-self: flex-start;
@@ -875,7 +887,7 @@
   .practice-choices {
     flex-direction: row;
   }
-  .practice-choices > .practice-choice {
+  .practice-choices > :is(.practice-choice, .practice-choice-waiting) {
     flex: 1 1 0;
     min-width: 0;
   }

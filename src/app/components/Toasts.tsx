@@ -56,6 +56,15 @@ function pinnedFooters(): Element[] {
 const FOOTER_GAP = 0;
 
 /**
+ * Footers whose buttons are pressed again and again, card after card: Practice's answers (the three definitions, Knew
+ * it / Did not know, Show the …) and Sort's. A named Undo never borders them (R23 sam-1, leif-9: a shaky tap meant for
+ * the first definition, 10 px under "Undo schläft", undid the answer before).
+ */
+const PRESSED_AGAIN = '.practice-actions:has(.practice-choice, .practice-choice-waiting, .practice-knew, .practice-missed, .practice-show), .sort-band';
+/** The clear space between the line's buttons and such a footer's first button: one finger's target (--target-min). */
+const CLEAR_OF_ANSWERS = 44;
+
+/**
  * How far from the bottom of the window the stack must sit to clear a pinned footer under it: the distance from
  * the footer's top edge to the window's bottom plus a gap, or 0 where the stack would not touch a footer.
  * `bottom` is where the stack would sit without it (above the count bar).
@@ -97,6 +106,16 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
         const c = column.getBoundingClientRect();
         span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
       }
+    }
+  }
+  // Above answers pressed again and again, the line's buttons keep a finger's width clear of the first one. Measured
+  // where the stack stands now, `bottom` from the window's foot: its lowest button is `inset` above its foot.
+  if (under?.matches(PRESSED_AGAIN)) {
+    const pressedTop = Math.min(...[...under.querySelectorAll('button, .practice-choice-waiting')].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top));
+    const buttons = [...area.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0);
+    if (Number.isFinite(pressedTop) && buttons.length > 0) {
+      const inset = window.innerHeight - bottom - Math.max(...buttons.map((r) => r.bottom));
+      lift = Math.max(lift, window.innerHeight - pressedTop + CLEAR_OF_ANSWERS - inset);
     }
   }
   return { lift, span, footer: under };
@@ -193,7 +212,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       if (!el.firstElementChild || pinnedFooters().length === 0) return keepRoomAbove(null, 0);
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
       const { lift, span, footer } = footerPlace(el, bottom);
-      keepRoomAbove(lift > 0 ? footer : null, el.offsetHeight);
+      // The page keeps room for the line and the clear space under it, so that its end scrolls clear of both.
+      const footerTop = footer?.getBoundingClientRect().top ?? window.innerHeight;
+      keepRoomAbove(lift > 0 ? footer : null, Math.max(el.offsetHeight, footerTop - (window.innerHeight - lift - el.offsetHeight)));
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
       if (lift > 0 && span) {
         el.style.left = `${Math.round(span.left)}px`;

@@ -99,7 +99,8 @@ textarea {
 .shelf-open-epub,
 .word-panel-say,
 .panel-button,
-.practice-choice {
+.practice-choice,
+.practice-choice-waiting {
   border-color: transparent;
   background-color: var(--fill);
 }
@@ -173,6 +174,7 @@ textarea {
   .panel-button.panel-button,
   .here-translate.here-translate,
   .practice-choice.practice-choice,
+  .practice-choice-waiting.practice-choice-waiting,
   .what-changed-back.what-changed-back,
   .shelf-open-epub.shelf-open-epub {
     border-radius: var(--radius-pill);

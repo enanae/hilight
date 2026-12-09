@@ -33,6 +33,7 @@ import { type DictionaryEntry, type Level, type LookupResult } from '../../types
 import { standsFor } from '../../vocab/stands-for';
 import { entryForSentence } from '../sentence-help';
 import { vocabulary } from '../../vocab/vocabulary';
+import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
 import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
@@ -472,7 +473,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** The message line's words about an answer to `item`: "leer: Knew it", with the item's level for its mark. */
   function saidOf(item: string, outcome: string): Undo['said'] {
     const id = phraseIdOf(item);
-    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : item;
+    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : shownForm(lang, item);
     return { message: `${text}: ${outcome}`, level: levelOfItem(item) };
   }
 

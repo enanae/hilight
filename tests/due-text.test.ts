@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueText } from '../src/app/components/practice/StartChoice';
+import { dueText, fewerThan } from '../src/app/components/practice/StartChoice';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 9, 12);
@@ -18,5 +18,13 @@ describe('dueText (R22 hana-4: Practice after months away)', () => {
 
   it('gives the year for a wait from another year', () => {
     expect(dueText(3, 0, 'Spanish', Date.UTC(2025, 4, 6, 12), NOW)).toBe('3 Spanish words are due. Some have waited since 6 May 2025.');
+  });
+});
+
+describe('fewerThan (R23 margit-9)', () => {
+  it('says why the larger numbers are greyed out', () => {
+    expect(fewerThan(1, 'words')).toBe('There is only 1 word to practise.');
+    expect(fewerThan(4, 'words')).toBe('There are only 4 words to practise.');
+    expect(fewerThan(1, 'phrases')).toBe('There is only 1 phrase to practise.');
   });
 });

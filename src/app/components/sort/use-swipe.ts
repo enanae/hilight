@@ -22,13 +22,20 @@ export function decideSwipe(dx: number, dy: number, ms: number, width: number): 
   return null;
 }
 
-/** `card` is the element to drag; `which` changes when another card takes its place, so that the new one is bound. */
-export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'right' | 'left') => void, which: unknown = null): void {
+/**
+ * `card` is the element to drag; `which` changes when another card takes its place, so that the new one is bound.
+ * `area`, when given, is where a swipe may start: the whole room the card stands in, so that a swipe that begins beside
+ * or under a short card still moves it (R23 jiwoo-3: four swipes under a one-line card did nothing).
+ */
+export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'right' | 'left') => void, which: unknown = null, area?: RefObject<HTMLElement | null>): void {
   const answer = useRef(onSwipe);
   answer.current = onSwipe;
   useEffect(() => {
-    const el = card.current;
-    if (!el) return;
+    // With an area, the listeners stay bound from card to card, and the card dragged is the one shown at the press:
+    // bound again for each card, a swipe begun as the next card came lost its listeners halfway.
+    const over = area?.current ?? card.current;
+    if (!over) return;
+    let el: HTMLElement = card.current ?? over;
     let start: { id: number; x: number; y: number; t: number; moving: boolean } | null = null;
     // When the last drag ended: the click a drag ends with is not a tap (a practice card turns over on a tap).
     let dragEnded = -Infinity;
@@ -44,6 +51,8 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
     const down = (e: PointerEvent) => {
       // A finger along the bar of where the word is met reads other places, it does not answer (R21 C).
       if (e.pointerType === 'mouse' || (e.target as Element).closest('button, .sort-bar.follows')) return;
+      if (!card.current) return;
+      el = card.current;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false };
     };
     const move = (e: PointerEvent) => {
@@ -60,7 +69,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
           return;
         }
         start.moving = true;
-        el.setPointerCapture(e.pointerId);
+        over.setPointerCapture(e.pointerId);
         el.classList.add('dragging');
       }
       const third = el.offsetWidth / 3 || 1;
@@ -82,19 +91,19 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       start = null;
       reset();
     };
-    const unhold = keepSwipeFromScrolling(el, () => start?.moving === true);
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', cancel);
-    el.addEventListener('click', afterDrag, true);
+    const unhold = keepSwipeFromScrolling(over, () => start?.moving === true);
+    over.addEventListener('pointerdown', down);
+    over.addEventListener('pointermove', move);
+    over.addEventListener('pointerup', up);
+    over.addEventListener('pointercancel', cancel);
+    over.addEventListener('click', afterDrag, true);
     return () => {
       unhold();
-      el.removeEventListener('click', afterDrag, true);
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', cancel);
+      over.removeEventListener('click', afterDrag, true);
+      over.removeEventListener('pointerdown', down);
+      over.removeEventListener('pointermove', move);
+      over.removeEventListener('pointerup', up);
+      over.removeEventListener('pointercancel', cancel);
     };
-  }, [card, which]);
+  }, [card, area ? null : which, area]);
 }

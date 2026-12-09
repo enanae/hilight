@@ -1,8 +1,10 @@
 /**
- * Settings opened from inside something else gives the reader back that place and task with one press: its Close,
- * or Escape on a computer. Help comes back scrolled where it was, the Text sheet comes back open, the word list
- * comes back as it was left, and the desk's Settings returns to the same words on the page. Every case runs at phone
- * size and at desktop size, so that the button that opened Settings is under the finger again.
+ * Settings opened from inside something else: one step back out of it (Escape on a computer, the phone's back) gives
+ * the reader back that place and task. Help comes back scrolled where it was, the Text sheet comes back open, the word
+ * list comes back as it was left, and the desk's Settings returns to the same words on the page. Its Close closes: from
+ * Help or the Text sheet it goes to the book, not back to them (R23 sam-6, margit-12: a second Close was needed to
+ * read on). Every case runs at phone size and at desktop size, so that the button that opened Settings is under the
+ * finger again.
  */
 import assert from 'node:assert/strict';
 
@@ -16,8 +18,10 @@ const SIZES = {
   desktop: { width: 1280, height: 800, mobile: false },
 };
 
-/** The ways of closing Settings that must each take one press: its Close button, and Escape on a computer. */
-const CLOSES = { phone: ['button'], desktop: ['button', 'escape'] };
+/** The ways out of Settings, each one press: its Close button; Escape on a computer and the phone's back go one step back. */
+const CLOSES = { phone: ['button', 'back'], desktop: ['button', 'escape'] };
+/** Whether a way out goes back to where Settings was opened from, rather than closing to the book. */
+const stepsBack = (how) => how !== 'button';
 
 async function openSpanish(ctx, size) {
   const page = await ctx.newPage(SIZES[size]);
@@ -35,6 +39,14 @@ async function closeSettingsBy(page, how) {
   if (how === 'escape') {
     await page.key('Escape');
     if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) await page.key('Escape');
+  }
+  // The phone's back gesture (back-closes.ts): one step, as Escape.
+  else if (how === 'back') {
+    await page.evaluate(() => window.history.back());
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) {
+      await page.evaluate(() => window.history.back());
+    }
   }
   // Its own Close row on a phone and on the start page; in the column on a computer, the footline's Close (round E).
   else if (await page.buttonCenter('Close', { within: '.modal.settings-book' })) await page.clickButton('Close', { within: '.modal.settings-book' });
@@ -90,6 +102,13 @@ export async function helpComesBackWhereItWasLeft(ctx) {
     await settingsOpen(page);
     assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="privacy"]')), `${size}: Settings opens at what leaves the device`);
     await closeSettingsBy(page, how);
+    if (!stepsBack(how)) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      assert.equal(await page.evaluate(() => document.querySelector('.modal') === null), true, `${size}, ${how}: Close closes, Help does not come back`);
+      assert.ok(await page.evaluate(() => document.querySelector('#reader-area.open') !== null), `${size}, ${how}: the book is there`);
+      await page.close?.();
+      return;
+    }
     await page.waitFor(() => document.querySelector('.modal.help-content'), { message: `${size}, ${how}: Help open again` });
     assertSamePlace(before, await buttonRect(page, 'Privacy', '.modal.help-content'), `${size}, ${how}: Privacy`);
     await page.close?.();
@@ -105,6 +124,12 @@ export async function textSheetComesBackOpen(ctx) {
     await page.clickButton('Settings ›', { within: '#text-sheet' });
     await settingsOpen(page);
     await closeSettingsBy(page, how);
+    if (!stepsBack(how)) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      assert.equal(await page.evaluate(() => document.querySelector('#text-sheet.open') === null && document.querySelector('.modal') === null), true, `${size}, ${how}: Close closes to the book, the Text sheet does not come back`);
+      await page.close?.();
+      return;
+    }
     await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: `${size}, ${how}: the Text sheet open again` });
     assertSamePlace(before, await buttonRect(page, 'Settings ›', '#text-sheet'), `${size}, ${how}: Settings ›`);
     await page.close?.();

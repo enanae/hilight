@@ -21,6 +21,8 @@ interface ModalProps {
   /** Opened by the app (a book opening), not from a control: Close starts without a focus ring, whatever had focus before. */
   openedByApp?: boolean;
   onClose(): void;
+  /** Escape and the phone's back out of the place, when they go back to where it was opened from rather than close (Settings from the Text sheet). Else onClose. */
+  onBackOut?(): void;
   children: ComponentChildren;
   /** Below the body, above the last row, outside its scrolling: the settings book's tabs, a sitting's ‹ and ›. */
   footer?: ComponentChildren;
@@ -59,7 +61,7 @@ let standInLeftAt = -Infinity;
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -70,8 +72,10 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   useSwipeDownToClose(dialog, onClose);
   // A low sheet (Sort) can be pulled up to the full height, for focus.
   usePullUp(dialog, slots);
-  // The phone's back: one history entry for the place, one more for a step inside it (CF8).
-  useBackCloses(true, onClose);
+  // The phone's back: one history entry for the place, one more for a step inside it (CF8). Out of the place it goes
+  // one step too, to where it was opened from; Close and the swipe close (R23 sam-6).
+  const backOut = onBackOut ?? onClose;
+  useBackCloses(true, backOut);
   useBackCloses(back !== null, () => back?.onBack());
   const latestBack = useRef(back);
   latestBack.current = back;
@@ -149,7 +153,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
         if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
         event.preventDefault();
         if (latestBack.current) latestBack.current.onBack();
-        else onClose();
+        else backOut();
       }}
       onCancel={(event) => {
         // Escape is taken on its keydown, above; a file chooser closed without a file fires its own cancel, which

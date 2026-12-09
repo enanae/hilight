@@ -48,7 +48,26 @@ async function afterTheAnswer(page) {
     { message: "Undo offered" },
   );
   const after = await rectOf(page, ".practice-actions button");
-  return { undo, after };
+  // The next card's first answer, once its choices or its Show button are there.
+  await page.waitFor(
+    () =>
+      document.querySelector(".practice-actions button.practice-choice:not(:disabled), .practice-actions .practice-show"),
+    { message: "the next card's answers" },
+  );
+  const first = await rectOf(page, ".practice-actions button.practice-choice, .practice-actions .practice-show");
+  // Measured again, as the line places itself once the next card's band is laid out.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const undoNow = await rectOf(page, ".message-line button", "Undo");
+  return { undo, after, first, undoNow };
+}
+
+/** The named Undo keeps a finger's width (44 px) clear of the next card's first answer (R23 sam-1, leif-9). */
+function assertClearOfAnswers(undo, first) {
+  assert.ok(undo && first, "Undo and the next answer are both on screen");
+  assert.ok(
+    first.top - undo.bottom >= 44 - 1,
+    `Undo ${JSON.stringify(undo)} keeps 44 px above the first answer ${JSON.stringify(first)}: ${first.top - undo.bottom} px`,
+  );
 }
 
 const overlaps = (a, b) =>
@@ -100,6 +119,15 @@ async function startPractice(page, ctx) {
 
 /** Answers the card shown with Knew it (or the right choice), and returns where that answer's button was. */
 async function answer(page) {
+  // A Recognise card waits for its choices without a button that says Show (R23 tomas-4a): wait for one or the other.
+  await page.waitFor(
+    () =>
+      document.querySelectorAll("button.practice-choice").length === 3 ||
+      [...document.querySelectorAll(".practice-actions button")].some((b) =>
+        b.textContent.startsWith("Show the"),
+      ),
+    { message: "the card's choices or its Show button" },
+  );
   if (
     await page.evaluate(
       () => document.querySelectorAll(".practice-choice").length === 3,
@@ -124,7 +152,8 @@ export async function undoNeverLandsWhereTheAnswerWas(ctx) {
   await startPractice(page, ctx);
   const before = await rectOf(page, ".practice-actions button");
   const knew = await answer(page);
-  const { undo, after } = await afterTheAnswer(page);
+  const { undo, after, first, undoNow } = await afterTheAnswer(page);
+  assertClearOfAnswers(undoNow, first);
   assert.ok(
     !overlaps(knew, undo),
     `Undo ${JSON.stringify(undo)} is not where Knew it was ${JSON.stringify(knew)}`,
@@ -146,7 +175,8 @@ export async function undoNeverLandsWhereTheAnswerWasOnASmallPhone(ctx) {
   await startPractice(page, ctx);
   const before = await rectOf(page, ".practice-actions button");
   const knew = await answer(page);
-  const { undo, after } = await afterTheAnswer(page);
+  const { undo, after, first, undoNow } = await afterTheAnswer(page);
+  assertClearOfAnswers(undoNow, first);
   assert.ok(
     !overlaps(knew, undo),
     `Undo ${JSON.stringify(undo)} is not where Knew it was ${JSON.stringify(knew)}`,
@@ -217,7 +247,8 @@ export async function undoNeverLandsWhereTheAnswerWasFromTheStartPage(ctx) {
   });
   const before = await rectOf(page, ".practice-actions button");
   const knew = await answer(page);
-  const { undo, after } = await afterTheAnswer(page);
+  const { undo, after, first, undoNow } = await afterTheAnswer(page);
+  assertClearOfAnswers(undoNow, first);
   assert.ok(
     !overlaps(knew, undo),
     `Undo ${JSON.stringify(undo)} is not where Knew it was ${JSON.stringify(knew)}`,

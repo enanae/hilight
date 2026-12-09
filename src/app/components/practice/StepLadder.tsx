@@ -10,6 +10,7 @@ import { RECOGNISE, STEP_NAMES, type Step } from '../../../practice/steps';
 import type { Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
+import { shownForm } from '../../../vocab/shown-forms';
 
 export interface Climb {
   item: string;
@@ -67,7 +68,7 @@ function Chip({ climb, children }: { climb: Climb; children: JSX.Element | JSX.E
         <LevelMark level={climb.level}>{climb.text}</LevelMark>
       ) : (
         <PanelWord word={climb.text} level={climb.level} lang={climb.lang} opens>
-          {climb.text}
+          {shownForm(climb.lang, climb.text)}
         </PanelWord>
       )}
       {children}

@@ -263,6 +263,7 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
     setWorking(null);
   }, [say, sentence]);
   useEffect(onResize, [translating]);
+  const busy = translating && working !== null;
   return (
     <div class="word-panel-low-actions-wrap" onClick={(event) => event.stopPropagation()}>
       {/* Above the row, so that the sheet grows upwards for it and the buttons stay under the finger (press in place). */}
@@ -275,15 +276,22 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
         {sentence !== null && (
           <button
             type="button"
-            class={translating && working !== null ? 'panel-button word-panel-low-translate word-panel-low-working' : 'panel-button word-panel-low-translate'}
+            class={busy ? 'panel-button word-panel-low-translate word-panel-low-working' : 'panel-button word-panel-low-translate'}
             aria-pressed={translating}
-            aria-busy={translating && working !== null}
-            style={translating && working !== null && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
+            aria-busy={busy}
+            aria-label="Translate the sentence"
+            style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
             onClick={() => setTranslating(!translating)}
           >
             {/* Its progress fills the button from its start, so that no line comes and goes above it and the button keeps its
-                width and words (word panel check, 8 Dec). The sheet's live region says the progress aloud. */}
-            Translate the sentence
+                width (word panel check, 8 Dec). While it works it says so in the words the large panel's line uses,
+                "Translating...": a tinted button alone read as pressed, with nothing coming (R23 tomas-2). Both
+                labels stand in one place, so the button keeps the longer one's width. The sheet's live region says
+                the progress aloud. */}
+            <span class="word-panel-low-translate-words" aria-hidden="true">
+              <span class={busy ? 'word-panel-low-translate-off' : undefined}>Translate the sentence</span>
+              <span class={busy ? undefined : 'word-panel-low-translate-off'}>Translating...</span>
+            </span>
           </button>
         )}
         <button type="button" class="panel-button word-panel-low-fix" onClick={onFix}>

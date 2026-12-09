@@ -394,6 +394,30 @@ export async function phoneSortCardSwipes(ctx) {
 }
 
 /**
+ * The whole room above the answers takes a swipe, not the card alone (R23 jiwoo-3: under a one-line card four swipes
+ * did nothing). A swipe that starts below the card, just above the answers, moves the card and answers.
+ */
+export async function phoneSortSwipeBelowTheCardAnswers(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  const r = await page.evaluate(() => {
+    const card = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
+    const band = document.querySelector('.sort-band').getBoundingClientRect();
+    return { x: card.left + card.width / 2 - 100, y: band.top - 12, cardBottom: card.bottom };
+  });
+  assert.ok(r.y > r.cardBottom + 4, `the swipe starts below the card (${r.y} under ${r.cardBottom})`);
+  await page.touch('touchStart', [{ x: r.x, y: r.y }]);
+  for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: r.x + (200 * i) / 6, y: r.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe below the card is Know it' }, first);
+  await page.close();
+}
+
+/**
  * A swipe right that drifts down moves the card, not the sheet (Ane, 8 Dec: swiping right for Know it scrolled instead).
  * The finger goes 200 px right and 110 px down; the card follows it, and the sheet's own scroll stays where it was.
  */
