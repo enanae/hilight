@@ -120,7 +120,7 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(vocab.saved('es')).toEqual([{ word: 'casas', level: 2 }]);
   });
 
-  it('move to the dictionary form on loading; of two levels the one further along wins, with one undo', async () => {
+  it('move to the dictionary form on loading; forms at different levels keep their own until matched (R21 design A)', async () => {
     await putWords([
       { language: 'es', word: 'casa', level: 1 },
       { language: 'es', word: 'casas', level: 2 },
@@ -128,12 +128,21 @@ describe('words saved before levels followed dictionary forms', () => {
     ]);
     const { vocab, changes } = setUp({ es: { casas: 'casa', mostraba: 'mostrar' } });
     await vocab.load('es');
+    // mostraba moved without a conflict; casa and casas disagree: nothing changes on opening.
+    expect(vocab.level('es', 'mostrar')).toBe(1);
+    expect(vocab.level('es', 'casa')).toBe(1);
+    expect(vocab.level('es', 'casas')).toBe(2);
+    expect(await storedRows('es')).toEqual({ casa: 1, casas: 2, mostrar: 1 });
+    expect(vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
+    expect(changes.some((change) => change.merged && change.merged.length > 0)).toBe(false);
+    // Matched at the reader's word: of two levels the one further along wins, with one undo.
+    await vocab.matchForms('es', ['casa']);
+    expect(vocab.apart('es')).toEqual([]);
     expect(vocab.level('es', 'casa')).toBe(2);
     expect(vocab.level('es', 'casas')).toBe(2);
     expect(vocab.level('es', 'mostrar')).toBe(1);
     expect(await storedRows('es')).toEqual({ casa: 2, mostrar: 1 });
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
-    // mostraba moved without a conflict; casa and casas disagreed.
     expect(merge.merged).toEqual([{ word: 'casa', level: 2, earlier: 1, forms: ['casas'], kept: 'further' }]);
     await undoSet(vocab, 'es', merge.merged!.map(({ word, earlier }) => ({ word, level: earlier })))();
     expect(vocab.level('es', 'casa')).toBe(1);
@@ -152,6 +161,7 @@ describe('words saved before levels followed dictionary forms', () => {
     ]);
     const { vocab, changes } = setUp({ es: { casas: 'casa', mostraba: 'mostrar' } });
     await vocab.load('es');
+    await vocab.matchForms('es', ['casa', 'mostrar']);
     expect(vocab.level('es', 'casa')).toBe(1);
     expect(vocab.level('es', 'mostrar')).toBe(1);
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
@@ -170,6 +180,7 @@ describe('words saved before levels followed dictionary forms', () => {
     const order: Level[] = [0, 3, 1, 2];
     const { vocab } = setUp({ es: { casas: 'casa' } }, (level) => order.indexOf(level));
     await vocab.load('es');
+    await vocab.matchForms('es', ['casa']);
     expect(vocab.level('es', 'casa')).toBe(1);
   });
 
@@ -182,12 +193,14 @@ describe('words saved before levels followed dictionary forms', () => {
     const refused = vi.spyOn(db, 'writeWords').mockRejectedValue(new DOMException('The quota has been exceeded.', 'QuotaExceededError'));
     const first = setUp({ es: { casas: 'casa' } });
     await first.vocab.load('es');
+    await first.vocab.matchForms('es', ['casa']);
     expect(first.vocab.level('es', 'casas')).toBe(2);
     // Nothing was written: neither the put nor the delete alone.
     expect(await storedRows('es')).toEqual({ casa: 1, casas: 2 });
     refused.mockRestore();
     const second = setUp({ es: { casas: 'casa' } });
     await second.vocab.load('es');
+    await second.vocab.matchForms('es', ['casa']);
     expect(second.vocab.level('es', 'casa')).toBe(2);
     expect(second.vocab.level('es', 'casas')).toBe(2);
     expect(await storedRows('es')).toEqual({ casa: 2 });
@@ -200,6 +213,8 @@ describe('words saved before levels followed dictionary forms', () => {
       { language: 'es', word: 'casas', level: 2 },
       { language: 'es', word: 'casa', level: 1 },
     ]);
+    expect(vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
+    await vocab.matchForms('es', ['casa']);
     expect(vocab.saved('es')).toEqual([{ word: 'casa', level: 2 }]);
   });
 });
@@ -244,6 +259,42 @@ describe('practice records', () => {
   });
 });
 
+describe('forms kept apart at different levels (R21 design A)', () => {
+  it('show their own levels until the reader sets one on any of them, which gives them all that level', async () => {
+    await putWords([
+      { language: 'es', word: 'vivía', level: 1 },
+      { language: 'es', word: 'vivían', level: 2 },
+    ]);
+    const { vocab } = setUp({ es: { vivía: 'vivir', vivían: 'vivir', vive: 'vivir' } });
+    await vocab.load('es');
+    expect(vocab.level('es', 'vivía')).toBe(1);
+    expect(vocab.level('es', 'vivían')).toBe(2);
+    // A form with no level of its own shows its dictionary form's, as before.
+    expect(vocab.level('es', 'vive')).toBe(0);
+    expect(vocab.apart('es')).toEqual([{ word: 'vivir', forms: ['vivía', 'vivían'] }]);
+    await vocab.set('es', [{ word: 'vivían', level: 3 }]);
+    expect(vocab.apart('es')).toEqual([]);
+    expect(vocab.level('es', 'vivía')).toBe(3);
+    expect(await storedRows('es')).toEqual({ vivir: 3 });
+  });
+
+  it('stay apart over a reload, and a match keeps the level set last', async () => {
+    await putWords([
+      { language: 'es', word: 'casa', level: 2, changed: 1000 },
+      { language: 'es', word: 'casas', level: 1, changed: 3000 },
+    ]);
+    const first = setUp({ es: { casas: 'casa' } });
+    await first.vocab.load('es');
+    expect(await storedRows('es')).toEqual({ casa: 2, casas: 1 });
+    const second = setUp({ es: { casas: 'casa' } });
+    await second.vocab.load('es');
+    expect(second.vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
+    await second.vocab.matchForms('es', ['casa']);
+    expect(second.vocab.level('es', 'casa')).toBe(1);
+    expect(second.vocab.changedAt('es', 'casa')).toBe(3000);
+  });
+});
+
 describe('the copy kept before levels move', () => {
   it('holds the rows as first read, and is not overwritten by a later load', async () => {
     await putWords([
@@ -252,6 +303,7 @@ describe('the copy kept before levels move', () => {
     ]);
     const first = setUp({ es: { casas: 'casa' } });
     await first.vocab.load('es');
+    await first.vocab.matchForms('es', ['casa']);
     const kept = JSON.parse(localStorage.getItem('hilight-words-before-forms:es')!);
     expect(Object.fromEntries(kept.words)).toEqual({ casas: 1, casa: 2 });
     expect(await storedRows('es')).toEqual({ casa: 2 });

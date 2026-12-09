@@ -58,6 +58,8 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
     }),
     importRows: async () => 0,
     exportRows: () => [],
+    apart: () => [],
+    matchForms: async () => {},
     subscribe: (listener: (change: VocabChange) => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

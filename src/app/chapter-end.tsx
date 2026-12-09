@@ -72,6 +72,7 @@ import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
 import { useRowGloss } from './components/vocab/meaning';
 import { undoLabel } from './message-words';
+import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -209,6 +210,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
           <GiveLevelsCard section={sectionIndex} noun={noun} />
+          <FormsApartCard section={sectionIndex} />
           {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
           <WarmUpCard ahead={ahead} main={false} />
           <RequestCard />
@@ -249,6 +251,7 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
   if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
+  if (formsToAsk(language.value).length > 0) return true;
   if (markedHere.value?.section === section) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
 }
@@ -812,6 +815,113 @@ function GiveLevelsCard({ section, noun }: { section: number; noun: string }): J
         {words.length === 1 ? 'Give it a level' : 'Give them levels'}
       </button>
       <p class="hl-end-legend hl-give-levels-later">Or later, from Sort.</p>
+    </div>
+  );
+}
+
+/**
+ * "These words have forms at different levels" (R21 design A): the words whose forms kept levels of their own, each
+ * row the dictionary form then its forms, every one wearing its level and answering a tap as in the book (a level set
+ * on any gives them all that level). "Give each the level set last" matches them all, with Undo in the card; "Leave them
+ * as they are" is not asked again. Answered, the card keeps its room, with what came of it and its ×, so that nothing
+ * below slides up under the finger (press in place). Nothing of this happens on opening the book.
+ */
+function FormsApartCard({ section }: { section: number }): JSX.Element | null {
+  const lang = language.value;
+  vocabularyVersion.value;
+  // The words asked about stay in the card while it is shown: a tap that gives one word's forms one level leaves its row.
+  // Words found apart later (the language's table of forms read after the chapter's end was drawn) join them.
+  const askedSoFar = useRef<{ word: string; forms: string[] }[]>([]);
+  const now = formsToAsk(lang);
+  const [answered, setAnswered] = useState<{ height: number; left: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const key = `${section}`;
+  if (answered === null) for (const group of now) if (!askedSoFar.current.some(({ word }) => word === group.word)) askedSoFar.current = [...askedSoFar.current, group];
+  const asked = askedSoFar.current;
+  const waiting = now.filter(({ word }) => asked.some((group) => group.word === word));
+  useQuestion(answered === null && waiting.length > 0);
+  if (asked.length === 0) return null;
+  if (answered !== null) {
+    const done = messageAt('forms-apart', key);
+    const said = answered.left ? { message: 'Their forms keep the levels they have.', undo: undefined } : done;
+    return (
+      <div ref={card} class="hl-end-card hl-request hl-request-done hl-forms-apart" style={{ minHeight: `${answered.height}px` }}>
+        {said && (
+          <div class="placed-message" role="status">
+            <p class="hl-request-text">{said.message}</p>
+            {said.undo && done && (
+              <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => undoInPlace(done)}>
+                {undoLabel(done.message)}
+              </button>
+            )}
+            <button
+              type="button"
+              class="hl-message-close"
+              tabIndex={-1}
+              aria-label="Dismiss"
+              title="Dismiss"
+              onClick={() => (answered.left ? setAnswered({ ...answered, left: false }) : done && dismissPlaced(done))}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  const keep = () => card.current?.getBoundingClientRect().height ?? 0;
+  const setLast = waiting.some(({ word, forms }) => [word, ...forms].some((form) => vocabulary.changedAt(lang, form) !== undefined));
+  return (
+    <div ref={card} class="hl-end-card hl-forms-apart" role="group" aria-label="These words have forms at different levels">
+      <p class="hl-forms-apart-head">These words have forms at different levels</p>
+      <div class="hl-end-list" lang={lang}>
+        <ul class="hl-end-rows">
+          {asked.map(({ word, forms }) => (
+            <li key={word} class="hl-end-row hl-forms-apart-row">
+              {[word, ...forms].map((form) => (
+                <PanelWord key={form} word={form} level={vocabulary.level(lang, form)} lang={lang} opens>
+                  {form}
+                </PanelWord>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {waiting.length > 0 && (
+        <div class="hl-end-stack">
+          <button
+            type="button"
+            class="hl-end-button hl-end-primary hl-forms-apart-match"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={async () => {
+              const height = keep();
+              setBusy(true);
+              try {
+                await matchFormsAt(lang, waiting.map(({ word }) => word), { place: 'forms-apart', key });
+              } finally {
+                setBusy(false);
+                setAnswered({ height, left: false });
+              }
+            }}
+          >
+            {setLast ? 'Give each the level set last' : 'Give each the level further along'}
+          </button>
+          <button
+            type="button"
+            class="hl-end-button hl-forms-apart-leave"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={() => {
+              setAnswered({ height: keep(), left: true });
+              leaveFormsApart(lang, waiting.map(({ word }) => word));
+            }}
+          >
+            Leave them as they are
+          </button>
+        </div>
+      )}
     </div>
   );
 }
