@@ -244,3 +244,33 @@ export async function phoneSwipeDownClosesEverySurface(ctx) {
   assert.deepEqual(problems, [], 'a swipe down closes every surface');
   await page.close();
 }
+
+/**
+ * Motion round 5, study 2B: back from a word's page to the Vocabulary list, the row of that word keeps a soft fill,
+ * also once the list has brought it on screen, until the reader moves on in the list.
+ */
+export async function phoneBackToTheListMarksTheRowYouCameFrom(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel.open .vb-row-btn').length > 3, { message: 'the list' });
+  await settle(page, 500);
+  const opened = await page.evaluate(() => {
+    const row = document.querySelectorAll('#vocab-panel .vb-row')[2];
+    row.querySelector('.vb-row-btn').click();
+    return row.dataset.key;
+  });
+  await page.waitFor(() => document.querySelector('#vocab-panel.showing-entry'), { message: 'the entry' });
+  await settle(page, 400);
+  await page.clickButton('Back to list', { within: '#vocab-panel' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.showing-entry'), { message: 'the list again' });
+  await settle(page, 400);
+  const marked = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row.came-back')].map((r) => r.dataset.key));
+  assert.deepEqual(marked, [opened], 'the row of the word just left keeps its fill');
+  const fill = await page.evaluate(() => getComputedStyle(document.querySelector('#vocab-panel .vb-row.came-back > .vb-row-btn')).backgroundColor);
+  assert.notEqual(fill, 'rgba(0, 0, 0, 0)', 'the fill is seen');
+  const list = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-scroll')));
+  await page.mouse('mouseWheel', list.x, list.y, { deltaX: 0, deltaY: 120 });
+  await page.waitFor(() => !document.querySelector('#vocab-panel .vb-row.came-back'), { message: 'the fill goes once the reader scrolls' });
+}
