@@ -116,7 +116,7 @@ textarea {
 }
 :is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .hl-note-input,
     .word-fix-input, .vocab-search):focus-within {
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
 
 /* More buttons that were drawn with an outline. */

@@ -89,26 +89,36 @@ export function LevelRow({
   level,
   onChoose,
   caption,
+  keys = false,
 }: {
   label: string;
   level: Level | null;
   onChoose(level: Level): void;
   /** Said after the chosen level's name: "your level for this word". */
   caption?: string;
+  /** The digit keys set the level here (a word's page in Vocabulary): each cell shows its digit, as in the word panel. */
+  keys?: boolean;
 }): JSX.Element {
   const chosen = shownLevels.value.find((option) => option.id === level) ?? null;
   return (
     <div class="level-band-samples vt-level-samples">
       <div class="joined-row icon-cells vt-word-levels level-band-row" role="group" aria-label={label}>
-        {shownLevels.value.map((option) => (
+        {shownLevels.value.map((option, i) => (
           <button
             key={option.id}
             type="button"
             aria-label={option.name}
             data-name={option.name}
             aria-pressed={option.id === level}
+            aria-keyshortcuts={keys ? String(i + 1) : undefined}
             onClick={() => option.id !== level && onChoose(option.id)}
           >
+            {/* Shown only where a keyboard is likely (.key-chip); 1, 2 and 3 worked here with nothing to say so (R23 daniel-6). */}
+            {keys && (
+              <kbd class="key-chip level-band-key" aria-hidden="true">
+                {i + 1}
+              </kbd>
+            )}
             <LevelMark level={option.id}>Aa</LevelMark>
           </button>
         ))}

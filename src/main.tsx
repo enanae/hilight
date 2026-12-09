@@ -31,6 +31,8 @@ import { expectLastBook } from './app/opening';
 import { vocabulary } from './vocab/vocabulary';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
+// The arrow keys in every pick-one row.
+import './app/pick-one-keys';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
 // A note follows a dictionary form given by hand.

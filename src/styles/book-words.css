@@ -130,8 +130,8 @@
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
 .book-content :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 
 /* A word a finger slid from and lifted away from every level (actions.ts, fix story S14): it shakes its

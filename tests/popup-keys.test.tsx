@@ -498,7 +498,7 @@ describe('the keys in help and in the popup', () => {
       // Next first, as the help says it: → in a left-to-right book (R23 youssef-7).
       ['→ ← / N / P', 'Next or previous word'],
       ['↓ ↑', 'Word on the line below or above'],
-      ['Shift+→ ←', 'Add the next or previous word, to translate a phrase'],
+      ['Shift+→ ←', 'Add the next or previous word, to make a phrase you can translate or save'],
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],
