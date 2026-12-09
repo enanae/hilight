@@ -6,7 +6,7 @@
  */
 import { isRightToLeft } from '../../../text/script';
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
@@ -105,10 +105,11 @@ export function LowLine(props: {
   const run = name?.kind === 'run' ? name.text : null;
   // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
   const formsShown = !(name && name.kind !== 'word') && forms !== null;
+  const line = useKeptHeight(word, result !== null);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
     <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
-      <div class="word-panel-low-line">
+      <div class="word-panel-low-line" ref={line}>
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
         <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           {/* It names the sheet, as the heading of the full panel does. */}
@@ -196,6 +197,32 @@ export function LowLine(props: {
   );
 }
 
+/**
+ * The line's height while the panel stays open (word panel focus group, 9 Dec): it grows for a longer definition and
+ * keeps that height for the words after it, until the panel closes. Stepping from word to word with ‹ and ›, the top
+ * edge never jumps back down and up again, and what the reader sees of the book stays put. A word's own height is its
+ * last one measured while it shows its definition (`ready`; the sheet is still being placed at the first), and it is
+ * kept once the panel steps to another word. Set on the element itself, before the paint, so that the sheet measures
+ * the height it will keep.
+ */
+function useKeptHeight(word: string, ready: boolean) {
+  const element = useRef<HTMLDivElement>(null);
+  const own = useRef({ word, height: 0 });
+  const kept = useRef(0);
+  useLayoutEffect(() => {
+    const line = element.current;
+    if (!line) return;
+    if (own.current.word !== word) {
+      kept.current = Math.max(kept.current, own.current.height);
+      own.current = { word, height: 0 };
+    }
+    line.style.minHeight = '';
+    if (ready) own.current.height = line.getBoundingClientRect().height;
+    if (kept.current > 0) line.style.minHeight = `${kept.current}px`;
+  });
+  return element;
+}
+
 /** Listen, a round button beside the word: its own press, which does not open the page. */
 function ListenButton({ say, lang }: { say: string; lang: string }) {
   return (
@@ -266,7 +293,7 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
 function LowLevelName({ word, lang }: { word: string; lang: string }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  return <ChosenLevelName current={vocabulary.level(lang, word)} class="word-panel-low-level" />;
+  return <ChosenLevelName current={vocabulary.level(lang, word)} class="word-panel-low-level" short />;
 }
 
 /**
