@@ -142,8 +142,10 @@ export interface RestoreSummary {
   /** Practice records taken from the file (those of words in phrases included). */
   practice: number;
   corrections: number;
-  /** Settings written. */
+  /** Settings the file changed here (one with the same value here is not counted). */
   settings: number;
+  /** Those of them the reader knows by name, as the notice names them (R22, stefan-6); absent counts as none. */
+  settingNames?: string[];
   /** Something written only takes effect when the page is loaded again. */
   reload: boolean;
   /** The language the file chose, when it differs from the one in use: it takes effect on a reload, or when switched to (see restoreBackupFile). */
@@ -174,6 +176,8 @@ export const NOTHING_TO_RESTORE = { words: 'That word list holds no words that H
 interface Setting {
   /** Its name in the file. */
   name: string;
+  /** What the reader calls it, in a restore's notice (as in Settings); absent: not named there (the app's own bookkeeping). */
+  said?: string;
   /** The localStorage key. */
   key: string;
   /** Kept in storage as JSON ('json') or as the plain string a number or word makes ('text'). */
@@ -309,9 +313,9 @@ const SETTINGS: Setting[] = [
   { name: 'bookLanguages', key: BOOK_LANGUAGES_KEY, format: 'json', clean: cleanBookLanguages, merge: mergeBookLanguages },
   // Which way each vertical book is read (story V4): merged as the books' languages are.
   { name: 'bookDirections', key: BOOK_DIRECTIONS_KEY, format: 'json', clean: cleanDirections, merge: mergeDirections },
-  { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
+  { name: 'bookPositions', said: 'your place in each book', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
   // The chapters read to their end, Finished, and where each story starts and ends (stories RK1, RK3): merged so that nothing read is lost.
-  { name: 'bookReading', key: BOOK_READING_KEY, format: 'json', clean: cleanBookReading, merge: mergeBookReading },
+  { name: 'bookReading', said: 'the chapters you have read', key: BOOK_READING_KEY, format: 'json', clean: cleanBookReading, merge: mergeBookReading },
   // The reading diary (story RD1): merged sitting by sitting, the one that ended later winning.
   {
     name: 'diary',
@@ -356,6 +360,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'fontSize',
+    said: 'text size',
     key: FONT_SIZE_KEY,
     format: 'text',
     clean: (v) => {
@@ -368,6 +373,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'lineSpacing',
+    said: 'line spacing',
     key: 'hilight-line-spacing',
     format: 'text',
     clean: (v) => (isLineSpacing(v) ? v : undefined),
@@ -377,6 +383,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'justify',
+    said: 'justify text',
     key: 'hilight-justify',
     format: 'text',
     clean: (v) => (isJustify(v) ? v : undefined),
@@ -395,6 +402,7 @@ const SETTINGS: Setting[] = [
   {
     // A preference: a restored configuration replaces this device's. Words keep their ids either way (see levels/config.ts).
     name: 'levels',
+    said: 'levels and how they look',
     key: LEVELS_KEY,
     format: 'json',
     clean: (v) => validLevels(v) ?? undefined,
@@ -404,6 +412,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'theme',
+    said: 'colours',
     key: THEME_KEY,
     format: 'text',
     clean: (v) => (isTheme(v) ? v : undefined),
@@ -413,6 +422,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'fetchAhead',
+    said: 'download definitions ahead',
     key: FETCH_AHEAD_KEY,
     format: 'text',
     clean: (v) => (isFetchAheadValue(v) ? v : undefined),
@@ -423,6 +433,7 @@ const SETTINGS: Setting[] = [
   {
     // The open book was read in the current language, so a different one waits for a reload.
     name: 'wordModeAllWords',
+    said: 'stop at known words too',
     key: STOP_AT_KNOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -432,6 +443,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordModeMoveOn',
+    said: 'move on to the next word',
     key: MOVE_AFTER_MARK_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -441,6 +453,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordSheetDefinition',
+    said: 'show the definition',
     key: DEFINITION_SHOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'always' || v === 'tap' ? v : undefined),
@@ -450,6 +463,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'readingHand',
+    said: 'the hand you read with',
     key: READING_HAND_KEY,
     format: 'text',
     clean: (v) => (v === 'right' || v === 'left' ? v : undefined),
@@ -459,6 +473,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practiceStartSteps',
+    said: 'how practice starts',
     key: START_STEPS_KEY,
     format: 'json',
     clean: (v) => {
@@ -472,6 +487,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practicePhrases',
+    said: 'saved phrases in practice',
     key: PRACTICE_PHRASES_KEY,
     format: 'text',
     clean: (v) => readPhraseOrder(v),
@@ -481,6 +497,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'showLastLookup',
+    said: 'the sentence where you last looked a word up',
     key: 'hilight-last-seen',
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -490,6 +507,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordParts',
+    said: 'the parts of long words',
     key: WORD_PARTS_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -499,6 +517,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'showHanja',
+    said: 'Hanja behind Korean words',
     key: SHOW_HANJA_KEY,
     format: 'text',
     clean: (v) => (v === 'yes' || v === 'no' ? v : undefined),
@@ -508,6 +527,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'bottomBar',
+    said: 'the bottom bar',
     key: BOTTOM_BAR_KEY,
     format: 'text',
     clean: (v) => (isBottomBarShows(v) ? v : undefined),
@@ -517,6 +537,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'bottomBarKnown',
+    said: 'the bottom bar',
     key: BOTTOM_BAR_KNOWN_KEY,
     format: 'text',
     clean: (v) => (isBottomBarKnown(v) ? v : undefined),
@@ -526,6 +547,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'coverLearning',
+    said: 'cover the definition of Learning words',
     key: COVER_LEARNING_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -535,6 +557,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'strongerMarks',
+    said: 'thicker underlines',
     key: STRONGER_MARKS_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -544,6 +567,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'tapChangesLevel',
+    said: 'when you click a word',
     key: TAP_CHANGES_LEVEL_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -555,6 +579,7 @@ const SETTINGS: Setting[] = [
     // Languages whose table of word forms is turned off, { "es": "off" }. A restore turns off the languages it lists and
     // leaves the others as they are on this device. A table in use stops being used when the page is loaded again.
     name: 'wordForms',
+    said: 'word forms',
     key: FORM_TABLES_KEY,
     format: 'json',
     clean: cleanFormTables,
@@ -568,12 +593,14 @@ const SETTINGS: Setting[] = [
   {
     // Not applied here: the open book was read in the current language. The summary carries it (see restoreBackupFile).
     name: 'language',
+    said: 'book language',
     key: 'hilight-lang',
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
   },
   {
     name: 'learningLanguage',
+    said: 'the language you are learning',
     key: 'hilight-learning',
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
@@ -734,6 +761,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     books: await restoreBackupBooks(cleanBackupBooks(data.books, isLanguage)),
     corrections: 0,
     settings: 0,
+    settingNames: [],
     reload: false,
     dictionariesSkipped: false,
   };
@@ -745,6 +773,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
       summary.dictionariesSkipped = true;
       continue;
     }
+    if (setting.name === 'language' && value !== language.value) summary.language = value as string;
+    const was = readStored(setting.key);
     try {
       if (setting.merge) setting.merge(value);
       else writeStored(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
@@ -752,9 +782,14 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
       continue;
     }
     if (setting.name === 'corrections') summary.corrections = countCorrections(value as Record<string, Corrections>);
-    else summary.settings++;
+    // A setting the file holds with the value it has here changed nothing, and is not said to (R22, stefan-6).
+    // The book language in use already is no change either, whatever was stored.
+    if (readStored(setting.key) === was || (setting.name === 'language' && value === language.value)) continue;
+    if (setting.name !== 'corrections') {
+      summary.settings++;
+      if (setting.said && !summary.settingNames!.includes(setting.said)) summary.settingNames!.push(setting.said);
+    }
     if (setting.apply?.(value) === true) summary.reload = true;
-    if (setting.name === 'language' && value !== language.value) summary.language = value as string;
   }
   restoreUnknownMark(given);
   return summary;
@@ -774,6 +809,11 @@ function restoreUnknownMark(given: Record<string, unknown>): void {
   writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off');
 }
 
+/** "a", "a and b", "a, b and c". */
+function joinAnd(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
 /** The notice for a finished restore. */
 export function describeRestore(summary: RestoreSummary): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
@@ -789,14 +829,17 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.lookups > 0) parts.push(plural(summary.lookups, 'lookup'));
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
-  if (summary.settings > 0) parts.push('your settings');
+  // Which settings changed, by the names Settings gives them; none is said when none changed (R22, stefan-6).
+  const names = summary.settingNames ?? [];
+  const settings = names.length > 0 ? ` Settings changed to match the backup: ${joinAnd(names)}.` : '';
   const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
-  if (parts.length === 0) return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
-  const last = parts.pop();
-  const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
-  const reload = summary.reload || summary.language !== undefined;
+  const reload = (summary.reload || summary.language !== undefined) && (names.length > 0 || summary.settings > 0) ? ' Reload the page to apply settings.' : '';
+  if (parts.length === 0) {
+    if (settings) return settings.trimStart() + reload + skipped;
+    return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
+  }
   const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
-  return `Added from the backup: ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
+  return `Added from the backup: ${joinAnd(parts)}.` + kept + settings + reload + skipped;
 }
 
 /**

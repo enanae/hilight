@@ -1286,9 +1286,9 @@ Confirming a name in Settings, `Find names in this book` (`corrections.ts:371`, 
 
 #### `restore.summary`
 - Text, word list file: `Imported {n} word` / `Imported {n} words`, or `No words were imported`
-- Text, backup file: `Restored {list}` where `{list}` joins, with commas and a final `and`, the parts that apply: `{n} word(s) in {m} language(s)`, `{c} correction(s)`, `your settings`; then `. Reload to apply the settings.` when a setting needs a reload (the book language); then ` Custom dictionary addresses in the file were not applied; set them under Settings.` when the file held any.
+- Text, backup file: `Added from the backup: {list}.` where `{list}` joins, with commas and a final `and`, the parts that apply: `{n} word(s) in {m} language(s)`, phrases, notes, books, lookups, practice records, `{c} correction(s)`; then ` Settings changed to match the backup: {names}.` naming, as Settings does, each setting whose value here the backup changed (none said when none changed, R22); then ` Reload the page to apply settings.` when a setting needs a reload (the book language); then ` Custom dictionary links were skipped. Set them in Settings.` when the file held any. With no parts, the settings sentence stands alone.
 - Text, backup with nothing: `The backup held nothing to restore`, or `The backup held nothing else to restore. Custom dictionary addresses in the file were not applied; set them under Settings.`
-- Examples: `Restored 1 word in 1 language`; `Restored 3 words in 2 languages, 4 corrections and your settings. Reload to apply the settings.`; `Restored your settings`; `Imported 2 words`
+- Examples: `Added from the backup: 1 word in 1 language.`; `Added from the backup: 134 words in 1 language and 2 books. Settings changed to match the backup: text size and colours.`; `Settings changed to match the backup: book language. Reload the page to apply settings.`; `Imported 2 words`
 - Where: `backup.ts:346-361`; notice toast.
 - When: After a successful Import.
 - Job: Says what the file brought in, whether a reload is needed for everything to take effect, and that custom dictionary addresses were left out on purpose (they would send lookups to someone else's server).
