@@ -4,6 +4,11 @@
  * of it as the reader moved on (scrolling or turning the page), and that the reader never gave a level or opened,
  * become Known. Each move forward is one change, with its own Undo.
  *
+ * Words are marked only when the reader turns the page or scrolls on themselves (R21 design A, rosa-6): the page moving
+ * on its own (the word panel making room, a word kept under the finger) marks nothing, and the words it took off the
+ * top wait for the next turn. A word the panel moved to on its own is treated like any other (rosa-11): only a word the
+ * reader opened by a tap or a click is left out (opened-by-tap.ts).
+ *
  * Only words the reader had on screen count: a jump (Contents, a link, the next chapter) passes over text that was
  * never read, and it stays as it was. Going back up and down again passes the same words again, so a word the reader
  * set back to Unknown with Undo is marked again only if they read past it once more.
@@ -17,9 +22,11 @@ import { dropWords, recordChange, rowLevels } from '../vocab/changes';
 import { titleOf } from './book-titles';
 import { reader } from './actions';
 import { noteBulkMark } from './diary';
-import { definition, language, showWordsChanged } from './state';
+import { language, showWordsChanged } from './state';
 import { changedRows } from './changed-rows';
 import { levelLabel } from './level-source';
+import { pageTurns } from '../reader/page-turns';
+import { forgetOpenedByTap, wasOpenedByTap } from './opened-by-tap';
 
 export const READ_PAST_KEY = 'hilight-read-past-known';
 /** Off for every reader until they turn it on. */
@@ -68,9 +75,6 @@ export class ReadPast {
   }
 }
 
-/** Words the reader opened (a definition, a word's panel) since the book was opened: they are not "read past". */
-const opened = new Set<string>();
-
 /** The words among `spans` to mark Known: never given a level, ones the app may mark on its own (`mayMark`), and not opened. Each once. */
 export function wordsToMark(lang: string, spans: readonly HTMLElement[], wasOpened: (word: string) => boolean, mayMark: (span: HTMLElement) => boolean = (span) => reader.mayMarkUnasked(span)): string[] {
   const words = new Set<string>();
@@ -90,6 +94,13 @@ export function wordsToMark(lang: string, spans: readonly HTMLElement[], wasOpen
 const tracker = new ReadPast();
 /** Words read past since the last mark, gathered at each look at the screen. */
 let pending: HTMLElement[] = [];
+/** Whether the reader moved the page on themselves (a page turn, a scroll of their own) since the last mark. */
+let turned = false;
+
+/** A finger that moves this far on the page is scrolling it, not tapping a word. */
+const DRAG_PX = 10;
+/** Keys that scroll the page or turn it. */
+const MOVING_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 /** Look at the screen: note its words and gather those read past. */
 function look(): void {
@@ -104,7 +115,7 @@ async function markReadPast(): Promise<void> {
   pending = [];
   if (!readPastKnown.peek() || passed.length === 0) return;
   const lang = language.peek();
-  const words = wordsToMark(lang, passed, (word) => opened.has(word));
+  const words = wordsToMark(lang, passed, (word) => wasOpenedByTap(lang, word));
   if (words.length === 0) return;
   const previous = await vocabulary.set(
     lang,
@@ -135,22 +146,26 @@ async function markReadPast(): Promise<void> {
 
 /** Follow the reader: words opened, and each move forward once the page rests. Returns a stop function. */
 export function watchReadPast(): () => void {
-  const stopOpened = effect(() => {
-    const shown = definition.value;
-    if (shown?.word) opened.add(vocabulary.levelWord(language.peek(), shown.word));
-  });
   const stopBook = effect(() => {
     void reader.book.value;
     void language.value;
-    opened.clear();
+    forgetOpenedByTap();
     tracker.reset(-1);
     pending = [];
+    turned = false;
+  });
+  // Next page, Previous page, a tap on the page's edge, a key, a swipe across pages.
+  let turns = pageTurns.peek();
+  const stopTurns = pageTurns.subscribe((now) => {
+    if (now !== turns) turned = true;
+    turns = now;
   });
   // Turning the setting on starts from the page shown: what was read before stays as it was.
   const stopSetting = effect(() => {
     if (readPastKnown.value) {
       tracker.reset(-1);
       pending = [];
+      turned = false;
     }
   });
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -161,6 +176,9 @@ export function watchReadPast(): () => void {
     clearTimeout(timer);
     timer = setTimeout(() => {
       timer = undefined;
+      // Moved by the app, not the reader: the words it took off the top wait for the reader's next turn.
+      if (!turned) return look();
+      turned = false;
       void markReadPast();
     }, SETTLE_MS);
   };
@@ -171,9 +189,30 @@ export function watchReadPast(): () => void {
     // A key typed in a field (Vocabulary's search, a note) moves nothing: the screen is not read at each key.
     if (event.type === 'keydown' && isTextField(event.target)) return;
     if (timer === undefined) look();
+    // A wheel or a scrolling key moves the page on; a tap or a click on a word does not.
+    if (event.type === 'wheel' || (event.type === 'keydown' && MOVING_KEYS.has((event as KeyboardEvent).key))) turned = true;
   };
   const acts = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
   for (const type of acts) window.addEventListener(type, beforeMove, { capture: true, passive: true });
+  // A finger that drags the page, or a mouse on its scroll bar, scrolls it on; a tap on a word does not, nor a drag
+  // across words (a phrase).
+  let down: { x: number; y: number } | null = null;
+  const onTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    down = touch && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+  const onTouchMove = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (down && touch && Math.hypot(touch.clientX - down.x, touch.clientY - down.y) >= DRAG_PX) turned = true;
+  };
+  const onMouseDown = (event: PointerEvent) => {
+    const on = event.composedPath()[0];
+    // Past the element's inner box: on its scroll bar.
+    if (event.pointerType === 'mouse' && on instanceof HTMLElement && on.clientWidth > 0 && (event.offsetX >= on.clientWidth || event.offsetY >= on.clientHeight)) turned = true;
+  };
+  window.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+  window.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
+  window.addEventListener('pointerdown', onMouseDown, { capture: true, passive: true });
   // And once a chapter is shown and its words marked: the first screen, before any move.
   const stopShown = effect(() => {
     void reader.sectionIndex.value;
@@ -184,8 +223,11 @@ export function watchReadPast(): () => void {
     clearTimeout(timer);
     window.removeEventListener('scroll', onScroll, { capture: true });
     for (const type of acts) window.removeEventListener(type, beforeMove, { capture: true });
+    window.removeEventListener('touchstart', onTouchStart, { capture: true });
+    window.removeEventListener('touchmove', onTouchMove, { capture: true });
+    window.removeEventListener('pointerdown', onMouseDown, { capture: true });
     stopShown();
-    stopOpened();
+    stopTurns();
     stopBook();
     stopSetting();
   };
