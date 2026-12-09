@@ -408,7 +408,8 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                     {/* The app's words, not the book's: the entry's description, while its name is the chapter's alone. */}
                     {place && (
                       <small id={`${id}-note`} class="toc-note" lang="en">
-                        {place}
+                        {/* Lined up with the name in a right-to-left book, its words in their own order. */}
+                        <span dir="ltr">{place}</span>
                       </small>
                     )}
                   </span>

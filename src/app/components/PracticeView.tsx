@@ -37,6 +37,7 @@ import { reader } from '../actions';
 import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
+import { isRightToLeft } from '../../text/script';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
@@ -584,7 +585,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   } else {
     body = (
       <>
-        <SessionDots dots={dotsOf(run)} />
+        <SessionDots dots={dotsOf(run)} rtl={isRightToLeft(lang)} />
         {cardFor(item, run)}
       </>
     );

@@ -495,9 +495,10 @@ describe('the keys in help and in the popup', () => {
       ['1 / 2 / 3', 'Mark word as unknown / learning / known'],
       ['Shift+1 / 2 / 3', 'Mark the word, then go to the next word'],
       ['Space', 'Mark with the same level as last time, then go to the next word'],
-      ['← → / N / P', 'Next or previous word'],
-      ['↑ ↓', 'Word on the line below or above'],
-      ['Shift+← →', 'Add the next or previous word, to translate a phrase'],
+      // Next first, as the help says it: → in a left-to-right book (R23 youssef-7).
+      ['→ ← / N / P', 'Next or previous word'],
+      ['↓ ↑', 'Word on the line below or above'],
+      ['Shift+→ ←', 'Add the next or previous word, to translate a phrase'],
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],

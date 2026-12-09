@@ -140,10 +140,11 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
   if (first !== last && first.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) return boxes;
   const walker = doc.createTreeWalker(first.getRootNode(), NodeFilter.SHOW_TEXT);
   walker.currentNode = first;
-  const after = nodeAfter(last);
   const range = doc.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (after && after.contains(node)) break;
+    // Past the last word: any text after it, not only text inside the node after it (R23 youssef-12: a phrase at the
+    // end of a heading drew the whole page, the node after the heading being the app's own row with no text of its own).
+    if (!last.contains(node) && last.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) break;
     const text = node as Text;
     for (const run of text.data.matchAll(/\S+/gu)) {
       range.setStart(text, run.index);
@@ -152,12 +153,6 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
     }
   }
   return boxes;
-}
-
-/** The node that follows `node` and all it holds, in document order, or null at the end of its tree. */
-function nodeAfter(node: Node): Node | null {
-  for (let at: Node | null = node; at; at = at.parentNode) if (at.nextSibling) return at.nextSibling;
-  return null;
 }
 
 /** An outline over the text, drawn by one of the functions below: its overlay, and what redraws it when the page is laid out anew. */

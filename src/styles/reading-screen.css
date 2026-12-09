@@ -599,6 +599,10 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
   }
+  /* In a right-to-left book ⋯ is at the footline's left end (R23 youssef-16). */
+  .reader-area.book-rtl .text-sheet {
+    inset-inline: 8px auto;
+  }
 
   /* Its rows of a label and three choices need more room than the Text sheet's. */
   .reader-area .book-as-read,
@@ -955,6 +959,17 @@
    kept for the translation that "Translate the sentence" shows there. */
 .hl-popup:not(.hl-popup-sheet) .here-context {
   display: none;
+}
+/* A card too low for Here whole gives up that kept space before it cuts "Translate the sentence" (R23 youssef-17: the
+   button was half under the tabs, the empty space above it kept whole). Once the sentence is translated, the
+   translation takes its room again, and a card that is still too low scrolls. */
+.hl-popup:not(.hl-popup-sheet) .here-view {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.hl-popup:not(.hl-popup-sheet) .here-sentence:not(.here-sentence-translated) {
+  flex: 0 1 63px;
+  min-height: 0;
 }
 .here-context,
 .here-sentence .sentence-translation-text {
