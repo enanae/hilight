@@ -16,14 +16,14 @@ async function setDirection(page, on) {
 }
 
 /** The Japanese book, read down its columns as it was made (story V4). The analyser question is answered "no" beforehand, so the browser splits the words. */
-async function verticalBook(ctx, size = DESKTOP) {
+async function verticalBook(ctx, size = DESKTOP, book = ctx.books.japanese) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   // The bottom bar shows how much is known only when turned on (story PG1).
   await page.evaluate(() => localStorage.setItem('hilight-bottom-bar-known', 'show'));
   await page.reload();
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
-  await page.openBook(ctx.books.japanese);
+  await page.openBook(book);
   await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });
   return page;
 }
@@ -228,6 +228,103 @@ export async function phoneVerticalEndHasNoNextPage(ctx) {
   }
   assert.ok(await finished(), 'reading on reached the end: the bar says Finished');
   assert.equal(await page.evaluate(() => document.querySelector('.footline-page')), null, 'no Next page beside Finished');
+}
+
+/** Turns pages with the bottom bar's button or the spread's ‹ until `selector` in the end is whole on screen. */
+async function turnTo(page, selector) {
+  const shown = () =>
+    page.evaluate((sel) => {
+      const el = window.__e2e.root().querySelector(sel);
+      const box = window.__e2e.scroller().getBoundingClientRect();
+      const r = el?.getBoundingClientRect();
+      return !!r && r.width > 0 && r.left >= box.left - 1 && r.right <= box.right + 1;
+    }, selector);
+  for (let i = 0; i < 60 && !(await shown()); i++) {
+    await page.evaluate(() => (document.querySelector('.footline-page') ?? document.querySelector('.spread-turn-forward button'))?.click());
+    await page.settled({ atLeast: 150 });
+  }
+  assert.ok(await shown(), `turning pages reached ${selector}`);
+  await page.settled({ atLeast: 300 });
+}
+
+/** The centres of the end's ornament and of what stands above and below it, in px across the screen. */
+const ornamentCentres = (page) =>
+  page.evaluate(() => {
+    const end = window.__e2e.root().querySelector('.hl-chapter-end');
+    const centre = (el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      return Math.round(r.left + r.width / 2);
+    };
+    return { ornament: centre(end.querySelector('.hl-end-ornament')), title: centre(end.querySelector('.hl-end-title')), fin: end.querySelector('.hl-end-fin') ? centre(end.querySelector('.hl-end-fin')) : null };
+  });
+
+/**
+ * The end of a vertical book (readers finding 11): no button lies out of reach under the pinned band, as the end
+ * scrolls up and down inside its strip; the ornament is centred under "The End"; the reading-order tip, which belongs
+ * at the start of the book, is not shown there.
+ */
+async function bookEndIsWhole(page, scrollEnd) {
+  await turnTo(page, '.hl-book-end');
+  const centres = await ornamentCentres(page);
+  assert.ok(Math.abs(centres.ornament - centres.fin) <= 2 && Math.abs(centres.ornament - centres.title) <= 2, `the ornament centred under The End (${JSON.stringify(centres)})`);
+  const across = await page.evaluate(() => window.__e2e.scroller().scrollLeft);
+  await scrollEnd();
+  await page.waitFor(() => {
+    const end = window.__e2e.root().querySelector('.hl-book-end');
+    return end.scrollTop > 0 && end.scrollTop >= end.scrollHeight - end.clientHeight - 1;
+  }, { message: 'the end scrolled to its foot inside its strip' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollLeft), across, 'scrolling the end turned no page');
+  const foot = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const band = root.querySelector('.hl-book-end .hl-end-band').getBoundingClientRect();
+    const box = window.__e2e.scroller().getBoundingClientRect();
+    const last = [...root.querySelectorAll('.hl-book-end .hl-end-open button')].at(-1);
+    const r = last.getBoundingClientRect();
+    const hit = root.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { name: last.textContent.trim(), bottom: r.bottom, bandTop: band.top, bandBottom: band.bottom, screenBottom: box.bottom, reached: last.contains(hit) };
+  });
+  assert.ok(foot.bottom <= foot.bandTop + 1 && foot.reached, `"${foot.name}" is whole above the band and takes a press (${JSON.stringify(foot)})`);
+  assert.ok(foot.bandBottom <= foot.screenBottom + 1, `the band is whole on screen (${JSON.stringify(foot)})`);
+}
+
+export async function phoneVerticalBookEndIsWhole(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  await page.waitFor(() => document.querySelector('.vertical-foot .reading-order'), { message: 'the reading order at the start' });
+  await bookEndIsWhole(page, async () => {
+    const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-book-known')));
+    for (let i = 0; i < 3; i++) {
+      await page.touch('touchStart', [{ x: at.x, y: at.y + 150 }]);
+      for (let step = 1; step <= 10; step++) await page.touch('touchMove', [{ x: at.x, y: at.y + 150 - 40 * step }]);
+      await page.touch('touchEnd', []);
+      await page.settled({ atLeast: 200 });
+    }
+  });
+  assert.equal(await page.evaluate(() => document.querySelector('.vertical-foot .reading-order')), null, 'no reading-order tip at the end of the book');
+  assert.ok(await page.evaluate(() => document.querySelector('.vertical-foot .book-progress')), 'the foot says how far through the book');
+}
+
+/** At laptop size the spread turns as far as the book's end, and the wheel over it scrolls the end, not the spread. */
+export async function desktopVerticalBookEndIsWhole(ctx) {
+  const page = await verticalBook(ctx, DESKTOP);
+  await bookEndIsWhole(page, async () => {
+    const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-book-known')));
+    for (let i = 0; i < 4; i++) {
+      await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: 200 });
+      await page.settled({ atLeast: 100 });
+    }
+  });
+}
+
+/** The end of a chapter in a vertical book: its ornament stands centred over its title, as in a horizontal book. */
+export async function phoneVerticalChapterEndOrnamentCentred(ctx) {
+  const page = await verticalBook(ctx, PHONE, ctx.books.japaneseChapters);
+  await turnTo(page, '.hl-chapter-end .hl-end-title');
+  const centres = await ornamentCentres(page);
+  assert.ok(Math.abs(centres.ornament - centres.title) <= 2, `the ornament centred over the title (${JSON.stringify(centres)})`);
 }
 
 /** Story VR5: in vertical Chinese the Unknown line stands on the column's right, where a line on the left would mean a name. */

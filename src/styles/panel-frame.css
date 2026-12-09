@@ -85,9 +85,11 @@
   outline: none;
 }
 
-/* The last row: one full-width Close, or "‹ <place>" (narrower) and Close (wider), 8 px apart (CF2, CF3). */
+/* The last row: one full-width Close, or "‹ <place>" (narrower) and Close (wider), 8 px apart (CF2, CF3). Where the two
+   don't fit side by side (the phone's own larger text), Close goes under the step back, rather than run out of itself. */
 .frame-last {
   display: flex;
+  flex-wrap: wrap;
   flex: none;
   align-items: center;
   gap: var(--gap-buttons);
@@ -99,7 +101,6 @@
 }
 .frame-last > .btn,
 .frame-head-back.btn {
-  height: 44px;
   min-height: 44px;
   padding: 0 var(--space-6);
   border: 1px solid var(--border-control);
@@ -110,7 +111,7 @@
 }
 .frame-close {
   flex: 3 1 0;
-  min-width: 0;
+  min-width: max-content;
 }
 .frame-last > .frame-back {
   flex: 2 1 0;
@@ -128,7 +129,6 @@
 /* In the title row (a column on a computer) the step back is a smaller button at its start. */
 .frame-head-back.btn {
   flex: none;
-  height: 36px;
   min-height: 36px;
   padding: 0 var(--space-5) 0 var(--space-4);
   font-size: var(--text-base);
@@ -375,7 +375,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-width: 0;
-  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);

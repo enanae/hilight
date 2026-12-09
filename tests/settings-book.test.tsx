@@ -25,6 +25,7 @@ function swipe(target: Element, [x0, y0]: [number, number], [x1, y1]: [number, n
   };
   act(() => {
     touch('pointerdown', x0, y0);
+    touch('pointermove', x1, y1);
     touch('pointerup', x1, y1);
   });
 }

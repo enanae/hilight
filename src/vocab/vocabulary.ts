@@ -10,6 +10,12 @@
  * change, and once it works the stored words and the session's changes are
  * merged and writing resumes.
  *
+ * Other tabs of the app on the same device share the database: each tab tells the others the words it stored (a
+ * BroadcastChannel, `tabs`), and each reads those words' rows again and shows them, so that a word marked in one tab
+ * shows its level in the other without a reload (edge paths, rare paths finding 7). The rows are read, not taken from
+ * the message, so that the last write wins here as in the database; a word with a change of its own not stored yet
+ * keeps it, as that write comes after.
+ *
  * A level belongs to a word's dictionary form where one is known (see
  * WordForms): it is stored as the row of the dictionary form, and every
  * printed form with that dictionary form shows it. A printed form whose
@@ -25,7 +31,7 @@
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordLevel } from '../types';
 import { onRetrySaving, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
-import { DatabaseBlockedError, deleteWords, getWords, putWords, writeWords } from './db';
+import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 
@@ -117,12 +123,26 @@ export interface VocabularyOptions {
   forms?: WordForms;
   /** A level's place in the reader's order (higher: further along). */
   rank?: (level: Level) => number;
+  /** The name of the BroadcastChannel on which the app's tabs tell each other the rows they stored; none when absent. */
+  tabs?: string;
+}
+
+/** What a tab tells the others after storing rows or deleting them: the words. */
+interface StoredElsewhere {
+  language: string;
+  words: string[];
+}
+
+function isStoredElsewhere(data: unknown): data is StoredElsewhere {
+  if (typeof data !== 'object' || data === null) return false;
+  const told = data as Record<string, unknown>;
+  return typeof told.language === 'string' && Array.isArray(told.words) && told.words.every((word) => typeof word === 'string');
 }
 
 /** localStorage key prefix (one per language) of the rows kept before levels moved to dictionary forms. */
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
-export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level) }: VocabularyOptions = {}): Vocabulary {
+export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
   /** Per language, when each saved word's level was last set, where that is known (story VT3). */
   const dates = new Map<string, Map<string, number>>();
@@ -153,6 +173,50 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
   function notify(change: VocabChange): void {
     for (const listener of [...listeners]) listener(change);
+  }
+
+  const otherTabs = tabs && typeof BroadcastChannel === 'function' ? new BroadcastChannel(tabs) : null;
+  otherTabs?.addEventListener('message', (event) => {
+    if (isStoredElsewhere(event.data)) void takeStoredElsewhere(event.data);
+  });
+
+  /** Tell the other tabs the words just stored. */
+  function tellOtherTabs(language: string, words: string[]): void {
+    if (words.length > 0) otherTabs?.postMessage({ language, words } satisfies StoredElsewhere);
+  }
+
+  /**
+   * Words another tab stored: their rows read again into a loaded language and shown (a language not loaded reads
+   * them when it is). A word changed here and not stored yet keeps this tab's level.
+   */
+  async function takeStoredElsewhere({ language, words: told }: StoredElsewhere): Promise<void> {
+    if (!loaded.has(language) || unread.has(language)) return;
+    let rows: VocabRow[];
+    try {
+      rows = await getWordRows(language, told);
+    } catch {
+      return; // Shown at the next load, as before.
+    }
+    const words = loaded.get(language);
+    if (!words || unread.has(language)) return;
+    const stored = new Map(rows.map((row) => [row.word, row]));
+    const waiting = unsaved.get(language);
+    const known = datesOf(language);
+    const entries: WordLevel[] = [];
+    for (const word of told) {
+      if (waiting?.has(word)) continue;
+      const row = stored.get(word);
+      const changed = row && changedOf(row);
+      if (changed === undefined) known.delete(word);
+      else known.set(word, changed);
+      const level = row?.level ?? 0;
+      if ((words.get(word) ?? 0) !== level) entries.push({ word, level });
+    }
+    if (entries.length === 0) return;
+    apply(words, entries);
+    const changedWords = new Set(entries.map((e) => e.word));
+    const shown = formsShowing(language, changedWords, changedWords);
+    notify({ language, entries, elsewhere: true, ...(shown.length > 0 && { forms: shown }) });
   }
 
   // Which candidate a form follows can depend on the levels the reader has given (see src/phrases/forms.ts, rule (b)).
@@ -260,6 +324,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     }
     // A word changed again during the write is left for the next one.
     for (const [word, level] of batch) if (changes.get(word) === level) changes.delete(word);
+    tellOtherTabs(language, batch.map(([word]) => word));
     storedOnce();
   }
 
@@ -289,7 +354,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * wins (one with a date); where none has a date, the one further along.
    * Returns the change to announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere'>> | null {
     if (!forms || forms.settled?.(language) === false) return null;
     const apart = heldOf(language);
     const groups = new Map<string, string[]>();
@@ -532,6 +597,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         } else {
           try {
             await putWords(languageRows);
+            tellOtherTabs(language, languageRows.map((row) => row.word));
           } catch (error) {
             console.error('[hilight] could not save imported words:', error);
             reportStorageProblem('words-not-saved');
@@ -620,4 +686,4 @@ export function levelOrder(level: Level): number {
   return order(level);
 }
 
-export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level) });
+export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level), tabs: 'hilight-words' });

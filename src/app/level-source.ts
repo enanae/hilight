@@ -35,7 +35,9 @@ export interface LevelSet {
   change: VocabChange;
 }
 
-const listeners = new Set<(set: LevelSet) => void>();
+/** A listener that shows the change in a message the page's live region reads out returns 'said', so it is not said twice. */
+type LevelSetListener = (set: LevelSet) => void | 'said';
+const listeners = new Set<LevelSetListener>();
 
 /** Tell what is about to set the level of the word `span` (its printed text is what a screen reader hears). */
 export function levelSetBy(source: LevelSource, span: HTMLElement | null): void {
@@ -69,7 +71,7 @@ export function takeMoveSource(): MoveSource | null {
 }
 
 /** Hear each level set with a source told. Returns a function that stops. */
-export function onLevelSet(listener: (set: LevelSet) => void): () => void {
+export function onLevelSet(listener: LevelSetListener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -86,12 +88,13 @@ export function levelLabel(level: number): string {
 }
 
 vocabulary.subscribe((change) => {
-  if (change.merged || change.moved || change.all || change.entries.length === 0) return;
+  if (change.merged || change.moved || change.all || change.elsewhere || change.entries.length === 0) return;
   const told = pendingLevel;
   pendingLevel = null;
   if (!told || Date.now() - told.at >= SOURCE_MS) return;
   // The word's level as shown now (the first entry is the word set; any others are its forms, cleared).
   const level = change.entries[0]!.level;
-  say(`${told.printed || change.entries[0]!.word}: ${levelLabel(level)}`);
-  for (const listener of [...listeners]) listener({ source: told.source, printed: told.printed, level, span: told.span, change });
+  const set = { source: told.source, printed: told.printed, level, span: told.span, change };
+  const saidByListener = [...listeners].map((listener) => listener(set)).includes('said');
+  if (!saidByListener) say(`${told.printed || change.entries[0]!.word}: ${levelLabel(level)}`);
 });

@@ -341,7 +341,7 @@ let ringWord: HTMLElement | null = null;
  * daniel-1). Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
  * line. The panel's buttons and keys say theirs already.
  */
-onLevelSet(({ source, printed, level, span, change }) => {
+onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
   if (source !== 'tap' && source !== 'ring') return;
   if (!span?.classList.contains('hl-word') || !change.before) return;
   const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
@@ -359,6 +359,8 @@ onLevelSet(({ source, printed, level, span, change }) => {
     return;
   }
   showUndo(message, undo);
+  // Read out by the page's live region with the message itself (Toasts.tsx), not a second time (edge paths).
+  return 'said';
 });
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
@@ -370,11 +372,14 @@ const reminderBusy = () => modal.value !== null || defining.value;
 const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
 // Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
 // last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
-vocabulary.subscribe(({ entries, moved, merged }) => {
-  if (!moved && !merged) countChanges(entries.length, reminderBusy, backUpNow);
+// A change another tab stored is counted there (the tallies are shared).
+vocabulary.subscribe(({ entries, moved, merged, elsewhere }) => {
+  if (!moved && !merged && !elsewhere) countChanges(entries.length, reminderBusy, backUpNow);
 });
 // The Home Screen invitation (story O5) counts the words saved.
-vocabulary.subscribe(({ entries }) => countSavedWords(entries.filter((entry) => entry.level !== 0).length));
+vocabulary.subscribe(({ entries, elsewhere }) => {
+  if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
+});
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 

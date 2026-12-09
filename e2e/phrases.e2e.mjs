@@ -400,3 +400,37 @@ export async function phoneOutlineFollowsEachLineOfALongSentence(ctx) {
   }
   if (SHOTS) await page.screenshot(`${SHOTS}/outline-long-sentence.png`);
 }
+
+/**
+ * Motion round 4, study 2B: a finger dragged past a phrase's 12-word limit sees a firm line just after the twelfth
+ * word, where the phrase stopped, while it stays past it; the line goes when the finger lifts.
+ */
+export async function phoneAPhraseAtItsLimitShowsAFirmLineWhereItStopped(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    for (let i = 0; i + 14 < words.length; i++) {
+      const block = words[i].closest('p');
+      const run = words.slice(i, i + 14);
+      if (run.every((w) => h.inView(w) && w.closest('p') === block)) return run.map((w) => ({ ...h.rect(w), text: w.textContent }));
+    }
+    return null;
+  });
+  assert.ok(run, 'fourteen words of one paragraph on screen');
+  const points = run.flatMap((w, i) => (i === 0 ? [w] : path(run[i - 1], w).slice(1)));
+  await page.touch('touchStart', [points[0]]);
+  for (const p of points.slice(1)) {
+    await sleep(16);
+    await page.touch('touchMove', [p]);
+  }
+  await sleep(50);
+  const stop = await page.evaluate(() => {
+    const word = window.__e2e.root().querySelector('.hl-word.hl-phrase-stop');
+    return word && { text: word.textContent, side: word.dataset.hlStop };
+  });
+  assert.deepEqual(stop, { text: run[11].text, side: 'right' }, 'a firm line after the twelfth word while the finger is past it');
+  await page.touch('touchEnd', []);
+  await phraseSheet(page);
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-phrase-stop')), null, 'the line goes when the finger lifts');
+}

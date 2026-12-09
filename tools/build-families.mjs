@@ -67,10 +67,13 @@ const [language, input, compoundsFile] = process.argv.slice(2);
  * Where a language's file would pass 1.5 MB, or fill up with rare words, it keeps less (coverage count WF1, 8 Dec):
  * Finnish and Italian drop families of one relative (fi 1.86 -> 1.37 MB, 80% -> 76% of the starter book;
  * it 1.48 -> 0.99 MB, 83% -> 75%); English keeps its 6,000 most used families with 8 relatives each
- * (8.16 -> 1.32 MB, 95% -> 69%).
+ * (8.16 -> 1.32 MB, 95% -> 69%). German, once compounds joined their parts' families (9 Dec), keeps 10 relatives a
+ * family: 1.67 -> 1.44 MB, and 71% -> 70% of the starter book's running words open a family. Finnish, whose compounds
+ * made 2.85 MB, keeps its 10,000 most used families with 6 relatives each (1.45 MB; 45% -> 48% of running words).
  */
 const LIMITS = {
-  fi: { minRelatives: 2 },
+  de: { maxRelatives: 10 },
+  fi: { minRelatives: 2, maxRelatives: 6, maxFamilies: 10000 },
   it: { minRelatives: 2 },
   en: { maxRelatives: 8, maxFamilies: 6000 },
 };
@@ -275,7 +278,11 @@ async function buildRoots() {
     if (parts && !known.p) {
       known.p = parts;
       const bases = parts.filter((p) => !isAffix(p));
+      // A compound belongs to the family of each of its words (sothöna, "coot": sot "soot" and höna "hen"), as
+      // Norwegian's compounds from Bokmålsordboka do. Before 9 Dec only a word with one base was linked, so the
+      // compounds that make most of a Germanic family were lost: höna, morgon and tårta had no family at all.
       if (bases.length === 1) link(bases[0], word);
+      else for (const base of bases) if ([...base].length >= MIN_COMPOUND_PART) link(base, word);
     }
     const deverbal = deverbalOf(entry.etymology_templates);
     if (deverbal) link(deverbal, word);

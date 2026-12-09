@@ -144,13 +144,23 @@ export function loadFamilies(language: string, fetchFile: (url: string) => Promi
   let data = loaded.get(code);
   if (!data) {
     data = fetchFile(`${base()}${code}.json.gz`)
-      .then(async (response) => (response.ok ? (JSON.parse(await gunzipText(new Uint8Array(await response.arrayBuffer()))) as FamilyData) : null))
+      .then(async (response) => (response.ok ? parseFamilies(await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
       .catch(() => null);
     // A failed fetch is tried again by the next entry.
     void data.then((result) => result === null && loaded.delete(code));
     loaded.set(code, data);
   }
   return data;
+}
+
+/**
+ * A family file's data. Its tables are read as maps with no inherited keys: a plain object would answer the Spanish
+ * word "constructor" (or "toString", "valueOf") with JavaScript's own function, and the Family tab broke on it.
+ */
+export function parseFamilies(text: string): FamilyData {
+  return JSON.parse(text, (_key, value: unknown) =>
+    value !== null && typeof value === 'object' && !Array.isArray(value) ? Object.setPrototypeOf(value, null) : value,
+  ) as FamilyData;
 }
 
 /** Forget the fetched files (tests). */
