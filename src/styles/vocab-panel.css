@@ -579,8 +579,10 @@
 .vb-family b {
   font-weight: 700;
 }
+/* Under a circle's word: its definition, a Korean word's hanja, a Chinese or Japanese word's reading. */
 .vb-node-gloss,
-.vb-node-hanja {
+.vb-node-hanja,
+.vb-node-reading {
   max-width: 66px;
   overflow: hidden;
   font-size: var(--text-sm);
@@ -602,6 +604,15 @@
   text-align: center;
   overflow-wrap: anywhere;
   hyphens: auto;
+}
+/* A reading takes most of the circle's width, and a long one (びじゅつかん, túshūguǎn) a smaller size, so that it is read
+   whole rather than cut short. */
+.vb-node-reading {
+  max-width: 88%;
+}
+.vb-node-reading.long {
+  font-size: calc(var(--text-sm) * 0.85);
+  letter-spacing: -0.02em;
 }
 .vb-node-hanja b {
   color: var(--text);
@@ -645,6 +656,12 @@
   font-size: var(--text-2xl);
   font-weight: 700;
   line-height: 1.2;
+}
+/* The shared character's reading, after it, smaller and lighter. */
+.vb-tp-reading {
+  font-size: 0.6em;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 .vb-tp-note {
   margin: 0;

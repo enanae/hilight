@@ -250,7 +250,9 @@ function Credits(): JSX.Element {
         Word families (the tree on a word's page, in the languages that have one): built from <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>{' '}
         through the Wiktextract export (<a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight keeps single words and cuts definitions short. The Norwegian compounds also come
-        from Bokmålsordboka (Språkrådet and the University of Bergen), from its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>.
+        from Bokmålsordboka (Språkrådet and the University of Bergen), from its <a href="https://ord.uib.no" target="_blank" rel="noopener noreferrer">open data</a>. The
+        Japanese words are chosen by how often they are used, from the word list of{' '}
+        <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener noreferrer">wordfreq</a> (Robyn Speer), under CC BY-SA 4.0.
       </li>
       <li>
         Sounds: recordings from <a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound</a> in the public domain (CC0), softened for HiLight:
