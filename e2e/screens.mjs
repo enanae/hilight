@@ -35,6 +35,7 @@
  * A state that cannot be reached is skipped and listed with the reason in index.md.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { openNote } from './lib/open-note.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -598,7 +599,11 @@ const SCENES = [
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
       for (const [tab, key] of [['Define', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
-        await page.clickButton(tab, { within: '.hl-popup' });
+        // A phone's full panel opens the note from Context's "Add a note" (word panel tabs round, 9 Dec).
+        if (tab === 'Note') {
+          await page.clickButton('Context', { within: '.hl-popup' });
+          await openNote(page);
+        } else await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page);
         await ctx.capture(key, { note: `"${word}"` });
       }
