@@ -10,6 +10,7 @@ import { fetchWiktionaryJson } from './wiktionary-client';
 import { headFactsFromSectionHtml, type HeadFacts } from './head-facts';
 import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-history';
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
+import { seeTarget } from './wiktionary-see';
 
 export type HistoryAnswer =
   | { kind: 'found'; groups: HistoryGroup[] }
@@ -88,7 +89,11 @@ function languageSection(language: string, word: string, signal?: AbortSignal): 
   return ask;
 }
 
-/** The word's histories in the language, from the device when it has them, else from Wiktionary. */
+/**
+ * The word's histories in the language, from the device when it has them, else from Wiktionary. A page that tells no
+ * history and sends the reader to another spelling ("see 電話" from 电话, "see できる" from 出来る) gives that
+ * spelling's, one hop and no further.
+ */
 export async function fetchWordHistory(language: string, word: string, signal?: AbortSignal): Promise<HistoryAnswer> {
   const key = keyOf(language, word);
   const known = keptHistory(language, word);
@@ -100,9 +105,15 @@ export async function fetchWordHistory(language: string, word: string, signal?: 
     return { kind: 'none' };
   }
   const code = language.split('-')[0] ?? language;
-  const groups = historiesFromSectionHtml(section.data, code);
-  keep(key, groups);
+  let groups = historiesFromSectionHtml(section.data, code);
   keepFacts(key, headFactsFromSectionHtml(section.data));
+  const target = groups.length === 0 ? seeTarget(section.data) : null;
+  if (target && target !== word) {
+    const there = await languageSection(language, target, signal);
+    if (there.kind === 'failed') return failed(there.fetched);
+    if (there.kind === 'found') groups = historiesFromSectionHtml(there.data, code);
+  }
+  keep(key, groups);
   return groups.length > 0 ? { kind: 'found', groups } : { kind: 'none' };
 }
 
