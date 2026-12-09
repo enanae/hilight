@@ -269,14 +269,16 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
   await page.key('k');
   const toast = await page.waitFor(() => document.querySelector('.undo-toast .message-line-text')?.textContent ?? null, { message: 'the undo toast' });
   const after = await snapshot();
-  // Drawn as underlined "Aa" → plain "Aa" (GR6); the words are there for a screen reader, without the kept count.
-  assert.match(toast, /^Marked \d+ words? Known\.$/, `the line says the change to a screen reader: "${toast}"`);
-  assert.ok(await page.evaluate(() => document.querySelectorAll('.undo-toast .message-line-change-drawn .level-mark').length === 2), 'two "Aa" samples');
-  assert.match(await page.evaluate(() => document.querySelector('.undo-toast .undo-button').textContent), /^Undo \d+ words?$/, 'Undo names its words');
+  // The first word and a count, with "See N" (R21 design A); the learning word kept is not among them.
+  const match = /^(?:Aa)?\S+ and (\d+) more: Known$/.exec(toast);
+  assert.ok(match, `the line names the first word and the count: "${toast}"`);
+  const count = Number(match[1]) + 1;
   assert.deepEqual(after.two, { sombrero: '1', abrigo: '2', bronce: '2' }, 'chapter 2: unknown words known, the learning word kept');
   assert.deepEqual(after.three, Object.fromEntries(ONLY_IN_CHAPTER_THREE.map((w) => [w, '0'])), 'chapter 3, in the same file, untouched');
 
-  await page.clickButton('Undo', { within: '.toast-area', partial: true });
+  await page.clickButton(`See ${count}`, { within: '.toast-area' });
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.changed-list-word')].some((w) => w.textContent === 'sombrero')), false, 'the learning word kept is not listed');
+  await page.clickButton(`Undo all ${count}`, { within: '.changed-list' });
   await page.waitFor(() => window.__e2e.levelsOf('abrigo')[0] === '0', { message: 'Undo applied' });
   assert.deepEqual(await snapshot(), before, 'Undo restores every level');
 }

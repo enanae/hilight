@@ -8,6 +8,7 @@ import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
+import { ChangedList } from './components/ChangedList';
 import { frameIsDialog } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
@@ -123,6 +124,7 @@ export function App() {
       {modal.value === 'before' && <BeforeYouStartPage />}
       <DefinitionPopup />
       <Toasts />
+      <ChangedList />
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of
           levels (SettingsBook.tsx, PracticeFrame.tsx). */}
       {modal.value !== 'settings' && !frameIsDialog.value && <LevelRing />}

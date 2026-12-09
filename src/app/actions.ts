@@ -43,7 +43,8 @@ import { reportStorageProblem } from '../storage';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
-import { forgetChange, recordChange, rowLevels } from '../vocab/changes';
+import { dropWords, forgetChange, recordChange, rowLevels } from '../vocab/changes';
+import { changedRows } from './changed-rows';
 import { moveRecords } from '../practice/store';
 import { characterParts } from '../text/character-parts';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
@@ -61,7 +62,7 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
-import { levelSetBy, movedBy, setLevelBy } from './level-source';
+import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
@@ -95,6 +96,7 @@ import {
   showError,
   showNotice,
   showUndo,
+  showWordsChanged,
   toasts,
   textLengthStore,
   vocabularyVersion,
@@ -1360,18 +1362,21 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
   const recorded = recordChange(lang, { kind: 'rest-of-chapter', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
   // In the card that asked (MA4); from the keyboard's K, with no card, as a toast, drawn as Unknown → Known (GR6). The
   // words left at the reader's own levels are not counted: the page shows them in their mark.
-  showUndo(
-    `Marked ${words} ${levels.value.at(-1)!.name}.`,
-    async () => {
-      const back = await undo();
-      noteBulkMark(lang, marked, KNOWN, true);
-      const id = await recorded;
-      if (id) await forgetChange(id);
-      return back;
-    },
-    at,
-    { from: UNKNOWN, to: KNOWN },
-  );
+  // Some words, or all of them (`only` absent).
+  const takeBack = async (only?: readonly string[]) => {
+    const back = await undo(only);
+    noteBulkMark(lang, only ? [...only] : marked, KNOWN, true);
+    const id = await recorded;
+    if (id && !only) await forgetChange(id);
+    else if (only) await dropWords(id, [...only]);
+    return back;
+  };
+  if (at) {
+    showUndo(`Marked ${words} ${levels.value.at(-1)!.name}.`, takeBack, at, { from: UNKNOWN, to: KNOWN });
+    return count;
+  }
+  // From the keyboard's K, on the page: the first word and a count, and the list of them a press away (R21 design A).
+  showWordsChanged({ language: lang, words: changedRows(lang, previous, KNOWN), undo: takeBack }, levelLabel);
   return count;
 }
 
