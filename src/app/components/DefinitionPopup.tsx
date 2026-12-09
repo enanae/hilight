@@ -37,7 +37,7 @@ import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { hasForms, PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { HereView, type Waiting } from './word-panel/HereView';
+import { HereView, lookupFailedText, type Waiting } from './word-panel/HereView';
 import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
@@ -1233,6 +1233,7 @@ function WordPanelBody(props: {
         <MeaningsView
           word={popup.word}
           entry={entry}
+          result={result}
           senses={senses}
           here={here}
           glossSource={popup.glossSource}
@@ -1503,7 +1504,8 @@ function stepText(note: WordModeNote): string {
 
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
-  return result.ok ? 'Definition loaded.' : 'No definition found.';
+  if (result.ok) return 'Definition loaded.';
+  return result.reason === 'not-found' ? 'No definition found.' : lookupFailedText(result.reason);
 }
 
 /**
