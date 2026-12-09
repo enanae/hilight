@@ -195,7 +195,7 @@ export async function theWordListKeepsTheIgnoredListInViewAfterStopIgnoring(ctx)
 /** The sorting pile shows a name with its capital, on its card and on Undo, which names the last answer (GR3). */
 export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   const page = await openNames(ctx);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
   await page.evaluate(() => document.querySelector('.sort-begin').click());
   const shown = () => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
@@ -223,7 +223,7 @@ export async function theUndoMessageGoesWhenSortOpens(ctx) {
   const page = await openNames(ctx);
   const marta = await openWord(page, 'Marta');
   await press(page, marta.ignore);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort-begin'), { message: 'the start screen' });
   await page.settled({ atLeast: 800 });
   const left = await page.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].map((t) => t.textContent).filter((t) => /Ignored/.test(t)));

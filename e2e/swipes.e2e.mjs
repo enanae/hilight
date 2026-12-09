@@ -58,7 +58,7 @@ async function openSpanish(ctx) {
 
 export async function aSortCardSwipeThatDriftsHoldsThePageStill(ctx) {
   const page = await openSpanish(ctx);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 6 words');
@@ -173,7 +173,7 @@ export async function aSwipeDownInTheColumnBesideTheBookDoesNotCloseIt(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
   await page.clickButton('In the next pages', { partial: true });

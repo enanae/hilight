@@ -109,7 +109,7 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
 
   // RK7: Sort's end counts every word sorted since it opened, with the round said apart.
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await onSort(page, ['Which words'], 'the Sort start');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');

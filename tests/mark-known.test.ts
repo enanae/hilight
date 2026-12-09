@@ -23,18 +23,20 @@ describe('markChapterKnown', () => {
   it('says how many words it marked', async () => {
     mark.mockResolvedValue({ previous: Array.from({ length: 1338 }, (_, i) => ({ word: `w${i}`, level: 0 as const })), kept: 0, count: 1338 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1,338 words Known.');
-    // Drawn as Unknown → Known in the message line.
-    expect(toasts.value.find((t) => t.kind === 'undo')?.change).toEqual({ from: 0, to: 2 });
+    // The first word and the count, and the list of them a press away (R21 design A).
+    expect(message()).toBe('w0 and 1,337 more: Known');
+    const changed = toasts.value.find((t) => t.kind === 'undo')?.changed;
+    expect(changed?.words).toHaveLength(1338);
+    expect(changed?.words[0]).toEqual({ word: 'w0', from: 0, to: 2 });
   });
 
   it('leaves the learning words it kept out of the message: the page shows them in their mark (GR6)', async () => {
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2, count: 2 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 2 words Known.');
+    expect(message()).toBe('a and 1 more: Known');
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1, count: 1 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1 word Known.');
+    expect(message()).toBe('a: Known');
   });
 
   it('undoes only the words not changed since', async () => {
@@ -46,7 +48,7 @@ describe('markChapterKnown', () => {
       count: words.length,
     }));
     await markChapterKnown();
-    expect(message()).toBe('Marked 300 words Known.');
+    expect(message()).toBe('m0 and 299 more: Known');
     // Three words tapped since: to learning, to unknown, and round to known again.
     await vocabulary.set('en', [{ word: 'm1', level: 1 }]);
     await vocabulary.set('en', [{ word: 'm2', level: 0 }]);
@@ -59,10 +61,15 @@ describe('markChapterKnown', () => {
     expect(words.slice(4).every((word) => vocabulary.level('en', word) === 0)).toBe(true);
   });
 
-  it('says the words it was asked to mark, not every form that changed with them ("Mark 27", R18)', async () => {
+  it('lists the words, not the forms whose level is their dictionary form\'s ("Mark 27", R18)', async () => {
     mark.mockResolvedValue({ previous: Array.from({ length: 28 }, (_, i) => ({ word: `f${i}`, level: 0 as const })), kept: 0, count: 27 });
-    await markChapterKnown();
-    expect(message()).toBe('Marked 27 words Known.');
+    const levelWord = vi.spyOn(vocabulary, 'levelWord').mockImplementation((_, word) => (word === 'f27' ? 'f0' : word));
+    try {
+      await markChapterKnown();
+    } finally {
+      levelWord.mockRestore();
+    }
+    expect(message()).toBe('f0 and 26 more: Known');
   });
 
   it('goes away when the book is closed', async () => {
@@ -109,7 +116,7 @@ describe('markChapterKnown', () => {
       expect(toasts.value.map((t) => t.message)).toEqual([MARKING_KNOWN_NOTICE]);
       finish({ previous: [{ word: 'a', level: 0 }], kept: 0, count: 1 });
       await run;
-      expect(toasts.value.map((t) => t.message)).toEqual(['Marked 1 word Known.']);
+      expect(toasts.value.map((t) => t.message)).toEqual(['a: Known']);
     } finally {
       vi.useRealTimers();
     }

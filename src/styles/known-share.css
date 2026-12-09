@@ -1,8 +1,9 @@
 /* Shared by the app and the book's shadow root (section-view.ts), as the chapter end's Warm up card draws it too. */
-/* How much of some pages the reader knows, drawn (KnownShareBar.tsx, stories GT1 and GT2): one bar and a key of two
-   totals. Known in ink (the text's own colour, so cream on a chosen ink card), the Learning words got right in the
+/* How much of some pages the reader knows, drawn (KnownShareBar.tsx, stories GT1 and GT2, R21 B): one bar and one row
+   of two totals, Known at its start and the middle levels' samples at the bar's yellow end. Known in ink (the text's own colour, so cream on a chosen ink card), the Learning words got right in the
    first middle level's colour, the rest the Unknown tint; each total after an "Aa" in its level's look (GP1). */
 .known-share {
+  position: relative;
   align-self: stretch;
 }
 .known-share-bar {
@@ -29,8 +30,9 @@
 .modal-body .known-share-key,
 .known-share-key {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px var(--space-4, 16px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -43,6 +45,25 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
+}
+/* The middle levels' samples sit side by side, touching as in the mockup (flex gap 6px less 6px). */
+.known-share-middle {
+  margin-inline-start: auto;
+}
+.known-share-middle > .known-share-sample + .known-share-sample {
+  margin-inline-start: -6px;
+}
+.known-share-middle > .known-share-sample {
+  min-width: 0;
+}
+/* What each total counts, in words, for screen readers only: the samples say it on screen (R21 B). */
+.known-share-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .known-share-key b {
   font-weight: 600;
