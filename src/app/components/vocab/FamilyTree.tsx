@@ -31,7 +31,7 @@ import type { ParadigmTable } from '../../../forms/paradigms';
 import { useParadigms } from './use-paradigms';
 import { keptHeadFacts } from '../../../dictionary/word-history';
 import { isArabicMark } from '../../../text/arabic-marks';
-import { isRightToLeft } from '../../../text/script';
+import { bookText } from '../../../text/script';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, RELATIVE_RADIUS, CENTRE_RADIUS, TREE_HEIGHT, TREE_WIDTH, type Place } from '../../../families/tree';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
@@ -49,6 +49,9 @@ import { familyParts, sharedSyllable, wordParts, type PartChoice } from '../../.
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { UNKNOWN } from '../../../types';
 import { showsHanja } from '../../state';
+import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
+import { pickedSense } from '../../sense-picks';
+import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
@@ -94,7 +97,12 @@ const NOTHING: Look = { word: null, more: false };
 
 export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
   const paradigms = useParadigms(language);
-  const word = familyWord(data, shown, language, paradigms === 'loading' ? null : paradigms);
+  const table = paradigms === 'loading' ? null : paradigms;
+  const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
+  const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf);
+  const [chosenWord, setChosenWord] = useState<string | null>(null);
+  useEffect(() => setChosenWord(null), [shown, data]);
+  const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table));
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
   const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
@@ -146,7 +154,11 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
 
   return (
     <section class="vb-entry-section vb-family" lang={language}>
-      {parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />}
+      {choices.length > 1 ? (
+        <WordChoiceRow choices={choices} language={language} current={word} onChoose={setChosenWord} />
+      ) : (
+        parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />
+      )}
       {data.kind === 'letters' && <RootHeading data={data} family={family} language={language} />}
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
@@ -231,6 +243,50 @@ function RootHeading({ data, family, language }: { data: LettersData; family: Fa
           {circleGloss(facts.g)}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The likely word of a printed word that is two dictionary words (word-choice.ts), read off the reader's picked meaning
+ * or the last sentence met with it, translated where this device can without asking. 0 while nothing tells.
+ */
+function useLikelyChoice(
+  choices: readonly WordChoice[],
+  shown: string,
+  language: string,
+  book: Book | null,
+  splitting: number,
+  position: Props['position'],
+  groupOf: Props['groupOf'],
+): number {
+  const choosing = choices.length > 1;
+  const group = groupOf(shown);
+  const found = useOccurrences(choosing ? book : null, language, splitting, group);
+  const occurrences = found?.occurrences ?? [];
+  const readTo = found && position ? placeInBook(found.sectionStarts, position.sectionIndex, position.scrollFraction) : null;
+  const sentence = choosing && occurrences.length > 0 ? occurrences[lastMet(occurrences, readTo)]!.sentence : null;
+  const members = new Set(group.words.map((w) => w.word));
+  const around = sentence ? splitAtWord(sentence, language, (key) => members.has(key) || standsFor(key, group.key, language)) : null;
+  const translations = useSentenceTranslations(around, language);
+  return choosing ? likelyChoice(choices, pickedSense(language, shown), translations) : 0;
+}
+
+/**
+ * A printed word that is two dictionary words (Swedish kon: "cone", or a form of ko, "cow"): which one the tree is
+ * for, a pick-one row like the parts row, starting on the likely one.
+ */
+function WordChoiceRow({ choices, language, current, onChoose }: { choices: readonly WordChoice[]; language: string; current: string; onChoose: (word: string) => void }): JSX.Element {
+  return (
+    <div class="joined-row vb-parts" role="group" aria-label="Which word this is">
+      {choices.map((choice) => (
+        <button key={choice.word} type="button" aria-pressed={choice.word === current} onClick={() => onChoose(choice.word)}>
+          <span class="vb-part-text book-lang" lang={language}>
+            {choice.word}
+          </span>
+          {choice.gloss && <span class="vb-part-under">{circleGloss(choice.gloss)}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -358,11 +414,6 @@ function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMo
   );
 }
 
-/** A word of a right-to-left language runs right to left; the English around it stays as it is. */
-function wordDirection(language: string): 'rtl' | undefined {
-  return isRightToLeft(language) ? 'rtl' : undefined;
-}
-
 /** The scale that fits the tree's full width into its frame: 1 when it fits. */
 function useFitScale(frame: { current: HTMLElement | null }): number {
   const [scale, setScale] = useState(1);
@@ -411,7 +462,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
       style={circleStyle(place, radius)}
       onClick={onPress}
     >
-      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} lang={language} dir={wordDirection(language)}>
+      <span class={'vb-node-word book-lang' + (relative.word.length > 11 ? ' longer' : relative.word.length > 7 ? ' long' : '')} {...bookText(language)}>
         <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
@@ -590,7 +641,7 @@ function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; r
           const met = isMet(relative.word);
           return (
             <li key={relative.word}>
-              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} lang={language} dir={wordDirection(language)} onClick={() => onLook(relative.word)}>
+              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} {...bookText(language)} onClick={() => onLook(relative.word)}>
                 <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={() => onLook(relative.word)} />
               </button>
             </li>
@@ -639,7 +690,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         </button>
       )}
       <div class="vb-tp-head">
-        <span class="vb-tp-word book-lang" lang={language} dir={wordDirection(language)}>
+        <span class="vb-tp-word book-lang" {...bookText(language)}>
           <MarkedWord word={word} shown={data.words[word]?.v} shared={family.kind === 'letters' ? family.shared : null} letters={family.kind === 'letters'} language={language} met />
         </span>
         <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
@@ -654,7 +705,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           </button>
         ))}
       </p>
-      <p class="vb-tp-sentence book-lang" lang={language}>
+      <p class="vb-tp-sentence book-lang" {...(occurrence ? bookText(language) : {})}>
         {!book ? (
           <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
         ) : found === null ? (

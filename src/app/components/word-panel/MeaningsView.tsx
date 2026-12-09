@@ -5,15 +5,28 @@
  */
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
-import type { DictionaryEntry } from '../../../types';
+import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
+import { LookupFailed } from './HereView';
 
-export function MeaningsView(props: { word: string; entry: DictionaryEntry | null; senses: readonly Sense[]; here: number; glossSource?: string; note?: string }) {
-  const { word, entry, senses, here, glossSource, note } = props;
+export function MeaningsView(props: {
+  word: string;
+  entry: DictionaryEntry | null;
+  /** The lookup's answer, null while it runs: a lookup that failed says so, not that the word has no definitions. */
+  result: LookupResult | null;
+  senses: readonly Sense[];
+  here: number;
+  glossSource?: string;
+  note?: string;
+}) {
+  const { word, entry, result, senses, here, glossSource, note } = props;
   const lang = language.value;
-  if (senses.length === 0) return <p class="panel-empty-line">No definitions to show for this word.</p>;
+  if (senses.length === 0) {
+    if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
+    return <p class="panel-empty-line">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>;
+  }
   // The heading already names the word class; each meaning names its own only when they differ.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   return (

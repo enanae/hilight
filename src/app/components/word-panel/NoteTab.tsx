@@ -8,9 +8,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { offerUndo } from '../../popup-undo';
+import { type DelayedSave, delayedSave } from '../../save-when-leaving';
 import { language } from '../../state';
 
-/** How long after the last key the note is saved. */
+/** How long after the last key the note is saved (at once if the page is hidden or left before then). */
 const SAVE_AFTER_MS = 400;
 
 export function NoteTab({ word, printed }: { word: string; printed: string }) {
@@ -42,7 +43,6 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
 export function NoteBox({ stored, printed, line, save: keep }: { stored: string; printed: string; line: string; save(text: string, before: string): void }) {
   const [draft, setDraft] = useState(stored);
   const saved = useRef(stored);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The latest way to keep it: a phrase not saved yet is saved by its first note.
   const keeper = useRef(keep);
   keeper.current = keep;
@@ -52,15 +52,18 @@ export function NoteBox({ stored, printed, line, save: keep }: { stored: string;
     saved.current = stored;
   }, [stored]);
 
+  const latest = useRef(draft);
+  latest.current = draft;
+  // What was typed waits for the keys to stop, and is saved at once if the page is hidden or left first.
+  const later = useRef<DelayedSave | null>(null);
+  later.current ??= delayedSave(() => save(latest.current), SAVE_AFTER_MS);
   const save = (text: string) => {
-    clearTimeout(timer.current);
+    later.current?.cancel();
     if (text === saved.current) return;
     const before = saved.current;
     saved.current = text;
     keeper.current(text, before);
   };
-  const latest = useRef(draft);
-  latest.current = draft;
   // Whatever was typed is kept when the tab or the panel closes.
   useEffect(() => () => save(latest.current), []);
 
@@ -78,8 +81,8 @@ export function NoteBox({ stored, printed, line, save: keep }: { stored: string;
         onInput={(event) => {
           const text = event.currentTarget.value;
           setDraft(text);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => save(text), SAVE_AFTER_MS);
+          latest.current = text;
+          later.current?.soon();
         }}
         onBlur={() => save(latest.current)}
         onKeyDown={(event) => {

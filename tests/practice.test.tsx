@@ -181,8 +181,8 @@ describe('practice: the start', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });
     await open();
     expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
-    // A greyed Start names no number (story M8).
-    expect((screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement).disabled).toBe(true);
+    // No greyed Start: the line says why there is nothing to start (story M8, edge paths rare 6).
+    expect(screen.queryByRole('button', { name: /^Start/ })).toBeNull();
   });
 
   it('is shorter, with no message, when fewer words are due than chosen', async () => {

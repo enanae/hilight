@@ -49,8 +49,14 @@ html[data-top='desk'] > body {
 body {
   box-sizing: border-box;
   padding-top: var(--top-blur);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+}
+/* Clear of a notch or a rounded corner at the sides (a phone on its side): the book's column, and each place that
+   covers the whole window, which the body's padding does not reach (it is drawn in the top layer). The word's card
+   keeps to the same room: popup-place.ts reads the body's padding. */
+body,
+.modal.frame-modal.frame-page {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* A quick second tap on a control, or between the controls of the toolbar and the sheet, is a second press,
@@ -451,6 +457,10 @@ input[type='range'] {
   right: 32px;
   /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
   translate: var(--hl-block-shift, none);
+  /* Back as the column leaves, and aside as it comes in, each with the column's time and curve (motion.css 1). */
+  transition: translate var(--dur-leave) var(--ease-leave);
+}
+.epub-scroller[data-writing='vertical-rl'][style*='--hl-block-shift'] {
   transition: translate var(--dur-panel) var(--ease-arrive);
 }
 /* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
@@ -1814,6 +1824,8 @@ kbd,
 .hl-loading-overlay.visible {
   opacity: 1;
   pointer-events: auto;
+  /* After 200 ms, as the spinner: a chapter turned at once shows no flash of the veil. */
+  transition: opacity var(--dur-fast) 200ms;
 }
 
 .hl-loading-overlay.first {
@@ -1951,6 +1963,9 @@ kbd,
   border: 3px solid var(--border);
   border-top-color: var(--text);
   border-radius: 50%;
+}
+/* Turning only while it can be seen: hidden, it would still be drawn again every frame. */
+.hl-loading-overlay.visible > .hl-loading-spinner {
   animation: spin 0.7s linear infinite;
 }
 

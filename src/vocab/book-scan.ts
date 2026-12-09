@@ -3,6 +3,8 @@ import { searchFold } from '../text/word-key';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
+import type { SectionWords } from '../pile/scan';
+import { browserYield } from '../reader/slices';
 import { isGoodExample, tidyExample } from '../text/examples';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
@@ -36,6 +38,8 @@ export async function scanBookWords(
 /** A sentence of the book and the words in it, by key (as scanBookWords counts them). */
 export interface IndexedSentence {
   text: string;
+  /** The text by the search fold, worked out with the read so that a search does not fold every sentence at each key. */
+  folded: string;
   keys: readonly string[];
 }
 
@@ -50,24 +54,27 @@ export interface BookIndex {
   sentences: IndexedSentence[];
 }
 
-/** Read the whole book once into a BookIndex. Sections that fail to load are skipped (left empty). */
-export async function scanBookIndex(book: Book, language: string, onProgress?: (fraction: number) => void): Promise<BookIndex> {
-  const words = new Map<string, number>();
-  const sections: Map<string, number>[] = [];
-  const sentences: IndexedSentence[] = [];
-  for (let i = 0; i < book.sectionCount; i++) {
-    const counts = new Map<string, number>();
-    const blocks = await book.textBlocks(i).catch(() => []);
-    for (const block of blocks) indexBlock(block, language, counts, sentences);
-    for (const [word, n] of counts) words.set(word, (words.get(word) ?? 0) + n);
-    sections.push(counts);
-    onProgress?.((i + 1) / book.sectionCount);
-  }
-  return { words, sections, sentences };
+/**
+ * One section of the book as one read gives it: its words in reading order by key, with where each ends in the
+ * section's text (Sort's pile, src/pile/scan.ts), how often each comes, and its sentences with their words.
+ */
+export interface SectionRead extends SectionWords {
+  counts: Map<string, number>;
+  sentences: IndexedSentence[];
 }
 
-/** Count a block's words into `counts`, and add its sentences with their words to `sentences`. */
-function indexBlock(block: string, language: string, counts: Map<string, number>, sentences: IndexedSentence[]): void {
+/** Read one section's blocks of text. What is not the book's text (another language, initials) is left out by tokenizeBlock. */
+export function readSection(blocks: readonly string[], language: string): SectionRead {
+  const read: SectionRead = { keys: [], ends: [], length: 0, counts: new Map(), sentences: [] };
+  for (const block of blocks) {
+    readBlock(block, language, read);
+    read.length += block.length;
+  }
+  return read;
+}
+
+/** Add a block's words and sentences to the section read so far. */
+function readBlock(block: string, language: string, read: SectionRead): void {
   const bounds = sentenceBounds(block, language);
   const keysOf = bounds.map(() => [] as string[]);
   let at = 0;
@@ -77,14 +84,85 @@ function indexBlock(block: string, language: string, counts: Map<string, number>
     at += token.text.length;
     if (!isVocabulary(token)) continue;
     const word = wordKey(token, language);
-    counts.set(word, (counts.get(word) ?? 0) + 1);
+    read.keys.push(word);
+    read.ends.push(read.length + at);
+    read.counts.set(word, (read.counts.get(word) ?? 0) + 1);
     while (sentence < bounds.length - 1 && start >= bounds[sentence]!.end) sentence++;
     if (bounds.length > 0) keysOf[sentence]!.push(word);
   }
   bounds.forEach(({ start, end }, i) => {
     const text = block.slice(start, end).trim();
-    if (text && keysOf[i]!.length > 0) sentences.push({ text, keys: [...new Set(keysOf[i])] });
+    if (text && keysOf[i]!.length > 0) read.sentences.push({ text, folded: searchFold(text, language), keys: [...new Set(keysOf[i])] });
   });
+}
+
+interface BookRead {
+  sections: Promise<SectionRead[]>;
+  /** The sections once read, for those who can use them at once. */
+  done: SectionRead[] | null;
+  progress: number;
+  listeners: Set<(fraction: number) => void>;
+}
+
+/** Per book: its one read, for the language and word splitting it was made with (a read made before an analyser loaded is stale). */
+const reads = new WeakMap<Book, { key: string; read: BookRead }>();
+
+/**
+ * The book's sections as one read gives them, read once per book, language and word splitting and shared: the
+ * footline's counts (book-words.ts), Vocabulary and Sort all use the same read, so the book is read through once,
+ * not once for each (edge paths, situations finding 4). The browser gets the main thread back after each section,
+ * so that a read never holds a frame for longer than one section takes. Sections that fail to load are left empty.
+ */
+export function readBook(book: Book, language: string, splitting: number, onProgress?: (fraction: number) => void): Promise<SectionRead[]> {
+  const key = `${language}\n${splitting}`;
+  let read = reads.get(book)?.key === key ? reads.get(book)!.read : null;
+  if (!read) {
+    const made: BookRead = { sections: Promise.resolve([]), done: null, progress: 0, listeners: new Set() };
+    made.sections = (async () => {
+      const sections: SectionRead[] = [];
+      for (let i = 0; i < book.sectionCount; i++) {
+        sections.push(readSection(await book.textBlocks(i).catch(() => []), language));
+        made.progress = (i + 1) / book.sectionCount;
+        for (const listener of made.listeners) listener(made.progress);
+        if (i + 1 < book.sectionCount) await browserYield();
+      }
+      made.done = sections;
+      made.listeners.clear();
+      return sections;
+    })();
+    made.sections.catch(() => reads.get(book)?.read === made && reads.delete(book));
+    reads.set(book, { key, read: made });
+    read = made;
+  }
+  if (onProgress && !read.done) {
+    if (read.progress > 0) onProgress(read.progress);
+    read.listeners.add(onProgress);
+  }
+  return read.sections;
+}
+
+/** The book's read, if it is done; null while it runs or before it started. */
+export function bookReadNow(book: Book, language: string, splitting: number): SectionRead[] | null {
+  const kept = reads.get(book);
+  return kept?.key === `${language}\n${splitting}` ? kept.read.done : null;
+}
+
+const indexes = new WeakMap<readonly SectionRead[], BookIndex>();
+
+/** The BookIndex of a read: the same object for the same read, so that what is worked out from it can be kept. */
+export function indexOfRead(sections: readonly SectionRead[]): BookIndex {
+  const known = indexes.get(sections);
+  if (known) return known;
+  const words = new Map<string, number>();
+  for (const section of sections) for (const [word, n] of section.counts) words.set(word, (words.get(word) ?? 0) + n);
+  const index = { words, sections: sections.map((section) => section.counts), sentences: sections.flatMap((section) => section.sentences) };
+  indexes.set(sections, index);
+  return index;
+}
+
+/** Read the whole book (once, see readBook) into a BookIndex. */
+export async function scanBookIndex(book: Book, language: string, onProgress?: (fraction: number) => void, splitting = 0): Promise<BookIndex> {
+  return indexOfRead(await readBook(book, language, splitting, onProgress));
 }
 
 /** How often each word comes up from a section on to the end of the book (story VT3, Most frequent). */
@@ -102,10 +180,9 @@ export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query:
   const found = new Set<string>();
   const wanted = searchFold(query, language);
   if (!wanted) return found;
-  for (const sentence of index.sentences) if (searchFold(sentence.text, language).includes(wanted)) for (const key of sentence.keys) found.add(key);
+  for (const sentence of index.sentences) if (sentence.folded.includes(wanted)) for (const key of sentence.keys) found.add(key);
   return found;
 }
-
 
 /** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */
 export function findExamples(book: Book, language: string, word: string, max: number, signal?: AbortSignal): Promise<string[]> {

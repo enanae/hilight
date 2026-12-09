@@ -34,8 +34,11 @@
 
 /* --- A phone on its side: two columns (fix story S5, kept for VT16) ---
    A panel as tall as the short screen showed only one or two rows between its bars. Here the panel is wider, with
-   the bars that stay put on the left (title, search, order, the level row and Close) and the list, which alone
-   scrolls, on the right at the whole height. A word opened covers both as a sheet. Contents stays one column. */
+   the bars that stay put on the left (title, search, order, the level row and Close) and the list on the right at the
+   whole height. A word opened covers both as a sheet. Contents stays one column. The left column keeps the title at
+   its top and the level row and Close at its foot, in reach of a thumb; what is between (search, the share of the
+   book marked Known, order) scrolls on its own when it is taller than the screen leaves it, as for a reader with
+   many words. */
 @media (max-height: 500px) and (min-width: 560px) {
   .vocab-panel {
     width: min(44rem, 100vw);
@@ -44,7 +47,7 @@
   .vocab-panel.frame.frame-page {
     display: grid;
     grid-template-columns: minmax(0, 58%) 1fr;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
   .vocab-panel.frame > .frame-handle {
     display: none;
@@ -54,11 +57,13 @@
   }
   .vocab-panel.frame > .vt-top {
     grid-area: 2 / 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-bottom: 0;
   }
   .vocab-panel.frame > .vt-bottom {
     grid-area: 3 / 1;
-    align-self: end;
     border-top: 0;
   }
   .vocab-panel.frame > .frame-last {

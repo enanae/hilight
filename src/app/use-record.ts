@@ -26,6 +26,7 @@ import { onStorageProblem } from '../storage';
 import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { onLevelSet, takeMoveSource } from './level-source';
 import { popupUndo } from './popup-undo';
+import { delayedSave } from './save-when-leaving';
 import { definition, LANGUAGES, modal, panel, toasts, type Toast } from './state';
 
 export const USE_RECORD_KEY = 'hilight-use-record';
@@ -121,7 +122,8 @@ export const useRecordVersion = signal(0);
 
 /** Counts not written yet, by date. */
 let pending: Record<string, DayCounts> = {};
-let writeTimer: ReturnType<typeof setTimeout> | undefined;
+/** Counts are written a little after the last one, or at once when the page is hidden or left. */
+const writeLater = delayedSave(() => flushUseRecord(), WRITE_DELAY_MS);
 /** Counting is held while a backup is restored or an undo runs: what those change is not the reader's own action. */
 let held = 0;
 
@@ -138,13 +140,12 @@ export function count(id: UseCount, by = 1): void {
   const day = (pending[date] ??= {});
   day[id] = (day[id] ?? 0) + by;
   useRecordVersion.value++;
-  clearTimeout(writeTimer);
-  writeTimer = setTimeout(flushUseRecord, WRITE_DELAY_MS);
+  writeLater.soon();
 }
 
 /** Add the counts not yet written to the stored record. */
 export function flushUseRecord(): void {
-  clearTimeout(writeTimer);
+  writeLater.cancel();
   if (Object.keys(pending).length === 0) return;
   const record = readStoredRecord();
   for (const [date, counts] of Object.entries(pending)) {
@@ -171,7 +172,7 @@ export function setUseRecord(on: boolean): void {
 /** Delete every count, those not written yet included. The switch stays as it is. */
 export function deleteUseRecord(): void {
   pending = {};
-  clearTimeout(writeTimer);
+  writeLater.cancel();
   writeStoredRecord({ on: useRecordOn.value, days: {} });
   useRecordVersion.value++;
 }
@@ -414,16 +415,6 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
     if (book.peek() !== null && document.visibilityState === 'visible') count('book-seconds', TICK_SECONDS);
   }, TICK_SECONDS * 1000);
   stops.push(() => clearInterval(tick));
-
-  const flushWhenHidden = () => {
-    if (document.visibilityState === 'hidden') flushUseRecord();
-  };
-  document.addEventListener('visibilitychange', flushWhenHidden);
-  window.addEventListener('pagehide', flushUseRecord);
-  stops.push(() => {
-    document.removeEventListener('visibilitychange', flushWhenHidden);
-    window.removeEventListener('pagehide', flushUseRecord);
-  });
 
   if (useRecordOn.value) void prime();
   return () => {

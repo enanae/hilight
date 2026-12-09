@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openSettingsAt } from './lib/settings.mjs';
+import { openFullReader, openPlace, scrollBy, settle } from './lib/full-reader.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -123,12 +124,109 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'practice' });
   await shot(page, 'sideways-04-practice-start');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-start'), [], 'Start is on screen');
+  // The warm-up comes first, and the other choice is under the bar with Start: a finger scrolls it clear, then taps it.
+  const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-content .modal-body')));
+  await scrollBy(page, { x: body.x, y: body.y }, 400);
+  assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choice is clear of the bar');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   await new Promise((resolve) => setTimeout(resolve, 400));
   await shot(page, 'sideways-05-practice-card');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-actions button, .practice-choice'), [], 'every answer is on screen');
+}
+
+/** Brought into view as the keyboard's focus does, from the top of the list, a choice under the bar with Start comes clear of it. */
+export async function aChoiceScrolledIntoViewIsClearOfTheStartBar(ctx) {
+  const page = await sidewaysBook(ctx, SIDEWAYS);
+  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  await page.tapOutsidePopup().catch(() => {});
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'practice' });
+  await page.evaluate(() => {
+    document.querySelector('.practice-content .modal-body').scrollTop = 0;
+    const last = [...document.querySelectorAll('.practice-source')].at(-1);
+    last.dataset.e2eLast = '';
+    last.scrollIntoView({ block: 'nearest' });
+  });
+  await settle(page, 200);
+  assert.deepEqual(await covered(page, '.practice-content', '[data-e2e-last]'), [], 'the last choice is clear of the bar');
+}
+
+/**
+ * Bug check (8 Dec): a reader with many words opened Vocabulary on a phone held sideways. The left column (title,
+ * search, the share of the book marked Known, order, the level row and Close) was taller than the screen and did not
+ * scroll: the title was cut at the top, and the level row and Close were off the bottom, so the panel could not be
+ * closed by touch. Close and the level row are now on screen, the title too, and the middle of the column scrolls.
+ */
+export async function vocabularySidewaysWithManyWordsCanBeClosed(ctx) {
+  for (const size of [{ width: 812, height: 375 }, { width: 667, height: 375 }]) {
+    const page = await openFullReader(ctx, size);
+    await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+    const at = `${size.width} × ${size.height}`;
+    assert.deepEqual(await covered(page, '#vocab-panel', '.vt-kind .place-tab, .vt-bottom button, .frame-last button'), [], `${at}: the tabs, the level row and Close are on screen and uncovered`);
+    const title = await page.evaluate(() => document.querySelector('#vocab-panel-title').getBoundingClientRect().top);
+    assert.ok(title >= 0, `${at}: the title starts on screen (${title})`);
+    // The middle of the left column scrolls under a finger, down to the order buttons.
+    const middle = await page.evaluate(() => {
+      const top = document.querySelector('#vocab-panel > .vt-top:not([hidden])');
+      return { ...window.__e2e.rect(top), scrolls: top.scrollHeight > top.clientHeight + 1 };
+    });
+    if (middle.scrolls) {
+      await scrollBy(page, { x: middle.x, y: middle.y }, 300);
+      assert.deepEqual(await covered(page, '#vocab-panel', '.vt-orders button'), [], `${at}: scrolled, the order buttons are on screen`);
+    }
+    await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
+    await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: `${at}: Vocabulary closed by touch` });
+    await page.close?.();
+  }
+}
+
+/** The notch's side of an iPhone held sideways, and the home bar's strip, as Safari reports them. */
+const NOTCH_SIDES = { top: 0, left: 47, right: 47, bottom: 21 };
+
+/** The controls in `within` that reach into the screen's side insets, where a notch or a rounded corner hides them. */
+const underTheSides = (page, within, insets) =>
+  page.evaluate(
+    (w, ins) =>
+      [...document.querySelectorAll(`${w} :is(button, a[href], input, select, [role="tab"])`)]
+        .filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0)
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && (r.left < ins.left - 1 || r.right > innerWidth - ins.right + 1);
+        })
+        .map((el) => (el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)),
+    within,
+    insets,
+  );
+
+/**
+ * Bug check (8 Dec): on a phone held sideways, the word's card and the places that cover the whole screen reached
+ * the window's edges, so their tabs, Fix, Ignore, Next word, Start and Close sat partly under the notch. They now keep
+ * clear of the side insets, as the book's column does.
+ */
+export async function placesAndTheWordsCardKeepClearOfTheNotch(ctx) {
+  const page = await sidewaysBook(ctx, { width: 812, height: 375 });
+  await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: NOTCH_SIDES });
+  await settle(page, 300);
+  const word = await page.evaluate(() => {
+    const span = window.__e2e.words().find((w) => window.__e2e.inView(w) && w.dataset.word && w.getBoundingClientRect().top > innerHeight * 0.5);
+    return window.__e2e.rect(span);
+  });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: "the word's card" });
+  await settle(page, 400);
+  assert.deepEqual(await underTheSides(page, '.hl-popup', NOTCH_SIDES), [], "the word's card keeps clear of the notch");
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  for (const [name, selector] of [['Settings', '.settings-book[open]'], ['Help', '.help-content:not(.diary-content)[open]'], ['Practice', '.practice-content[open]']]) {
+    await page.openPlace(name);
+    await page.waitFor((s) => document.querySelector(s), { message: `${name} open` }, selector);
+    await settle(page, 400);
+    assert.deepEqual(await underTheSides(page, selector, NOTCH_SIDES), [], `${name} keeps clear of the notch`);
+    await page.key('Escape');
+    await settle(page, 300);
+  }
 }
 
 /**

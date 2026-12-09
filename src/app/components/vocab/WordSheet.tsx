@@ -6,6 +6,7 @@
  * language has one, seen forms wearing their highlight), Family (the tree) and History (the word's history, only when
  * it has one). The last row is Back to list.
  */
+import { bookText } from '../../../text/script';
 import { shownForm } from '../../../vocab/shown-forms';
 import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
@@ -19,7 +20,7 @@ import type { WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { chapterText, type ChapterName } from '../../chapter-names';
+import { chapterText, titleWithoutNumber, type ChapterName } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
@@ -415,7 +416,7 @@ function SentenceList(props: {
         <section key={first} class="vt-chapter-group" aria-label={chapter ? chapterText(chapter) : undefined}>
           {chapter && (
             <h4 class="vt-chapter-head">
-              {chapterText(chapter)}
+              <ChapterHeadName chapter={chapter} />
               <span class="vt-chapter-count">
                 {' · '}
                 {formatCount(countIn(shown, chapter, props.chapterOf))} {countIn(shown, chapter, props.chapterOf) === 1 ? 'sentence' : 'sentences'}
@@ -486,7 +487,7 @@ function SentenceRow(props: {
   return (
     <li class={'vt-sentence-row' + (open ? ' open' : '')} data-index={props.index}>
       <button type="button" class="vt-sentence-toggle" aria-expanded={open} onClick={props.onToggle}>
-        <span class="vt-sentence book-lang" lang={language}>
+        <span class="vt-sentence book-lang" {...bookText(language)}>
           <SentenceText text={occurrence.sentence} language={language} matches={props.matches} />
         </span>
       </button>
@@ -821,5 +822,24 @@ function PlainForms(props: {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * "Chapter 1 · الفصل الأول": the book's name for the chapter set apart, so that in a right-to-left book the count
+ * after it stays after it ("· 9 sentences") instead of joining the Arabic run.
+ */
+function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
+  const title = titleWithoutNumber(chapter);
+  return (
+    <>
+      Chapter {chapter.number}
+      {title !== '' && (
+        <>
+          {' · '}
+          <bdi>{title}</bdi>
+        </>
+      )}
+    </>
   );
 }

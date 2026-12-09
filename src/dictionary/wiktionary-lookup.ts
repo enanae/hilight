@@ -13,7 +13,7 @@ import {
   subpagesUrl,
 } from './wiktionary-page';
 import { listsForm, SEARCH_LANGUAGES, searchCandidates, searchUrl } from './wiktionary-search';
-import { seeTarget } from './wiktionary-see';
+import { seeSections, seeTarget } from './wiktionary-see';
 
 export type WiktionaryAnswer =
   /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
@@ -45,6 +45,9 @@ const MISSING = { kind: 'missing' } as const;
  * German 7 and Spanish 16 stay endpoint-first.
  */
 const PAGE_ALONGSIDE = new Set(['zh', 'ko']);
+
+/** Hiragana and katakana only, with the long-vowel mark and the iteration marks. */
+const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
 
 /** Words known to have no entry in a language, for the session; the key is language and word. */
 const misses = new Set<string>();
@@ -91,7 +94,7 @@ async function fetchFromPage(languageName: string, word: string, options: Reques
 
   const text = await get(sectionTextUrl(page, index), options);
   if (text.kind !== 'data') return notData(text);
-  const sections = sectionsFromPageHtml(text.data);
+  const sections = [...sectionsFromPageHtml(text.data), ...seeSections(text.data)];
   if (sections.length > 0) return { kind: 'found', word, sections };
   const target = seeTarget(text.data);
   return target ? { kind: 'see', target } : MISSING;
@@ -117,7 +120,10 @@ async function fetchDefinition(language: string, word: string, options: RequestO
 async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
   const name = WIKTIONARY_LANGUAGE_NAMES[language];
   if (!name) return fetchDefinition(language, word, options);
-  if (options.headwords) {
+  // A Japanese word in kana only: the definition endpoint leaves out the page's "see" box, which lists the words it
+  // may be written as (つく: 付く, 着く, 突く…), so it answers with the page's few other lines (つく: "a rafter"). The
+  // page is read first.
+  if (options.headwords || (language === 'ja' && KANA_ONLY.test(word))) {
     const fromPage = await fetchFromPage(name, word, options);
     return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
   }
