@@ -12,7 +12,7 @@ export default {
   input: `tools/${tool}.ts`,
   platform: 'node',
   // As Vite would give it; the URLs are not used.
-  transform: { define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' } },
+  transform: { define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false', __APP_VERSION__: '"tool"' } },
   output: { file: `/tmp/${tool}.mjs`, format: 'esm', codeSplitting: false },
   plugins: [
     {

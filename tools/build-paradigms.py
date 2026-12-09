@@ -692,14 +692,23 @@ def fits(cell, tags):
     return any(need <= tags for need in cell.needs) and not (tags & cell.skip)
 
 
+ROMANCE = {'es', 'fr', 'it', 'pt'}
+# Finnish pronouns that are not personal but are among a book's commonest words (sen, sitä, jonka, mitä): this, that,
+# who, which, all. Their plurals (ne, nämä, jotka) are rows of the same table.
+FI_PRONOUNS = {'se', 'tämä', 'tuo', 'joka', 'mikä', 'kuka', 'kumpi', 'jokin', 'joku', 'kukaan', 'mikään', 'kaikki', 'itse'}
+# Bokmål's pages give no table for jeg, du, han, vi, de (9 Dec): these few rows are the grammar books' own.
+NB_PRONOUNS = {'jeg': ['jeg', 'meg', 'min'], 'du': ['du', 'deg', 'din'], 'han': ['han', 'ham', 'hans'],
+               'vi': ['vi', 'oss', 'vår'], 'de': ['de', 'dem', 'deres']}
+
+
 def pronoun_rows(code, d, norm):
     """A pronoun page's tables: (subject form, cells) for each person its table holds, else for the page's own word.
     A form belongs to a person when its person tags hold the person's (Russian его, "masculine neuter", is the genitive of
     он and of оно); persons whose tags are alike (Russian я and мы, both "first-person") pair up in page order.
     Finnish takes the noun's cells (its pronouns decline as nouns do), for the page's own word."""
     cells = FI_NOUN if code == 'fi' else PRONOUNS.get(code)
-    if not cells or not is_personal(d): return []
     word = norm(d['word'])
+    if not cells or not (is_personal(d) or (code == 'fi' and word in FI_PRONOUNS)): return []
     forms = []
     for f in d.get('forms', []):
         tags = set(f.get('tags') or [])
@@ -907,6 +916,10 @@ def main():
         except ValueError: continue
         kind = d.get('pos')
         if code == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
+        # Possessives and demonstratives (suo, meu, mon, questo, ce) change as adjectives do (9 Dec).
+        if code in ROMANCE and kind == 'det': kind = 'adj'
+        # Finnish se, tämä, joka, mikä... decline as nouns do; Wiktionary files most of them as determiners.
+        if code == 'fi' and kind == 'det' and norm(d.get('word') or '') in FI_PRONOUNS: kind = 'pron'
         if kind == 'article':
             found = article_cells(code, d, norm) if d.get('word') else None
             if found: articles.setdefault(norm(d['word']), found)
@@ -957,13 +970,17 @@ def main():
         senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
         if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
     if code not in ('es', 'ko', 'ja'): entries = main_kinds(entries, senses, lang.min_senses)
-    if code == 'hi':
-        # ये and वे have tables of their own, and are the "more than one" of यह and वह: they are kept as those words' forms.
+    if code in ('hi', 'fi'):
+        # ये and वे (Finnish he, me, ne) have tables of their own, and are the "more than one" of यह and वह (hän, minä,
+        # se): they are kept as those words' forms. The plural is the second cell of both languages' tables.
         plurals = {cells[1] for cells in pronouns.values() if cells[1] and cells[1] != cells[0]}
         pronouns = {lemma: cells for lemma, cells in pronouns.items() if lemma not in plurals and lemma not in HI_NOT_PRONOUNS}
+    if code == 'hi':
         # A genitive's own page (मेरा, उसका) is the pronoun's form: it makes no table of its own.
         theirs = {form for cells in pronouns.values() for form in cells if form}
         entries = {key: value for key, value in entries.items() if key[1] != 'adj' or key[0] not in theirs}
+    if code == 'nb':
+        for lemma, cells in NB_PRONOUNS.items(): pronouns.setdefault(lemma, cells)
     for lemma, cells in pronouns.items(): entries[(lemma, 'pron')] = (cells, None)
     if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else KO['noun'] if code == 'ko' else HI_PRON if code == 'hi' else PRONOUNS[code]}
     for word, cells in articles.items(): entries[(word, 'art')] = (cells, None)
