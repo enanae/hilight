@@ -541,9 +541,18 @@ const SCENES = [
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are on the Fix tab.
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
-        // The fixes have their own tab, Fix, on the whole panel (PR 201).
-        await page.wholeSheet();
-        await page.clickButton('Fix', { within: '.hl-popup' });
+        // The fixes have their own page (PR 201), opened by the low panel's Fix button (WP7: the pulled-up panel has no
+        // Fix tab). The button must be on screen and pressable, as a reader would press it.
+        await closePopup(page);
+        await openPopup(page, name, { low: true });
+        const fix = await page.waitFor(() => {
+          const button = window.__e2e.popup()?.querySelector('.word-panel-low-fix');
+          if (!button) return null;
+          const r = button.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return r.width > 0 && r.bottom <= innerHeight && hit !== null && button.contains(hit) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+        }, { message: "the low panel's Fix button, on screen and uncovered" });
+        await page.click(fix.x, fix.y);
         await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
         await settle(page);
         const inside = await page.evaluate(() => {
