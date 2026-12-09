@@ -50,7 +50,27 @@ import { SortStart } from './SortStart';
 
 type Sources = { id: SourceId; words: Candidate[] }[];
 
-export function SortView(): JSX.Element {
+/**
+ * The pile is read before the place opens, so that it rises with its first screen drawn: read in the frames it rose
+ * in, it froze the page (840 ms on a slow phone) and popped into place (edge paths, motion finding 2). Opened for the
+ * words a tap marked (QM5), it opens at once: those cards do not wait for the pile.
+ */
+export function SortView(): JSX.Element | null {
+  const [sources, setSources] = useState<Sources | null>(null);
+  const refresh = () => void readPile().then((found) => setSources(found ?? []), () => setSources([]));
+  useEffect(refresh, []);
+  if (sources === null && levelsFromEnd.peek() === null) return null;
+  return <SortPlace sources={sources} refresh={refresh} />;
+}
+
+interface PileProps {
+  /** The pile's sources and their words, as last read; null until read. */
+  sources: Sources | null;
+  /** Read the pile again. */
+  refresh: () => void;
+}
+
+function SortPlace(pile: PileProps): JSX.Element {
   const root = useRef<HTMLDivElement>(null);
   // The focus goes into the sort when it opens, so that its keys (SP12) work at once; only there.
   useEffect(() => root.current?.focus({ preventScroll: true }), []);
@@ -67,26 +87,23 @@ export function SortView(): JSX.Element {
           if (event.detail > 0 && (event.target as Element).closest('button')) root.current?.focus({ preventScroll: true });
         }}
       >
-        <SortScreens />
+        <SortScreens {...pile} />
       </div>
     </PracticeFrame>
   );
 }
 
-function SortScreens(): JSX.Element | null {
+function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
   const lang = language.value;
   const current = sort.value;
   const [sorting, setSorting] = useState(false);
-  const [sources, setSources] = useState<Sources | null>(null);
   const [chosen, setChosen] = useState<SourceId | null>(null);
   // On a computer the batch is listed beside the card (SP12); chosen once, as the frame is.
   const [wide] = useState(practiceInColumn);
-  const refresh = () => void readPile().then((found) => setSources(found ?? []));
   // A pressed button the next screen does not have takes the focus with it: it comes back to the sort, for its keys.
   useEffect(() => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });
   });
-  useEffect(refresh, []);
   // Opened from a chapter's end for the words a tap marked there (QM5): straight to their cards.
   const [fromEnd] = useState(levelsFromEnd.peek());
   useEffect(() => {
