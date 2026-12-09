@@ -6,9 +6,10 @@
  */
 import { signal } from '@preact/signals';
 import { shownBook } from '../../state';
+import { COMPUTER_SCREEN } from '../../../screen-size';
 
 /** A computer's screen: wider than a phone held either way (the vocabulary panel's line, vocab-panel.css). */
-export const COLUMN_QUERY = '(min-width: 601px) and (min-height: 501px)';
+export const COLUMN_QUERY = COMPUTER_SCREEN;
 
 /** Whether the screen is a computer's now. */
 export function wideScreen(): boolean {

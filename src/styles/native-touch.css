@@ -48,7 +48,7 @@
 }
 
 /* The round Close of a message draws its fill with the background shorthand, which a tint image cannot reach. */
-:is(.message-line-close, .hl-assumed-close, .hl-message-close):active {
+:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close):active {
   background-color: var(--fill-strong);
 }
 

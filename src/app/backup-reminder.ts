@@ -14,16 +14,10 @@ import { signal } from '@preact/signals';
 import { ask, isWaiting, withdraw, type RequestAnswerAt } from './requests';
 import { backupRemind } from './backup-settings';
 import { formatCount } from './format';
+import { daysAgoText } from './days-ago';
 
-/** "today", "yesterday", "9 days ago". */
-export function daysAgoText(at: number, now: number): string {
-  const day = (t: number) => {
-    const d = new Date(t);
-    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
-  };
-  const days = Math.max(0, Math.round(day(now) - day(at)));
-  return days === 0 ? 'today' : days === 1 ? 'yesterday' : `${formatCount(days)} days ago`;
-}
+export { daysAgoText };
+
 
 /** Bumped when a copy is saved, for the places that say when the last one was. */
 export const copySavedVersion = signal(0);

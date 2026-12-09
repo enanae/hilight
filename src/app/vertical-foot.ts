@@ -5,9 +5,10 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { PHONE_WIDTH } from '../screen-size';
 
 /** The screens on which vertical text turns whole pages and keeps a foot margin (style.css, reader.ts). */
-export const PAGED_SCREEN = '(max-width: 599px)';
+export const PAGED_SCREEN = PHONE_WIDTH;
 
 const ORDER_SEEN_KEY = 'hilight-vertical-order-seen';
 const PAGE_BUTTON_USED_KEY = 'hilight-next-page-used';

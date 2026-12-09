@@ -64,7 +64,7 @@
 .modal.frame-modal[open] {
   animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
 }
-@media (min-width: 601px) and (min-height: 501px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .modal.frame-modal[open],
   .modal.frame-column[open] {
     animation: hl-arrive-from-right var(--dur-panel) var(--ease-arrive);
@@ -91,7 +91,7 @@
 }
 
 /* --- 1. Text, a sheet at the foot of a phone's screen --- */
-@media (max-width: 599.98px), (max-height: 500px) {
+@media (max-width: 600px), (max-height: 500px) {
   .reader-area .text-sheet.frame-sheet.open {
     animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
   }
@@ -101,7 +101,7 @@
 .desk.tools-menu {
   animation: hl-rise var(--dur-panel) var(--ease-arrive);
 }
-@media (min-width: 600px) and (min-height: 500.02px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .reader-area .text-sheet.frame-sheet.open {
     animation: hl-rise var(--dur-panel) var(--ease-arrive);
   }

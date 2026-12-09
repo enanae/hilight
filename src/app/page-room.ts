@@ -7,9 +7,10 @@
  * Closing the column slides the page back.
  */
 import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
+import { WIDER_THAN_PHONE } from '../screen-size';
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
-const WIDE = '(min-width: 600px)';
+const WIDE = WIDER_THAN_PHONE;
 /** The least the page keeps from the window's left edge when the room is too small for page and column both. */
 const MIN_LEFT_GAP = 16;
 /** The CSS property the host's transform reads (reading-screen.css). */

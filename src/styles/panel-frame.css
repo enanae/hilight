@@ -197,7 +197,7 @@
 }
 
 /* With no book open on a computer (the start page) a place is the same column, from the top, with its own Close row. */
-@media (min-width: 601px) and (min-height: 501px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .modal.frame-modal {
     inset: var(--frame-top) 0 0 auto;
     width: var(--frame-w);
@@ -287,7 +287,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-@media (max-width: 599.98px), (max-height: 500px) {
+@media (max-width: 600px), (max-height: 500px) {
   /* Over the footline, from the bottom of the screen, under the book's name at the most. */
   .reader-area .text-sheet.frame-sheet {
     bottom: 0;
@@ -302,7 +302,7 @@
 
 /* On a computer the ⋯ menu and Text are cards above the footline's end, which closes them: no handle, no Close row.
    The book's title sheet and the Home Screen how-to are not opened from ⋯: they keep their Close row. */
-@media (min-width: 600px) and (min-height: 500.02px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .frame-sheet > .frame-handle,
   .frame-footline-closes.text-sheet > .frame-last {
     display: none;
@@ -310,7 +310,7 @@
 }
 
 /* --- The column on a computer with a book open: Contents and Vocabulary, as the dialog places above --- */
-@media (min-width: 601px) and (min-height: 501px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .reader-area.open ~ .frame > .frame-handle,
   .reader-area.open ~ .frame-footline-closes > .frame-last,
   .modal.frame-column > .frame-handle {
