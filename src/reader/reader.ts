@@ -3,7 +3,10 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
-import { rememberShownForm } from '../vocab/shown-forms';
+import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
+import { capitalisesNouns } from '../text/word-key';
+import { opensSentence } from '../dictionary/casing';
+import { textBefore } from '../dictionary/fetch-ahead-page';
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
@@ -1390,6 +1393,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!word) return;
     // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
     if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
+    // A German noun is saved in lower case and shown with its capital, as printed inside a sentence (R21, daniel-4).
+    if (level !== 0 && span.textContent && capitalisesNouns(language) && !opensSentence(textBefore(span))) rememberNounCapital(language, word, span.textContent);
     await vocabulary.set(language, [{ word, level }]);
   }
 
