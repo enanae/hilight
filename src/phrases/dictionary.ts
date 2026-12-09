@@ -27,6 +27,8 @@ interface PhraseGrammar {
   readonly infinitive: RegExp;
   /** The listed form of a reflexive verb: "darse", "se promener", "s'asseoir". */
   readonly reflexive?: (verb: string) => string;
+  /** Verbs that make compound tenses with a participle ("s'est assis": être + assis), left out of the listed form. */
+  readonly auxiliaries?: readonly string[];
 }
 
 const GRAMMAR: Record<string, PhraseGrammar> = {
@@ -35,24 +37,28 @@ const GRAMMAR: Record<string, PhraseGrammar> = {
     reflexives: ['me', 'te', 'se', 'nos', 'os'],
     infinitive: /(?:ar|er|ir|ír)$/,
     reflexive: (verb) => `${verb}se`,
+    auxiliaries: ['haber'],
   },
   pt: {
     subjects: ['eu', 'tu', 'você', 'ele', 'ela', 'nós', 'vós', 'vocês', 'eles', 'elas'],
     reflexives: ['me', 'te', 'se', 'nos', 'vos'],
     infinitive: /(?:ar|er|ir|or|ôr)$/,
     reflexive: (verb) => `${verb}-se`,
+    auxiliaries: ['ter', 'haver'],
   },
   it: {
     subjects: ['io', 'tu', 'lui', 'lei', 'noi', 'voi', 'loro'],
     reflexives: ['mi', 'ti', 'si', 'ci', 'vi'],
     infinitive: /(?:are|ere|ire|rre)$/,
     reflexive: (verb) => `${verb.slice(0, -1)}si`,
+    auxiliaries: ['avere', 'essere'],
   },
   fr: {
     subjects: ['je', "j'", 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'],
     reflexives: ['me', "m'", 'm', 'te', "t'", 't', 'se', "s'", 's', 'nous', 'vous'],
     infinitive: /(?:er|ir|re)$/,
     reflexive: (verb) => (/^[aeiouhâéèêîôû]/.test(verb) ? `s'${verb}` : `se ${verb}`),
+    auxiliaries: ['avoir', 'être'],
   },
   ru: {
     subjects: ['я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'],
@@ -63,7 +69,11 @@ const GRAMMAR: Record<string, PhraseGrammar> = {
 
 /** The phrase as a dictionary lists it (see PhraseGrammar). */
 function listedForm(grammar: PhraseGrammar, words: readonly string[], formOf: (word: string) => string): string {
-  const body = words.length > 2 && grammar.subjects.includes(words[0]!) ? words.slice(1) : [...words];
+  const isVerb = (word: string | undefined) => word !== undefined && grammar.infinitive.test(formOf(word));
+  const isAuxiliary = (word: string) => grammar.auxiliaries?.includes(formOf(word)) === true;
+  const subjectless = words.length > 2 && grammar.subjects.includes(words[0]!) ? words.slice(1) : [...words];
+  // A compound tense is listed under its participle's verb: "s'est assis" as s'asseoir, "se ha dado cuenta" as darse cuenta.
+  const body = subjectless.filter((word, i) => !(isAuxiliary(word) && isVerb(subjectless[i + 1]) && !isAuxiliary(subjectless[i + 1]!)));
   const out: string[] = [];
   for (let i = 0; i < body.length; i++) {
     const word = body[i]!;
@@ -82,6 +92,18 @@ function listedForm(grammar: PhraseGrammar, words: readonly string[], formOf: (w
   return out.join(' ').replace(/' /g, "'");
 }
 
+/** The words after the phrase's first verb, when another verb follows it (with a reflexive or "a"/"de" between); else null. */
+function afterLeadingVerb(grammar: PhraseGrammar, words: readonly string[], formOf: (word: string) => string): string[] | null {
+  const start = grammar.subjects.includes(words[0] ?? '') ? 1 : 0;
+  const first = words[start];
+  if (first === undefined || !grammar.infinitive.test(formOf(first)) || grammar.auxiliaries?.includes(formOf(first))) return null;
+  const rest = words.slice(start + 1);
+  const next = rest.findIndex((word) => grammar.infinitive.test(formOf(word)));
+  // Only a reflexive pronoun may stand between: "a", "de" and the like make another phrase ("aller à pied").
+  if (next < 0 || rest.slice(0, next).some((word) => !grammar.reflexives.includes(word)) || rest.length < 2) return null;
+  return rest;
+}
+
 /** The forms a phrase is looked up under, in order, each once. */
 export function phraseCandidates(language: string, printed: string, words: readonly string[], formOf: (word: string) => string): string[] {
   const asPrinted = wordKeyOf(printed, language).replace(/\s+/g, ' ');
@@ -95,10 +117,15 @@ export function phraseCandidates(language: string, printed: string, words: reado
     // Only the verbs in their dictionary form ("echo de menos": "echar de menos"), then as the dictionary lists it.
     out.push(joined(words.map((word) => (grammar.infinitive.test(formOf(word)) ? formOf(word) : word))));
     out.push(listedForm(grammar, words, formOf));
+    // A verb before another verb's phrase ("Allons nous promener", "quiero darme cuenta"): the dictionary lists the
+    // second one (se promener, darse cuenta).
+    const rest = afterLeadingVerb(grammar, words, formOf);
+    if (rest) out.push(listedForm(grammar, rest, formOf));
   } else {
     out.push(joined(lemmas));
   }
-  return [...new Set(out.filter((form) => form.includes(' ')))];
+  // More than one word: "s'asseoir" counts, a lone "faim" never does.
+  return [...new Set(out.filter((form) => /[ ']/.test(form)))];
 }
 
 /** The entry's first definition that is its own, not a pointer to another form. */
