@@ -59,7 +59,7 @@ import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
-import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
+import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
@@ -729,8 +729,12 @@ export function VocabPanel(): JSX.Element {
   // row and the choose bar stay above the list.
   const barsBeside = useMediaQuery(BARS_BESIDE_LIST);
   const inScroll = !barsBeside && chosen === null;
+  // A phone held upright: search, ⋯ and Words / Phrases sit at the bottom above the levels, where a thumb reaches them;
+  // at the top they were out of reach of the hand holding the phone (ergonomics round 3, 9 Dec, study C). The order
+  // stays at the top of the list, as a pick-one row, and scrolls away with it.
+  const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   const shortcuts = useRef<HTMLSpanElement>(null);
-  useCompactBar(listScroll, shortcuts, open && inScroll);
+  useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const rows = keyRows;
@@ -797,6 +801,14 @@ export function VocabPanel(): JSX.Element {
       : [{ label: 'Sort this book’s unknown words', icon: 'sort' as const, run: () => sortUnknown(book, unknownWords) }]),
     { label: 'Export your words', icon: 'share', run: () => void import('../backup').then((m) => m.saveCopy()) },
   ];
+  const searchRow = (
+    <div class="vt-search-row">
+      <SearchField search={search} hint={searchHint} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
+      {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
+      <ActionMenu name="More" actions={menuActions} class="vt-more" />
+    </div>
+  );
+  const kindRow = <KindRow kind={kind} covered={covered} onPick={(value) => refilter(() => setKind(value))} />;
   const topParts = (
     <>
       <div class="vocab-header frame-head vt-bar">
@@ -804,7 +816,7 @@ export function VocabPanel(): JSX.Element {
           Vocabulary
         </h2>
         {/* Once the search field has scrolled under the title row, Search (and Choose) fade in where room was kept. */}
-        {inScroll && (
+        {inScroll && !searchBelow && (
           <span ref={shortcuts} class="vt-shortcuts" style={{ opacity: 0, visibility: 'hidden' }} inert={covered}>
             <ActionMenu name="More" actions={menuActions} class="vt-fold-more" />
             <button
@@ -821,7 +833,7 @@ export function VocabPanel(): JSX.Element {
             </button>
           </span>
         )}
-        <KindRow kind={kind} covered={covered} onPick={(value) => refilter(() => setKind(value))} />
+        {!searchBelow && kindRow}
       </div>
       {inScroll && <KeptHereRow />}
       {chosen && (
@@ -834,11 +846,7 @@ export function VocabPanel(): JSX.Element {
         />
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
-        <div class="vt-search-row">
-          <SearchField search={search} hint={searchHint} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
-          {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
-          <ActionMenu name="More" actions={menuActions} class="vt-more" />
-        </div>
+        {!searchBelow && searchRow}
         {!inScroll && shareLine}
         {/* While A to Z goes where the search says, the order stays in sight, so the list reads as whole, not filtered. */}
         {(!search || jumping) && (
@@ -973,6 +981,13 @@ export function VocabPanel(): JSX.Element {
               </button>
             </>
           ) : (
+          <>
+          {searchBelow && (
+            <div class="vt-thumb-bars">
+              {searchRow}
+              {kindRow}
+            </div>
+          )}
           <LevelFilter
             config={config}
             what={showingPhrases ? 'phrases' : 'words'}
@@ -981,6 +996,7 @@ export function VocabPanel(): JSX.Element {
             onFilter={(value) => refilter(() => setFilter(value))}
             knownLeftOut={!showingPhrases && order === 'frequent'}
           />
+          </>
           )}
         </div>
       )}

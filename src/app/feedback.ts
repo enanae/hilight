@@ -9,3 +9,8 @@ const REPOSITORY = 'https://github.com/enanae/hilight';
 export const SAY_HELLO_URL = `${REPOSITORY}/discussions/new?category=say-hello`;
 
 export const REPORT_PROBLEM_URL = `${REPOSITORY}/issues/new?${new URLSearchParams({ body: `\n\n---\nHiLight ${__APP_VERSION__}` })}`;
+
+/** A new issue about one thing, its title and what the reader saw filled in, with the app's version under them. */
+export function reportProblemUrl(title: string, lines: readonly string[]): string {
+  return `${REPOSITORY}/issues/new?${new URLSearchParams({ title, body: [...lines, '', '---', `HiLight ${__APP_VERSION__}`].join('\n') })}`;
+}

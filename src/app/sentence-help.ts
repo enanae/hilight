@@ -118,9 +118,24 @@ export function entryFittingSentence(entry: DictionaryEntry, translations: Sente
   if (senses.length < 2) return entry;
   const fitted = fittingSense(senses, translations, wordClass);
   if (fitted <= 0 || (own.length === 0 && fitted === 0)) return entry;
-  const first = senses[fitted]!;
+  return withSenseFirst(entry, senses[fitted]!);
+}
+
+/** The entry with `first`, one of its own senses or of its dictionary form's, moved to the front of the senses it is shown with. */
+function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEntry {
   const firstOf = (list: Definition[]) => [first, ...list.filter((d) => d !== first)];
-  if (fitted < own.length) return { ...entry, definitions: firstOf(entry.definitions) };
-  if (own.length === 0) return { ...entry, lemmaDefinitions: firstOf(entry.lemmaDefinitions ?? []) };
+  if (entry.definitions.includes(first)) return { ...entry, definitions: firstOf(entry.definitions) };
+  if (!entry.definitions.some((d) => !d.formOf)) return { ...entry, lemmaDefinitions: firstOf(entry.lemmaDefinitions ?? []) };
   return { ...entry, definitions: [first, ...entry.definitions], lemmaDefinitions: (entry.lemmaDefinitions ?? []).filter((d) => d !== first) };
+}
+
+/**
+ * The entry with the sense the reader picked (sense-picks.ts) first, as every screen shows it: Practice asks it, as
+ * the word panel's Here does. The entry itself when no pick is kept or the pick is none of its senses.
+ */
+export function entryWithPick(entry: DictionaryEntry, picked: string | null): DictionaryEntry {
+  if (picked === null) return entry;
+  const senses = [...entry.definitions.filter((d) => !d.formOf), ...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf)];
+  const first = senses.find((d) => d.text === picked);
+  return first && first !== senses[0] ? withSenseFirst(entry, first) : entry;
 }

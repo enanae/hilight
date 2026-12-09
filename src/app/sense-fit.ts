@@ -98,6 +98,8 @@ const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classif
 export interface SenseLine {
   text: string;
   partOfSpeech: string;
+  /** Set when the sense says what the word does instead of giving words for it (Definition.describes). */
+  describes?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -188,11 +190,12 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
 }
 
 /**
- * A sense that says what a word does rather than what it means: one in a grammar word class, or one that gives no
- * English word, only a description in brackets (CC-CEDICT's "(used before a verb to indicate an action in progress)").
+ * A sense that says what a word does rather than what it means: one in a grammar word class, one that gives no
+ * English word, only a description in brackets (CC-CEDICT's "(used before a verb to indicate an action in progress)"),
+ * or Wiktionary's description in place of a gloss (地: "Particle indicating the preceding word is used as an adverb").
  */
 function grammarSense(sense: SenseLine): boolean {
-  return GRAMMAR_CLASSES.has(sense.partOfSpeech.toLowerCase()) || /^\([^()]*\)$/.test(sense.text.trim());
+  return GRAMMAR_CLASSES.has(sense.partOfSpeech.toLowerCase()) || /^\([^()]*\)$/.test(sense.text.trim()) || sense.describes === true;
 }
 
 /** The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when unknown. */

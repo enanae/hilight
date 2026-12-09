@@ -51,7 +51,8 @@ export async function topRowAfterAMark(ctx) {
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line .undo-button'), { message: 'Undo in the message line' });
       const row = await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line').textContent);
-      assert.match(row, /^Aacasa: Learning\s*Undo casa$/);
+      // The phone's line is one wide Undo naming what it takes back (ergonomics round 3); a laptop's keeps Undo at its end.
+      assert.match(row, label === 'phone' ? /^Undo casa: Learning$/ : /^Aacasa: Learning\s*Undo casa$/);
       await shot(page, `ma1-${label}-${theme}-after`);
       await page.close();
     }

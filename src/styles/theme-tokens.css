@@ -54,15 +54,18 @@
   /* Literata comes with the app, with its optical-size axis (opsz 7 to 72, main.tsx);
      font-optical-sizing: auto, the default, picks the cut for the font size. */
   --font-book: 'Literata Variable', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
-  /* The book's face per language, for the book and for book-language strings in panels. */
-  --font-book-ja: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
-  --font-book-zh: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-  --font-book-zh-hant: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
-  --font-book-ko: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
-  /* Naskh faces the systems have (Times New Roman carries Arabic on macOS and Windows). */
-  --font-book-ar: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
-  /* Arabic is set larger than other scripts at the same size. */
-  --book-scale-ar: 1.15;
+  /* The book's face per script (font study, 9 Dec): each comes with the app and is fetched only for a book in that
+     script (book-fonts.ts), slice by slice for Chinese, Japanese and Korean. Latin letters inside these books stay in
+     Literata, which pairs with them; the device's own faces follow for any character a face lacks. */
+  --font-book-ja: 'Zen Old Mincho', 'Literata Variable', 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --font-book-zh: 'Noto Serif SC', 'Literata Variable', 'Songti SC', STSong, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --font-book-zh-hant: 'Noto Serif TC', 'Literata Variable', 'Songti TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  --font-book-ko: 'Noto Serif KR', 'Literata Variable', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  --font-book-ar: 'Scheherazade New', 'Literata Variable', 'Noto Naskh Arabic', 'Times New Roman', 'Geeza Pro', serif;
+  --font-book-hi: 'Literata Variable', 'Eczar', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif;
+  --font-book-th: 'Literata Variable', 'Noto Sans Thai Looped', 'Sarabun', Thonburi, 'Leelawadee UI', serif;
+  /* Arabic is set larger than other scripts at the same size: Scheherazade New is drawn small for its body. */
+  --book-scale-ar: 1.2;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   /* The interface's five text sizes (CS15, rule C1): 12, 14, 16, 18 and 24 px. Beside them only the book's own size
      (the reader's choice) and the 32 px headword (a word's entry, the practice card). No other size is written. */

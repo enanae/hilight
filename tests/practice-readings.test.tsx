@@ -31,6 +31,7 @@ function word(step: Step, sentence: string | null) {
       onShown={() => {}}
       onSkip={() => {}}
       onRetry={() => {}}
+        onPickDefinition={() => {}}
     />,
   );
 }

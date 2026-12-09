@@ -19,6 +19,7 @@ import { answerShown, practiceAnswered, practiceRoundDone } from '../src/sound/f
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { notes } from '../src/notes/notes';
+import { pickSense, pickedSense } from '../src/app/sense-picks';
 
 vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 
@@ -944,5 +945,46 @@ describe('the warm-up (P4)', () => {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });
+  });
+});
+
+describe('practice: checking and fixing a definition (PD1 to PD8)', () => {
+  /** casa with two senses: "chest" first, as a dictionary could wrongly give it. */
+  const twoSenses = async (_lang: string, word: string): Promise<LookupResult> => ({
+    ok: true,
+    entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'chest' }, { partOfSpeech: 'noun', text: 'house, home' }] },
+  });
+
+  it('at Produce, picks another definition from the sheet: the card asks it at once and says so without naming the word; Undo puts it back', async () => {
+    vi.mocked(lookupWord).mockImplementation(twoSenses);
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
+    await open({ sentenceFor: (word) => `La ${word} es grande.` });
+    await start();
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('chest');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Check or fix the definition' })));
+    const sheet = document.querySelector<HTMLElement>('.practice-definitions-sheet')!;
+    expect(within(sheet).getByRole('heading').textContent).toBe('Definitions');
+    await act(() => void fireEvent.click(within(sheet).getByRole('button', { name: 'house, home' })));
+    expect(document.querySelector('.practice-definitions-sheet')).toBeNull();
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('house, home');
+    expect(pickedSense('es', 'casa')).toBe('house, home');
+    expect(document.querySelector('.practice-card-message')?.textContent).toContain('Practice now uses this definition.');
+    // The word is still to be produced: nothing showed it.
+    expect(document.querySelector('.practice-sentence .practice-blank')).toBeTruthy();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Undo' })));
+    await lookupsSettle();
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('chest');
+    expect(pickedSense('es', 'casa')).toBeNull();
+  });
+
+  it('asks the definition the reader picked in the word panel', async () => {
+    vi.mocked(lookupWord).mockImplementation(twoSenses);
+    pickSense('es', 'casa', 'house, home');
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 3, level: 1 });
+    await open({ sentenceFor: (word) => `La ${word} es grande.` });
+    await start();
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('house, home');
   });
 });

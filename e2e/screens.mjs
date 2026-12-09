@@ -1102,7 +1102,7 @@ const SCENES = [
   },
   {
     name: 'practice',
-    keys: ['practice-start', 'practice-front', 'practice-revealed', 'practice-remember', 'practice-remember-shown', 'practice-reverse', 'practice-end'],
+    keys: ['practice-start', 'practice-front', 'practice-revealed', 'practice-remember', 'practice-remember-shown', 'practice-definitions', 'practice-reverse', 'practice-end'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -1168,6 +1168,15 @@ const SCENES = [
           await page.key(' ');
           await page.waitFor(() => document.querySelector('.practice-answer'), { message: 'the answer shown' });
           if (kind === 'remember' && !seen.has(kind)) await ctx.capture('practice-remember-shown');
+          if (kind === 'remember' && !seen.has(kind)) {
+            // The card's Check or fix the definition button opens every definition in a sheet over it (PD2).
+            await page.key('f');
+            await page.waitFor(() => document.querySelector('.practice-definitions-sheet'), { message: 'the Definitions sheet' });
+            await pause(page, 300);
+            await ctx.capture('practice-definitions');
+            await page.key('Escape');
+            await page.waitFor(() => !document.querySelector('.practice-definitions-sheet'), { message: 'the Definitions sheet closed' });
+          }
           await page.key('2');
         }
         seen.add(kind);

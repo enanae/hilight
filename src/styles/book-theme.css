@@ -112,6 +112,13 @@
   --book-measure: calc(34em / var(--book-scale-ar));
   --book-family: var(--font-book-ar);
 }
+/* Hindi and Thai: Literata for any Latin letters, the script's own book face for the rest (theme-tokens.css). */
+.book-content:lang(hi) {
+  --book-family: var(--font-book-hi);
+}
+.book-content:lang(th) {
+  --book-family: var(--font-book-th);
+}
 /* The font preview in Settings: the text alone, inside the preview's box. */
 :host([data-preview]) .book-content {
   max-width: none;
@@ -520,6 +527,28 @@
   font: 400 var(--text-2xl) / 1.2 var(--font-book);
   color: var(--text-muted);
   text-align: center;
+}
+/* Set onto the page as it comes into view (chapter-end.tsx, EndOrnament; motion round 10 done wide): larger, turned a
+   little and faded, settling over --dur-notice, as a new chapter's title arrives. Unseen until then. */
+.hl-end-ornament.hl-end-ornament-unseen {
+  opacity: 0;
+}
+.hl-end-ornament.hl-end-ornament-set {
+  animation: hl-end-ornament-set var(--dur-notice) var(--ease-arrive) 1;
+}
+@keyframes hl-end-ornament-set {
+  from {
+    transform: scale(1.6) rotate(-10deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-end-ornament.hl-end-ornament-unseen {
+    opacity: 1;
+  }
+  .hl-end-ornament.hl-end-ornament-set {
+    animation: none;
+  }
 }
 .hl-end-title {
   margin: 0 0 var(--space-6) !important;

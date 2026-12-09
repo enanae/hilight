@@ -48,6 +48,7 @@ import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSente
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
+import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -303,6 +304,8 @@ export interface WordCardProps extends Answers {
   labelled: boolean;
   onSkip(): void;
   onRetry(): void;
+  /** The reader picked another of the word's definitions in the Definitions sheet (PD4). */
+  onPickDefinition(text: string, picked: DefinitionPicked): void;
 }
 
 export function WordCard(props: WordCardProps): JSX.Element {
@@ -321,6 +324,20 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // The reader's own note on the word comes with the answer (R23 nina-4, jiwoo-10: "nonna = grandmother" was written,
   // and the card said only "No definition found."): in place of a definition when there is none, else under it.
   const note = useWordNote(lang, word);
+  // F presses the card's Check or fix the definition button, where the card shows one (PD1).
+  useCardKeys((key) => {
+    if (key !== 'f' && key !== 'F') return false;
+    const button = document.querySelector<HTMLButtonElement>('.practice-content .practice-check-button');
+    button?.click();
+    return button !== null;
+  });
+  /** The button that opens the Definitions sheet for the card's definition, as the card shows it now (PD1, PD2). */
+  const checkButton = (wordHidden: boolean, answersShown: boolean) =>
+    result?.ok && (
+      <DefinitionCheckButton
+        onOpen={() => openDefinitionCheck({ lang, word, entry: result.entry, sentence, wordHidden, answersShown, onPick: props.onPickDefinition })}
+      />
+    );
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
       <>
@@ -364,10 +381,13 @@ export function WordCard(props: WordCardProps): JSX.Element {
   if (step === RECOGNISE && props.choices && props.right) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
-        {() => (
+        {(picked) => (
           <>
             {label}
-            <Headword word={word} level={level} lang={lang} reading={reading} />
+            <div class="practice-meaning-row">
+              <Headword word={word} level={level} lang={lang} reading={reading} />
+              {picked && checkButton(false, true)}
+            </div>
             {inSentence(false)}
           </>
         )}
@@ -399,7 +419,11 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
-            {meaning}
+            <div class="practice-meaning-row">
+              {meaning}
+              {checkButton(!picked, true)}
+            </div>
+            <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
           </>
         )}
       </PickCard>
@@ -416,14 +440,19 @@ export function WordCard(props: WordCardProps): JSX.Element {
         front={(shown) => (
           <>
             {label}
-            <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
+            <div class="practice-meaning-row">
+              <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
+              {checkButton(!shown, false)}
+            </div>
+            {/* Without the word above it, the card says what a fix did under its question. */}
+            <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
             {inSentence(!shown)}
           </>
         )}
         // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
         answer={
           <>
-            {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
+            {(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} message={false} />}
             {parts}
           </>
         }
@@ -446,6 +475,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       answer={
         <>
           {arrived ? <div class="hl-arrived">{definitions}</div> : definitions}
+          {checkButton(false, false)}
           {parts}
         </>
       }
@@ -484,7 +514,8 @@ function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; chi
 }
 
 /** The word in its level's mark, answering tap and hold as in the book, and its reading when given. */
-function Headword({ word, level, lang, reading, wordClass }: { word: string; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined }): JSX.Element {
+/** The card's word; it holds the card's message (what Undo takes back) unless the card says it under its question (`message` false). */
+function Headword({ word, level, lang, reading, wordClass, message = true }: { word: string; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined; message?: boolean }): JSX.Element {
   return (
     // Direction from the language, not dir="auto": the word's own PanelWord carries dir="auto", and an auto parent skips
     // a child with its own dir, so it found no letters and fell back to left to right.
@@ -495,7 +526,7 @@ function Headword({ word, level, lang, reading, wordClass }: { word: string; lev
       </PanelWord>
       {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
       {wordClass && <span class="practice-word-class"> {wordClass}</span>}
-      <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
+      {message && <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />}
     </div>
   );
 }

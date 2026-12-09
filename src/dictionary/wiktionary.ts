@@ -56,6 +56,11 @@ export interface Section {
   definitions: string[];
   /** The headword as the page prints it (Arabic with its vowels: فَرَس, فَرَسَ); only read from the page itself. */
   headword?: string;
+  /**
+   * How the entry is read in Mandarin, tone-marked pinyin as its Pronunciation gives it ("dì"; "de", "di"), when the
+   * page has several entries with readings of their own; only read from the page itself.
+   */
+  readings?: string[];
 }
 
 /** The URL of the English Wiktionary definition endpoint; it answers for words of every language. */
@@ -145,6 +150,8 @@ interface Line {
   labels: string[];
   /** Whether the line had a label at all: the definition endpoint keeps the label's place but not its words. */
   qualified: boolean;
+  /** Whether the line is a description of the word's use in place of a gloss (DESCRIPTION). */
+  describes: boolean;
 }
 
 /**
@@ -218,7 +225,8 @@ function readDefinition(html: string): Line {
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
-  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels, qualified };
+  const describes = !formOf && text !== '' && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim() === text);
+  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels, qualified, describes };
 }
 
 /** Whether every bracket in the text is closed after it is opened. */
@@ -340,6 +348,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     const group = sections.indexOf(section);
+    const read = section.readings ? { readings: section.readings } : {};
     for (let i = 0; i < section.definitions.length; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
       if (line.lemma && line.nested > 0) i += line.nested;
@@ -349,19 +358,27 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
-        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(pointer && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
+        formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
       } else if (line.formOf) {
-        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }), ...(line.qualified && { qualified: true as const }) });
+        definitions.push({
+          partOfSpeech,
+          text: line.text,
+          group,
+          ...read,
+          ...(line.labels.length > 0 && { labels: line.labels }),
+          ...(line.qualified && { qualified: true as const }),
+          ...(line.describes && { describes: true as const }),
+        });
       }
     }
   }
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, qualified }) => ({ partOfSpeech, text, group, ...(qualified && { qualified }) }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, readings, qualified }) => ({ partOfSpeech, text, group, ...(readings && { readings }), ...(qualified && { qualified }) }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };

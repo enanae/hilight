@@ -133,17 +133,33 @@ export function sectionRoot(data: unknown): Element | null {
 }
 
 /**
+ * A Chinese entry's Mandarin reading in its Pronunciation box: the tone-marked pinyin, then the same with numbers. Its
+ * class names the forms it is the reading of: traditional and simplified (地), or one of them (還, whose simplified
+ * form is 还).
+ */
+const MANDARIN_READING = 'span.pinyin-ts-form-of, span.pinyin-t-form-of, span.pinyin-s-form-of';
+
+/** The tone-marked pinyin of a Mandarin reading box ("de, di (de5／de0, di5／di0)" is de and di), lower case. */
+function mandarinReadings(box: Element): string[] {
+  return [...box.querySelectorAll('a')].map((a) => (a.textContent ?? '').trim().normalize('NFC').toLowerCase()).filter((text) => text && !/\d/.test(text));
+}
+
+/** A heading that starts an entry with readings of its own: "Etymology 2", or "Pronunciation 2" under one etymology (還 huán, hái). */
+const ENTRY_START = /^(Etymology|Pronunciation)( \d+)?$/;
+
+/**
  * The elements that shape a section answer, in document order: headings, headwords and definition lists. They are
  * not all children of the page's root: a page whose HTML leaves an element open (the etymology tree on تمساح) has the
  * browser nest everything after it one level down, so the page is read in order, not by its top-level elements.
  * Lists inside a definition (quotations, forms) and anything in the contents box or a table are not part of it.
  */
-const PAGE_PARTS = 'div.mw-heading, h2, h3, h4, h5, h6, strong.headword, ol';
+const PAGE_PARTS = `div.mw-heading, h2, h3, h4, h5, h6, strong.headword, ol, ${MANDARIN_READING}`;
 
 function pageParts(root: Element): Element[] {
   return [...root.querySelectorAll(PAGE_PARTS)].filter(
     (element) =>
-      !element.closest('#toc, table') &&
+      !element.closest('#toc') &&
+      !(element.closest('table') && !element.matches(MANDARIN_READING)) &&
       !(element.tagName === 'OL' && element.parentElement?.closest('ol')) &&
       !(/^H[2-6]$/.test(element.tagName) && element.parentElement?.classList.contains('mw-heading')),
   );
@@ -161,14 +177,19 @@ export function sectionsFromPageHtml(data: unknown): Section[] {
   const sections: Section[] = [];
   let partOfSpeech: string | null = null;
   let headword: string | undefined;
+  // The Mandarin readings of the entry being read: each "Etymology N" or "Pronunciation N" starts one.
+  let readings: string[] = [];
   for (const element of pageParts(root)) {
     const heading = headingText(element);
     if (heading !== null) {
       partOfSpeech = PARTS_OF_SPEECH.has(heading) ? heading : null;
       headword = undefined;
+      if (ENTRY_START.test(heading)) readings = [];
+    } else if (element.matches(MANDARIN_READING)) {
+      readings = [...new Set([...readings, ...mandarinReadings(element)])];
     } else if (partOfSpeech && element.tagName === 'OL') {
       const definitions = [...element.children].filter((li) => li.tagName === 'LI').map(definitionHtml);
-      if (definitions.length > 0) sections.push({ partOfSpeech, definitions, ...(headword && { headword }) });
+      if (definitions.length > 0) sections.push({ partOfSpeech, definitions, ...(headword && { headword }), ...(readings.length > 0 && { readings }) });
       partOfSpeech = null;
     } else if (partOfSpeech && headword === undefined && element.tagName === 'STRONG') {
       headword = element.textContent?.trim() || undefined;
