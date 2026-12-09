@@ -8,8 +8,9 @@
    - Greyed out keeps the button's shape and place, drops its fill and dims it; no dashed edge (IN7).
    - Phone text uses five sizes (IN3): 13, 15, 17, 20 and 28 px.
 
-   Loaded last by the app (main.tsx) and by the book's shadow root (book-theme.css), so it
-   wins over the rules it replaces without !important. */
+   Loaded late by the app (main.tsx) and by the book's shadow root (book-theme.css), so it
+   wins over the rules it replaces without !important. Only looks shared by many screens live here: a rule for one
+   screen's own controls sits at the end of that screen's file (sort.css, practice.css, book-theme.css...). */
 
 /* --- Chosen menu options, ring labels and toggles: filled with ink, as a pick-one row's chosen cell (joined-row.css) --- */
 .ink-menu-option[aria-checked='true'],
@@ -35,21 +36,21 @@
 .btn-secondary,
 .vb-show-more,
 .btn-danger,
-.hl-popup :is(.btn-secondary, .hl-popup-retry) {
+.hl-popup .btn-secondary {
   border-color: transparent;
   background-color: var(--fill);
   background-image: none;
 }
 @media (hover: hover) {
-  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .btn-danger):hover:not(:disabled),
-  .hl-popup :is(.btn-secondary, .hl-popup-retry):hover:not(:disabled) {
+  :is(.btn-secondary, .vb-show-more, .btn-danger):hover:not(:disabled),
+  .hl-popup .btn-secondary:hover:not(:disabled) {
     border-color: transparent;
     background-color: var(--fill-strong);
     background-image: none;
   }
 }
-:is(.btn-secondary, .vb-show-more, .hl-popup-retry, .btn-danger):active:not(:disabled),
-.hl-popup :is(.btn-secondary, .hl-popup-retry):active:not(:disabled) {
+:is(.btn-secondary, .vb-show-more, .btn-danger):active:not(:disabled),
+.hl-popup .btn-secondary:active:not(:disabled) {
   border-color: transparent;
   background-color: var(--fill-strong);
   background-image: none;
@@ -98,63 +99,46 @@ textarea {
 .shelf-open-epub,
 .word-panel-say,
 .panel-button,
-.hl-end-button,
-.hl-end-small-button,
-.hl-assumed-change,
-.practice-choice,
-.help-levels-cell {
+.practice-choice {
   border-color: transparent;
   background-color: var(--fill);
 }
 
 /* --- Fields: a fill, no outline; the focus ring shows where you type --- */
-.diary-search,
 .as-read-field,
 .note-tab-field,
 .definition-box > input,
 .input-full,
 .hl-note-input,
-.word-fix-input,
-.vocab-search {
+.word-fix-input {
   border-color: transparent;
   background-color: var(--fill);
 }
-:is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .settings-select, .hl-note-input,
+:is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .hl-note-input,
     .word-fix-input, .vocab-search):focus-within {
   box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 /* More buttons that were drawn with an outline. */
 .frame-last > .btn,
-/* The book's own buttons (shadow root): doubled classes, since book-theme.css draws them after this file. */
-.hl-end-button.hl-end-button:not(.hl-end-primary),
-.hl-end-small-button.hl-end-small-button,
-.hl-assumed-change.hl-assumed-change,
-:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner,
+
 .here-translate,
-.size-step,
-.level-add,
-.sound-play,
-.data-sources > summary,
+
+
 .open-failure-file,
+
 .open-failure-store,
-.vb-step-btn,
-.vb-chip,
+
 .fix-row {
   border-color: transparent;
   background-color: var(--fill);
 }
 /* Cards on the page (Settings' level cards, the start screen's tiles): a sheet of paper, no outline. */
-.level-card,
-.start-tile {
-  border-color: transparent;
-  background-color: var(--control);
-}
 
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
    shadow does not show on a dark page. --- */
 :root:is([data-theme='light'], [data-theme='sepia']) :is(.hl-popup,
-    .overflow-menu, .ink-menu, .modal, .text-sheet, .level-ring) {
+    .ink-menu, .modal, .text-sheet, .level-ring) {
   border-color: transparent;
 }
 
@@ -162,9 +146,7 @@ textarea {
    has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages and Sort.
    --- */
 .undo-button,
-.placed-message-undo,
-.sort-undo,
-.sort-undo-lap {
+.placed-message-undo {
   height: 32px;
   min-height: 32px;
   padding: 0 var(--space-5);
@@ -192,12 +174,7 @@ textarea {
   .here-translate.here-translate,
   .practice-choice.practice-choice,
   .what-changed-back.what-changed-back,
-  .hl-assumed-change.hl-assumed-change,
-  .shelf-open-epub.shelf-open-epub,
-  .vb-step-btn.vb-step-btn,
-  .hl-end-button.hl-end-button,
-  .hl-end-small-button.hl-end-small-button,
-  .hl-banner.hl-end-banner.hl-end-banner {
+  .shelf-open-epub.shelf-open-epub {
     border-radius: var(--radius-pill);
     font-weight: 600;
   }
@@ -215,32 +192,11 @@ textarea {
 }
 
 /* The right answer in Practice: an ink edge and an ink tick on paper, no colour (GP3): colour only ever means a level. */
-.practice-choice.right.right {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--text);
-  background-color: var(--paper);
-  color: var(--text);
-}
 
 /* --- Undo, one look: the chapter end's "Undo the marks from this session" joins the small capsule, and Practice's
    and Sort's Undo keep its size and weight in every state. --- */
-.hl-end-button.diary-undo.diary-undo,
-.sort-undo.sort-undo,
-.sort-undo-lap.sort-undo-lap {
-  justify-self: start;
-  width: auto;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 var(--space-5);
-  border: none;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-base);
-  font-weight: 600;
-}
 
 /* --- Titles: one size (20 px in the book face), one hairline colour under them --- */
-.vocab-panel > .vocab-header .frame-title,
-.vocab-scroll > .vocab-header .frame-title,
 .vt-review-title {
   font-size: 1.25rem;
 }
@@ -251,27 +207,15 @@ textarea {
 }
 
 /* --- Cards that still had an outline: a fill on the desk tone instead --- */
-.hl-end-card.hl-end-card,
-.help-map-note,
-.sort-box,
-.sort-card,
-.sort-next-page {
+.help-map-note {
   border-color: transparent;
   background-color: var(--desk);
-}
-.sort-card {
-  border-radius: var(--radius-lg);
 }
 .definition-source {
   border-color: transparent;
   background-color: var(--fill);
 }
 /* The current row in the laptop Sort list and the open row of Sort's end list: filled, not ringed. */
-.sort-list li.now .sort-list-row,
-.sort-end-row[aria-expanded='true'] {
-  outline: none;
-  background-color: var(--fill-strong);
-}
 /* Keys shown on a computer (1 2 3, Enter, Space, Z): a small fill, no box. */
 .key-chip {
   border-color: transparent;

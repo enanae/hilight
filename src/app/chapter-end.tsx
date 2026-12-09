@@ -11,7 +11,7 @@
  *   Nothing reminds the reader.
  * - The warm-up for the next chapter (story P5): how much of it the reader
  *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
- *   the next chapter has at least MIN_ITEMS saved words or phrases to practise.
+ *   the next chapter has at least MIN_WARM_UP saved words or phrases to practise.
  *
  * - A request waiting for a chapter end (story MA6): the storage note, the backup reminder or the Home Screen invite,
  *   one per chapter end, with its button and Not now.
@@ -39,7 +39,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
+import { pickSize, practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
@@ -58,7 +58,7 @@ import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
@@ -83,8 +83,6 @@ import { bookText } from '../text/script';
  */
 const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
 
-/** Fewer items than this to practise in the next chapter: no offer. */
-export const MIN_ITEMS = 3;
 /** How long after a change of levels the words still unmarked are counted again. */
 const RECOUNT_MS = 400;
 
@@ -258,11 +256,11 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
   const book = reader.book.peek();
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
-  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
+  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHere.value?.section === section) return true;
-  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
+  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
 }
 
 /**
@@ -630,10 +628,18 @@ export function noteMarkedAtEnd(section: number, part: number | undefined, count
 
 const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
 
+/**
+ * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
+ * words are nearly all unknown). "See what you marked" asks the same, so a beginner's first chapter end has no empty sheet.
+ */
+function offersMarkRest(unmarked: number): boolean {
+  return unmarked > 0 && !newHere(language.value);
+}
+
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
 function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
   vocabularyVersion.value;
-  if (unmarked > 0) return newHere(language.value) ? null : <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
+  if (unmarked > 0) return offersMarkRest(unmarked) ? <MarkRestCard count={unmarked} section={section} part={part} where={where} /> : null;
   const marked = markedHere.value;
   if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
   // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
@@ -994,7 +1000,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   modal.value;
   const now = Date.now();
   const items = warmUpItems(ahead, config, practicePhrases.value !== 'off', now);
-  if (items.length < MIN_ITEMS) return null;
+  if (items.length < MIN_WARM_UP) return null;
   const size = sessionSize.value;
   const { cells, chosen } = sizeCells(items.length, size);
   const readiness = readinessOf(ahead, config, now);
@@ -1010,7 +1016,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
         {cells.map(({ size: n, dimmed }) => (
-          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => (sessionSize.value = n)}>
+          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => pickSize(n)}>
             <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
           </button>
         ))}

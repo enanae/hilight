@@ -2142,3 +2142,29 @@
 .vt-kept-here > .icon {
   flex: none;
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.vocab-search {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.vb-step-btn,
+
+.vb-chip {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .vb-step-btn.vb-step-btn {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.vocab-panel > .vocab-header .frame-title,
+.vocab-scroll > .vocab-header .frame-title {
+  font-size: 1.25rem;
+}

@@ -14,7 +14,6 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
-import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
@@ -29,7 +28,6 @@ import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { LevelMark } from './LevelMark';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
-import { endHandleAt } from '../../phrases/end-handles';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
@@ -40,6 +38,11 @@ import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
+import { useNoteView } from './word-panel/use-note-view';
+import { useTapOutside } from './word-panel/use-tap-outside';
+import { useMessageBelow } from './word-panel/use-message-below';
+import { useViewportChange } from './word-panel/use-viewport-change';
+import { focusedElement, usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { useMoreBelow } from './word-panel/use-more-below';
 import { FormsView } from './word-panel/FormsView';
@@ -70,7 +73,7 @@ import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
-import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, MESSAGE_GAP, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, TAP_SLOP, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -93,11 +96,6 @@ function sameSpot(a: Spot | null, b: Spot | null): boolean {
   return a.start === b.start || a.end === b.end;
 }
 
-function focusedElement(): HTMLElement | null {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-  return active instanceof HTMLElement && active !== document.body ? active : null;
-}
 
 /**
  * The dictionary entry of a word, next to the word, placed again when the
@@ -135,9 +133,8 @@ export function DefinitionPopup() {
   const setPlacement = (next: NonNullable<typeof placement>) => setPlacementState((drawn) => (drawn && sameFields(drawn, next) ? drawn : next));
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
-  /** The note view (NoteField.tsx), open for the word or phrase whose box this is, in place of the body. */
-  const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
-  const noting = surface !== null && noteFor === surface.anchor;
+  /** The note view (NoteField.tsx), open for the word or phrase in place of the body. */
+  const { noting, openNote, discardNote } = useNoteView(surface?.anchor ?? null);
   /**
    * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each word or
    * phrase tapped opens low; a size the reader picks goes on with the steps from it (Previous, Next, a level that
@@ -205,12 +202,8 @@ export function DefinitionPopup() {
   /** A word's sheet's default height so far while it stays open (see place). */
   const restFloor = useRef(0);
   if (!surface) restFloor.current = 0;
-  /** What had focus when the popup opened. */
-  const opener = useRef<HTMLElement | null>(null);
-  /** Set when the popup opens from the keyboard, until it has taken focus. */
-  const takeFocus = useRef(false);
   /** Whether focus was last inside the popup; it stays set when the focused control is removed. */
-  const focusInside = useRef(false);
+  const focusInside = usePopupFocus(element, surface?.anchor);
   /** Set when the visible area changed, so that the focused field is shown again after placing. */
   const revealFocus = useRef(false);
 
@@ -220,13 +213,6 @@ export function DefinitionPopup() {
   const drawnFor = useRef<DOMRect | null>(null);
   /** The height of the parts that do not scroll when last seen, to place the sheet again when it changes. */
   const fixedSeen = useRef(0);
-  /** Set by the note view's Back: what was written is thrown away. */
-  const discardNote = useRef(false);
-  const openNote = (on: boolean, discard = false) => {
-    if (!surface) return;
-    discardNote.current = discard;
-    setNoteFor(on ? surface.anchor : null);
-  };
 
   /**
    * A control under the card's body just pressed with a pointer (Previous, Next, a level that moves on): the
@@ -495,19 +481,7 @@ export function DefinitionPopup() {
   useLayoutEffect(() => {
     if (messageShown) reveal();
   }, [messageShown]);
-  // A card under its word on a wider screen: the message line above it would lie over the word's line (Ane, 7 Dec),
-  // so it stands under the card instead, where there is room for it.
-  const [messageBelow, setMessageBelow] = useState(false);
-  useLayoutEffect(() => {
-    const el = element.current;
-    const word = liveRect();
-    const line = el?.querySelector<HTMLElement>(':scope > .panel-message-line');
-    if (!messageShown || !el || !word || !line || !placement || placement.sheet || placement.side) return setMessageBelow(false);
-    const card = el.getBoundingClientRect();
-    const room = roomBetweenBars(visibleArea());
-    const under = card.top >= word.bottom - 1;
-    setMessageBelow(under && card.bottom + MESSAGE_GAP + line.getBoundingClientRect().height <= room.bottom);
-  }, [messageShown, placement, surface?.anchor]);
+  const messageBelow = useMessageBelow(element, liveRect, messageShown, placement, surface?.anchor);
   // A card's height just before the reader switches tabs (or shows a covered definition) is held from then on, so
   // that what was pressed stays under the pointer.
   const lastCard = useRef<{ anchor: DOMRect; view: string; height: number; fromWord: number } | null>(null);
@@ -551,124 +525,31 @@ export function DefinitionPopup() {
     if (field && element.current?.contains(field)) (field.closest('form') ?? field).scrollIntoView?.({ block: 'nearest' });
   }, [placement]);
 
-  useLayoutEffect(() => {
-    if (!takeFocus.current || !element.current) return;
-    takeFocus.current = false;
-    element.current.focus({ preventScroll: true });
-  }, [surface?.anchor]);
+  // The visible area changed (a turned phone, an on-screen keyboard): placed again, and a focused field shown again.
+  useViewportChange(surface !== null, () => {
+    revealFocus.current = true;
+    keptCard.current = null;
+    latestPlace.current();
+  });
 
-  useEffect(() => {
-    const onFocusIn = (event: FocusEvent) => {
-      focusInside.current = element.current !== null && event.composedPath().includes(element.current);
-    };
-    window.addEventListener('focusin', onFocusIn, true);
-    // Runs as soon as the popup opens, moves or closes, before it is drawn or removed.
-    let shown: DOMRect | null = null;
-    const stop = definition.subscribe((next) => {
-      const anchor = next?.anchor ?? null;
-      if (anchor === shown) return;
-      const active = focusedElement();
-      const hadFocus = active !== null && element.current !== null && element.current.contains(active);
-      if (!anchor) {
-        if (hadFocus && opener.current?.isConnected) opener.current.focus({ preventScroll: true });
-        opener.current = null;
-        focusInside.current = false;
-      } else {
-        if (!hadFocus) opener.current = active;
-        // The popup takes focus only when opened from the keyboard.
-        takeFocus.current = hadFocus || lastInput() === 'keyboard';
-      }
-      shown = anchor;
-    });
-    return () => {
-      stop();
-      window.removeEventListener('focusin', onFocusIn, true);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!surface) return;
-    const replace = () => {
-      revealFocus.current = true;
-      keptCard.current = null;
-      latestPlace.current();
-    };
-    const view = window.visualViewport;
-    window.addEventListener('resize', replace);
-    view?.addEventListener('resize', replace);
-    view?.addEventListener('scroll', replace);
-    return () => {
-      window.removeEventListener('resize', replace);
-      view?.removeEventListener('resize', replace);
-      view?.removeEventListener('scroll', replace);
-    };
-  }, [surface !== null]);
-
-  useEffect(() => {
-    if (!surface) return;
-    const inside = (event: Event) => element.current !== null && event.composedPath().includes(element.current);
-    const onPointerDown = (event: PointerEvent) => {
-      if (inside(event)) return;
-      const target = event.composedPath()[0];
-      // A press on a word leaves the word-by-word mode on: a tap or a long press moves it there, Shift+click
-      // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts). A handle on the
-      // text moves an end of the word or the phrase (end-handles.ts).
-      if (target instanceof Element && target.closest('.hl-word')) return;
-      // A press beside an end of the word's fill may be a drag of that end (end-handles.ts). Nothing is drawn there
-      // since 7 Dec, so a press lifted where it came down is a tap beside the word, which closes the panel as any tap does.
-      if (endHandleAt(event.clientX, event.clientY, event.pointerType)) {
-        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        return;
-      }
-      // A finger on the page between words may be starting a scroll or a fling: the panel closes on a tap only, when
-      // the finger lifts where it came down (bug check, 4 Dec: flings near the top of a book, which start on its title
-      // or the space around it, closed the panel).
-      const scroller = liveScroller();
-      if (event.pointerType === 'touch' && scroller && event.composedPath().includes(scroller)) {
-        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        return;
-      }
-      close();
-    };
-    let pendingTap: { id: number; x: number; y: number } | null = null;
-    const onPointerUp = (event: PointerEvent) => {
-      const tap = pendingTap;
-      pendingTap = null;
-      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) close();
-    };
-    const onPointerCancel = () => void (pendingTap = null);
+  useTapOutside(surface !== null, {
+    element,
+    scroller: liveScroller,
+    close,
+    // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
+    ownScroll: (event) => ownScroll.current !== null && event.target === ownScroll.current,
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
-    let frame = 0;
-    const onScroll = (event: Event) => {
-      // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
-      if (ownScroll.current !== null && event.target === ownScroll.current) return;
-      if (inside(event)) return;
-      // A finger that scrolls the page is no tap.
-      pendingTap = null;
-      frame ||= requestAnimationFrame(() => {
-        frame = 0;
-        // Back from the page (WP9): reading on past the word closes the panel, as a page turn does.
-        if (cameBack.current !== null && wordOutOfSight()) return closeLeavingRing();
-        if (asSheet()) return;
-        // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
-        if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
-        const word = liveRect();
-        const room = roomBetweenBars(visibleArea());
-        if (word && word.bottom > room.top && word.top < room.bottom) latestPlace.current();
-      });
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('pointerup', onPointerUp, true);
-    window.addEventListener('pointercancel', onPointerCancel, true);
-    window.addEventListener('scroll', onScroll, true);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('pointerup', onPointerUp, true);
-      window.removeEventListener('pointercancel', onPointerCancel, true);
-      window.removeEventListener('scroll', onScroll, true);
-    };
-  }, [surface !== null]);
+    onPageScroll: () => {
+      // Back from the page (WP9): reading on past the word closes the panel, as a page turn does.
+      if (cameBack.current !== null && wordOutOfSight()) return closeLeavingRing();
+      if (asSheet()) return;
+      // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
+      if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
+      const word = liveRect();
+      const room = roomBetweenBars(visibleArea());
+      if (word && word.bottom > room.top && word.top < room.bottom) latestPlace.current();
+    },
+  });
 
   /**
    * The sheet's height as drawn, low or the whole panel, measured for drags that start at another height and for
@@ -839,18 +720,6 @@ export function DefinitionPopup() {
     restFloor.current = 0;
     place();
   }, [wordTab.value]);
-  // Escape while the note view is open goes back; captured before the shortcuts (shortcuts.ts), which would close the popup.
-  useEffect(() => {
-    if (!noting) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.repeat) return;
-      event.stopPropagation();
-      event.preventDefault();
-      openNote(false, true);
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [noting]);
 
   // The scrolling part starts at the top for every word and phrase, when the definition arrives after its
   // placeholder, and when the note view closes; staying on the word (marking it) keeps its place.

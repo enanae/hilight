@@ -17,7 +17,7 @@ import { PickOne } from '../PickOne';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { sessionSize, sizeCells, type PracticeSize } from '../../../practice/settings';
+import { AWAY_MS, pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
@@ -56,6 +56,9 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // After time away, Words due today starts on a round of 5 (sizeAfterTimeAway); read the signal so a pick redraws.
+  void sizePickedAt.value;
+  const size = source === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDue) : sessionSize.value;
   useEnterStarts(available > 0, onStart);
   return (
     <>
@@ -148,7 +151,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
       )}
       {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due, languageName, oldestDue)}</p>}
-      {available > 0 && <SizeRow unit={unit} available={available} due={due} />}
+      {available > 0 && <SizeRow unit={unit} available={available} due={due} size={size} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -162,7 +165,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
       {available > 0 && (
         <div class="practice-actions">
           <button type="button" class="btn-primary practice-start" onClick={onStart}>
-            {startLabel(verb, sizeCells(available, sessionSize.value, due).count, unit)}
+            {startLabel(verb, sizeCells(available, size, due).count, unit)}
           </button>
         </div>
       )}
@@ -171,8 +174,8 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
 }
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
-function SizeRow({ unit, available, due }: { unit: 'words' | 'phrases'; available: number; due: number }): JSX.Element {
-  const { cells, chosen } = sizeCells(available, sessionSize.value, due);
+function SizeRow({ unit, available, due, size }: { unit: 'words' | 'phrases'; available: number; due: number; size: PracticeSize }): JSX.Element {
+  const { cells, chosen } = sizeCells(available, size, due);
   return (
     <div class="practice-size">
       <p class="practice-size-label" id="practice-size-label">
@@ -181,7 +184,7 @@ function SizeRow({ unit, available, due }: { unit: 'words' | 'phrases'; availabl
       <PickOne<PracticeSize>
         labelledBy="practice-size-label"
         value={chosen}
-        onChange={(n) => (sessionSize.value = n)}
+        onChange={(n) => pickSize(n)}
         options={cells.map((cell) => ({ value: cell.size, label: cell.size === 'all' ? 'All due' : cell.size, disabled: cell.dimmed }))}
       />
     </div>
@@ -202,9 +205,8 @@ export function dueText(due: number, fresh: number, language = '', oldestDue: nu
 }
 
 /** How long a due word has waited, after time away: two weeks or more ("Some have waited since 12 September."). */
-const LONG_WAIT_MS = 14 * 24 * 60 * 60 * 1000;
 function waitedSince(due: number, oldestDue: number | null, now: number): string {
-  if (oldestDue === null || now - oldestDue < LONG_WAIT_MS) return '';
+  if (oldestDue === null || now - oldestDue < AWAY_MS) return '';
   const date = new Date(oldestDue);
   const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
   return ` ${due === 1 ? 'It has' : 'Some have'} waited since ${day}.`;
