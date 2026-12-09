@@ -1,0 +1,206 @@
+/**
+ * The reader's words are counted one way on every screen, before and after a book joins word forms under their
+ * dictionary form (R22 lucia-2, graham-3, hana-1 and 2, mats-5, priya-3: 2,450 in Vocabulary, 2,396 in the backup and
+ * 2,311 in the search box; All 855 beside Known 628 + Learning 332; "skolen" not found once joined under skole).
+ *
+ * A Spanish reader, as an older version left them: preguntaba and preguntó, both Learning (forms of preguntar in the
+ * small test table, fixtures/form-tables.mjs), bajar Known and its form bajó Learning (kept apart: different levels),
+ * and perro, gato and mesa. Read on the start page with no book open (the table not in use yet), then the book opens
+ * and the table joins the two forms of preguntar, and everything is read again: Vocabulary's search field, its level
+ * buttons and its level totals, the backup's message, and Practice's count of the words due.
+ *
+ * And the language picked under "I am learning" sticks, and Continue reading opens that language's book (R22 hana-3).
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+export const timeouts = { countsAgreeBeforeAndAfterABookJoinsForms: 180_000 };
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const tableInUse = (page) => page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
+
+const putWords = (page, rows) =>
+  page.evaluate(
+    (rows) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('words', 'readwrite');
+          for (const row of rows) tx.objectStore('words').put(row);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    rows,
+  );
+
+/** Read on in the book a little, so that the start page follows its language. */
+async function readSome(page) {
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight / 3;
+  });
+  await page.settled({ atLeast: 800 });
+}
+
+/** To the start page, with no book open. */
+async function toStartPage(page) {
+  await page.moreBooks();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.settled({ atLeast: 300 });
+}
+
+/** Vocabulary from the start page: the search field's count, each level button's count, and each level's total. */
+async function readVocabulary(page) {
+  await page.clickButton('Vocabulary', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'Vocabulary listed' });
+  await page.settled({ atLeast: 400 });
+  const read = () =>
+    page.evaluate(() => ({
+      search: document.querySelector('#vocab-panel .vocab-search')?.getAttribute('placeholder') ?? '',
+      buttons: [...document.querySelectorAll('#vocab-panel .vt-level-row button')].map((b) => b.getAttribute('aria-label')),
+      total: document.querySelector('#vocab-panel .vt-level-total-count')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+      rows: [...document.querySelectorAll('#vocab-panel .vb-row')].map((r) => r.dataset.key ?? r.dataset.word),
+    }));
+  const all = await read();
+  const totals = {};
+  for (const name of ['Learning', 'Known']) {
+    await page.clickButton(`${name}, `, { within: '#vocab-panel .vt-level-row', partial: true });
+    await page.waitFor((n) => document.querySelector('#vocab-panel .vt-level-total-count')?.textContent.includes(n) || null, { message: `the ${name} total` }, name);
+    totals[name] = Number((await read()).total.match(/^([\d,]+)/)[1].replace(/,/g, ''));
+    await page.clickButton('All', { within: '#vocab-panel .vt-level-row' });
+    await page.settled({ atLeast: 200 });
+  }
+  // A form found by its spelling, also once it is listed under its dictionary form.
+  const search = async (text) => {
+    await page.evaluate((t) => {
+      const input = document.querySelector('#vocab-panel .vocab-search');
+      input.value = t;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, text);
+    await page.settled({ atLeast: 400 });
+    const rows = (await read()).rows;
+    await page.evaluate(() => {
+      const input = document.querySelector('#vocab-panel .vocab-search');
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.settled({ atLeast: 200 });
+    return rows;
+  };
+  const found = await search('preguntó');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
+  const count = (label) => Number(all.buttons.find((b) => b?.startsWith(`${label}, `))?.match(/, ([\d,]+)$/)?.[1].replace(/,/g, '') ?? NaN);
+  return { listed: Number(all.search.match(/Search ([\d,]+) words?/)?.[1].replace(/,/g, '') ?? NaN), buttons: { Learning: count('Learning'), Known: count('Known') }, totals, found };
+}
+
+/** Back up now on the start page: how many words its message says the file holds. */
+async function backupCount(page) {
+  await page.clickButton('Back up now', { within: '.start-copies' });
+  const said = await page.waitFor(() => document.body.innerText.match(/holds ([\d,]+) words?/)?.[1] ?? null, { message: 'the backup message' });
+  return Number(said.replace(/,/g, ''));
+}
+
+/** Practice from the start page: the line that says how many are due, and what Start says with All due chosen. */
+async function practiceDue(page) {
+  await page.clickButton('Practice', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'Practice' });
+  const line = await page.waitFor(() => document.querySelector('.practice-due')?.textContent ?? null, { message: 'how many are due' });
+  await page.clickButton('All due', { within: '.practice-size' });
+  const start = await page.evaluate(() => document.querySelector('.practice-start')?.textContent.trim() ?? '');
+  await page.escapeOut();
+  return { line, start };
+}
+
+export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
+  const page = await ctx.newPage({ formTables: 'small' });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await readSome(page);
+  await toStartPage(page);
+  const dir = ctx.tempDir('downloads');
+  await page.allowDownloads(dir);
+  await putWords(page, [
+    { language: 'es', word: 'preguntaba', level: 1 },
+    { language: 'es', word: 'preguntó', level: 1 },
+    { language: 'es', word: 'bajar', level: 2 },
+    { language: 'es', word: 'bajó', level: 1 },
+    { language: 'es', word: 'perro', level: 1 },
+    { language: 'es', word: 'gato', level: 2 },
+    { language: 'es', word: 'mesa', level: 2 },
+  ]);
+  // perro is due; preguntaba's turn comes tomorrow; preguntó and bajó were never practised.
+  await page.evaluate((day) => {
+    const now = Date.now();
+    localStorage.setItem('hilight-practice', JSON.stringify({ es: { perro: { box: 1, due: now - day }, preguntaba: { box: 2, due: now + day } } }));
+  }, DAY);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.settled({ atLeast: 500 });
+
+  const problems = [];
+  const agree = (when, v, backup) => {
+    const parts = v.totals.Learning + v.totals.Known;
+    if (v.listed !== parts) problems.push(`${when}: "Search ${v.listed} words", and the level totals ${v.totals.Learning} + ${v.totals.Known}`);
+    if (v.buttons.Learning !== v.totals.Learning || v.buttons.Known !== v.totals.Known) problems.push(`${when}: the level buttons ${JSON.stringify(v.buttons)}, and the totals ${JSON.stringify(v.totals)}`);
+    if (backup !== v.listed) problems.push(`${when}: the backup holds ${backup} words, Vocabulary says ${v.listed}`);
+  };
+
+  const before = await readVocabulary(page);
+  agree('before the book', before, await backupCount(page));
+  assert.equal(before.listed, 7, 'seven words before the forms are known');
+  const duesBefore = await practiceDue(page);
+  assert.equal(duesBefore.line, '1 word is due. 2 more you have not practised yet.');
+  assert.equal(duesBefore.start, 'Start with 1 word');
+
+  // The book opens, the table comes into use, and the two forms of preguntar are joined, which is said.
+  await page.clickButton('Continue reading');
+  await page.waitForBook();
+  await tableInUse(page);
+  const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under its dictionary form[^\n]*/)?.[0] ?? null, { message: 'the join said' });
+  assert.match(notice, /preguntaba of preguntar/);
+  await toStartPage(page);
+
+  const after = await readVocabulary(page);
+  agree('after the book', after, await backupCount(page));
+  // preguntar, bajar (bajó kept apart under it, at the level further along), perro, gato, mesa.
+  assert.deepEqual(after.totals, { Learning: 2, Known: 3 });
+  assert.ok(after.found.includes('preguntar'), `a search for preguntó finds preguntar (${after.found})`);
+  const duesAfter = await practiceDue(page);
+  assert.equal(duesAfter.line, '1 word is due. 1 more you have not practised yet.');
+  assert.deepEqual(problems, [], 'every screen counts the same words');
+  await page.close();
+}
+
+export async function thePickedLanguageSticksAndContinueReadingOpensItsBook(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBook();
+  await readSome(page);
+  await toStartPage(page);
+  const pill = () => page.evaluate(() => document.querySelector('#upload-area [aria-label^="Language you are learning"]')?.getAttribute('aria-label') ?? '');
+  assert.match(await pill(), /Spanish/);
+  await page.choose('Language you are learning', 'fr', { within: '#upload-area' });
+  await page.settled({ atLeast: 500 });
+  assert.match(await pill(), /French/);
+  // No French book: Continue reading does not open the Spanish one.
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Continue reading')), false, 'no Continue reading for a language with no book');
+  // Opened again: still French.
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });
+  await page.settled({ atLeast: 500 });
+  assert.match(await pill(), /French/, 'the language picked stays after the app is opened again');
+  await page.close();
+}

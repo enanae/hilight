@@ -15,7 +15,7 @@ import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToSh
 import { currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, language, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
@@ -43,10 +43,12 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   // 1), else the language being learned. A book only opened, not read in yet, leaves it as it was (R16 T6, R17 F4).
   useEffect(() => {
     if (hidden) return;
-    const followed = languageInProgress(shelf.peek());
+    // A language the reader picked under "I am learning" stays until a book is read again after it (R22 hana-3: French
+    // picked, and the page went back to the Norwegian book read before).
+    const followed = languageInProgress(shelf.peek(), learningChosenAt.peek());
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
-  }, [hidden, languageInProgress(shelf.value)]);
+  }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -79,10 +81,13 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   );
 }
 
-/** The language of the book read last, once the reader has read in it; null when there is none, or none started. */
-export function languageInProgress(books: readonly ShelfBook[]): string | null {
+/**
+ * The language of the book read last, once the reader has read in it; null when there is none, none started, or it
+ * was opened before the reader last picked a language (`chosenAt`).
+ */
+export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): string | null {
   const [current] = books;
-  if (!current || notStarted(current)) return null;
+  if (!current || notStarted(current) || current.openedAt <= chosenAt) return null;
   return appLanguage(current.language);
 }
 
@@ -243,6 +248,7 @@ function Steps() {
 function LanguageQuestion() {
   const choose = (code: string) => {
     markLearningAsked();
+    chooseLearningLanguage();
     void changeLanguage(code);
   };
   return (
@@ -318,7 +324,9 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
       <CopiesLine />
       <AnotherBook books={books} />
       <HomeScreenNote />
-      <GoOnReading book={current} />
+      {/* The last book in the language the page is about, not the last of all (R22 hana-3: French picked, and
+          Continue reading opened the Norwegian book). */}
+      {goOnWith(books, language.value, learningChosenAt.value) && <GoOnReading book={goOnWith(books, language.value, learningChosenAt.value)!} />}
     </div>
   );
 }
@@ -327,6 +335,22 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
  * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
  * Recent books just above, so the band does not name it again (findings-practice-sort 2).
  */
+/** The book of the language opened last: the one Continue reading opens. */
+export function lastBookIn(books: readonly ShelfBook[], lang: string): ShelfBook | null {
+  return books.find((book) => appLanguage(book.language) === lang || book.language === lang) ?? null;
+}
+
+/**
+ * The book Continue reading opens: the last one in the language the page is about; with none in it, the book read last,
+ * unless the reader picked the language after opening that book (then there is nothing to go on with in it).
+ */
+export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: number): ShelfBook | null {
+  const inLanguage = lastBookIn(books, lang);
+  if (inLanguage) return inLanguage;
+  const [last] = books;
+  return last && last.openedAt > chosenAt ? last : null;
+}
+
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <BottomBand>
