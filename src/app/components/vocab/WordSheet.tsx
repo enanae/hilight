@@ -43,6 +43,8 @@ interface Props {
   group: WordGroup;
   language: string;
   book: Book | null;
+  /** No book is open and the one the sentences come from is still being read (use-shelf-book.ts). */
+  findingBook?: boolean;
   splitting: number;
   note: string | null;
   /** The chapter a section is in, for "14 · ¡Zama es genial!"; null without a book. */
@@ -98,6 +100,7 @@ export function WordSheet(props: Props): JSX.Element {
           group={group}
           language={language}
           book={book}
+          findingBook={props.findingBook}
           occurrences={occurrences}
           onlyForm={onlyForm}
           onShowAll={() => setOnlyForm(null)}
@@ -217,6 +220,8 @@ export function ContextTab(props: {
   onReadThere(occurrence: Occurrence): void;
   /** Start with no sentence open: the word panel's page shows the sentence on screen above the list (WP7). */
   closed?: boolean;
+  /** The book is still being read (see WordSheet's findingBook). */
+  findingBook?: boolean;
 }): JSX.Element {
   const { group, language, book, onlyForm } = props;
   const shown = useMemo(() => (props.occurrences ?? []).filter((o) => onlyForm === null || o.form === onlyForm), [props.occurrences, onlyForm]);
@@ -234,9 +239,10 @@ export function ContextTab(props: {
   };
   const showChapterOf = (index: number) => setOpened({ listKey, open: new Set([...state.open, index]), inView: index });
   const wide = useMediaQuery(SIDE_BY_SIDE);
+  if (!book && props.findingBook) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
   if (!book) return <p class="vt-word-empty">Open a book to see this word in its sentences.</p>;
   if (props.occurrences === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
-  if (shown.length === 0) return <p class="vt-word-empty">This word is not in the book open now.</p>;
+  if (shown.length === 0) return <p class="vt-word-empty">{reader.book?.peek() === book ? 'This word is not in the book open now.' : 'This word is not in the book you read last.'}</p>;
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
   const firstOpen = [...state.open].sort((x, y) => x - y)[0] ?? 0;
