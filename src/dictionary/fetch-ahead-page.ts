@@ -16,7 +16,8 @@ import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
-import { isLookupCached } from './cached-lookup';
+import { isLookupCached, peekLookup } from './cached-lookup';
+import type { DictionaryEntry } from '../types';
 import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
 import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
@@ -32,6 +33,8 @@ export interface FetchAheadPage {
   vertical(): boolean;
   /** Hear when another book or chapter is shown; returns a function that stops listening. */
   onChapter(listener: () => void): () => void;
+  /** Hear of each word whose entry is found or was cached, with the entry (German verbs learn their particle ahead). */
+  onEntry?(language: string, word: string, entry: DictionaryEntry): void;
 }
 
 /** The most candidate words taken from one screen; more than the per-page cap, as cached ones are skipped. */
@@ -160,13 +163,18 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       const cached = await isLookupCached(language, word, as && { printed: as.text, opening: as.opening });
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
       if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true, ...(as && { printed: as.text, opening: as.opening }) }).catch(() => {});
+      const entry = cached ? peekLookup(language, word, as ? { printed: as.text, opening: as.opening } : {}) : null;
+      if (entry) page.onEntry?.(language, word, entry);
       return cached;
     },
     lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
       const { language, word } = split(key);
       const as = printed.get(word);
       const result = await lookupWord(language, word, { signal, background: true, onRequest, ...(as && { printed: as.text, opening: as.opening }) });
-      if (result.ok) return 'found';
+      if (result.ok) {
+        page.onEntry?.(language, word, result.entry);
+        return 'found';
+      }
       if (result.reason !== 'not-found') return 'failed';
       rememberMissed(key);
       return 'missing';

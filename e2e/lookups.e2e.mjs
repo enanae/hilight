@@ -197,6 +197,22 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
 }
 
 /**
+ * Learned ahead (RC4 gap, 9 Dec): once fetch-ahead has the entry of "fängt", its clause is looked at as when its panel
+ * opens, so "fängt … an" wears anfangen's key and level before the reader opens it; "wartet … auf den Bus" stays.
+ */
+export async function separableVerbIsJoinedBeforeItIsOpened(ctx) {
+  const page = await openPage(ctx);
+  await page.openBook(ctx.books.german);
+  const keyOf = (text) => page.evaluate((t) => window.__e2e.words(t).map((s) => s.dataset.word), text);
+  assert.ok(await page.wordRect('fängt', 0, { scroll: true }), '"fängt" is on the first screen');
+  await page.waitFor(() => window.__e2e.words('fängt')[0]?.dataset.word === 'anfangen', { timeout: 15000, message: 'fängt saved under anfangen without being opened' });
+  assert.deepEqual(await keyOf('an'), ['anfangen'], 'its particle is part of it');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no panel was opened');
+  assert.deepEqual(await keyOf('wartet'), ['wartet'], 'wartet keeps its own key');
+  assert.equal(await page.evaluate(() => window.__dict.words.has('aufwarten')), false, 'aufwarten is never asked for');
+}
+
+/**
  * A verb whose particle stands apart (RC4): "fängt" in "Die Schule fängt morgen an" opens as anfangen, its level is
  * anfangen's, and the particle shows as part of it; "wartet" in "Lena wartet auf den Bus" stays warten (no aufwarten).
  */
@@ -206,7 +222,6 @@ export async function separableVerbOpensAsTheJoinedVerb(ctx) {
   const keyOf = (text) => page.evaluate((t) => window.__e2e.words(t).map((s) => s.dataset.word), text);
   const fängt = await page.wordRect('fängt', 0, { scroll: true });
   assert.ok(fängt, '"fängt" is on the first screen');
-  assert.deepEqual(await keyOf('fängt'), ['fängt'], 'fängt is its own word before it is opened');
   await page.longPress(fängt.x, fängt.y);
   await page.waitFor(() => window.__e2e.words('fängt')[0]?.dataset.word === 'anfangen', { message: 'fängt saved under anfangen' });
   assert.deepEqual(await keyOf('an'), ['anfangen'], 'its particle is part of it');
