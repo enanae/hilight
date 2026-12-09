@@ -35,7 +35,6 @@ import { refreshShelf } from './app/shelf';
 import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
-import { preloadLazyParts } from './app/lazy';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { reportFailure } from './app/async-errors';
@@ -87,8 +86,7 @@ async function start(): Promise<void> {
   await vocabularyLoaded;
   await part.restoreLastBook();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
-  // With the book open, the other parts come next. A first visit leaves them to the idle preload a little later (lazy.tsx).
-  if (returning) preloadLazyParts();
+
 }
 
 void start();

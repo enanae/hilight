@@ -699,6 +699,14 @@ export class Page {
     );
   }
 
+  /**
+   * Wait until the app works offline: its service worker stores the app's files a few seconds after the page has
+   * loaded and a book being opened is open (service-worker.ts), and then answers for the page.
+   */
+  async waitForOfflineReady() {
+    await this.waitFor(() => navigator.serviceWorker?.ready.then(() => navigator.serviceWorker.controller !== null), { timeout: 15_000, message: 'the service worker in charge of the page' });
+  }
+
   /** Wait until the reader shows a section with words and is not loading. */
   async waitForBook({ timeout = 15_000 } = {}) {
     await this.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout, message: 'the book shown with word spans' });

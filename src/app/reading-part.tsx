@@ -19,6 +19,7 @@ import { watchReadPast } from './read-past';
 import { watchStoryEdges } from './story-range';
 import { watchReadingTime } from './requests';
 import { saveWhenLeaving } from './save-when-leaving';
+import { preloadLazyParts } from './lazy';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
@@ -53,6 +54,12 @@ export function startReading(): void {
     },
     { capture: true, passive: true },
   );
+  // Once a book is shown, the other parts (the word panel, places, dialogs) are fetched when the browser is idle.
+  const stopPreload = effect(() => {
+    if (reader.book.value === null) return;
+    queueMicrotask(() => stopPreload());
+    preloadLazyParts();
+  });
   effect(() => {
     void reader.sectionIndex.value;
     untracked(saveReadingPosition);

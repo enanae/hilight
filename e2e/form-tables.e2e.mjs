@@ -155,6 +155,7 @@ export async function phoneAFormTakesItsWordsLevelWithNoLookup(ctx) {
 export async function phoneTheTableWorksOfflineAfterTheFirstLoad(ctx) {
   const page = await openSpanish(ctx);
   await tableInUse(page);
+  await page.waitForOfflineReady();
   await ctx.server.stop();
   await page.setOffline(true);
   await page.reload();
