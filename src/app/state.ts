@@ -646,6 +646,8 @@ export interface DefinitionPopup {
   word: string;
   /** Where this word's definition was opened the time before, when that was another sentence. */
   lastSeen?: Encounter;
+  /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
+  movedOn?: boolean;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -687,8 +689,10 @@ export const definition = signal<DefinitionPopup | null>(null);
  */
 export const lastLooked = signal<{ language: string; word: string } | null>(null);
 effect(() => {
-  const word = definition.value?.word;
-  if (word) lastLooked.value = { language: language.peek(), word };
+  const shown = definition.value;
+  // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
+  // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
+  if (shown?.word && !shown.movedOn) lastLooked.value = { language: language.peek(), word: shown.word };
 });
 
 /**
