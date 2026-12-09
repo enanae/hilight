@@ -363,6 +363,7 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
   void stored.then(() =>
     showHeaderNote({
       text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}`,
+      undone: `${wordAsWritten(span)}: back to ${levelOf(levels.value, before).name}`,
       undo: () => {
         clearHeaderNote();
         void vocabulary.set(lang, [{ word, level: before }]);

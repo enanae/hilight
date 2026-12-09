@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, changedList, dismissToast, panel, showError, stepTaken, toasts } from '../state';
+import { actionToast, changedList, dismissToast, panel, readOn, sayUndone, showError, stepTaken, toasts } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
@@ -31,7 +31,8 @@ function close(toast: Toast): void {
 
 function undo(toast: Toast): void {
   keepKeys();
-  dismissToast(toast);
+  // The line stays and says what was taken back, until the next step (motion round 9, 2B).
+  sayUndone(toast);
   toast.undo?.().catch((error: unknown) => {
     console.error('[hilight] undo failed:', error);
     showError('Could not undo that action. Please try again.');
@@ -302,7 +303,32 @@ function stepOutside(event: Event): void {
   stepTaken(when);
   if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);
 }
+/** How far the book must scroll, as a share of its height (or width, in vertical text), for the reader to have read on. */
+const READ_ON_SHARE = 0.5;
+/** Where the book was when the newest message came, measured from the first scroll after it. */
+let readFrom: { at: number; top: number; left: number } | null = null;
+
+/**
+ * Reading on (motion round 9): a scroll is reading, not a step, so a message stays through small scrolls; once the
+ * book has scrolled by half a screen since the message came, it gives way (readOn). On a short screen, as a phone
+ * held sideways, the line no longer covers the lines being read for as long as the reader reads; and an offer waiting
+ * behind word messages ("Reload to update") gets its turn while the reader reads on.
+ */
+function scrolled(event: Event): void {
+  const scroller = event.target;
+  if (!(scroller instanceof HTMLElement) || !scroller.classList.contains('epub-scroller')) return;
+  const newest = [...toasts.peek()].reverse().find((toast) => toast.kind !== 'error');
+  if (!newest) return void (readFrom = null);
+  const from = readFrom;
+  if (from?.at !== newest.at) return void (readFrom = { at: newest.at, top: scroller.scrollTop, left: scroller.scrollLeft });
+  const down = Math.abs(scroller.scrollTop - from.top) / Math.max(1, scroller.clientHeight);
+  const across = Math.abs(scroller.scrollLeft - from.left) / Math.max(1, scroller.clientWidth);
+  if (Math.max(down, across) < READ_ON_SHARE) return;
+  readFrom = null;
+  readOn();
+}
 if (typeof window !== 'undefined') {
+  document.addEventListener('scroll', scrolled, { capture: true, passive: true });
   window.addEventListener('pointerdown', (event) => void (pressStartedAt = event.timeStamp), true);
   window.addEventListener('click', stepOutside, true);
   window.addEventListener('keydown', stepOutside, true);

@@ -67,3 +67,16 @@ export function levelInMessage(message: string, levels: LevelConfig): Level | nu
   }
   return first?.id ?? null;
 }
+
+/**
+ * What the message line says once Undo has taken a change back (motion round 9, 2B: 42 of 66 readers): "casa: back to
+ * Unknown" when the level it went back to is known (`backTo`), else the message's word and state taken back, else the
+ * message itself. It stays until the reader's next step, with × and no button, so a second press finds nothing to undo
+ * again by mistake.
+ */
+export function undoneMessage(message: string, backTo?: string): string {
+  const said = wordAndState(message);
+  if (said && backTo) return `${said.word}: back to ${backTo}`;
+  if (said && said.joiner === ': ') return `${said.word}: ${said.state} taken back`;
+  return `Taken back: ${message}`;
+}

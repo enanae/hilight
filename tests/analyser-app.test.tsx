@@ -435,7 +435,8 @@ describe('converting words saved before the analyser', () => {
     await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
     await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledTimes(3));
     expect(vocabulary.level('ja', '開け')).toBe(1);
-    expect(toasts.value).toEqual([]);
+    // Nothing converted again: no new Undo (the line that said the first one was taken back may still be there).
+    expect(toasts.value.filter((toast) => toast.kind === 'undo')).toEqual([]);
   });
 
   it('Undo keeps a dictionary form the reader changed since', async () => {

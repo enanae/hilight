@@ -104,3 +104,47 @@ export async function onALaptopTheWordIsNotUnderTheMessageLine(ctx) {
   assert.ok(!overlaps(after.word, after.line), `"${after.text}" is not under the message line`);
   await page.close();
 }
+
+/**
+ * Motion round 9 (2B): Undo on the panel's message line takes the level back, and the line stays, saying what was
+ * taken back ("casa: back to Unknown"), with × and no Undo to press twice by mistake.
+ */
+export async function phoneUndoSaysWhatWasTakenBack(ctx) {
+  const page = await openAWord(ctx, { moveOn: false });
+  await markLearning(page);
+  const line = () => page.evaluate(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.replace(/\s+/g, ' ').trim() ?? null);
+  assert.match(await line(), /casa: Learning.*Undo casa/);
+  await page.clickButton('Undo casa', { within: '.hl-popup' });
+  await page.waitFor(() => /back to Unknown/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the line says what was taken back' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line .undo-button')), null, 'no Undo to press again');
+  // Its "Aa" mark now shows the level the word went back to.
+  assert.match(await line(), /^(Aa)?casa: back to Unknown$/);
+  await page.close();
+}
+
+/**
+ * Motion round 9 (edge cases of PR 515): a message on the page's line gives way once the reader reads on by half a
+ * screen, so on a phone held sideways it does not cover the lines being read until the next press, and an offer
+ * waiting behind it gets the line.
+ */
+export async function sidewaysPhoneMessageGivesWayWhenTheReaderReadsOn(ctx) {
+  const page = await ctx.newPage({ width: 740, height: 360 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await settle(page, 300);
+  // Mark known (the K key) says "… and N more: Known" on the page's line.
+  await page.key('k');
+  await page.waitFor(() => document.querySelector('.slip-area')?.children.length > 0, { message: 'a message on the line' });
+  await page.evaluate(() => {
+    const s = document.querySelector('.epub-scroller');
+    s.scrollBy(0, 20);
+  });
+  await settle(page, 200);
+  assert.ok(await page.evaluate(() => document.querySelector('.slip-area').children.length > 0), 'a small scroll is reading: the message stays');
+  await page.evaluate(() => {
+    const s = document.querySelector('.epub-scroller');
+    s.scrollBy(0, s.clientHeight * 0.6);
+  });
+  await page.waitFor(() => document.querySelector('.slip-area').children.length === 0, { message: 'reading on by half a screen puts the message away' });
+  await page.close();
+}
