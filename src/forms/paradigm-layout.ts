@@ -6,7 +6,7 @@
  * met in the book, so that met forms can wear their highlight and open their sentences.
  */
 import type { Paradigm } from './paradigms';
-import { gridCard, personRows, type CardSpec, type GridSpec, type KindGrids, type KindLayouts } from './layout-spec';
+import { articleGrid, gridCard, personRows, type CardSpec, type GridSpec, type KindGrids, type KindLayouts } from './layout-spec';
 import { MORE_GRIDS, MORE_LAYOUTS } from './more-layouts';
 
 export interface LaidCell {
@@ -74,7 +74,7 @@ function spanishNoun(paradigm: Paradigm): CardSpec {
 
 /** Per language, the grid of a noun or an adjective, shaped by the word itself (its gender, its feminine). */
 const GRIDS: Record<string, KindGrids> = {
-  es: { adj: spanishAdjective, noun: spanishNoun },
+  es: { adj: spanishAdjective, noun: spanishNoun, art: articleGrid },
   ...MORE_GRIDS,
 };
 

@@ -89,13 +89,6 @@ function changes(): Promise<IDBPDatabase<ChangeSchema>> {
   return changeDb;
 }
 
-/** Close the connection so the next call reopens it. For tests that replace the database. */
-export async function closeChangeDatabase(): Promise<void> {
-  const pending = changeDb;
-  changeDb = null;
-  (await pending?.catch(() => null))?.close();
-}
-
 let lastId = 0;
 function newId(now: number): string {
   lastId = Math.max(lastId + 1, now);

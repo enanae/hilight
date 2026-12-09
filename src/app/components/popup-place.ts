@@ -413,6 +413,31 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
   return { left: area.left, right: area.right, top, bottom };
 }
 
+/**
+ * How much taller the low panel's line would be with a definition of the most lines it shows (reading-screen.css clamps
+ * it at three): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
+ * keeps room for the tallest, so that a word with a long definition covers no text and moves none (VR1). Null when the
+ * line shows no definition (Show definition), which gives no line height to measure.
+ */
+export function lowDefinitionGrowth(el: HTMLElement): number | null {
+  const row = el.querySelector<HTMLElement>('.word-panel-low-row');
+  const gloss = row?.querySelector<HTMLElement>(':scope > .word-panel-low-gloss');
+  if (!row || !gloss) return null;
+  const most = parseInt(getComputedStyle(gloss).getPropertyValue('-webkit-line-clamp'), 10) || 3;
+  const range = document.createRange();
+  range.selectNodeContents(gloss);
+  const lines = Math.max(1, new Set([...range.getClientRects()].filter((r) => r.height > 0).map((r) => Math.round(r.top))).size);
+  if (lines >= most) return 0;
+  const glossBox = gloss.getBoundingClientRect();
+  const rowHeight = row.getBoundingClientRect().height;
+  // The definition grows down from where it starts, beside the word or under it; the row is a button's height at least.
+  const parts = [...row.children].map((child) => child.getBoundingClientRect()).filter((r) => r.height > 0);
+  const top = Math.min(...parts.map((r) => r.top));
+  const bottom = Math.max(...parts.map((r) => r.bottom), glossBox.top + (most * glossBox.height) / lines);
+  const full = Math.max(rowHeight, bottom - top);
+  return Math.max(0, full - rowHeight);
+}
+
 /** The height of the state line(s) among the controls, which come and go from word to word (a word's sheet keeps its height whether they are there or not). */
 export function stateHeight(el: HTMLElement): number {
   const controls = el.querySelector<HTMLElement>(':scope > .hl-popup-controls');

@@ -58,8 +58,16 @@ export async function chooseOnAPhone(ctx) {
   const options = await oneChooseCard(page, ctx);
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
-  assert.equal(await page.evaluate(() => document.querySelector('.practice-meaning').textContent), 'to speak');
+  // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
+  // side by side.
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), 'to speak');
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
+  const layout = await page.evaluate(() => ({
+    meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
+    tops: [...document.querySelectorAll('.practice-choice')].map((b) => Math.round(b.getBoundingClientRect().top)),
+  }));
+  assert.ok(layout.meaningUnder, 'the meaning under the sentence');
+  assert.equal(new Set(layout.tops).size, 1, `the three words side by side: ${layout.tops}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-reason')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 

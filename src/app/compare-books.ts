@@ -33,10 +33,6 @@ export function notStarted(book: ShelfBook): boolean {
 
 /** Each book's words by key with their counts, by an id ("shelf:<id>" or "starter:<file>"), once read. */
 const words = signal<ReadonlyMap<string, ReadonlyMap<string, number>>>(new Map());
-/** Whether a book's words are read already (without asking for them). */
-export function wordsReady(id: string): boolean {
-  return words.value.has(id);
-}
 
 /** Ids being read or waiting, in order; and those that could not be read. */
 const queue: { id: string; load: () => Promise<Book | null>; language: string }[] = [];

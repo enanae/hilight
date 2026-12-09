@@ -28,13 +28,6 @@ export function askToDeleteEverything(): void {
   location.reload();
 }
 
-/** Whether the start that is running follows "Delete everything". */
-export function deletedOnThisStart(): boolean {
-  return deleted;
-}
-
-let deleted = false;
-
 /** The local and session storage keys of the app: every one starts with "hilight". */
 function clearStoredValues(): void {
   for (const store of [localStorage, sessionStorage]) {
@@ -70,7 +63,6 @@ async function deleteEverythingNow(): Promise<void> {
 // On start: delete, at once for what is read at once (stored values), and the rest in order before it is opened.
 try {
   if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ASKED_KEY) === 'yes') {
-    deleted = true;
     sessionStorage.removeItem(ASKED_KEY);
     void deleteEverythingNow();
   }

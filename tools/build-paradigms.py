@@ -402,6 +402,38 @@ def is_personal(d):
     return bool(glosses) and PERSONAL_GLOSS.match(glosses[0]) is not None
 
 
+# ---- Articles (9 Dec) ------------------------------------------------------------------------------------------------
+# The commonest words of all: Spanish la, los, las are forms of el, German dem and des forms of der. One table per
+# article page, named by the page's word: gender and number in Romance languages, gender and case in German.
+ARTICLES = {
+    'es': ROMANCE_ADJ, 'fr': ROMANCE_ADJ, 'it': ROMANCE_ADJ, 'pt': ROMANCE_ADJ,
+    'de': grid('art', DE_CASES, DE_GENDERS),
+}
+# The articles are a closed set, and each grammar names them by one word: only those pages make a table. Wiktionary
+# also has pages for la, gli, lo, des... that list their own odd forms, which would make la a form of three words.
+ARTICLE_WORDS = {'es': {'el', 'un'}, 'fr': {'le', 'un'}, 'it': {'il', 'uno'}, 'pt': {'o', 'um'}, 'de': {'der', 'ein'}}
+
+
+def article_cells(code, d, norm):
+    """An article page's table, or None when the page has none (Italian un, a shortened uno)."""
+    cells = ARTICLES.get(code)
+    word = norm(d['word'])
+    if not cells or word not in ARTICLE_WORDS[code]: return None
+    forms = []
+    for f in d.get('forms', []):
+        tags = set(f.get('tags') or [])
+        form = norm(f.get('form') or '')
+        if form and usable(form) and not tags & SKIP_ALWAYS and not tags & PRONOUN_SKIP: forms.append((form, tags))
+    found = [cell.find(word, forms) for cell in cells]
+    if code == 'fr':
+        # French has one plural for both genders (les, des): Wiktionary tags it with both, or with neither.
+        names = [cell.name for cell in cells]
+        m, f = names.index('m.pl'), names.index('f.pl')
+        found[m] = found[m] or found[f]
+        found[f] = found[f] or found[m]
+    return found if sum(1 for c, cell in zip(found, cells) if c is not None and cell.needs is not None) >= 2 else None
+
+
 def script(text):
     """The script of a word's first letter, as Unicode names it (LATIN, CYRILLIC)."""
     return unicodedata.name(text[0], '').split(' ')[0]
@@ -616,12 +648,16 @@ def main():
     lang = LANGS[code]
     kinds = lang.kinds
     norm = normaliser(lang)
-    entries, senses, pronouns = {}, {}, {}
+    entries, senses, pronouns, articles = {}, {}, {}, {}
     for line in sys.stdin:
         try: d = json.loads(line)
         except ValueError: continue
         kind = d.get('pos')
         if code == 'ko' and kind == 'adj': kind = 'verb'  # Korean adjectives conjugate as verbs do
+        if kind == 'article':
+            found = article_cells(code, d, norm) if d.get('word') else None
+            if found: articles.setdefault(norm(d['word']), found)
+            continue
         if kind == 'pron':
             if d.get('word'):
                 for lemma, cells in pronoun_rows(code, d, norm): pronouns.setdefault(lemma, cells)
@@ -653,6 +689,8 @@ def main():
     if code not in ('es', 'ko'): entries = main_kinds(entries, senses, lang.min_senses)
     for lemma, cells in pronouns.items(): entries[(lemma, 'pron')] = (cells, None)
     if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else PRONOUNS[code]}
+    for word, cells in articles.items(): entries[(word, 'art')] = (cells, None)
+    if articles: kinds = {**kinds, 'art': ARTICLES[code]}
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]
     for (word, kind), (cells, gender) in sorted(entries.items()):
         out.append(f'{word}\t{kind}\t' + ' '.join(encode(c, word) for c in cells) + (f'\t{gender}' if gender else ''))

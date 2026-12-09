@@ -45,6 +45,20 @@ describe('layParadigm (story VT15)', () => {
     expect(layParadigm('de', er, () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.label)).toEqual(['nominative', 'accusative', 'dative', 'genitive']);
   });
 
+  it('lays an article out as a grid of gender and number (Spanish el), and German der as a column of cases per gender', () => {
+    const el: Paradigm = { word: 'el', kind: 'art', cells: new Map([['m.sg', 'el'], ['f.sg', 'la'], ['m.pl', 'los'], ['f.pl', 'las']]) };
+    const card = layParadigm('es', el, () => 0)!.groups[0]!.cards[0]!;
+    expect(card.title).toBe('Article');
+    expect(card.cells.map((c) => c.form)).toEqual(['el', 'la', 'los', 'las']);
+    const der: Paradigm = { word: 'der', kind: 'art', cells: new Map([['art.nom.m', 'der'], ['art.dat.m', 'dem'], ['art.dat.f', 'der']]) };
+    const groups = layParadigm('de', der, () => 0)!.groups;
+    expect(groups.map((g) => g.name)).toEqual(['der', 'die']);
+    expect(groups[0]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([
+      ['nominative', 'der'],
+      ['dative', 'dem'],
+    ]);
+  });
+
   it('lays an adjective out as a grid, gender across the top and number down the side', () => {
     const chico: Paradigm = {
       word: 'chico',

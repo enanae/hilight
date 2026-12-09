@@ -239,3 +239,29 @@ export async function separableVerbOpensAsTheJoinedVerb(ctx) {
   assert.deepEqual(await keyOf('wartet'), ['wartet'], 'wartet keeps its own key: "auf den Bus" is a preposition with its noun');
   assert.equal(await page.evaluate(() => window.__dict.words.has('aufwarten')), false, 'aufwarten is never asked for');
 }
+
+/**
+ * Waiting (motion round 8): a slow definition's "Looking up…" shows only after 0.4 s, so a quick answer flashes nothing,
+ * and the definition that ends a wait the reader saw comes in with .hl-arrived (a fade, off with reduced motion).
+ */
+export async function aSlowDefinitionSaysLookingUpOnlyAfterAMoment(ctx) {
+  const page = await openPage(ctx);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => (window.__dict.delayMs = 1500));
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(casa.x, casa.y);
+  const early = await page.waitFor(
+    () => {
+      const gloss = window.__e2e.popup()?.querySelector('.word-panel-low-gloss');
+      return gloss && { text: gloss.textContent, opacity: getComputedStyle(gloss).opacity, delay: getComputedStyle(gloss).animationDelay };
+    },
+    { message: 'the low line' },
+  );
+  assert.equal(early.text, 'Looking up…');
+  assert.equal(early.opacity, '0', 'not shown at first');
+  assert.equal(early.delay, '0.4s', 'it waits --wait-shown before it shows');
+  await page.waitFor(() => getComputedStyle(window.__e2e.popup().querySelector('.word-panel-low-gloss')).opacity === '1', { message: '"Looking up…" shows after a moment' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent !== 'Looking up…', { message: 'the definition', timeout: 10_000 });
+  assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-gloss').classList.contains('hl-arrived')), 'the definition ends the seen wait with a fade');
+  await page.close();
+}

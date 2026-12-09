@@ -12,7 +12,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { familyOf, parseFamilies } from '../src/families/families';
+import { familyOf, lettersFamily, parseFamilies } from '../src/families/families';
+import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { familyParts } from '../src/families/word-parts';
 import { wordChoices } from '../src/families/word-choice';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
@@ -45,6 +46,8 @@ function table(language: string): ParadigmTable | null {
 type Way = 'word' | 'form' | 'part' | 'none';
 
 function wayOf(data: ReturnType<typeof parseFamilies>, paradigms: ParadigmTable | null, word: string, language: string): Way {
+  // Arabic as the Family tab finds it: the word, else the forms with its article, pronoun or particle taken off.
+  if (data.kind === 'letters') return lettersFamily(data, word, null, fallbackForms(language, word)) ? 'form' : familyOf(data, word) ? 'word' : 'none';
   if (familyOf(data, word)) return 'word';
   const lemmas = paradigms?.lemmasOf(word) ?? [];
   if (wordChoices(data, word, lemmas).length > 0) return 'form';

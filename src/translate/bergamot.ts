@@ -66,12 +66,6 @@ interface Engine {
 }
 let engine: Engine | null = null;
 let nextId = 1;
-/** Bytes of WASM memory the engine reported last; for measuring. */
-let memoryBytes = 0;
-
-export function engineMemoryBytes(): number {
-  return memoryBytes;
-}
 
 function stopEngine(): void {
   if (!engine) return;
@@ -97,12 +91,10 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
   worker.onerror = (event) => fail(new Error(event.message || 'The translation engine failed'));
   worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
     if (data.type === 'started') {
-      memoryBytes = data.memoryBytes;
       started?.resolve();
       return;
     }
     if (data.type === 'translated') {
-      memoryBytes = data.memoryBytes;
       waiting.get(data.id)?.resolve(data.text);
       waiting.delete(data.id);
     } else if (data.id === null) {

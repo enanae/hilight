@@ -182,8 +182,5 @@ export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number)
   );
 }
 
-/** The share of the pages ahead at the Known level (story RK4: "known" means the Known level). */
-export const knownLevelThere = (r: Readiness): number => (r.total === 0 ? 0 : r.known / r.total);
-
 /** A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. */
 export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize } | null>(null);

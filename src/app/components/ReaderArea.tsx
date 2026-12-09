@@ -25,12 +25,6 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
   start: 'Finding where the story starts',
   mark: 'Marking the words you know',
 };
-/** Over a book already on screen, the step in a word or two beside the spinner. */
-const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
-  unpack: 'Opening the book…',
-  start: 'Finding where the story starts…',
-  mark: 'Marking the words you know…',
-};
 /** How far the bar is along at each step. */
 const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
 const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'from the starter books' };
@@ -115,8 +109,9 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 }
 
 /**
- * What the page shows while it waits. While a section or a book loads, the page on screen dims and a
- * spinner with the step shows, both after 200 ms (style.css), so that a short wait shows none.
+ * What the page shows while it waits. While a section or a book loads over a page already shown, the page is not
+ * dimmed (it glared in dark rooms, motion round 8, 1C): it only stops taking taps, and the footline says what is
+ * opening, with a small turning circle, after 200 ms (WaitLine in Footline.tsx), so that a short wait shows none.
  * With no book on screen yet (the last book being restored), the book's title and the step show from
  * the start, in place of the text. While a long section's words are marked after it is shown, a line
  * at the top fills, also only after 200 ms.
@@ -131,14 +126,8 @@ function Waiting() {
     <>
       {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy). */}
       <div class={`hl-loading-overlay${loading ? ' visible' : ''}${first ? ' first' : ''}`} aria-live="polite" data-hl-busy={loading || marking ? '' : undefined}>
-        {first ? (
-          <OpeningPage open={open} />
-        ) : (
-          <>
-            <div class="hl-loading-spinner" aria-hidden="true" />
-            {open && <p class="hl-loading-step">{OPENING_STEP_SHORT[open.step]}</p>}
-          </>
-        )}
+        {/* Over a page already shown nothing is drawn here: the footline says what is opening (motion round 8, 1C). */}
+        {first && <OpeningPage open={open} />}
       </div>
       {marking && (
         <div class="hl-marking" role="progressbar" aria-label={MARKING_WORDS} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((reader.markProgress?.value ?? 0) * 100)}>
