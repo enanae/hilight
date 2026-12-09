@@ -121,3 +121,49 @@
 .place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
   background: var(--fill-strong);
 }
+
+/* === Folding: the tab words step back while the reader scrolls down into the content (fold-tab-labels.ts) ===
+   Style guide 2.13, design guidelines 16. The words fade and their room closes; the icons stay, and so does the
+   chosen tab's pill, so the reader still sees where they are. Scrolling up, or reaching the top, brings the words back.
+   The word stays in the page for screen readers: it is only drawn away. Only the tab row's own height changes, inside
+   its place: nothing above the book, so the book is not laid out again (drag-lag rules). */
+.place-tab-label,
+.vt-kind-label {
+  max-height: 2.5em;
+  transition:
+    opacity var(--dur-fast) var(--ease-arrive),
+    max-height var(--dur-panel) var(--ease-arrive),
+    max-width var(--dur-panel) var(--ease-arrive);
+}
+.place-tabs:not(.place-tabs-sideways) > .place-tab {
+  height: 60px;
+  transition: height var(--dur-panel) var(--ease-arrive), gap var(--dur-panel) var(--ease-arrive), background-color var(--dur-fast), --hover-wash var(--dur-fast);
+}
+.place-tabs[data-folded]:not(.place-tabs-sideways) {
+  grid-auto-rows: auto;
+}
+.place-tabs[data-folded]:not(.place-tabs-sideways) > .place-tab {
+  height: 40px;
+  gap: 0;
+}
+.place-tabs[data-folded] :is(.place-tab-label, .vt-kind-label) {
+  max-height: 0;
+  opacity: 0;
+}
+/* Sideways (Vocabulary's Words / Phrases): the word's width closes, and the pill comes round the icon alone. */
+.vt-kind-label {
+  max-width: 8em;
+  /* Closed, the word is drawn inside its own box only: its letters would still count as width beyond it. */
+  overflow: hidden;
+}
+.place-tabs-sideways > .place-tab {
+  transition: gap var(--dur-panel) var(--ease-arrive), padding var(--dur-panel) var(--ease-arrive), background-color var(--dur-fast), --hover-wash var(--dur-fast);
+}
+.place-tabs-sideways[data-folded] .vt-kind-label {
+  max-width: 0;
+  max-height: none;
+}
+.place-tabs-sideways[data-folded] > .place-tab {
+  gap: 0;
+  padding-inline: 8px;
+}

@@ -50,6 +50,7 @@ import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
 import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
+import { foldTabLabelsOnScroll } from './app/fold-tab-labels';
 import { watchReading } from './app/reading-tracker';
 import { watchReadPast } from './app/read-past';
 import { watchStoryEdges } from './app/story-range';
@@ -59,6 +60,7 @@ import { saveWhenLeaving } from './app/save-when-leaving';
 
 startTheme();
 startPressFeedback();
+foldTabLabelsOnScroll();
 keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
