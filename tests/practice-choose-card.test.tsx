@@ -43,9 +43,15 @@ const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practic
 const sentence = () => document.querySelector('.practice-sentence')!;
 
 describe('the Choose card', () => {
-  it('asks with the definition and a blank, and offers three words in the book\'s language', () => {
+  it('asks with the sentence and its gap, the definition small under it, and offers three words in the book\'s language', () => {
     choose();
-    expect(document.querySelector('.practice-meaning')?.textContent).toBe('to speak');
+    // The sentence with its gap leads; the meaning follows it, small (R21 C): never a meaning heading as at Produce.
+    expect(document.querySelector('.practice-meaning')).toBeNull();
+    const meaning = document.querySelector('.practice-choose-meaning')!;
+    expect(meaning.textContent).toBe('to speak');
+    expect(sentence().compareDocumentPosition(meaning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The three words side by side, unlike Recognise's three meanings.
+    expect(document.querySelector('.practice-choices')!.classList.contains('practice-choice-words')).toBe(true);
     expect(sentence().querySelector('.practice-blank')).toBeTruthy();
     expect(sentence().textContent).not.toContain('hablaba');
     expect(choices().map((c) => c.querySelector('.practice-choice-text')!.textContent)).toEqual(['vivía', 'hablaba', 'miraba']);
@@ -87,10 +93,38 @@ describe('the Choose card', () => {
     expect(practiceAnswerHidden.value).toBe(false);
   });
 
-  it('waits on grey bars while its words are looked for, with the book already blurred', () => {
+  it('waits on a grey sentence with its gap while its words are looked for, with the book already blurred', () => {
     choose(() => {}, null);
-    expect(document.querySelector('.practice-card .hl-placeholder')).toBeTruthy();
+    expect(document.querySelector('.practice-card .hl-placeholder .practice-blank')).toBeTruthy();
+    expect(document.querySelector('.practice-choose-meaning')?.textContent).toBe('to speak');
     expect(choices()).toHaveLength(0);
+    expect(practiceAnswerHidden.value).toBe(true);
+  });
+
+  it('while the word is still looked up, waits as a Choose card and never shows the word it asks for (R21 C)', () => {
+    render(
+      <WordCard
+        lang="es"
+        word="hablar"
+        level={1}
+        step={CHOOSE}
+        result={null}
+        choices={null}
+        right={null}
+        choose={null}
+        findSentence={() => CARD.sentence}
+        languageName="Spanish"
+        labelled={false}
+        onAnswer={() => {}}
+        onShown={() => {}}
+        onSkip={() => {}}
+        onRetry={() => {}}
+      />,
+    );
+    expect(document.querySelector('.practice-word')).toBeNull();
+    expect(document.querySelector('.practice-card')!.textContent).not.toContain('hablar');
+    expect(document.querySelector('.practice-card .hl-placeholder .practice-blank')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show the definition' })).toBeNull();
     expect(practiceAnswerHidden.value).toBe(true);
   });
 

@@ -161,7 +161,7 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
       <ReasonLine reason={picked === null ? kind.reason : null} />
       {/* The answers in the bottom band, in the thumb's reach just above Next (shared parts SP5, drawing 13). */}
       <div class="practice-actions practice-actions-choices">
-        <div class="practice-choices" role="group" aria-label={kind.question}>
+        <div class={`practice-choices${kind.lang ? ' practice-choice-words' : ''}`} role="group" aria-label={kind.question}>
           {choices.map((choice, i) => (
             <button
               key={choice}
@@ -316,18 +316,22 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
+  // A Choose card always looks like one (R21 C): the sentence with its gap leads, the meaning small under it, and the
+  // three answers are words side by side, never the meanings' full-width rows of Recognise. While the word is still
+  // looked up it waits with the gap, never showing the word it asks for.
+  if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
-    // The meaning is the question, as at Produce; the right word drops into the blank once a word is picked.
-    const heading = <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
+    // The right word drops into the gap once a word is picked.
+    const meaning = <p class="practice-choose-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
     const choose = props.choose ?? null;
-    if (!choose || !props.choices || !props.right) return <ChooseWaiting>{label}{heading}</ChooseWaiting>;
+    if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
       <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
-            {heading}
             <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
+            {meaning}
           </>
         )}
       </PickCard>
@@ -381,13 +385,22 @@ export function WordCard(props: WordCardProps): JSX.Element {
   );
 }
 
-/** A Choose card while its sentence and words are looked for: the card's head over grey bars, the book already blurred. */
-function ChooseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
+/**
+ * A Choose card while its sentence and words are looked for: a grey sentence with the gap already in it, and the
+ * meaning under it once known; the book beside it already blurred.
+ */
+function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; children: ComponentChildren }): JSX.Element {
   useHidesAnswer(true);
   return (
     <div class="practice-card">
       {children}
-      <CardPlaceholder />
+      <p class="practice-sentence practice-choose-waiting hl-placeholder">
+        <span class="visually-hidden">Looking up…</span>
+        <span aria-hidden="true">
+          <span class="hl-ph-line" style={{ width: '34%' }} /> <span class="practice-blank" /> <span class="hl-ph-line" style={{ width: '28%' }} />
+        </span>
+      </p>
+      {meaning}
     </div>
   );
 }
