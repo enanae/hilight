@@ -68,7 +68,7 @@ export async function chooseOnAPhone(ctx) {
   }));
   assert.ok(layout.meaningUnder, 'the meaning under the sentence');
   assert.equal(new Set(layout.tops).size, 1, `the three words side by side: ${layout.tops}`);
-  assert.equal(await page.evaluate(() => document.querySelector('.practice-reason')?.textContent), 'Choose a word first');
+  assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 
   // A wrong pick: struck through, at full strength (F3); the right word gets the tick and drops into the sentence.

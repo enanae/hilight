@@ -5,6 +5,7 @@
  * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
  */
 import { PlacedMessage } from './PlacedMessage';
+import { ReasonLine } from './ReasonLine';
 import { useBookScan, type Scan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
@@ -1052,9 +1053,12 @@ export function VocabPanel(): JSX.Element {
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>
           {chosen ? (
-            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
-              Give them a level…
-            </button>
+            <>
+              <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
+              <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+                Give them a level…
+              </button>
+            </>
           ) : (
           <LevelFilter
             config={config}

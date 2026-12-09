@@ -6,15 +6,17 @@
  *   first page itself, so nothing differs from what the reader picked.
  * - A beginner's first chapter end has nothing to look over before anything is marked (Mark the rest is not offered
  *   to a reader new to the language), so it shows no empty sheet and no "Hide what you marked".
+ * - "Open the book" waits for an answer and says why on the line above it, as every greyed-out main button does.
+ * - The start page's pinned band fades the page out above it, as every pinned band does, instead of cutting it off.
  * - Practice opens on the warm-up for the next pages only when it has at least 3 words; after three first marks the
  *   reader is offered all three.
  */
 import assert from 'node:assert/strict';
-import { answerSetup, startFromTitlePage } from './lib/before-reading.mjs';
+import { answerSetup, setupButton, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
-async function firstBook(ctx) {
+async function firstBook(ctx, checks = null) {
   const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
@@ -23,6 +25,7 @@ async function firstBook(ctx) {
   await page.evaluate(() => [...document.querySelectorAll('.ink-menu button, .ink-menu [role^=menuitem]')].find((x) => x.textContent.trim().startsWith('Spanish')).click());
   await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]')?.textContent.includes('Spanish'), { message: 'Spanish chosen' });
   await page.clickButton('Start with this book', { partial: true });
+  if (checks) await checks(page);
   await answerSetup(page, 'New to');
   await startFromTitlePage(page);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the first chapter' });
@@ -33,6 +36,32 @@ const chapterEnd = () => {
   const end = window.__e2e.root().querySelector('.hl-chapter-end');
   return end && { text: end.textContent, toggle: end.querySelector('.hl-end-toggle')?.textContent.trim() ?? null, open: end.querySelector('.hl-end-open')?.getBoundingClientRect().height ?? 0 };
 };
+
+export async function phoneOpenTheBookSaysWhyItWaits(ctx) {
+  await firstBook(ctx, async (page) => {
+    await waitForSetup(page);
+    const reason = () => document.querySelector('dialog.before-page[open] .reason-line')?.textContent ?? null;
+    assert.equal(await page.evaluate(reason), 'Choose how much Spanish you know first', 'the reason under a greyed Open the book');
+    assert.equal((await setupButton(page, 'Open the book')).disabled, true);
+    const answer = await setupButton(page, 'New to');
+    await page.click(answer.x, answer.y);
+    await page.waitFor(() => document.querySelector('dialog.before-page[open] .reason-line')?.textContent === '', { message: 'no reason once it can be pressed' });
+  });
+}
+
+export async function phoneStartPageBandFadesThePageUnderIt(ctx) {
+  const page = await ctx.newPage({ firstVisit: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-band'), { message: 'the band' });
+  const fade = await page.evaluate(() => {
+    const band = document.querySelector('.start-band');
+    const before = getComputedStyle(band, '::before');
+    return { position: getComputedStyle(band).position, image: before.backgroundImage, height: parseFloat(before.height) };
+  });
+  assert.equal(fade.position, 'sticky');
+  assert.match(fade.image, /linear-gradient/, 'the page fades out above the band');
+  assert.ok(fade.height >= 12, `a fade of ${fade.height} px`);
+}
 
 export async function phoneFreeBookOpensWithNoSkippedLineAndAnEmptyChapterEndOffersNothing(ctx) {
   const page = await firstBook(ctx);

@@ -42,7 +42,7 @@ import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { standsFor } from '../../../vocab/stands-for';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
-import { ReasonLine } from './ReasonLine';
+import { ReasonLine } from '../ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';

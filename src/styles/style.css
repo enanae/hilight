@@ -3167,3 +3167,14 @@ kbd,
   color: var(--text-muted);
   font-weight: 400;
 }
+
+/* Why a greyed-out main button waits (round B, S4; ReasonLine.tsx): one short line just above it, the same in every
+   place. The line keeps its room when there is nothing to say, so the button never moves. */
+.reason-line {
+  min-height: calc(var(--text-sm) * 1.4);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
