@@ -94,3 +94,50 @@
   background-color: transparent;
   color: inherit;
 }
+
+/* The book's chapters above a Known bar, and the lens from the part the bar counts (ChapterStrip.tsx, R21 B): the
+   mockup's 7 px segments 2 px apart, read ones filled, the counted one lit in ink with a ring; a 16 px lens in a faint
+   ink, widening down to the bar. Ink is the text's own colour, so it holds on a chosen ink card too. */
+.chapter-strip {
+  --strip-gap: 2px;
+  display: block;
+  margin-top: 8px;
+}
+.chapter-strip[data-many] {
+  --strip-gap: 1px;
+}
+/* Past 80 chapters the gaps would take the width: the segments touch, read ones still darker. */
+.chapter-strip[data-many='very'] {
+  --strip-gap: 0px;
+}
+.chapter-strip[data-many='very'] .chapter-strip-row > i {
+  border-radius: 0;
+}
+.chapter-strip-row {
+  display: flex;
+  gap: var(--strip-gap);
+  height: 7px;
+}
+.chapter-strip-row > i {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.chapter-strip-row > i[data-read] {
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+.chapter-strip-row > i[data-lit] {
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.chapter-strip-lens {
+  display: block;
+  height: 16px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+/* The bar hangs right under the lens. */
+.chapter-strip + .known-share-bar,
+.chapter-strip + .vt-share-track {
+  margin-top: 0;
+}

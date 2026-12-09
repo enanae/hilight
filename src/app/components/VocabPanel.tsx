@@ -68,6 +68,7 @@ import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookStart } from '../book-words';
 import { KnownTextShare } from './vocab/KnownTextShare';
+import { stripOf } from '../chapter-strip';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
@@ -1100,7 +1101,7 @@ function unitOf(n: number, phrases: boolean): string {
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
   const start = openBookStart();
   return (
-    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }}>
+    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }} strip={stripOf(book, null)}>
       {book && <KnownNote book={book} />}
     </KnownTextShare>
   );

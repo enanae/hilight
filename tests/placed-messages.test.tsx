@@ -69,7 +69,8 @@ describe('a message in the place it is about (round A, MA4)', () => {
     // Words read past (R19 Q4) are marked on the page itself, with no card or row of their own: a toast.
     // A word's level set by a click (R21 design A) gets the one message line above its bar: in the book, and on a
     // Vocabulary row's word, where the line sits above the list's band.
-    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx', 'app/read-past.ts', 'app/components/vocab/PanelWord.tsx']);
+    // Practice's "Move all up a level" (R21 D) is said in the same message line above Practice's band, named with its count.
+    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx', 'app/read-past.ts', 'app/components/vocab/PanelWord.tsx', 'app/components/practice/SessionEnd.tsx']);
     expect(callers.filter((file) => !known.has(file))).toEqual([]);
   });
 });

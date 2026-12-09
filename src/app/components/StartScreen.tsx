@@ -8,7 +8,8 @@ import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare } from '../shelf';
+import { removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { ChapterStrip } from './ChapterStrip';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
 import { currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
@@ -364,7 +365,11 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {howFar(book)}
             {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
-          {placeKnown(book) && (
+          {placeKnown(book) && shelfStrip(book) ? (
+            <span class="start-strip">
+              <ChapterStrip strip={shelfStrip(book)!} lens={false} />
+            </span>
+          ) : placeKnown(book) && (
             <span class="start-progress-bar" aria-hidden="true">
               <span style={{ width: `${shelfFinished(book) ? 100 : percentOf(shelfShare(book) ?? 0)}%` }} />
             </span>
