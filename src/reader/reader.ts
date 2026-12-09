@@ -32,7 +32,7 @@ import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
-import { layOutUpTo } from './late-layout';
+import { layOutAhead, layOutSome, layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { markPlace } from './place-mark';
@@ -362,6 +362,8 @@ const MEASURED_SCREENS = 2;
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
 const PUT_BACK_CHARS = 15_000;
+/** Characters of text of a long section's far paragraphs laid out each frame once its words are marked (late-layout.ts). */
+const LAY_OUT_CHARS = 8_000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
 const COLLECT_STEP = 2000;
 
@@ -738,6 +740,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
       setDefaultDirection(view.content, language);
+      stopLayingOutAhead();
       if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
@@ -745,6 +748,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
       // Set before the marking starts, which counts the words once every block is back (see markWords).
       puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
+      if (view.content.dataset.hlLong !== undefined) stopLayingOutAhead = layOutAhead(view.content, mounted.scroller, () => vertical.value);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
       const atOnce = marksAtOnce();
@@ -765,6 +769,19 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       pages?.measure();
     }
     updateProgress();
+  }
+
+  /** Stops laying out a long section's paragraphs as they come near the screen (late-layout.ts layOutAhead). */
+  let stopLayingOutAhead = (): void => {};
+
+  /** Lay out the rest of a long section's far paragraphs a slice a frame, so none is drawn late on a fast scroll (late-layout.ts). */
+  async function layOutRest(token: number): Promise<void> {
+    let more = true;
+    while (more) {
+      await drawFrame();
+      if (token !== navigation || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
+      more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
+    }
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -930,6 +947,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       markProgress.value = 1;
       divide();
     });
+    // Its words are wrapped now, so a paragraph laid out from here on is laid out once.
+    void layOutRest(navigation);
   }
 
   /** Finish the marking and the repaint now, in one piece, for a caller that needs every word. */
@@ -1475,6 +1494,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         stopChunks?.();
         releasePlace?.();
         stopMarking();
+        stopLayingOutAhead();
         start.remove();
         end.remove();
         view.clear();
