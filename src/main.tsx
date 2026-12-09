@@ -8,6 +8,7 @@ import './styles/panel-tap-hint.css';
 import './styles/known-share.css';
 import './styles/reading-screen.css';
 import './styles/start-screen.css';
+import './styles/pinned-band.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sort.css';
@@ -31,6 +32,8 @@ import { expectLastBook } from './app/opening';
 import { vocabulary } from './vocab/vocabulary';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
+// The arrow keys in every pick-one row.
+import './app/pick-one-keys';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
 // A note follows a dictionary form given by hand.

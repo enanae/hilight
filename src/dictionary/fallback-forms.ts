@@ -12,6 +12,25 @@ const MIN_ARABIC_STEM = 3;
 
 /** The conjunctions و and ف written onto the word. */
 const ARABIC_CONJUNCTION = /^[وف]/;
+/** A first و or ف and the marks printed on it. */
+const FIRST_WAW_OR_FA = /^[وف]([\u064B-\u0652\u0670]*)/u;
+/** The fatha: the conjunctions are always وَ and فَ. */
+const FATHA = '\u064E';
+
+/**
+ * The word without its marks and without a conjunction و or ف written onto it. A printed word shows whether its first
+ * و or ف is one: the conjunctions carry a fatha (وَ, فَ), so one with another vowel is the word's own first letter
+ * (R23 youssef-4: فِيلٌ "elephant" was looked up as يل, and Vocabulary's search for فيل found "يل"). An unvowelled
+ * word cannot tell, and loses it.
+ */
+function withoutConjunction(word: string): string {
+  const printed = word.normalize('NFC');
+  const bare = printed.replace(ARABIC_MARKS, '');
+  const first = FIRST_WAW_OR_FA.exec(printed);
+  if (!first) return bare;
+  const marks = first[1] ?? '';
+  return marks === '' || marks.includes(FATHA) ? bare.replace(ARABIC_CONJUNCTION, '') : bare;
+}
 /** The article ال, alone or after one of the particles و ب ف ك; ل followed by ال is written لل. */
 const ARABIC_ARTICLE = /^(?:[وبفك]?ال|لل)/;
 /** A preposition written onto a word without the article (بِبُطْءٍ, لِنَفْسِي, كَطِفْلٍ), or the future's سَ before a verb's present (سَأَقْرَأُ). */
@@ -93,7 +112,7 @@ function withoutBack(word: string, doubledYa = false): string[] {
 function arabicForms(word: string): string[] {
   const doubledYa = DOUBLED_YA_END.test(word.normalize('NFC'));
   const bare = word.replace(ARABIC_MARKS, '');
-  const unjoined = bare.replace(ARABIC_CONJUNCTION, '');
+  const unjoined = withoutConjunction(word);
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
   const front = withoutFront(base);
   const forms = [bare, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
@@ -105,7 +124,7 @@ function arabicForms(word: string): string[] {
  * the present and ends in -u, which tells it from a past written with the same letters (سَأَقْرَأُ, see arabic-vowels.ts).
  */
 export function arabicAfterFuture(word: string, form: string): boolean {
-  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  const unjoined = withoutConjunction(word);
   return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
 }
 
@@ -114,7 +133,7 @@ export function arabicAfterFuture(word: string, form: string): boolean {
  * جدة. "My" is written onto nouns and prepositions only, so the form's page is read without its verbs.
  */
 export function arabicWithMy(word: string, form: string): boolean {
-  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  const unjoined = withoutConjunction(word);
   return [unjoined, withoutFront(unjoined)].some((base) => {
     if (!base.endsWith('ي')) return false;
     const stem = base.slice(0, -1);

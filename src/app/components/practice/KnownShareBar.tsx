@@ -5,7 +5,8 @@
  * reader's middle levels as "Aa" samples, each in its own look, and "83%", the share with those words got right too.
  * The samples are the key, so no sentence: Hana and Lucía read "with the Learning, Seen before, Familiar and Almost
  * known words you got right" three times (R21 hana-16). The words stay for screen readers. Never "+3%": 8 of 8
- * readers read a plus as a gain.
+ * readers read a plus as a gain. A pointer resting on a total shows its words as the browser's own tooltip (details when
+ * asked, guideline 4): new readers on a laptop asked what "Aa 16%" counts (first-hour walk, 9 Dec).
  */
 import type { JSX } from 'preact';
 import type { Readiness } from '../../../practice/ahead';
@@ -41,13 +42,13 @@ export function KnownShareBar({ readiness, strip = null }: Props): JSX.Element {
         {names && <i data-level={middleLevel} style={{ width: `${(withMiddle - known) * 100}%` }} />}
       </div>
       <ul class="known-share-key">
-        <li class="known-share-known">
+        <li class="known-share-known" title={`${percentText(known)} ${levelName(config, KNOWN)}`}>
           <Sample level={KNOWN} />
           <b>{percentText(known)}</b>
           <span class="known-share-said"> {levelName(config, KNOWN)}</span>
         </li>
         {names && (
-          <li class="known-share-middle">
+          <li class="known-share-middle" title={`${percentText(withMiddle)} with the ${names} words you got right`}>
             {middle.map((level) => (
               <Sample key={level.id} level={level.id} />
             ))}

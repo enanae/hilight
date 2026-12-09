@@ -156,14 +156,15 @@ input[type='range'] {
    at least 4:1 against each background. Rules that remove the outline on
    :focus are outranked by the second selector list. */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  /* Off the control, with the page between: never on its edge, where a chosen option draws its line (theme-tokens.css). */
+  outline-offset: var(--focus-gap);
 }
 
 .input-full:focus-visible,
 .word-fix-input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 
 /* The ring shows only after a key press (round B, S3). When a tap or a click was last, focus that the app moves (to
@@ -491,7 +492,7 @@ input[type='range'] {
 /* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
    less the footline it lies over, so that the panel opens over empty paper and no text moves. The columns end 16 px
    above it, past their own 32 px ends (book-theme.css). */
-@media (max-width: 599px) {
+@media (max-width: 600px) {
   .epub-scroller[data-writing='vertical-rl'] {
     bottom: max(0px, var(--hl-low-panel, 206px) - var(--hl-foot-h) - 16px);
   }
@@ -529,7 +530,7 @@ input[type='range'] {
 /* On a computer (story VR11): a two-page spread of about 20 columns in the middle of the window, with margins at
    both sides for the page buttons, turning to the left as on a phone. A column is the book's size times its leading
    (2, book-theme.css). */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .epub-scroller[data-writing='vertical-rl'] {
     --hl-block: calc(20 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
     left: max(88px, (100% - var(--hl-block)) / 2);
@@ -1160,8 +1161,8 @@ input[type='range'] {
   cursor: default;
 }
 .tick-box:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 /* Forced colours draw no shadows: give the box its edge back. */
 @media (forced-colors: active) {
@@ -1461,7 +1462,7 @@ kbd,
 }
 /* On a computer Help opens as a page, the window's size, not a box over a darkened page (rule B7, CS12); its text keeps
    the 37.5rem column, in the middle. */
-@media (min-width: 601px) {
+@media (min-width: 600.02px) {
   .modal.help-content {
     width: 100%;
     max-width: none;
@@ -2361,8 +2362,8 @@ kbd,
   border-color: var(--focus-ring);
 }
 .hl-note-input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 .hl-note-actions {
   display: flex;
@@ -3165,4 +3166,15 @@ kbd,
   line-height: 1.35;
   color: var(--text-muted);
   font-weight: 400;
+}
+
+/* Why a greyed-out main button waits (round B, S4; ReasonLine.tsx): one short line just above it, the same in every
+   place. The line keeps its room when there is nothing to say, so the button never moves. */
+.reason-line {
+  min-height: calc(var(--text-sm) * 1.4);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
 }

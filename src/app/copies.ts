@@ -23,6 +23,15 @@ export function openCopies(): void {
   modal.value = 'copies';
 }
 
+/** A change in Recent changes to show with its words, brought into view as the place opens; null for none. */
+export const changeShown = signal<string | null>(null);
+
+/** Open Backups at a change in Recent changes, with its words listed (R23 nina-3). */
+export function openChange(id: string): void {
+  changeShown.value = id;
+  modal.value = 'copies';
+}
+
 /** Show what opening the copy would do, in the place, and wait for the reader's answer. */
 export function askInCopies(preview: CopyPreview): Promise<CopyAnswer | null> {
   copyQuestion.peek()?.answer(null);

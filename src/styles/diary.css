@@ -35,8 +35,8 @@
   outline: none;
 }
 .diary-search:focus-within {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 .diary-scope {
   margin-bottom: var(--space-4);
@@ -262,7 +262,7 @@
 .last-time .diary-ornament {
   margin-top: var(--space-5);
 }
-@media (min-width: 601px) {
+@media (min-width: 600.02px) {
   .last-time {
     inset-inline: max(0px, calc((100% - 37.5rem) / 2));
     border: 1px solid var(--border);
@@ -339,4 +339,11 @@
   font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--text-muted);
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.diary-search {
+  border-color: transparent;
+  background-color: var(--fill);
 }

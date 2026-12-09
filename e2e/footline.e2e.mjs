@@ -160,7 +160,18 @@ export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
   const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
+  // Measured on a settled page with no message line of the app's own: under load the book was still being marked, or
+  // its "Opened at …" line came up between the two turns, and one turn went shorter for a reason of its own.
+  const quiet = async () => {
+    await page.waitFor(() => !window.__e2e.busy(), { timeout: 15_000, message: 'the book settled' });
+    await page.settled({ atLeast: 300 });
+    await page.evaluate(() => {
+      for (const close of document.querySelectorAll('.toast-area .message-line-close')) close.click();
+    });
+    await page.waitFor(() => !document.querySelector('.toast-area .message-line'), { message: 'no message line' });
+  };
   const turn = async () => {
+    await quiet();
     const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
     await page.key(' ');
     await page.waitFor((b) => window.__e2e.scroller().scrollTop !== b, { message: 'the page turned' }, before);

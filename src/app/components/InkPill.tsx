@@ -8,7 +8,7 @@
  * The menu is placed in the pill's nearest positioned box.
  */
 import { signal } from '@preact/signals';
-import type { JSX } from 'preact';
+import { Fragment, type JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon } from './Icon';
 
@@ -16,6 +16,8 @@ export interface PillOption<T extends string> {
   value: T;
   /** What the pill says when this option is chosen, and the option's line in the menu. */
   label: string;
+  /** Options are split into groups by a band (style guide part 7, Menus): a new group starts where this changes. */
+  group?: number;
 }
 
 /** The pill whose menu is open, by its id. */
@@ -46,8 +48,13 @@ export function InkPill<T extends string>(props: {
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
   useClosesOutside(open, pill, menu, id);
   useLayoutEffect(() => {
-    if (open) placeMenu(pill.current!, menu.current!);
-    if (open) menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+    if (!open) return;
+    placeMenu(pill.current!, menu.current!);
+    const chosenRow = menu.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    chosenRow?.focus({ preventScroll: true });
+    // The chosen option is in view when the menu opens, also in a long list that scrolls inside the card (R23 nina-1:
+    // Norwegian chosen, and the menu opened on English to Chinese).
+    if (chosenRow) keepInView(menu.current!, chosenRow);
   }, [open]);
 
   function choose(option: T): void {
@@ -90,23 +97,34 @@ export function InkPill<T extends string>(props: {
           <p class="ink-menu-question" aria-hidden="true">
             {question}
           </p>
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={option.value === value}
-              class="ink-menu-option"
-              data-value={option.value}
-              onClick={() => choose(option.value)}
-            >
-              <span class="ink-menu-label cell-label">{option.label}</span>
-            </button>
+          {options.map((option, i) => (
+            <Fragment key={option.value}>
+              {i > 0 && option.group !== options[i - 1]!.group && <div class="ink-menu-gap" role="separator" />}
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={option.value === value}
+                class="ink-menu-option"
+                data-value={option.value}
+                onClick={() => choose(option.value)}
+              >
+                <span class="ink-menu-label cell-label">{option.label}</span>
+              </button>
+            </Fragment>
           ))}
         </div>
       )}
     </>
   );
+}
+
+/** Scroll a menu that scrolls inside its card so that `row` is whole in view; nothing else on the page moves. */
+function keepInView(menu: HTMLElement, row: HTMLElement): void {
+  if (menu.scrollHeight <= menu.clientHeight) return;
+  const top = row.offsetTop;
+  const bottom = top + row.offsetHeight;
+  if (top < menu.scrollTop) menu.scrollTop = top;
+  else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
 }
 
 /** Close the open menu when a press starts outside it and its pill (the press itself does what it does). */

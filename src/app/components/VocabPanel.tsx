@@ -5,6 +5,7 @@
  * share of the book's text known, and the order (Recent, Most frequent, A to Z); the bottom bar the level row and Close.
  */
 import { PlacedMessage } from './PlacedMessage';
+import { ReasonLine } from './ReasonLine';
 import { useBookScan, type Scan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
@@ -20,6 +21,7 @@ import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../typ
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
+import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './vocab/search-folds';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
@@ -51,7 +53,7 @@ import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
@@ -66,6 +68,7 @@ import { copySavedVersion } from '../backup-reminder';
 import { openCopies } from '../copies';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
+import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
 import { savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
@@ -80,16 +83,14 @@ import { phraseStore, type SavedPhrase } from '../../phrases/store';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
-import { whenIdle } from '../../reader/slices';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
+import { withBookText } from './BookText';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
-/** How many rows' words are folded for the search in one idle moment (see foldOf). */
-const FOLD_STEP = 400;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 
@@ -313,61 +314,23 @@ export function VocabPanel(): JSX.Element {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them. The reader's
     // own list (no book) is grouped by them alone: each row is one word as every count of the reader's words counts it
     // (src/vocab/word-count.ts), so that "Search 855 words" and the level totals agree (R22 hana-2, lucia-2).
+    // Where a word's level is kept under another word, that word's row is its row, before the panel's own dictionary
+    // form: one saved word is one row, as the counts count it (R23 youssef-5: نَائِمَةٌ, kept under نام, made three
+    // rows, نام, نائم by its definition and تنام by its own, and "15 words" for 12 saved).
     const known = new Map(bookMode ? lemmas : []);
     for (const w of words) {
       const key = vocabulary.levelWord(lang, w.word);
-      if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
+      if (key !== w.word) known.set(w.word, key);
     }
     return groupWords(words, known, undefined, lang);
   }, [words, lemmas, lang, bookMode]);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
-  // Each word by the search fold, worked out once and kept for the language (a row's forms change as dictionary forms
-  // arrive, its words do not), not again at each key typed: a few hundred at a time while the page is idle once the
-  // list is shown, so that the first key typed finds them ready.
-  const folds = useMemo(() => new Map<string, string>(), [lang]);
-  const foldOf = (word: string) => {
-    let folded = folds.get(word);
-    if (folded === undefined) folds.set(word, (folded = searchFold(word, lang)));
-    return folded;
-  };
-  const rowWords = (group: WordGroup) => [group.key, ...group.words.map((w) => w.word)];
-  const rowFolds = useMemo(() => new WeakMap<WordGroup, string[]>(), [folds]);
-  const foldsOfRow = (group: WordGroup) => {
-    let folded = rowFolds.get(group);
-    if (!folded) rowFolds.set(group, (folded = rowWords(group).map(foldOf)));
-    return folded;
-  };
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    void (async () => {
-      for (let start = 0; live && start < allGroups.length; start += FOLD_STEP) {
-        await whenIdle();
-        if (live) allGroups.slice(start, start + FOLD_STEP).forEach(foldsOfRow);
-      }
-    })();
-    return () => void (live = false);
-  }, [open, allGroups, folds]);
+  const { foldOf, foldsOfRow } = useSearchFolds(open, lang, allGroups);
   // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
   // skole): the row of the word whose level it shows.
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
-  const byForm = (group: WordGroup) => queryKey !== null && queryKey !== query && group.key === queryKey;
-  const matchesText = (group: WordGroup) =>
-    jumping ||
-    (!query && !noteQuery) ||
-    (query !== '' && (byForm(group) || foldsOfRow(group).some((folded) => folded.includes(foldedQuery)))) ||
-    (noteQuery !== '' && rowWords(group).some(noteMatches));
-  // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
-  const spellingRank = (group: WordGroup): number | undefined => {
-    if (jumping || query === '' || foldedQuery === '') return undefined;
-    let best: number | undefined = byForm(group) ? 0 : undefined;
-    for (const folded of foldsOfRow(group)) {
-      const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
-      if (rank !== undefined && (best === undefined || rank < best)) best = rank;
-    }
-    return best;
-  };
+  const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
@@ -393,8 +356,8 @@ export function VocabPanel(): JSX.Element {
           (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
         ),
         levelOf: levelOfGroup,
-        matchesText,
-        spellingRank,
+        matchesText: (group) => matchesText(rowSearch, group),
+        spellingRank: (group) => spellingRank(rowSearch, group),
         sentenceWords,
         filter,
         order,
@@ -792,19 +755,6 @@ export function VocabPanel(): JSX.Element {
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   // Words / Phrases: the tab look, sideways in the title row (shared parts SP2): a 22 px icon beside the word, the soft
   // pill around both on the one chosen.
-  const kindRow = (
-          <div class="place-tabs place-tabs-sideways vt-kind" role="group" aria-label="Show" inert={covered}>
-            {(['words', 'phrases'] as const).map((value) => (
-              <button key={value} type="button" class="place-tab" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
-                <Icon name={value === 'words' ? 'tab-word' : 'tab-phrase'} size={22} />
-                {/* The bold width is kept for both, so that the other button does not move when one is picked (design rule 2). */}
-                <span class="vt-kind-label" data-label={value === 'words' ? 'Words' : 'Phrases'}>
-                  {value === 'words' ? 'Words' : 'Phrases'}
-                </span>
-              </button>
-            ))}
-          </div>
-        );
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
   // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
   // With a book open the search looks through every word of the book, the ones never marked too, and the field says
@@ -814,16 +764,19 @@ export function VocabPanel(): JSX.Element {
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
+  // The language is named with the count, as Practice names it ("240 Norwegian words are due"): a reader of several
+  // languages sees which list this is (R23 nina-2). The book's own words are that book's.
+  const tongue = languageName(lang);
   const searchHint =
     filter !== 'all'
-      ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
+      ? `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
         ? 'Search the book’s words'
         : listed > 0
-          ? `Search ${formatCount(listed)} ${noun}`
+          ? `Search ${formatCount(listed)} ${tongue} ${noun}`
           : showingPhrases
-            ? 'Search your phrases'
-            : 'Search your words';
+            ? `Search your ${tongue} phrases`
+            : `Search your ${tongue} words`;
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
@@ -868,54 +821,21 @@ export function VocabPanel(): JSX.Element {
             </button>
           </span>
         )}
-        {kindRow}
+        <KindRow kind={kind} covered={covered} onPick={(value) => refilter(() => setKind(value))} />
       </div>
       {inScroll && <KeptHereRow />}
       {chosen && (
-        <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
-          <p class="vt-chosen-count" aria-live="polite">
-            <b>
-              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} selected` : `${formatCount(chosen.size)} selected`}
-            </b>
-          </p>
-          {!reviewing && (
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
-              Select all
-            </button>
-          )}
-          <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(null)}>
-            Cancel
-          </button>
-        </div>
+        <ChooseBar
+          count={chosen.size}
+          reviewing={reviewing}
+          covered={covered}
+          onSelectAll={() => setChosen(new Set(groups.map((group) => group.key)))}
+          onCancel={() => setChosen(null)}
+        />
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         <div class="vt-search-row">
-          <div class="vocab-search-field">
-            <Icon name="search" size={18} />
-            <input
-              type="search"
-              class="vocab-search input-full"
-              placeholder={searchHint}
-              aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
-              value={search}
-              onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
-            />
-            {/* The same clear × on every device, while the field holds text (CS22). */}
-            {search && (
-              <button
-                type="button"
-                class="vocab-search-clear"
-                aria-label="Clear the search"
-                title="Clear the search"
-                onClick={(e) => {
-                  refilter(() => setSearch(''));
-                  (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
-                }}
-              >
-                <Icon name="close" size={18} />
-              </button>
-            )}
-          </div>
+          <SearchField search={search} hint={searchHint} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
           {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
           <ActionMenu name="More" actions={menuActions} class="vt-more" />
         </div>
@@ -985,15 +905,15 @@ export function VocabPanel(): JSX.Element {
           )}
           {showingPhrases ? (
             visiblePhrases.length === 0 ? (
-              <div class="vb-empty">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
+              <div class="vb-empty" dir="ltr">{missingOnly && !phraseQuery ? 'Every phrase has a definition.' : phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={(row) => showPhrase(row.id)} shown={shownPhrase} missingView={missingOnly !== null} />
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
             // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
-            <div class="vb-empty vt-none-marked">You have not marked any words in this book yet.</div>
+            <div class="vb-empty vt-none-marked" dir="ltr">You have not marked any words in this book yet.</div>
           ) : groups.length === 0 ? (
-            <div class="vb-empty">
+            <div class="vb-empty" dir="ltr">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
               {/* A search typed under a level finds nothing there but may elsewhere (round finding): one press widens it. */}
               {query && filter !== 'all' && (
@@ -1008,7 +928,9 @@ export function VocabPanel(): JSX.Element {
                 // Words spelled like the search, above those found in its sentences or by a note (R21).
                 <section class="vt-day vt-found" aria-label={`Words that match “${search.trim()}”`}>
                   <h3 class="vt-day-head">
-                    <span class="vt-day-name">Words that match “{search.trim()}”</span>
+                    <span class="vt-day-name" dir="ltr">
+                      Words that match “<bdi>{search.trim()}</bdi>”
+                    </span>
                     <span class="vt-day-count">{formatCount(view.lead.length)}</span>
                   </h3>
                   <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
@@ -1027,7 +949,7 @@ export function VocabPanel(): JSX.Element {
                 <WordList groups={groups.slice(Math.max(view.lead.length, from), limit)} {...rowProps} />
               )}
               {groups.length > limit && (
-                <button ref={showMore} type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
+                <button ref={showMore} type="button" class="btn btn-secondary vb-show-more" dir="ltr" onClick={() => setLimit(limit + PAGE)}>
                   Show more ({formatCount(groups.length - limit)} remaining)
                 </button>
               )}
@@ -1044,9 +966,12 @@ export function VocabPanel(): JSX.Element {
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>
           {chosen ? (
-            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
-              Give them a level…
-            </button>
+            <>
+              <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
+              <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+                Give them a level…
+              </button>
+            </>
           ) : (
           <LevelFilter
             config={config}
@@ -1167,9 +1092,16 @@ function DayList(props: {
         return (
           <section key={part.day ?? 'earlier'} class="vt-day" aria-label={dayTitle(part, now)}>
             <h3 class="vt-day-head">
-              <span class="vt-day-name">{dayTitle(part, now)}</span>
+              {/* The app's words keep their own order in a right-to-left book's list (R23 youssef-13), the book's in them theirs. */}
+              <span class="vt-day-name" dir="ltr">
+                {dayTitle(part, now)}
+              </span>
               {part.unmarked ? <span class="vt-day-count">{formatCount(part.items.length)}</span> : <DayCount count={countByHow(part.items, (group) => atOnce(group, part.day))} />}
-              {line && <span class="vt-day-line">{line}</span>}
+              {line && (
+                <span class="vt-day-line" dir="ltr">
+                  {withBookText(line)}
+                </span>
+              )}
             </h3>
             <WordList groups={items} {...rowProps} />
           </section>

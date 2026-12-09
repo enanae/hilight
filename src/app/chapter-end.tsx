@@ -11,7 +11,7 @@
  *   Nothing reminds the reader.
  * - The warm-up for the next chapter (story P5): how much of it the reader
  *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
- *   the next chapter has at least MIN_ITEMS saved words or phrases to practise.
+ *   the next chapter has at least MIN_WARM_UP saved words or phrases to practise.
  *
  * - A request waiting for a chapter end (story MA6): the storage note, the backup reminder or the Home Screen invite,
  *   one per chapter end, with its button and Not now.
@@ -58,7 +58,7 @@ import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
-import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
@@ -74,9 +74,15 @@ import { UndoMarks } from './components/diary/UndoMarks';
 import { useRowGloss } from './components/vocab/meaning';
 import { undoLabel } from './message-words';
 import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
+import { bookText } from '../text/script';
 
-/** Fewer items than this to practise in the next chapter: no offer. */
-export const MIN_ITEMS = 3;
+
+/**
+ * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
+ * does, and one back points right (R23 youssef-15: "Sort the most used first >" pointed right in an Arabic book).
+ */
+const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
+
 /** How long after a change of levels the words still unmarked are counted again. */
 const RECOUNT_MS = 400;
 
@@ -201,7 +207,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
               <SittingCount />
               {sectionIndex > 0 && (
                 <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={() => void reader.previousSection()}>
-                  <Icon name="chevron-left" size={18} />
+                  <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
                   Previous {noun}
                 </button>
               )}
@@ -250,11 +256,11 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
   const book = reader.book.peek();
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
-  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
+  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
   if (formsToAsk(language.value).length > 0) return true;
-  if (markedHere.value?.section === section) return true;
-  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
+  if (markedHereFor(section) !== null) return true;
+  return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
 }
 
 /**
@@ -406,7 +412,8 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
         </button>
       </div>
       <PanelTapHint />
-      <div class="hl-end-list" lang={sitting.language}>
+      {/* A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15). */}
+      <div class="hl-end-list" {...bookText(sitting.language)}>
         {rows.length > 0 && (
           <ul class="hl-end-rows">
             {rows.slice(0, SHOWN_WORDS).map((word) => (
@@ -414,7 +421,11 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
             ))}
           </ul>
         )}
-        {rows.length > SHOWN_WORDS && <p class="hl-diary-more">and {formatCount(rows.length - SHOWN_WORDS)} more</p>}
+        {rows.length > SHOWN_WORDS && (
+          <p class="hl-diary-more">
+            <span dir="ltr">and {formatCount(rows.length - SHOWN_WORDS)} more</span>
+          </p>
+        )}
         {/* Known words as they look on the page: plain words on one line, cut at two lines (story GC1, finding 36). */}
         {known.length > 0 && (
           <p class="hl-end-known" aria-label={`${formatCount(known.length)} marked ${levels.value.at(-1)!.name}`}>
@@ -474,7 +485,9 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
       <PanelWord word={word} level={level} lang={lang} opens>
         {word}
       </PanelWord>
-      <span class="hl-end-row-gloss">{gloss}</span>
+      <span class="hl-end-row-gloss" dir="auto">
+        {gloss}
+      </span>
     </li>
   );
 }
@@ -615,12 +628,29 @@ export function noteMarkedAtEnd(section: number, part: number | undefined, count
 
 const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
 
+/**
+ * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
+ * and for "See what you marked": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ */
+function markedHereFor(section: number, part?: number): { count: number } | null {
+  const marked = markedHere.value;
+  return marked && marked.section === section && marked.part === part && marked.book === reader.book.peek() ? marked : null;
+}
+
+/**
+ * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
+ * words are nearly all unknown). "See what you marked" asks the same, so a beginner's first chapter end has no empty sheet.
+ */
+function offersMarkRest(unmarked: number): boolean {
+  return unmarked > 0 && !newHere(language.value);
+}
+
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
 function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
   vocabularyVersion.value;
-  if (unmarked > 0) return newHere(language.value) ? null : <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
-  const marked = markedHere.value;
-  if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
+  if (unmarked > 0) return offersMarkRest(unmarked) ? <MarkRestCard count={unmarked} section={section} part={part} where={where} /> : null;
+  const marked = markedHereFor(section, part);
+  if (!marked) return null;
   // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
   const done = messageAt('mark-rest', markRestKey(section, part));
   if (done) {
@@ -764,7 +794,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
         >
           <StepNumber n={1} />
-          Sort the most used first <Icon name="chevron-right" size={18} />
+          Sort the most used first <Icon name={runsLeft() ? 'chevron-left' : 'chevron-right'} size={18} />
         </button>
       )}
       {asking ? (
@@ -898,7 +928,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
   return (
     <div ref={card} class="hl-end-card hl-forms-apart" role="group" aria-label="These words have forms at different levels">
       <p class="hl-forms-apart-head">These words have forms at different levels</p>
-      <div class="hl-end-list" lang={lang}>
+      <div class="hl-end-list" {...bookText(lang)}>
         <ul class="hl-end-rows">
           {asked.map(({ word, forms }) => (
             <li key={word} class="hl-end-row hl-forms-apart-row">
@@ -979,7 +1009,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   modal.value;
   const now = Date.now();
   const items = warmUpItems(ahead, config, practicePhrases.value !== 'off', now);
-  if (items.length < MIN_ITEMS) return null;
+  if (items.length < MIN_WARM_UP) return null;
   const size = sessionSize.value;
   const { cells, chosen } = sizeCells(items.length, size);
   const readiness = readinessOf(ahead, config, now);
@@ -1069,10 +1099,10 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
           <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
-          {learning > 0 && items.length > 0 && ahead ? (
+          {learning > 0 && items.length >= MIN_WARM_UP && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
-                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
+                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {firstLevelName()}.
               </p>
               <button
                 type="button"
@@ -1261,7 +1291,7 @@ function whileReadingLine(marked: number, bulk: number, phrases: number): string
   const byHand = Math.max(0, marked - bulk);
   const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark the rest known”`;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark them Known”`;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
   const line = [read, all].filter(Boolean).join(', and ');

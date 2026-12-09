@@ -206,6 +206,13 @@
   cursor: pointer;
 }
 
+/* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all
+   round. Outside, all but a 1 px line along its top fell off the screen (R23 daniel-3). */
+.footline-row:focus-visible {
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
+}
+
 .footline-place {
   display: flex;
   flex: 1 1 auto;
@@ -408,7 +415,7 @@
 }
 
 /* Contents on a phone (story D2, mockup C1): a sheet rising from the footline, the top of the page left in view. */
-@media (max-width: 599.98px) and (min-height: 500.02px) {
+@media (max-width: 600px) and (min-height: 500.02px) {
   .reader-area.open ~ .toc-panel,
   .reader-area.open ~ .toc-panel[dir='rtl'] {
     top: max(var(--hl-head-h), 22svh);
@@ -590,7 +597,7 @@
 }
 
 /* Wider than a phone: the text sheet is a card at the footline's end, under the pointer's ⋯. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .reader-area .text-sheet {
     inset-inline: auto 8px;
     width: 23rem;
@@ -598,6 +605,10 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
+  }
+  /* In a right-to-left book ⋯ is at the footline's left end (R23 youssef-16). */
+  .reader-area.book-rtl .text-sheet {
+    inset-inline: 8px auto;
   }
 
   /* Its rows of a label and three choices need more room than the Text sheet's. */
@@ -651,7 +662,7 @@
 }
 
 /* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .reader-area.open ~ .toc-panel {
     width: 21.25rem;
   }
@@ -745,7 +756,7 @@
 }
 
 /* Wider than a phone: a card at the foot of the page, as wide as a line of the slip. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .what-changed {
     inset-inline: 0;
     bottom: 8px;
@@ -847,6 +858,10 @@
 .word-panel-word:has(> .phrase-text) {
   flex: 0 1 auto;
   min-width: 0;
+}
+/* The phrase wraps, not "phrase" beside it: squeezed by a long phrase it read "ph…" (R23 daniel-7). */
+.word-panel-word:has(> .phrase-text) ~ .word-panel-class {
+  flex: none;
 }
 /* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
    nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
@@ -955,6 +970,17 @@
    kept for the translation that "Translate the sentence" shows there. */
 .hl-popup:not(.hl-popup-sheet) .here-context {
   display: none;
+}
+/* A card too low for Here whole gives up that kept space before it cuts "Translate the sentence" (R23 youssef-17: the
+   button was half under the tabs, the empty space above it kept whole). Once the sentence is translated, the
+   translation takes its room again, and a card that is still too low scrolls. */
+.hl-popup:not(.hl-popup-sheet) .here-view {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.hl-popup:not(.hl-popup-sheet) .here-sentence:not(.here-sentence-translated) {
+  flex: 0 1 63px;
+  min-height: 0;
 }
 .here-context,
 .here-sentence .sentence-translation-text {
@@ -1379,9 +1405,11 @@
   background: transparent;
 }
 
-/* Focus inside the thumb, inside the track. */
+/* The keyboard's ring stands outside the cell, as in every pick-one row (joined-row.css): the chosen cell's ink line is
+   on its own edge (R23 daniel-2). */
 .level-band-row > button:focus-visible {
-  outline-offset: -3px;
+  z-index: 2;
+  outline-offset: var(--focus-gap);
 }
 
 
@@ -1646,7 +1674,7 @@
   width: 100%;
   min-height: 48px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .word-list-question {
     align-items: stretch;
     max-width: 30rem;
@@ -1739,7 +1767,7 @@
   width: 100%;
   min-height: 48px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   /* The screen covers the whole page, its column 30rem wide in the middle. */
   .open-failure {
     padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
@@ -2036,6 +2064,16 @@
     animation: none;
     background-size: 100% 100%;
   }
+}
+/* Its two labels, "Translate the sentence" and "Translating...", in one place: the button keeps the longer one's width. */
+.word-panel-low-translate-words {
+  display: inline-grid;
+}
+.word-panel-low-translate-words > span {
+  grid-area: 1 / 1;
+}
+.word-panel-low-translate-words > .word-panel-low-translate-off {
+  visibility: hidden;
 }
 /* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
 .word-panel-low-actions > .word-panel-low-fix {
@@ -2810,4 +2848,51 @@ body:has(.message-line) .vertical-foot {
   width: 1em;
   height: 1em;
   border-width: 2px;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true'],
+.also-seen-same[aria-pressed='true'] {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+
+.shelf-open-epub,
+.word-panel-say,
+.panel-button {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.as-read-field,
+.note-tab-field,
+.definition-box > input {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.here-translate,
+
+.open-failure-file,
+
+.open-failure-store,
+
+.fix-row {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .panel-button.panel-button,
+  .here-translate.here-translate,
+  .what-changed-back.what-changed-back,
+  .shelf-open-epub.shelf-open-epub {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
 }

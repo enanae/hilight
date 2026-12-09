@@ -7,9 +7,10 @@
  * Closing the column slides the page back.
  */
 import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
+import { WIDER_THAN_PHONE } from '../screen-size';
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
-const WIDE = '(min-width: 600px)';
+const WIDE = WIDER_THAN_PHONE;
 /** The least the page keeps from the window's left edge when the room is too small for page and column both. */
 const MIN_LEFT_GAP = 16;
 /** The CSS property the host's transform reads (reading-screen.css). */
@@ -54,9 +55,14 @@ export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: 
   return Math.round(Math.min(0, left - textLeft));
 }
 
-/** The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). */
+/**
+ * The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). Two
+ * can be open, one over the other (Help opened from Vocabulary): the widest, which the page must clear (R23 youssef-2:
+ * the page made room for Vocabulary under Help, and Help covered the starts of the Arabic lines).
+ */
 function openColumn(doc: Document): HTMLElement | null {
-  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]');
+  const open = [...doc.querySelectorAll<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]')];
+  return open.reduce<HTMLElement | null>((widest, column) => (widest && widest.offsetWidth >= column.offsetWidth ? widest : column), null);
 }
 
 /**

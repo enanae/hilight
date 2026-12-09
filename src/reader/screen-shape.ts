@@ -1,7 +1,9 @@
 /** Changes to the reading screen's shape that vertical text's pages follow (stories VR7, VR11). */
 
+import { PHONE_WIDTH } from '../screen-size';
+
 /** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (style.css). */
-export const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-foot.ts
+export const PAGED_SCREEN = PHONE_WIDTH; // as PAGED_SCREEN in app/vertical-foot.ts
 
 /** Whether the screen is wide enough for two pages side by side (not a paged screen). */
 export function showsSpread(): boolean {

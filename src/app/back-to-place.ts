@@ -10,6 +10,7 @@ import type { BookLocation, TocItem } from '../types';
 import { reader } from './actions';
 import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
+import { WIDER_THAN_PHONE } from '../screen-size';
 
 export { keptPlace, type KeptPlace } from './kept-place';
 
@@ -27,7 +28,7 @@ let landedAt: number | null = null;
 let offered: ActionToast | null = null;
 
 /** From this width Contents is a column beside the page and stays open after a jump (story W4, Ane's pick 3B). */
-const BESIDE_PAGE = '(min-width: 600px)';
+const BESIDE_PAGE = WIDER_THAN_PHONE;
 
 /** Whether Contents stays open after a jump, with Back to my place at its top instead of the slip: wider than a phone. */
 export function contentsStaysOpen(): boolean {

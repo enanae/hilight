@@ -13,6 +13,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { NOTE_MAX } from '../../notes/store';
+import { PHONE_MAX_WIDTH } from '../../screen-size';
 
 /** The note under a definition or a translation; `onEdit`, when given, offers "Edit note", or "Add a note" when there is none. */
 export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () => void }) {
@@ -41,7 +42,7 @@ export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () =
 
 /** Whether Enter starts a new line: on a phone or another touch screen, where Save is the button. */
 function enterIsNewLine(): boolean {
-  return window.innerWidth < 600 || window.matchMedia?.('(pointer: coarse)').matches === true;
+  return window.innerWidth <= PHONE_MAX_WIDTH || window.matchMedia?.('(pointer: coarse)').matches === true;
 }
 
 /** The lines the field shows at first, and the least it keeps when the screen is short. */

@@ -458,6 +458,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - Cells show their choice where a picture can (part 2.11): theme swatches, line pictures, "Aa" level samples.
 - A cell holds one thing: a picture or one short word. Never a name, a dot and a number squeezed into one small cell. Ane found the Vocabulary level filter built that way cramped and "not in line with the rest of the app" (7 Dec). The filter is "All" plus the same "Aa" samples as the level row, and the count lives in the search field ("Search 1,335 words"). Holding a sample shows its name, as in the level row.
 - **A chosen option is shown as an outline with a ✓, with no raised white cell.** The chosen cell has no fill: a 2 px outline in ink drawn inside it (`--chosen-cell`, `--chosen-cell-shadow`), a ✓, and its label in ink and bold. The ✓ stands in the cell's own padding, at its start in a row and at its end in a column, so choosing never changes a cell's width. In the level row the ✓ stands just left of the sample, which stays in the middle. Why: in the word panel focus group (9 Dec, 102 simulated readers) the ink fill of 6 Dec ("Ink 3") came last (4.43): it looked like the button to press, was the loudest thing in the word panel, and hid the Unknown sample inside it. A raised cell with a ✓ ranked 1.96 and the outline with a ✓ 2.29, but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec), so the outline it is. Chosen menu options and pressed toggle buttons, which have no track, keep the ink fill (`--chosen-fill`).
+- **The keyboard's focus never looks chosen** (R23 daniel-2). The focus ring is 3 px of `--accent` standing 2 px off the control, with the page showing between (`--focus-width`, `--focus-gap`); the chosen line is 2 px of ink on the cell's own edge. On a cell of a pick-one row the ring stands outside the cell, over the track. Where the ring cannot stand outside (a row as wide as its list, the footline at the screen's foot) it stands the same distance inside the edge (`--focus-inset`). In dark, where blue and ink are both light, an inside ring of the same weight read as a second chosen cell. The arrow keys move along a pick-one row and pick, as in a group of radio buttons (`pick-one-keys.ts`).
 
 **Why:**
 - A shape that always means the same thing can be read at a glance.
@@ -589,12 +590,13 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
   - On the reading page it sits just above the bottom line, over the end of the page text. The bottom line ("2 pages left in this chapter") and its ⋯ never change, hide or move.
   - Over the low word panel it sits just above the panel's top edge. The panel's own rows (word and definition, the button row that ends with the level's name, level row, ‹ Close ›) never change, so the chosen level is always named.
   - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height.
+  - **Undo keeps a finger's width (44 px, `--target-min`) clear of a band the reader presses again and again** (Practice's answers, Sort's band). Above such a band the line stands 44 px higher than "just above", and the page keeps that room too. A tap meant for the next answer, a little high, must never take back the last one (`footerPlace` in `Toasts.tsx`). With a stack of bands (answers over a Close row) the line sits above the top one, never between them, so its coming moves no button.
   - When there is no message, nothing is drawn.
   - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end.
   - Why above and not inside: inside the bottom line, Undo took the exact spot of ⋯, so reaching for the menu would undo 164 marks; inside the panel it pushed out the level's name (synthesis check, 7 Dec).
   - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
-**From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today.
+**From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today. The clearance above answer bands: R22 (Hana tapped Knew it twice and undid it, PR 598) and R23 (Sam on a shaking bus, Leif's left thumb, PR 625).
 
 ---
 

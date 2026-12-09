@@ -5,14 +5,15 @@
  */
 import { pointsWithMouse } from '../input-modality';
 import { wordTab } from '../panel-state';
+import { PHONE_MAX_WIDTH } from '../../screen-size';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
 export const MESSAGE_GAP = 4;
 /** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
 export const TAP_SLOP = 10;
-/** Below this window width the popup is a sheet at the bottom of the screen. */
-const SHEET_BELOW_WIDTH = 600;
+/** Up to a phone's width (screen-size.ts) the popup is a sheet at the bottom of the screen. */
+const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
 export const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
@@ -265,15 +266,19 @@ export function cardSide(pressed: Box, room: Box, area: Box, height: number, sen
  * words after the word (above the word, over what was already read), and only
  * then goes below the word.
  */
-export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0, sentence: Box | null = null, side?: CardSide | null): Placement {
+export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0, sentence: Box | null = null, side?: CardSide | null, rtl = false): Placement {
   const word = outlineOf(pressed);
   const cap = cardCap(area, height);
   const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
+  // Lined up with the word itself, not its outline, at the word's start: its left edge in left-to-right text, its right
+  // edge in right-to-left text, so that the card reaches over the rest of the lines and leaves their starts clear (R23
+  // youssef-2: lined up on the left, the card hid the start of six Arabic lines).
+  const lined = Math.max(room.left + GAP, Math.min(rtl ? pressed.right - width : pressed.left, room.right - GAP - width));
   const roomBelow = room.bottom - GAP - (word.bottom + GAP);
   const roomAbove = word.top - GAP - (room.top + GAP);
   const chosen = vertical || !sentence ? null : side === undefined ? cardSide(pressed, room, area, height, sentence) : side;
   if (chosen && sentence) {
-    const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
+    const left = lined;
     const lines = linesOf(word, sentence);
     if (chosen === 'below-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, room.bottom - GAP - (lines.bottom + GAP))), top: lines.bottom + GAP };
     if (chosen === 'above-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, lines.top - GAP - (room.top + GAP))), bottom: lines.top - GAP };
@@ -285,7 +290,8 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
     const roomLeft = word.left - GAP - (room.left + GAP);
     if (Math.max(roomRight, roomLeft) >= CARD_LEAST_WIDTH) {
       // In vertical text the card is never over the columns still to read, on the left (story VR11).
-      const right = (vertical && roomRight >= CARD_LEAST_WIDTH) || roomRight >= width || roomRight >= roomLeft;
+      // In right-to-left text the other way round: on the left, over the rest of the line, where it fits.
+      const right = vertical ? roomRight >= CARD_LEAST_WIDTH || roomRight >= width || roomRight >= roomLeft : rtl ? roomLeft < width && roomRight > roomLeft : roomRight >= width || roomRight >= roomLeft;
       const sideWidth = Math.min(width, right ? roomRight : roomLeft);
       const tallest = room.bottom - room.top - 2 * GAP;
       const maxHeight = Math.max(0, vertical ? Math.min(cap, tallest) : tallest);
@@ -294,8 +300,7 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
       return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight: Math.min(maxHeight, room.bottom - GAP - top) };
     }
   }
-  // Lined up with the word itself, not its outline.
-  const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
+  const left = lined;
   // The side from the usual share, not the content's: content arriving does not move the card to the other side.
   const below = roomBelow >= CARD_SHARE * (area.bottom - area.top) || roomBelow >= roomAbove;
   const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
@@ -540,7 +545,7 @@ function naturalHeight(part: HTMLElement): number {
 export const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
 /** Whether the popup is the sheet at the bottom of a phone's screen. */
-export const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
+export const asSheet = () => window.innerWidth <= SHEET_UP_TO_WIDTH;
 
 export { reducedMotion } from '../../motion';
 

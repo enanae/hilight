@@ -33,12 +33,14 @@ import { type DictionaryEntry, type Level, type LookupResult } from '../../types
 import { standsFor } from '../../vocab/stands-for';
 import { entryForSentence } from '../sentence-help';
 import { vocabulary } from '../../vocab/vocabulary';
+import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
 import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
+import { isRightToLeft } from '../../text/script';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
-import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -127,8 +129,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     void pagesAheadNow(lang).then((found) => {
       if (!live || !found) return;
       setAhead(found);
-      // The warm-up is the first choice only when the pages ahead have something to practise.
-      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length > 0) setSource((current) => (current === 'any' ? 'ahead' : current));
+      // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
+      // reader who marked three words was offered "Warm up with 1 word" first (first-hour walk, 9 Dec).
+      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setSource((current) => (current === 'any' ? 'ahead' : current));
     });
     return () => {
       live = false;
@@ -470,7 +473,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** The message line's words about an answer to `item`: "leer: Knew it", with the item's level for its mark. */
   function saidOf(item: string, outcome: string): Undo['said'] {
     const id = phraseIdOf(item);
-    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : item;
+    const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : shownForm(lang, item);
     return { message: `${text}: ${outcome}`, level: levelOfItem(item) };
   }
 
@@ -568,7 +571,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           onSource={setSource}
           ahead={warmUpOffered && ahead ? aheadSummary(ahead, config, now()) : null}
           missed={missedOffered}
-          phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
+          phrases={{ saved: allPhrases.length, knewToday: practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           due={dueShown}
           languageName={languageName(lang)}
@@ -583,7 +586,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   } else {
     body = (
       <>
-        <SessionDots dots={dotsOf(run)} />
+        <SessionDots dots={dotsOf(run)} rtl={isRightToLeft(lang)} />
         {cardFor(item, run)}
       </>
     );

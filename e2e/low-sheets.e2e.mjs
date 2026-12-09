@@ -69,8 +69,8 @@ export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
 
   await page.clickButton('Sort ', { partial: true });
   await page.waitFor(() => document.querySelector('.sort-card:not(.under)'), { message: 'the first card' });
-  // Undo at the end of the title row, greyed out until there is something to undo; Ignore beside Close.
-  assert.ok(await page.evaluate(() => document.querySelector('.frame-head .sort-undo')?.disabled === true), 'Undo greyed out in the title row');
+  // Undo at the end of the title row, gone (its room kept) until there is something to undo; Ignore beside Close.
+  assert.ok(await page.evaluate(() => { const u = document.querySelector('.frame-head .sort-undo'); return u?.hidden === true && getComputedStyle(u).visibility === 'hidden' && u.getBoundingClientRect().width > 0; }), 'Undo gone but keeping its room in the title row');
   assert.ok(await page.evaluate(() => document.querySelector('.frame-last')?.innerText.includes('Ignore')), 'Ignore beside Close');
   const text = await page.evaluate(() => document.querySelector('dialog.practice-content').innerText);
   assert.doesNotMatch(text, /Swipe right if you know it/, 'no instruction: the card shows which way it goes');

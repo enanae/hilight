@@ -6,19 +6,12 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../Icon';
-import { outcomeAt, outcomeOf, shownWord, skipName, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
+import { outcomeAt, outcomeOf, shownWord, skipName, unsure, type Outcome, type Sort } from '../../../pile/pile';
 import { UNKNOWN, type Level } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { AnswerMark } from './SortCheck';
-import { outcomeName } from './sort-parts';
-
-// After the pass, a Know it answer is named by its level, as everywhere else (R18 Q8).
-const ANSWER_NAMES: Record<Answer, string> = {
-  know: 'Known',
-  unsure: 'Not sure',
-  name: 'Ignored',
-  skip: 'Ignored',
-};
+import { checkAnswerName, outcomeName } from './sort-parts';
+import { isRightToLeft } from '../../../text/script';
 
 interface Props {
   sort: Sort;
@@ -44,12 +37,13 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
   // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
   useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
   return (
-    <ul ref={list} class="sort-list" aria-label="Words to sort">
+    // A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15).
+    <ul ref={list} class="sort-list" aria-label="Words to sort" dir={isRightToLeft(sort.language) ? 'rtl' : undefined}>
       {folded.size > 0 && (
         <li>
           <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
-            <span>
-              {folded.size} {ANSWER_NAMES.know}
+            <span dir="ltr">
+              {folded.size} {checkAnswerName('know')}
             </span>
             <Icon name="chevron-down" class="sort-fold-arrow" />
           </button>
@@ -61,7 +55,7 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
         const card = given === 'unsure' ? cards.indexOf(item) : -1;
         const chosen: Outcome | undefined = card >= 0 && card < sort.card ? sort.cards[card] : undefined;
         const shown: Outcome = chosen ?? (sort.step === 'check' ? outcomeAt(sort, i) : given ? outcomeOf(given) : { level: UNKNOWN });
-        const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? ANSWER_NAMES[given] : metShort(item.met);
+        const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? checkAnswerName(given) : metShort(item.met);
         const row = (
           <>
             {sort.step === 'check' ? (
@@ -73,7 +67,9 @@ export function SortList({ sort, onFlip, onLevel, short = false }: Props): JSX.E
                 {shownWord(item)}
               </ListWord>
             )}
-            <span class="sort-list-said">{said}</span>
+            <span class="sort-list-said" dir="ltr">
+              {said}
+            </span>
           </>
         );
         return (

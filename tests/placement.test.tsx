@@ -13,7 +13,7 @@ import { loadReadingPart } from '../src/app/reading-part-loader';
 import { reader } from '../src/app/actions';
 import { Footline } from '../src/app/components/Footline';
 import { TextSheet } from '../src/app/components/TextSheet';
-import { closeDialog, closeSettings, fontSize, lineSpacing, modal, openDataPage, panel, theme, vocabFilter } from '../src/app/state';
+import { closeDialog, closeSettings, escapeDialog, fontSize, lineSpacing, modal, openDataPage, panel, theme, vocabFilter } from '../src/app/state';
 import type { Book } from '../src/types';
 import { takeSettingsPlace } from '../src/app/settings-book';
 import { textSheetOpen } from '../src/app/light-surfaces';
@@ -115,14 +115,15 @@ describe('the Text sheet, from the desk', () => {
     expect(takeSettingsPlace()).toEqual({ page: 'text' });
   });
 
-  it('comes back open when Settings closes, with one press of Close or Escape', async () => {
+  it('comes back open one step back out of Settings (Escape, the phone’s back); Close closes to the book (R23 sam-6)', async () => {
     for (const close of ['button', 'escape'] as const) {
       openText();
       fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
       takeSettingsPlace(); // What the settings book does as it opens; it is not drawn here.
-      await act(() => (close === 'button' ? closeSettings() : closeDialog()));
+      await act(() => (close === 'button' ? closeSettings() : escapeDialog()));
       expect(modal.value).toBe(null);
-      expect(sheet().classList.contains('open')).toBe(true);
+      if (close === 'escape') expect(sheet().classList.contains('open')).toBe(true);
+      else expect(textSheetOpen.value).toBe(false);
       cleanup();
       textSheetOpen.value = false;
     }
@@ -213,12 +214,15 @@ describe('practice settings from the practice dialog', () => {
 });
 
 describe('closing Settings opened from somewhere else', () => {
-  it('goes back to Help when Help opened it', () => {
+  it('goes back to Help when Help opened it, one step back; its Close closes', () => {
     modal.value = 'help';
     openDataPage('help');
     expect(modal.value).toBe('settings');
-    closeDialog();
+    escapeDialog();
     expect(modal.value).toBe('help');
+    openDataPage('help');
+    closeDialog();
+    expect(modal.value).toBe(null);
   });
 
   it('goes back to the page when the start page or the desk opened it', () => {

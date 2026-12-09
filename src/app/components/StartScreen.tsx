@@ -2,7 +2,8 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import type { ShelfBook } from '../../vocab/db';
+import { languagesWithWords, type ShelfBook } from '../../vocab/db';
+import { orderLanguages } from '../language-order';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
@@ -26,6 +27,7 @@ import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
+import { daysAgoText } from '../days-ago';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -251,6 +253,10 @@ function LanguageQuestion() {
     chooseLearningLanguage();
     void changeLanguage(code);
   };
+  // The reader's own languages first, the one used last at the top (R23 nina-1).
+  const withWords = useLanguagesWithWords();
+  const books = shelf.value.map((book) => ({ language: appLanguage(book.language) ?? book.language, openedAt: book.openedAt }));
+  const ordered = orderLanguages(LANGUAGES, { books, withWords, current: language.value, chosenAt: learningChosenAt.value });
   return (
     <div class="start-language ink-sentence">
       <p class="ink-sentence-text start-language-sentence">
@@ -259,12 +265,31 @@ function LanguageQuestion() {
           name="Language you are learning"
           question="Which language are you learning?"
           value={language.value}
-          options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+          options={ordered.map((l) => ({ value: l.code, label: l.name, group: l.group }))}
           onChange={choose}
         />
       </p>
     </div>
   );
+}
+
+/**
+ * The languages with saved words on this device. Read again when the language changes, not at each word marked: words
+ * are saved only in the language read in, which is the chosen one, listed first anyway.
+ */
+function useLanguagesWithWords(): ReadonlySet<string> {
+  const [found, setFound] = useState<ReadonlySet<string>>(new Set());
+  const version = language.value;
+  useEffect(() => {
+    let live = true;
+    void languagesWithWords(LANGUAGES.map((l) => l.code))
+      .then((codes) => live && setFound(codes))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [version]);
+  return found;
 }
 
 function FreeBooks({ language: lang }: { language: string }) {
@@ -471,7 +496,7 @@ function CopiesLine() {
   const text =
     saved === undefined
       ? `Your words are only on ${deviceHere()}.`
-      : `Last backup ${daysAgo(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
+      : `Last backup ${daysAgoText(saved)}. ${changed === 0 ? 'No words changed since.' : `${formatCount(changed)} ${changed === 1 ? 'word' : 'words'} changed since.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
@@ -487,15 +512,7 @@ function CopiesLine() {
   );
 }
 
-/** "today", "yesterday", "9 days ago". */
-export function daysAgo(at: number, now = Date.now()): string {
-  const day = (t: number) => {
-    const d = new Date(t);
-    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
-  };
-  const days = Math.max(0, Math.round(day(now) - day(at)));
-  return days === 0 ? 'today' : days === 1 ? 'yesterday' : `${formatCount(days)} days ago`;
-}
+export { daysAgoText as daysAgo } from '../days-ago';
 
 /**
  * The free book of the language, not opened yet: its cover, filled up to how much of it the reader knows beside the

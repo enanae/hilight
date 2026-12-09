@@ -334,7 +334,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'Phrases'), { message: 'My phrases chosen' });
   const chosen = await page.evaluate(() => [...document.querySelectorAll('.practice-type button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent);
   assert.equal(chosen, 'Phrases', 'My phrases is chosen');
-  assert.match(await page.evaluate(() => document.querySelector('.practice').textContent), /You have 2 saved phrases\./, 'says how many phrases');
+  assert.match(await page.evaluate(() => document.querySelector('.practice').textContent), /You have 2 saved Spanish phrases\./, 'says how many phrases');
   await shot(page, 'practice-start');
   await page.evaluate(() => document.querySelector('.practice-start').click());
 

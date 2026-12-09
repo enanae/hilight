@@ -60,7 +60,7 @@
 }
 /* Ragged on phones, justified from 600 px with hyphenation limited to long
    words; Chinese and Japanese justified at every size. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .book-content {
     /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
     --book-align: var(--book-narrow-align, justify);
@@ -433,7 +433,7 @@
 :host([data-writing='vertical-rl']) {
   --book-column-ends: 32px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   :host([data-writing='vertical-rl']) {
     --book-column-ends: 40px;
   }
@@ -545,8 +545,8 @@
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
 .hl-banner:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 
 .hl-end-button {
@@ -1175,16 +1175,12 @@
 .hl-book-end .hl-first-page-again {
   margin: 0 0 var(--space-6);
 }
-/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it, and a soft shadow
-   (no line) shows that it goes on under the band. */
+/* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls above it and fades out above
+   the band, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+  --band-bg: var(--desk-deep);
   margin: var(--space-2) calc(-1 * var(--book-pad)) 0;
   padding: var(--space-4) var(--book-pad) var(--space-5);
-  background: var(--desk-deep);
-  box-shadow: 0 -6px 12px -8px rgba(0, 0, 0, 0.18);
 }
 .hl-book-end .hl-end-band > .hl-end-toggle {
   background: var(--paper);
@@ -1261,4 +1257,51 @@
 }
 .hl-end-kept > .icon {
   flex: none;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.hl-end-button,
+.hl-end-small-button,
+.hl-assumed-change {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.hl-end-button.hl-end-button:not(.hl-end-primary),
+
+.hl-end-small-button.hl-end-small-button,
+
+.hl-assumed-change.hl-assumed-change,
+
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .hl-assumed-change.hl-assumed-change,
+  .hl-end-button.hl-end-button,
+  .hl-end-small-button.hl-end-small-button,
+  .hl-banner.hl-end-banner.hl-end-banner {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.hl-end-button.diary-undo.diary-undo {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.hl-end-card.hl-end-card {
+  border-color: transparent;
+  background-color: var(--desk);
 }

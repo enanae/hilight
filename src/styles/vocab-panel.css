@@ -131,7 +131,7 @@
   cursor: pointer;
 }
 .vocab-search-clear:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: -4px;
   border-radius: var(--radius);
 }
@@ -145,7 +145,7 @@
   font-size: var(--text-base);
 }
 /* With a mouse the field is 40 px, like every field and control (rule C2), not a finger's 44 px. */
-@media (min-width: 601px) and (not (pointer: coarse)) {
+@media (min-width: 600.02px) and (not (pointer: coarse)) {
   .vocab-search {
     min-height: var(--control-h);
   }
@@ -234,17 +234,18 @@
 .vb-item.shown {
   background: var(--selected);
 }
-/* The row the list's keys are on (story W2, frame 2A): a blue edge, which stands for the focus ring. */
-.vb-row.kb > .vb-row-btn {
-  box-shadow: inset 3px 0 0 var(--focus-ring);
+/* The row the list's keys are on (story W2, frame 2A): the keyboard's ring, inside the row, clear of its edge as on
+   every row as wide as its list. A blue edge at the row's start alone was missed (R23 daniel-3). */
+.vb-row.kb > .vb-row-btn,
+.vb-row-btn:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
 }
 /* The row of the word whose page the reader just came back from (motion round 5, study 2B): a soft fill that stays
    until the reader scrolls, presses or uses a key, as the bar beside a line does in the book. */
 .vb-row.came-back > .vb-row-btn {
   background-color: var(--selected);
-}
-.vb-row.kb > .vb-row-btn:focus-visible {
-  outline: none;
 }
 .vb-row-btn {
   display: block;
@@ -1066,7 +1067,7 @@
 /* On a computer with a book open, Close is at the footline's end and the frame's Close row is hidden (panel-frame.css):
    the bar is then the panel's last part, and keeps as much room under the level row as above it, so the row never
    sits on the seam with the footline (Ane 8 Dec, "ugly edge"). */
-@media (min-width: 601px) and (min-height: 501px) {
+@media (min-width: 600.02px) and (min-height: 500.02px) {
   .reader-area.open ~ .frame-footline-closes > .vt-bottom {
     padding-bottom: 8px;
   }
@@ -1845,6 +1846,11 @@
   left: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
   white-space: nowrap;
 }
+/* In a right-to-left book the chapters run from the right: the mark stands at its chapter from that side. */
+.vt-chapter-here-rtl > span {
+  left: auto;
+  right: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
+}
 
 /* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
    a little narrower there so the title is never covered (finished edges, iPhone-native round). */
@@ -2136,4 +2142,30 @@
 }
 .vt-kept-here > .icon {
   flex: none;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.vocab-search {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.vb-step-btn,
+
+.vb-chip {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .vb-step-btn.vb-step-btn {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.vocab-panel > .vocab-header .frame-title,
+.vocab-scroll > .vocab-header .frame-title {
+  font-size: 1.25rem;
 }

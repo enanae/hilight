@@ -332,7 +332,7 @@ export async function desktopSortWithKeys(ctx) {
   await page.key('z');
   await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
   for (const key of ['ArrowRight', 'ArrowLeft', 'x', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
-  await onScreen(page, ['Review before saving', 'Click a word to switch'], 'the check');
+  await onScreen(page, ['Review before saving', 'Click a word, or press Enter on it, to switch'], 'the check');
   await shot(page, 'sort-desktop-keys-check');
   assert.match(await text(page), /2 known, 2 ignored\. 2 to sort next\./i);
   await page.key('Enter');
@@ -390,6 +390,30 @@ export async function phoneSortCardSwipes(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
   // The last answer is also said in words under the card, where the eyes are (motion round 7, 2C).
   assert.equal(await page.evaluate(() => document.querySelector('.sort-last')?.textContent), `${second}: Not sure`, 'the line under the card says the last answer');
+  await page.close();
+}
+
+/**
+ * The whole room above the answers takes a swipe, not the card alone (R23 jiwoo-3: under a one-line card four swipes
+ * did nothing). A swipe that starts below the card, just above the answers, moves the card and answers.
+ */
+export async function phoneSortSwipeBelowTheCardAnswers(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  const r = await page.evaluate(() => {
+    const card = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
+    const band = document.querySelector('.sort-band').getBoundingClientRect();
+    return { x: card.left + card.width / 2 - 100, y: band.top - 12, cardBottom: card.bottom };
+  });
+  assert.ok(r.y > r.cardBottom + 4, `the swipe starts below the card (${r.y} under ${r.cardBottom})`);
+  await page.touch('touchStart', [{ x: r.x, y: r.y }]);
+  for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: r.x + (200 * i) / 6, y: r.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe below the card is Know it' }, first);
   await page.close();
 }
 

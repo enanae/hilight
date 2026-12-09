@@ -28,21 +28,9 @@
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
   padding: var(--space-4) var(--practice-pad) var(--space-5);
   /* A bar that stays put, on the same paper sheet with no line (layer look A, guidelines GB2); a long check scrolls
-     under it and fades out above it (::before), and the band stays in the thumb's reach. */
-  background: var(--paper);
-  position: sticky;
-  bottom: calc(-1 * var(--practice-pad));
-  z-index: 1;
-}
-.practice-content .sort-band::before {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: var(--space-6);
-  background: linear-gradient(to bottom, transparent, var(--paper));
-  pointer-events: none;
+     under it and fades out above it (pinned-band.css), and the band stays in the thumb's reach. */
+  --band-bg: var(--paper);
+  --band-bottom: calc(-1 * var(--practice-pad));
 }
 .sort-wide {
   width: 100%;
@@ -479,8 +467,8 @@
   cursor: pointer;
 }
 .sort-end-row:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-end-row[aria-expanded='true'] {
   outline-offset: -2px;
@@ -565,8 +553,8 @@ button.sort-list-row {
   cursor: pointer;
 }
 button.sort-list-row:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-list li.now .sort-list-row {
   outline-offset: -2px;
@@ -787,8 +775,8 @@ button.sort-list-row:focus-visible {
   cursor: pointer;
 }
 .sort-check-fold:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-check-fold .sort-fold-arrow {
   transition: transform var(--dur-fast);
@@ -986,4 +974,55 @@ button.sort-list-row:focus-visible {
 .frame-low.pulled-up .sort-pass .sort-card:not(.under) {
   flex: 1 1 auto;
   justify-content: center;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.sort-undo,
+.sort-undo-lap {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-undo.sort-undo,
+.sort-undo-lap.sort-undo-lap {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-box,
+.sort-card,
+.sort-next-page {
+  border-color: transparent;
+  background-color: var(--desk);
+}
+
+.sort-card {
+  border-radius: var(--radius-lg);
+}
+
+.sort-list li.now .sort-list-row,
+.sort-end-row[aria-expanded='true'] {
+  outline: none;
+  background-color: var(--fill-strong);
+}
+
+/* Sort's Undo with nothing to undo keeps its room in the title row, unseen (sort-parts.tsx). */
+.sort-undo[hidden] {
+  display: inline-flex;
+  visibility: hidden;
 }
