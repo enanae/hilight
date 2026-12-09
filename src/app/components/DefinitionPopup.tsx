@@ -49,7 +49,8 @@ import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel
 import { sentenceAround } from '../sentence';
 import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
-import { fittingSense } from '../sense-fit';
+import { fittingSense, grammarWordSense } from '../sense-fit';
+import { grammarWords } from '../../phrases/grammar-words';
 import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../sentence-help';
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
@@ -1156,6 +1157,8 @@ function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, a
   const picked = pickedSense(lang, popup.word);
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, knownSentenceTranslations(around, lang), around?.wordClass) : -1;
   if (fitted >= 0) return { senses, here: fitted };
+  const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
+  if (grammar >= 0) return { senses, here: grammar };
   return { senses, here: hereIndex(senses, picked) };
 }
 
