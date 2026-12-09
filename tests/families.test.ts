@@ -159,6 +159,12 @@ describe('the tree\'s layout', () => {
       { part: '대', hanja: '大', meaning: 'big' },
       { part: '학', hanja: '學', meaning: 'to learn' },
     ]);
+    // Written partly in Hanja: the Hangul after the Hanja is one part with none.
+    expect(howBuilt(KOREAN, '생일날')).toEqual([
+      { part: '생', hanja: '生', meaning: 'life' },
+      { part: '일', hanja: '日', meaning: undefined },
+      { part: '날' },
+    ]);
   });
 });
 

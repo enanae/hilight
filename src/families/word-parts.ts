@@ -139,7 +139,10 @@ function syllablesWithHanja(data: SyllablesData, word: string): { syllable: stri
   const syllables = [...word];
   const characters = hanja ? [...hanja] : [];
   if (characters.length === 0 || characters.length !== syllables.length) return [];
-  return syllables.map((syllable, i) => ({ syllable, hanja: characters[i]!, key: `${syllable}${characters[i]}` }));
+  // Only the syllables written in Hanja: 經驗하다's 하다 has no character to share.
+  return syllables
+    .map((syllable, i) => ({ syllable, hanja: characters[i]!, key: `${syllable}${characters[i]}` }))
+    .filter(({ hanja }) => /^\p{Script=Han}$/u.test(hanja));
 }
 
 /** A part and its meaning: as a prefix at the start, an ending at the end, else as a word of its own. */
