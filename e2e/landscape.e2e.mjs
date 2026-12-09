@@ -126,10 +126,17 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   assert.deepEqual(await covered(page, '.practice-content', '.practice-start'), [], 'Start is on screen');
   // The choices below the first are under the bar with Start: a finger scrolls them clear. Then the first is tapped.
   const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-content .modal-body')));
-  await scrollBy(page, { x: body.x, y: body.y }, 400);
+  // Far enough to bring the last choice above the bar, not a fixed 400 px: since PR 516 the size row and Practice
+  // settings follow the choices, and 400 px took the choices off the top of the page.
+  const dy = await page.evaluate(() => {
+    const last = [...document.querySelectorAll('.practice-sources .practice-source')].at(-1).getBoundingClientRect();
+    const bar = document.querySelector('.practice-content .practice-actions').getBoundingClientRect();
+    return Math.max(0, Math.ceil(last.bottom - bar.top + 16));
+  });
+  await scrollBy(page, { x: body.x, y: body.y }, dy);
   assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choices are clear of the bar');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
-  await page.clickButton('Start with 3 words', { within: '.practice' });
+  // Since PR 516, with a book open the warm-up is chosen first: its button starts the session ("Warm up with 3 words").
+  await page.clickButton('with 3 words', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   await new Promise((resolve) => setTimeout(resolve, 400));
   await shot(page, 'sideways-05-practice-card');

@@ -99,14 +99,16 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
 export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
-  // Marking the chapter's unknown words known (K, as the chapter's end does) gives an Undo toast.
+  // Marking the chapter's unknown words known (K, as the chapter's end does) gives a message about many words. Since
+  // R21 design A its one action is "See 164", which opens the list with an Undo on each; a single word's is its Undo.
   await page.key('k');
   const toast = await page.waitFor(
     () => {
       const t = document.querySelector('.undo-toast');
       if (!t) return null;
       const message = t.querySelector('.message-line-text');
-      const a = getComputedStyle(t.querySelector('.undo-button'));
+      const action = t.querySelector('.undo-button, .message-line-act');
+      const a = getComputedStyle(action);
       return {
         clamp: getComputedStyle(message).webkitLineClamp,
         cut: message.scrollHeight > message.clientHeight + 1,
@@ -114,7 +116,7 @@ export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
         fill: a.backgroundColor,
         // A small button (kind 5) is drawn 32 px and reaches 44 px with its ::after target.
         height: (() => {
-          const b = t.querySelector('.undo-button');
+          const b = action;
           const reach = Math.max(0, -parseFloat(getComputedStyle(b, '::after').top) || 0);
           return b.getBoundingClientRect().height + 2 * reach;
         })(),
