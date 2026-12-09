@@ -186,7 +186,7 @@ VITE_TRANSLATION_MODELS=https://<user>.github.io/hilight-translation-models/ npm
 
 When only some pairs are hosted, list them in `VITE_TRANSLATION_PAIRS` (comma-separated pair folders, for example `esen,jaen,ennb`). A pair that is not listed is treated as unavailable, so the app goes to the link instead of asking for a download that would fail. Without the variable, every pair in `models.json` is assumed to be hosted.
 
-This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with nine pairs: Spanish, French, German, Norwegian, Arabic, Japanese, Korean and Chinese into English, and English into Norwegian. `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
+This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with 21 pairs: every language the app supports into English, and English into Norwegian (about 730 MB in all). `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
 
 Credits and licences:
 
