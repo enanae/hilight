@@ -69,4 +69,44 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     };
     expect(wordSenses(entry).map((s) => s.text)).toEqual(['to hold', 'to keep']);
   });
+
+  it('keeps the classes in order when all are labelled: Spanish padre stays "father", not the adjective "cool"', () => {
+    const padre: DictionaryEntry = {
+      word: 'padre',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'father, parent', qualified: true },
+        { partOfSpeech: 'Adjective', text: 'cool, acceptable, easy', qualified: true },
+      ],
+    };
+    expect(wordSenses(padre).map((s) => s.text)).toEqual(['father, parent', 'cool, acceptable, easy']);
+  });
+
+  it('puts a class with plain senses before one whose senses are all labelled: Spanish va is ir\'s "to go" before "okay"', () => {
+    const va: DictionaryEntry = {
+      word: 'va',
+      phonetic: '',
+      lemma: 'ir',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'third-person singular present indicative of ir', formOf: true, lemma: 'ir' },
+        { partOfSpeech: 'Interjection', text: 'okay', qualified: true },
+      ],
+    };
+    expect(wordSenses(va).map((s) => s.text)).toEqual(['to go', 'okay']);
+  });
+
+  it('lists the name of a letter after the word\'s other senses: Spanish a is "to"', () => {
+    const a: DictionaryEntry = {
+      word: 'a',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'Name of the letter A.' },
+        { partOfSpeech: 'Preposition', text: 'to' },
+      ],
+    };
+    expect(wordSenses(a).map((s) => s.text)).toEqual(['to', 'Name of the letter A.']);
+    const e: DictionaryEntry = { word: 'e', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'The name of the Latin script letter E/e.' }, { partOfSpeech: 'Conjunction', text: 'and' }] };
+    expect(wordSenses(e)[0]?.text).toBe('and');
+  });
 });

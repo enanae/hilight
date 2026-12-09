@@ -30,6 +30,7 @@ import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
+import { holdWhileSettling } from './place-hold';
 import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
@@ -565,42 +566,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;
       }
-      if (placeBox() === null && !word?.isConnected) return release();
+      if (placeBox() === null && !word?.isConnected) return stop();
       const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
-    // Where the hold left the page. A scroll far from it (more than half a screen) was made by something else: a jump
-    // to a link, the next part, a word revealed. That is the new place: holding the old one would take the page back
-    // there as paragraphs laid out late (content-visibility) change the text's height.
-    let left = axis().offset(scroller);
-    const keepHere = () => {
-      keep();
-      left = axis().offset(scroller);
-    };
-    const onScroll = () => {
-      const half = (vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2;
-      if (Math.abs(axis().offset(scroller) - left) > half) release();
-    };
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keepHere);
-    resized?.observe(view.content);
-    // The chapter's end is drawn once its words are counted: a place at the end stays at the end below it.
-    if (mounted.endOffer) resized?.observe(mounted.endOffer.row);
-    void document.fonts?.ready.then(() => {
-      if (releasePlace === release) keepHere();
+    // Held while the text and the chapter's end change size (the end is drawn once its words are counted: a place at
+    // the end stays at the end below it) and the fonts arrive; see place-hold.ts.
+    const watched = mounted.endOffer ? [view.content, mounted.endOffer.row] : [view.content];
+    const stop: () => void = holdWhileSettling(scroller, watched, keep, {
+      offset: () => axis().offset(scroller),
+      halfScreen: () => (vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2,
+      ms: HOLD_PLACE_MS,
+      onReleased: () => {
+        if (releasePlace === stop) releasePlace = null;
+      },
     });
-    const inputs = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
-    const timer = setTimeout(() => release(), HOLD_PLACE_MS);
-    function release(): void {
-      if (releasePlace !== release) return;
-      releasePlace = null;
-      clearTimeout(timer);
-      resized?.disconnect();
-      scroller.removeEventListener('scroll', onScroll);
-      for (const type of inputs) scroller.removeEventListener(type, release, true);
-    }
-    for (const type of inputs) scroller.addEventListener(type, release, { capture: true, passive: true });
-    releasePlace = release;
+    releasePlace = stop;
   }
 
   /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */

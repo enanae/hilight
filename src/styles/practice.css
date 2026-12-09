@@ -880,13 +880,22 @@
 
 /* The warm-up's book and pages, one line (GT1), and the choices' names and details in the book's sizes. */
 .practice-source-where {
+  display: flex;
   max-width: 100%;
-  overflow: hidden;
   font-size: var(--text-base);
   font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
   opacity: 0.85;
+}
+
+.practice-source-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.practice-source-pages {
+  flex: none;
 }
 
 /* While a practice card asks for the word itself (Choose before a pick, Produce before the word shows), the book beside

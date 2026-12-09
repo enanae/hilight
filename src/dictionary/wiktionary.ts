@@ -308,7 +308,8 @@ const INFLECTION = new RegExp(
 
 /** Whether a form-of line names the word it is an inflected form of, judged by its words before the linked word. */
 function isInflection(text: string, lemma: string | null): boolean {
-  const before = lemma && text.includes(lemma) ? text.slice(0, text.indexOf(lemma)) : text;
+  // The last time the word is named: a short one may be inside a word before it (ir in "third-person … of ir").
+  const before = lemma && text.includes(lemma) ? text.slice(0, text.lastIndexOf(lemma)) : text;
   return INFLECTION.test(before);
 }
 
