@@ -39,7 +39,7 @@ changes meaning.
 | Contents | "You are here · 4 pages left" | The chapter you are in and the pages left in it. "You are here" wins over "Read" while you are in it. |
 | Contents | thin line after each entry | The entry's length, not progress. |
 | Contents | "Title page", "Before the story", "After the story" | Entries outside the story (rule 2). |
-| Start page, Your books, book end covers | "15% read", "Finished" | Story read so far (rule 2), rounded down. "Finished" as in the bottom bar. |
+| Start page, Your books, book end covers | "15% read", "Finished" | Story read so far (rule 2), rounded down, counted from the place kept exactly as the bottom bar counts it (`src/app/story-share.ts`). A book whose text was never measured on this device shows what was kept when it was last read, or no percentage: never a guess from its number of files. "Finished" as in the bottom bar. |
 | Vocabulary, top | "You know 64% of this book’s text · 51% when you began it" | Same as the bottom bar's "64% known". |
 | Vocabulary, under it | "In this book you look up about 1 word in every 90 you read. When you began it, 1 in every 25." | The look-up rate (rule 7): now over this book's last sittings up to 2,000 words read, then over its first sittings up to 2,000. Left out until both spans exist with no sitting in both. |
 | Vocabulary, under it | "This counts the words you have marked Known…" with "Sort this book's unknown words" | What "% known" counts. Folds to "What this counts" once a round of Sort has been finished. The Sort button opens Sort with the words met in this book that are still unknown. |

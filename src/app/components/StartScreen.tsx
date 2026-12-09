@@ -1,15 +1,14 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
-import { shelfReadText } from '../shelf';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import { shelfProgress, type ShelfBook } from '../../vocab/db';
+import type { ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { openOnShelf, removedFromShelf, shelf, shelfOfLanguages } from '../shelf';
+import { openOnShelf, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparisonLine, ComparisonNote, useComparison, useHoldToShow } from './CoverComparison';
 import { currentBookOf, notStarted, shelfLoader, urlLoader, wordsReady } from '../compare-books';
@@ -341,13 +340,12 @@ function GoOnReading({ book }: { book: ShelfBook }) {
 }
 
 function placeKnown(book: ShelfBook): boolean {
-  return book.progress !== undefined || Boolean(book.sectionCount);
+  return shelfReadText(book) !== null;
 }
 
 /** "15% read", "Finished", or the book's language when how far is not known. */
 function howFar(book: ShelfBook): string {
-  if (!placeKnown(book)) return languageName(book.language);
-  return shelfReadText(book);
+  return shelfReadText(book) ?? languageName(book.language);
 }
 
 /** Whether a row of Your books says how it compares with the book being read (PG6). */
@@ -376,7 +374,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
           </span>
           {placeKnown(book) && (
             <span class="start-progress-bar" aria-hidden="true">
-              <span style={{ width: `${percentOf(shelfProgress(book))}%` }} />
+              <span style={{ width: `${shelfFinished(book) ? 100 : percentOf(shelfShare(book) ?? 0)}%` }} />
             </span>
           )}
           <ComparisonLine compared={compared} shown={shown} />

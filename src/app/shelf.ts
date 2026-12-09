@@ -6,9 +6,11 @@
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
 import { shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
-import { bookReading } from './book-reading';
+import { bookReading, storyEdgesOf } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from './percent';
+import { textLengthsOf } from './state';
+import { placeShare } from './story-share';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
@@ -45,7 +47,25 @@ export function shelfFinished(book: ShelfBook): boolean {
   return Math.round(shelfProgress(book) * 100) >= 100;
 }
 
-/** "15% read" or "Finished", as a shelf book's cover says it. */
-export function shelfReadText(book: ShelfBook): string {
-  return shelfFinished(book) ? 'Finished' : `${formatCount(percentOf(shelfProgress(book)))}% read`;
+/**
+ * How far through a shelf book's story the reader is (0..1), counted as the open book's bottom bar counts it: from the
+ * place kept, the book's measured text and its story's edges (story-share.ts). A book whose text was not measured on
+ * this device says what was kept when it was last read; null when that is not known either. Never a guess from the
+ * count of its files: that said 51% where the text said 44%, and the number then went down as the reader read on (R21).
+ */
+export function shelfShare(book: ShelfBook): number | null {
+  const lengths = textLengthsOf(book.id, book.sectionCount);
+  const edges = storyEdgesOf(bookReading.value[book.id]);
+  const share = lengths ? placeShare(lengths, book.sectionIndex, book.scrollFraction, edges) : null;
+  if (share !== null) return share;
+  // Kept at the last save; a book last read before the story's edges were kept has its share of the whole text.
+  const kept = book.story ?? book.progress;
+  return kept === undefined ? null : Math.min(1, Math.max(0, kept));
+}
+
+/** "15% read" or "Finished", as a shelf book's cover says it; null when how far is not known. */
+export function shelfReadText(book: ShelfBook): string | null {
+  if (shelfFinished(book)) return 'Finished';
+  const share = shelfShare(book);
+  return share === null ? null : `${formatCount(percentOf(share))}% read`;
 }
