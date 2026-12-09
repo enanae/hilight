@@ -162,9 +162,9 @@ export async function phonePickingUnknownSavesThePhrase(ctx) {
   assert.equal((await panel(page)).level, 'Unknown');
   await page.settled({ atLeast: 300 });
   await shot(page, 'phrase-saved-unknown');
-  // Forget sits where Ignore sits for a word (R19 Q9), at the end of the level row, on every tab.
+  // Forget sits where Ignore sits for a word (R19 Q9): on a phone's sheet beside Next word (Ane, 9 Dec), on every tab.
   await tab(page, 'Words');
-  await page.clickButton('Forget this phrase', { within: '.hl-popup .level-band' });
+  await page.clickButton('Forget this phrase', { within: '.hl-popup .panel-nav' });
   await page.waitFor(async () => window.__e2e.root().querySelector('.hl-chunk') === null, { message: 'forgotten' });
   assert.equal((await panel(page)).level, null, 'no level once forgotten');
   await page.close();

@@ -2,7 +2,7 @@
  * The buttons pressed most while stepping word to word sit where a thumb reaches them without bending into the palm
  * (ergonomics round, 9 Dec 2026, study M2; Ane: "the next and back buttons at the bottom give an awkward hand position
  * if held for long"). On a phone's word panel Next word is a wide, named button in the middle of its row, ‹ at the end
- * away from the holding thumb, Close under them; the level a word has, pressed again, moves on, Unknown too; a
+ * away from the holding thumb, Ignore across from it, Close under them; the level a word has, pressed again, moves on, Unknown too; a
  * sideways swipe on the panel's word line steps, unless it starts at the screen's side edge. A laptop's card keeps
  * ‹ Close › in one row. Reach is scored with tools/thumb-model.mjs, the model the round measured the app with.
  */
@@ -26,6 +26,8 @@ const panel = (page) =>
       back: box(popup.querySelector('[aria-label="Previous word"]')),
       next: box(popup.querySelector('[aria-label="Next word"]')),
       close: box(popup.querySelector('.panel-nav-close')),
+      ignore: box(popup.querySelector('.panel-nav .level-band-ignore')),
+      ignoreInLevels: popup.querySelector('.level-band .level-band-ignore') !== null,
       nextText: popup.querySelector('[aria-label="Next word"]')?.textContent.trim() ?? null,
       label: window.__e2e.labelOf(popup),
     };
@@ -64,6 +66,9 @@ export async function nextWordIsInEitherThumbsEasyReach(ctx) {
   assert.ok(p.back.x < p.next.x, '‹ at the left end for a right hand');
   assert.ok(p.close.top - p.next.bottom >= 16, `a clear gap between Next word and Close (${p.close.top - p.next.bottom} px)`);
   assert.ok(p.close.width > 300, `Close stays wide (${p.close.width} px)`);
+  // Ane, 9 Dec: Ignore fills the place across from ‹, out of the level row.
+  assert.ok(p.ignore && Math.abs(p.ignore.top - p.next.top) <= 1 && p.ignore.x > p.next.x, 'Ignore beside Next word');
+  assert.equal(p.ignoreInLevels, false, 'the level row holds the levels only');
 }
 
 export async function theLeftHandPutsBackAtTheRightEndAndKeepsNextWordInPlace(ctx) {
@@ -80,6 +85,7 @@ export async function theLeftHandPutsBackAtTheRightEndAndKeepsNextWordInPlace(ct
   const left = await panel(page);
   assert.ok(Math.abs(left.next.x - right.next.x) <= 1, `Next word where it was (${right.next.x} → ${left.next.x})`);
   assert.ok(left.back.x > left.next.x, '‹ at the right end, away from the left thumb');
+  assert.ok(left.ignore.x < left.next.x, 'Ignore at the left end');
 }
 
 export async function unknownPressedOnAnUnknownWordMovesOn(ctx) {

@@ -82,8 +82,8 @@ const savedPhrases = (page) =>
       }),
   );
 
-// Ignore ends the same row since the level row became "Aa" samples (iPhone-native round, Row 3).
-const ROW = ['Unknown', 'Learning', 'Known', 'Ignore'];
+// The level row holds the levels only: on a phone's sheet Ignore stands beside Next word (Ane, 9 Dec).
+const ROW = ['Unknown', 'Learning', 'Known'];
 
 /** The word whose popup is open, as printed. */
 const pressedWord = () => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent ?? null;

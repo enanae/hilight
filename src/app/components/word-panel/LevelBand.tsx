@@ -161,13 +161,13 @@ export function ChosenLevelName({ current, class: className, short = false }: { 
   );
 }
 
-function IgnoreButton({ ignore, keys, disabled }: { ignore: BandIgnore; keys: boolean; disabled: boolean }) {
+export function IgnoreButton({ ignore, keys, disabled, class: extra = '' }: { ignore: BandIgnore; keys: boolean; disabled: boolean; class?: string }) {
   const { onIgnore, forget } = ignore;
   if (forget) {
     return (
       <button
         type="button"
-        class="level-band-ignore phrase-forget"
+        class={`level-band-ignore phrase-forget ${extra}`.trim()}
         aria-label="Forget this phrase"
         title="Take this phrase out of your saved phrases (Undo brings it back)"
         disabled={disabled}
@@ -180,7 +180,7 @@ function IgnoreButton({ ignore, keys, disabled }: { ignore: BandIgnore; keys: bo
   return (
     <button
       type="button"
-      class="level-band-ignore"
+      class={`level-band-ignore ${extra}`.trim()}
       title="For names and words in other languages. They aren’t counted, and Next skips them."
       aria-keyshortcuts={keys ? 'I' : undefined}
       disabled={disabled || onIgnore === null}
