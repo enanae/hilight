@@ -506,14 +506,14 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
         Start another book
       </h2>
       {showStarter && <StarterCompared starter={starter} />}
-      {/* Go on reading is this screen's one main button (round B, S1): a new book is an ordinary one. */}
+      {/* Continue reading is this screen's one main button (round B, S1; guideline 13): a new book is a row of its card,
+          as Vocabulary and Practice are, never a second wide button that can sit right above the band. */}
       {showStarter && (
-        <div class="start-another-actions">
-          <button type="button" class="btn-secondary" onClick={() => void openStarterBook(starter)}>
-            Start with this book
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        </div>
+        <button type="button" class="start-row start-another-row" onClick={() => void openStarterBook(starter)}>
+          <Icon name="open-book" size={22} />
+          <span class="start-row-label">Start with this book</span>
+          <Icon name="chevron-right" class="row-go" />
+        </button>
       )}
       <FreeBooks language={lang} />
     </section>
