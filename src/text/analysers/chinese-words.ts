@@ -115,7 +115,13 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
   const characters = Array.from(text.slice(start, run[run.length - 1]!.end));
   if (characters.length < 2) return [...run];
   // Lindera's own words stay possible when the list lacks them (孩子們, 沒問題), scored as words found once.
-  const own = new Set(run.filter((item) => item.end - item.start > 1).map((item) => keyOf(text.slice(item.start, item.end))));
+  // But not a word of the list followed by 的 (奶奶的, CC-CEDICT's oath "damn it"): in a story it is "grandma's" (9 Dec).
+  const own = new Set(
+    run
+      .filter((item) => item.end - item.start > 1)
+      .map((item) => keyOf(text.slice(item.start, item.end)))
+      .filter((key) => !(key.endsWith('的') && list.counts.has(key.slice(0, -1)))),
+  );
   const counts = {
     get: (key: string) => list.counts.get(key) ?? (names.has(key) ? NAME : own.has(key) ? OWN_WORD : undefined),
     has: (key: string) => list.counts.has(key) || names.has(key) || own.has(key),

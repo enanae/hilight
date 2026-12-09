@@ -84,8 +84,28 @@ function splitRun(run: readonly Token[], words: WordCounts): Token[] {
   return out;
 }
 
+/**
+ * A piece no Thai word can start with: a vowel or tone mark, a vowel written after its consonant (ะ า ำ), or a
+ * consonant silenced by the thanthakhat (ต์, ร์), which ends the syllable before it. The browser's splitter leaves
+ * such pieces of loanwords on their own: เขต|ต์, ชัชวาล|ย์ (phrase check, 9 Dec: 1 in 500 words of Wiktionary's
+ * Thai example sentences).
+ */
+const NO_WORD_START = /^(?:\p{M}|[\u0E30\u0E32\u0E33\u0E45]|[\u0E01-\u0E2E]\u0E4C)/u;
+
+/** The tokens with each piece that cannot start a word joined to the Thai piece right before it. */
+function withEndsJoined(tokens: readonly Token[]): Token[] {
+  const out: Token[] = [];
+  for (const token of tokens) {
+    const last = out.at(-1);
+    if (isThaiWord(token) && isThaiWord(last) && NO_WORD_START.test(token.text)) out[out.length - 1] = { text: last.text + token.text, isWord: true };
+    else out.push(token);
+  }
+  return out;
+}
+
 /** The tokens with neighbouring Thai word pieces joined where they make words of the list, split the best way. */
-export function withThaiCompounds(tokens: Token[]): Token[] {
+export function withThaiCompounds(input: Token[]): Token[] {
+  const tokens = withEndsJoined(input);
   const words = thaiWords;
   if (!words) return tokens;
   const out: Token[] = [];
