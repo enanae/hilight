@@ -61,19 +61,40 @@ export async function translateShowsItsProgressInsideItsButton(ctx) {
   assert.equal(after.top, before.top, 'the panel did not grow');
 }
 
-export async function aWordJustMarkedPulsesAsThePanelMovesOn(ctx) {
+/** Motion round 1 (9 Dec): the pulse is the word settling into its new level's colour (study B). */
+export async function aWordJustMarkedSettlesIntoItsColourAsThePanelMovesOn(ctx) {
   const page = await germanPhone(ctx);
   const opened = await openWordAt(page, 12);
   await page.evaluate(() => {
     window.__pulsed = [];
     new MutationObserver((records) => {
-      for (const r of records) if (r.target.classList?.contains('hl-word-pulse')) window.__pulsed.push(r.target.textContent);
+      for (const r of records) if (r.target.classList?.contains('hl-word-settle')) window.__pulsed.push(r.target.textContent);
     }).observe(window.__e2e.root(), { attributes: true, attributeFilter: ['class'], subtree: true });
   });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor((w) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent !== w, { message: 'moved on to the next word' }, opened.word);
   const pulsed = await page.evaluate(() => window.__pulsed);
-  assert.ok(pulsed.includes(opened.word), `the marked word pulsed: ${JSON.stringify(pulsed)}`);
+  assert.ok(pulsed.includes(opened.word), `the marked word settled into its colour: ${JSON.stringify(pulsed)}`);
+}
+
+/** Motion round 1 (9 Dec, study B): stepping to a word on screen, the fill glides there from the word left. */
+export async function theFillGlidesToTheNextWord(ctx) {
+  const page = await germanPhone(ctx);
+  // The tests start with reduced motion, where nothing glides.
+  await page.setReducedMotion(false);
+  await openWordAt(page, 12);
+  await page.evaluate(() => {
+    window.__glides = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if (this.closest?.('.hl-word-fill')) window.__glides.push(JSON.stringify(frames[0]));
+      return animate.call(this, frames, options);
+    };
+  });
+  await page.clickButton('Next word', { within: '.hl-popup' });
+  await page.waitFor(() => window.__glides.length > 0, { message: 'the fill glided', timeout: 2000 });
+  const glide = await page.evaluate(() => window.__glides[0]);
+  assert.match(glide, /translate/, `it moved from the word left: ${glide}`);
 }
 
 export async function settingsDrawsGoingOnAndStaying(ctx) {
