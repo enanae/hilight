@@ -7,7 +7,7 @@
  * buttons), and a page ends in the gap before the first column that would not fit. Whatever of the next column the
  * screen would show past that gap is hidden by a mask, so the page's left edge is paper.
  */
-import { scrollAxis, smoothScroll } from './axis';
+import { scrollAxis, smoothScroll, wheelScrollsInside } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
 import { notePageTurn } from './page-turns';
 
@@ -66,8 +66,12 @@ export function pageStarts(columns: readonly Ink[], width: number, range = Infin
   return starts;
 }
 
-/** The page shown at `offset`: the last that starts at or before it (a little slack for rounding). */
-export function pageAt(starts: readonly number[], offset: number): number {
+/**
+ * The page shown at `offset`: the last that starts at or before it (a little slack for rounding). At the end of the
+ * scroll, `range`, it is the last page, which may start past it (pageStarts): the chapter's end on a spread.
+ */
+export function pageAt(starts: readonly number[], offset: number, range = Infinity): number {
+  if (offset >= range - 2) return starts.length - 1;
   let page = 0;
   starts.forEach((start, i) => {
     if (start <= offset + 2) page = i;
@@ -262,7 +266,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       measure();
       const now = axis.offset(scroller);
       const focus = options.inFocus?.();
-      let to = pageAt(starts, now);
+      let to = pageAt(starts, now, axis.range(scroller));
       if (focus?.isConnected) {
         const rect = focus.getBoundingClientRect();
         const box = scroller.getBoundingClientRect();
@@ -305,7 +309,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   let wheelAt = 0;
   let wheelSum = 0;
   const onWheel = (event: WheelEvent) => {
-    if (event.ctrlKey) return;
+    if (event.ctrlKey || wheelScrollsInside(event, scroller)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const now = Date.now();
@@ -351,7 +355,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     },
     measure() {
       measure();
-      const to = pageAt(starts, axis.offset(scroller));
+      const to = pageAt(starts, axis.offset(scroller), axis.range(scroller));
       lastPage = to;
       show(to, 'auto');
     },

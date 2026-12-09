@@ -484,28 +484,33 @@
   font: 400 var(--text-lg) / 1.45 var(--font-ui);
   color: var(--text);
 }
-/* In vertical text (story V4) the ornament is the book's: it stands in the column after the last line, near its top.
-   What the app says (the end's title and its cards) stays horizontal, lower down in the same strip. The section keeps
-   the book's vertical-rl, so its flex items run down the screen; each item but the ornament is horizontal. */
+/* In vertical text the end is an app page, not a book page (vertical reading round: the upright ornament "looks like a
+   lost column"): every part of it is horizontal and centred, the ornament too, stacked down a strip after the last
+   column. The section keeps the book's vertical-rl, so its flex items run down the screen. The strip is no taller than
+   the columns, so the end scrolls up and down inside it, as a horizontal book's end scrolls in the page: the book end's
+   pinned band stays at the strip's foot and nothing goes under it out of reach. */
 :host([data-writing='vertical-rl']) .hl-chapter-end {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  width: min(34 * var(--book-size), 80vw);
-  /* The columns' own space at the top and the bottom (.book-content). */
-  padding: var(--book-column-ends) 0;
+  width: min(34 * var(--book-size) + 2 * var(--book-pad), 80vw);
+  /* The columns' own space at the top (.book-content), none at the bottom, where what scrolls goes under the band; the
+     side room is the book end's darker area's. */
+  padding: var(--book-column-ends) var(--book-pad) 0;
   margin: 0 var(--space-6) 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
-:host([data-writing='vertical-rl']) .hl-chapter-end > :not(.hl-end-ornament) {
+:host([data-writing='vertical-rl']) .hl-chapter-end > * {
   writing-mode: horizontal-tb;
   align-self: stretch;
+  flex: none;
 }
-:host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament {
-  /* At the strip's start, on the right: the column next to the last line; low in it, just above the end's title, as
-     in the frame (V4, Chapter end). */
-  align-self: flex-start;
-  margin: auto 0 var(--space-6) !important;
-  padding-block: var(--space-2);
+/* A chapter's end sits low in its strip, the ornament just above its title (V4, Chapter end); the auto margin is 0 once
+   the end is taller than the strip. */
+:host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament:first-child {
+  margin-top: auto !important;
 }
 .hl-chapter-end p {
   margin: 0;

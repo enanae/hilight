@@ -295,8 +295,13 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
   );
 }
 
-/** The book's scroller around an element inside the book's shadow root. */
+/**
+ * What scrolls the end up and down: in vertical text the end's own strip (book-theme.css), else the book's scroller
+ * around the book's shadow root.
+ */
 function scrollerOf(element: HTMLElement): HTMLElement | null {
+  const end = element.closest<HTMLElement>('.hl-chapter-end');
+  if (end && getComputedStyle(end).overflowY === 'auto') return end;
   const root = element.getRootNode();
   return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
 }
@@ -630,7 +635,7 @@ const KEEP_UNDO_MS = 1500;
  */
 function keepUndoUnder(button: HTMLElement): void {
   const root = button.getRootNode();
-  const scroller = root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : button.closest<HTMLElement>('.epub-scroller');
+  const scroller = scrollerOf(button);
   if (!scroller) return;
   const top = button.getBoundingClientRect().top;
   const until = performance.now() + KEEP_UNDO_MS;

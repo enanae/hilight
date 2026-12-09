@@ -1,9 +1,10 @@
 /**
  * The foot margin of a vertical page on a phone (stories VR9 and VR10), under the columns and above the bottom line.
- * The first time a vertical book opens it shows which way the page is read: a small page with numbered arrows down the
- * first column, on the right, then the next one, and "Start here". After that it shows how far through the book the
- * reader is: a thin line that fills from the right, the way the book goes, and "Page 12 of 240 in the book". It is not
- * a slider: it cannot be dragged. A message takes its place (reading-screen.css), and the word's low panel covers it.
+ * On the book's first page, until closed, it shows which way the page is read: a small page with numbered arrows down
+ * the first column, on the right, then the next one, and "Start here". Elsewhere, and once closed, it shows how far
+ * through the book the reader is: a thin line that fills from the right, the way the book goes, and "Page 12 of 240 in
+ * the book". It is not a slider: it cannot be dragged. A message takes its place (reading-screen.css), and the word's
+ * low panel covers it.
  */
 import { reader } from '../actions';
 import { charsPerPage } from '../chapter-place';
@@ -44,10 +45,15 @@ export function VerticalFoot() {
   const phone = useMediaQuery(PAGED_SCREEN);
   if (!reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
   if (!phone) return <SpreadTurns />;
-  return <div class="vertical-foot">{readingOrderSeen.value ? <BookProgress /> : <ReadingOrder />}</div>;
+  const story = openStory.value;
+  const page = bookPage(story ? story.end - story.start : null, storyProgress.value, charsPerPage());
+  // The reading order belongs at the start of the book: anywhere else (its end, a place reopened) the foot shows how
+  // far through the book the reader is (readers finding 11).
+  const order = !readingOrderSeen.value && page?.at === 1;
+  return <div class="vertical-foot">{order ? <ReadingOrder /> : page && <BookProgress page={page} />}</div>;
 }
 
-/** Which way a vertical page is read, shown once (VR9). */
+/** Which way a vertical page is read, on the book's first page until closed (VR9). */
 function ReadingOrder() {
   return (
     <div class="reading-order" role="note" aria-label="Read down each column, starting at the right">
@@ -83,10 +89,7 @@ function ReadingOrder() {
 }
 
 /** How far through the book (VR10): a line that fills from the right, and the page. */
-function BookProgress() {
-  const story = openStory.value;
-  const page = bookPage(story ? story.end - story.start : null, storyProgress.value, charsPerPage());
-  if (!page) return null;
+function BookProgress({ page }: { page: { at: number; of: number } }) {
   const share = page.of <= 1 ? 1 : (page.at - 1) / (page.of - 1);
   return (
     <div class="book-progress">
