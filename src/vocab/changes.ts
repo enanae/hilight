@@ -4,9 +4,10 @@
  * rest of a chapter marked Known, words forgotten. A one-shot Undo toast vanishes when the reader leaves the screen
  * (R20, L1); this record does not.
  *
- * Each record keeps, per word, the level before and after. Undo sets back only the words that still have the level the
- * change gave them: a word the reader changed since stays as it is. A word set back counts as set by the reader (it
- * gets today's date), so forms put together later never change it again.
+ * Each record keeps, per word, the level before and after, and the date of the level before. Undo sets back only the
+ * words that still have the level the change gave them: a word the reader changed since stays as it is. A word set
+ * back gets its earlier level and its earlier date, exactly as before the change (putBack): an undo is not a change
+ * the reader made today, so it does not move the word to Today or win "the newer change" in a later backup (R22).
  *
  * Kept in its own IndexedDB database, in the same browser storage as the words: it is not a copy, and never called one.
  */
@@ -14,6 +15,7 @@ import { type DBSchema, type IDBPDatabase } from 'idb';
 import { signal } from '@preact/signals';
 import type { Level } from '../types';
 import { DatabaseBlockedError, DatabaseTimeoutError, open } from './db';
+import { putBack } from './put-back';
 
 /** How long a change can be undone. */
 export const KEEP_CHANGES_MS = 30 * 24 * 60 * 60 * 1000;
@@ -39,6 +41,8 @@ export type ChangeCause =
 export interface WordChange {
   word: string;
   before: Level;
+  /** When `before` was set (ms), when known: an undo puts that date back too. */
+  changed?: number;
   after: Level;
 }
 
@@ -55,7 +59,7 @@ export interface ChangeRecord {
 export interface LevelsHere {
   load(language: string): Promise<void>;
   level(language: string, word: string): Level;
-  set(language: string, entries: { word: string; level: Level }[], options?: { exact?: boolean }): Promise<{ word: string; level: Level }[]>;
+  set(language: string, entries: { word: string; level: Level; changed?: number }[], options?: { exact?: boolean; dated?: boolean }): Promise<{ word: string; level: Level }[]>;
 }
 
 /** Each stored row's level now, for `after` of recordChange: the rows a change wrote, a form's own row set to none included. */
@@ -112,18 +116,20 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
 }
 
 /**
- * Keep a change to many words. `before` is each word's level before it (what vocabulary.set returned), `after` the
+ * Keep a change to many words. `before` is each word's level before it, with its date (what vocabulary.set returned), `after` the
  * level it was given. Words whose level did not change are left out; with none left, nothing is kept. Returns the
  * record's id (for a toast's Undo, which takes the record away), or null. Never rejects: the change itself is done.
  */
 export async function recordChange(
   language: string,
   cause: ChangeCause,
-  before: readonly { word: string; level: Level }[],
+  before: readonly { word: string; level: Level; changed?: number }[],
   after: (word: string) => Level,
   now = Date.now(),
 ): Promise<string | null> {
-  const words = before.map(({ word, level }) => ({ word, before: level, after: after(word) })).filter((w) => w.before !== w.after);
+  const words = before
+    .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
+    .filter((w) => w.before !== w.after);
   if (words.length === 0) return null;
   try {
     const db = await changes();
@@ -133,14 +139,12 @@ export async function recordChange(
     const latest = all.filter((r) => now - r.at <= KEEP_CHANGES_MS).sort((a, b) => b.at - a.at)[0];
     let record: ChangeRecord;
     if (latest && joins(latest, language, cause, now)) {
-      // A word marked twice keeps the level it had before the first time.
+      // A word marked twice keeps the level (and date) it had before the first time.
       const byWord = new Map(latest.words.map((w) => [w.word, w]));
-      for (const w of words)
-        byWord.set(w.word, {
-          word: w.word,
-          before: byWord.get(w.word)?.before ?? w.before,
-          after: w.after,
-        });
+      for (const w of words) {
+        const first = byWord.get(w.word) ?? w;
+        byWord.set(w.word, { word: w.word, before: first.before, ...(first.changed !== undefined && { changed: first.changed }), after: w.after });
+      }
       record = { ...latest, at: now, words: [...byWord.values()] };
     } else record = { id: newId(now), at: now, language, cause, words };
     await Promise.all([tx.store.put(record), tx.done]);
@@ -190,8 +194,8 @@ export async function dropWords(id: string | null, words: readonly string[]): Pr
 }
 
 export interface UndoPlan {
-  /** Words that still have the level the change gave them: they go back. */
-  back: { word: string; level: Level }[];
+  /** Words that still have the level the change gave them: they go back, to their level and date before it. */
+  back: { word: string; level: Level; changed?: number }[];
   /** Words the reader changed since: they stay as they are. */
   stay: number;
 }
@@ -202,7 +206,7 @@ export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promis
   const back: UndoPlan['back'] = [];
   let stay = 0;
   for (const w of record.words) {
-    if (levels.level(record.language, w.word) === w.after) back.push({ word: w.word, level: w.before });
+    if (levels.level(record.language, w.word) === w.after) back.push(w.changed !== undefined ? { word: w.word, level: w.before, changed: w.changed } : { word: w.word, level: w.before });
     else stay++;
   }
   return { back, stay };
@@ -211,8 +215,8 @@ export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promis
 /** Undo a change: set back the words that still have its level, and take it off the list. Returns how many went back. */
 export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<number> {
   const { back } = await planUndo(record, levels);
-  // On the very rows the change wrote (a form's own row too); every level set gets today's date, as one the reader set.
-  const changed = back.length > 0 ? await levels.set(record.language, back, { exact: true }) : [];
+  // On the very rows the change wrote (a form's own row too), each with its level and date before the change (putBack).
+  const changed = await putBack(levels, record.language, back);
   await forgetChange(record.id);
   return changed.length;
 }

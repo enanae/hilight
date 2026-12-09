@@ -214,7 +214,50 @@ function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
   void vocabularyVersion.value;
   const [all, setAll] = useState(false);
   const lang = record.language;
-  const words = all ? record.words : record.words.slice(0, SHOWN_WORDS);
+  const shown = all ? record.words.length : SHOWN_WORDS;
+  // Words from a backup come in groups, each word with its level (R22, stefan-3): new ones apart from changed ones.
+  if (record.cause.kind === 'copy') {
+    let left = shown;
+    const groups = copyGroups(record).map((group) => {
+      const words = group.words.slice(0, Math.max(0, left));
+      left -= words.length;
+      return { ...group, words };
+    });
+    return (
+      <div class="copies-change-words">
+        <PanelTapHint />
+        {groups.map(
+          (group) =>
+            group.words.length > 0 && (
+              <Fragment key={group.title}>
+                <h4 class="diary-label copies-words-head">{`${group.title} (${formatCount(group.total)})`}</h4>
+                <ul class="diary-word-rows">
+                  {group.words.map((w) => {
+                    const now = vocabulary.level(lang, w.word);
+                    return (
+                      <li key={w.word}>
+                        <span class="book-lang" lang={lang}>
+                          <PanelWord word={w.word} level={now} lang={lang} opens>
+                            {w.word}
+                          </PanelWord>
+                        </span>
+                        <span class="diary-did">{wordLevelText(w, now)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Fragment>
+            ),
+        )}
+        {shown < record.words.length && (
+          <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
+            {`See all ${formatCount(record.words.length)} words`}
+          </button>
+        )}
+      </div>
+    );
+  }
+  const words = record.words.slice(0, shown);
   const left = record.words.length - words.length;
   return (
     <div class="copies-change-words">
@@ -233,6 +276,25 @@ function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
       )}
     </div>
   );
+}
+
+/** A change from a backup, in groups: words new here, words that took the backup's newer level, words a Replace removed. */
+export function copyGroups(record: ChangeRecord): { title: string; total: number; words: ChangeRecord['words'] }[] {
+  const order = (a: { word: string }, b: { word: string }) => a.word.localeCompare(b.word, record.language);
+  const added = record.words.filter((w) => w.before === 0).sort(order);
+  const removed = record.words.filter((w) => w.before !== 0 && w.after === 0).sort(order);
+  const took = record.words.filter((w) => w.before !== 0 && w.after !== 0).sort(order);
+  const replace = record.cause.kind === 'copy' && record.cause.replace;
+  return [
+    { title: 'New words', total: added.length, words: added },
+    { title: replace ? 'Level from the backup' : 'Newer level from the backup', total: took.length, words: took },
+    { title: 'Removed', total: removed.length, words: removed },
+  ];
+}
+
+/** A word's level now, and the one it had before the change: "Known, was Learning"; a new word's alone: "Learning". */
+function wordLevelText(w: ChangeRecord['words'][number], now: Level): string {
+  return w.before === 0 ? levelName(now) : `${levelName(now)}, was ${levelName(w.before)}`;
 }
 
 /** Undo asks first, with numbers: "Undo 40 words? 3 you changed since stay as they are." */

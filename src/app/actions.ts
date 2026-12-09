@@ -55,7 +55,7 @@ import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { joinSameWords } from './join-words';
 import { ask } from './requests';
-import { changesSinceBackup, countChanges, remindIfDue } from './backup-reminder';
+import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
 import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
@@ -386,12 +386,24 @@ const defining = computed(() => definition.value !== null);
 const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
-// Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
-// last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
-// A change another tab stored is counted there (the tallies are shared).
-vocabulary.subscribe(({ entries, moved, merged, elsewhere }) => {
+// Every change to the words here counts toward "changed since your last backup", words taken from another backup too:
+// the last backup saved here lacks them (step 1 walk, Priya). Each word counts once, with its level and date before
+// its first change, and a change that puts both back (an undo) takes it off the count again (R22, stefan-2). Only
+// levels moved to their dictionary form are not new words. A change another tab stored is counted there (the tallies
+// are shared).
+vocabulary.subscribe(({ language: lang, entries, before, moved, merged, elsewhere }) => {
   if (moved || merged || elsewhere) return;
-  countChanges(entries.length, reminderBusy, backUpNow);
+  const was = new Map((before ?? []).map((b) => [b.word, b]));
+  countWordChanges(
+    lang,
+    entries.map(({ word, level }) => {
+      const b = was.get(word);
+      const after = { level, ...(level !== 0 && { changed: vocabulary.changedAt(lang, word) }) };
+      return b ? { word, before: { level: b.level, ...(b.changed !== undefined && { changed: b.changed }) }, after } : { word, after };
+    }),
+    reminderBusy,
+    backUpNow,
+  );
   // Once, with no backup yet, the next chapter end says where the words are kept (motion round 12, 1B).
   if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
 });
@@ -416,12 +428,13 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
       : `Forms of ${formatCount(n)} words had different levels. Each word now has ${which}.`;
   // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card (MA4), not over the round.
   const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
-  const undo = undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier })));
+  const earlier = merged.map(({ word, earlier, earlierChanged }) => ({ word, level: earlier, ...(earlierChanged !== undefined && { changed: earlierChanged }) }));
+  const undo = undoSet(vocabulary, lang, earlier);
   // Kept in Changes too, where it can be undone for 30 days (story KW4).
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelOf = new Map(merged.map((m) => [m.word, m.level]));
-  const recorded = recordChange(lang, cause, merged.map(({ word, earlier }) => ({ word, level: earlier })), (word) => levelOf.get(word) ?? 0);
+  const recorded = recordChange(lang, cause, earlier, (word) => levelOf.get(word) ?? 0);
   showUndo(message, async () => {
     const back = await undo();
     const id = await recorded;

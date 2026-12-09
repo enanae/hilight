@@ -34,6 +34,9 @@ import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
+import { putBack } from './put-back';
+
+export { putBack };
 
 /** A level with the date it was last set, where that is known (see Vocabulary.set's `dated`). */
 export type DatedWordLevel = WordLevel & { changed?: number };
@@ -83,10 +86,10 @@ export interface Vocabulary {
    * Set levels (0 forgets the word). A word whose dictionary form is known sets
    * the level of that form, and its forms lose any level of their own; with
    * `exact` each entry is stored as given (an undo). With `dated` too, each
-   * entry's `changed` is kept as its date (none when absent) instead of now, and
-   * the previous rows carry their dates, so that a change and its undo leave the
-   * reader's dates as they were. Entries that do not change
-   * anything are skipped. Returns the previous levels of the rows that changed;
+   * entry's `changed` is kept as its date (none when absent) instead of now, so
+   * that a change and its undo leave the reader's dates as they were (see
+   * putBack). Entries that do not change anything are skipped. Returns the
+   * previous levels of the rows that changed, each with its date when known;
    * undoSet() turns them into an undo. Notifies subscribers once if anything
    * changed. Loads the language first if needed. A change that cannot be
    * stored is kept in memory and reported, not thrown.
@@ -354,7 +357,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * wins (one with a date); where none has a date, the one further along.
    * Returns the change to announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported'>> | null {
     if (!forms || forms.settled?.(language) === false) return null;
     const apart = heldOf(language);
     const groups = new Map<string, string[]>();
@@ -386,6 +389,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         continue;
       }
       for (const word of members) apart.delete(word);
+      // Each one's date as it was before the join (the join changes them below).
+      const dateBefore = new Map([key, ...members].map((word) => [word, known.get(word)] as const));
       let winner = levels[0]!;
       let lowest = levels[0]!;
       for (const level of levels) {
@@ -418,14 +423,14 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         let earlierAt = -1;
         for (const word of own === undefined ? members : [key, ...members]) {
           const level = words.get(word)!;
-          const at = known.get(word) ?? 0;
+          const at = dateBefore.get(word) ?? 0;
           if (level !== winner && (earlier === undefined || at > earlierAt)) {
             earlier = level;
             earlierAt = at;
           }
         }
         if (earlierAt <= 0) earlier = rank(lowest) !== rank(winner) ? lowest : levels.find((level) => level !== winner)!;
-        merged.push({ word: key, level: winner, earlier: earlier!, forms: members, kept: newestSet >= 0 ? 'set' : 'further' });
+        merged.push({ word: key, level: winner, earlier: earlier!, ...(earlierAt > 0 && { earlierChanged: earlierAt }), forms: members, kept: newestSet >= 0 ? 'set' : 'further' });
       }
     }
     if (entries.length === 0) return null;
@@ -526,9 +531,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       if (changed.length === 0) return [];
 
       const next = changed.map(([word, { after }]) => ({ word, level: after }));
+      // Each previous level carries its date, so that putting it back (an undo, undoSet) puts the date back too.
       const previous = changed.map(([word, { before }]): DatedWordLevel => {
         const at = known.get(word);
-        return dated && before !== 0 && at !== undefined ? { word, level: before, changed: at } : { word, level: before };
+        return before !== 0 && at !== undefined ? { word, level: before, changed: at } : { word, level: before };
       });
       const now = Date.now();
       for (const { word, level } of next) {
@@ -587,9 +593,18 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         const languageRows: VocabRow[] = withWordKeys(rowsAsGiven, language, rank).map((row) => ({ language, ...row }));
         const entries = languageRows.map(({ word, level }) => ({ word, level }));
         const known = datesOf(language);
-        for (const row of languageRows) if (row.changed !== undefined) known.set(row.word, row.changed);
         // A read in flight would otherwise miss the rows written below.
         await reading.get(language);
+        // What the rows had here before, with their dates, when the language is in memory (the count of words changed since the last backup reads it).
+        const here = loaded.get(language);
+        const before: DatedWordLevel[] | undefined = here
+          ? languageRows.map(({ word }) => {
+              const level = here.get(word) ?? 0;
+              const at = known.get(word);
+              return level !== 0 && at !== undefined ? { word, level, changed: at } : { word, level };
+            })
+          : undefined;
+        for (const row of languageRows) if (row.changed !== undefined) known.set(row.word, row.changed);
         if (loaded.has(language)) {
           apply(await wordsOf(language), entries);
           remember(language, entries);
@@ -607,7 +622,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
           }
         }
         stored += rowsAsGiven.length;
-        notify({ language, entries });
+        notify(before ? { language, entries, before, imported: true } : { language, entries, imported: true });
         // Imported rows of printed forms whose dictionary form is known move to it, as at loading.
         const words = loaded.get(language);
         const tidied = words && !unread.has(language) ? consolidate(language, words, entries.map((e) => e.word)) : null;
@@ -658,19 +673,18 @@ function changeLog(vocab: Pick<Vocabulary, 'subscribe'>): { count: number; words
 
 /**
  * The undo of a set() call that has just returned `previous`: each word goes
- * back to its earlier level unless it has been changed since, so a word the
- * reader set again (even to the same level) keeps that. With `dated`, for a
- * set() that was `dated`: each word gets back its earlier date too.
+ * back to its earlier level and date (putBack) unless it has been changed
+ * since, so a word the reader set again (even to the same level) keeps that.
  */
-export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: DatedWordLevel[], { dated = false } = {}): (only?: readonly string[]) => Promise<DatedWordLevel[]> {
+export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: DatedWordLevel[]): (only?: readonly string[]) => Promise<DatedWordLevel[]> {
   const log = changeLog(vocab);
   const since = log.count;
   // `only`: these words alone, as the list of words changed undoes one row (R21 design A).
   return (only?: readonly string[]) =>
-    vocab.set(
+    putBack(
+      vocab,
       language,
       previous.filter(({ word }) => (only === undefined || only.includes(word)) && (log.words.get(`${language}\n${word}`) ?? 0) <= since),
-      { exact: true, dated },
     );
 }
 

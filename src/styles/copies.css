@@ -120,6 +120,10 @@
 .copies-change-words > .diary-words {
   margin: 0;
 }
+/* Words from a backup in groups (R22): each group's heading as the diary's, closer to the rows it names. */
+.copies-change-words > .copies-words-head {
+  margin: var(--space-4) 0 0;
+}
 
 /* Words with another level in a backup (story KW10): the word, then its two levels as a pick-one row. */
 .copies-clashes {
