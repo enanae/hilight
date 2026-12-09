@@ -62,3 +62,8 @@ export function namedGrid(
     rows: rows.map(([row, label]) => [label, columns.map(([column]) => `${prefix}${row}.${column}`)] as const),
   });
 }
+
+/** An article (Spanish el, la, los, las; 9 Dec): masculine and feminine across the top, singular and plural down. */
+export function articleGrid(): CardSpec {
+  return gridCard('Article', { columns: ['masculine', 'feminine'], rows: [['singular', ['m.sg', 'f.sg']], ['plural', ['m.pl', 'f.pl']]] });
+}
