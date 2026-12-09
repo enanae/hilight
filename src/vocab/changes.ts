@@ -29,6 +29,11 @@ export type ChangeCause =
       forms?: string[];
       kept: 'set' | 'further' | 'both';
     }
+  /**
+   * Saved forms of words joined under their dictionary form, all at the same level (R22 hana-1): nothing to undo, as a
+   * form and its dictionary form are one word. `example` names one of them.
+   */
+  | { kind: 'joined'; example?: { from: string; to: string } }
   /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
   | { kind: 'read-past'; book?: string }
   /** The rest of a chapter marked Known from the chapter's end. */

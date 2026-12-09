@@ -61,6 +61,11 @@ export interface VocabChange {
   forms?: string[];
   /** Printed forms whose levels moved to their dictionary form. */
   moved?: { from: string; to: string }[];
+  /**
+   * The moves came from tidying the language's saved words as a whole (its words read, or its table of forms came into
+   * use when a book of it opened), not from one word met while reading: the app says so once (R22 hana-1).
+   */
+  joined?: boolean;
   /** Words whose forms had different levels when they were joined: the app offers one undo. */
   merged?: LevelMerge[];
   /** Any word's shown level may have changed (a table of forms came or went): show every word again. */

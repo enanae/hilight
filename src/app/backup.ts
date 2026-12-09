@@ -16,6 +16,7 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
+import { rowsWordCount } from '../vocab/word-count';
 import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
@@ -819,7 +820,11 @@ export function backupFileName(device: DeviceKind, at: Date): string {
  */
 export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
-  const parts = [plural(backup.words.length, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
+  const byLanguage = new Map<string, VocabRow[]>();
+  for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
+  const words = [...byLanguage].reduce((sum, [language, rows]) => sum + rowsWordCount(language, rows), 0);
+  const parts = [plural(words, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
@@ -991,7 +996,8 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
     languages.push({
       language,
       inCopy: new Set(languageRows.map((r) => here.key(r.word))).size,
-      here: saved.length,
+      // Each word once, as Vocabulary counts them (R22 mats-5: "Words on this iPhone 19,574" beside 19,575 elsewhere).
+      here: rowsWordCount(language, saved),
       added: plan.added,
       newer: plan.newer,
       keptHere: plan.keptHere,
