@@ -18,10 +18,6 @@
   margin-top: var(--space-5);
 }
 
-.upload-lead {
-  margin-top: var(--space-5);
-}
-
 /* A tile's small heading: what the tile is about. */
 .start-label {
   font-size: var(--text-base);
@@ -338,13 +334,6 @@
   color: var(--text-muted);
 }
 
-.start-progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-}
-
 .start-progress-bar {
   display: block;
   height: 4px;
@@ -359,58 +348,7 @@
   background: var(--text-muted);
 }
 
-.start-progress-text {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
 /* Practice and words side by side; each tile is a button into its screen. */
-.start-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--space-5);
-}
-
-.start-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (hover: hover) {
-  .start-stat:hover {
-    border-color: var(--border-control);
-  }
-}
-
-.start-stat:active {
-  background: var(--surface-hover-strong);
-}
-
-.start-words-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-  font-size: var(--text-base);
-}
-
-.start-words-row {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  color: var(--text-muted);
-}
-
-.start-words-count {
-  min-width: 2.5em;
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
 
 
 /* The other recent books: a row each, the whole row opens the book. */
