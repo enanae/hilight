@@ -11,7 +11,7 @@ import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
-import { languageName } from '../../state';
+import { fontSize, languageName } from '../../state';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { PickOne } from '../PickOne';
@@ -21,6 +21,8 @@ import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
+import { ChosenLevelName } from './LevelBand';
+import { vocabulary } from '../../../vocab/vocabulary';
 import type { ShownParts } from './use-word-parts';
 
 /**
@@ -42,10 +44,15 @@ export interface LowFacts {
   after?: string | null;
 }
 
-/** The row of small buttons under the line (WP2): Listen, Translate the sentence and Fix. */
+/**
+ * Listen beside the word, and the row of buttons under the line (WP2): Translate the sentence and Fix, with the chosen
+ * level's name at its end (word panel focus group, 9 Dec).
+ */
 export interface LowActions {
   /** What Listen says: the word as printed. */
   say: string;
+  /** The word whose level the row names; null when the word takes no level (a name, a grammar word). */
+  levelOf: string | null;
   /** The sentence around the word, for Translate the sentence; null when there is none. */
   sentence: string | null;
   onFix(): void;
@@ -99,7 +106,8 @@ export function LowLine(props: {
   // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
   const formsShown = !(name && name.kind !== 'word') && forms !== null;
   return (
-    <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} onClick={onOpen}>
+    // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
+    <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
       <div class="word-panel-low-line">
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
         <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
@@ -117,6 +125,8 @@ export function LowLine(props: {
             )}
             {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
           </span>
+          {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
+          {actions && run === null && <ListenButton say={actions.say} lang={lang} />}
           {run === null && facts.base && (
             <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
               {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
@@ -186,16 +196,35 @@ export function LowLine(props: {
   );
 }
 
+/** Listen, a round button beside the word: its own press, which does not open the page. */
+function ListenButton({ say, lang }: { say: string; lang: string }) {
+  return (
+    <button
+      type="button"
+      class="panel-button word-panel-low-listen"
+      aria-label="Listen"
+      title="Listen"
+      onClick={(event) => {
+        event.stopPropagation();
+        speak(say, lang);
+      }}
+    >
+      <Icon name="play" />
+    </button>
+  );
+}
+
 /**
- * Listen, Translate the sentence and Fix under the line (WP2): the three things readers said they would miss while
- * reading, now that the low word panel is the whole word panel. Each is its own press, which does not open the page.
- * Translate the sentence shows the translation above the row, which stays put; pressed again, it hides it.
+ * Translate the sentence and Fix under the line (WP2), the chosen level's name at the row's end, right above the levels:
+ * the row's spare room holds the line that had a row of its own under the levels (word panel focus group, 9 Dec). Each
+ * button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
+ * which stays put; pressed again, it hides it.
  */
 function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
-  const { say, sentence, onFix, onResize } = actions;
+  const { say, sentence, levelOf, onFix, onResize } = actions;
   useEffect(() => {
     setTranslating(false);
     setWorking(null);
@@ -210,9 +239,6 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
         </div>
       )}
       <div class="word-panel-low-actions">
-        <button type="button" class="panel-button word-panel-low-listen" aria-label="Listen" title="Listen" onClick={() => speak(say, lang)}>
-          <Icon name="play" />
-        </button>
         {sentence !== null && (
           <button
             type="button"
@@ -230,9 +256,17 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
         <button type="button" class="panel-button word-panel-low-fix" onClick={onFix}>
           Fix
         </button>
+        {levelOf !== null && <LowLevelName word={levelOf} lang={lang} />}
       </div>
     </div>
   );
+}
+
+/** The chosen level's name at the end of the button row, which follows the word's level as the reader marks it. */
+function LowLevelName({ word, lang }: { word: string; lang: string }) {
+  const [, redraw] = useState(0);
+  useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
+  return <ChosenLevelName current={vocabulary.level(lang, word)} class="word-panel-low-level" />;
 }
 
 /**
