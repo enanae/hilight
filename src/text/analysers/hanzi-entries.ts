@@ -35,9 +35,23 @@ export function parseHanziTable(text: string): HanziTable {
   return table;
 }
 
+/** One of a character's readings in the table: tone-marked pinyin, and the senses it has today. */
+export interface TableReading {
+  reading: string;
+  gloss: string;
+}
+
+/** The table's readings of a character with their glosses, commonest first. */
+export function tableReadings(entry: HanziEntry): TableReading[] {
+  return entry.gloss.split('\n').map((line) => {
+    const [reading = '', gloss = ''] = line.split('\t');
+    return { reading, gloss };
+  });
+}
+
 /** The table's readings of a character, tone-marked pinyin, commonest first. */
 export function readingsOf(entry: HanziEntry): string[] {
-  return entry.gloss.split('\n').map((line) => line.split('\t')[0] ?? '');
+  return tableReadings(entry).map(({ reading }) => reading);
 }
 
 let loading: Promise<HanziTable | undefined> | null = null;

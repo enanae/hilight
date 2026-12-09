@@ -9,6 +9,8 @@ import { fittingSense } from '../src/app/sense-fit';
 /** The Chinese section of Wiktionary's 地 page, trimmed to its headings, Mandarin readings and definition lists. */
 const page = JSON.parse(readFileSync('tests/fixtures/wiktionary-zh-di-page.json', 'utf8')) as unknown;
 /** The same of 還: one etymology read two ways ("Pronunciation 1" huán, "Pronunciation 2" hái), its simplified form 还. */
+/** 地 in the app's character table: de first. */
+const DI_READINGS = [{ reading: 'de', gloss: '-ly' }, { reading: 'dì', gloss: 'earth; ground; field' }];
 const huan = JSON.parse(readFileSync('tests/fixtures/wiktionary-zh-huan-page.json', 'utf8')) as unknown;
 
 describe("a Chinese character's definitions, its commonest reading first", () => {
@@ -41,7 +43,7 @@ describe("a Chinese character's definitions, its commonest reading first", () =>
   it('puts 地 de, the adverb particle of 慢慢地, before dì "earth"', () => {
     const entry = entryFrom(sectionsFromPageHtml(page), '地', undefined, 'zh')!;
     expect(entry.definitions[0]?.text).toBe('earth');
-    const ordered = inCommonReadingOrder(entry, ['de', 'dì']);
+    const ordered = inCommonReadingOrder(entry, DI_READINGS);
     expect(ordered.definitions[0]?.text).toMatch(/^Particle indicating/);
     expect(ordered.definitions[1]?.text).toBe('earth');
     expect(ordered.definitions).toHaveLength(entry.definitions.length);
@@ -53,16 +55,34 @@ describe("a Chinese character's definitions, its commonest reading first", () =>
     expect(ordered.definitions[0]?.text).toMatch(/^Particle indicating/);
   });
 
-  it('leaves an entry alone when it has no readings, one reading, or is not Chinese', async () => {
+  it("puts first the sense the table's gloss names, of the commonest reading: 會 is \"can\", not \"union\"", () => {
+    const hui = {
+      word: '會',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: '', text: 'to assemble; to gather', readings: ['huì'] },
+        { partOfSpeech: '', text: 'union; group; association', readings: ['huì'] },
+        { partOfSpeech: '', text: 'can; to be able to', readings: ['huì'] },
+        { partOfSpeech: '', text: 'to compute', readings: ['kuài'] },
+      ],
+    };
+    const ordered = inCommonReadingOrder(hui, [
+      { reading: 'huì', gloss: 'can; to have the skill; to know how to; to be likely to; to be sure to' },
+      { reading: 'kuài', gloss: '(bound form) to reckon accounts' },
+    ]);
+    expect(ordered.definitions.map((d) => d.text)).toEqual(['can; to be able to', 'to assemble; to gather', 'union; group; association', 'to compute']);
+  });
+
+  it('leaves an entry alone when nothing moves, or when it is not Chinese', async () => {
     const plain = { word: '地', phonetic: '', definitions: [{ partOfSpeech: '', text: 'earth' }] };
-    expect(inCommonReadingOrder(plain, ['de', 'dì'])).toBe(plain);
+    expect(inCommonReadingOrder(plain, DI_READINGS)).toBe(plain);
+    expect(inCommonReadingOrder(plain, [{ reading: 'dì', gloss: 'earth; ground; field' }])).toBe(plain);
     const entry = entryFrom(sectionsFromPageHtml(page), '地', undefined, 'zh')!;
-    expect(inCommonReadingOrder(entry, ['dì'])).toBe(entry);
     expect(await chineseInCommonReadingOrder('ja', entry)).toBe(entry);
   });
 
   it('lets the translation still choose: 地 that turns into "ground" is dì', () => {
-    const entry = inCommonReadingOrder(entryFrom(sectionsFromPageHtml(page), '地', undefined, 'zh')!, ['de', 'dì']);
+    const entry = inCommonReadingOrder(entryFrom(sectionsFromPageHtml(page), '地', undefined, 'zh')!, DI_READINGS);
     const fit = fittingSense(entry.definitions, { whole: 'The horse fell to the ground.', own: ['ground'], to: 'en' });
     expect(entry.definitions[fit]?.text).toMatch(/ground/);
   });

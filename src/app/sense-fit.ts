@@ -89,6 +89,20 @@ export function senseFittingTranslation(meanings: readonly string[], translation
 }
 
 /**
+ * The index of the first meaning that says all of `named`, one short sense in another dictionary ("can", "(bound form)
+ * time"): every word of it outside brackets is among the meaning's own words. -1 when none does, or when `named` has
+ * no word outside brackets. English only.
+ */
+export function meaningNaming(meanings: readonly string[], named: string): number {
+  const wanted = meaningWords(named, true);
+  if (wanted.length === 0) return -1;
+  return meanings.findIndex((meaning) => {
+    const own = meaningWords(meaning, true);
+    return wanted.every((w) => own.some((o) => same(o, w)));
+  });
+}
+
+/**
  * Word classes whose words often turn into no word of their own in a translation: they mark how other words relate
  * (的, の, 了, -님, a case ending), count (三頭: 頭) or point (the). As Wiktionary names its sections.
  */
