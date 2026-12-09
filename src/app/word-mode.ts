@@ -312,18 +312,21 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (move) stepAfterMark(word, level);
 }
 
-/** How long a marked word's pulse lasts (book-words.css, .hl-word-pulse), with a little to spare. */
-const PULSE_MS = 1000;
+/** How long a marked word's settling lasts (book-words.css, .hl-word-settle: --dur-panel), with a little to spare. */
+const SETTLE_MS = 400;
 
 /**
- * The word just marked pulses once as the panel moves on (Ane, 8 Dec: "Move on, marked word pulses"), so that the
- * mark is seen landing on the word left behind. Started again if the same word is marked twice in a row.
+ * The word just marked settles into its new level's own colour as the panel moves on (Ane, 8 Dec: "Move on, marked
+ * word pulses"; motion round 1, 9 Dec: study B, the colour settles, first for 23 of 66 readers, where today's grey
+ * ring came last), so the reader sees which word took which level. Started again in the next frame if the same word
+ * is marked twice in a row: never by reading the book's layout to restart it, which lays out the whole chapter.
  */
-function pulse(span: HTMLElement): void {
-  span.classList.remove('hl-word-pulse');
-  void span.offsetWidth;
-  span.classList.add('hl-word-pulse');
-  window.setTimeout(() => span.classList.remove('hl-word-pulse'), PULSE_MS);
+function settle(span: HTMLElement): void {
+  span.classList.remove('hl-word-settle');
+  requestAnimationFrame(() => {
+    span.classList.add('hl-word-settle');
+    window.setTimeout(() => span.classList.remove('hl-word-settle'), SETTLE_MS);
+  });
 }
 
 /**
@@ -331,7 +334,7 @@ function pulse(span: HTMLElement): void {
  * old level then, so it is passed over here, as Next will pass it over once the level shows.
  */
 function stepAfterMark(marked: HTMLElement, level: Level): void {
-  pulse(marked);
+  settle(marked);
   const includeKnown = stopAtKnown.value;
   const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
   nextOpenMovesOn();

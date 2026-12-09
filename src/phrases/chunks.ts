@@ -20,8 +20,9 @@
  * - a phrase with words set aside (aside.ts) is a chunk wherever its other
  *   words occur in order, with grammar words or, in a set-aside word's place,
  *   any one word between them;
- * - a partial match: two or more of a phrase's content words (not grammar
- *   words) with its dictionary forms, in its order, with only grammar words
+ * - a partial match: a phrase's content words (not grammar words), all of
+ *   them up to three and all but one from four (enoughOf), with its
+ *   dictionary forms, in its order, with only grammar words
  *   between them (at most MAX_GAP in a row), is drawn more weakly, as
  *   <span class="hl-partial">, around the words, which keep their own marks.
  *   None when every word matched is among the commonest words, nor for a
@@ -223,6 +224,15 @@ export function findMarks(
 }
 
 /** Partial matches among words not taken by a chunk (see the file's comment). */
+/**
+ * How many of a phrase's content words a partial match needs: all of them up to three, one fewer from four. Two words
+ * of a longer phrase are another phrase, not another shape of it (first-page check, 8 Dec: 你在 offered for 你在做什麼,
+ * longues barbes for de longues barbes blanches, был очень for Но было уже очень поздно).
+ */
+export function enoughOf(contentWords: number): number {
+  return Math.max(2, contentWords <= 3 ? contentWords : contentWords - 1);
+}
+
 function findPartials(forms: readonly string[], grammar: readonly boolean[], taken: Uint8Array, patterns: ChunkPatterns): PartialMatch[] {
   const found: PartialMatch[] = [];
   for (let i = 0; i < forms.length; i++) {
@@ -245,7 +255,7 @@ function findPartials(forms: readonly string[], grammar: readonly boolean[], tak
         last = next;
         between = 0;
       }
-      if (matched.length < 2) continue;
+      if (matched.length < enoughOf(source.forms.length)) continue;
       const matchedForms = matched.map((m) => forms[m]!);
       if (matchedForms.every(patterns.isCommon)) continue;
       const key = formsKey(matchedForms);

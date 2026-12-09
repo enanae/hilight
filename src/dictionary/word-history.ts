@@ -5,7 +5,7 @@
  * request.
  */
 import type { Fetched } from './fetch-json';
-import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
+import { sectionNames, WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
 import { fetchWiktionaryJson } from './wiktionary-client';
 import { headFactsFromSectionHtml, type HeadFacts } from './head-facts';
 import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-history';
@@ -75,11 +75,11 @@ function languageSection(language: string, word: string, signal?: AbortSignal): 
   if (running) return running;
   const ask = (async (): Promise<SectionAnswer> => {
     const code = language.split('-')[0] ?? language;
-    const name = WIKTIONARY_LANGUAGE_NAMES[language] ?? WIKTIONARY_LANGUAGE_NAMES[code];
-    if (!name) return { kind: 'none' };
+    const names = WIKTIONARY_LANGUAGE_NAMES[language] ? sectionNames(language) : sectionNames(code);
+    if (names.length === 0) return { kind: 'none' };
     const sections = await fetchWiktionaryJson(pageSectionsUrl(word), signal);
     if (sections.kind !== 'data') return { kind: 'failed', fetched: sections };
-    const index = languageSectionIndex(sections.data, name);
+    const index = languageSectionIndex(sections.data, names);
     if (index === null) return { kind: 'none' };
     const text = await fetchWiktionaryJson(sectionTextUrl(word, index), signal);
     return text.kind === 'data' ? { kind: 'found', data: text.data } : { kind: 'failed', fetched: text };
