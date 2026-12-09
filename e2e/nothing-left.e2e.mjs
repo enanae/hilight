@@ -22,7 +22,7 @@ export async function aBookWithEveryWordKnown(ctx) {
   await page.key('Escape');
   await settle(page, 2500);
 
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort-column[open] .empty-page'), { message: 'Sort with nothing in it' });
   assert.match(await placeText(page, '.sort-column[open]'), /Every word in this book has a level, so there is nothing to sort\./);
   await closeAll(page);
