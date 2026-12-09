@@ -158,6 +158,7 @@ export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
 export async function phoneOfflineSaysItIsAddedLater(ctx) {
   const page = await openSpanish(ctx);
   await page.openBook(ctx.books.spanish);
+  await page.waitForOfflineReady();
   await page.setOffline(true);
   // The test's network answers Wiktionary even offline: the app's requests to it fail, as on a phone with no signal.
   await page.evaluate(() => {

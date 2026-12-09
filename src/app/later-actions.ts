@@ -1,0 +1,33 @@
+/**
+ * The start page's doors into the reading app. The start page is drawn before the reader's code has arrived (main.tsx,
+ * felt speed 9 Dec), so what it asks of that code goes through here: each call waits for actions.ts, which is fetched
+ * once, right after the start page shows, and is usually there long before the first tap.
+ */
+import type { ShelfBook } from '../vocab/db';
+
+const actions = () => import('./actions');
+
+/** The reader's choice of language (actions.ts). */
+export async function changeLanguage(code: string): Promise<void> {
+  return (await actions()).changeLanguage(code);
+}
+
+/** Open a book kept on this device (actions.ts). */
+export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
+  return (await actions()).openShelfBook(entry);
+}
+
+/** Take a book off the shelf (actions.ts). */
+export async function removeFromShelf(id: string): Promise<void> {
+  return (await actions()).removeFromShelf(id);
+}
+
+/** Open the first of the files chosen or dropped (actions.ts). */
+export async function openBookFiles(files: ArrayLike<File>): Promise<void> {
+  (await actions()).openBookFiles(files);
+}
+
+/** Open a file, with the book's language when the app knows it (actions.ts). */
+export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof actions>>['openBookFile']>): Promise<void> {
+  return (await actions()).openBookFile(...args);
+}

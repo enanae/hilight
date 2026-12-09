@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
+import { loadReadingPart } from '../src/app/reading-part-loader';
 import { reader } from '../src/app/actions';
 import { PracticeView } from '../src/app/components/PracticeView';
 import { language, levels, modal, panel, toasts } from '../src/app/state';
@@ -76,7 +77,8 @@ const THREE_LEVELS: LevelConfig = [
   DEFAULT_LEVELS[2]!,
 ];
 
-beforeAll(() => import('../src/app/components/settings/SettingsBook'), 30_000);
+// The reading app comes after the start page (main.tsx): here it is there before the first render.
+beforeAll(() => Promise.all([loadReadingPart(), import('../src/app/components/settings/SettingsBook')]), 30_000);
 
 beforeEach(async () => {
   language.value = 'es';

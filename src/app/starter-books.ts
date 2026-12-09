@@ -5,7 +5,7 @@
  * from openly licensed stories (tools/starters/).
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
-import { openBookFile, openShelfBook } from './actions';
+import { openBookFile, openShelfBook } from './later-actions';
 import { opening } from './opening';
 import { shelf } from './shelf';
 import { showError } from './state';

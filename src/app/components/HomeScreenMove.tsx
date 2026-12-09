@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { getAllWords, shelfBooks } from '../../vocab/db';
-import { changeLanguage, openShelfBook } from '../actions';
+import { changeLanguage, openShelfBook } from '../later-actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../home-screen';
 import { Icon } from './Icon';
 

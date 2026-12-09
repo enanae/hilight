@@ -7,14 +7,10 @@
  * page never waits for them. A book that cannot be read yet has no line.
  */
 import { signal } from '@preact/signals';
-import { openEpub } from '../epub/epub';
 import type { Book } from '../types';
-import { scanBookWords } from '../vocab/book-scan';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { shelfBookFile, shelfProgress, type ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
-import { reader } from './actions';
-import { openBookWords } from './book-words';
 import { offPath } from './level-order';
 import { openOnShelf, shelfFinished } from './shelf';
 import { levels } from './state';
@@ -64,6 +60,7 @@ async function work(): Promise<void> {
       try {
         const book = await next.load();
         if (!book) continue;
+        const { scanBookWords } = await import('../vocab/book-scan');
         const counted = await scanBookWords(book, next.language);
         words.value = new Map([...words.value, [next.id, counted]]);
       } catch {
@@ -75,11 +72,16 @@ async function work(): Promise<void> {
   }
 }
 
+/** The epub reader is fetched with the reading app, after the start page (main.tsx). */
+async function openEpubLater(file: File): Promise<Book | null> {
+  return (await import('../epub/epub')).openEpub(file);
+}
+
 /** A shelf book, read from the shelf's copy. */
 export function shelfLoader(book: ShelfBook): () => Promise<Book | null> {
   return async () => {
     const file = await shelfBookFile(book.id);
-    return file ? openEpub(new File([file], book.name, { type: file.type })) : null;
+    return file ? openEpubLater(new File([file], book.name, { type: file.type })) : null;
   };
 }
 
@@ -88,7 +90,7 @@ export function urlLoader(url: string, name: string): () => Promise<Book | null>
   return async () => {
     const response = await fetch(url);
     if (!response.ok) return null;
-    return openEpub(new File([await response.arrayBuffer()], name, { type: 'application/epub+zip' }));
+    return openEpubLater(new File([await response.arrayBuffer()], name, { type: 'application/epub+zip' }));
   };
 }
 
@@ -97,11 +99,20 @@ export function shareKnown(counts: ReadonlyMap<string, number>, language: string
   return knownShare(bookCoverage(counts, (word) => vocabulary.level(language, word), levels.value, offPath.value));
 }
 
+/** book-words.ts, which reads the open book through the reader, once fetched. */
+const bookWords = signal<typeof import('./book-words') | null>(null);
+
 /** The current book's words: the open book's when it is the one, else read like any other. */
 export function currentWords(book: ShelfBook): ReadonlyMap<string, number> | null {
   const open = openOnShelf.value;
-  if (open && open.id === book.id && reader.book.value === open.book) {
-    const counted = openBookWords();
+  if (open && open.id === book.id) {
+    // The open book's counts need the reader's code: once it is here (it is, while a book is open), they are read from it.
+    const counting = bookWords.value;
+    if (!counting) {
+      void import('./book-words').then((loaded) => (bookWords.value = loaded));
+      return null;
+    }
+    const counted = counting.openBookWordsOf(open.book);
     if (counted) return counted;
   }
   return wordsOf(`shelf:${book.id}`, book.language, shelfLoader(book));

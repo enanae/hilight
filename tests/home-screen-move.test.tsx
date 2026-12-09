@@ -6,7 +6,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, within, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openShelfBook } from '../src/app/actions';
+import { changeLanguage, openShelfBook } from '../src/app/later-actions';
 import { downloadBackup, restoreBackupFile } from '../src/app/backup';
 import { HelpModal } from '../src/app/components/HelpModal';
 import { GO_TO_START, HomeScreenWelcome, OPEN_THE_FILE, useHomeScreenWelcome, welcomePutAway } from '../src/app/components/HomeScreenMove';
@@ -16,12 +16,11 @@ import { shelf } from '../src/app/shelf';
 import { language } from '../src/app/state';
 import { addShelfBooks, closeDatabases, putWords, type ShelfBook } from '../src/vocab/db';
 
-vi.mock('../src/app/actions', () => ({
+vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
   removeFromShelf: vi.fn(async () => {}),
-  reader: { book: { value: null } },
 }));
 
 vi.mock('../src/app/backup', () => ({

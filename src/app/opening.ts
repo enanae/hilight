@@ -4,7 +4,7 @@
  * in place of the start screen (a book stored from the last visit) or over
  * the book open now (another file). Set by actions.ts.
  */
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 
 /**
@@ -34,6 +34,23 @@ export function openingStep(step: OpeningStep, more: Partial<Opening> = {}): voi
 }
 
 export const opening = signal<Opening | null>(null);
+
+/**
+ * Run `work` now, or once the book being opened is open (or did not open) and the browser is idle after it, so that
+ * keeping the book on the shelf and drawing its first page go first. For background downloads: a book's file and the
+ * reader's code go first on a slow connection (felt speed, 9 Dec).
+ */
+export function afterOpening(work: () => void): void {
+  if (opening.peek() === null) return work();
+  let waiting = true;
+  const stop = effect(() => {
+    if (!waiting || opening.value !== null) return;
+    waiting = false;
+    queueMicrotask(() => stop());
+    if ('requestIdleCallback' in window) window.requestIdleCallback(work, { timeout: 2000 });
+    else setTimeout(work, 200);
+  });
+}
 
 /**
  * The title the screen's frame names (the running head, the page's heading): while a book opens, the book being
@@ -66,8 +83,9 @@ export function forgetLastTitle(): void {
   }
 }
 
-/** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). */
-export function expectLastBook(): void {
+/** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */
+export function expectLastBook(): boolean {
   const title = lastTitle();
   if (title !== null) opening.value = { title, step: 'unpack', first: true, file: { name: title, from: 'device', size: 0 } };
+  return title !== null;
 }

@@ -4,7 +4,7 @@ import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import type { ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
-import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
+import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';

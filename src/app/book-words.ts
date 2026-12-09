@@ -35,6 +35,11 @@ export function openBookWords(): ReadonlyMap<string, number> | null {
   return done.words;
 }
 
+/** The words of `book` when it is the book open in the reader, else null (compare-books.ts). */
+export function openBookWordsOf(book: Book): ReadonlyMap<string, number> | null {
+  return reader.book.value === book ? openBookWords() : null;
+}
+
 /** How long after a book opens its words are read, so that its first page shows first. */
 const SCAN_DELAY_MS = 1500;
 

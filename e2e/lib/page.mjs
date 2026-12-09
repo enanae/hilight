@@ -699,6 +699,36 @@ export class Page {
     await this.waitForBook({ timeout });
   }
 
+  /**
+   * Wait until the book shown is kept on this device (the library's "open" record), as it is a moment after its first
+   * page shows: a reload before then opens the start page, which is right but not what a test of reopening wants.
+   */
+  async waitForBookKept() {
+    await this.waitFor(
+      () =>
+        new Promise((resolve) => {
+          const request = indexedDB.open('hilight-library');
+          request.onerror = () => resolve(false);
+          request.onsuccess = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('books')) return resolve(db.close() ?? false);
+            const get = db.transaction('books').objectStore('books').get('open');
+            get.onsuccess = () => resolve(typeof get.result === 'string' && (db.close() ?? true));
+            get.onerror = () => resolve(db.close() ?? false);
+          };
+        }),
+      { message: 'the book kept on this device' },
+    );
+  }
+
+  /**
+   * Wait until the app works offline: its service worker stores the app's files a few seconds after the page has
+   * loaded and a book being opened is open (service-worker.ts), and then answers for the page.
+   */
+  async waitForOfflineReady() {
+    await this.waitFor(() => navigator.serviceWorker?.ready.then(() => navigator.serviceWorker.controller !== null), { timeout: 15_000, message: 'the service worker in charge of the page' });
+  }
+
   /** Wait until the reader shows a section with words and is not loading. */
   async waitForBook({ timeout = 15_000 } = {}) {
     await this.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout, message: 'the book shown with word spans' });

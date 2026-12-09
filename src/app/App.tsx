@@ -1,23 +1,20 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { keepFillingIn } from '../phrases/fill-in';
-import { openBookFiles, reader } from './actions';
+import { openBookFiles } from './later-actions';
 import { opening } from './opening';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { Header } from './components/Header';
-import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
-import { ChangedList } from './components/ChangedList';
 import { frameIsDialog } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
-import { handleKeydown } from './shortcuts';
 import { startPageScrollReset } from './page-scroll';
-import { language, modal, panel, readingScreen } from './state';
-import { BeforeYouStartPage } from './sort-first';
+import { definition, modal, panel, readingScreen, shownBook } from './state';
+import { shownPhrase } from '../phrases/selection';
+import { readingPart } from './reading-part-loader';
 
-// What a reader needs to open a book and read stays in the main chunk. The rest
+// The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
@@ -44,25 +41,17 @@ function closeModal(which: NonNullable<typeof modal.value>): void {
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
 export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
-  // A book being opened shows the reading screen at once, with its title and the step (see opening).
-  // So does a file that did not open, whose reason takes the page's place (story O4).
-  const hasBook = reader.book.value !== null || opening.value !== null || openFailure.value !== null;
+  // A book being opened shows the reading screen at once, with its title and the step (see opening), also while the
+  // reader's code is still on its way. So does a file that did not open, whose reason takes the page's place (story O4).
+  const hasBook = shownBook.value !== null || opening.value !== null || openFailure.value !== null;
   const welcome = useHomeScreenWelcome();
+  const reading = readingPart.value;
   useEffect(() => {
     readingScreen.value = hasBook;
   }, [hasBook]);
 
-  useEffect(() => {
-    document.addEventListener('keydown', handleKeydown);
-    return () => document.removeEventListener('keydown', handleKeydown);
-  }, []);
-
   // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
   useEffect(startPageScrollReset, []);
-
-  // Saved phrases with no definition fill themselves in while a book is open (story PD5).
-  const fillingIn = reader.book.value ? language.value : null;
-  useEffect(() => (fillingIn ? keepFillingIn(() => fillingIn) : undefined), [fillingIn]);
 
   // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
   useEffect(() => {
@@ -73,7 +62,7 @@ export function App() {
     const drop = (event: DragEvent) => {
       if (!hasFiles(event)) return;
       event.preventDefault();
-      openBookFiles([...(event.dataTransfer?.files ?? [])]);
+      void openBookFiles([...(event.dataTransfer?.files ?? [])]);
     };
     window.addEventListener('dragover', over);
     window.addEventListener('drop', drop);
@@ -90,7 +79,7 @@ export function App() {
     const input = event.currentTarget as HTMLInputElement;
     const files = [...(input.files ?? [])];
     input.value = '';
-    openBookFiles(files);
+    void openBookFiles(files);
   }
 
   return (
@@ -100,7 +89,7 @@ export function App() {
         {/* An empty Home Screen app on an iPhone opens on its welcome, in the start page's place (story O6). */}
         {!hasBook && welcome === 'shown' && <HomeScreenWelcome />}
         <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
-        <ReaderArea open={hasBook} onOpenBook={chooseBook} />
+        {reading && <reading.ReaderArea open={hasBook} onOpenBook={chooseBook} />}
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
         {/* In the column beside the book on a computer, a dialog on a phone (PracticeFrame.tsx). */}
@@ -122,10 +111,10 @@ export function App() {
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
-      {modal.value === 'before' && <BeforeYouStartPage />}
-      <DefinitionPopup />
+      {/* Fetched once a book is open, or when a word or a phrase is opened elsewhere (Vocabulary). */}
+      <DefinitionPopup when={definition.value !== null || shownPhrase() !== null || (hasBook && opening.value === null)} />
       <Toasts />
-      <ChangedList />
+      {reading && <reading.ReadingExtras />}
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of
           levels (SettingsBook.tsx, PracticeFrame.tsx). */}
       {modal.value !== 'settings' && !frameIsDialog.value && <LevelRing />}

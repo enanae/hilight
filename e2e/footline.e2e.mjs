@@ -105,6 +105,7 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   // A new reader: no card.
   assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'no card for a new reader');
   // As a reader from before this version: a place stored, and never told.
+  await page.waitForBookKept();
   await page.evaluate(() => localStorage.removeItem('hilight-told-quieter-screen'));
   await page.reload();
   await page.waitForBook();
