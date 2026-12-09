@@ -68,6 +68,7 @@ import { copySavedVersion } from '../backup-reminder';
 import { openCopies } from '../copies';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
+import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
 import { savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
@@ -754,19 +755,6 @@ export function VocabPanel(): JSX.Element {
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   // Words / Phrases: the tab look, sideways in the title row (shared parts SP2): a 22 px icon beside the word, the soft
   // pill around both on the one chosen.
-  const kindRow = (
-          <div class="place-tabs place-tabs-sideways vt-kind" role="group" aria-label="Show" inert={covered}>
-            {(['words', 'phrases'] as const).map((value) => (
-              <button key={value} type="button" class="place-tab" aria-pressed={kind === value} onClick={() => kind !== value && refilter(() => setKind(value))}>
-                <Icon name={value === 'words' ? 'tab-word' : 'tab-phrase'} size={22} />
-                {/* The bold width is kept for both, so that the other button does not move when one is picked (design rule 2). */}
-                <span class="vt-kind-label" data-label={value === 'words' ? 'Words' : 'Phrases'}>
-                  {value === 'words' ? 'Words' : 'Phrases'}
-                </span>
-              </button>
-            ))}
-          </div>
-        );
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
   // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
   // With a book open the search looks through every word of the book, the ones never marked too, and the field says
@@ -833,56 +821,21 @@ export function VocabPanel(): JSX.Element {
             </button>
           </span>
         )}
-        {kindRow}
+        <KindRow kind={kind} covered={covered} onPick={(value) => refilter(() => setKind(value))} />
       </div>
       {inScroll && <KeptHereRow />}
       {chosen && (
-        <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
-          <p class="vt-chosen-count" aria-live="polite">
-            <b>
-              {reviewing ? `${formatCount(chosen.size)} ${chosen.size === 1 ? 'word' : 'words'} selected` : `${formatCount(chosen.size)} selected`}
-            </b>
-          </p>
-          {!reviewing && (
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
-              Select all
-            </button>
-          )}
-          <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(null)}>
-            Cancel
-          </button>
-        </div>
+        <ChooseBar
+          count={chosen.size}
+          reviewing={reviewing}
+          covered={covered}
+          onSelectAll={() => setChosen(new Set(groups.map((group) => group.key)))}
+          onCancel={() => setChosen(null)}
+        />
       )}
       <div class="vt-top vt-bar" inert={covered} hidden={chosen !== null}>
         <div class="vt-search-row">
-          <div class="vocab-search-field">
-            <Icon name="search" size={18} />
-            <input
-              type="search"
-              class="vocab-search input-full"
-              // Arabic typed here runs and lines up from the right (R23 youssef-15), as in every field a reader types book words in.
-              dir="auto"
-              placeholder={searchHint}
-              aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
-              value={search}
-              onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
-            />
-            {/* The same clear × on every device, while the field holds text (CS22). */}
-            {search && (
-              <button
-                type="button"
-                class="vocab-search-clear"
-                aria-label="Clear the search"
-                title="Clear the search"
-                onClick={(e) => {
-                  refilter(() => setSearch(''));
-                  (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
-                }}
-              >
-                <Icon name="close" size={18} />
-              </button>
-            )}
-          </div>
+          <SearchField search={search} hint={searchHint} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
           {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Export your words. */}
           <ActionMenu name="More" actions={menuActions} class="vt-more" />
         </div>
