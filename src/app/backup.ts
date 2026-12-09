@@ -164,8 +164,12 @@ export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | {
 export class BackupError extends Error {}
 
 export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list.';
-/** For a backup whose seal does not match: cut short (a download or sync that stopped) or changed by hand. */
+/** For a backup whose seal does not match, or cut short before its end: a download or sync that stopped, or changed by hand. */
 export const DAMAGED_BACKUP = 'That backup file is incomplete or was changed after it was saved, so nothing was restored. Try another copy of it.';
+/** For a backup made by a version of HiLight that writes them differently. */
+export const NEWER_BACKUP = 'That backup was made by a newer or different version of HiLight and cannot be read here.';
+/** For a word list, or a backup, with nothing in it that HiLight can read. */
+export const NOTHING_TO_RESTORE = { words: 'That word list holds no words that HiLight can read, so nothing was added.', backup: 'That backup holds nothing that HiLight can read, so nothing was restored.' } as const;
 
 interface Setting {
   /** Its name in the file. */
@@ -713,7 +717,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     return { kind: 'words', ...(await importWords(data, answer)), ...replaced, phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
-  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or different version of HiLight and cannot be read here.');
+  if (data.backup !== 1) throw new BackupError(NEWER_BACKUP);
 
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {
@@ -1008,6 +1012,20 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
   };
 }
 
+/** How every backup HiLight saves begins (see makeBackup): a file that begins so and does not parse was cut short. */
+const BACKUP_START = /^\s*\{\s*"app"\s*:\s*"hilight"/;
+
+/**
+ * Whether a parsed word list or backup holds anything a restore could take: words that can be read, or for a backup,
+ * its phrases, notes, lookups, practice, books or settings. One with none is refused before anything is offered.
+ */
+function holdsAnything(data: unknown): boolean {
+  if (wordRowsOf(data).length > 0) return true;
+  if (!isObject(data)) return false;
+  const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : isObject(value) && Object.keys(value).length > 0);
+  return ['phrases', 'notes', 'lookups', 'practice', 'phrasePractice', 'books', 'settings'].some((field) => filled(data[field]));
+}
+
 /**
  * Restore the backup or word list the reader chose, and say what it brought
  * back, or why it could not. With `ask`, what it would do is shown first and
@@ -1020,13 +1038,18 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
 export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>, at?: MessageAt, ask?: AskToOpen): Promise<boolean> {
   try {
     let data: unknown;
+    const text = await file.text();
     try {
-      data = JSON.parse(await file.text());
+      data = JSON.parse(text);
     } catch {
-      throw new BackupError(NOT_A_BACKUP);
+      // A backup cut short (a download that stopped) is still a backup: it says so, not that it is another kind of file.
+      throw new BackupError(BACKUP_START.test(text) ? DAMAGED_BACKUP : NOT_A_BACKUP);
     }
-    if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
     if (!Array.isArray(data) && (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number')) throw new BackupError(NOT_A_BACKUP);
+    // Checked before anything is shown: a newer backup was offered to Add from, as holding no words, and refused after.
+    if (isObject(data) && data.backup !== 1) throw new BackupError(NEWER_BACKUP);
+    if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
+    if (!holdsAnything(data)) throw new BackupError(NOTHING_TO_RESTORE[Array.isArray(data) ? 'words' : 'backup']);
     const preview = ask ? await previewCopy(data) : null;
     const answer = ask && preview ? await ask(preview) : undefined;
     if (answer === null) return false;
