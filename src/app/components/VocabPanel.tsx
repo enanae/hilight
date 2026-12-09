@@ -26,9 +26,9 @@ import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
 import type { Occurrence } from '../../vocab/occurrences';
-import { bulkWordsByDay, dayName, dayOf, dayReading } from '../../diary/sittings';
+import { dayName, dayOf } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
-import { chapterNamer, dayChaptersText } from '../chapter-names';
+import { chapterNamer } from '../chapter-names';
 import { storyChapters } from '../chapter-place';
 import { openStory } from '../story-range';
 import { formatCount } from '../format';
@@ -42,9 +42,10 @@ import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
-import { openShelfBook, reader } from '../actions';
+import { reader } from '../actions';
+import { openInBook } from './vocab/open-in-book';
+import { useDayStacks } from './vocab/use-day-stacks';
 import { useShelfBook } from './vocab/use-shelf-book';
-import type { ShelfBook } from '../../vocab/db';
 import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { useComesInFirstTime } from '../comes-in';
@@ -66,7 +67,7 @@ import { copySavedVersion } from '../backup-reminder';
 import { openCopies } from '../copies';
 import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
-import { markedBy, markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
+import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookBegan } from '../book-words';
 import { dateSaid } from '../../diary/then-levels';
@@ -90,8 +91,6 @@ const PAGE = 300;
 const FOLD_STEP = 400;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
-/** Below this window width the panel covers the book: "Open in book" closes it to show the place. */
-const COVERS_BOOK_PX = 700;
 
 type Filter = 'all' | Level;
 
@@ -444,25 +443,8 @@ export function VocabPanel(): JSX.Element {
   const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
   const wordBook = book ?? shelfRead?.book ?? null;
   const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
-  // Words marked all at once on a day, for its stack (R21 B): the app's marks still kept (page turns, the rest of a
-  // chapter, a backup) made that day, and the diary's notes of Mark the rest known that day. A backup that kept the
-  // day a word was marked leaves it on that day, marked as it was then.
-  const bulkByDay = useMemo(() => bulkWordsByDay(sittings.value, lang), [lang, shownVersion.current.sittings]);
-  const atOnce = (group: WordGroup, day: string | null): boolean => {
-    if (day === null) return false;
-    const names = [group.key, ...group.words.map((w) => w.word)];
-    const bulk = bulkByDay.get(day);
-    return names.some((name) => {
-      if (bulk?.has(name)) return true;
-      const app = MARKED_HOW.some((how) => marked[how].has(name)) ? markedBy(vocabulary, lang, name) : null;
-      return app !== null && dayOf(app.at) === day;
-    });
-  };
-  const dayLine = (day: string): string => {
-    if (!book || !chapterOf) return '';
-    const read = dayReading(sittings.value, bookIdOf(book), day);
-    return read ? dayChaptersText(chapterOf(read.from), chapterOf(read.to), chapterOf(read.last)) : '';
-  };
+  // Words marked all at once on a day, for its stack, and the chapters read that day (vocab/use-day-stacks.ts).
+  const { atOnce, dayLine } = useDayStacks(lang, book, chapterOf, shownVersion.current.sittings, (word) => MARKED_HOW.some((how) => marked[how].has(word)));
 
   /** Apply level changes; returns the previous levels, or [] when saving failed. */
   async function save(changes: WordLevel[]): Promise<WordLevel[]> {
@@ -696,25 +678,9 @@ export function VocabPanel(): JSX.Element {
     button?.scrollIntoView?.({ block: 'nearest' });
   }, [open, focused, showingEntry]);
 
-  /** "Open in book": the book at that sentence, the panel closed where it covers the book. */
+  /** "Open in book" (vocab/open-in-book.ts). With no book open, the chapter is named from the book of the sentences. */
   function readThere(occurrence: Occurrence): void {
-    if (!book && shelfRead) return void readInShelfBook(shelfRead.entry, occurrence);
-    if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
-    // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
-    const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
-    // Loaded when used: back-to-place watches the reader from the moment it loads.
-    void import('../back-to-place').then(({ goKeepingPlace }) =>
-      goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name),
-    );
-  }
-
-  /** Open in book with no book open: the book of the sentences opens, at its own place, then goes to the sentence. */
-  async function readInShelfBook(entry: ShelfBook, occurrence: Occurrence): Promise<void> {
-    if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
-    await openShelfBook(entry);
-    if (!reader.book.peek()) return;
-    const { goKeepingPlace } = await import('../back-to-place');
-    await goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), wordChapterOf?.(occurrence.sectionIndex)?.title ?? null);
+    openInBook(occurrence, book, shelfRead, book ? chapterOf : wordChapterOf);
   }
 
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
