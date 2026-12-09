@@ -213,14 +213,24 @@ describe('japanese analyser', () => {
     for (const text of inputs) expect(analyser.tokenize(text).map((t) => t.text).join('')).toBe(text);
   });
 
-  it('handles a long text quickly', () => {
+  it('handles a long text in time that grows with its length, not faster', () => {
+    // Clock time on a busy machine says little; how the time grows with the text does. Ten times the text takes
+    // about ten times as long when each character is looked at a fixed number of times, and about a hundred times
+    // as long if each is compared with the rest. The fastest of three runs leaves out pauses from other work.
     const sentence = 'ハリーはきっぱりと自分に言い聞かせた。それでもまだ目を開けなかった。 ';
-    const text = sentence.repeat(Math.ceil(20000 / sentence.length));
-    const started = performance.now();
-    const tokens = analyser.tokenize(text);
-    const elapsed = performance.now() - started;
-    expect(tokens.map((t) => t.text).join('')).toBe(text);
-    expect(elapsed).toBeLessThan(500);
+    const text = (length: number) => sentence.repeat(Math.ceil(length / sentence.length));
+    const fastest = (input: string) => {
+      let best = Infinity;
+      for (let run = 0; run < 3; run++) {
+        const started = performance.now();
+        expect(analyser.tokenize(input).map((t) => t.text).join('')).toBe(input);
+        best = Math.min(best, performance.now() - started);
+      }
+      return best;
+    };
+    const short = fastest(text(2000));
+    const long = fastest(text(20000));
+    expect(long / short).toBeLessThan(30);
   });
 });
 
