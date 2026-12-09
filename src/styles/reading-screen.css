@@ -1329,7 +1329,7 @@
   background-repeat: no-repeat;
 }
 
-/* The chosen cell: raised, as every pick-one row's (joined-row.css); the tick is drawn below, beside the sample. */
+/* The chosen cell: outlined, as every pick-one row's (joined-row.css); the tick is drawn below, beside the sample. */
 .level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
   background-color: var(--chosen-cell);
   background-image: none;
@@ -1337,7 +1337,7 @@
   color: var(--text);
   font-weight: 700;
 }
-/* A level's mark keeps its own look on the raised cell. */
+/* A level's mark keeps its own look in the outlined cell. */
 .level-band-row > :is(button[aria-pressed='true'], .current) .level-mark {
   border-radius: var(--radius-sm);
 }
