@@ -236,7 +236,7 @@ const SV_RULES: NordicRule[] = [
   ['ade', 'a', ''],
   ['de', 'a', ''],
   ['te', 'a', ''],
-  ['na', ''],
+  ['na', '', 'en'],
   ['n', ''],
   ['t', ''],
   ['a', ''],
@@ -328,6 +328,28 @@ function portugueseForms(word: string): string[] {
   return ending && stem.length > 0 ? [stem + ending] : [];
 }
 
+/**
+ * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
+ * check, 9 Dec: babam "my father" and meşguller "they are busy" had no definition while baba and meşgul had one).
+ */
+const TURKISH_ENDINGS = [
+  'ımız', 'imiz', 'umuz', 'ümüz', 'ınız', 'iniz', 'unuz', 'ünüz', 'ları', 'leri', 'lar', 'ler',
+  'sı', 'si', 'su', 'sü', 'ım', 'im', 'um', 'üm', 'm', 'ı', 'i', 'u', 'ü',
+];
+const MIN_TURKISH_STEM = 2;
+
+/** The Turkish word without one ending, then without a plural before it (kitaplarım: kitaplar, kitap). */
+function turkishForms(word: string): string[] {
+  const cut = (w: string) => {
+    const ending = TURKISH_ENDINGS.find((e) => w.endsWith(e) && [...w].length - [...e].length >= MIN_TURKISH_STEM);
+    return ending ? w.slice(0, -ending.length) : null;
+  };
+  const once = cut(word);
+  if (once === null) return [];
+  const twice = /l[ae]r$/u.test(once) && [...once].length - 3 >= MIN_TURKISH_STEM ? once.slice(0, -3) : null;
+  return twice ? [once, twice] : [once];
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
@@ -336,6 +358,7 @@ const FORMS: Record<string, (word: string) => string[]> = {
   nb: (word) => nordicForms('nb', word),
   pt: portugueseForms,
   sv: (word) => nordicForms('sv', word),
+  tr: turkishForms,
 };
 
 /** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */

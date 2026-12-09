@@ -130,18 +130,20 @@ export function roundedPath(points: [number, number][], radius = RADIUS_PX): str
  * own boxes can include the space at the end of a line, which some browsers
  * draw to the line's far edge (an empty box after a short line's last word);
  * runs without spaces end at the last character on each line.
+ *
+ * The text is walked from `first` to the end of `last` only, never across the rest of their paragraph: in one paragraph
+ * of 20,000 words, testing every text node of it against a range took seconds a word (edge-files:oneHugeParagraph).
  */
 export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
   const doc = first.ownerDocument;
-  const whole = doc.createRange();
-  whole.setStartBefore(first);
-  whole.setEndAfter(last);
-  const root = whole.commonAncestorContainer;
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const boxes: DOMRect[] = [];
+  if (first !== last && first.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) return boxes;
+  const walker = doc.createTreeWalker(first.getRootNode(), NodeFilter.SHOW_TEXT);
+  walker.currentNode = first;
+  const after = nodeAfter(last);
   const range = doc.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!whole.intersectsNode(node)) continue;
+    if (after && after.contains(node)) break;
     const text = node as Text;
     for (const run of text.data.matchAll(/\S+/gu)) {
       range.setStart(text, run.index);
@@ -150,6 +152,12 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
     }
   }
   return boxes;
+}
+
+/** The node that follows `node` and all it holds, in document order, or null at the end of its tree. */
+function nodeAfter(node: Node): Node | null {
+  for (let at: Node | null = node; at; at = at.parentNode) if (at.nextSibling) return at.nextSibling;
+  return null;
 }
 
 /** An outline over the text, drawn by one of the functions below: its overlay, and what redraws it when the page is laid out anew. */
