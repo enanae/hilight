@@ -109,4 +109,18 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     const e: DictionaryEntry = { word: 'e', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'The name of the Latin script letter E/e.' }, { partOfSpeech: 'Conjunction', text: 'and' }] };
     expect(wordSenses(e)[0]?.text).toBe('and');
   });
+
+  it("keeps the word's own senses before its dictionary form's, labelled or not: Polish mama is \"mum\"", () => {
+    const mama: DictionaryEntry = {
+      word: 'mama',
+      phonetic: '',
+      lemma: 'mamka',
+      lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'wetnurse' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'mum, mom, mother', qualified: true },
+        { partOfSpeech: 'Noun', text: 'diminutive of mamka', formOf: true, lemma: 'mamka', qualified: true },
+      ],
+    };
+    expect(wordSenses(mama)[0]?.text).toBe('mum, mom, mother');
+  });
 });

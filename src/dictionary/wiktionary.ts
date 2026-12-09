@@ -349,7 +349,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
         formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
       } else if (line.formOf) {
         definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
@@ -361,7 +361,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group }) => ({ partOfSpeech, text, group }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, qualified }) => ({ partOfSpeech, text, group, ...(qualified && { qualified }) }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };

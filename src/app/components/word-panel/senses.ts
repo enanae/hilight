@@ -17,7 +17,7 @@ export interface Sense {
   text: string;
   /** The word class, as the dictionary names it ("verb"), or ''. */
   partOfSpeech: string;
-  /** A sense the dictionary labels (old, figurative, of a trade), other than a verb's: see plainFirst. */
+  /** A sense the dictionary labels (old, figurative, of a trade), other than a verb's: see plainFirstInClass. */
   qualified?: true;
 }
 
@@ -49,7 +49,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 /**
  * A sense that only names a letter of the alphabet (Spanish a: "Name of the letter A."): in a book the word is almost
- * always the word written with it ("to"), so it is listed as a labelled sense is (see plainFirst).
+ * always the word written with it ("to"), so it is listed as a labelled sense is (see plainFirstInClass).
  */
 const LETTER_NAME = /^(?:the )?name of the (?:[\p{L}-]+ ){0,3}letter\b|^the \p{L}+ letter of the\b/iu;
 
@@ -60,14 +60,15 @@ const asSense = (d: Definition): Sense => {
 };
 
 /**
- * The senses with labelled ones after plain ones (definition check, 9 Dec): Wiktionary often lists a word's old,
- * figurative or trade senses first. Within a word class its plain senses come first (French assiette: "plate", then
- * "manner of being seated"), and a class whose every sense is labelled goes after the classes that have a plain one
- * (dit: dire's "to say" before the old noun "saying"; Spanish va: ir's "to go" before the colloquial "okay"). When every
- * class is labelled the order stays (Spanish padre labels both "father" and the adjective "cool"). Verbs never count as
- * labelled: their labels are mostly "transitive" or "intransitive", which say nothing about how common a sense is.
+ * Labelled senses after plain ones (definition check, 9 Dec): Wiktionary often lists a word's old, figurative or trade
+ * senses first. Verbs never count as labelled: their labels are mostly "transitive" or "intransitive", which say
+ * nothing about how common a sense is.
+ *
+ * First, within a word class of one entry, its plain senses come first (French assiette: "plate", then "manner of
+ * being seated"). The word's own senses and its dictionary form's are each ordered so, never mixed: Polish mama's own
+ * "mum" stays before the "wetnurse" of the word it is also a form of.
  */
-function plainFirst(senses: readonly Sense[]): Sense[] {
+function plainFirstInClass(senses: readonly Sense[]): Sense[] {
   const classes = [...new Set(senses.map((sense) => sense.partOfSpeech))];
   const byClass = new Map(
     classes.map((c) => {
@@ -76,13 +77,22 @@ function plainFirst(senses: readonly Sense[]): Sense[] {
     }),
   );
   const next = new Map(classes.map((c) => [c, 0]));
-  const inClass = senses.map((sense) => {
+  return senses.map((sense) => {
     const at = next.get(sense.partOfSpeech)!;
     next.set(sense.partOfSpeech, at + 1);
     return byClass.get(sense.partOfSpeech)![at]!;
   });
-  const allLabelled = new Set(classes.filter((c) => byClass.get(c)!.every((sense) => sense.qualified)));
-  return [...inClass.filter((sense) => !allLabelled.has(sense.partOfSpeech)), ...inClass.filter((sense) => allLabelled.has(sense.partOfSpeech))];
+}
+
+/**
+ * Then, over all the senses, a class whose every sense is labelled goes after the classes that have a plain one (dit:
+ * dire's "to say" before the old noun "saying"; Spanish va: ir's "to go" before the colloquial "okay"). When every
+ * class is labelled the order stays (Spanish padre labels both "father" and the adjective "cool").
+ */
+function labelledClassesLast(senses: readonly Sense[]): Sense[] {
+  const classes = new Set(senses.map((sense) => sense.partOfSpeech));
+  const allLabelled = new Set([...classes].filter((c) => senses.every((sense) => sense.partOfSpeech !== c || sense.qualified)));
+  return [...senses.filter((sense) => !allLabelled.has(sense.partOfSpeech)), ...senses.filter((sense) => allLabelled.has(sense.partOfSpeech))];
 }
 
 /**
@@ -97,16 +107,16 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   const said = gloss ? new Set([...glossed, ...extra.map(plain)]) : null;
   const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
   if (entry) {
-    const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
+    const own = plainFirstInClass(entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense));
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense) : [];
+    const lemmas = entry.lemma !== entry.word ? plainFirstInClass((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense)) : [];
     // In the dictionary's order: when its first line is the form ("era": first a form of ser, then the noun era), the
     // form's meanings come first, as the word is most often that form.
     if (entry.definitions[0]?.formOf) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();
-  return plainFirst(senses).filter((sense) => {
+  return labelledClassesLast(senses).filter((sense) => {
     const key = sense.text.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);

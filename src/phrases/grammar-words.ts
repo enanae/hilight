@@ -42,6 +42,12 @@ const GRAMMAR: Record<string, ReadonlySet<string>> = {
     hva hvem hvor hvordan hvorfor hvilken hvilket hvilke
     eg ein eit dei dykk ho me frå då ikkje òg berre noko nokon nokre kva kven kvar korleis kvifor vere vore
   `),
+  pl: words(`
+    i a w we z ze na do że się nie to jak co ale o po za od przez dla przy bez pod nad przed między u ku czy lub albo
+    ja ty on ona ono my wy oni one mnie mi cię ci go jego jej mu nam nas was wam im ich sobie siebie
+    mój moja moje moi mojego mojej twój twoja twoje swój swoja swoje nasz nasza nasze wasz wasza wasze
+    jest są był była było byli były będzie będą być ten ta te tego tej kto komu kogo co czego tak już też tylko
+  `),
   ar: words(`
     في من إلى الى على عن مع عند لدى منذ حتى بين نحو دون
     و ف ب ل ك أن ان إن أو او ثم بل لكن لأن إذا اذا لو كي
