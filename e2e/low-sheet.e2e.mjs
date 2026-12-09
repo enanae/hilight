@@ -491,6 +491,36 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
 }
 
+export async function contextPointsToTheWordsPartsOnFamily(ctx) {
+  // Root cause 5 of the parts walkthrough (Ane, 9 Dec: the page keeps opening on Context): Context starts with one
+  // button showing the parts, which opens the Family tab on them.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
+    families: { casa: ['casar'] },
+    roots: { casar: 'casa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
+  if (process.env.SHOT_DIR) await page.screenshot(`${process.env.SHOT_DIR}/family-pointer.png`);
+  const pointer = await page.evaluate(() => {
+    const button = window.__e2e.popup().querySelector('.family-pointer');
+    const box = button.getBoundingClientRect();
+    return { text: button.textContent, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  assert.equal(pointer.text, 'ca + sa');
+  await page.click(pointer.x, pointer.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the Family tab with the parts' });
+}
+
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   // Word panel round (WP3): the line ends with a button named Open in Vocabulary, which grows the panel into the page.
   const page = await openCasa(ctx);
