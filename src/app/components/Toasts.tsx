@@ -74,20 +74,28 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
   const height = area.offsetHeight;
   const left = Math.min(...toasts.map((r) => r.left));
   const right = Math.max(...toasts.map((r) => r.right));
-  const top = window.innerHeight - bottom - height;
+  const footers = pinnedFooters().map((footer) => ({ footer, r: footer.getBoundingClientRect() }));
   let lift = 0;
   let span: { left: number; right: number } | null = null;
   let under: Element | null = null;
-  for (const footer of pinnedFooters()) {
-    const r = footer.getBoundingClientRect();
-    const across = r.left < right && r.right > left;
-    const down = r.bottom > top && r.top < window.innerHeight - bottom;
-    if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
-      lift = window.innerHeight - r.top + FOOTER_GAP;
-      under = footer;
-      const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
-      const c = column.getBoundingClientRect();
-      span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
+  // Lifted above one footer, the stack may then lie over another stacked on it (Practice's answers over its Close
+  // row): it goes above that one too, and so on, so that it never sits between a page's bottom bands. Between them,
+  // its coming pushed the answers up, and Undo took the place where Knew it had just been pressed (R22 hana-6).
+  for (let moved = true; moved; ) {
+    moved = false;
+    const base = Math.max(bottom, lift);
+    const top = window.innerHeight - base - height;
+    for (const { footer, r } of footers) {
+      const across = r.left < right && r.right > left;
+      const down = r.bottom > top && r.top < window.innerHeight - base;
+      if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
+        lift = window.innerHeight - r.top + FOOTER_GAP;
+        under = footer;
+        moved = true;
+        const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
+        const c = column.getBoundingClientRect();
+        span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
+      }
     }
   }
   return { lift, span, footer: under };
