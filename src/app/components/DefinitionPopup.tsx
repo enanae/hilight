@@ -50,7 +50,7 @@ import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
-import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
+import { keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense } from '../sense-fit';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -73,7 +73,7 @@ import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
-import { CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { contentHeight, CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -181,7 +181,7 @@ export function DefinitionPopup() {
    * The page's height for the word it grew for (WP8), worked out once when it opens: the book scrolls the word into
    * sight once, and a message line or a grown entry afterwards neither grows the page nor scrolls the book again.
    */
-  const pageFor = useRef<{ anchor: DOMRect; height: number; revealed: boolean } | null>(null);
+  const pageFor = useRef<{ anchor: DOMRect; height: number; revealed: boolean; stop: number; tab: WordTab | null } | null>(null);
   /** The low sheet's height, measured when last drawn there (0 until then). */
   const lowHeight = useRef(0);
   /**
@@ -230,21 +230,36 @@ export function DefinitionPopup() {
   /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
   const ownScroll = useRef<HTMLElement | null>(null);
 
-  /** The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low. */
-  const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2], need = 0) => {
-    // `need`: the page's parts that do not scroll and LEAST_BODY_LINES of its body, known once the page is drawn. On a
-    // small phone the stop under the word's line left one line of definition (fit check, 8 Dec: 47 px at 320 × 568):
-    // the page then grows to give the body its lines, and the book scrolls the word up above it once more.
+  /**
+   * The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low.
+   * `need`: the page's parts that do not scroll and LEAST_BODY_LINES of its body, known once the page is drawn. On a
+   * small phone the stop under the word's line left one line of definition (fit check, 8 Dec: 47 px at 320 × 568): the
+   * page then grows to give the body its lines, and the book scrolls the word up above it once more.
+   * `content`: what the drawn page holds. Each tab is as tall as that (full word panel focus group, 9 Dec: a long tab
+   * was cut off and a short one left an empty band): Context and Fix up to the stop under the word's line, so the word
+   * stays in sight, and any other tab up to the whole room, as a part the reader opened gets the room it needs. On the same
+   * tab the page only grows (a part that arrives late), so its top edge does not drop under the reader's eyes.
+   */
+  const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2], need = 0, content?: number) => {
     const most = room.bottom - room.top - GAP;
     const kept = pageFor.current;
     if (kept && surface && kept.anchor === surface.anchor && isPage(sheetHeight)) {
-      const grown = Math.min(most, need);
-      if (grown > kept.height + 0.5) pageFor.current = { ...kept, height: grown, revealed: false };
+      const least = Math.min(most, need);
+      let height = Math.max(kept.height, least);
+      let tab = kept.tab;
+      if (content !== undefined) {
+        const shown = wordTab.peek();
+        // Fix works on the word in the text, which stays in sight above it as it does with Context.
+        const fit = Math.max(least, Math.min(content, shown === 'here' || shown === 'fix' ? Math.max(kept.stop, least) : most));
+        height = tab === shown ? Math.max(height, fit) : fit;
+        tab = shown;
+      }
+      if (Math.abs(height - kept.height) > 0.5 || tab !== kept.tab) pageFor.current = { ...kept, height, tab, revealed: height > kept.height + 0.5 && height <= kept.stop ? false : kept.revealed };
       return pageFor.current!.height;
     }
-    const height = Math.max(pageSheetHeight(room, area, word), Math.min(most, need));
-    if (surface) pageFor.current = { anchor: surface.anchor, height, revealed: false };
-    return height;
+    const stop = Math.max(pageSheetHeight(room, area, word), Math.min(most, need));
+    if (surface) pageFor.current = { anchor: surface.anchor, height: stop, revealed: false, stop, tab: null };
+    return stop;
   };
 
   const place = () => {
@@ -344,7 +359,8 @@ export function DefinitionPopup() {
       const rest = asPanel ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
       // A word's sheet on a phone grows into the page that stops under the word's line (WP8).
-      const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word, least) : largeSheetHeight(room, area, maxHeight);
+      // As tall as what it holds once drawn there (the page, not the low line, is in the sheet then).
+      const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word, least, sheetHeight === 'large' && !pose && fixed > 0 ? contentHeight(inner, fixed) : undefined) : largeSheetHeight(room, area, maxHeight);
       const full = !surface.vertical && lowFits && popup ? fullPageHeight(room, large) : undefined;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, full, ...(rest !== undefined && { rest }) });
     } else {
@@ -399,7 +415,8 @@ export function DefinitionPopup() {
     if (!drawn && guess <= 0) return;
     // The message line just above the sheet ("fin: Known", Undo) covers the page too: the word is kept clear of it.
     // On the page (WP8) its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
-    const page = isPage(sheetHeight) && pageFor.current?.anchor === surface.anchor ? room.bottom - pageFor.current.height : Infinity;
+    // A tab grown past the stop under the word's line covers the word on purpose: the word is kept clear of the stop only.
+    const page = isPage(sheetHeight) && pageFor.current?.anchor === surface.anchor ? room.bottom - Math.min(pageFor.current.height, pageFor.current.stop) : Infinity;
     const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
     const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
@@ -741,9 +758,11 @@ export function DefinitionPopup() {
     for (const part of parts) observer.observe(part);
     return () => observer.disconnect();
   });
-  // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens).
+  // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens). So does the
+  // page a phone's low word panel grew into, which is as tall as what its tab holds (keptPage): a family or a
+  // definition that arrives after the tab opened grows it.
   useMoreBelow(body, () => {
-    if (wordTab.peek() === 'fix' && !asSheet()) latestPlace.current();
+    if (asSheet() ? lowFits && isPage(sheetHeight) && !lowShown : wordTab.peek() === 'fix') latestPlace.current();
   });
 
   useOfflineNotice();
@@ -812,7 +831,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && isPage(sheetHeight) && 'hl-popup-sheet-large', placement?.sheet && sheetHeight === 'full' && 'hl-popup-sheet-full', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && isPage(sheetHeight) && 'hl-popup-sheet-large', placement?.sheet && sheetHeight === 'full' && 'hl-popup-sheet-full', popup && lowFits && placement?.sheet && isPage(sheetHeight) && !lowShown && 'word-panel-page', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
@@ -887,6 +906,7 @@ export function DefinitionPopup() {
               say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
               lang={language.value}
               wordClass={headClass(popup, result)}
+              level={popup && lowFits && placement?.sheet && isPage(sheetHeight) && wordMarks(popup.word) ? { word: popup.word, lang: language.value } : undefined}
               onOpenVocabulary={placement && !placement.sheet ? openCardInVocabulary : undefined}
             />
           }

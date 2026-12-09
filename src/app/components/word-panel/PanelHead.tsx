@@ -6,6 +6,7 @@
  * The row is 40 px tall whatever it says, so the panel never changes height.
  */
 import { Icon } from '../Icon';
+import { LowLevelName } from './LevelBand';
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
@@ -135,7 +136,11 @@ function OfferMessage() {
 }
 
 /** `onOpenVocabulary`: a computer's word card (WP12) ends its head with Open in Vocabulary, as the low word panel's line does. */
-export function PanelHead({ heading, say, lang, wordClass, onOpenVocabulary }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; onOpenVocabulary?: (() => void) | undefined }) {
+/**
+ * `level`: on the page a phone's low word panel grows into, the chosen level's name stands at the end of the word's row
+ * (full word panel focus group, 9 Dec), where the low panel has it, and no longer takes a line of its own over the levels.
+ */
+export function PanelHead({ heading, say, lang, wordClass, level, onOpenVocabulary }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; level?: { word: string; lang: string } | undefined; onOpenVocabulary?: (() => void) | undefined }) {
   return (
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
@@ -145,6 +150,7 @@ export function PanelHead({ heading, say, lang, wordClass, onOpenVocabulary }: {
         </button>
       )}
       {wordClass && <span class="word-panel-class">{wordClass}</span>}
+      {level && <LowLevelName word={level.word} lang={level.lang} />}
       {onOpenVocabulary && (
         <button type="button" class="panel-button word-panel-open" aria-label="Open in Vocabulary" title="Open in Vocabulary" onClick={onOpenVocabulary}>
           <Icon name="vocabulary" />

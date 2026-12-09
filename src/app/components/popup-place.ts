@@ -526,6 +526,13 @@ export function wholeHeight(inner: HTMLElement, fixed: number, value?: string): 
   return Math.ceil(fixed + below);
 }
 
+/** The height the whole panel needs for what it holds: its fixed parts and its body's content, not the room it was given. */
+export function contentHeight(inner: HTMLElement, fixed: number): number {
+  // `fixed` counts the body's padding already, and so does its natural height.
+  const style = getComputedStyle(inner);
+  return Math.ceil(fixed + naturalHeight(inner) - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0));
+}
+
 /**
  * The height a part needs for its content, not the height it is stretched to: Here fills the body and pins
  * "Translate the sentence" to its foot, so its own box grows with the sheet and cannot say how tall the sheet must be.

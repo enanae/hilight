@@ -21,8 +21,7 @@ import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
-import { ChosenLevelName } from './LevelBand';
-import { vocabulary } from '../../../vocab/vocabulary';
+import { LowLevelName } from './LevelBand';
 import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
@@ -301,13 +300,6 @@ function ActionRow({ actions, lang }: { actions: LowActions; lang: string }) {
       </div>
     </div>
   );
-}
-
-/** The chosen level's name at the end of the button row, which follows the word's level as the reader marks it. */
-function LowLevelName({ word, lang }: { word: string; lang: string }) {
-  const [, redraw] = useState(0);
-  useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  return <ChosenLevelName current={vocabulary.level(lang, word)} class="word-panel-low-level" short />;
 }
 
 /**
