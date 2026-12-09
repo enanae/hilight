@@ -117,13 +117,39 @@ export interface ContentsState {
   shown?: ShownParts | null;
   /** The characters of text on one page: the reader's screen where it is measured (chapter-place.ts), else CHARS_PER_PAGE. */
   charsPerPage?: number;
+  /** The pages a whole section fills, where it was measured on screen (Reader.sectionScreens); null where not. */
+  pagesOf?: (section: number) => number | null;
+}
+
+/**
+ * A length in pages as a whole number of them, as the bottom bar counts the pages left (chapter-place.ts): a chapter of
+ * 20.3 screens is 21 pages, and its first says "20 pages left". At least 1.
+ */
+export function wholePages(pages: number): number {
+  return Math.max(1, Math.ceil(pages - 0.02));
+}
+
+/** An entry's pages: each whole section in it as measured on screen, where it was, and the rest by its characters. */
+function pagesIn(entry: EntryBounds, lengths: readonly number[], before: readonly number[], charsPerPage: number, pagesOf: ContentsState['pagesOf']): number {
+  let pages = 0;
+  for (let section = entry.section; section < lengths.length; section++) {
+    const start = before[section] ?? 0;
+    const end = start + (lengths[section] ?? 0);
+    if (start >= entry.end) break;
+    const from = Math.max(start, entry.start);
+    const to = Math.min(end, entry.end);
+    if (to <= from) continue;
+    const measured = from === start && to === end ? (pagesOf?.(section) ?? null) : null;
+    pages += measured ?? (to - from) / charsPerPage;
+  }
+  return pages;
 }
 
 /**
  * The facts for every placed entry. An entry is read only when it was read to its end (story RK1): a place past it
  * says nothing. Without lengths, only the current entry and the entries read are known.
  */
-export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] | null, { currentKey, progress, read, story, shown = null, charsPerPage = CHARS_PER_PAGE }: ContentsState): Map<string, EntryFacts> {
+export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] | null, { currentKey, progress, read, story, shown = null, charsPerPage = CHARS_PER_PAGE, pagesOf }: ContentsState): Map<string, EntryFacts> {
   const facts = new Map<string, EntryFacts>();
   const none = { pages: null, length: null, done: 0, pagesLeft: null, kind: 'story' as const };
   if (!lengths) {
@@ -132,7 +158,7 @@ export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] |
     return facts;
   }
   const all = entryBounds(toc, lengths, shown);
-  const { total } = offsets(lengths);
+  const { before, total } = offsets(lengths);
   const at = (progress ?? 0) * total;
   const longest = new Map<number, number>();
   for (const entry of all) if (!entry.shared) longest.set(entry.depth, Math.max(longest.get(entry.depth) ?? 0, entry.end - entry.start));
@@ -148,7 +174,7 @@ export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] |
     facts.set(entry.key, {
       state,
       kind,
-      pages: size > 0 ? Math.max(1, Math.round(size / charsPerPage)) : 0,
+      pages: size > 0 ? wholePages(pagesIn(entry, lengths, before, charsPerPage, pagesOf)) : 0,
       length: size / (longest.get(entry.depth) || 1),
       done: here ? Math.min(1, Math.max(0, (at - entry.start) / size)) : 0,
       pagesLeft: here ? Math.max(0, entry.end - Math.max(at, entry.start)) / charsPerPage : null,

@@ -32,10 +32,11 @@ changes meaning.
 
 | Where | What it says | What it counts |
 |---|---|---|
-| Bottom bar, left (default) | "4 pages left in this chapter", "Last page of this chapter" | Pages of about 1,500 characters from the screen to the end of the Contents entry you are in. Settings › Try on › Page, "Bottom bar shows", can show instead: "74% of the book" (story read so far, rule 2), "Chapter 3 of 12" (place among the story's chapters), or no number. On a narrow phone the chapter's name is left out in the default choice. |
+| Bottom bar, left (default) | "4 pages left in this chapter", "Last page of this chapter" | The reader's own screens at their text size, from the screen to the end of the Contents entry you are in. Text not drawn yet (a long chapter's far paragraphs) counts by its characters, at the length of a screen of paragraphs, measured once for the book, screen and text size and kept (`src/reader/guessed-text.ts`); a printed page of about 1,500 characters until it is measured. Settings › Try on › Page, "Bottom bar shows", can show instead: "74% of the book" (story read so far, rule 2), "Chapter 3 of 12" (place among the story's chapters), or no number. On a narrow phone the chapter's name is left out in the default choice. |
 | Bottom bar, left at the end | "Finished" | The story's last page came on screen while reading on (rule 1), and you are at its end. |
 | Bottom bar, right | small bar and "64% known" | Running words of the whole book at Known, out of all its running words (rule 3). Nothing is shown until the book is scanned. Hidden by default (story PG1): shown only with Settings › Try on › Page, "How much you know, while reading", set to "Show it". Readers who used the app before were told once on the What changed card. |
 | Contents | "Read" under a chapter | Rule 1. Kept per book; a book read before 6 Dec keeps its old ticks once. |
+| Contents | "11 pages" | The entry's length in the same pages, rounded up: a chapter shown at this screen and text size in the screens it filled, so its first page says "10 pages left"; any other by its characters. |
 | Contents | "You are here · 4 pages left" | The chapter you are in and the pages left in it. "You are here" wins over "Read" while you are in it. |
 | Contents | thin line after each entry | The entry's length, not progress. |
 | Contents | "Title page", "Before the story", "After the story" | Entries outside the story (rule 2). |

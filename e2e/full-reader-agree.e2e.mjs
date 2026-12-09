@@ -237,6 +237,68 @@ async function screensAgree(ctx, size) {
   assert.deepEqual(problems, [], `the screens agree about the book at ${size.width} × ${size.height}`);
 }
 
+/** Each entry's "N pages" (or "N pages left"), by name. */
+const pagesByName = (contents) => Object.fromEntries(contents.map((e) => [e.name, e.pages]));
+
+/** Jump to a chapter from Contents, by its name, and wait for the bottom bar to name it. */
+async function jumpTo(page, name) {
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  const clicked = await page.evaluate((n) => {
+    const link = [...document.querySelectorAll('#toc-panel .toc-link')].find((b) => b.querySelector('.toc-name')?.textContent.replace(/\s+/g, ' ').trim() === n);
+    link?.click();
+    return Boolean(link);
+  }, name);
+  assert.ok(clicked, `${name} in Contents`);
+  await page.waitForBook({ timeout: 30_000 });
+  await closeAll(page);
+  await page.waitFor((n) => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent.trim() === n, { message: `the bottom bar in ${name}`, timeout: 30_000 }, name);
+  await settle(page, 1500);
+}
+
+/**
+ * Contents' page counts stay put between visits in one window (R21 graham-9, stefan-7, inspect-3): a jump to another
+ * chapter changed every chapter's count (308 then 345 pages in all, chapter X "36 pages" then "32 pages left" on its
+ * first page), as a page was measured on the chapter on screen, whose paragraphs off screen had only a guessed height.
+ * A chapter not visited keeps its count, also after the app is opened again (R21 hana-1), and a chapter's count agrees
+ * with the bottom bar once it has been shown: "35 pages", then "34 pages left" on its first page.
+ */
+async function pageCountsStay(ctx, size) {
+  const page = await openFullReader(ctx, size);
+  const problems = [];
+  const first = pagesByName(await readContents(page));
+  const target = CHAPTER_NAMES[READER_PLACE.chapter + 3];
+  await jumpTo(page, target);
+  const bar = await bottomBar(page);
+  const there = pagesByName(await readContents(page));
+  await jumpTo(page, CHAPTER_NAMES[READER_PLACE.chapter + 6]);
+  const after = pagesByName(await readContents(page));
+  // And after the app is opened again there (R21 hana-1).
+  const barAgain = await bottomBar(page);
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-how'), { message: 'the bottom bar', timeout: 30_000 });
+  await settle(page, 1500);
+  const reopened = await bottomBar(page);
+  const again = pagesByName(await readContents(page));
+  if (reopened.how !== barAgain.how) problems.push(`the bottom bar said "${barAgain.how}", then "${reopened.how}" at the same place after opening the app again`);
+  for (const name of CHAPTER_NAMES.slice(READER_PLACE.chapter + 7)) {
+    if (new Set([first[name], there[name], after[name], again[name]]).size > 1) problems.push(`${name}: ${first[name]}, then ${there[name]}, then ${after[name]}, then ${again[name]}`);
+  }
+  // Its count once shown, against the bottom bar's on its first page.
+  const left = number(bar.all.match(/([\d,]+) pages? left/)?.[1]);
+  const pages = number(after[target]?.match(/([\d,]+) pages?/)?.[1]);
+  if (left !== null && pages !== null && left !== pages - 1) problems.push(`${target}: "${after[target]}" in Contents, "${left} pages left" on its first page`);
+  assert.deepEqual(problems, [], `Contents' page counts stay put at ${size.width} × ${size.height}`);
+}
+
+export async function laptopPageCountsStayPut(ctx) {
+  await pageCountsStay(ctx, LAPTOP);
+}
+
+export async function phonePageCountsStayPut(ctx) {
+  await pageCountsStay(ctx, PHONE);
+}
+
 export async function phoneScreensAgreeAboutTheBook(ctx) {
   await screensAgree(ctx, PHONE);
 }
