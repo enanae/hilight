@@ -63,7 +63,9 @@ async function markWords(page, count) {
   while (marked.length < count) {
     const next = await page.evaluate((done) => {
       const h = window.__e2e;
-      const span = h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.textContent.length > 3 && !done.includes(s.dataset.word));
+      // Not under the message line, which a reader would not tap through either.
+      const line = document.querySelector('.slip-area')?.firstElementChild?.getBoundingClientRect().top ?? Infinity;
+      const span = h.words().find((s) => h.inView(s) && s.getBoundingClientRect().bottom < line && s.dataset.level === '0' && s.textContent.length > 3 && !done.includes(s.dataset.word));
       return span ? { ...h.rect(span), word: span.dataset.word } : null;
     }, marked);
     if (!next) {
@@ -122,8 +124,15 @@ async function writeNote(page) {
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
   for (const char of NOTE) await page.key(char);
   await page.key('Enter');
-  await page.settled({ atLeast: 500 });
+  // The note that could not be saved is said at once, where the reader is: the line above the word's sheet names notes
+  // too, with Back up now (R22 mats-1: the note stayed on screen and looked saved).
+  const said = await page.waitFor(() => {
+    const line = document.querySelector('.panel-message-line.unsaved-line');
+    return line && /other changes/.test(line.textContent) && line.querySelector('.message-line-act')?.textContent.trim() === 'Back up now' ? line.textContent : null;
+  }, { message: 'the reader is told the note was not saved, above the sheet' });
+  await page.settled({ atLeast: 300 });
   await closePopup(page);
+  return said;
 }
 
 async function closePopup(page) {
@@ -186,10 +195,18 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     await page.waitFor(() => !document.querySelector('.open-failure'), { message: 'back to the book' });
     await page.waitForBook();
 
-    const marked = await markWords(page, WORDS);
-    await page.waitFor(() => [...document.querySelectorAll('.message-line-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
+    // The first mark that cannot be saved is said at once, in the page's message line, in place of "…: Learning",
+    // which would say it was (R22 mats-1).
+    const marked = await markWords(page, 1);
+    await page.waitFor(() => /^Your words\b.* not saved\.This device is full\./.test(document.querySelector('.slip-area .unsaved-line .message-line-text')?.textContent ?? ''), {
+      timeout: 2000,
+      message: 'the reader is told at once that the word was not saved',
+    });
+    marked.push(...(await markWords(page, WORDS - 1)));
+    assert.ok(await page.evaluate(() => document.querySelector('.slip-area .unsaved-line') !== null), 'the message stays while the reader goes on marking');
     await savePhrase(page);
-    await writeNote(page);
+    const noteSaid = await writeNote(page);
+    assert.match(noteSaid, /^Your words, phrases and other changes are not saved/, 'one message names every kind of change not saved');
     const said = await messages(page);
 
     // Nothing is stored, nothing crashed, and every change still shows.
@@ -197,6 +214,18 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     assert.deepEqual(stored.words, [], `no word could be stored (${stored.words.length} were)`);
     assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource') && !/could not save|QuotaExceeded|quota/i.test(e)), [], 'no uncaught errors');
     for (const word of marked.slice(0, 5)) assert.ok((await page.evaluate((w) => window.__e2e.levelsOf(w), word)).every((l) => l === '1'), `"${word}" still shows learning`);
+
+    // Settings, Data says the device is nearly full and lists what takes the room, with a way to free it (R22 mats-2).
+    // Chrome's estimate does not follow the quota set above: it reports 98% used, as a full phone's does.
+    await page.evaluate(() => (navigator.storage.estimate = async () => ({ usage: 98e6, quota: 100e6 })));
+    await openSettingsAt(page, 'data');
+    const space = await page.waitFor(() => {
+      const card = document.querySelector('.space-card');
+      return card?.querySelector('.space-warning') && card.querySelector('.space-part') ? card.textContent : null;
+    }, { message: 'the space card with its warning and parts' });
+    assert.match(space, /This phone is nearly full\. Remove something below to make room/, space);
+    assert.match(space, /Reading diary/, space);
+    await closeSettings(page);
 
     // A backup, made now, holds every change: the way out the messages point to.
     const backup = await backUp(page, ctx);

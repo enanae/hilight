@@ -15,7 +15,7 @@
  * changes no level, and a word needs no level to have one.
  */
 import { signal } from '@preact/signals';
-import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
+import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../storage';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
 import { spellingKeyOf } from '../text/word-key';
@@ -168,7 +168,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
       await Promise.all([putNotes(rows), deleteNotes(language, removed)]);
     } catch (error) {
       console.error('[hilight] could not save notes:', error);
-      reportStorageProblem('notes-not-saved');
+      saveFailed('notes', error);
       return;
     }
     // A note changed again during the write is left for the next one.

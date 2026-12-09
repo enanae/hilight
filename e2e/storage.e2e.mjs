@@ -266,3 +266,38 @@ export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   assert.equal(seen.start, false, `the start screen was not shown (${JSON.stringify(seen.start)})`);
   assert.ok(seen.titleBeforeText, "the book's title showed before its text");
 }
+
+/**
+ * A backup of 13 books restored on a new device (R22 mats-3): the shelf keeps the files of 6, and the message names the
+ * other 7 and says why, instead of saying "6 books" alone; the words come back whole.
+ */
+export async function aRestoreOfThirteenBooksSaysWhichWereNotPutBack(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  const data = readFileSync(ctx.books.spanish).toString('base64');
+  const books = Array.from({ length: 13 }, (_, i) => ({
+    id: `Libro ${i + 1}\nAutora`,
+    name: `libro-${i + 1}.epub`,
+    title: `Libro ${i + 1}`,
+    author: 'Autora',
+    language: 'es',
+    sectionIndex: 1,
+    scrollFraction: 0.25,
+    openedAt: Date.now() - i * 60_000,
+    data,
+  }));
+  const file = join(ctx.tempDir('thirteen'), 'HiLight words, 13 books.json');
+  writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, words: [{ language: 'es', word: 'casa', level: 1 }], settings: {}, books }));
+  await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
+  await page.setInputFiles('.start-back .backup-open-input', [file]);
+  await page.clickButton('Add from this backup', { reveal: true, timeout: 15_000 });
+  const said = await page.waitFor(() => (document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') ? document.querySelector('.data-row-message').textContent : null), {
+    timeout: 30_000,
+    message: 'the backup added',
+  });
+  assert.match(said, /6 books/, said);
+  assert.match(said, /7 books were not put back, because HiLight keeps only 6 books on a device: “Libro 7”, “Libro 8”, “Libro 9” and 4 more\./, said);
+  assert.match(said, /Your words and your place in them are kept: open their files again to read them\./, said);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]').map((p) => p.book));
+  assert.ok(kept.includes('Libro 13\nAutora'), `the place of a book not put back is kept (${JSON.stringify(kept)})`);
+}

@@ -44,7 +44,10 @@ describe('keeping the diary', () => {
     await vocabulary.set('es', [{ word: 'brinco', level: 5 }]);
     const kept = sittings.value.find((x) => x.id === currentSitting.value)!;
     expect(kept.words).toEqual([{ word: 'rozaba', looked: true }, { word: 'brinco', from: 0, to: 5 }]);
-    expect(JSON.parse(localStorage.getItem('hilight-diary')!)).toHaveLength(1);
+    // Kept in IndexedDB, not in localStorage, whose room a large diary used up (R22 mats-2).
+    const { getSittings } = await import('../src/diary/db');
+    await vi.waitFor(async () => expect(await getSittings()).toHaveLength(1));
+    expect(localStorage.getItem('hilight-diary')).toBeNull();
   });
 
   it('notes nothing while no book is open', async () => {

@@ -266,8 +266,8 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
 /** A diary entry's Sort opens the start screen with that sitting's words only (SP10). */
 export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const page = await openSpanish(ctx);
-  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
-  const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary')).at(-1).passed.map((p) => p.word));
+  await page.waitFor(async () => ((await window.__e2e.diary()).at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
+  const passed = await page.evaluate(async () => (await window.__e2e.diary()).at(-1).passed.map((p) => p.word));
   await page.openPlace('History');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort these words', { within: '.diary-entry' });

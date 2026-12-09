@@ -22,6 +22,7 @@ import {
   continues,
   longAgo,
   marksOf,
+  loadSittings,
   readSittings,
   shortLine,
   withBulk,
@@ -42,6 +43,8 @@ import { bookKey, language, modal } from './state';
 
 /** Every sitting kept, oldest first. */
 export const sittings = signal<Sitting[]>(readSittings());
+// Read from the database (R22 mats-2: no longer in localStorage), with any sitting begun meanwhile on top.
+void loadSittings().then((all) => void (sittings.value = all));
 /** The sitting the diary book opens at; null for its list. */
 export const diarySitting = signal<string | null>(null);
 /** The book's last sitting, when the book is opened again after a long gap (story RD7, Last time); null once read on. */
@@ -347,4 +350,14 @@ export function startDiary(reader: Reader): () => void {
     noteLater.cancel();
     readerRef = null;
   };
+}
+
+/** Forget the sittings that ended before `time` (to make room, R22 mats-2); the sitting under way stays. Returns how many went. */
+export function dropSittingsBefore(time: number): number {
+  const all = sittings.peek();
+  const kept = all.filter((s) => s.end >= time || s.id === currentSitting.peek());
+  if (kept.length === all.length) return 0;
+  sittings.value = kept;
+  writeSittings(kept);
+  return all.length - kept.length;
 }

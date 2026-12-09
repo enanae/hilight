@@ -9,7 +9,7 @@ import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
 import type { JapaneseWordData, KoreanWordData } from '../text/analysers/index';
-import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
+import { onSavingRecovered, onStorageProblem, readStored, storageFull, unsavedThings, writeStored, type SavedThing, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
@@ -925,31 +925,84 @@ export const actionToast = signal<ActionToast | null>(null);
 
 // ─── Storage problems (see storage.ts), each said once per page load ─
 
-export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
+/** What each storage problem says; a change that could not be saved is said by unsavedMessage instead. */
+export const STORAGE_MESSAGES: Record<Exclude<StorageProblem, `${SavedThing}-not-saved`>, string> = {
   unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.",
   full: "Your browser's storage is full, so new changes may not be saved.",
-  'words-not-saved': 'Could not save your words. Back up before you close HiLight, so that you keep them.',
-  'phrases-not-saved': 'Could not save your phrases. Back up before you close HiLight, so that you keep them.',
-  'notes-not-saved': 'Could not save your notes. Back up before you close HiLight, so that you keep them.',
   blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
   'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };
 
+/** How the message names each thing that could not be saved. */
+const UNSAVED_NAMES: Record<SavedThing, string> = {
+  words: 'words',
+  phrases: 'phrases',
+  notes: 'notes',
+  practice: 'practice results',
+  diary: 'reading diary',
+  place: 'place in the book',
+  settings: 'settings',
+};
+
+/**
+ * The one message for changes that could not be saved (R22 mats-1): what was not saved (the first two by name, so that
+ * the line stays short), why when it is known, and what to do. "Your words and notes are not saved."
+ */
+export function unsavedMessage(things: readonly SavedThing[], full: boolean): { message: string; detail: string } {
+  const names = things.map((thing) => UNSAVED_NAMES[thing]);
+  const list = names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and other changes`;
+  return {
+    message: `Your ${list || 'changes'} ${names.length === 1 && (things[0] === 'diary' || things[0] === 'place') ? 'is' : 'are'} not saved.`,
+    detail: full ? 'This device is full. Back up now, then make room in Settings.' : 'Back up now to keep them. HiLight will try again.',
+  };
+}
+
+/**
+ * Changes wait unsaved (storage.ts, saveFailed): the message that says so, at once and wherever the reader is (the
+ * page's message line, an open window's, the line above a word's panel), until saving works again or the reader puts
+ * it away. A thing not named yet that fails later brings it back. Null when nothing waits or it was put away.
+ */
+export interface UnsavedWarning {
+  things: SavedThing[];
+  full: boolean;
+  message: string;
+  detail: string;
+}
+export const unsavedWarning = signal<UnsavedWarning | null>(null);
+/** The things named when the reader put the message away. */
+let putAwayFor = new Set<SavedThing>();
+
+/** Show the message again for what waits now, unless the reader put it away and nothing new failed since. */
+function sayUnsaved(): void {
+  const things = unsavedThings();
+  if (things.length === 0 || things.every((thing) => putAwayFor.has(thing))) return;
+  const full = storageFull();
+  unsavedWarning.value = { things, full, ...unsavedMessage(things, full) };
+}
+
+/** The reader put the message away with ×: it stays away until something else fails. */
+export function putAwayUnsaved(): void {
+  putAwayFor = new Set(unsavedWarning.peek()?.things ?? []);
+  unsavedWarning.value = null;
+}
+
+/** Back up now, from the message: a backup holds every change that waits (the stores' memory is read). */
+export function backUpUnsaved(): void {
+  void import('./backup').then((m) => m.downloadBackup());
+}
+
 // Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.
 onStorageProblem((problem) => {
-  const message = STORAGE_MESSAGES[problem];
-  // Unsaved words stay at risk until backed up, so that message waits for the reader.
-  if (problem === 'words-not-saved' || problem === 'phrases-not-saved' || problem === 'notes-not-saved') actionToast.value = { message, label: 'Back up', run: () => void import('./backup').then((m) => m.downloadBackup()) };
-  else showNotice(message);
+  if (problem.endsWith('-not-saved')) return sayUnsaved();
+  showNotice(STORAGE_MESSAGES[problem as keyof typeof STORAGE_MESSAGES]);
 });
 
 /** Said once changes that waited for room have all been stored (storage.ts retries them). */
 export const SAVED_AGAIN = 'There is room again: all your changes are saved.';
 
 onSavingRecovered(() => {
-  const waiting = [STORAGE_MESSAGES['words-not-saved'], STORAGE_MESSAGES['phrases-not-saved'], STORAGE_MESSAGES['notes-not-saved']];
-  // The message that asked for a backup no longer stands.
-  if (actionToast.value && waiting.includes(actionToast.value.message)) actionToast.value = null;
+  unsavedWarning.value = null;
+  putAwayFor = new Set();
   showNotice(SAVED_AGAIN);
 });
 

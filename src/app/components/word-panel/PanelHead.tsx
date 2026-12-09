@@ -10,7 +10,9 @@ import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
-import { offerAboveSheet } from '../../offers';
+import { offerAboveSheet, sheetOverSlip } from '../../offers';
+import { unsavedWarning } from '../../state';
+import { UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
 
 /** Whether this browser can read a word aloud. */
@@ -57,7 +59,7 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
 }
 
 /** Whether the message line above the panel is showing (read in a render, it re-renders when that changes). */
-export const panelMessageShown = (): boolean => popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
+export const panelMessageShown = (): boolean => (unsavedWarning.value !== null && sheetOverSlip.value) || popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
 
 /**
  * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
@@ -85,6 +87,9 @@ function keepFocusInPanel(event: MouseEvent): void {
  * panel's top edge (style guide part 9): the panel's own rows never move for it.
  */
 export function PanelMessage() {
+  // Changes that could not be saved come before what was just done: "peces: Known" would say it was (R22 mats-1).
+  // On a phone the sheet lies over the page's line, which says it elsewhere.
+  if (unsavedWarning.value && sheetOverSlip.value) return <UnsavedLine class="panel-message-line" />;
   const message = panelNote();
   if (!message) return <OfferMessage />;
   const { undo } = message;
