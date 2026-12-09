@@ -57,9 +57,35 @@ function rule(levels: LevelConfig, id: Level): string {
   return `[data-level='${id}'] {\n${props.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
 }
 
+/** How much of a level's colour its faint preview keeps (R21 design A): clearly fainter than the real mark. */
+const PREVIEW_TINT_PERCENT = 55;
+const PREVIEW_LINE_PERCENT = 50;
+const PREVIEW_EDGE_PERCENT = 35;
+
+/**
+ * The faint look of a level, for the word under a laptop's pointer that a click would give it (data-next, set by the
+ * reader; book-words.css and style.css draw it): a paler tint with a thin outline in the level's colour, a paler line,
+ * or paler coloured text. A level with no mark has nothing to show but the pointer's wash.
+ */
+function previewRule(levels: LevelConfig, id: Level): string {
+  const level = levelOf(levels, id);
+  const { line, tint, text } = colourValues(level.color);
+  const has = (style: string) => level.style === style;
+  const faint = (colour: string, percent: number) => `color-mix(in srgb, ${colour} ${percent}%, transparent)`;
+  const props: [string, string][] = [
+    ['--next-decoration', has('underline') ? 'underline' : 'none'],
+    ['--next-line', has('underline') ? faint(line, PREVIEW_LINE_PERCENT) : 'transparent'],
+    ['--next-line-image', has('underline') ? `linear-gradient(${faint(line, PREVIEW_LINE_PERCENT)}, ${faint(line, PREVIEW_LINE_PERCENT)})` : 'none'],
+    ['--next-tint-image', has('highlight') ? `linear-gradient(${faint(tint, PREVIEW_TINT_PERCENT)}, ${faint(tint, PREVIEW_TINT_PERCENT)})` : 'none'],
+    ['--next-edge', has('highlight') ? faint(text, PREVIEW_EDGE_PERCENT) : 'transparent'],
+    ['--next-text', has('text') ? `color-mix(in srgb, ${text} 60%, var(--text))` : 'var(--text)'],
+  ];
+  return `[data-next='${id}'] {\n${props.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
+}
+
 /** The rules for every stored id under a configuration. */
 export function levelsCss(levels: LevelConfig): string {
-  return `/* Word levels (generated from the reader's configuration, src/levels/marks.ts). */\n${IDS.map((id) => rule(levels, id)).join('\n')}\n`;
+  return `/* Word levels (generated from the reader's configuration, src/levels/marks.ts). */\n${IDS.map((id) => rule(levels, id)).join('\n')}\n${IDS.map((id) => previewRule(levels, id)).join('\n')}\n`;
 }
 
 // ─── Contrast of a custom colour used as text ────────────────────────
