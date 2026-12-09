@@ -60,7 +60,8 @@ export async function phoneFirstBookAsksWhatATapDoes(ctx) {
   await waitForSetup(page);
   const text = await setupText(page);
   assert.ok(text.includes('A tap on a word'), 'the question on the setup page');
-  assert.match(text, /Every word is underlined until you mark it\./);
+  // The note "Every word is underlined until you mark it." left the page with the guidelines' Group 2 (PR 416): the
+  // drawn sample shows it instead of a sentence of grey text.
   assert.ok(!/\bline/.test(text.replace(/underlined/g, '')), `no "line" for a mark: ${text}`);
   const definition = await setupButton(page, 'Shows its definition');
   assert.equal(definition.pressed, 'true', 'Shows its definition is picked at the start');

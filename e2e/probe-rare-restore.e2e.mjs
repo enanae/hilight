@@ -34,13 +34,23 @@ export async function oddBackupsOnTheStartScreen(ctx) {
     'null.json': 'null',
     'bom.json': '﻿' + JSON.stringify([{ language: 'es', word: 'perro', level: 2 }]),
   };
-  const page = await ctx.newPage({ width: 375, height: 812 });
-  await page.goto(ctx.appUrl);
+  const freshPage = async () => {
+    const fresh = await ctx.newPage({ width: 375, height: 812 });
+    await fresh.goto(ctx.appUrl);
+    return fresh;
+  };
+  let page = await freshPage();
   const only = process.env.PROBE_ONLY?.split(',');
   for (const [name, body] of Object.entries(files)) {
     if (only && !only.includes(name)) continue;
     const path = join(dir, name);
     writeFileSync(path, body);
+    // Restore from backup is on a new reader's start page only (PR 605): after a backup that did restore, the next
+    // file goes to a new reader's page.
+    if (!(await page.evaluate(() => !!document.querySelector('.start-back .backup-open-input')))) {
+      await page.close();
+      page = await freshPage();
+    }
     await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore on the start screen' });
     await page.setInputFiles('.start-back .backup-open-input', [path]);
     await sleep(1500);

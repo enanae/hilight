@@ -1,4 +1,3 @@
-import { effect, untracked } from '@preact/signals';
 import { pageTurns } from '../../reader/page-turns';
 import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside } from '../side-panel';
@@ -7,7 +6,6 @@ import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekLookup, printedForLookup } from '../../dictionary/cached-lookup';
-import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
 import type { DictionaryEntry, LookupResult } from '../../types';
 import { KNOWN } from '../../types';
@@ -15,8 +13,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { joinParticleVerbAhead } from '../particle-ahead';
-import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
+import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
@@ -42,6 +39,9 @@ import { HereView, lookupFailedText, type Waiting } from './word-panel/HereView'
 import { markedLine } from '../marked-line';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
+import { useSlowLookup } from './word-panel/use-slow-lookup';
+import { useFetchAhead } from './word-panel/use-fetch-ahead';
+import { useMoreBelow } from './word-panel/use-more-below';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
@@ -811,30 +811,7 @@ export function DefinitionPopup() {
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
 
-  /** The popup whose lookup has run past SLOW_MS. */
-  const [slowFor, setSlowFor] = useState<DefinitionPopupState | null>(null);
-  /** The word for which the reader chose Keep waiting, and whether its one automatic retry has been used. */
-  const kept = useRef<{ anchor: DOMRect; retried: boolean } | null>(null);
-  useEffect(() => {
-    if (!popup || result) return;
-    const timer = setTimeout(() => setSlowFor(popup), SLOW_MS);
-    return () => clearTimeout(timer);
-  }, [popup, result !== null]);
-  // Keep waiting: the request's own time limit (fetch-json.ts) ends in "taking too long"; that is retried once by itself.
-  useEffect(() => {
-    const keep = kept.current;
-    if (!popup || !keep || keep.anchor !== popup.anchor || keep.retried) return;
-    if (result && !result.ok && result.reason === 'timeout') {
-      keep.retried = true;
-      retryDefinition();
-    }
-  }, [result]);
-  const slow = popup !== null && result === null && slowFor === popup && kept.current?.anchor !== popup.anchor;
-  const keepWaiting = () => {
-    if (!popup) return;
-    kept.current = { anchor: popup.anchor, retried: false };
-    setSlowFor(null);
-  };
+  const { slow, keepWaiting } = useSlowLookup(popup, result);
 
   // Leaving the note view: focus goes back to the note's link (a word's) or the menu's button (a phrase's).
   const wasNoting = useRef(false);
@@ -893,47 +870,13 @@ export function DefinitionPopup() {
     for (const part of parts) observer.observe(part);
     return () => observer.disconnect();
   });
-  // A cue at the scrolling part's lower edge while more is below it (a fade, and a hairline over the controls).
-  useLayoutEffect(() => {
-    const inner = body.current;
-    if (!inner) return;
-    const mark = () => inner.classList.toggle('hl-popup-body-more', inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2);
-    const resized = () => {
-      mark();
-      // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens).
-      if (wordTab.peek() === 'fix' && !asSheet()) latestPlace.current();
-    };
-    inner.addEventListener('scroll', mark, { passive: true });
-    // The observer's first call, after the frame's layout, marks it: read here, the sizes would force a layout of the
-    // whole page at every render (a drag of the sheet renders at every move).
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resized) : null;
-    if (!observer) mark();
-    observer?.observe(inner);
-    for (const child of inner.children) observer?.observe(child);
-    return () => {
-      inner.removeEventListener('scroll', mark);
-      observer?.disconnect();
-    };
+  // A card grows for its Fix tab (fixGrowth): placed again when what the tab shows changes (a tool opens).
+  useMoreBelow(body, () => {
+    if (wordTab.peek() === 'fix' && !asSheet()) latestPlace.current();
   });
 
   useOfflineNotice();
-  // Definitions of the words on screen looked up ahead, so that a long press finds them cached (fetch-ahead.ts).
-  useEffect(
-    () =>
-      startFetchAhead({
-        language: () => language.value,
-        scroller: () => document.querySelector<HTMLElement>('.epub-scroller'),
-        vertical: () => reader.vertical?.value === true,
-        onChapter: (listener) =>
-          effect(() => {
-            void reader.book?.value;
-            void reader.sectionIndex?.value;
-            untracked(listener);
-          }),
-        onEntry: joinParticleVerbAhead,
-      }),
-    [],
-  );
+  useFetchAhead();
 
   // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
   // the page is open, so that a word looked up in passing costs no fetch.
@@ -1394,8 +1337,6 @@ function headPhonetic(popup: DefinitionPopupState, result: LookupResult | null):
   return result.entry.word === (popup.lookup ?? popup.word) ? result.entry.phonetic : '';
 }
 
-/** After this long without an answer the popup says the dictionary is slow, and offers to keep waiting or stop. */
-const SLOW_MS = 5000;
 /** Placeholder text, for the writer. */
 const SLOW_MESSAGE = 'The dictionary is taking a while to answer.';
 /** Said once per offline period, as a notice. Placeholder text, for the writer. */

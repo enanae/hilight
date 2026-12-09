@@ -197,6 +197,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return n;
   }
 
+  /** When the longest-waiting of the due items among `items` fell due (the due ones come first, as dueCountOf counts them). */
+  function oldestDueOf(items: readonly string[]): number | null {
+    let oldest: number | null = null;
+    for (const item of items.slice(0, dueCountOf(items))) {
+      const id = phraseIdOf(item);
+      const due = (id !== null ? phraseRecords[id] : wordRecords[item])?.due;
+      if (due !== undefined && (oldest === null || due < oldest)) oldest = due;
+    }
+    return oldest;
+  }
+
   function start(chosen: Source = source, size: PracticeSize | number = sessionSize.value, from: 'book' | 'menu' = 'menu', items: readonly string[] = itemsOf(chosen)): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
@@ -558,6 +569,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           due={dueShown}
+          languageName={languageName(lang)}
+          oldestDue={shownSource === 'any' ? oldestDueOf(shownItems) : null}
           onStart={() => start(shownSource)}
           paused={paused && { ...progressOf(paused), source: paused.source as Source }}
           onResume={() => paused && resume(paused)}

@@ -156,7 +156,7 @@ export async function contentsFromTheMenuHistory(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await settle(page, 1000);
-  for (const name of ['Contents', 'Settings', 'Help', 'Sort', 'Text']) {
+  for (const name of ['Contents', 'Settings', 'Help', 'Sort words', 'Text']) {
     await page.evaluate(() => (window.__hlog.length = 0));
     try {
       await page.openDesk();

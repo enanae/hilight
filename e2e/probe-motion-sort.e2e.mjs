@@ -29,7 +29,7 @@ export async function sortArrival(ctx) {
     };
     requestAnimationFrame(tick);
   });
-  await page.clickButton('Sort', { within: '#desk' });
+  await page.clickButton('Sort words', { within: '#desk' });
   await wait(900);
   const frames = await page.evaluate(() => {
     const f = window.__sortProbe;

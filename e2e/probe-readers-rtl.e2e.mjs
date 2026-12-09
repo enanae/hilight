@@ -138,7 +138,7 @@ export async function phoneArabicTour(ctx) {
   await page.settled({ atLeast: 400 });
 
   // Sort
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.settled({ atLeast: 800 });
   await shot(page, 'p10-sort');
   log('sort text', JSON.stringify(await page.evaluate(() => document.querySelector('.sort-column, .sort')?.innerText.slice(0, 300))));
