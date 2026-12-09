@@ -6,7 +6,7 @@ through the Wiktextract export (kaikki.org), into public/forms/paradigms.<langua
 
     curl -s https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl | python3 tools/build-paradigms.py es
 
-The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi and ko (see LANGS below).
+The languages: es, fr, it, pt, de, nl, sv, da, nb, en, ru, pl, fi, hi, ko and ja (see LANGS below).
 
 The format (read by src/forms/paradigms.ts):
     #hilight-paradigms 1 <language>
@@ -25,7 +25,7 @@ Korean (ko): verbs and adjectives take the forms of the first table on their pag
 -시-, which a second table holds), each cell by its speech level and sentence type. Korean nouns do not change; they
 take particles, which Wiktionary does not list per noun. A noun's row holds the noun with its common particles, each
 picked by the one rule every grammar gives: after a final consonant 은, 이, 을, 과, 으로 (but 로 after ㄹ), else 는,
-가, 를, 와, 로.
+가, 를, 와, 로. Pronouns take them too (이것은), with the joined subject forms 내가, 네가, 제가, 누가.
 """
 import gzip, json, re, sys, unicodedata
 
@@ -339,6 +339,25 @@ def ko_noun(word):
     return [word + (after_vowel if final == 0 or (cell == 'toward' and final == 8) else after_consonant) for cell, after_consonant, after_vowel in KO_PARTICLES]
 
 
+# Pronouns whose subject form is joined, not built by the rule: 나 + 가 is 내가, 누구 + 가 is 누가.
+KO_SUBJECTS = {'나': '내가', '너': '네가', '저': '제가', '누구': '누가'}
+# Pages listed as pronouns that already hold a particle (그게 is 그것이, 뭘 is 뭐를) or are no pronoun at all.
+KO_NOT_PRONOUNS = {'그게', '이게', '저게', '뭘', '걜', '누가', '드라이아이스', '야생'}
+
+
+def ko_variant(d):
+    """A Korean page that is only another word's form: 난 (topic-marked form of 나), 거 (contraction of 그것), a dialect's."""
+    return all('alt-of' in (x.get('tags') or []) or re.search(r'\b(?:form|allomorph|contraction) of\b', ' '.join(x.get('glosses') or []))
+               for x in d.get('senses', []))
+
+
+def ko_pronoun(word):
+    """A Korean pronoun takes the noun's particles (이것은, 그것을), with the joined subject forms of KO_SUBJECTS."""
+    cells = ko_noun(word)
+    if cells and word in KO_SUBJECTS: cells[[cell for cell, *_ in KO_PARTICLES].index('subject')] = KO_SUBJECTS[word]
+    return cells
+
+
 def first_table(forms):
     """A Korean page's first table of forms: those before the second table begins (the honorific forms)."""
     kept, tables = [], 0
@@ -350,6 +369,138 @@ def first_table(forms):
         kept.append(f)
     return kept
 
+
+
+# ---- Japanese (9 Dec) ---------------------------------------------------------------------------------------------------
+# Japanese verbs and adjectives change by rules that every grammar gives, set by the word's class, which Wiktionary's
+# head line names: godan (type 1), ichidan (type 2), する and 来る, and i-adjectives. The tables are made by those
+# rules; a word whose made forms are missing from the forms its page lists is left out, as a check on the rules.
+# Na-adjectives take the copula (綺麗だ, 綺麗でした), which the tables don't show.
+
+JA_TENSES = ['now', 'not', 'past', 'past.not']
+JA = {
+    'verb': [word_cell(f'{level}.{tense}') for level in ('plain', 'polite') for tense in JA_TENSES] +
+            [word_cell(name) for name in ('te', 'te.not', 'want', 'lets', 'lets.polite', 'cmd', 'if', 'when', 'can', 'passive', 'causative')],
+    'adj': [word_cell(f'{level}.{tense}') for level in ('plain', 'polite') for tense in JA_TENSES] +
+           [word_cell(name) for name in ('te', 'if', 'when', 'adverb', 'noun')],
+}
+
+# A godan verb's last kana: its a, i, e and o rows, and its te and past endings.
+JA_GODAN = {'う': ('わ', 'い', 'え', 'お', 'って', 'った'), 'く': ('か', 'き', 'け', 'こ', 'いて', 'いた'), 'ぐ': ('が', 'ぎ', 'げ', 'ご', 'いで', 'いだ'),
+            'す': ('さ', 'し', 'せ', 'そ', 'して', 'した'), 'つ': ('た', 'ち', 'て', 'と', 'って', 'った'), 'ぬ': ('な', 'に', 'ね', 'の', 'んで', 'んだ'),
+            'ぶ': ('ば', 'び', 'べ', 'ぼ', 'んで', 'んだ'), 'む': ('ま', 'み', 'め', 'も', 'んで', 'んだ'), 'る': ('ら', 'り', 'れ', 'ろ', 'って', 'った')}
+
+
+def ja_godan(word, special=False):
+    stem, last = word[:-1], word[-1]
+    if last not in JA_GODAN: return None
+    a, i, e, o, te, ta = JA_GODAN[last]
+    if special and last == 'く': te, ta = 'って', 'った'      # 行く: 行って
+    if special and last == 'う': te, ta = 'うて', 'うた'      # 問う: 問うて
+    cmd = e
+    if special and last == 'る': i, cmd = 'い', 'い'         # いらっしゃる: いらっしゃいます, いらっしゃい
+    nai = 'ない' if word in ('ある', '有る', '在る') else stem + a + 'ない'
+    return ja_verb(nai, stem + i, stem + te, stem + ta, stem + o + 'う', stem + cmd, stem + e + 'ば', stem + e + 'る', stem + a + 'れる', stem + a + 'せる', word)
+
+
+def ja_verb(nai, masu, te, ta, lets, cmd, ba, can, passive, causative, word):
+    """The cells of JA['verb'] from a verb's few stems: its negative, its -masu stem, its te and past forms."""
+    nai_stem = nai[:-1]
+    return [word, nai, ta, nai_stem + 'かった', masu + 'ます', masu + 'ません', masu + 'ました', masu + 'ませんでした',
+            te, nai + 'で', masu + 'たい', lets, masu + 'ましょう', cmd, ba, ta + 'ら', can, passive, causative]
+
+
+def ja_ichidan(word):
+    stem = word[:-1]
+    return ja_verb(stem + 'ない', stem, stem + 'て', stem + 'た', stem + 'よう', stem + 'ろ', stem + 'れば', stem + 'られる', stem + 'られる', stem + 'させる', word)
+
+
+def ja_suru(front):
+    return ja_verb(front + 'しない', front + 'し', front + 'して', front + 'した', front + 'しよう', front + 'しろ', front + 'すれば', front + 'できる',
+                   front + 'される', front + 'させる', front + 'する')
+
+
+def ja_kuru(word):
+    if word.endswith('くる'):
+        f = word[:-2]
+        return ja_verb(f + 'こない', f + 'き', f + 'きて', f + 'きた', f + 'こよう', f + 'こい', f + 'くれば', f + 'こられる', f + 'こられる', f + 'こさせる', word)
+    f = word[:-1]  # 来る: the kanji stays, read こ or き
+    return ja_verb(f + 'ない', f, f + 'て', f + 'た', f + 'よう', f + 'い', f + 'れば', f + 'られる', f + 'られる', f + 'させる', word)
+
+
+def ja_adjective(word, stem):
+    """An i-adjective's cells; `stem` is what takes its endings (高 for 高い, よ for いい)."""
+    return [word, stem + 'くない', stem + 'かった', stem + 'くなかった', word + 'です', stem + 'くないです', stem + 'かったです', stem + 'くなかったです',
+            stem + 'くて', stem + 'ければ', stem + 'かったら', stem + 'く', stem + 'さ']
+
+
+def ja_cells(d):
+    """A Japanese page's word and kind and the cells made by its class, or None."""
+    word = d.get('word', '')
+    for t in d.get('head_templates', []):
+        name, args = t.get('name'), t.get('args', {})
+        kind = args.get('type')
+        if name == 'ja-verb-suru': return word + 'する', 'verb', ja_suru(word)
+        if name == 'ja-verb' and kind == '1': return word, 'verb', ja_godan(word)
+        if name == 'ja-verb' and kind == '1s': return word, 'verb', ja_godan(word, special=True)
+        if name == 'ja-verb' and kind == '2' and word.endswith('る'): return word, 'verb', ja_ichidan(word)
+        if name == 'ja-verb' and kind == 'suru' and word.endswith('する'): return word, 'verb', ja_suru(word[:-2])
+        if name == 'ja-verb' and kind == 'kuru' and (word.endswith('来る') or word.endswith('くる')): return word, 'verb', ja_kuru(word)
+        if name == 'ja-adj' and args.get('infl') == 'i' and word.endswith('い'): return word, 'adj', ja_adjective(word, word[:-1])
+        if name == 'ja-adj' and args.get('infl') == 'is' and word.endswith('いい'): return word, 'adj', ja_adjective(word, word[:-2] + 'よ')
+    return None
+
+
+def ja_listed(d):
+    """The forms a Japanese page lists, to check the made ones against."""
+    return {f['form'] for f in d.get('forms', []) if f.get('form')}
+
+
+def ja_checked(d, cells):
+    """Whether the made negative and past are among those the page lists, where it lists any."""
+    for i, tag in ((1, 'negative'), (2, 'past')):
+        listed = {f['form'] for f in d.get('forms', []) if f.get('form') and tag in (f.get('tags') or [])}
+        if listed and cells[i] not in listed: return False
+    return True
+
+
+def build_japanese(lines):
+    entries, readings, clash = {}, {}, set()
+    pages = {}       # a page's word -> its pages with a table (the class to make other spellings by)
+    redirects = {}   # a spelling Wiktionary sends to another page (広い to ひろい, 出来る to できる)
+    for line in lines:
+        try: d = json.loads(line)
+        except ValueError: continue
+        if d.get('pos') == 'soft-redirect' and d.get('word') and d.get('redirects'):
+            redirects.setdefault(d['word'], d['redirects'])
+            continue
+        if d.get('pos') not in ('verb', 'adj') or not d.get('word') or ' ' in d['word']: continue
+        made = ja_cells(d)
+        if not made or not made[2] or any(c is None for c in made[2]): continue
+        word, kind, cells = made
+        if not ja_checked(d, cells) or (word, kind) in entries: continue
+        entries[(word, kind)] = cells
+        pages.setdefault(d['word'], []).append(d)
+        # The kana spelling (かえる for 帰る) finds the table too, unless two words of different classes share it.
+        reading = next((t.get('args', {}).get('1') for t in d.get('head_templates', []) if t.get('args', {}).get('1')), None)
+        if reading and re.fullmatch(r'[぀-ゟ]+', reading) and reading != word:
+            made_kana = ja_cells({**d, 'word': reading}) if kind == 'adj' or not word.endswith('する') else None
+            if made_kana and made_kana[2] and all(made_kana[2]):
+                key = (made_kana[0], kind)
+                if key in readings and readings[key] != made_kana[2]: clash.add(key)
+                readings.setdefault(key, made_kana[2])
+    for key, cells in readings.items():
+        if key not in clash and key not in entries: entries[key] = cells
+    # A spelling that sends to the page with the table (most kanji spellings do) takes the same class: its first
+    # page that makes a table for it.
+    for word, targets in redirects.items():
+        for target in targets:
+            made = [ja_cells({**d, 'word': word}) for d in pages.get(target, [])]
+            made = [m for m in made if m and m[2] and all(m[2]) and (m[0], m[1]) not in entries]
+            if made:
+                for spelled, kind, cells in made: entries.setdefault((spelled, kind), cells)
+                break
+    return entries
 
 # ---- Languages -------------------------------------------------------------------------------------------------------
 
@@ -582,6 +733,7 @@ LANGS = {
     'fi': Lang(FI, min_senses=2),
     'hi': Lang(HI, min_verb=8, gender=lambda d: gender_from(d, GENDER_CODES)),
     'ko': Lang(KO),
+    'ja': Lang(JA, keep_case=True),
 }
 
 LETTERS = re.compile(r"^[\ẁ-ͯऀ-ॿ']+$")
@@ -649,7 +801,9 @@ def main():
     kinds = lang.kinds
     norm = normaliser(lang)
     entries, senses, pronouns, articles = {}, {}, {}, {}
-    for line in sys.stdin:
+    if code == 'ja':
+        entries = {key: (cells, None) for key, cells in build_japanese(sys.stdin).items()}
+    for line in ([] if code == 'ja' else sys.stdin):
         try: d = json.loads(line)
         except ValueError: continue
         kind = d.get('pos')
@@ -657,6 +811,11 @@ def main():
         if kind == 'article':
             found = article_cells(code, d, norm) if d.get('word') else None
             if found: articles.setdefault(norm(d['word']), found)
+            continue
+        if kind == 'pron' and code == 'ko':
+            word = norm(d.get('word') or '')
+            cells = ko_pronoun(word) if word and ' ' not in word and word not in KO_NOT_PRONOUNS and not ko_variant(d) else None
+            if cells: pronouns.setdefault(word, cells)
             continue
         if kind == 'pron':
             if d.get('word'):
@@ -686,9 +845,9 @@ def main():
         key = (word, kind)
         senses[key] = senses.get(key, 0) + d.get('nsenses', len(d.get('senses', [])))
         if key not in entries: entries[key] = (cells, lang.gender(d) if kind == 'noun' and lang.gender else None)
-    if code not in ('es', 'ko'): entries = main_kinds(entries, senses, lang.min_senses)
+    if code not in ('es', 'ko', 'ja'): entries = main_kinds(entries, senses, lang.min_senses)
     for lemma, cells in pronouns.items(): entries[(lemma, 'pron')] = (cells, None)
-    if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else PRONOUNS[code]}
+    if pronouns: kinds = {**kinds, 'pron': FI_NOUN if code == 'fi' else KO['noun'] if code == 'ko' else PRONOUNS[code]}
     for word, cells in articles.items(): entries[(word, 'art')] = (cells, None)
     if articles: kinds = {**kinds, 'art': ARTICLES[code]}
     out = [f'#hilight-paradigms 1 {code}'] + [f'@{k} ' + ' '.join(cell.name for cell in v) for k, v in kinds.items()]

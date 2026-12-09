@@ -12,16 +12,14 @@
  * that open no family, to look for causes.
  */
 import { execFileSync } from 'node:child_process';
-import { KiwiBuilder } from 'kiwi-nlp';
-import kiwiFiles from '../src/text/analysers/kiwi-files.json';
-import { kiwiAnalyser, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
+import { koreanWords } from './korean-book-words';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { familyOf, lettersFamily, parseFamilies } from '../src/families/families';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { familyParts } from '../src/families/word-parts';
 import { wordChoices } from '../src/families/word-choice';
-import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
+import { languageParadigms, type ParadigmTable } from '../src/forms/paradigms';
 
 function bookText(path: string): string {
   const files = execFileSync('unzip', ['-Z1', path], { encoding: 'utf8' })
@@ -32,20 +30,6 @@ function bookText(path: string): string {
     .join('\n')
     .replace(/<[^>]+>/gu, ' ')
     .replace(/&[a-z]+;/gu, ' ');
-}
-
-/** The Korean book's words as the reader saves them: Kiwi's dictionary forms. */
-async function koreanWords(text: string): Promise<string[]> {
-  const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
-  const modelFiles = Object.fromEntries(kiwiFiles.files.map((f) => [f.name, readFileSync(`public/kiwi/${kiwiFiles.version}/${f.name}`)]));
-  const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
-  const analyser = kiwiAnalyser(kiwi as unknown as KiwiTokenizer);
-  return text
-    .split(/\n+/u)
-    .filter((paragraph) => paragraph.trim())
-    .flatMap((paragraph) => analyser.tokenize(paragraph))
-    .filter((token) => token.isWord && /\p{L}/u.test(token.text))
-    .map((token) => token.lemma ?? token.text);
 }
 
 async function bookWords(language: string): Promise<string[]> {
@@ -61,7 +45,7 @@ async function bookWords(language: string): Promise<string[]> {
 
 function table(language: string): ParadigmTable | null {
   const file = `public/forms/paradigms.${language}.txt.gz`;
-  return existsSync(file) ? parseParadigms(new TextDecoder().decode(gunzipSync(readFileSync(file)))) : null;
+  return existsSync(file) ? languageParadigms(language, new TextDecoder().decode(gunzipSync(readFileSync(file)))) : null;
 }
 
 type Way = 'word' | 'form' | 'part' | 'none';
