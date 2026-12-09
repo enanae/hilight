@@ -349,6 +349,30 @@
 .practice-choice.book-lang {
   font-family: var(--book-lang-family, var(--font-book));
 }
+/* Choose (R21 C): the three words side by side, as rounded word buttons, so that a Choose card never looks like
+   Recognise's three meanings. Still in the band, in the thumb's reach. */
+.practice-choice-words {
+  flex-direction: row;
+}
+.practice-choice-words > .practice-choice {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
+.modal-body .practice-choose-meaning {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.practice-choose-waiting .hl-ph-line {
+  height: 0.8em;
+}
 .practice-actions > .practice-next {
   flex: 1 1 0;
 }
