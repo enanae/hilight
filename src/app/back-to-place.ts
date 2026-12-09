@@ -5,26 +5,13 @@
  */
 import { percentText } from './percent';
 import { effect, signal } from '@preact/signals';
-import type { ReadingPlace } from '../reader/reader';
+import { keptPlace, type KeptPlace } from './kept-place';
 import type { BookLocation, TocItem } from '../types';
 import { reader } from './actions';
 import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
 
-export interface KeptPlace {
-  place: ReadingPlace;
-  /** The Contents entry the reader was in ("La casa del río"), or null when the book's contents name none there. */
-  label: string | null;
-  /** That entry's path in the contents (child indices from the top), or null when the contents name none there. */
-  path?: number[] | null;
-  /** How far into that entry, from 0 to 1, or null when its length is not known (an entry sharing a file). */
-  done: number | null;
-  /** How far through the book's text, from 0 to 1 (Reader.progress), for the desktop Contents column (W4). */
-  progress?: number | null;
-}
-
-/** The place kept by the last jump from Contents, until it is let go. */
-export const keptPlace = signal<KeptPlace | null>(null);
+export { keptPlace, type KeptPlace } from './kept-place';
 
 /**
  * The Contents entry the reader went to last, or went back to: several entries can share one section (one file of the

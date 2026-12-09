@@ -213,7 +213,7 @@ export interface Reader {
   returnTo(place: ReadingPlace): Promise<void>;
   /**
    * Show one word of the book: its section, scrolled so that the word is in
-   * the middle of the screen and marked for a moment (book-words.css,
+   * the middle of the screen and marked until the next press on the page (book-words.css,
    * .hl-found). `nth`: which of the section's words with that key, counted
    * from 0 (vocab/occurrences.ts); the first when the section has fewer.
    */
@@ -323,9 +323,12 @@ const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-fo
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
 const HOLD_PLACE_MS = 3000;
-/** Marks a word revealed from the vocabulary panel (revealWord) for FOUND_MS (book-words.css). */
+/**
+ * Marks a word revealed from a word's page (revealWord, book-words.css) until the reader's next step in the book: a
+ * press on the page, or another word revealed. A mark that faded on a timer was gone before readers found it (R21,
+ * graham-8), and a message lasts until the next step (style guide 2.7).
+ */
 const FOUND_CLASS = 'hl-found';
-const FOUND_MS = 2400;
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
@@ -1693,8 +1696,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       releasePlace?.();
       layOutBefore(span);
       span.scrollIntoView?.({ block: 'center' });
+      // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
+      // where it landed, and Back to my place would let the place left go (R21, graham-7).
+      updateProgress();
+      for (const old of mounted.view.content.querySelectorAll(`.${FOUND_CLASS}`)) old.classList.remove(FOUND_CLASS);
       span.classList.add(FOUND_CLASS);
-      setTimeout(() => span.classList.remove(FOUND_CLASS), FOUND_MS);
+      const scroller = mounted.scroller;
+      const unmark = () => {
+        span.classList.remove(FOUND_CLASS);
+        scroller.removeEventListener('pointerdown', unmark, true);
+      };
+      scroller.addEventListener('pointerdown', unmark, true);
     },
 
     nextSection() {

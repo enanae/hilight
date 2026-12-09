@@ -35,6 +35,7 @@ import { clearBook, loadBook, removeShelfBook,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { storyProgress } from './story-range';
+import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
@@ -870,8 +871,11 @@ export function saveReadingPosition(): void {
     });
     return;
   }
-  const position = reader.position();
-  saveBookPosition(position.sectionIndex, position.scrollFraction, reader.progress.value, storyProgress.peek(), position.textOffset).catch(() => {});
+  // After a jump the reader has not read on from (Open in book, Contents), the place left stays the saved one (R21, graham-7).
+  const kept = keptPlace.peek();
+  const position = kept?.place ?? reader.position();
+  const progress = kept ? (kept.progress ?? null) : reader.progress.value;
+  saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});
   const key = bookKey(book);
   if (key) rememberPosition(key, position);
 }
