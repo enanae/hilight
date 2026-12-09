@@ -12,16 +12,48 @@ export interface PlaceTab<T extends string> {
   icon: IconName;
 }
 
+/**
+ * Real tabs (as the word panel's, story CS22): one Tab stop, the chosen tab; ← and → pick the tab beside it, Home and
+ * End the first and last, and focus goes with them.
+ */
 export function PlaceTabs<T extends string>({ tabs, chosen, onPick, label, class: extra }: { tabs: readonly PlaceTab<T>[]; chosen: T; onPick(id: T): void; label: string; class?: string }): JSX.Element {
+  const onKeyDown = (event: KeyboardEvent) => {
+    const next = tabKeyTarget(event.key, Math.max(0, tabs.findIndex((tab) => tab.id === chosen)), tabs.length);
+    const tab = next === null ? undefined : tabs[next];
+    if (!tab || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    // The place's own keys (a swipe's arrows, the shortcuts) do not see it.
+    event.stopPropagation();
+    onPick(tab.id);
+    (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')[next!]?.focus();
+  };
   return (
-    <nav class={extra ? `place-tabs ${extra}` : 'place-tabs'} aria-label={label}>
+    <div class={extra ? `place-tabs ${extra}` : 'place-tabs'} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       {tabs.map((tab) => (
-        <button key={tab.id} type="button" class="place-tab" data-tab={tab.id} aria-current={tab.id === chosen ? 'page' : undefined} onClick={() => onPick(tab.id)}>
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          class="place-tab"
+          data-tab={tab.id}
+          aria-selected={tab.id === chosen}
+          tabIndex={tab.id === chosen ? 0 : -1}
+          onClick={() => onPick(tab.id)}
+        >
           <TabFace icon={tab.icon} label={tab.label} />
         </button>
       ))}
-    </nav>
+    </div>
   );
+}
+
+/** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */
+export function tabKeyTarget(key: string, at: number, count: number): number | null {
+  if (key === 'ArrowRight') return (at + 1) % count;
+  if (key === 'ArrowLeft') return (at - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
 }
 
 /** What a tab shows: its icon in the pill's room, then its word. For tab rows that keep their own roles and keys. */

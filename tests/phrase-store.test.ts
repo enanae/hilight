@@ -79,7 +79,8 @@ describe('saved phrases', () => {
       { language: 'es', words: ['c', 'd'], text: 'c d', level: 0 },
       'nonsense',
     ]);
-    expect(stored).toBe(2);
+    // Counted: the phrases new here (c d), not casa blanca, which was saved already and is replaced.
+    expect(stored).toBe(1);
     expect(store.get('es', 'c d')?.level).toBe(0);
     expect(store.get('es', 'casa blanca')?.level).toBe(2);
     await expect(store.importRows({})).rejects.toThrow();

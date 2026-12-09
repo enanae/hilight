@@ -11,6 +11,7 @@
  * Also opens the diary book (DiaryBook.tsx), at its list or at one sitting, and
  * undoes the marks of a sitting.
  */
+import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -35,6 +36,7 @@ import {
   writeSittings,
   type Sitting,
 } from '../diary/sittings';
+import { delayedSave } from './save-when-leaving';
 import { exampleAround } from './sentence';
 import { bookKey, language, modal } from './state';
 
@@ -199,22 +201,25 @@ export function noteReading(now = Date.now()): Sitting | null {
 }
 
 let lastNoted = 0;
-let pending: ReturnType<typeof setTimeout> | undefined;
+/** The last sign of reading, noted a little later, or at once when the page is hidden or left. */
+const noteLater = delayedSave(() => {
+  if (!readerRef?.book.peek()) return;
+  lastNoted = Date.now();
+  noteReading(lastNoted);
+}, NOTE_EVERY_MS);
 
 /** Reading noted at most every NOTE_EVERY_MS: the first sign at once, the last one a little later. */
-function onActivity(): void {
+function onActivity(event?: Event): void {
   if (!readerRef?.book.peek()) return;
+  // Typing in a field (Vocabulary's search, a note) is not reading: the place on the page is not read again at each key.
+  if (event?.type === 'keydown' && isTextField(event.target)) return;
   const now = Date.now();
   if (now - lastNoted >= NOTE_EVERY_MS) {
     lastNoted = now;
     noteReading(now);
     return;
   }
-  clearTimeout(pending);
-  pending = setTimeout(() => {
-    lastNoted = Date.now();
-    noteReading(lastNoted);
-  }, NOTE_EVERY_MS);
+  noteLater.soon();
 }
 
 /** A definition opened: the word goes on the sitting under way. */
@@ -339,6 +344,7 @@ export function startDiary(reader: Reader): () => void {
     stopVocab();
     stopPhrases();
     for (const name of events) window.removeEventListener(name, onActivity, { capture: true });
+    noteLater.cancel();
     readerRef = null;
   };
 }

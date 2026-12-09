@@ -55,9 +55,17 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
+  // A book opened: focus that the start page held went with it (to <body>); the text takes it, so that the keys mean the
+  // page and Shift+Tab reaches the footline. Focus somewhere real (a dialog over the book) is left where it is.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (open && (active === null || active === document.body)) scroller.current?.focus({ preventScroll: true });
+  }, [open]);
+
   // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
   const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
-  useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, () => reader.holdPlace()) : undefined), [columnOpen]);
+  // In the same frame as the column comes in or goes, so that the page moves together with it (motion.css 1).
+  useLayoutEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, () => reader.holdPlace()) : undefined), [columnOpen]);
 
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
@@ -107,8 +115,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 }
 
 /**
- * What the page shows while it waits. While a section or a book loads, the page on screen dims at
- * once (style.css) and a spinner with the step joins it after 200 ms, so that a short wait shows none.
+ * What the page shows while it waits. While a section or a book loads, the page on screen dims and a
+ * spinner with the step shows, both after 200 ms (style.css), so that a short wait shows none.
  * With no book on screen yet (the last book being restored), the book's title and the step show from
  * the start, in place of the text. While a long section's words are marked after it is shown, a line
  * at the top fills, also only after 200 ms.

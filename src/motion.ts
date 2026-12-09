@@ -51,24 +51,29 @@ export function motionEase(name: Easing): string {
 /** Where something goes when it leaves: back down to the bottom of the screen, or out to the right edge. */
 export type LeaveWay = 'down' | 'right';
 
-/** The keyframes for leaving `way`. */
-export function leavingFrames(way: LeaveWay): Keyframe[] {
+/** The keyframes for leaving `way`, from `from` (a translate: where a place still coming in has got to). */
+export function leavingFrames(way: LeaveWay, from = '0 0'): Keyframe[] {
   // Past a laptop card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the end.
   const off = way === 'down' ? '0 100%' : 'calc(100% + 24px) 0';
-  return [{ translate: '0 0' }, { translate: off }];
+  return [{ translate: from }, { translate: off }];
 }
+
+/** The copies on their way out, by the place they are of: one opened again takes its copy away (stopLeaving). */
+const leavingCopies = new Map<string, HTMLElement>();
 
 /**
  * Lets `element` be seen leaving `way` after the app has taken it away (a place that Preact removes on closing):
  * a copy of it, which nothing can press or read, stays where it was, scrolled as it was, and slides out, then goes.
- * Call it just before the element is removed. Nothing happens with reduced motion, or when the element is not shown.
+ * A place still coming in leaves from where it has got to. Call it just before the element is removed, with the
+ * place's name for stopLeaving. Nothing happens with reduced motion, or when the element is not shown.
  */
-export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay): void {
+export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: string): void {
   if (!canAnimate(element) || !element.isConnected) return;
   const box = element.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return;
-  // Already on its way (a finger swiped it down, swipe-close.ts) or still coming in: it is not copied back into place.
-  if (element.getAnimations?.().some((animation) => animation.playState !== 'idle')) return;
+  // Already on its way (a finger swiped it down, swipe-close.ts): it is not copied back into place.
+  if (movedByCode(element)) return;
+  const from = shiftNow(element);
   const parent = element.parentNode;
   if (!parent) return;
   const copy = element.cloneNode(true) as HTMLElement;
@@ -79,23 +84,69 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay): void {
   copy.classList.add('leaving');
   // Not in the browser's top layer as the open dialog was: drawn above the page by z-index instead.
   if (copy instanceof HTMLDialogElement) copy.setAttribute('open', '');
+  // Nor does it come in again as an open place does (motion.css) in the frame before it starts to leave.
+  copy.style.animation = 'none';
+  if (from) copy.style.translate = from;
+  // Read before the copy is in the page, while the place's layout is as it was drawn: read after, every box's scroll
+  // made the browser lay out the copy too, in a long frame that ate the start of the leave (edge paths, motion 2).
+  const scrolls = scrollsOf(element);
   parent.insertBefore(copy, element.nextSibling);
-  keepScroll(element, copy);
-  const out = copy.animate(leavingFrames(way), { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' });
-  const remove = () => copy.remove();
-  out.onfinish = remove;
-  out.oncancel = remove;
+  stopLeaving(place);
+  leavingCopies.set(place, copy);
+  const remove = () => {
+    copy.remove();
+    if (leavingCopies.get(place) === copy) leavingCopies.delete(place);
+  };
+  // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is
+  // scrolled in it and drawn at rest, and the leave starts with the next frame, so that all of it is seen.
+  requestAnimationFrame(() => {
+    keepScroll(copy, scrolls);
+    requestAnimationFrame(() => {
+      if (!copy.isConnected) return;
+      const out = copy.animate(leavingFrames(way, from), { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' });
+      out.onfinish = remove;
+      out.oncancel = remove;
+    });
+  });
 }
 
-/** Each box of `copy` scrolled as the same box of `from` (a copy starts at the top of every list). */
-function keepScroll(from: HTMLElement, copy: HTMLElement): void {
-  const fromBoxes = [from, ...from.querySelectorAll<HTMLElement>('*')];
-  const copyBoxes = [copy, ...copy.querySelectorAll<HTMLElement>('*')];
-  fromBoxes.forEach((box, index) => {
-    if (box.scrollTop === 0 && box.scrollLeft === 0) return;
-    const twin = copyBoxes[index];
-    if (!twin) return;
-    twin.scrollTop = box.scrollTop;
-    twin.scrollLeft = box.scrollLeft;
+/** A place opened again while its copy is still leaving: the copy goes at once, so that only one of it shows. */
+export function stopLeaving(place: string): void {
+  leavingCopies.get(place)?.remove();
+  leavingCopies.delete(place);
+}
+
+/** How far `element` is from its place now (its translate, partway in), or undefined where it is in place. */
+function shiftNow(element: HTMLElement): string | undefined {
+  const shift = getComputedStyle(element).translate;
+  return shift && shift !== 'none' ? shift : undefined;
+}
+
+/** Whether code moves `element` now (a finger's swipe sending it off), not the stylesheet's coming in (motion.css). */
+function movedByCode(element: HTMLElement): boolean {
+  return element.getAnimations?.().some((animation) => animation.playState !== 'idle' && !('animationName' in animation)) ?? false;
+}
+
+/** Where a box of a place is scrolled: its place among the place's boxes (the place itself is 0), and how far. */
+type Scroll = [index: number, top: number, left: number];
+
+/** The boxes of `from` that are scrolled away from their start (a copy starts at the top of every list). */
+function scrollsOf(from: HTMLElement): Scroll[] {
+  const scrolls: Scroll[] = [];
+  [from, ...from.querySelectorAll<HTMLElement>('*')].forEach((box, index) => {
+    if (box.scrollTop !== 0 || box.scrollLeft !== 0) scrolls.push([index, box.scrollTop, box.scrollLeft]);
   });
+  return scrolls;
+}
+
+/** Each box of `copy` scrolled as the same box of the place it copies was. */
+function keepScroll(copy: HTMLElement, scrolls: readonly Scroll[]): void {
+  if (scrolls.length === 0) return;
+  const boxes = [copy, ...copy.querySelectorAll<HTMLElement>('*')];
+  for (const [index, top, left] of scrolls) {
+    const twin = boxes[index];
+    if (!twin) continue;
+    twin.scrollTop = top;
+    twin.scrollLeft = left;
+  }
 }

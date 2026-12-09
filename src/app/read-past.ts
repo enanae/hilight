@@ -8,6 +8,7 @@
  * never read, and it stays as it was. Going back up and down again passes the same words again, so a word the reader
  * set back to Unknown with Undo is marked again only if they read past it once more.
  */
+import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { KNOWN, UNKNOWN } from '../types';
@@ -158,7 +159,9 @@ export function watchReadPast(): () => void {
   window.addEventListener('scroll', onScroll, { capture: true, passive: true });
   // A page turn without a glide (a key, a tap at the edge, reduced motion) moves before its first scroll event: the
   // screen is looked at as the reader acts, before it moves.
-  const beforeMove = () => {
+  const beforeMove = (event: Event) => {
+    // A key typed in a field (Vocabulary's search, a note) moves nothing: the screen is not read at each key.
+    if (event.type === 'keydown' && isTextField(event.target)) return;
     if (timer === undefined) look();
   };
   const acts = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;

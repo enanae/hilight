@@ -269,8 +269,31 @@ describe('Backups', () => {
   it('opens an older word list too', async () => {
     render(<CopiesPlace />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
-    fireEvent.click(await screen.findByRole('button', { name: 'Add from this backup' }));
+    // Called what it is, not a backup.
+    expect(await screen.findByText('Restore this word list?')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add from this word list' }));
     await waitFor(() => expect(said()).toBe('Imported 2 words.'));
+  });
+
+  it('refuses a backup from a newer version before offering anything (edge paths, rare 3)', async () => {
+    render(<CopiesPlace />);
+    choose(JSON.stringify({ app: 'hilight', backup: 2, words: [{ language: 'es', word: 'gato', level: 2 }] }));
+    await waitFor(() => expect(said()).toBe('That backup was made by a newer or different version of HiLight and cannot be read here.'));
+    expect(screen.queryByRole('button', { name: /Add from this/ })).toBeNull();
+  });
+
+  it('says a backup cut short is incomplete, not another kind of file (edge paths, rare 4)', async () => {
+    render(<CopiesPlace />);
+    const whole = JSON.stringify({ app: 'hilight', backup: 1, words: [{ language: 'es', word: 'gato', level: 2 }] });
+    choose(whole.slice(0, 40));
+    await waitFor(() => expect(said()).toBe('That backup file is incomplete or was changed after it was saved, so nothing was restored. Try another copy of it.'));
+  });
+
+  it('offers nothing to add from a file with no words it can read (edge paths, rare 6)', async () => {
+    render(<CopiesPlace />);
+    choose(JSON.stringify([{ language: 'es', word: 'gato', level: 99 }, { nope: true }]));
+    await waitFor(() => expect(said()).toBe('That word list holds no words that HiLight can read, so nothing was added.'));
+    expect(screen.queryByRole('button', { name: /Add from this/ })).toBeNull();
   });
 
   it('reports a file that is not a copy', async () => {

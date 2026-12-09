@@ -118,22 +118,7 @@ function Meaning({ word, result, sense, waiting, machine }: { word: string; resu
       </div>
     );
   }
-  if (!result.ok && result.reason !== 'not-found') {
-    return (
-      <div class="here-meaning here-failed">
-        <p class="here-note">
-          {result.reason === 'offline'
-            ? 'Could not reach the dictionary. Marking words still works.'
-            : 'The dictionary took too long to answer. Try again in a moment.'}
-        </p>
-        <div class="here-actions">
-          <button type="button" class="btn btn-secondary btn-small" onClick={retryDefinition}>
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (!result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
   return (
     <div class="here-meaning here-failed">
       {machine ? (
@@ -154,4 +139,23 @@ function Meaning({ word, result, sense, waiting, machine }: { word: string; resu
       </div>
     </div>
   );
+}
+
+/** A lookup that did not reach the dictionary or was not answered in time: what happened, and Try again. Also on the Define tab. */
+export function LookupFailed({ reason }: { reason: 'offline' | 'timeout' }) {
+  return (
+    <div class="here-meaning here-failed">
+      <p class="here-note">{lookupFailedText(reason)}</p>
+      <div class="here-actions">
+        <button type="button" class="btn btn-secondary btn-small" onClick={retryDefinition}>
+          Try again
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** What a failed lookup says, in the panel and to a screen reader. */
+export function lookupFailedText(reason: 'offline' | 'timeout'): string {
+  return reason === 'offline' ? 'Could not reach the dictionary. Marking words still works.' : 'The dictionary took too long to answer. Try again in a moment.';
 }

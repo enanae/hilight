@@ -300,6 +300,12 @@ export interface Reader {
    */
   firstStop(includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
   /**
+   * The buttons under the shown chapter's text, in the order they show: the chapter's or the book's end
+   * (ReaderOptions.chapterEnd) and "Go on to …"; with `onScreen`, only those on screen. They stay out of the browser's
+   * Tab order (Shift+Tab from the text would jump there); the shortcuts take Tab to them (shortcuts.ts).
+   */
+  endControls(onScreen?: boolean): HTMLElement[];
+  /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
@@ -636,13 +642,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /**
    * The next or previous chapter turns in from the side it comes from, as a page does (the one motion rule, motion.css 3):
    * the next from the end of the line (the right, or the left in a right-to-left book and in vertical text). Only the
-   * scroller's transform moves: the text is not laid out again. A jump from Contents does not turn.
+   * text's transform moves: it is not laid out again, and the chapter buttons around it, one of them just pressed, stay
+   * under the finger (2.1). A jump from Contents does not turn.
    */
   function turnChapter(by: 1 | -1): void {
-    if (!mounted || !canAnimate(mounted.scroller) || !laidOut()) return;
+    const text = mounted?.view.content;
+    if (!text || !canAnimate(text) || !laidOut()) return;
     const endSide = vertical.value || rtl.value ? -1 : 1;
     const shift = motionToken('--turn-shift', '24px');
-    mounted.scroller.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+    text.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
       duration: motionMs('--dur-turn'),
       easing: motionEase('--ease-arrive'),
     });
@@ -2014,6 +2022,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
       }
       return null;
+    },
+
+    endControls(onScreen = false) {
+      if (!mounted) return [];
+      const { endOffer, end, scroller } = mounted;
+      const buttons = [...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end];
+      return buttons.filter(
+        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
+      );
     },
 
     wordBeside(from, dir, includeKnown = false) {

@@ -1,7 +1,7 @@
 // The word's sheet stays at the bottom while iOS pulls the whole page past its edge (Ane, 4 Dec), and the page has
 // no pull past its edges.
 import { describe, expect, it, vi } from 'vitest';
-import { visibleAreaOf } from '../src/app/components/popup-place';
+import { clearOfSides, visibleAreaOf } from '../src/app/components/popup-place';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
@@ -20,6 +20,10 @@ describe('the visible area for the sheet', () => {
 
   it('is the window without a visual viewport', () => {
     expect(visibleAreaOf(null, 393, 812)).toEqual({ left: 0, top: 0, right: 393, bottom: 812 });
+  });
+
+  it('keeps clear of a notch at the sides (a phone on its side)', () => {
+    expect(clearOfSides({ left: 0, top: 0, right: 812, bottom: 375 }, { left: 47, right: 47 })).toEqual({ left: 47, top: 0, right: 765, bottom: 375 });
   });
 });
 
