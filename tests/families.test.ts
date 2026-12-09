@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
-import { setChineseScript } from '../src/text/chinese-script';
+import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
+import { characterFacts, wordReading } from '../src/families/families';
 
 describe('a word\'s family, built from a root', () => {
   it('is the root and the words built from it, around the word', () => {
@@ -205,6 +206,16 @@ describe('a Chinese or Japanese word\'s family, the words written with one of it
     setChineseScript('traditional');
     expect(familyOf(CHINESE, '學校', '校')!.relatives.map((r) => r.word)).toEqual(['校長', '高校']);
     expect(familyOf(CHINESE, '學校')!.relatives.map((r) => r.word)).toEqual(['大學', '學生']);
+  });
+
+  it("writes Chinese readings the reader's way: Zhuyin for a reader who chose it, pinyin otherwise", () => {
+    setChineseReading('zhuyin');
+    expect(wordReading(CHINESE, '學校')).toBe('ㄒㄩㄝˊ ㄒㄧㄠˋ');
+    expect(characterFacts(CHINESE, '學校').map((facts) => facts.reading)).toEqual(['ㄒㄩㄝˊ', 'ㄒㄧㄠˋ']);
+    setChineseReading('pinyin');
+    expect(wordReading(CHINESE, '學校')).toBe('xuéxiào');
+    // Japanese kana are kana whatever the Chinese setting.
+    expect(wordReading(JAPANESE, '学校')).toBe('がっこう');
   });
 
   it('says how a word is built: each character with its reading in the word, and its meaning where one fits', () => {

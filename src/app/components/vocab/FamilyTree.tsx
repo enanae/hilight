@@ -23,7 +23,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { characterFacts, familyOf, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
@@ -49,6 +49,9 @@ import { familyParts, sharedSyllable, wordParts, type PartChoice } from '../../.
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { UNKNOWN } from '../../../types';
 import { showsHanja } from '../../state';
+import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
+import { pickedSense } from '../../sense-picks';
+import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
 export function useFamilies(language: string): FamilyData | null {
@@ -94,7 +97,12 @@ const NOTHING: Look = { word: null, more: false };
 
 export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
   const paradigms = useParadigms(language);
-  const word = familyWord(data, shown, language, paradigms === 'loading' ? null : paradigms);
+  const table = paradigms === 'loading' ? null : paradigms;
+  const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
+  const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf);
+  const [chosenWord, setChosenWord] = useState<string | null>(null);
+  useEffect(() => setChosenWord(null), [shown, data]);
+  const word = chosenWord ?? (choices.length > 1 ? choices[likely]!.word : familyWord(data, shown, language, table));
   const [trail, setTrail] = useState<Centre[]>([]);
   const [look, setLook] = useState<Look>(NOTHING);
   const parts = familyParts(data, word, showsHanja.value === true, language, (other) => vocabulary.level(language, other) !== UNKNOWN);
@@ -146,7 +154,11 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
 
   return (
     <section class="vb-entry-section vb-family" lang={language}>
-      {parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />}
+      {choices.length > 1 ? (
+        <WordChoiceRow choices={choices} language={language} current={word} onChoose={setChosenWord} />
+      ) : (
+        parts && <PartsRow parts={parts} language={language} current={family.key} onChoose={choosePart} />
+      )}
       {data.kind === 'letters' && <RootHeading data={data} family={family} language={language} />}
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
@@ -231,6 +243,50 @@ function RootHeading({ data, family, language }: { data: LettersData; family: Fa
           {circleGloss(facts.g)}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The likely word of a printed word that is two dictionary words (word-choice.ts), read off the reader's picked meaning
+ * or the last sentence met with it, translated where this device can without asking. 0 while nothing tells.
+ */
+function useLikelyChoice(
+  choices: readonly WordChoice[],
+  shown: string,
+  language: string,
+  book: Book | null,
+  splitting: number,
+  position: Props['position'],
+  groupOf: Props['groupOf'],
+): number {
+  const choosing = choices.length > 1;
+  const group = groupOf(shown);
+  const found = useOccurrences(choosing ? book : null, language, splitting, group);
+  const occurrences = found?.occurrences ?? [];
+  const readTo = found && position ? placeInBook(found.sectionStarts, position.sectionIndex, position.scrollFraction) : null;
+  const sentence = choosing && occurrences.length > 0 ? occurrences[lastMet(occurrences, readTo)]!.sentence : null;
+  const members = new Set(group.words.map((w) => w.word));
+  const around = sentence ? splitAtWord(sentence, language, (key) => members.has(key) || standsFor(key, group.key, language)) : null;
+  const translations = useSentenceTranslations(around, language);
+  return choosing ? likelyChoice(choices, pickedSense(language, shown), translations) : 0;
+}
+
+/**
+ * A printed word that is two dictionary words (Swedish kon: "cone", or a form of ko, "cow"): which one the tree is
+ * for, a pick-one row like the parts row, starting on the likely one.
+ */
+function WordChoiceRow({ choices, language, current, onChoose }: { choices: readonly WordChoice[]; language: string; current: string; onChoose: (word: string) => void }): JSX.Element {
+  return (
+    <div class="joined-row vb-parts" role="group" aria-label="Which word this is">
+      {choices.map((choice) => (
+        <button key={choice.word} type="button" aria-pressed={choice.word === current} onClick={() => onChoose(choice.word)}>
+          <span class="vb-part-text book-lang" lang={language}>
+            {choice.word}
+          </span>
+          {choice.gloss && <span class="vb-part-under">{circleGloss(choice.gloss)}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -396,7 +452,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
   // Each circle's hanja only for a reader who reads them (WP2); the panel under the tree still says what the family shares.
   const hanja = data.kind === 'syllables' && showsHanja.value === true ? relative.h : undefined;
   // A Chinese or Japanese word's reading under it: readers of characters want the reading first (word parts round).
-  const reading = data.kind === 'characters' ? (readingOf(relative.word, language) ?? relative.r) : undefined;
+  const reading = data.kind === 'characters' ? (readingOf(relative.word, language) ?? wordReading(data, relative.word)) : undefined;
   return (
     <button
       type="button"
@@ -543,7 +599,7 @@ function SharedLook({ family, data, language, centre }: { family: Family; data: 
  */
 function SharedCharacter({ family, data, language, centre }: { family: Family; data: CharactersData; language: string; centre: string }): JSX.Element {
   const char = family.key;
-  const reading = data.words[centre]?.c?.[[...centre].indexOf(char)];
+  const reading = characterFacts(data, centre).find((facts) => facts.character === char)?.reading;
   const meaning = data.meanings[char];
   const example = meaning ? undefined : family.relatives.find((r) => r.g && vocabulary.level(language, r.word) !== UNKNOWN);
   return (

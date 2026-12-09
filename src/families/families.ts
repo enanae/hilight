@@ -23,6 +23,7 @@
  */
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
+import { syllablesText } from '../text/chinese-reading-style';
 
 /** What the file says about one word: its short meaning, its etymology's first step, its parts, its Hanja. */
 export interface WordFacts {
@@ -85,6 +86,7 @@ export interface LettersData {
 export interface CharactersData {
   format: 1;
   kind: 'characters';
+  language: string;
   /** A word with its short meaning and readings, and for Chinese its script. */
   words: Record<string, WordFacts>;
   /** A character and the words written with it, most used first. */
@@ -208,9 +210,24 @@ export interface CharacterFacts {
   known: boolean;
 }
 
+/**
+ * A reading from a Chinese or Japanese family file as the reader sees readings: Chinese pinyin in Zhuyin for a reader
+ * who chose Zhuyin (Settings), Japanese kana as they are. `syllables` are one character's reading each.
+ */
+export function shownReading(data: CharactersData, syllables: readonly string[]): string {
+  return data.language === 'zh' ? syllablesText(syllables) : syllables.join('');
+}
+
+/** A word's whole reading as the reader sees readings, or undefined where the file has none. */
+export function wordReading(data: CharactersData, word: string): string | undefined {
+  const facts = data.words[word];
+  if (facts?.c && data.language === 'zh') return shownReading(data, facts.c);
+  return facts?.r;
+}
+
 /** Each Han character of a Chinese or Japanese word, in order, with what the family file says about it. */
 export function characterFacts(data: CharactersData, word: string): CharacterFacts[] {
-  const readings = data.words[word]?.c ?? [];
+  const readings = (data.words[word]?.c ?? []).map((syllable) => (syllable ? shownReading(data, [syllable]) : ''));
   return [...word].flatMap((character, i) =>
     /\p{Script=Han}/u.test(character)
       ? [{ character, reading: readings[i] || undefined, meaning: data.meanings[character], known: data.characters[character] !== undefined }]
