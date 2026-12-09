@@ -1,11 +1,11 @@
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, changedList, dismissToast, panel, readOn, shownBook, sayUndone, showError, stepTaken, toasts } from '../state';
+import { actionToast, backUpUnsaved, changedList, dismissToast, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
-import { sheetOverSlip, waitingOffer, type Offer } from '../offers';
+import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { LiveRegion } from './LiveRegion';
@@ -41,7 +41,7 @@ function undo(toast: Toast): void {
 
 /** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
@@ -74,20 +74,28 @@ export function footerPlace(area: HTMLElement, bottom: number): { lift: number; 
   const height = area.offsetHeight;
   const left = Math.min(...toasts.map((r) => r.left));
   const right = Math.max(...toasts.map((r) => r.right));
-  const top = window.innerHeight - bottom - height;
+  const footers = pinnedFooters().map((footer) => ({ footer, r: footer.getBoundingClientRect() }));
   let lift = 0;
   let span: { left: number; right: number } | null = null;
   let under: Element | null = null;
-  for (const footer of pinnedFooters()) {
-    const r = footer.getBoundingClientRect();
-    const across = r.left < right && r.right > left;
-    const down = r.bottom > top && r.top < window.innerHeight - bottom;
-    if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
-      lift = window.innerHeight - r.top + FOOTER_GAP;
-      under = footer;
-      const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
-      const c = column.getBoundingClientRect();
-      span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
+  // Lifted above one footer, the stack may then lie over another stacked on it (Practice's answers over its Close
+  // row): it goes above that one too, and so on, so that it never sits between a page's bottom bands. Between them,
+  // its coming pushed the answers up, and Undo took the place where Knew it had just been pressed (R22 hana-6).
+  for (let moved = true; moved; ) {
+    moved = false;
+    const base = Math.max(bottom, lift);
+    const top = window.innerHeight - base - height;
+    for (const { footer, r } of footers) {
+      const across = r.left < right && r.right > left;
+      const down = r.bottom > top && r.top < window.innerHeight - base;
+      if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
+        lift = window.innerHeight - r.top + FOOTER_GAP;
+        under = footer;
+        moved = true;
+        const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
+        const c = column.getBoundingClientRect();
+        span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
+      }
     }
   }
   return { lift, span, footer: under };
@@ -148,13 +156,16 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   void footersMoved.value;
   const overdue = overdueRequest.value;
   const app = actionToast.value;
+  const update = updateOffer.value;
   const action = waitingOffer();
   const all = toasts.value;
-  const inSlip = place === 'page' ? toastForTheSlip(all) : null;
+  const unsaved = unsavedWarning.value;
+  // Changes that could not be saved come first, at once, wherever the reader is (R22 mats-1): nothing else is as urgent.
+  const inSlip = place === 'page' && !unsaved ? toastForTheSlip(all) : null;
   // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
   // the vocabulary panel is open, where it covered their last rows for minutes.
   // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
-  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
+  const actionInSlip = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
 
   // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
   // the toasts keep above it.
@@ -189,10 +200,14 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       }
     };
     place();
+    // A dialog opens (showModal) after this runs for the stack inside it: placed again once it is open and laid out, or
+    // a message already there when it opened lay over its bottom band (R22 mats-1: over Settings' tabs).
+    const again = requestAnimationFrame(place);
     window.addEventListener('resize', place);
     // Go on to … scrolls with the page: the toasts are placed again as it comes up under them.
     document.addEventListener('scroll', place, { capture: true, passive: true });
     return () => {
+      cancelAnimationFrame(again);
       window.removeEventListener('resize', place);
       document.removeEventListener('scroll', place, { capture: true });
     };
@@ -207,7 +222,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       say(toast.message);
     }
   }, [all]);
-  const saidOf = overdue ?? app;
+  const saidOf = overdue ?? app ?? update;
   useEffect(() => {
     if (action && saidOf && !said.has(saidOf)) {
       said.add(saidOf);
@@ -220,6 +235,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       <>
         <LiveRegion id="live-region" text={pageSaid.value} />
         <div ref={area} class="toast-area slip-area">
+          {unsaved && <UnsavedLine />}
           {inSlip && <ToastLine key={inSlip} toast={inSlip} />}
           {actionInSlip && (
             <MessageLine
@@ -240,11 +256,34 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
     <>
       <DialogLiveRegion />
       <div ref={area} class="toast-area">
+        {unsaved && <UnsavedLine />}
         {all.map((toast) => (
           <ToastLine key={toast} toast={toast} />
         ))}
       </div>
     </>
+  );
+}
+
+/**
+ * Changes that could not be saved (R22 mats-1): what, why, and Back up now, which still works, since a backup is made
+ * from what HiLight holds in memory. An error line: it stays until saving works again or the reader puts it away.
+ */
+export function UnsavedLine({ class: extra = '' }: { class?: string }) {
+  const unsaved = unsavedWarning.value;
+  if (!unsaved) return null;
+  return (
+    <MessageLine
+      kind="error"
+      class={`unsaved-line ${extra}`.trim()}
+      text={unsaved.message}
+      detail={unsaved.detail}
+      action={{ label: 'Back up now', run: backUpUnsaved }}
+      onClose={() => {
+        keepKeys();
+        putAwayUnsaved();
+      }}
+    />
   );
 }
 

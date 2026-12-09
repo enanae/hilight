@@ -119,9 +119,9 @@ describe('device kind and file name (story KW8)', () => {
     expect(isDeviceKind(3)).toBe(false);
   });
 
-  it('puts the device and the day in the file name', () => {
+  it('puts the device, the day and the time in the file name, so that two backups of a day differ (R22)', () => {
     const at = new Date(2026, 11, 7, 10);
-    expect(backupFileName('iPhone', at)).toBe('HiLight words, iPhone, 7 Dec 2026.json');
-    expect(backupFileName('Mac', at)).toBe('HiLight words, Mac, 7 Dec 2026.json');
+    expect(backupFileName('iPhone', at)).toBe('HiLight words, iPhone, 7 Dec 2026, 10.00.json');
+    expect(backupFileName('Mac', new Date(2026, 11, 9, 20, 15))).toBe('HiLight words, Mac, 9 Dec 2026, 20.15.json');
   });
 });

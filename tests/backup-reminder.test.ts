@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKUP_REMINDER_KEY, backupMade, changesSinceBackup, countChanges, remindIfDue } from '../src/app/backup-reminder';
-import { requestForChapterEnd, waitingRequests } from '../src/app/requests';
+import { answer, putAway, requestForChapterEnd, waitingRequests } from '../src/app/requests';
 import { backupRemind } from '../src/app/backup-settings';
 
 let busy = false;
@@ -61,7 +61,7 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     vi.setSystemTime(Date.now() + 7 * DAY);
     remindIfDue(isBusy, backUp);
     expect(toast()).not.toBeNull();
-    waitingRequests.value = [];
+    putAway(toast()!);
     countChanges(500, isBusy, backUp);
     vi.setSystemTime(Date.now() + 6 * DAY);
     remindIfDue(isBusy, backUp);
@@ -103,6 +103,40 @@ describe('the backup reminder (story KW14: once a week, when many words changed)
     expect(toast()).toBeNull();
   });
 
+  it('comes again after a reload that took it away before it was answered, as Reload to update does (R22 ruth-3)', () => {
+    countChanges(417, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 8 * DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+    // The page reloads: what waited in memory is gone, what is stored is kept.
+    waitingRequests.value = [];
+    vi.setSystemTime(Date.now() + 60_000);
+    remindIfDue(isBusy, backUp);
+    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+    // Answered, it waits a week again, reload or not.
+    answer(toast()!);
+    expect(backUp).toHaveBeenCalledTimes(1);
+    waitingRequests.value = [];
+    remindIfDue(isBusy, backUp);
+    expect(toast()).toBeNull();
+  });
+
+  it('comes after an update even when an older build marked it shown as the update offer took its place (R22 ruth-3)', () => {
+    const now = Date.now();
+    localStorage.setItem(BACKUP_REMINDER_KEY, JSON.stringify({ changed: 417, reminded: 417, since: now - 20 * DAY, remindedAt: now - 60_000 }));
+    remindIfDue(isBusy, backUp);
+    expect(toast()?.message).toBe('417 words changed, and you have no backup yet.');
+  });
+
+  it('is not asked again while it waits, so the card showing it stays as it is', () => {
+    countChanges(30, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 8 * DAY);
+    remindIfDue(isBusy, backUp);
+    const waiting = toast();
+    countChanges(5, isBusy, backUp);
+    expect(toast()).toBe(waiting);
+  });
+
   it('keeps the count in localStorage, so a reload does not lose it', () => {
     countChanges(120, isBusy, backUp);
     expect(JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY)!)).toMatchObject({ changed: 120, reminded: 0 });
@@ -126,6 +160,24 @@ describe('the vocabulary and the reminder', () => {
       { word: 'maison', level: 0 },
       { word: 'chien', level: 0 },
     ]);
+  });
+
+  it('a change put back as it was, level and date, leaves the count where it was (R22, stefan-2)', async () => {
+    const { vocabulary, undoSet } = await import('../src/vocab/vocabulary');
+    await import('../src/app/actions');
+    await vocabulary.set('fr', [{ word: 'lune', level: 1 }]);
+    backupMade();
+    await vocabulary.set('fr', [{ word: 'soleil', level: 2 }]);
+    expect(changesSinceBackup()).toBe(1);
+    const previous = await vocabulary.set('fr', [{ word: 'lune', level: 3 }, { word: 'soleil', level: 3 }, { word: 'mer', level: 3 }]);
+    expect(changesSinceBackup()).toBe(3);
+    await undoSet(vocabulary, 'fr', previous)();
+    expect(changesSinceBackup()).toBe(1);
+    // Set back by the reader, on another day: the level is as in the backup, but the change is new.
+    await vocabulary.set('fr', [{ word: 'lune', level: 2 }]);
+    await vocabulary.set('fr', [{ word: 'lune', level: 1 }]);
+    expect(changesSinceBackup()).toBe(2);
+    await vocabulary.set('fr', ['lune', 'soleil'].map((word) => ({ word, level: 0 as const })));
   });
 
   it('a downloaded backup resets the count', async () => {

@@ -64,7 +64,17 @@ describe('telling the reader when the browser did not promise to keep the data',
     tellIfDataNotKept(false, backUp);
     expect(localStorage.getItem(KEEP_DATA_NOTE_KEY)).toBeNull();
     putAway(toast()!);
-    expect(localStorage.getItem(KEEP_DATA_NOTE_KEY)).toBe('shown');
+    expect(localStorage.getItem(KEEP_DATA_NOTE_KEY)).toBe('answered');
+  });
+
+  it("asks once more after an older build marked it said as it appeared, since an update offer could take its place unseen (R22 ruth-3)", () => {
+    countChanges(3, () => true, backUp);
+    localStorage.setItem(KEEP_DATA_NOTE_KEY, 'shown');
+    tellIfDataNotKept(false, backUp);
+    expect(toast()?.message).toBe(NOT_KEPT);
+    putAway(toast()!);
+    tellIfDataNotKept(false, backUp);
+    expect(toast()).toBeNull();
   });
 
   it('names Safari and its seven days in a Safari tab on an iPhone', () => {

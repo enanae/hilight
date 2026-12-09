@@ -191,3 +191,12 @@ describe('answer history and words often missed (R21 D)', () => {
     expect(oftenMissed(['once', 'twice', 'thrice', 'fresh', 'never'], records)).toEqual(['thrice', 'twice']);
   });
 });
+
+describe('due again and never practised (R22 lucia-1)', () => {
+  it('counts as due only the words practised before whose time has come', async () => {
+    const { dueAgain, neverPractised } = await import('../src/practice/schedule');
+    const records = { a: { box: 1, due: 5 }, b: { box: 0, due: 1, missed: true as const }, c: { box: 2, due: 50 } };
+    expect(dueAgain(['a', 'b', 'c', 'd', 'constructor'], records, 10)).toEqual(['b', 'a']);
+    expect(neverPractised(['a', 'b', 'c', 'd', 'constructor'], records)).toEqual(['d', 'constructor']);
+  });
+});

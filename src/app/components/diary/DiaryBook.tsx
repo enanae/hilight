@@ -18,7 +18,8 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
-import { language, languageName, levels, modal, vocabularyVersion } from '../../state';
+import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
+import { findText } from '../../editions';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
@@ -182,6 +183,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
             <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {firstLine}
             </blockquote>
+            <OpenLine sitting={sitting} line={firstLine} section={sitting.startSection} chapter={sitting.startChapter} which="began" />
           </>
         )}
         {lastLine && lastLine !== firstLine && (
@@ -190,6 +192,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
             <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {lastLine}
             </blockquote>
+            <OpenLine sitting={sitting} line={lastLine} section={sitting.endSection} chapter={sitting.endChapter} which="stopped" />
           </>
         )}
       </>
@@ -206,6 +209,30 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
         </>
       )}
     </p>
+  );
+}
+
+/**
+ * "Open in book" under a line of a session of the open book (R22, graham-6: History showed the line but could not go
+ * there): History closes and the book goes to the line, found by its text, keeping the place left with Back to my
+ * place, as Open in book in Vocabulary does.
+ */
+function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting; line: string; section: number; chapter?: string; which: 'began' | 'stopped' }): JSX.Element | null {
+  const book = reader.book.value;
+  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book)) return null;
+  const open = async () => {
+    const found = await findText(book, line, section);
+    if (reader.book.peek() !== book) return;
+    modal.value = null;
+    if (!found) return showNotice('Could not find this line in the book.', 'The file open now may be another edition.');
+    const { goKeepingPlace } = await import('../../back-to-place');
+    await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }), chapter ?? null);
+  };
+  return (
+    <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={() => void open()}>
+      Open in book
+      <Icon name="chevron-right" class="btn-arrow" />
+    </button>
   );
 }
 

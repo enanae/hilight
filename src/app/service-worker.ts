@@ -4,7 +4,7 @@
  * tests have no worker.
  */
 import { afterOpening } from './opening';
-import { actionToast } from './state';
+import { updateOffer } from './offers';
 
 /** How long after the page has loaded, or a book has opened, the worker is registered. */
 const REGISTER_AFTER_MS = 3000;
@@ -46,7 +46,8 @@ export function watchForUpdate(
 ): void {
   let updating = false;
   const offer = (worker: ServiceWorker) => {
-    actionToast.value = {
+    // Its own place in the line: it waits behind a warning about the reader's words, never takes its place (R22 ruth-3).
+    updateOffer.value = {
       message: UPDATE_MESSAGE,
       label: UPDATE_LABEL,
       run: () => {

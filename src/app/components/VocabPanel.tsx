@@ -35,7 +35,6 @@ import { formatCount } from '../format';
 import { offPath, shownLevels } from '../level-order';
 import { useListKeys } from './vocab/use-list-keys';
 import { Icon, type IconName } from './Icon';
-import { LevelMark } from './LevelMark';
 import { ActionMenu, type MenuAction } from './ActionMenu';
 import { PanelResizer } from './PanelResizer';
 import { VOCAB_WORD_PLACE } from '../panel-width';
@@ -65,7 +64,9 @@ import { LevelFilter } from './vocab/LevelFilter';
 import { deviceIcon, keptHereLine } from '../kept-here';
 import { copySavedVersion } from '../backup-reminder';
 import { openCopies } from '../copies';
-import { LevelTotal, levelTotal } from './vocab/LevelTotal';
+import { levelTotal } from './vocab/LevelTotal';
+import { ListNotices } from './vocab/ListNotices';
+import { savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
@@ -303,14 +304,16 @@ export function VocabPanel(): JSX.Element {
   const foldedQuery = searchFold(search, lang);
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
   const allGroups = useMemo(() => {
-    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
-    const known = new Map(lemmas);
+    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them. The reader's
+    // own list (no book) is grouped by them alone: each row is one word as every count of the reader's words counts it
+    // (src/vocab/word-count.ts), so that "Search 855 words" and the level totals agree (R22 hana-2, lucia-2).
+    const known = new Map(bookMode ? lemmas : []);
     for (const w of words) {
       const key = vocabulary.levelWord(lang, w.word);
       if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
     }
     return groupWords(words, known, undefined, lang);
-  }, [words, lemmas, lang]);
+  }, [words, lemmas, lang, bookMode]);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   // Each word by the search fold, worked out once and kept for the language (a row's forms change as dictionary forms
@@ -340,14 +343,18 @@ export function VocabPanel(): JSX.Element {
     })();
     return () => void (live = false);
   }, [open, allGroups, folds]);
+  // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
+  // skole): the row of the word whose level it shows.
+  const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
+  const byForm = (group: WordGroup) => queryKey !== null && queryKey !== query && group.key === queryKey;
   const matchesText = (group: WordGroup) =>
     (!query && !noteQuery) ||
-    (query !== '' && foldsOfRow(group).some((folded) => folded.includes(foldedQuery))) ||
+    (query !== '' && (byForm(group) || foldsOfRow(group).some((folded) => folded.includes(foldedQuery)))) ||
     (noteQuery !== '' && rowWords(group).some(noteMatches));
   // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
   const spellingRank = (group: WordGroup): number | undefined => {
     if (query === '' || foldedQuery === '') return undefined;
-    let best: number | undefined;
+    let best: number | undefined = byForm(group) ? 0 : undefined;
     for (const folded of foldsOfRow(group)) {
       const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
       if (rank !== undefined && (best === undefined || rank < best)) best = rank;
@@ -747,7 +754,8 @@ export function VocabPanel(): JSX.Element {
   // With a book open the search looks through every word of the book, the ones never marked too, and the field says
   // so, with no count: "Search 7,745 words" beside about 3,900 saved read as a count of the reader's words, and the
   // book's count does not fit a phone's field beside its name (R21).
-  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
+  // Words at no level (a note kept on a word set back to Unknown) are listed but are not the reader's saved words.
+  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
   const searchHint =
@@ -806,7 +814,7 @@ export function VocabPanel(): JSX.Element {
         )}
         {kindRow}
       </div>
-      {!chosen && <KeptHereRow />}
+      {inScroll && <KeptHereRow />}
       {chosen && (
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
@@ -865,73 +873,26 @@ export function VocabPanel(): JSX.Element {
             ))}
           </div>
         )}
-        {!showingPhrases && markedFilter !== null && (
-          <p class="vt-showing">
-            <span>
-              Showing only words <b>{MARKED_SAID[markedFilter]}</b> · {formatCount(groups.length)} {unitOf(groups.length, false)}
-            </span>
-            {/* Move to…: every word shown, chosen at once, to give them another level or ignore them (VT8's review). */}
-            {groups.length > 0 && chosen === null && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
-                Move to…
-              </button>
-            )}
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setMarkedFilter(null))}>
-              Show all
-            </button>
-          </p>
-        )}
-        {!showingPhrases && notesOnly && (
-          <p class="vt-showing">
-            <span>
-              Showing only words <b>with notes</b> · {formatCount(groups.length)} {unitOf(groups.length, false)}
-            </span>
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setNotesOnly(false))}>
-              Show all
-            </button>
-          </p>
-        )}
-        {filter !== 'all' && (
-          <p class="vt-showing">
-            {filter === UNKNOWN && !showingPhrases ? (
-              // The words never marked are the open book's only: no total for the language (GV2).
-              <span>
-                Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
-              </span>
-            ) : (
-              // The level's total in the language, over the list (R21 B, lucia-9).
-              <LevelTotal
-                config={config}
-                lang={lang}
-                level={filter}
-                count={levelTotal(config, showingPhrases ? savedPhrases : vocabulary.saved(lang), filter)}
-                what={showingPhrases ? 'phrases' : 'words'}
-              />
-            )}
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter('all'))}>
-              Show all
-            </button>
-          </p>
-        )}
-        {!showingPhrases && phrasesFound > 0 && (
-          <p class="vt-info vt-phrases-too">
-            <span>
-              {formatCount(phrasesFound)} of your {phrasesFound === 1 ? 'phrases matches' : 'phrases match'} too
-            </span>
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setKind('phrases'))}>
-              Show phrases
-            </button>
-          </p>
-        )}
-        {!showingPhrases && search && view.bySentence > 0 && (
-          <p class="vt-info">
-            {formatCount(view.bySentence)} of your {view.bySentence === 1 ? 'words is' : 'words are'} in sentences with “{search.trim()}”
-          </p>
-        )}
-        {!showingPhrases && !search && order === 'frequent' && (
-          <p class="vt-info">Unknown words from your place on, most frequent first</p>
-        )}
-        {reading && <p class="vt-info vocab-scan-status">{reading}</p>}
+        <ListNotices
+          config={config}
+          lang={lang}
+          what={showingPhrases ? 'phrases' : 'words'}
+          shown={groups.length}
+          markedSaid={markedFilter === null ? null : MARKED_SAID[markedFilter]}
+          notesOnly={notesOnly}
+          level={filter === 'all' ? null : filter}
+          levelCount={() => (filter === 'all' ? 0 : showingPhrases ? levelTotal(config, savedPhrases, filter) : (savedWordCount(lang, config).byLevel.get(filter) ?? 0))}
+          phrasesFound={phrasesFound}
+          search={search}
+          bySentence={view.bySentence}
+          frequentFromHere={order === 'frequent'}
+          reading={reading}
+          onMoveAll={groups.length > 0 && chosen === null ? () => setChosen(new Set(groups.map((group) => group.key))) : null}
+          onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
+          onShowAllNotes={() => refilter(() => setNotesOnly(false))}
+          onShowAllLevels={() => refilter(() => setFilter('all'))}
+          onShowPhrases={() => refilter(() => setKind('phrases'))}
+        />
       </div>
     </>
   );
@@ -950,6 +911,8 @@ export function VocabPanel(): JSX.Element {
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
         {inScroll && topParts}
+        {/* With the bars beside the list (a short window), the row goes at the top of the list, which keeps the whole height. */}
+        {barsBeside && chosen === null && <KeptHereRow />}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
@@ -1107,11 +1070,6 @@ export function VocabPanel(): JSX.Element {
   function levelNameOf(level: Level): string {
     return config.find((l) => l.id === level)?.name ?? '';
   }
-}
-
-/** "word", "words", "phrase", "phrases". */
-function unitOf(n: number, phrases: boolean): string {
-  return phrases ? (n === 1 ? 'phrase' : 'phrases') : n === 1 ? 'word' : 'words';
 }
 
 /** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */

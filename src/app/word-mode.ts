@@ -31,7 +31,7 @@ import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice, showUndo } from './state';
 import { clearHeaderNote, keepSheetSizeOnce, showHeaderNote, wordTab } from './panel-state';
 import { levelOf } from '../levels/config';
-import { vocabulary } from '../vocab/vocabulary';
+import { putBack, vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -360,13 +360,15 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
   if (!word) return;
   const lang = language.value;
   const before = vocabulary.level(lang, word);
+  const beforeAt = before === 0 ? undefined : vocabulary.changedAt(lang, vocabulary.levelWord(lang, word));
   void stored.then(() =>
     showHeaderNote({
       text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}`,
       undone: `${wordAsWritten(span)}: back to ${levelOf(levels.value, before).name}`,
       undo: () => {
         clearHeaderNote();
-        void vocabulary.set(lang, [{ word, level: before }]);
+        // Level and date as they were (putBack): an undo is not a change the reader made today.
+        void putBack(vocabulary, lang, [{ word, level: before, ...(beforeAt !== undefined && { changed: beforeAt }) }], { byWord: true });
       },
     }),
   );

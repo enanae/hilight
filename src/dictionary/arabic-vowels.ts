@@ -53,10 +53,11 @@ function lettersWithMarks(word: string): { letter: string; marks: string }[] {
  * mark, but the last, whose case ending changes with the sentence (شَعْرِ, شَعْرُ). A letter one of them leaves
  * unmarked agrees with anything (a print often leaves out the sukun); a form with other letters is not judged and agrees.
  */
-export function vowelsAgree(printed: string, form: string): boolean {
+export function vowelsAgree(printed: string, form: string, { strictEnd = false } = {}): boolean {
   const a = lettersWithMarks(printed);
   const b = lettersWithMarks(form);
   if (a.length !== b.length || a.some((x, i) => x.letter !== b[i]!.letter)) return true;
+  if (!endAgrees(a[a.length - 1], b[b.length - 1], strictEnd)) return false;
   return a.slice(0, -1).every((x, i) => {
     const y = b[i]!;
     if (x.marks === '' || y.marks === '') return true;
@@ -64,6 +65,42 @@ export function vowelsAgree(printed: string, form: string): boolean {
     // A shadda printed without its vowel, or the other way round, still says which letter is doubled.
     return x.marks.replace(SHADDA, '') === '' || y.marks.replace(SHADDA, '') === '' ? x.marks.includes(SHADDA) === y.marks.includes(SHADDA) : false;
   });
+}
+
+/**
+ * Whether the last letters may be the same word's. Their vowels are the case or mood ending and agree whatever they
+ * are, but a doubled last letter is part of the word, which a print shows with a shadda: أُمِّي "my mother" is not
+ * أُمِّيّ "maternal". With `strictEnd` the vowel must agree too, where it can only be one: after the future's سَ the
+ * verb ends in -u, so سَأَقْرَأُ is أَقْرَأُ "I read", not أَقْرَأَ "he made someone read".
+ */
+function endAgrees(printed: { marks: string } | undefined, form: { marks: string } | undefined, strictEnd: boolean): boolean {
+  if (!printed || !form) return true;
+  if (form.marks.includes(SHADDA) && !printed.marks.includes(SHADDA)) return false;
+  if (!strictEnd || printed.marks === '' || form.marks === '') return true;
+  return printed.marks.replace(SHADDA, '') === form.marks.replace(SHADDA, '');
+}
+
+/**
+ * The print of a shorter form of the printed word (see fallback-forms.ts): the letters the two share in a row, with
+ * the marks the print gives them, and the form's other letters (a ة the stem ends in) unmarked. وَجَدَّتِي looked up
+ * as جدة is printed جَدَّة, so the page's جِدَّة "newness" is left out and جَدَّة "grandmother" kept. Null when the
+ * form shares fewer than two letters in a row with the print.
+ */
+export function printOfForm(printed: string, form: string): string | null {
+  const units = lettersWithMarks(printed);
+  const formLetters = [...form.normalize('NFC')];
+  const wanted = formLetters.map((char) => (char === 'ى' ? 'ي' : char));
+  let at = -1;
+  let shared = 0;
+  for (let start = 0; start < units.length; start++) {
+    let run = 0;
+    while (run < wanted.length && units[start + run]?.letter === wanted[run]) run++;
+    if (run > shared) [at, shared] = [start, run];
+  }
+  if (shared < 2) return null;
+  // The form's own letters (its ى, not the print's ي before a pronoun), each with the print's marks.
+  const kept = formLetters.slice(0, shared).map((letter, i) => letter + units[at + i]!.marks);
+  return [...kept, ...formLetters.slice(shared)].join('');
 }
 
 /** The vowelled forms a definition's HTML names as this page's own word (its links to itself, kept or nested). */
@@ -74,6 +111,14 @@ function ownForms(html: string): string[] {
   return [...linked, ...nested].filter(Boolean);
 }
 
+/** What else a shorter form's print says about the word (see lookup.ts). */
+export interface PrintRules {
+  /** The last vowel must agree too: the form came after the future's سَ, so it is a present ending in -u. */
+  strictEnd?: boolean;
+  /** No verb: the form came with ـي "my", which is written onto nouns and prepositions; a verb takes ـنِي "me". */
+  noVerbs?: boolean;
+}
+
 /**
  * The sections that may be about the printed word, read from the page with their headwords (Section.headword).
  *
@@ -82,15 +127,17 @@ function ownForms(html: string): string[] {
  * - Any other definition is about its part of speech's headword, and is kept when the headword agrees with the print
  *   (or the page gave none): شَعْرِ is the noun شَعْر "hair", not the verb شَعَرَ "to know" or the noun شِعْر
  *   "poetry"; بَعْدَ is the preposition, not the verb بَعُدَ "to be distant".
+ * - With `noVerbs`, verb sections go; with `strictEnd`, the last vowel must agree too (PrintRules).
  * - Sections left empty go. When nothing is left the page has no entry for the printed word, and the lookup goes on
  *   to its other forms: مِنِّي is not مَنِيّ "semen" or مَنَى "to test" on the page مني, but مِنْ "from" with ـي.
  */
-export function sectionsForPrint(sections: Section[], printed: string): Section[] {
+export function sectionsForPrint(sections: Section[], printed: string, { strictEnd = false, noVerbs = false }: PrintRules = {}): Section[] {
   return sections.flatMap((section) => {
-    const itsWord = section.headword === undefined || vowelsAgree(printed, section.headword);
+    if (noVerbs && /^verb$/iu.test(section.partOfSpeech)) return [];
+    const itsWord = section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd });
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
-      return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form)) : itsWord;
+      return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form, { strictEnd })) : itsWord;
     });
     return definitions.length > 0 ? [{ ...section, definitions }] : [];
   });

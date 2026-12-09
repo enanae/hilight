@@ -146,6 +146,16 @@
   line-height: 1.3;
 }
 
+/* A copy of a book with the same title as another (R22, graham-2): its file's name under the author, cut at two lines. */
+.shelf-tile-copy {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
 .shelf-open-epub {
   display: flex;
   align-items: center;

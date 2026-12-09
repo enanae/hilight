@@ -23,6 +23,12 @@ export async function keepStoredData(): Promise<boolean> {
 
 /** Kept once the reader has been told that this browser may clear their words: it is said once per device. */
 export const KEEP_DATA_NOTE_KEY = 'hilight-keep-data-note';
+/**
+ * The note's value once the reader answered it or put it away. Builds before 9 Dec wrote 'shown', on the 3 Dec build
+ * as soon as the note appeared, even when "Reload to update" took its place at once and the reader never saw it
+ * through (R22 ruth-3): 'shown' is not read, so the note is asked once more.
+ */
+export const KEEP_DATA_NOTE_SAID = 'answered';
 
 /** Placeholder text, for the writer: in a Safari tab on an iPhone or iPad, which deletes a site's data after seven days without a visit. */
 export const NOT_KEPT_IN_SAFARI = 'Back up now and then, or Safari may delete your words when you don’t open HiLight for seven days.';
@@ -38,10 +44,10 @@ export const NOT_KEPT_ON_HOME_SCREEN = 'Back up now and then, or your device may
  * storage problem. It counts as said once the reader answers or puts it away.
  */
 export function tellIfDataNotKept(kept: boolean, backUp: (at?: RequestAnswerAt) => void): void {
-  if (kept || readStored(KEEP_DATA_NOTE_KEY) === 'shown' || changesSinceBackup() === 0) return;
+  if (kept || readStored(KEEP_DATA_NOTE_KEY) === KEEP_DATA_NOTE_SAID || changesSinceBackup() === 0) return;
   // One storage message at a time: after a problem this page load, this waits for a later start (story M7).
   if (isWaiting('storage') || storageProblemReported()) return;
-  const said = () => void writeStored(KEEP_DATA_NOTE_KEY, 'shown');
+  const said = () => void writeStored(KEEP_DATA_NOTE_KEY, KEEP_DATA_NOTE_SAID);
   ask({
     id: 'storage',
     message: notKeptMessage(),

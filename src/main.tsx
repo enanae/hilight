@@ -86,7 +86,11 @@ async function start(): Promise<void> {
   await vocabularyLoaded;
   await part.restoreLastBook();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
-
+  // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
+  void import('./app/space').then((m) => {
+    m.dropOldWordCopies();
+    return m.warnIfNearlyFull();
+  });
 }
 
 void start();

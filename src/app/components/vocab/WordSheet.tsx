@@ -100,7 +100,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} met={occurrences?.[0] ?? null} />}
+      head={<WordHead group={group} language={language} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -338,16 +338,24 @@ export function ContextTab(props: {
   );
 }
 
-/** The sentence nearest the reader's place in the open book, when this is that book; else the first. */
+/**
+ * The sentence nearest the reader's place in the open book, when this is that book; else the first. A sentence of the
+ * story comes before an entry of the book's glossary or index (R22, Ruth: reading the glossary opened every word on it).
+ */
 function nearestToPlace(shown: readonly Occurrence[], book: Book | null): number {
   // (Tests may stand in a reader without these.)
   const place = book && reader.book?.peek() === book ? (reader.progress?.peek() ?? null) : null;
-  if (place === null || shown.length === 0) return 0;
-  let best = 0;
-  shown.forEach((occurrence, index) => {
-    if (Math.abs(occurrence.at - place) < Math.abs(shown[best]!.at - place)) best = index;
-  });
-  return best;
+  const story = storyFirst(shown);
+  if (story.length === 0) return 0;
+  let best = story[0]!;
+  if (place !== null) for (const occurrence of story) if (Math.abs(occurrence.at - place) < Math.abs(best.at - place)) best = occurrence;
+  return shown.indexOf(best);
+}
+
+/** The sentences of running text; all of them when every one is an entry of a list (a word met only in the glossary). */
+function storyFirst(occurrences: readonly Occurrence[]): readonly Occurrence[] {
+  const story = occurrences.filter((occurrence) => !occurrence.inList);
+  return story.length > 0 ? story : occurrences;
 }
 
 /**

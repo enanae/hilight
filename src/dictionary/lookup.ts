@@ -4,8 +4,8 @@ import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
-import { fallbackForms, fallbackLimit } from './fallback-forms';
-import { sectionsForPrint, vowelledPrint, vowelSource } from './arabic-vowels';
+import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
+import { printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
@@ -74,6 +74,7 @@ function formLookup(
   limit: Limit,
   vowelled: string | null = null,
   wholePage = false,
+  rules: PrintRules = {},
 ): FormLookup {
   return async (signal) => {
     if (template) {
@@ -85,10 +86,22 @@ function formLookup(
     const answer = await fetchWiktionary(language, word, { signal, limit, headwords: vowelled !== null });
     if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
     // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
-    const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled) : answer.sections;
+    const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
     const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
     return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
   };
+}
+
+/** Whether every line of the entry names a form of a verb: a reading the print's other readings go before. */
+function onlyVerbForms(entry: DictionaryEntry): boolean {
+  return entry.definitions.length > 0 && entry.definitions.every((d) => d.formOf && /^verb$/iu.test(d.partOfSpeech));
+}
+
+/** A shorter form of a vowelled print looked up by the print's own vowels on it (printOfForm), or as it is. */
+function vowelledFormLookup(language: string, form: string, template: string | null, limit: Limit, vowelled: string): FormLookup {
+  const print = printOfForm(vowelled, form);
+  if (print === null) return formLookup(language, form, template, limit);
+  return formLookup(language, form, template, limit, print, false, { strictEnd: arabicAfterFuture(vowelled, form), noVerbs: arabicWithMy(vowelled, form) });
 }
 
 /**
@@ -342,8 +355,20 @@ async function findAs(
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
   const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
-  if (notFound(result) && otherForms.length > 0) {
-    result = await firstSettled(otherForms.slice(0, fallbackLimit(language)).map((form) => formLookup(language, form, template, limit)), signal);
+  const tried = otherForms.slice(0, fallbackLimit(language));
+  if (result.ok && vowelled && !exact && onlyVerbForms(result.entry)) {
+    // أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an entry.
+    const mine = tried.filter((form) => arabicWithMy(vowelled, form));
+    const noun = mine.length > 0 ? await firstSettled(mine.map((form) => vowelledFormLookup(language, form, template, limit, vowelled)), signal) : null;
+    if (noun?.ok) result = noun;
+  }
+  if (notFound(result) && vowelled && tried.length > 0) {
+    // Each shorter form keeps the print's vowels, so that its page's other words are left out (وَجَدَّتِي is جَدَّة
+    // "grandmother", not جِدَّة "newness"; see printOfForm). When none has an entry so, they are read whole below.
+    result = await firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled)), signal);
+  }
+  if (notFound(result) && tried.length > 0) {
+    result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && vowelled && !exact && otherForms.length === 0) {
     // No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is

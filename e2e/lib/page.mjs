@@ -79,6 +79,28 @@ export const PAGE_HELPERS = `(() => {
     popupLabel: () => h.labelOf(document.querySelector('.hl-popup[role="dialog"]')),
     /** A section or a book is loading, or the shown section's words are still being marked. */
     busy: () => document.querySelector('[data-hl-busy]') !== null,
+    /** The reading diary's sittings as stored (IndexedDB since R22), oldest first; [] before any is stored. */
+    diary: async () => {
+      const known = await indexedDB.databases?.();
+      if (known && !known.some((d) => d.name === 'hilight-diary')) return [];
+      return new Promise((resolve) => {
+        const open = indexedDB.open('hilight-diary');
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains('sittings')) {
+            db.close();
+            return resolve([]);
+          }
+          const get = db.transaction('sittings').objectStore('sittings').getAll();
+          get.onsuccess = () => {
+            db.close();
+            resolve(get.result.sort((a, b) => a.start - b.start));
+          };
+          get.onerror = () => resolve([]);
+        };
+      });
+    },
   };
   Object.defineProperty(window, '__e2e', { value: h, configurable: true });
 })();`;

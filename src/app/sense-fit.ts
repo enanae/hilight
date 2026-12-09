@@ -92,7 +92,7 @@ export function senseFittingTranslation(meanings: readonly string[], translation
  * Word classes whose words often turn into no word of their own in a translation: they mark how other words relate
  * (的, の, 了, -님, a case ending), count (三頭: 頭) or point (the). As Wiktionary names its sections.
  */
-const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner']);
+const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner', 'conjunction', 'preposition']);
 
 /** A sense as the dictionary gives it: its definition and the word class of the section it is in ('' when unknown). */
 export interface SenseLine {
@@ -154,6 +154,22 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
   return inClass ? inClass[0]! : -1;
+}
+
+/** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */
+const CONTENT_CLASSES = new Set([
+  'noun', 'proper noun', 'adjective', 'adverb', 'numeral', 'number', 'abbreviation', 'initialism', 'acronym', 'letter', 'symbol', 'interjection',
+]);
+
+/**
+ * For a grammar word of the language (grammar-words.ts) when nothing else tells: its first sense outside the classes
+ * of content words, as the word is far more often used as the grammar word. Dutch kan is "can", not the noun "jug";
+ * Swedish min is "my", not the abbreviation "minute"; för is "for", not the adverb "too"; Portuguese um is "a", not
+ * the numeral "one". -1 when the first sense is already one, or when every sense is a content word's.
+ */
+export function grammarWordSense(senses: readonly SenseLine[]): number {
+  const at = senses.findIndex((sense) => !CONTENT_CLASSES.has(sense.partOfSpeech.toLowerCase()));
+  return at > 0 ? at : -1;
 }
 
 /** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */

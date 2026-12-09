@@ -89,7 +89,7 @@ export async function backupAndImport(ctx) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));
   }
   assert.ok(file, `a .json download (folder holds: ${readdirSync(downloads).join(', ') || 'nothing'})`);
-  assert.match(file, /^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
+  assert.match(file, /^HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json$/);
   const backup = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
   const text = JSON.stringify(backup);
   assert.ok(text.includes('"casa"'), 'the backup holds "casa"');
@@ -235,6 +235,51 @@ export async function anUpdateWhileAWordSheetIsOpenShowsAboveTheSheet(ctx) {
   }
 }
 
+/**
+ * R22 ruth-3: "A new version of HiLight is ready" took the place of the backup warning, and after Reload to update the
+ * warning never came back. Here the reminder is due (260 words changed, none in a backup, over a week ago) and was
+ * marked shown by an older build a minute before; the update comes and the reader reloads at once. After the reload the
+ * reminder still waits, and the chapter end asks it.
+ */
+export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    const now = Date.now();
+    localStorage.setItem('hilight-backup-reminder', JSON.stringify({ changed: 260, reminded: 260, since: now - 9 * 86_400_000, remindedAt: now - 60_000 }));
+    // The note that this browser may delete the words was answered: the chapter end's one request is the reminder.
+    localStorage.setItem('hilight-keep-data-note', 'answered');
+  });
+  await page.reload();
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'the worker controls the page' });
+  await page.settled({ atLeast: 300 });
+
+  const worker = join(ctx.buildDir, 'sw.js');
+  const versionA = readFileSync(worker, 'utf8');
+  const cacheA = versionA.match(/hilight-app-[0-9a-f]+/)[0];
+  const cacheB = `${cacheA.slice(0, -4)}e0e0`;
+  try {
+    writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: "the new version's files are stored" }, cacheB);
+    await page.waitForBook();
+  } finally {
+    writeFileSync(worker, versionA);
+  }
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book after the update' });
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  const asked = await page.waitFor(() => window.__e2e.root().querySelector('.hl-request .hl-request-text')?.textContent ?? null, {
+    timeout: 8000,
+    message: 'the backup reminder at the chapter end after the update',
+  });
+  assert.equal(asked, '260 words changed, and you have no backup yet.');
+}
+
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */
 export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   const page = await openSpanish(ctx);
@@ -265,4 +310,39 @@ export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   const seen = await page.evaluate(() => window.__start);
   assert.equal(seen.start, false, `the start screen was not shown (${JSON.stringify(seen.start)})`);
   assert.ok(seen.titleBeforeText, "the book's title showed before its text");
+}
+
+/**
+ * A backup of 13 books restored on a new device (R22 mats-3): the shelf keeps the files of 6, and the message names the
+ * other 7 and says why, instead of saying "6 books" alone; the words come back whole.
+ */
+export async function aRestoreOfThirteenBooksSaysWhichWereNotPutBack(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  const data = readFileSync(ctx.books.spanish).toString('base64');
+  const books = Array.from({ length: 13 }, (_, i) => ({
+    id: `Libro ${i + 1}\nAutora`,
+    name: `libro-${i + 1}.epub`,
+    title: `Libro ${i + 1}`,
+    author: 'Autora',
+    language: 'es',
+    sectionIndex: 1,
+    scrollFraction: 0.25,
+    openedAt: Date.now() - i * 60_000,
+    data,
+  }));
+  const file = join(ctx.tempDir('thirteen'), 'HiLight words, 13 books.json');
+  writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, words: [{ language: 'es', word: 'casa', level: 1 }], settings: {}, books }));
+  await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
+  await page.setInputFiles('.start-back .backup-open-input', [file]);
+  await page.clickButton('Add from this backup', { reveal: true, timeout: 15_000 });
+  const said = await page.waitFor(() => (document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') ? document.querySelector('.data-row-message').textContent : null), {
+    timeout: 30_000,
+    message: 'the backup added',
+  });
+  assert.match(said, /6 books/, said);
+  assert.match(said, /7 books were not put back, because HiLight keeps only 6 books on a device: “Libro 7”, “Libro 8”, “Libro 9” and 4 more\./, said);
+  assert.match(said, /Your words and your place in them are kept: open their files again to read them\./, said);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]').map((p) => p.book));
+  assert.ok(kept.includes('Libro 13\nAutora'), `the place of a book not put back is kept (${JSON.stringify(kept)})`);
 }

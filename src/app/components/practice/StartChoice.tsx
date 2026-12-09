@@ -7,8 +7,8 @@
  * (a greyed Start added nothing, edge paths, rare 6). The warm-up is offered only when those pages have words to
  * practise (guidelines round GP1), and the often-missed words only when there are some. Numbers as large as the
  * words waiting are greyed out, so the row agrees with the button (GP2); with nothing to practise, the rows that
- * choose words are not shown. No separate count of words due is shown
- * (design rule 2: "All due", not "All 34"). "My phrases", the saved phrases alone, is reached from the words due
+ * choose words are not shown. The cell says "All due", not "All 34" (design rule 2); how many are due, and how many
+ * were never practised, is said in a line above the row (R22 lucia-1), and "All due" takes only the due ones. "My phrases", the saved phrases alone, is reached from the words due
  * and says how many there are, or why it has nothing (fix story FS4). "Practice settings" folds out the practice
  * choices of Settings' Study page here (pattern B8), so the reader never leaves the session being set up.
  */
@@ -17,7 +17,7 @@ import { PickOne } from '../PickOne';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { sessionSize, sizeCells, sizeCount, type PracticeSize } from '../../../practice/settings';
+import { sessionSize, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
@@ -37,16 +37,17 @@ interface Props {
   missed: boolean;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
-  /** How many items the chosen source has now (only whether there are any is said). */
+  /** How many items the chosen source has now. */
   available: number;
+  /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
+  due?: number;
   onStart(): void;
   /** A session left halfway, to go on with (R16 P1): how many of its items were answered, out of how many. */
   paused?: { done: number; total: number; source: Source } | null;
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, available, onStart, paused = null, onResume }: Props): JSX.Element {
-  const size = sessionSize.value;
+export function StartChoice({ source, onSource, ahead, missed, phrases, available, due = available, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -91,8 +92,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
                   label: 'Warm up for the next pages',
                   detail: (
                     <>
+                      {/* A long title gives way, never the pages: they agree with the bottom bar and Contents (R21 walkthrough 2). */}
                       <span class="practice-source-where">
-                        {ahead.title} · {whereAhead(ahead.scope)}
+                        <span class="practice-source-title">{ahead.title}</span>
+                        <span class="practice-source-pages"> · {whereAhead(ahead.scope)}</span>
                       </span>
                       <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
                       <Tick />
@@ -140,7 +143,8 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
       {source === 'phrases' && phrases.saved > 0 && available > 0 && (
         <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
       )}
-      {available > 0 && <SizeRow unit={unit} available={available} />}
+      {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due)}</p>}
+      {available > 0 && <SizeRow unit={unit} available={available} due={due} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -154,7 +158,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
       {available > 0 && (
         <div class="practice-actions">
           <button type="button" class="btn-primary practice-start" onClick={onStart}>
-            {startLabel(verb, sizeCount(size, available), unit)}
+            {startLabel(verb, sizeCells(available, sessionSize.value, due).count, unit)}
           </button>
         </div>
       )}
@@ -163,8 +167,8 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
 }
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
-function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: number }): JSX.Element {
-  const { cells, chosen } = sizeCells(available, sessionSize.value);
+function SizeRow({ unit, available, due }: { unit: 'words' | 'phrases'; available: number; due: number }): JSX.Element {
+  const { cells, chosen } = sizeCells(available, sessionSize.value, due);
   return (
     <div class="practice-size">
       <p class="practice-size-label" id="practice-size-label">
@@ -178,6 +182,17 @@ function SizeRow({ unit, available }: { unit: 'words' | 'phrases'; available: nu
       />
     </div>
   );
+}
+
+/**
+ * How many words are due, said before Start (R22 lucia-1, graham-4, hana-4: "All due" said nothing until it was
+ * pressed, and then counted the words never practised too): "101 words are due. 450 more you have not practised yet."
+ */
+export function dueText(due: number, fresh: number): string {
+  const words = (n: number) => `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
+  const dueLine = due === 0 ? 'No words are due.' : `${words(due)} ${due === 1 ? 'is' : 'are'} due.`;
+  if (fresh === 0) return dueLine;
+  return `${dueLine} ${formatCount(fresh)}${due === 0 ? '' : ' more'} you have not practised yet.`;
 }
 
 /** The tick at the end of the chosen source's row (drawn only on the chosen one, by its style). */

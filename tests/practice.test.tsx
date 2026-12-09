@@ -163,16 +163,34 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
-    // Three are waiting: the numbers would give no more than All due, so they are greyed out (GP2), without a count.
+    // Three are waiting, never practised: none is due, so All due is greyed out and 5 takes all three; 12 and 20
+    // would give no more, so they are greyed out (GP2). How many are due is said before Start (R22 lucia-1).
     const cells = [...sizes.querySelectorAll('button')];
     expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
-    expect(cells.map((b) => b.disabled)).toEqual([true, true, true, false]);
-    expect(cells[3]!.getAttribute('aria-pressed')).toBe('true');
+    expect(cells.map((b) => b.disabled)).toEqual([false, true, true, true]);
+    expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
-    // No sentence explains it: the row agrees with the button (GP2).
+    expect(document.querySelector('.practice-due')?.textContent).toBe('No words are due. 3 you have not practised yet.');
+    // No sentence explains the row: it agrees with the button (GP2).
     expect(screen.queryByText(/This session is shorter/)).toBeNull();
-    // "Most overdue first" names the order (story GT1), not a count of words due.
-    expect(document.body.textContent).not.toMatch(/\d[\d,]*\s*(words?\s*)?(ready|due|overdue|waiting)\b/);
+  });
+
+  it('counts as due only the words whose practice has come, says how many before Start, and All due takes just those (R22 lucia-1, graham-4)', async () => {
+    await save(['casa', 'perro', 'gato', 'mesa', 'silla']);
+    // casa and perro are due again, gato not yet; mesa and silla were never practised.
+    saveRecord('es', 'casa', { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
+    saveRecord('es', 'perro', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    saveRecord('es', 'gato', { box: 2, due: NOW + DAY_MS, step: 0, level: 1 });
+    sessionSize.value = 'all';
+    await open();
+    expect(document.querySelector('.practice-due')?.textContent).toBe('2 words are due. 2 more you have not practised yet.');
+    const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
+    // 5 takes all four waiting; All due the two due.
+    expect(cells.map((b) => b.disabled)).toEqual([false, true, true, false]);
+    expect(cells[3]!.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Start with 2 words' })).toBeTruthy();
+    await act(() => void fireEvent.click(cells[0]!));
+    expect(screen.getByRole('button', { name: 'Start with 4 words' })).toBeTruthy();
   });
 
   it('offers the words you often miss, drawn as missed dots, and practises just those, due or not (R21 D)', async () => {
@@ -780,7 +798,8 @@ describe('phrases in practice (P9)', () => {
     await act(() => void fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: 'now and then' } }));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Done' })));
     await waitFor(() => expect(phraseStore.get('es', 'de vez')?.definition).toEqual({ text: 'now and then', from: 'yours' }));
-    expect(cardText()).toContain('now and then');
+    // The card shows it once the store's change has reached it, a moment after the store has it.
+    await waitFor(() => expect(cardText()).toContain('now and then'));
     expect(cardText()).toContain('Yours');
   });
 

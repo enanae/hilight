@@ -8,14 +8,14 @@ import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
 import { currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, language, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { pressWord } from '../input-modality';
 import { HomeScreenNote } from './HomeScreenMove';
@@ -43,10 +43,12 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   // 1), else the language being learned. A book only opened, not read in yet, leaves it as it was (R16 T6, R17 F4).
   useEffect(() => {
     if (hidden) return;
-    const followed = languageInProgress(shelf.peek());
+    // A language the reader picked under "I am learning" stays until a book is read again after it (R22 hana-3: French
+    // picked, and the page went back to the Norwegian book read before).
+    const followed = languageInProgress(shelf.peek(), learningChosenAt.peek());
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
-  }, [hidden, languageInProgress(shelf.value)]);
+  }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -79,18 +81,24 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   );
 }
 
-/** The language of the book read last, once the reader has read in it; null when there is none, or none started. */
-export function languageInProgress(books: readonly ShelfBook[]): string | null {
+/**
+ * The language of the book read last, once the reader has read in it; null when there is none, none started, or it
+ * was opened before the reader last picked a language (`chosenAt`).
+ */
+export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): string | null {
   const [current] = books;
-  if (!current || notStarted(current)) return null;
+  if (!current || notStarted(current) || current.openedAt <= chosenAt) return null;
   return appLanguage(current.language);
 }
 
-/** For a reader with no books yet: what HiLight does in three steps, a first book, and their own file. */
+/** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
 function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
     <div class="start-welcome">
+      {/* First, above the headline: a reader whose words were wiped looks for the way back before anything else, and a
+          new reader passes one short line (R22 priya). */}
+      <BringWordsBack />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read epub books in the language you are learning
@@ -131,7 +139,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
-      <BringWordsBack />
       {/* The main button in the bottom band, always in sight while the page scrolls above it (story GS1). */}
       {starter && (
         <BottomBand>
@@ -152,8 +159,9 @@ function BottomBand({ children }: { children: ComponentChildren }) {
 
 /**
  * A way back from an empty start (story KW7): on a first visit, or after the browser's data was cleared, the reader who
- * saved a copy can bring their words back beside starting fresh. The last line answers the belief most new readers
- * held, that their words were kept in an account.
+ * saved a copy can bring their words back. It is one compact row at the top of the page, so the way back is in sight
+ * without scrolling on any phone, and the free book below it still is for a new reader (R22 priya). Its line answers
+ * the belief most new readers held, that their words were kept in an account.
  */
 function BringWordsBack() {
   const input = useRef<HTMLInputElement>(null);
@@ -163,21 +171,18 @@ function BringWordsBack() {
     if (file) await openCopyFile(file, changeLanguage);
   };
   return (
-    <section class="start-tile start-own start-back" aria-labelledby="start-back-title">
-      <div>
+    <section class="start-back" aria-labelledby="start-back-title">
+      <div class="start-back-text">
         <h2 id="start-back-title" class="start-tile-title">
           Used HiLight before?
         </h2>
-        <p class="start-tile-text">Your words are kept on each device separately. If you made a backup, restore it here.</p>
+        <p class="start-back-note">HiLight has no account. Your words stay on this device.</p>
       </div>
-      <button type="button" class="btn-secondary upload-browse" onClick={() => input.current?.click()}>
+      <button type="button" class="btn-secondary btn-small start-back-button" onClick={() => input.current?.click()}>
         Restore from backup
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup file" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
-      <p class="start-tile-text start-back-note">
-        Your words stay on this device only. HiLight has no account. Closing tabs does not clear them; clearing the browser’s website data does.
-      </p>
     </section>
   );
 }
@@ -243,6 +248,7 @@ function Steps() {
 function LanguageQuestion() {
   const choose = (code: string) => {
     markLearningAsked();
+    chooseLearningLanguage();
     void changeLanguage(code);
   };
   return (
@@ -318,7 +324,9 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
       <CopiesLine />
       <AnotherBook books={books} />
       <HomeScreenNote />
-      <GoOnReading book={current} />
+      {/* The last book in the language the page is about, not the last of all (R22 hana-3: French picked, and
+          Continue reading opened the Norwegian book). */}
+      {goOnWith(books, language.value, learningChosenAt.value) && <GoOnReading book={goOnWith(books, language.value, learningChosenAt.value)!} />}
     </div>
   );
 }
@@ -327,6 +335,22 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
  * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
  * Recent books just above, so the band does not name it again (findings-practice-sort 2).
  */
+/** The book of the language opened last: the one Continue reading opens. */
+export function lastBookIn(books: readonly ShelfBook[], lang: string): ShelfBook | null {
+  return books.find((book) => appLanguage(book.language) === lang || book.language === lang) ?? null;
+}
+
+/**
+ * The book Continue reading opens: the last one in the language the page is about; with none in it, the book read last,
+ * unless the reader picked the language after opening that book (then there is nothing to go on with in it).
+ */
+export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: number): ShelfBook | null {
+  const inLanguage = lastBookIn(books, lang);
+  if (inLanguage) return inLanguage;
+  const [last] = books;
+  return last && last.openedAt > chosenAt ? last : null;
+}
+
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <BottomBand>
@@ -365,6 +389,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {howFar(book)}
             {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
+          {copyNote(book, shelf.value) && <span class="start-book-meta start-book-copy">{copyNote(book, shelf.value)}</span>}
           {placeKnown(book) && shelfStrip(book) ? (
             <span class="start-strip">
               <ChapterStrip strip={shelfStrip(book)!} lens={false} />

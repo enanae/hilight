@@ -11,7 +11,7 @@ import { UNKNOWN, type Book, type Level } from '../types';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
-import { vocabulary } from '../vocab/vocabulary';
+import { putBack, vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { levelForms } from '../vocab/level-forms';
@@ -373,7 +373,9 @@ function segmentsOf(block: Element): PageSegment[] {
 
 /** What a word is now: its level, and whether it is a name or Not for me. */
 export function beforeOf(lang: string, word: string): Before {
-  return { level: vocabulary.level(lang, word), name: isNameKey(lang, word), skip: isNotForMe(lang, word) };
+  const level = vocabulary.level(lang, word);
+  const changed = level === 0 ? undefined : vocabulary.changedAt(lang, vocabulary.levelWord(lang, word));
+  return { level, ...(changed !== undefined && { changed }), name: isNameKey(lang, word), skip: isNotForMe(lang, word) };
 }
 
 // ─── Sorted by hand ──────────────────────────────────────────────────
@@ -425,15 +427,16 @@ export async function saveOutcomes(lang: string, outcomes: Record<string, Outcom
 
 /** Put words back as they were before the sort. */
 export async function restoreWords(lang: string, before: Record<string, Before>, words: readonly string[]): Promise<void> {
-  const levels: { word: string; level: Level }[] = [];
+  const levels: { word: string; level: Level; changed?: number }[] = [];
   for (const word of words) {
     const was = before[word];
     if (!was) continue;
     if (was.name) addName(lang, word, word, { quiet: true });
     else removeName(lang, word, word, { quiet: true });
     setNotForMe(lang, [word], was.skip);
-    levels.push({ word, level: was.level });
+    levels.push({ word, level: was.level, ...(was.changed !== undefined && { changed: was.changed }) });
   }
   noteSorted(lang, words, false);
-  if (levels.length > 0) await vocabulary.set(lang, levels);
+  // Level and date as they were: an undo is not a change the reader made today.
+  await putBack(vocabulary, lang, levels, { byWord: true });
 }

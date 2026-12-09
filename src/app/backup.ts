@@ -6,16 +6,17 @@
  */
 import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
-import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
+import { DIARY_KEY, cleanSittings, loadSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
 import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-reading';
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
-import { getAllWords } from '../vocab/db';
+import { SHELF_MAX, getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
-import { levelOrder, vocabulary } from '../vocab/vocabulary';
+import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
+import { rowsWordCount } from '../vocab/word-count';
 import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
@@ -139,11 +140,15 @@ export interface RestoreSummary {
   lookups: number;
   /** Books put on the shelf from the file; absent counts as none. */
   books?: number;
+  /** The titles of the file's books not put on the shelf, which keeps SHELF_MAX books only; absent counts as none. */
+  booksLeft?: string[];
   /** Practice records taken from the file (those of words in phrases included). */
   practice: number;
   corrections: number;
-  /** Settings written. */
+  /** Settings the file changed here (one with the same value here is not counted). */
   settings: number;
+  /** Those of them the reader knows by name, as the notice names them (R22, stefan-6); absent counts as none. */
+  settingNames?: string[];
   /** Something written only takes effect when the page is loaded again. */
   reload: boolean;
   /** The language the file chose, when it differs from the one in use: it takes effect on a reload, or when switched to (see restoreBackupFile). */
@@ -174,6 +179,8 @@ export const NOTHING_TO_RESTORE = { words: 'That word list holds no words that H
 interface Setting {
   /** Its name in the file. */
   name: string;
+  /** What the reader calls it, in a restore's notice (as in Settings); absent: not named there (the app's own bookkeeping). */
+  said?: string;
   /** The localStorage key. */
   key: string;
   /** Kept in storage as JSON ('json') or as the plain string a number or word makes ('text'). */
@@ -186,6 +193,8 @@ interface Setting {
   merge?(value: unknown): void;
   /** Kept in a backup, never restored from one. */
   backupOnly?: true;
+  /** Read the value from where it is kept, when that is not localStorage under `key`. */
+  read?(): unknown;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -237,25 +246,32 @@ function mergeBookLanguages(value: unknown): void {
   writeStored(BOOK_LANGUAGES_KEY, JSON.stringify(merged.slice(0, BOOK_LANGUAGES_MAX)));
 }
 
-/** The entries isBookPosition accepts; the first entry for a book counts. */
+/** A place's book and edition: two editions of one book keep a place each (R22, graham-1). */
+const placeOf = (e: BookPosition): string => `${e.book}\u0000${e.edition ?? ''}`;
+
+/** The entries isBookPosition accepts; the first entry for a book's edition counts. */
 function cleanBookPositions(value: unknown): BookPosition[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const seen = new Set<string>();
   const entries = value
     .filter(isBookPosition)
-    .filter((e) => !seen.has(e.book) && seen.add(e.book))
-    .map((e) => ({ book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction }))
+    .filter((e) => !seen.has(placeOf(e)) && seen.add(placeOf(e)))
+    .map((e) => {
+      const entry: BookPosition = { book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction };
+      for (const field of ['textOffset', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
+      return entry;
+    })
     .slice(0, BOOK_POSITIONS_MAX);
   return entries.length > 0 ? entries : undefined;
 }
 
-/** As mergeBookLanguages: a restored place replaces this device's for the same book, and other books keep theirs. */
+/** As mergeBookLanguages: a restored place replaces this device's for the same book and edition, and other books keep theirs. */
 function mergeBookPositions(value: unknown): void {
-  const restored = new Map((value as BookPosition[]).map((e) => [e.book, e]));
+  const restored = new Map((value as BookPosition[]).map((e) => [placeOf(e), e]));
   const stored = cleanBookPositions(readJson(BOOK_POSITIONS_KEY)) ?? [];
-  const merged = stored.map((e) => restored.get(e.book) ?? e);
-  const known = new Set(stored.map((e) => e.book));
-  for (const [book, e] of restored) if (!known.has(book)) merged.push(e);
+  const merged = stored.map((e) => restored.get(placeOf(e)) ?? e);
+  const known = new Set(stored.map(placeOf));
+  for (const [place, e] of restored) if (!known.has(place)) merged.push(e);
   writeStored(BOOK_POSITIONS_KEY, JSON.stringify(merged.slice(0, BOOK_POSITIONS_MAX)));
 }
 
@@ -309,14 +325,16 @@ const SETTINGS: Setting[] = [
   { name: 'bookLanguages', key: BOOK_LANGUAGES_KEY, format: 'json', clean: cleanBookLanguages, merge: mergeBookLanguages },
   // Which way each vertical book is read (story V4): merged as the books' languages are.
   { name: 'bookDirections', key: BOOK_DIRECTIONS_KEY, format: 'json', clean: cleanDirections, merge: mergeDirections },
-  { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
+  { name: 'bookPositions', said: 'your place in each book', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
   // The chapters read to their end, Finished, and where each story starts and ends (stories RK1, RK3): merged so that nothing read is lost.
-  { name: 'bookReading', key: BOOK_READING_KEY, format: 'json', clean: cleanBookReading, merge: mergeBookReading },
+  { name: 'bookReading', said: 'the chapters you have read', key: BOOK_READING_KEY, format: 'json', clean: cleanBookReading, merge: mergeBookReading },
   // The reading diary (story RD1): merged sitting by sitting, the one that ended later winning.
   {
     name: 'diary',
     key: DIARY_KEY,
     format: 'json',
+    // Kept in IndexedDB since R22, read into memory at start (diary/sittings.ts); makeBackup and restore wait for it.
+    read: () => readSittings(),
     clean: (v) => {
       const kept = cleanSittings(v);
       return kept.length > 0 ? kept : undefined;
@@ -356,6 +374,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'fontSize',
+    said: 'text size',
     key: FONT_SIZE_KEY,
     format: 'text',
     clean: (v) => {
@@ -368,6 +387,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'lineSpacing',
+    said: 'line spacing',
     key: 'hilight-line-spacing',
     format: 'text',
     clean: (v) => (isLineSpacing(v) ? v : undefined),
@@ -377,6 +397,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'justify',
+    said: 'justify text',
     key: 'hilight-justify',
     format: 'text',
     clean: (v) => (isJustify(v) ? v : undefined),
@@ -395,6 +416,7 @@ const SETTINGS: Setting[] = [
   {
     // A preference: a restored configuration replaces this device's. Words keep their ids either way (see levels/config.ts).
     name: 'levels',
+    said: 'levels and how they look',
     key: LEVELS_KEY,
     format: 'json',
     clean: (v) => validLevels(v) ?? undefined,
@@ -404,6 +426,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'theme',
+    said: 'colours',
     key: THEME_KEY,
     format: 'text',
     clean: (v) => (isTheme(v) ? v : undefined),
@@ -413,6 +436,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'fetchAhead',
+    said: 'download definitions ahead',
     key: FETCH_AHEAD_KEY,
     format: 'text',
     clean: (v) => (isFetchAheadValue(v) ? v : undefined),
@@ -423,6 +447,7 @@ const SETTINGS: Setting[] = [
   {
     // The open book was read in the current language, so a different one waits for a reload.
     name: 'wordModeAllWords',
+    said: 'stop at known words too',
     key: STOP_AT_KNOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -432,6 +457,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordModeMoveOn',
+    said: 'move on to the next word',
     key: MOVE_AFTER_MARK_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -441,6 +467,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordSheetDefinition',
+    said: 'show the definition',
     key: DEFINITION_SHOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'always' || v === 'tap' ? v : undefined),
@@ -450,6 +477,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'readingHand',
+    said: 'the hand you read with',
     key: READING_HAND_KEY,
     format: 'text',
     clean: (v) => (v === 'right' || v === 'left' ? v : undefined),
@@ -459,6 +487,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practiceStartSteps',
+    said: 'how practice starts',
     key: START_STEPS_KEY,
     format: 'json',
     clean: (v) => {
@@ -472,6 +501,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'practicePhrases',
+    said: 'saved phrases in practice',
     key: PRACTICE_PHRASES_KEY,
     format: 'text',
     clean: (v) => readPhraseOrder(v),
@@ -481,6 +511,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'showLastLookup',
+    said: 'the sentence where you last looked a word up',
     key: 'hilight-last-seen',
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -490,6 +521,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'wordParts',
+    said: 'the parts of long words',
     key: WORD_PARTS_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -499,6 +531,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'showHanja',
+    said: 'Hanja behind Korean words',
     key: SHOW_HANJA_KEY,
     format: 'text',
     clean: (v) => (v === 'yes' || v === 'no' ? v : undefined),
@@ -508,6 +541,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'bottomBar',
+    said: 'the bottom bar',
     key: BOTTOM_BAR_KEY,
     format: 'text',
     clean: (v) => (isBottomBarShows(v) ? v : undefined),
@@ -517,6 +551,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'bottomBarKnown',
+    said: 'the bottom bar',
     key: BOTTOM_BAR_KNOWN_KEY,
     format: 'text',
     clean: (v) => (isBottomBarKnown(v) ? v : undefined),
@@ -526,6 +561,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'coverLearning',
+    said: 'cover the definition of Learning words',
     key: COVER_LEARNING_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -535,6 +571,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'strongerMarks',
+    said: 'thicker underlines',
     key: STRONGER_MARKS_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -544,6 +581,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'tapChangesLevel',
+    said: 'when you click a word',
     key: TAP_CHANGES_LEVEL_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
@@ -555,6 +593,7 @@ const SETTINGS: Setting[] = [
     // Languages whose table of word forms is turned off, { "es": "off" }. A restore turns off the languages it lists and
     // leaves the others as they are on this device. A table in use stops being used when the page is loaded again.
     name: 'wordForms',
+    said: 'word forms',
     key: FORM_TABLES_KEY,
     format: 'json',
     clean: cleanFormTables,
@@ -568,12 +607,14 @@ const SETTINGS: Setting[] = [
   {
     // Not applied here: the open book was read in the current language. The summary carries it (see restoreBackupFile).
     name: 'language',
+    said: 'book language',
     key: 'hilight-lang',
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
   },
   {
     name: 'learningLanguage',
+    said: 'the language you are learning',
     key: 'hilight-learning',
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
@@ -641,7 +682,8 @@ export function wordsHere(language: string): WordsHere {
   };
 }
 
-function readSetting({ key, format }: Setting): unknown {
+function readSetting({ key, format, read }: Setting): unknown {
+  if (read) return read();
   try {
     const raw = readStored(key);
     if (raw === null) return undefined;
@@ -652,6 +694,7 @@ function readSetting({ key, format }: Setting): unknown {
 }
 
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
+  await loadSittings();
   const settings: Record<string, unknown> = {};
   for (const setting of SETTINGS) {
     // The reading log's times stay on this device when the reader chose so (story KW15).
@@ -720,6 +763,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
   if (data.backup !== 1) throw new BackupError(NEWER_BACKUP);
 
   const given = isObject(data.settings) ? data.settings : {};
+  await loadSittings();
   const summary: RestoreSummary = {
     kind: 'backup',
     ...(await importWords(Array.isArray(data.words) ? data.words : [], answer)),
@@ -731,9 +775,10 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
     practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)),
-    books: await restoreBackupBooks(cleanBackupBooks(data.books, isLanguage)),
+    ...(await restoreShelf(cleanBackupBooks(data.books, isLanguage))),
     corrections: 0,
     settings: 0,
+    settingNames: [],
     reload: false,
     dictionariesSkipped: false,
   };
@@ -745,6 +790,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
       summary.dictionariesSkipped = true;
       continue;
     }
+    if (setting.name === 'language' && value !== language.value) summary.language = value as string;
+    const was = readStored(setting.key);
     try {
       if (setting.merge) setting.merge(value);
       else writeStored(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
@@ -752,12 +799,32 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
       continue;
     }
     if (setting.name === 'corrections') summary.corrections = countCorrections(value as Record<string, Corrections>);
-    else summary.settings++;
+    // A setting the file holds with the value it has here changed nothing, and is not said to (R22, stefan-6).
+    // The book language in use already is no change either, whatever was stored.
+    if (readStored(setting.key) === was || (setting.name === 'language' && value === language.value)) continue;
+    if (setting.name !== 'corrections') {
+      summary.settings++;
+      if (setting.said && !summary.settingNames!.includes(setting.said)) summary.settingNames!.push(setting.said);
+    }
     if (setting.apply?.(value) === true) summary.reload = true;
-    if (setting.name === 'language' && value !== language.value) summary.language = value as string;
   }
   restoreUnknownMark(given);
   return summary;
+}
+
+/**
+ * The file's books on the shelf, as many as it keeps (SHELF_MAX). The others are named in the message (R22 mats-3), and
+ * their places kept with the other books' places, so that opening the file again goes on where the reader was.
+ */
+async function restoreShelf(books: BackupBook[]): Promise<Pick<RestoreSummary, 'books' | 'booksLeft'>> {
+  const { added, left } = await restoreBackupBooks(books);
+  if (left.length === 0) return { books: added };
+  const places = left.map((b) => ({ book: b.id.replace(/\n\d+$/, ''), sectionIndex: b.sectionIndex, scrollFraction: b.scrollFraction }));
+  const known = new Set((cleanBookPositions(readJson(BOOK_POSITIONS_KEY)) ?? []).map((e) => e.book));
+  // A place this device has already for the book (read here since) stays.
+  const missing = places.filter((p) => !known.has(p.book));
+  if (missing.length > 0) mergeBookPositions(missing);
+  return { books: added, booksLeft: left.map((b) => b.title || b.name) };
 }
 
 /**
@@ -772,6 +839,24 @@ function restoreUnknownMark(given: Record<string, unknown>): void {
   if (mark === 'off') levels.value = migrateUnderlineSwitch(levels.value, 'off');
   else if (validLevels(given.levels) === null) levels.value = withUnknownMark(levels.value, true);
   writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off');
+}
+
+/**
+ * The books of the file not put back (R22 mats-3): which, why, and that their words and places are kept. " 7 books were
+ * not put back, as HiLight keeps 6 books on a device: Niebla, Marianela, Pepita Jiménez and 4 more. Their words and your
+ * places in them are kept: open their files again to read them."
+ */
+function booksLeftText(left: readonly string[] | undefined): string {
+  if (!left || left.length === 0) return '';
+  const named = left.length <= 3 ? left.map((t) => `“${t}”`) : [...left.slice(0, 3).map((t) => `“${t}”`), `${formatCount(left.length - 3)} more`];
+  const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
+  const books = left.length === 1 ? '1 book was' : `${formatCount(left.length)} books were`;
+  return ` ${books} not put back, because HiLight keeps only ${SHELF_MAX} books on a device: ${list}. Your words and your place in ${left.length === 1 ? 'it are' : 'them are'} kept: open ${left.length === 1 ? 'its file' : 'their files'} again to read ${left.length === 1 ? 'it' : 'them'}.`;
+}
+
+/** "a", "a and b", "a, b and c". */
+function joinAnd(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
 /** The notice for a finished restore. */
@@ -789,29 +874,34 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.lookups > 0) parts.push(plural(summary.lookups, 'lookup'));
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
-  if (summary.settings > 0) parts.push('your settings');
-  const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
-  if (parts.length === 0) return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
-  const last = parts.pop();
-  const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
-  const reload = summary.reload || summary.language !== undefined;
+  // Which settings changed, by the names Settings gives them; none is said when none changed (R22, stefan-6).
+  const names = summary.settingNames ?? [];
+  const settings = names.length > 0 ? ` Settings changed to match the backup: ${joinAnd(names)}.` : '';
+  const skipped = (summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '') + booksLeftText(summary.booksLeft);
+  const reload = (summary.reload || summary.language !== undefined) && (names.length > 0 || summary.settings > 0) ? ' Reload the page to apply settings.' : '';
+  if (parts.length === 0) {
+    if (settings) return settings.trimStart() + reload + skipped;
+    return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
+  }
   const kept = summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since ${summary.kept === 1 ? 'stays as it is' : 'stay as they are'}.` : '';
-  return `Added from the backup: ${list}.` + kept + (reload ? ' Reload the page to apply settings.' : '') + skipped;
+  return `Added from the backup: ${joinAnd(parts)}.` + kept + settings + reload + skipped;
 }
 
 /**
- * "HiLight words, iPhone, 7 Dec 2026.json": the date and the kind of device, so that copies from two devices are told
- * apart in a folder, and never a person's name (story KW8).
+ * "HiLight words, iPhone, 9 Dec 2026, 20.15.json": the kind of device, the day and the time, so that copies from two
+ * devices are told apart in a folder, and two made on one day neither overwrite each other nor look alike (R22,
+ * stefan-5); never a person's name (story KW8). The time has a full stop, not a colon, which file names cannot hold.
  */
 export function backupFileName(device: DeviceKind, at: Date): string {
   const day = at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const time = `${String(at.getHours()).padStart(2, '0')}.${String(at.getMinutes()).padStart(2, '0')}`;
   // Every copy saved from Copies of your words holds the books too: one name for all of them.
-  return `HiLight words, ${device}, ${day}.json`;
+  return `HiLight words, ${device}, ${day}, ${time}.json`;
 }
 
 /**
  * What a backup just made holds, said once it is handed to the browser:
- * "HiLight words, iPhone, 30 Nov 2026.json holds 25 words, 1 phrase and 2 notes."
+ * "HiLight words, iPhone, 30 Nov 2026, 20.15.json holds 25 words, 1 phrase and 2 notes."
  * It does not say the file was saved: Safari on an iPhone still asks, and
  * the reader can say no. Words count every language's saved words; phrases
  * and notes likewise.
@@ -819,7 +909,11 @@ export function backupFileName(device: DeviceKind, at: Date): string {
  */
 export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
-  const parts = [plural(backup.words.length, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
+  const byLanguage = new Map<string, VocabRow[]>();
+  for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
+  const words = [...byLanguage].reduce((sum, [language, rows]) => sum + rowsWordCount(language, rows), 0);
+  const parts = [plural(words, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
@@ -991,7 +1085,8 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
     languages.push({
       language,
       inCopy: new Set(languageRows.map((r) => here.key(r.word))).size,
-      here: saved.length,
+      // Each word once, as Vocabulary counts them (R22 mats-5: "Words on this iPhone 19,574" beside 19,575 elsewhere).
+      here: rowsWordCount(language, saved),
       added: plan.added,
       newer: plan.newer,
       keptHere: plan.keptHere,
@@ -1096,8 +1191,8 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
   }
 }
 
-/** Each language's saved words (word to level), for the languages whose words a parsed file holds. */
-type SavedLevels = Map<string, Map<string, Level>>;
+/** Each language's saved words (word to level and the date it was set), for the languages whose words a parsed file holds. */
+type SavedLevels = Map<string, Map<string, { level: Level; changed?: number }>>;
 
 async function levelsBefore(data: unknown): Promise<SavedLevels> {
   const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
@@ -1105,29 +1200,38 @@ async function levelsBefore(data: unknown): Promise<SavedLevels> {
   const before: SavedLevels = new Map();
   for (const language of languages) {
     await vocabulary.load(language);
-    before.set(language, new Map(vocabulary.saved(language).map(({ word, level }) => [word, level])));
+    before.set(
+      language,
+      new Map(
+        vocabulary.saved(language).map(({ word, level }) => {
+          const changed = vocabulary.changedAt(language, word);
+          return [word, changed === undefined ? { level } : { level, changed }];
+        }),
+      ),
+    );
   }
   return before;
 }
 
 /**
- * Put every word of those languages back to its level in `before`: a word
- * the restore added is forgotten again, a level it replaced comes back.
- * Phrases, notes, practice records and books it added stay; they are merged,
- * so nothing of the reader's was lost to them.
+ * Put every word of those languages back to its level and date in `before`
+ * (putBack): a word the restore added is forgotten again, a level it replaced
+ * comes back with its own date. Phrases, notes, practice records and books it
+ * added stay; they are merged, so nothing of the reader's was lost to them.
  */
 async function putLevelsBack(before: SavedLevels): Promise<void> {
-  for (const { language, previous } of levelsChangedSince(before)) await vocabulary.set(language, previous, { exact: true });
+  for (const { language, previous } of levelsChangedSince(before)) await putBack(vocabulary, language, previous);
 }
 
-/** Per language, the words whose level differs from `before`, each with its level there (0: not saved). */
-function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level }[] }[] {
+/** Per language, the words whose level differs from `before`, each with its level there (0: not saved) and its date there. */
+function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level; changed?: number }[] }[] {
   return [...before].flatMap(([language, levels]) => {
     const now = vocabulary.saved(language);
-    const previous = now.filter(({ word, level }) => levels.get(word) !== level).map(({ word }) => ({ word, level: levels.get(word) ?? 0 }));
+    const was = (word: string): { word: string; level: Level; changed?: number } => ({ word, ...(levels.get(word) ?? { level: 0 }) });
+    const previous = now.filter(({ word, level }) => levels.get(word)?.level !== level).map(({ word }) => was(word));
     // A word that is gone now (Replace removes words the backup does not hold) had its level before.
     const kept = new Set(now.map(({ word }) => word));
-    for (const [word, level] of levels) if (!kept.has(word)) previous.push({ word, level });
+    for (const word of levels.keys()) if (!kept.has(word)) previous.push(was(word));
     return previous.length > 0 ? [{ language, previous }] : [];
   });
 }

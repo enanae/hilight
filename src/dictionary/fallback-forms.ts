@@ -100,6 +100,28 @@ function arabicForms(word: string): string[] {
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
+/**
+ * Whether `form` is the Arabic word without the future's سَ (and a conjunction before it): the verb after سَ is in
+ * the present and ends in -u, which tells it from a past written with the same letters (سَأَقْرَأُ, see arabic-vowels.ts).
+ */
+export function arabicAfterFuture(word: string, form: string): boolean {
+  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
+}
+
+/**
+ * Whether `form` is the Arabic word without ـي "my" (and what is written onto its front): أُمِّي is أم, جَدَّتِي is
+ * جدة. "My" is written onto nouns and prepositions only, so the form's page is read without its verbs.
+ */
+export function arabicWithMy(word: string, form: string): boolean {
+  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  return [unjoined, withoutFront(unjoined)].some((base) => {
+    if (!base.endsWith('ي')) return false;
+    const stem = base.slice(0, -1);
+    return form === stem || (stem.endsWith('ت') && form === `${stem.slice(0, -1)}ة`) || form === `${stem}ى`;
+  });
+}
+
 /** The word with its first letter in upper case: German nouns are written so, and Wiktionary's page names are case-sensitive. */
 function capitalised(word: string): string[] {
   const [first = '', ...rest] = [...word];
@@ -214,7 +236,7 @@ const SV_RULES: NordicRule[] = [
   ['ade', 'a', ''],
   ['de', 'a', ''],
   ['te', 'a', ''],
-  ['na', ''],
+  ['na', '', 'en'],
   ['n', ''],
   ['t', ''],
   ['a', ''],
@@ -306,6 +328,28 @@ function portugueseForms(word: string): string[] {
   return ending && stem.length > 0 ? [stem + ending] : [];
 }
 
+/**
+ * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
+ * check, 9 Dec: babam "my father" and meşguller "they are busy" had no definition while baba and meşgul had one).
+ */
+const TURKISH_ENDINGS = [
+  'ımız', 'imiz', 'umuz', 'ümüz', 'ınız', 'iniz', 'unuz', 'ünüz', 'ları', 'leri', 'lar', 'ler',
+  'sı', 'si', 'su', 'sü', 'ım', 'im', 'um', 'üm', 'm', 'ı', 'i', 'u', 'ü',
+];
+const MIN_TURKISH_STEM = 2;
+
+/** The Turkish word without one ending, then without a plural before it (kitaplarım: kitaplar, kitap). */
+function turkishForms(word: string): string[] {
+  const cut = (w: string) => {
+    const ending = TURKISH_ENDINGS.find((e) => w.endsWith(e) && [...w].length - [...e].length >= MIN_TURKISH_STEM);
+    return ending ? w.slice(0, -ending.length) : null;
+  };
+  const once = cut(word);
+  if (once === null) return [];
+  const twice = /l[ae]r$/u.test(once) && [...once].length - 3 >= MIN_TURKISH_STEM ? once.slice(0, -3) : null;
+  return twice ? [once, twice] : [once];
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
@@ -314,6 +358,7 @@ const FORMS: Record<string, (word: string) => string[]> = {
   nb: (word) => nordicForms('nb', word),
   pt: portugueseForms,
   sv: (word) => nordicForms('sv', word),
+  tr: turkishForms,
 };
 
 /** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */

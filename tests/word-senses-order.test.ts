@@ -31,4 +31,44 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     };
     expect(wordSenses(entry).map((s) => s.text)).toEqual(['wine', 'to come']);
   });
+
+  it('puts the dictionary form\'s meanings first when its line comes first: Spanish va is ir\'s "to go", then "okay"', () => {
+    const va: DictionaryEntry = {
+      word: 'va',
+      phonetic: '',
+      lemma: 'ir',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'third-person singular present indicative of ir', formOf: true, lemma: 'ir' },
+        { partOfSpeech: 'Interjection', text: 'okay', qualified: true },
+      ],
+    };
+    expect(wordSenses(va).map((s) => s.text)).toEqual(['to go', 'okay']);
+  });
+
+  it('lists the name of a letter after the word\'s other senses: Spanish a is "to"', () => {
+    const a: DictionaryEntry = {
+      word: 'a',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'Name of the letter A.' },
+        { partOfSpeech: 'Preposition', text: 'to' },
+      ],
+    };
+    expect(wordSenses(a).map((s) => s.text)).toEqual(['to', 'Name of the letter A.']);
+    const e: DictionaryEntry = { word: 'e', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'The name of the Latin script letter E/e.' }, { partOfSpeech: 'Conjunction', text: 'and' }] };
+    expect(wordSenses(e)[0]?.text).toBe('and');
+  });
+
+  it('keeps a labelled first sense first: Turkish kuş is "bird", though its line has a label ("zoology")', () => {
+    const kus: DictionaryEntry = {
+      word: 'kuş',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'bird, fowl', qualified: true },
+        { partOfSpeech: 'Noun', text: 'a triangular piece of fabric added to the underarm' },
+      ],
+    };
+    expect(wordSenses(kus)[0]?.text).toBe('bird, fowl');
+  });
 });

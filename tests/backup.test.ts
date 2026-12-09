@@ -136,7 +136,9 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: false, language: 'ko' });
-    expect(describeRestore(summary)).toBe('Added from the backup: 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
+    expect(describeRestore(summary)).toBe(
+      'Added from the backup: 3 words in 2 languages and 4 corrections. Settings changed to match the backup: text size, line spacing, justify text, colours and book language. Reload the page to apply settings.',
+    );
     // A second backup of the restored profile holds the same, and now also the configuration that says "No mark" for Unknown.
     const after = await makeBackup();
     const { levels: restoredLevels, ...restSettings } = after.settings;
@@ -212,7 +214,7 @@ describe('a backup', () => {
   it('asks for no reload when the language is the one open', async () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { language: language.value, fontSize: 18 } });
     expect(summary.reload).toBe(false);
-    expect(describeRestore(summary)).toBe('Added from the backup: your settings.');
+    expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size.');
   });
 
   it('drops garbage inside a valid backup and restores the rest', async () => {
@@ -300,12 +302,22 @@ describe('a file that is not a backup', () => {
 describe('describeRestore', () => {
   it('names only what the backup held', () => {
     const base = { kind: 'backup', words: 0, languages: 0, phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
-    expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
-      'Added from the backup: 1,240 words in 3 languages, 14 corrections and your settings.',
+    expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2, settingNames: ['text size', 'colours'] })).toBe(
+      'Added from the backup: 1,240 words in 3 languages and 14 corrections. Settings changed to match the backup: text size and colours.',
     );
     expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Added from the backup: 1 word in 1 language.');
     expect(describeRestore({ ...base, corrections: 1 })).toBe('Added from the backup: 1 correction.');
     expect(describeRestore(base)).toBe('Nothing new to add from this backup.');
+  });
+
+  it('names the settings the backup changed, and none that it held with the value they have here (R22, stefan-6)', async () => {
+    localStorage.setItem('hilight-theme', 'dark');
+    localStorage.setItem('hilight-text-size', '18');
+    const same = await restoreBackup({ app: 'hilight', backup: 1, words: [{ language: 'es', word: 'casa', level: 1 }], settings: { theme: 'dark', fontSize: 18 } });
+    expect(same).toMatchObject({ settings: 0, settingNames: [] });
+    expect(describeRestore(same)).toBe('Added from the backup: 1 word in 1 language.');
+    const other = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { theme: 'sepia', fontSize: 18 } });
+    expect(describeRestore(other)).toBe('Settings changed to match the backup: colours.');
   });
 });
 
@@ -464,12 +476,10 @@ describe('custom dictionary addresses in a backup', () => {
     const summary = await restoreBackup({ ...file, settings: { ...file.settings, fontSize: 18 } });
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(summary.dictionariesSkipped).toBe(true);
-    expect(describeRestore(summary)).toBe(
-      'Added from the backup: your settings. Custom dictionary links were skipped. Set them in Settings.',
-    );
-    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to add from this backup. Custom dictionary links were skipped. Set them in Settings.');
+    expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size. Custom dictionary links were skipped. Set them in Settings.');
+    expect(describeRestore({ ...summary, settings: 0, settingNames: [] })).toBe('Nothing new to add from this backup. Custom dictionary links were skipped. Set them in Settings.');
     expect(describeRestore({ ...summary, reload: true })).toBe(
-      'Added from the backup: your settings. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
+      'Settings changed to match the backup: text size. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
     );
   });
 });

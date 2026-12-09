@@ -4,7 +4,7 @@
  * number or a piece cut short. And the sentence tidied: a quote mark that
  * opens or closes a quotation running on beyond it is dropped.
  */
-import { wordsOf } from './tokenizer';
+import { isListLike, tokenize, wordKey, wordsOf } from './tokenizer';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
@@ -27,7 +27,66 @@ export function isGoodExample(sentence: string, language: string): boolean {
   if (wordsOf(text, language).length < (hasNoSpaces(language) ? 2 : LEAST_WORDS)) return false;
   if (!SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
   if (STARTS_LOWER.test(text)) return false;
+  // A page of a glossary or an index kept as one sentence before R22 (an encounter saved then).
+  if (isListLike(text)) return false;
   return !NUMBER_GLUED.test(text);
+}
+
+/**
+ * The most an example shows, in characters (R22, Ruth): about seven lines of a practice card on a phone, so that the
+ * card's definition or answer under it stays in view. Fewer where words are not set apart by spaces, as each
+ * character there carries more.
+ */
+const MOST_CHARS = 200;
+const MOST_CHARS_NO_SPACES = 80;
+const ELLIPSIS = '…';
+
+/**
+ * The sentence, or where it is longer than an example shows, the stretch of it around the word (the first word whose
+ * key `isWord` takes, else its start), cut between words with an ellipsis where it was cut.
+ */
+export function clipAroundWord(sentence: string, language: string, isWord: (key: string) => boolean): string {
+  if (sentence.length <= mostChars(language)) return sentence;
+  let at = 0;
+  let from = 0;
+  let to = 0;
+  for (const token of tokenize(sentence, language)) {
+    if (token.isWord && isWord(wordKey(token, language))) {
+      from = at;
+      to = at + token.text.length;
+      break;
+    }
+    at += token.text.length;
+  }
+  return clipAround(sentence, from, to, language);
+}
+
+function mostChars(language: string): number {
+  return hasNoSpaces(language) ? MOST_CHARS_NO_SPACES : MOST_CHARS;
+}
+
+/**
+ * The text cut to the most an example shows around from..to (the word, in characters), about a third of it before
+ * the word, between words where the language sets them apart by spaces.
+ */
+export function clipAround(text: string, from: number, to: number, language: string): string {
+  const most = mostChars(language);
+  if (text.length <= most) return text;
+  const spaced = !hasNoSpaces(language);
+  let start = Math.max(0, Math.min(from - Math.floor((most - (to - from)) / 3), text.length - most));
+  let end = Math.min(text.length, start + most);
+  if (spaced) {
+    if (start > 0) {
+      const space = text.indexOf(' ', start);
+      if (space !== -1 && space < from) start = space + 1;
+    }
+    if (end < text.length) {
+      const space = text.lastIndexOf(' ', end);
+      if (space > to) end = space;
+    }
+  }
+  const middle = text.slice(start, end).trim().replace(/[\s,;:–—-]+$/u, '');
+  return `${start > 0 ? ELLIPSIS : ''}${middle}${end < text.length ? ELLIPSIS : ''}`;
 }
 
 /** Languages written without spaces between words: a short sentence there may still have few words. */

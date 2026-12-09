@@ -1,7 +1,7 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
 import { searchFold } from '../text/word-key';
 import { tokenizeBlock } from '../text/book-text';
-import { isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
+import { isListLike, isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 import type { SectionWords } from '../pile/scan';
 import { browserYield } from '../reader/slices';
@@ -226,6 +226,8 @@ export async function firstExamples(book: Book, language: string, signal?: Abort
     if (signal?.aborted) break;
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
+      // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
+      if (isListLike(block)) continue;
       for (const sentence of splitSentences(block, language)) {
         // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
         if (!isGoodExample(sentence, language)) continue;

@@ -166,7 +166,8 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(vocab.level('es', 'mostrar')).toBe(1);
     const merge = changes.find((change) => change.merged && change.merged.length > 0)!;
     expect(merge.merged).toEqual([
-      { word: 'casa', level: 1, earlier: 2, forms: ['casas'], kept: 'set' },
+      // An undo gives casa back the level of casas with its date; mostrar's own level had none.
+      { word: 'casa', level: 1, earlier: 2, earlierChanged: 1000, forms: ['casas'], kept: 'set' },
       { word: 'mostrar', level: 1, earlier: 2, forms: ['mostraba'], kept: 'set' },
     ]);
   });

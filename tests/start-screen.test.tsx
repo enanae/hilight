@@ -6,10 +6,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
-import { StartScreen } from '../src/app/components/StartScreen';
+import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
-import { guessLearningLanguage, language, learningAsked, toasts } from '../src/app/state';
+import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts } from '../src/app/state';
 import type { ShelfBook } from '../src/vocab/db';
 import { writeStored } from '../src/storage';
 
@@ -123,6 +123,29 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
+  });
+
+  it('keeps the language picked under "I am learning", and Continue reading opens its last book (R22 hana-3)', () => {
+    const norwegian = { ...book('n', 'Fiskeren'), language: 'nb', openedAt: 2_000, story: 0.3, progress: 0.3 };
+    const french = { ...book('f', 'Le poisson'), language: 'fr', openedAt: 1_000, story: 0.2, progress: 0.2 };
+    shelf.value = [norwegian, french];
+    language.value = 'fr';
+    learningLanguage.value = 'fr';
+    // French was picked after the Norwegian book was last opened.
+    chooseLearningLanguage(3_000);
+    expect(languageInProgress(shelf.value, learningChosenAt.value)).toBeNull();
+    expect(lastBookIn(shelf.value, 'fr')).toBe(french);
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(changeLanguage).not.toHaveBeenCalled();
+    expect(learningLanguage.value).toBe('fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
+    expect(openShelfBook).toHaveBeenCalledWith(french);
+    // A book read after the pick is followed again.
+    expect(languageInProgress([{ ...norwegian, openedAt: 4_000 }, french], learningChosenAt.value)).toBe('nb');
+    // With no book in the language, the book read last, unless the language was picked after it was opened.
+    expect(goOnWith([norwegian], 'de', 0)).toBe(norwegian);
+    expect(goOnWith([norwegian], 'de', 3_000)).toBeNull();
+    chooseLearningLanguage(0);
   });
 
   it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fallbackForms } from '../src/dictionary/fallback-forms';
+import { arabicAfterFuture, arabicWithMy, fallbackForms } from '../src/dictionary/fallback-forms';
 import { lookupWord } from '../src/dictionary/lookup';
-import { sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
+import { printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource } from '../src/dictionary/arabic-vowels';
 import { entryFrom, type Section } from '../src/dictionary/wiktionary';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 
@@ -130,5 +130,40 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
     expect(fallbackForms('ar', 'أحب')).toEqual([]);
     expect(fallbackForms('ar', 'أنظر')).toEqual([]);
     for (const joined of ['بطريق', 'لهم', 'علي', 'تمكننا', 'تعطينا']) expect(fallbackForms('ar', joined).length, joined).toBeGreaterThan(0);
+  });
+
+  it('reads a doubled last letter as part of the word, and the last vowel only after the future\'s sa', () => {
+    expect(vowelsAgree('أُمِّي', 'أُمِّيّ')).toBe(false); // "my mother" is not "maternal"
+    expect(vowelsAgree('مِنّ', 'مِنْ')).toBe(true); // a doubled letter printed before a pronoun
+    expect(vowelsAgree('أَقْرَأُ', 'أَقْرَأَ')).toBe(true);
+    expect(vowelsAgree('أَقْرَأُ', 'أَقْرَأَ', { strictEnd: true })).toBe(false);
+    expect(vowelsAgree('أَقْرَأُ', 'أَقْرَأُ', { strictEnd: true })).toBe(true);
+  });
+
+  it('gives a shorter form the print\'s own vowels', () => {
+    expect(printOfForm('وَجَدَّتِي', 'جدة')).toBe('جَدَّة');
+    expect(printOfForm('أُمِّي', 'أم')).toBe('أُمِّ');
+    expect(printOfForm('سَأَقْرَأُ', 'أقرأ')).toBe('أَقْرَأُ');
+    expect(printOfForm('عَلَيَّ', 'على')).toBe('عَلَىَّ');
+    expect(printOfForm('بِهَا', 'ب')).toBeNull();
+  });
+
+  it('knows a form taken from after the future\'s sa or before "my"', () => {
+    expect(arabicAfterFuture('سَأَقْرَأُ', 'أقرأ')).toBe(true);
+    expect(arabicAfterFuture('وَسَتَدْفَعِينَ', 'تدفعين')).toBe(true);
+    expect(arabicAfterFuture('سَمَكَةٌ', 'مكة')).toBe(false);
+    expect(arabicWithMy('أُمِّي', 'أم')).toBe(true);
+    expect(arabicWithMy('وَجَدَّتِي', 'جدة')).toBe(true);
+    expect(arabicWithMy('لِنَفْسِي', 'نفس')).toBe(true);
+    expect(arabicWithMy('كَتَبَهُ', 'كتب')).toBe(false);
+  });
+
+  it('leaves out a page\'s verbs for a word with "my", and keeps only the vowels after the future\'s sa', () => {
+    const verb: Section = { partOfSpeech: 'Verb', definitions: ['to be new'], headword: 'جَدَّ' };
+    const noun: Section = { partOfSpeech: 'Noun', definitions: ['grandfather'], headword: 'جَدّ' };
+    expect(sectionsForPrint([verb, noun], 'جَدِّ').map((s) => s.partOfSpeech)).toEqual(['Verb', 'Noun']);
+    expect(sectionsForPrint([verb, noun], 'جَدِّ', { noVerbs: true }).map((s) => s.partOfSpeech)).toEqual(['Noun']);
+    const past: Section = { partOfSpeech: 'Verb', definitions: ['to make someone read'], headword: 'أَقْرَأَ' };
+    expect(sectionsForPrint([past], 'أَقْرَأُ', { strictEnd: true })).toEqual([]);
   });
 });

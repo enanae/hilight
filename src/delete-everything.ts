@@ -12,7 +12,7 @@
 const ASKED_KEY = 'hilight-delete-everything';
 
 /** The databases the app opens, for a browser that cannot list them. */
-const DATABASES = ['hilight-vocab', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-changes'];
+const DATABASES = ['hilight-vocab', 'hilight-library', 'hilight-notes', 'hilight-phrases', 'hilight-changes', 'hilight-diary'];
 
 /** The app's own files (the offline copy of the app itself): kept. */
 const APP_CACHE_PREFIX = 'hilight-app-';

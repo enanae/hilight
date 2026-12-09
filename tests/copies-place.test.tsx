@@ -96,7 +96,7 @@ describe('Backups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(download.done()).toBe(true));
     download.restore();
-    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
+    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json$/);
     const file = JSON.parse(await download.text()) as {
       words: { language: string; word: string }[];
     };
@@ -203,6 +203,40 @@ describe('Backups', () => {
     await vocabulary.set('fr', [{ word: 'chat', level: 0 }]);
   });
 
+  it('Replace and its Undo leave every word as it was, dates too, and the count of words changed since the last backup (R22)', async () => {
+    // The counting is wired up where the reader is made.
+    await import('../src/app/actions');
+    const { backupMade, changesSinceBackup } = await import('../src/app/backup-reminder');
+    const { putBack } = await import('../src/vocab/put-back');
+    const OLD = Date.UTC(2026, 10, 2, 9);
+    // Words set weeks ago, then a backup.
+    await putBack(vocabulary, 'es', [
+      { word: 'casa', level: 1, changed: OLD },
+      { word: 'sol', level: 2, changed: OLD + 1000 },
+      { word: 'mar', level: 3 },
+    ]);
+    backupMade();
+    // One word changed since.
+    await vocabulary.set('es', [{ word: 'luz', level: 1 }]);
+    const datesBefore = ['casa', 'sol', 'mar', 'luz'].map((w) => vocabulary.changedAt('es', w));
+    expect(changesSinceBackup()).toBe(1);
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'casa', level: 3, changed: OLD - 5000 }, { language: 'es', word: 'gato', level: 1, changed: OLD - 4000 }], { created: new Date(OLD - 1000).toISOString() }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace my words with this backup…' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Replace with / }));
+    // casa, gato, sol and mar differ from the backup; luz, added since, is gone as in the backup.
+    await waitFor(() => expect(changesSinceBackup()).toBe(4));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Undo \d/ }));
+    await waitFor(() => expect(changesSinceBackup()).toBe(1));
+    expect(['casa', 'sol', 'mar', 'luz', 'gato'].map((w) => vocabulary.level('es', w))).toEqual([1, 2, 3, 1, 0]);
+    // Not today's date: the words keep the dates they had, so they win no "newest change" they should not.
+    expect(['casa', 'sol', 'mar', 'luz'].map((w) => vocabulary.changedAt('es', w))).toEqual(datesBefore);
+    expect(vocabulary.changedAt('es', 'casa')).toBe(OLD);
+    expect(vocabulary.changedAt('es', 'mar')).toBeUndefined();
+    expect(changesSinceBackup()).toBe(1);
+  });
+
   it('adds from a copy, keeps the change in Changes, and its Undo asks with numbers', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     render(<CopiesPlace />);
@@ -266,6 +300,17 @@ describe('Backups', () => {
     expect(screen.getByRole('button', { name: 'Hide words' }).getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('shows the words added from a backup in groups, new apart from changed, each with its level (R22, stefan-3)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }, { word: 'sol', level: 2 }, { word: 'gato', level: 1 }]);
+    await recordChange('es', { kind: 'copy', savedAt: Date.UTC(2026, 11, 9, 20) }, [{ word: 'sol', level: 0 }, { word: 'casa', level: 1 }, { word: 'gato', level: 0 }], (w) => vocabulary.level('es', w));
+    render(<CopiesPlace />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show words' }));
+    const heads = [...document.querySelectorAll('.copies-change-words h4')].map((h) => h.textContent);
+    expect(heads).toEqual(['New words (2)', 'Newer level from the backup (1)']);
+    const rows = [...document.querySelectorAll('.copies-change-words li')].map((li) => li.textContent);
+    expect(rows).toEqual(['gatoLearning', 'solKnown', 'casaKnown, was Learning']);
+  });
+
   it('opens an older word list too', async () => {
     render(<CopiesPlace />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
@@ -301,6 +346,34 @@ describe('Backups', () => {
     render(<CopiesPlace />);
     choose('not json', 'vocab.json');
     await waitFor(() => expect(said()).toBe('That file is not a HiLight backup or word list.'));
+  });
+});
+
+describe('Move to another device', () => {
+  const step = () => document.querySelector('.copies-move-steps li')?.textContent;
+  const on = (userAgent: string, maxTouchPoints = 0) => vi.stubGlobal('navigator', { ...navigator, userAgent, maxTouchPoints });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('names the places an Android phone has, never iCloud Drive or AirDrop (R22 graham-5)', () => {
+    on('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 5);
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in Google Drive, or share it to the other device.');
+  });
+
+  it('names iCloud Drive and AirDrop on an iPhone and a Mac', () => {
+    on('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 5);
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+    cleanup();
+    on('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15');
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.');
+  });
+
+  it('names no brand on another computer', () => {
+    on('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+    render(<CopiesPlace />);
+    expect(step()).toBe('Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.');
   });
 });
 
