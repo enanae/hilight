@@ -1111,6 +1111,19 @@
 .vt-day-count {
   font-variant-numeric: tabular-nums;
 }
+/* Words marked one by one, then a stack and the words marked all at once (R21 B): "6 ≡ 74". */
+.vt-day-how {
+  display: inline-flex;
+  align-items: center;
+}
+.vt-day-one {
+  margin-inline-end: 8px;
+}
+.vt-day-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .vt-day-line {
   flex-basis: 100%;
   margin-top: 1px;
