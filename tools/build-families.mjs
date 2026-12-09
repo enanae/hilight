@@ -607,6 +607,29 @@ function clearRoot(counts) {
   return ranked[0][0];
 }
 
+/** Long vowels and endings that a root never has in these places. */
+const LONG_VOWEL = /^[اوي]$/u;
+const NOT_ROOT_LETTER = /^[اىةآ]$/u;
+
+/**
+ * The root a word's own letters spell, for a word no entry gives one: a word of three letters is its root (كلب: ك ل
+ * ب), and a word of four with one long vowel where a pattern puts it is its root without it (حمار: ح م ر, طريق:
+ * ط ر ق, صغير: ص غ ر, حارق: ح ر ق), a feminine ة taken off first (دجاجة is not: four letters left). Null for any other shape. The
+ * builder takes it only when other words already have that root, so a guess never makes a family of its own.
+ */
+function shapeRoot(word) {
+  const letters = [...word.replace(/ة$/u, '')];
+  if (letters.length === 4) {
+    // Long vowels where Arabic's patterns put them: ا second (فاعل: كاتب), ا ي و third (فعال فعيل فعول: طعام صغير).
+    // A و or ي second is most often a root letter or a borrowing (زورق "boat" is Persian, not ز ر ق "blue").
+    const at = [letters[1] === 'ا' ? 1 : -1, LONG_VOWEL.test(letters[2]) ? 2 : -1].filter((i) => i >= 0);
+    if (at.length !== 1) return null;
+    letters.splice(at[0], 1);
+  }
+  if (letters.length !== 3 || letters.some((l) => NOT_ROOT_LETTER.test(l))) return null;
+  return letters.join(' ');
+}
+
 async function buildLetterRoots() {
   const etymologies = new Map(); // word and etymology number -> { key, roots its entries' templates name, senses }
   const categorised = new Map(); // key -> Set of roots its page's categories name
@@ -668,6 +691,15 @@ async function buildLetterRoots() {
     const found = new Set([...others].map((other) => roots[other]).filter(Boolean));
     const [root] = found;
     if (found.size === 1 && fitsRoot(key, root)) roots[key] = root;
+  }
+
+  // Words no entry gives a root (most old nouns: كلب dog, نهر river, حمار donkey, inherited from Proto-Semitic): the
+  // root their letters spell, when other words already have that root. See shapeRoot.
+  const known = new Set(Object.values(roots));
+  for (const key of lemmas.keys()) {
+    if (roots[key] || named.has(key) || categorised.has(key)) continue;
+    const root = shapeRoot(key);
+    if (root && known.has(root) && fitsRoot(key, root)) roots[key] = root;
   }
 
   const rank = (word) => (pointedTo.get(word) ?? 0) * 4 + (lemmas.get(word)?.senses ?? 0);
