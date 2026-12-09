@@ -38,6 +38,12 @@ export interface MessageLineProps {
   action?: MessageAction;
   /** × or a swipe sideways put the message away; `event` is ×'s click, none for a swipe. */
   onClose: (event?: MouseEvent) => void;
+  /**
+   * The phone's word panel (ergonomics round 3, 9 Dec): the line is one wide Undo in its middle that names what it takes
+   * back ("Undo casa: Learning"), × at the thumb's end. At the thumb's end of the line Undo sat where the thumb bends
+   * into the palm; in the middle either thumb reaches it easily. Only for "word: level" messages.
+   */
+  undoHolds?: boolean;
   /** The ×'s name: "Dismiss", or "Close tip" for a tip. */
   closeLabel?: string;
   class?: string;
@@ -118,6 +124,9 @@ function ChangeDrawn({ text, change }: { text: string; change: LevelChange }): J
 
 export function MessageLine(props: MessageLineProps): JSX.Element {
   const { text, kind, undo, action, onClose, change } = props;
+  const said = props.undoHolds && undo && !change ? wordAndState(text) : null;
+  const parts = said?.joiner.startsWith(':') ? said : null;
+  if (parts && undo) return <UndoLine {...props} parts={parts} undo={undo} />;
   const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
   const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', verticalShown.value && 'message-line-vertical', props.class].filter(Boolean).join(' ');
   return (
@@ -134,6 +143,28 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
           <span class="btn-label">{action.label}</span>
         </button>
       )}
+    </div>
+  );
+}
+
+/** The line as one wide Undo naming what it takes back, × after it (MessageLineProps.undoHolds). */
+function UndoLine(props: MessageLineProps & { parts: NonNullable<ReturnType<typeof wordAndState>>; undo: (event: MouseEvent) => void }): JSX.Element {
+  const { text, parts, undo, onClose } = props;
+  const classes = ['message-line', 'message-line-undo-wide', `message-line-kind-${props.kind}`, readingHand.value === 'left' && 'message-line-left-hand', props.class].filter(Boolean).join(' ');
+  return (
+    <div class={classes} {...swipeAway(() => onClose())}>
+      <button type="button" class="btn btn-secondary btn-small undo-button message-line-undo" aria-keyshortcuts="Z" title={`Undo ${text}`} onClick={undo}>
+        <span class="btn-label message-line-undo-label">
+          <span>Undo</span> <WordNamed word={parts.word} />
+          <span class={parts.joiner.startsWith(':') ? 'message-line-state message-line-state-joined' : 'message-line-state'}>
+            {parts.joiner.trimStart()}
+            {parts.state}
+          </span>
+        </span>
+      </button>
+      <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>
+        <Icon name="close" size={16} />
+      </button>
     </div>
   );
 }

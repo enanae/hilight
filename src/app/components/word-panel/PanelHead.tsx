@@ -15,6 +15,7 @@ import { offerAboveSheet, sheetOverSlip } from '../../offers';
 import { unsavedWarning } from '../../state';
 import { UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
+import { asSheet } from '../popup-place';
 
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -99,6 +100,7 @@ export function PanelMessage() {
       kind="word"
       class="panel-message-line"
       text={message.text}
+      undoHolds={asSheet()}
       {...(undo && {
         undo: (event: MouseEvent) => {
           keepFocusInPanel(event);

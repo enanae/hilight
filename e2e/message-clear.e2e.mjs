@@ -113,8 +113,9 @@ export async function phoneUndoSaysWhatWasTakenBack(ctx) {
   const page = await openAWord(ctx, { moveOn: false });
   await markLearning(page);
   const line = () => page.evaluate(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.replace(/\s+/g, ' ').trim() ?? null);
-  assert.match(await line(), /casa: Learning.*Undo casa/);
-  await page.clickButton('Undo casa', { within: '.hl-popup' });
+  // One wide Undo that names what it takes back (ergonomics round 3).
+  assert.match(await line(), /^Undo casa: Learning$/);
+  await page.clickButton('Undo casa: Learning', { within: '.hl-popup' });
   await page.waitFor(() => /back to Unknown/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the line says what was taken back' });
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line .undo-button')), null, 'no Undo to press again');
   // Its "Aa" mark now shows the level the word went back to.
