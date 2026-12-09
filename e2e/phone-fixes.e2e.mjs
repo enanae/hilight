@@ -272,10 +272,10 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
 
-    // A tap on another word.
+    // A tap on another word, from Context: Define now rises over the book to show its long list whole (full word panel
+    // focus group, 9 Dec), while Context stops under the word's line and leaves the book above it to tap.
     await define(page, 'tiempo');
-    await definitions();
-    assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end again');
+    assert.ok((await scrollToEnd()) > 0, 'Context scrolled to its end');
     const casa = await page.wordRect('casa', 0, { scroll: true });
     await page.click(casa.x, casa.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });

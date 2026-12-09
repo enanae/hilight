@@ -167,3 +167,44 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
   await settle(page);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'off', 'Stay on the word switches moving on off');
 }
+
+/**
+ * Full word panel focus group, round 2 (9 Dec): the page the low panel grows into names the level at the end of the
+ * word's row, not on a line over the levels, and each tab is as tall as what it holds: Context up to the stop under
+ * the word's line, a short Forms lower, Family up to the whole screen. The levels and Back to the book stay put.
+ */
+export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
+  const page = await germanPhone(ctx);
+  await openWordAt(page, 12);
+  const handle = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-handle')));
+  await page.click(handle.x, handle.y);
+  await settle(page, 1500);
+  const read = () =>
+    page.evaluate(() => {
+      const p = window.__e2e.popup();
+      const body = p.querySelector('.hl-popup-body');
+      return {
+        top: Math.round(p.getBoundingClientRect().top),
+        cut: body.scrollHeight - body.clientHeight,
+        name: p.querySelector('.word-panel-head > .word-panel-low-level b')?.textContent ?? null,
+        bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
+        levels: Math.round(p.querySelector('.level-band-row').getBoundingClientRect().top),
+      };
+    });
+  const tab = async (name) => {
+    await page.clickButton(name, { within: '.hl-popup .word-panel-tabs' });
+    await settle(page, 1200);
+    return read();
+  };
+  const context = await read();
+  assert.equal(context.name, 'Unknown', `the word's row names the level: ${JSON.stringify(context)}`);
+  assert.equal(context.bandLine, false, 'no line naming the level over the levels');
+  const forms = await tab('Forms');
+  assert.ok(forms.top > context.top + 40, `Forms holds little, so its panel is lower than Context's: ${forms.top} vs ${context.top}`);
+  assert.ok(forms.cut <= 1, `Forms shows whole: ${forms.cut} px cut`);
+  const family = await tab('Family');
+  assert.ok(family.top < context.top - 100, `Family rises above the stop under the word: ${family.top} vs ${context.top}`);
+  assert.equal(new Set([context.levels, forms.levels, family.levels]).size, 1, 'the levels stay in one place');
+  const back = await tab('Context');
+  assert.equal(back.top, context.top, 'Context goes back to the stop under the word');
+}

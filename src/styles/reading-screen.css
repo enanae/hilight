@@ -2936,3 +2936,13 @@ body:has(.message-line) .vertical-foot {
     font-weight: 600;
   }
 }
+
+/* The page a phone's low word panel grows into names the chosen level at the end of the word's row, as the low panel
+   does at the end of its button row, so the band under the tabs is the levels and Back to the book only (full word
+   panel focus group, 9 Dec): the line it took over the levels goes to what the tab holds. */
+.word-panel-page .level-band-chosen {
+  display: none;
+}
+.word-panel-head > .word-panel-low-level {
+  align-self: center;
+}
