@@ -23,7 +23,8 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { familyOf, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
+import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
 import { fallbackForms } from '../../../dictionary/fallback-forms';
 import type { ParadigmTable } from '../../../forms/paradigms';
@@ -181,7 +182,7 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
         ) : look.more ? (
           <MoreLook family={family} rest={rest} language={language} isMet={isMet} onLook={(relative) => setLook({ word: relative, more: true })} />
         ) : (
-          <SharedLook family={family} data={data} />
+          <SharedLook family={family} data={data} language={language} centre={centre.word} />
         )}
       </div>
     </section>
@@ -399,6 +400,8 @@ interface CircleProps {
 function Circle({ place, radius, relative, family, data, language, met, centre = false, pressed, onPress }: CircleProps): JSX.Element {
   // Each circle's hanja only for a reader who reads them (WP2); the panel under the tree still says what the family shares.
   const hanja = data.kind === 'syllables' && showsHanja.value === true ? relative.h : undefined;
+  // A Chinese or Japanese word's reading under it: readers of characters want the reading first (word parts round).
+  const reading = data.kind === 'characters' ? (readingOf(relative.word, language) ?? relative.r) : undefined;
   return (
     <button
       type="button"
@@ -412,6 +415,7 @@ function Circle({ place, radius, relative, family, data, language, met, centre =
         <MarkedWord word={relative.word} shown={relative.v} shared={family.shared} letters={family.kind === 'letters'} language={language} met={met} onMeaning={onPress} />
       </span>
       {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
+      {reading && <span class={'vb-node-reading' + ([...reading].length > 5 ? ' long' : '')}>{reading}</span>}
       <span class="vb-node-gloss">{circleGloss(relative.g)}</span>
     </button>
   );
@@ -487,7 +491,8 @@ function SharedHanja({ hanja, word, sound }: { hanja: string; word: string; soun
 }
 
 /** The panel at rest: what the family shares, and where it comes from. */
-function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX.Element {
+function SharedLook({ family, data, language, centre }: { family: Family; data: FamilyData; language: string; centre: string }): JSX.Element {
+  if (family.kind === 'characters' && data.kind === 'characters') return <SharedCharacter family={family} data={data} language={language} centre={centre} />;
   if (family.kind === 'syllables') {
     const { sound, hanja, meaning } = syllableFacts(data, family.key);
     return (
@@ -535,6 +540,45 @@ function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX
   );
 }
 
+
+/**
+ * What a Chinese or Japanese family shares (WF6): the character with its reading in the word the tree is drawn
+ * around, and its meaning where one fits its words; else a word the reader has that is written with it, with that
+ * word's definition, as the Korean syllables do (a wrong meaning is worse than none).
+ */
+function SharedCharacter({ family, data, language, centre }: { family: Family; data: CharactersData; language: string; centre: string }): JSX.Element {
+  const char = family.key;
+  const reading = data.words[centre]?.c?.[[...centre].indexOf(char)];
+  const meaning = data.meanings[char];
+  const example = meaning ? undefined : family.relatives.find((r) => r.g && vocabulary.level(language, r.word) !== UNKNOWN);
+  return (
+    <>
+      <p class="vb-tp-label">What the family shares</p>
+      <p class="vb-tp-shared book-lang" lang={language}>
+        {char}
+        {reading && <span class="vb-tp-reading"> {reading}</span>}
+      </p>
+      <p class="vb-tp-note">
+        Every word here is written with{' '}
+        <b class="book-lang" lang={language}>
+          {char}
+        </b>
+        {meaning ? (
+          `, a character that means "${meaning}"`
+        ) : example ? (
+          <>
+            , as in{' '}
+            <b class="book-lang" lang={language}>
+              {example.word}
+            </b>{' '}
+            "{circleGloss(example.g)}"
+          </>
+        ) : null}
+        .
+      </p>
+    </>
+  );
+}
 
 /** The relatives beyond the tree, each a tap away. */
 function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; rest: Relative[]; language: string; isMet: (word: string) => boolean; onLook: (word: string) => void }): JSX.Element {
@@ -584,7 +628,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
   const occurrence = occurrences[index];
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
-  const others = data.kind === 'syllables' ? syllablesOf(data, word).filter((key) => key !== family.key) : [];
+  const others = data.kind === 'syllables' || data.kind === 'characters' ? syllablesOf(data, word).filter((key) => key !== family.key) : [];
   const lineParts = wordParts(data, word, language);
 
   return (
@@ -643,7 +687,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
 /** How a relative is built: "des- (undoing) + hacer", or for Korean "대 大 big + 학 學 to learn". */
 function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; family: Family }): JSX.Element | null {
   // The roots' split shows as the parts line (WordPartsLine) where it can be trusted; else only the word it is built from.
-  const parts = data.kind === 'syllables' ? howBuilt(data, word) : [];
+  const parts = data.kind === 'syllables' || data.kind === 'characters' ? howBuilt(data, word) : [];
   if (parts.length === 0) {
     // An Arabic family's root is drawn in every word, over the tree: no "built from" line.
     if (family.kind === 'letters') return null;
@@ -664,6 +708,7 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
             {piece.part}
             {piece.hanja && showsHanja.value === true ? ` ${piece.hanja}` : ''}
           </b>
+          {piece.reading ? ` ${piece.reading}` : ''}
           {piece.meaning ? ` "${circleGloss(piece.meaning)}"` : ''}
         </span>
       ))}
