@@ -38,7 +38,7 @@ import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
-import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -127,8 +127,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     void pagesAheadNow(lang).then((found) => {
       if (!live || !found) return;
       setAhead(found);
-      // The warm-up is the first choice only when the pages ahead have something to practise.
-      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length > 0) setSource((current) => (current === 'any' ? 'ahead' : current));
+      // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
+      // reader who marked three words was offered "Warm up with 1 word" first (first-hour walk, 9 Dec).
+      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setSource((current) => (current === 'any' ? 'ahead' : current));
     });
     return () => {
       live = false;

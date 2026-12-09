@@ -77,13 +77,21 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('is offered and chosen when saved words are on those pages, with the same How many row as any source (R21 D)', async () => {
-    await vocabulary.set('es', ['rabo', 'regalo'].map((word) => ({ word, level: 1 as const })));
-    ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
+  it('is offered and chosen when at least 3 saved words are on those pages, with the same How many row as any source (R21 D)', async () => {
+    await vocabulary.set('es', ['rabo', 'regalo', 'ratón'].map((word) => ({ word, level: 1 as const })));
+    ahead.current = await nextChapter(book('El rabo, el regalo y el ratón.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('true');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
     expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
-    expect((screen.getByRole('button', { name: 'Warm up with 2 words' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Warm up with 3 words' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('is offered but not chosen first with fewer than 3 words, as at the chapter end (first-hour walk)', async () => {
+    await vocabulary.set('es', ['rabo', 'regalo'].map((word) => ({ word, level: 1 as const })));
+    ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
+    await openPractice();
+    expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
   });
 });

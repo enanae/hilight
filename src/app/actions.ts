@@ -650,7 +650,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     keptOnShelf(false);
     return;
   }
-  sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
+  sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0, from !== 'starter');
   if (carried) sayOtherEdition(book, carried);
   if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
@@ -696,11 +696,14 @@ async function picturesIn(book: Book): Promise<number> {
 
 /**
  * The line after a book's first opening saying what HiLight decided, when it differs from the file, with Change (stories
- * O2 and MA5): in the book, above the chapter it opened at, so nothing covers the page as a book opens.
+ * O2 and MA5): in the book, above the chapter it opened at, so nothing covers the page as a book opens. A free book
+ * from the start page says nothing: HiLight chose its language and its first page itself, so nothing differs from what
+ * the reader picked, and "Skipped 1 page before it" in a reader's very first book only puzzled them (first-hour walk,
+ * 9 Dec). Its decisions stay in "This book, as HiLight read it".
  */
-function sayWhatWasAssumed(read: AsRead | null, sectionIndex: number): void {
+function sayWhatWasAssumed(read: AsRead | null, sectionIndex: number, sayIt = true): void {
   asRead.value = read;
-  const slip = read && assumedSlip(read);
+  const slip = sayIt && read && assumedSlip(read);
   assumedLine.value = slip ? { ...slip, sectionIndex } : null;
 }
 
