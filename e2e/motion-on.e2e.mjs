@@ -352,3 +352,36 @@ export async function phoneSortsDimmedPageFadesOutWithIt(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.leaving-backdrop')), null, 'and once gone, nothing of it is left');
   await page.close();
 }
+
+/** A word brought back by Undo fades in where it was, and can be answered while it does (motion round 7, 3C). */
+export async function phoneSortUndoFadesTheWordInWhereItWas(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  await page.openPlace('Sort words');
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
+  await settle(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  await settle(page);
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  await page.clickButton('Know it');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, first);
+  const box = () => {
+    const r = document.querySelector('.sort-card:not(.under)').getBoundingClientRect();
+    return [Math.round(r.left), Math.round(r.top)];
+  };
+  const before = await page.evaluate(box);
+  const frames = await everyFrame(
+    page,
+    () => {
+      const card = document.querySelector('.sort-card:not(.under)');
+      const r = card.getBoundingClientRect();
+      return { word: card.querySelector('.sort-word')?.textContent, opacity: Number(getComputedStyle(card).opacity), at: [Math.round(r.left), Math.round(r.top)] };
+    },
+    () => page.clickButton('Undo', { partial: true }),
+  );
+  const back = frames.filter((f) => f.word === first);
+  assert.ok(back.some((f) => f.opacity > 0.05 && f.opacity < 0.95), `the word fades in: ${back.map((f) => f.opacity.toFixed(2))}`);
+  assert.ok(back.every((f) => f.at[0] === before[0] && f.at[1] === before[1]), `where it was, without moving: ${JSON.stringify(back.map((f) => f.at))}`);
+  await page.close();
+}

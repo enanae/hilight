@@ -159,6 +159,21 @@
   height: 10px;
   border-color: var(--text);
 }
+/* The last answer in words under the card (motion round 7, 2C): one line, always kept, so nothing below moves. */
+.sort-last {
+  min-height: calc(var(--text-base) * 1.4);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text);
+}
+/* A word brought back by Undo fades in where it was (motion round 7, 3C); it can be answered at once. */
+.sort-card.came-back {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
 .sort-top-last {
   flex: 1 1 0;
   min-width: 0;
