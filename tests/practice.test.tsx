@@ -704,6 +704,31 @@ describe('phrases in practice (P9)', () => {
     expect(cardText()).toContain('Yours');
   });
 
+  it('a gap phrase missed comes back one step easier: three phrases to pick for the gap, shown by its dot (R21 D, priya-7)', async () => {
+    await phraseStore.put(phrase(['a', 'la', 'vez'], 'at the same time', '2026-11-03T00:00:00Z'));
+    practicePhrases.value = 'mixed';
+    saveRecord('es', 'de vez', { box: 2, due: NOW, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
+    await open();
+    await start();
+    // At Remember: the gap is recalled, with nothing to pick from.
+    expect(cardText()).toContain('Phrase: fill in the gap');
+    expect(choices()).toEqual([]);
+    expect(dots()[0]).toBe('now phrase:1');
+    await answer(false);
+    expect(records('es', PHRASE_PRACTICE_KEY)['de vez']).toMatchObject({ step: 0, missed: true });
+    cleanup();
+    await open();
+    await start();
+    // One step easier: the same gap, and three of the reader's phrases to pick the one that fills it.
+    expect(dots()[0]).toBe('now phrase:0');
+    expect(document.querySelector('.practice-sentence .practice-blank')).not.toBeNull();
+    expect(choices().sort()).toEqual(['a la vez', 'de vez', 'no mostraba señales']);
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /de vez/ })));
+    expect(cardText()).toContain('de vez');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
+    expect(records('es', PHRASE_PRACTICE_KEY)['de vez']).toMatchObject({ step: 1 });
+  });
+
   it('Say it blanks the whole phrase', async () => {
     saveRecord('es', 'no mostraba señales', { box: 2, due: NOW, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
     await open();

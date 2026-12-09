@@ -435,6 +435,8 @@ export interface PhraseCardProps extends Answers {
   /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
   row?: SavedPhrase | null;
   choices: readonly string[] | null;
+  /** The right one of `choices`: its definition at Recognise, or the phrase itself when it is practised from a gap. */
+  right?: string | null;
   languageName: string;
 }
 
@@ -496,6 +498,22 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       {props.row && <PhraseDefinitionLine row={props.row} addAlways brief class="practice-definition-line" />}
     </>
   );
+  // One step easier than recalling the gap (R21 D, priya-7): three phrases to pick the one that fills it; once picked,
+  // the right one drops into the gap.
+  if (gap && step === RECOGNISE && props.choices && props.right) {
+    return (
+      <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {(picked) => (
+          <>
+            {/* Placeholder text, for the writer. */}
+            <p class="practice-kind">Phrase: fill in the gap</p>
+            <StepName step={step} />
+            {inSentence(!picked)}
+          </>
+        )}
+      </PickCard>
+    );
+  }
   if (gap) {
     return (
       <Recall
