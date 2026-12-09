@@ -78,7 +78,8 @@
 .modal.frame-modal.leaving {
   z-index: var(--z-modal);
 }
-.frame.leaving {
+.frame.leaving,
+.hl-popup.leaving {
   pointer-events: none;
 }
 

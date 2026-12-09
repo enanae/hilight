@@ -32,7 +32,7 @@ async function openSpanish(ctx, size) {
 
 export async function desktopKeyChipOnSaveIsReadable(ctx) {
   const page = await openSpanish(ctx, DESKTOP);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await page.clickButton('In the next pages', { partial: true });
   await page.key('Enter');

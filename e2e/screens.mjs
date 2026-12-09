@@ -1308,7 +1308,7 @@ const SCENES = [
         await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents' });
       });
       await shot('layers-sort', async () => {
-        await openMenuItem(page, 'Sort');
+        await openMenuItem(page, 'Sort words');
         await page.waitFor(() => document.querySelector('.modal.sort-column, .modal .sort-card, .modal'), { message: 'Sort' });
       });
       await shot('layers-vocab', async () => {
@@ -1459,7 +1459,7 @@ const SCENES = [
 
       await open('Practice');
       await ctx.capture('full-practice');
-      await open('Sort');
+      await open('Sort words');
       await ctx.capture('full-sort');
       await open('History');
       await ctx.capture('full-history');

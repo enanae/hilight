@@ -52,7 +52,6 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/analysers.ts': ["place: 'setting'"],
       'app/backup.ts': ['showUndo(describeRestore(summary), async () => {', '}, at);'],
       'app/corrections.ts': ["place: 'corrections'"],
-      'app/components/vocab/PanelWord.tsx': ["place: 'vocab-row'"],
       'app/components/settings/BookCard.tsx': ["place: 'setting', key: CARD_KEY"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],
@@ -68,7 +67,9 @@ describe('a message in the place it is about (round A, MA4)', () => {
       .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/state.ts'))
       .map(([path]) => path.replace('../src/', ''));
     // Words read past (R19 Q4) are marked on the page itself, with no card or row of their own: a toast.
-    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx', 'app/read-past.ts']);
+    // A word's level set by a click (R21 design A) gets the one message line above its bar: in the book, and on a
+    // Vocabulary row's word, where the line sits above the list's band.
+    const known = new Set([...Object.keys(placed), 'app/word-mode.ts', 'app/components/VocabPanel.tsx', 'app/read-past.ts', 'app/components/vocab/PanelWord.tsx']);
     expect(callers.filter((file) => !known.has(file))).toEqual([]);
   });
 });
