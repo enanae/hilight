@@ -32,6 +32,11 @@ describe('the sense that fits the sentence', () => {
     expect(fittingSense(de, { whole: 'the house of my father', own: ['of'], to: 'en' })).toBe(2);
   });
 
+  it('counts a conjunction as a grammar sense: Arabic أَنْ in "I love to read" is "that", not the verb "to leave"', () => {
+    const an = senses(['Verb', 'to leave, to forsake'], ['Conjunction', 'introduces a verb clause in place of the definite verbal noun']);
+    expect(fittingSense(an, { whole: 'I love to read.', own: ['to'], to: 'en' })).toBe(1);
+  });
+
   it('chooses by the words the word turned into: 해 in "Go find the sun" is "sun", not "year"', () => {
     const hae = senses(['Noun', 'year'], ['Noun', 'sun'], ['Noun', 'harm']);
     expect(fittingSense(hae, { whole: 'It was a good year. Go find the sun.', own: ['the', 'sun'], to: 'en' })).toBe(1);

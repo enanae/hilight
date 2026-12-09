@@ -92,7 +92,7 @@ export function senseFittingTranslation(meanings: readonly string[], translation
  * Word classes whose words often turn into no word of their own in a translation: they mark how other words relate
  * (的, の, 了, -님, a case ending), count (三頭: 頭) or point (the). As Wiktionary names its sections.
  */
-const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner']);
+const GRAMMAR_CLASSES = new Set(['particle', 'postposition', 'article', 'classifier', 'counter', 'suffix', 'affix', 'clitic', 'auxiliary', 'determiner', 'conjunction', 'preposition']);
 
 /** A sense as the dictionary gives it: its definition and the word class of the section it is in ('' when unknown). */
 export interface SenseLine {

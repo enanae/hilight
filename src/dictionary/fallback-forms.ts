@@ -100,6 +100,28 @@ function arabicForms(word: string): string[] {
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
+/**
+ * Whether `form` is the Arabic word without the future's سَ (and a conjunction before it): the verb after سَ is in
+ * the present and ends in -u, which tells it from a past written with the same letters (سَأَقْرَأُ, see arabic-vowels.ts).
+ */
+export function arabicAfterFuture(word: string, form: string): boolean {
+  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
+}
+
+/**
+ * Whether `form` is the Arabic word without ـي "my" (and what is written onto its front): أُمِّي is أم, جَدَّتِي is
+ * جدة. "My" is written onto nouns and prepositions only, so the form's page is read without its verbs.
+ */
+export function arabicWithMy(word: string, form: string): boolean {
+  const unjoined = word.replace(ARABIC_MARKS, '').replace(ARABIC_CONJUNCTION, '');
+  return [unjoined, withoutFront(unjoined)].some((base) => {
+    if (!base.endsWith('ي')) return false;
+    const stem = base.slice(0, -1);
+    return form === stem || (stem.endsWith('ت') && form === `${stem.slice(0, -1)}ة`) || form === `${stem}ى`;
+  });
+}
+
 /** The word with its first letter in upper case: German nouns are written so, and Wiktionary's page names are case-sensitive. */
 function capitalised(word: string): string[] {
   const [first = '', ...rest] = [...word];
