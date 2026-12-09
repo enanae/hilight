@@ -168,7 +168,7 @@ describe('practice: the start', () => {
     expect(cells.map((b) => b.disabled)).toEqual([false, true, true, true]);
     expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
-    expect(document.querySelector('.practice-due')?.textContent).toBe('No words are due. 3 you have not practised yet.');
+    expect(document.querySelector('.practice-due')?.textContent).toBe('No Spanish words are due. 3 you have not practised yet.');
     // No sentence explains the row: it agrees with the button (GP2).
     expect(screen.queryByText(/This session is shorter/)).toBeNull();
   });
@@ -181,7 +181,7 @@ describe('practice: the start', () => {
     saveRecord('es', 'gato', { box: 2, due: NOW + DAY_MS, step: 0, level: 1 });
     sessionSize.value = 'all';
     await open();
-    expect(document.querySelector('.practice-due')?.textContent).toBe('2 words are due. 2 more you have not practised yet.');
+    expect(document.querySelector('.practice-due')?.textContent).toBe('2 Spanish words are due. 2 more you have not practised yet.');
     const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
     // 5 takes all four waiting; All due the two due.
     expect(cells.map((b) => b.disabled)).toEqual([false, true, true, false]);
