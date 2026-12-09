@@ -214,7 +214,7 @@ export async function aMarkKeepsTheSheetsHeight(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
   await wait(page, 300);
   const after = await sheet(page);
-  assert.match(after.state, /Undo casa/);
+  assert.match(after.state, /casa: Learning/);
   samePlace(before.levels, after.levels, 'the levels');
   samePlace(before.close, after.close, 'Close');
   const edges = await page.evaluate(() => ({ line: window.__e2e.popup().querySelector('.panel-message-line').getBoundingClientRect().bottom, panel: window.__e2e.popup().getBoundingClientRect().top }));

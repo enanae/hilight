@@ -40,7 +40,7 @@ const messageLine = (page) =>
     return { text: window.__e2e.text(line.querySelector('.message-line-text')).replace(/^Aa/, '').trim(), undo: line.querySelector('.undo-button')?.textContent.trim() ?? null };
   });
 
-export async function laptopClickInTheBookIsNamedWithUndo(ctx) {
+export async function laptopClickInTheBookIsNamed(ctx) {
   const page = await openBook(ctx, LAPTOP);
   const target = await unmarkedWord(page);
   await page.click(target.x, target.y, { pointer: 'mouse' });
@@ -51,7 +51,8 @@ export async function laptopClickInTheBookIsNamedWithUndo(ctx) {
   await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((el) => window.__e2e.visible(el)), { message: 'the message line' });
   const line = await messageLine(page);
   assert.equal(line.text, `${target.printed}: Learning`, 'the line names the word and its level');
-  assert.equal(line.undo, `Undo ${target.printed}`, 'Undo is named by the word');
+  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
+  assert.equal(line.undo, null, 'no Undo: another click changes it');
   await settle(page, 300);
   await shot(page, 'book-click');
 
@@ -62,9 +63,6 @@ export async function laptopClickInTheBookIsNamedWithUndo(ctx) {
   }
   await page.waitFor((p) => [...document.querySelectorAll('.message-line-text')].some((el) => el.textContent.replace(/^Aa/, '').trim() === `${p}: Unknown`), { message: 'the line names Unknown' }, target.printed);
 
-  // Undo puts back the level the last click took away.
-  await page.clickButton(`Undo ${target.printed}`);
-  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '2', { message: 'Undo gave Known back' }, target.word);
   await page.close();
 }
 

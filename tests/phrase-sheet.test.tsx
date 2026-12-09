@@ -238,7 +238,7 @@ describe('a whole sentence in the phrase sheet', () => {
     clearPopupUndo();
   });
 
-  it('translates a sentence of more than 12 words with its punctuation, and saves it whole, with its undo in the sheet only', async () => {
+  it('translates a sentence of more than 12 words with its punctuation, and saves it whole, saying so in the sheet only', async () => {
     const text = '«Uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince.»';
     sentence(3, `${text} Otra.`);
     await screen.findByText(`[${text}]`);
@@ -255,9 +255,8 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(saved[0]!.translation).toBe(`[${text}]`);
     expect(document.querySelector('.panel-message-line .message-line-text')?.textContent?.replace(/^Aa/, '')).toBe(`${text}: Learning`);
     expect(toasts.value).toEqual([]);
-    fireEvent.click(screen.getByRole('button', { name: /^Undo «Uno/ }));
-    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
-    expect(toasts.value).toEqual([]);
+    // No Undo after a level (Ane, 9 Dec): another level or Forget changes it.
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
   });
 
   it('shows a sentence of one word with its translation, no level to pick, and its word in Words', async () => {
@@ -329,7 +328,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
-    await waitFor(() => expect(document.querySelector('.panel-message-line')?.textContent).toBe('AaEl gato duerme: LearningUndo El gato d…'));
+    await waitFor(() => expect(document.querySelector('.panel-message-line')?.textContent).toBe('AaEl gato duerme: Learning'));
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());

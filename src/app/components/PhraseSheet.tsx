@@ -161,14 +161,8 @@ export function PhraseSheet({
     const name = levelName(level);
     // Said by the page's live region, as a word's level is ("el gato: Learning").
     say(`${next.text}: ${name}`);
-    // The top row says the level with Undo, as for a word (story MA1); undoing a first save forgets the phrase.
-    showHeaderNote({
-      text: `${next.text}: ${name}`,
-      undo: () => {
-        clearHeaderNote();
-        void (before ? phraseStore.put(before) : phraseStore.remove(lang, id));
-      },
-    });
+    // The line says the level, as for a word (story MA1), with no Undo (Ane, 9 Dec): another level, or Forget, changes it.
+    showHeaderNote({ text: `${next.text}: ${name}` });
   }
 
   async function forget(): Promise<void> {

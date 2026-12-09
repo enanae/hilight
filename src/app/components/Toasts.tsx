@@ -331,7 +331,7 @@ function ToastLine({ toast }: { toast: Toast }) {
       // Several words: one action on the line, "See 4", which opens the list with an Undo on each (R21 design A).
       {...(changed
         ? { action: { label: `See ${formatCount(changed.words.length)}`, run: () => openChangedList(toast, changed) } }
-        : toast.kind === 'undo' && { undo: () => undo(toast) })}
+        : toast.kind === 'undo' && toast.undo && { undo: () => undo(toast) })}
       onClose={gone}
     />
   );
