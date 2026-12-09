@@ -13,6 +13,7 @@ import { percentText } from '../percent';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
@@ -47,6 +48,7 @@ import { useShelfBook } from './vocab/use-shelf-book';
 import type { ShelfBook } from '../../vocab/db';
 import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
 import { useFocusReturn } from '../focus';
+import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
@@ -116,6 +118,8 @@ export function VocabPanel(): JSX.Element {
   // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const panelElement = useRef<HTMLDivElement>(null);
+  // The first opening comes in as later ones do.
+  useComesInFirstTime(open, panelElement);
   useSwipeDownToClose(panelElement, () => (panel.value = null));
   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
   // goes on to the search. Closing returns focus to the button that opened the panel.
@@ -720,7 +724,7 @@ export function VocabPanel(): JSX.Element {
               aria-label="Search"
               title="Search"
               onClick={() => {
-                listScroll.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                listScroll.current?.scrollTo({ top: 0, behavior: smoothScroll() });
                 panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
               }}
             >

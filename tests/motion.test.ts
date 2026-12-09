@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { leaveAfterRemoval, leavingFrames, motionMs } from '../src/motion';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leaveAfterRemoval, leavingFrames, motionMs, stopLeaving } from '../src/motion';
 
 describe('the one motion rule (motion.ts)', () => {
   afterEach(() => document.documentElement.style.removeProperty('--dur-leave'));
@@ -21,8 +21,49 @@ describe('the one motion rule (motion.ts)', () => {
   it('leaves no copy behind where nothing can be animated', () => {
     const box = document.createElement('div');
     document.body.append(box);
-    leaveAfterRemoval(box, 'down');
+    leaveAfterRemoval(box, 'down', 'Help');
     expect(document.querySelectorAll('.leaving')).toHaveLength(0);
     box.remove();
+  });
+
+  describe('a place leaving as a copy', () => {
+    /** A shown place whose element can be animated; `arriving`: the stylesheet's coming in still runs on it. */
+    function place(arriving: { translate: string } | null = null): { box: HTMLElement; animate: ReturnType<typeof vi.fn> } {
+      const box = document.createElement('div');
+      document.body.append(box);
+      box.getBoundingClientRect = () => new DOMRect(0, 100, 375, 600);
+      const animate = vi.fn(() => ({ onfinish: null, oncancel: null }) as unknown as Animation);
+      Object.assign(box, { animate, getAnimations: () => (arriving ? [{ playState: 'running', animationName: 'hl-arrive-up' }] : []) });
+      if (arriving) box.style.translate = arriving.translate;
+      HTMLElement.prototype.animate = animate as unknown as HTMLElement['animate'];
+      return { box, animate };
+    }
+    afterEach(() => {
+      document.body.replaceChildren();
+      delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+    });
+
+    it('leaves from where it has got to when closed while still coming in', () => {
+      const { box, animate } = place({ translate: '0px 300px' });
+      leaveAfterRemoval(box, 'down', 'Help');
+      box.remove();
+      expect(document.querySelectorAll('.leaving')).toHaveLength(1);
+      expect(animate.mock.calls[0]![0]).toEqual(leavingFrames('down', '0px 300px'));
+    });
+
+    it('is not copied back into place while a finger sends it off', () => {
+      const { box } = place();
+      Object.assign(box, { getAnimations: () => [{ playState: 'running' }] });
+      leaveAfterRemoval(box, 'down', 'Help');
+      expect(document.querySelectorAll('.leaving')).toHaveLength(0);
+    });
+
+    it('takes its copy away when the same place opens again, and only that one', () => {
+      leaveAfterRemoval(place().box, 'right', 'Help');
+      leaveAfterRemoval(place().box, 'right', 'Settings');
+      expect(document.querySelectorAll('.leaving')).toHaveLength(2);
+      stopLeaving('Help');
+      expect(document.querySelectorAll('.leaving')).toHaveLength(1);
+    });
   });
 });

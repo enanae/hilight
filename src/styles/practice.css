@@ -787,7 +787,7 @@
 @media (min-width: 601px) {
   .epub-viewer.answer-hidden > .epub-scroller {
     filter: blur(6px);
-    transition: filter var(--dur-fast) ease-out;
+    transition: filter var(--dur-fast) var(--ease-arrive);
   }
 }
 

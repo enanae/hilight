@@ -7,7 +7,7 @@ import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { columnPlace, frameCloseIsMain, opensInColumn, wideScreen } from './frame/frame-place';
-import { leaveAfterRemoval } from '../../motion';
+import { leaveAfterRemoval, stopLeaving } from '../../motion';
 import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
 import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
@@ -88,6 +88,8 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
   useLayoutEffect(() => {
     const box = dialog.current!;
+    // Opened again while still leaving: only this one shows.
+    stopLeaving(title);
     const giveBack = focusReturn(box);
     const first = column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current;
     if (!fromKeyboard) first?.setAttribute('data-quiet-focus', '');
@@ -98,7 +100,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
     first?.focus({ preventScroll: true });
     return () => {
       // Goes back out the way it came (motion.css): to the right edge on a computer, down on a phone.
-      if (moves) leaveAfterRemoval(box, column || wideScreen() ? 'right' : 'down');
+      if (moves) leaveAfterRemoval(box, column || wideScreen() ? 'right' : 'down', title);
       else standInLeftAt = performance.now();
       box.close();
       if (column && columnPlace.value === title) columnPlace.value = null;
