@@ -558,6 +558,10 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   assert.ok(open, 'Open in Vocabulary at the line\'s end');
   await page.click(open.x, open.y);
   await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
+  // It goes back where the reader came from (Ane, 9 Dec): the book, not a list they never opened.
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].some((b) => b.textContent.trim() === 'Back to list')), false, 'no Back to list');
+  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed, back in the book' });
 }
 
 export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {

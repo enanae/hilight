@@ -100,5 +100,6 @@ export function PageHistory({ history, language }: { history: ShownHistory; word
 
 function openInVocabulary(word: string): void {
   closePopup();
-  openVocabularyAt(word);
+  // Opened from the word panel while reading: its page goes back to the book.
+  openVocabularyAt(word, true);
 }

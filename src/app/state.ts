@@ -763,7 +763,7 @@ effect(() => {
  * A word pointed at in the book while Vocabulary is open on a computer (story W5): the list finds it and opens its
  * sentence. A new object each time, so that pointing at the same word again finds it again.
  */
-/** `fromCard`: opened by a computer's word card (WP12): Escape from the word's page closes Vocabulary, back to the word. */
+/** `fromCard`: opened from the word panel while reading (WP12): the word's page goes "Back to the book" (button and Escape), closing Vocabulary. */
 export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; page?: boolean; fromCard?: boolean } | null>(null);
 
 /** A word next to the defined one in the same block of text. */
