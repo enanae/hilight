@@ -274,7 +274,7 @@ export async function laptopDrags(ctx) {
   await sleep(800);
 
   // 5. A frame column's edge: Settings, Sort.
-  for (const place of ['Settings', 'Sort']) {
+  for (const place of ['Settings', 'Sort words']) {
     await page.openPlace(place);
     await page.waitFor(() => document.querySelector('.frame-column[open] .panel-resizer'), { timeout: 10_000, message: `${place} with an edge` });
     await page.settled({ atLeast: 500 });
@@ -395,7 +395,7 @@ export async function phoneCards(ctx) {
   await measureDrag(ctx, page, 'phone: Practice card, swiped and held', { ...card, path: outAndBack(25, 120, 0), touch: true, follow: '.practice-card', slower: PHONE_SLOWER });
   await page.escapeOut().catch(() => page.key('Escape'));
   await sleep(600);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('Sort 6 words');
   await page.waitFor(() => document.querySelector('.sort-card:not(.under)'), { message: 'a Sort card' });

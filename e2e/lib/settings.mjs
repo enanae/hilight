@@ -1,12 +1,12 @@
 /**
  * Opening Settings (src/app/components/settings/) the way a reader does: the toolbar's More menu, then Settings,
- * then a tab in its bottom band (Reading, Study, Edits, Data) and, for a page one step in, its row.
+ * then a tab in its bottom band (Reading, Study, Language, Data) and, for a page one step in, its row.
  *
- * Older names still work: 'contents' is Reading, 'fix' is Edits, and 'try' with a tab is the page that tab became
+ * Older names still work: 'contents' is Reading, 'fix' is Language, and 'try' with a tab is the page that tab became
  * ('page' and 'taps' → Text, where the book card is; 'marks' → Levels; 'sound' → Reading).
  */
 
-const TABS = { reading: 'Reading', study: 'Study', edits: 'Edits', data: 'Data' };
+const TABS = { reading: 'Reading', study: 'Study', edits: 'Language', data: 'Data' };
 /** The pages one step in: the tab they are under and the start of the row that opens them. */
 const INNER = { text: ['reading', /^Text/], levels: ['reading', /^Levels and how they look/], privacy: ['data', /^Words you look up go to/] };
 const OLD = { contents: 'reading', fix: 'edits' };
