@@ -51,6 +51,7 @@ changes meaning.
 | Book end | "You read it on 14 days, between 4 September and 2 December." | Days with a diary sitting of this book, and the first and last of them. Left out with no sitting. |
 | Book end | The first page "Then, 4 September" and "Today" | The story's first 30 or so words, each in its level at the book's first opening (the `from` of its first change in a sitting since, a bulk mark counting as a change from Unknown) and now. Left out unless at least 5 words differ. |
 | Vocabulary, level buttons | "Words in this book, each counted once": "109 Known" | Different words in the list at that level (rule 4). |
+| Vocabulary, over the list once a level is chosen | "2,348 Known words", "In all your Spanish books" | Saved words (or phrases) at that level in the language, all books, each word once: the start page's and Practice end's count (R21 B). None on All, none in the level row, none for Unknown (the words never marked are the open book's only). |
 | Start page, words tile | "212 Learning, 1,034 Known" | Saved words per level in that language, all books, each word once. |
 | Chapter end, warm-up | "Next: El puente", a bar, and under it "Aa 64%" and, at the bar's yellow end, the middle levels' "Aa" samples and "82%" | Running words of the next chapter at Known; the second total adds the middle-level words answered right lately. |
 | Chapter end | "14 words in this chapter are still unknown." | Different words with no level in the chapter. |

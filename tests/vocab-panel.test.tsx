@@ -142,12 +142,16 @@ describe('VocabPanel with saved words', () => {
     await openPanel();
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
-    // The level wears its mark, with no count, and the search names it (GV2).
-    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Learning wordsShow all');
+    // The level's total in the language over the list, the level in its mark (R21 B, lucia-9); the search names it (GV2).
+    expect(document.querySelector('.vt-showing .vt-level-total-count')?.textContent).toBe('1 Learning word');
+    expect(document.querySelector('.vt-showing .vt-level-total-where')?.textContent).toBe('In all your Spanish books');
+    expect(document.querySelector('.vt-level-row')?.textContent).not.toMatch(/\d/);
     expect(document.querySelector('.vt-showing .level-mark')?.getAttribute('data-level')).toBe('1');
     expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search Learning words');
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
+    // Unknown has no total in the language: the words never marked are the book's only.
+    expect(document.querySelector('.vt-showing')?.textContent).toBe('Showing only Unknown wordsShow all');
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
     await waitFor(() => expect(listedWords()).toHaveLength(2));
   });
