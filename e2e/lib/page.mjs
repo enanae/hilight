@@ -67,7 +67,7 @@ export const PAGE_HELPERS = `(() => {
       const buttons = [...(scope?.querySelectorAll('button, [role="button"], input[type="checkbox"], [role^="menuitem"]') ?? [])].filter(h.visible);
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
-    popup: () => document.querySelector('.hl-popup[role="dialog"]'),
+    popup: () => document.querySelector('.hl-popup[role="dialog"]:not(.leaving)'),
     /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
     labelOf: (el) => {
       if (!el) return null;
