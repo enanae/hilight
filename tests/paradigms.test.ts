@@ -108,6 +108,19 @@ describe('the form tables of story CH8, as built', () => {
     ['pt', 'um', 'art', 'f.sg', 'uma'],
     ['de', 'der', 'art', 'art.dat.m', 'dem'],
     ['de', 'ein', 'art', 'art.gen.f', 'einer'],
+    // Korean pronouns (9 Dec) take the noun's particles; 나 + 가 is 내가.
+    ['ko', '그것', 'pron', 'object', '그것을'],
+    ['ko', '나', 'pron', 'subject', '내가'],
+    // Japanese (9 Dec): made by the class Wiktionary names; 行く is the godan verb with 行って.
+    ['ja', '食べる', 'verb', 'polite.past', '食べました'],
+    ['ja', '書く', 'verb', 'te', '書いて'],
+    ['ja', '行く', 'verb', 'plain.past', '行った'],
+    ['ja', 'する', 'verb', 'plain.not', 'しない'],
+    ['ja', '来る', 'verb', 'cmd', '来い'],
+    ['ja', '高い', 'adj', 'plain.past.not', '高くなかった'],
+    ['ja', 'いい', 'adj', 'plain.past', 'よかった'],
+    // A kanji spelling Wiktionary sends to the kana page (広い to ひろい) takes its class.
+    ['ja', '広い', 'adj', 'te', '広くて'],
   ];
 
   it.each(EXPECTED)('%s %s (%s): %s is %s', (language, word, kind, name, form) => {

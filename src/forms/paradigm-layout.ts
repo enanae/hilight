@@ -6,7 +6,7 @@
  * met in the book, so that met forms can wear their highlight and open their sentences.
  */
 import type { Paradigm } from './paradigms';
-import { articleGrid, gridCard, personRows, type CardSpec, type GridSpec, type KindGrids, type KindLayouts } from './layout-spec';
+import { articleGrid, gridCard, personRows, type CardSpec, type GridSpec, type GroupSpec, type KindGrids, type KindLayouts } from './layout-spec';
 import { MORE_GRIDS, MORE_LAYOUTS } from './more-layouts';
 
 export interface LaidCell {
@@ -99,6 +99,31 @@ function koreanGrid(title: string, columns: readonly (readonly [cell: string, he
   });
 }
 
+/** A Korean noun with its particles; a pronoun takes the same (이것은, 그것을). */
+const KOREAN_NOUN: readonly GroupSpec[] = [
+  {
+    name: 'Forms',
+    cards: [
+      {
+        title: 'With particles',
+        rows: [
+          ['topic', 'as for', 'topic'],
+          ['subject', 'subject', 'subject'],
+          ['object', 'object', 'object'],
+          ['of', 'of', 'of'],
+          ['at', 'at, to', 'at'],
+          ['in', 'in, from', 'in'],
+          ['toward', 'toward, by', 'toward'],
+          ['with', 'and, with', 'with'],
+          ['also', 'also', 'also'],
+          ['only', 'only', 'only'],
+          ['to', 'to (someone)', 'to'],
+        ],
+      },
+    ],
+  },
+];
+
 /** Korean (8 Dec 2026): verbs and adjectives by speech level and kind of sentence; nouns with their particles. */
 const KOREAN: KindLayouts = {
   verb: [
@@ -154,24 +179,73 @@ const KOREAN: KindLayouts = {
       ],
     },
   ],
-  noun: [
+  noun: KOREAN_NOUN,
+  pron: KOREAN_NOUN,
+};
+
+/** A Japanese grid: plain and polite rows, a column per tense, each said and denied (食べる, 食べない, 食べた…). */
+function japaneseGrid(title: string): CardSpec {
+  const tenses = [
+    ['now', 'now'],
+    ['not', 'not'],
+    ['past', 'past'],
+    ['past.not', 'past, not'],
+  ] as const;
+  return gridCard(title, {
+    columns: tenses.map(([, head]) => head),
+    rows: (['plain', 'polite'] as const).map((level) => [level, tenses.map(([tense]) => `${level}.${tense}`)] as const),
+  });
+}
+
+/** Japanese (9 Dec 2026): verbs and i-adjectives, plain and polite (食べます), then the other forms a reader meets. */
+const JAPANESE: KindLayouts = {
+  verb: [
+    { name: 'Plain and polite', cards: [japaneseGrid('Plain and polite')] },
     {
-      name: 'Forms',
+      name: 'Other forms',
       cards: [
         {
-          title: 'With particles',
+          title: 'Joining and asking',
           rows: [
-            ['topic', 'as for', 'topic'],
-            ['subject', 'subject', 'subject'],
-            ['object', 'object', 'object'],
-            ['of', 'of', 'of'],
-            ['at', 'at, to', 'at'],
-            ['in', 'in, from', 'in'],
-            ['toward', 'toward, by', 'toward'],
-            ['with', 'and, with', 'with'],
-            ['also', 'also', 'also'],
-            ['only', 'only', 'only'],
-            ['to', 'to (someone)', 'to'],
+            ['te', 'and, and then', 'and'],
+            ['te.not', 'without', 'without'],
+            ['want', 'want to', 'want to'],
+            ['lets', 'let’s', 'let’s'],
+            ['lets.polite', 'let’s (polite)', 'let’s, polite'],
+            ['cmd', 'do it!', 'do it!'],
+          ],
+        },
+        {
+          title: 'If and when',
+          rows: [
+            ['if', 'if', 'if'],
+            ['when', 'when, if', 'when'],
+          ],
+        },
+        {
+          title: 'Can, is done, makes do',
+          rows: [
+            ['can', 'can', 'can'],
+            ['passive', 'is done', 'is done'],
+            ['causative', 'makes or lets someone do it', 'makes do'],
+          ],
+        },
+      ],
+    },
+  ],
+  adj: [
+    { name: 'Plain and polite', cards: [japaneseGrid('Plain and polite')] },
+    {
+      name: 'Other forms',
+      cards: [
+        {
+          title: 'Other forms',
+          rows: [
+            ['te', 'and', 'and'],
+            ['if', 'if', 'if'],
+            ['when', 'when, if', 'when'],
+            ['adverb', 'in that way', 'adverb'],
+            ['noun', 'the quality', 'noun'],
           ],
         },
       ],
@@ -183,6 +257,7 @@ const KOREAN: KindLayouts = {
 const LAYOUTS: Record<string, KindLayouts> = {
   ...MORE_LAYOUTS,
   ko: KOREAN,
+  ja: JAPANESE,
   es: {
     verb: [
       {
