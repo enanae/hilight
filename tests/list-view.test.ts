@@ -72,4 +72,25 @@ describe('the list of the Vocabulary tab', () => {
     expect(view.bySentence).toBe(2);
     expect(view.counts.get(0)).toBeUndefined();
   });
+
+  it('lists the rows found by their own spelling first, the same word, then those starting with it, in any order (R21)', () => {
+    const more = [...rows, { key: 'soles', words: [{ word: 'soles', level: 1 as Level }] }, { key: 'girasol', words: [{ word: 'girasol', level: 2 as Level }] }];
+    const rank = (row: { key: string }) => (row.key === 'sol' ? 0 : row.key.startsWith('sol') ? 1 : row.key.includes('sol') ? 2 : undefined);
+    for (const order of ['recent', 'az', 'frequent'] as const) {
+      const view = listView(
+        input({
+          rows: more,
+          order,
+          levelOf: (row) => (row.key === 'soles' ? 1 : row.key === 'girasol' ? 1 : LEVELS[row.key]!),
+          matchesText: (row) => rank(row) !== undefined,
+          spellingRank: rank,
+          sentenceWords: new Set(['gritar', 'casa', 'tener']),
+        }),
+      );
+      expect(view.lead.map((r) => r.key)).toEqual(['sol', 'soles', 'girasol']);
+      expect(view.rows.slice(0, 3).map((r) => r.key)).toEqual(['sol', 'soles', 'girasol']);
+      expect(view.rows).toHaveLength(order === 'frequent' ? 5 : 6);
+      if (order === 'recent') expect(view.days!.flatMap((d) => d.items).map((r) => r.key)).not.toContain('sol');
+    }
+  });
 });

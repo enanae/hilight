@@ -1,0 +1,32 @@
+/**
+ * A search in Vocabulary lists the word typed first (R21, graham-3, daniel-4, rosa-10): the words whose own spelling
+ * matches, the same word first, then those starting with it, accents or not; then the reader's words met in sentences
+ * that hold it. The well-used reader, whose list is long enough for the difference to show.
+ */
+import assert from 'node:assert/strict';
+import { LAPTOP, openFullReader, openPlace, settle } from './lib/full-reader.mjs';
+
+export const knownDefects = {};
+
+export async function aSearchListsTheWordTypedFirst(ctx) {
+  const page = await openFullReader(ctx, LAPTOP);
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  // Typed without its accent, as graham did: "mupuesbróido" is in the book, and 70 of the reader's words share its sentences.
+  await page.evaluate(() => {
+    const input = document.querySelector('#vocab-panel .vocab-search');
+    input.focus();
+    input.value = 'mupuesbroido';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-found') || null, { message: 'the words that match', timeout: 10_000 });
+  await settle(page);
+  const shown = await page.evaluate(() => ({
+    first: document.querySelector('#vocab-panel .vb-row')?.dataset.key,
+    heading: document.querySelector('#vocab-panel .vt-found .vt-day-name')?.textContent,
+    bySentence: document.querySelector('#vocab-panel .vt-info')?.textContent,
+  }));
+  assert.equal(shown.first, 'mupuesbróido', 'the word typed is the first row');
+  assert.equal(shown.heading, 'Words that match “mupuesbroido”');
+  assert.match(shown.bySentence ?? '', /of your words are in sentences with/, 'the words met in its sentences are still listed');
+  await page.close();
+}

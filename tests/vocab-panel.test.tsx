@@ -482,6 +482,18 @@ describe('VocabPanel with a book open', () => {
     expect(document.querySelector('.vt-info')?.textContent).toBe('1 of your words is in sentences with “come”');
   });
 
+  it('lists the word typed first, then the words met in its sentences (R21, graham-3)', async () => {
+    await saveWords([{ word: 'el', level: 1 }]);
+    await openPanel();
+    await scanned();
+    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'A to Z' }));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Pérro' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro', 'el']));
+    expect(document.querySelector('.vt-found .vt-day-name')?.textContent).toBe('Words that match “Pérro”');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'abandonar' } });
+    await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent).toBe('No words in this book match “abandonar”.'));
+  });
+
   it('starts with every level when another book is opened', async () => {
     await openPanel();
     await scanned();

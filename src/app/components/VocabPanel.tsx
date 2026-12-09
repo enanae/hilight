@@ -277,6 +277,17 @@ export function VocabPanel(): JSX.Element {
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
     (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
+  // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
+  const spellingRank = (group: WordGroup): number | undefined => {
+    if (query === '' || foldedQuery === '') return undefined;
+    let best: number | undefined;
+    for (const w of [group.key, ...group.words.map((x) => x.word)]) {
+      const folded = searchFold(w, lang);
+      const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
+      if (rank !== undefined && (best === undefined || rank < best)) best = rank;
+    }
+    return best;
+  };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
@@ -303,6 +314,7 @@ export function VocabPanel(): JSX.Element {
         ),
         levelOf: levelOfGroup,
         matchesText,
+        spellingRank,
         sentenceWords,
         filter,
         order,
@@ -837,7 +849,7 @@ export function VocabPanel(): JSX.Element {
             <div class="vb-empty vt-none-marked">You have not marked any words in this book yet.</div>
           ) : groups.length === 0 ? (
             <div class="vb-empty">
-              {emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}
+              {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
               {/* A search typed under a level finds nothing there but may elsewhere (round finding): one press widens it. */}
               {query && filter !== 'all' && (
                 <button type="button" class="btn btn-secondary vb-search-all" onClick={() => refilter(() => setFilter('all'))}>
@@ -847,10 +859,22 @@ export function VocabPanel(): JSX.Element {
             </div>
           ) : (
             <>
-              {view.days ? (
-                <DayList days={view.days} limit={limit} rowProps={rowProps} dayLine={dayLine} />
+              {view.lead.length > 0 && view.lead.length < groups.length ? (
+                // Words spelled like the search, above those found in its sentences or by a note (R21).
+                <section class="vt-day vt-found" aria-label={`Words that match “${search.trim()}”`}>
+                  <h3 class="vt-day-head">
+                    <span class="vt-day-name">Words that match “{search.trim()}”</span>
+                    <span class="vt-day-count">{formatCount(view.lead.length)}</span>
+                  </h3>
+                  <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
+                </section>
               ) : (
-                <WordList groups={groups.slice(0, limit)} {...rowProps} />
+                view.lead.length > 0 && <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
+              )}
+              {view.days ? (
+                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} />
+              ) : (
+                <WordList groups={groups.slice(view.lead.length, limit)} {...rowProps} />
               )}
               {groups.length > limit && (
                 <button type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
@@ -1166,7 +1190,7 @@ function EmptyPlace({ text, hasBook }: { text: string; hasBook: boolean }): JSX.
   );
 }
 
-function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true): JSX.Element | string {
+function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true, filtered = filter !== 'all'): JSX.Element | string {
   if (inBook && scan && !scan.index) return 'Reading through the book to list its words…';
   if (inBook && total === 0) {
     return (
@@ -1184,6 +1208,8 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       ? 'Unknown words are not saved in your vocabulary list.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
+  // With a book open the list holds that book's words: a word saved from another book is not among them (R21, graham-3).
+  if (query && !filtered) return inBook ? `No words in this book match “${query}”.` : `No words match “${query}”.`;
   if (query) return `No words match “${query}” with these filters.`;
   return 'No words match the current filters.';
 }
