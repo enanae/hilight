@@ -139,6 +139,10 @@
   font: italic 400 1rem / 1.55 var(--font-book);
   color: var(--text);
 }
+/* Open in book under a session's line (R22, graham-6): a small side action, as under a sentence in Vocabulary. */
+.diary-open-line {
+  margin-top: var(--space-3);
+}
 .diary-word-rows {
   margin: 0;
   padding: 0;

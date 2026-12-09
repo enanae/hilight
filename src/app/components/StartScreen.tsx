@@ -8,7 +8,7 @@ import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { ContactButtons } from './ContactButtons';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
 import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
@@ -365,6 +365,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {howFar(book)}
             {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
+          {copyNote(book, shelf.value) && <span class="start-book-meta start-book-copy">{copyNote(book, shelf.value)}</span>}
           {placeKnown(book) && shelfStrip(book) ? (
             <span class="start-strip">
               <ChapterStrip strip={shelfStrip(book)!} lens={false} />

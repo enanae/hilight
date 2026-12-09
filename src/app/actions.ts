@@ -32,7 +32,9 @@ import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import { KNOWN, UNKNOWN, type Book, type DictionaryEntry, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
-  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, shelfIdHolding, type ShelfBook } from '../vocab/db';
+import { carriedPlace, editionOfBook, ownPlace, type CarriedPlace } from './edition-places';
+import { placeText } from './editions';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { storyProgress } from './story-range';
 import { keptPlace } from './kept-place';
@@ -73,6 +75,7 @@ import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
 import { matchingAt } from './forms-apart';
 import {
+  actionToast,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -94,7 +97,6 @@ import {
   referenceSplit,
   rememberBookLanguage,
   rememberedLanguage,
-  rememberedPosition,
   rememberPosition,
   dismissToast,
   showError,
@@ -570,6 +572,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   let keptOnShelf: (kept: boolean) => void = () => {};
   let firstOpen: AsRead | null = null;
   let openedIn: string | null = null;
+  let carried: CarriedPlace | null = null;
   try {
     if (language) rememberLanguageOnce(book, language);
     const choice = await bookLanguage(book);
@@ -583,12 +586,16 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
       if (overtaken()) return;
     }
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
+    // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
     const key = bookKey(book);
-    const remembered = key === null ? null : rememberedPosition(key);
-    const start = remembered ? null : await findStoryStart(book, lang);
+    const keptId = key === null ? null : await shelfIdHolding(key, file).catch(() => null);
+    const own = key === null ? null : await ownPlace(book, key, keptId);
+    const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
+    carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
+    const start = remembered || carried?.at ? null : await findStoryStart(book, lang);
     if (overtaken()) return;
-    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined;
-    firstOpen = remembered ? null : { language: lang, source: choice.source, tag: book.language, start };
+    at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
+    firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     await showBook(book, at);
@@ -603,9 +610,34 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
+  if (carried) sayOtherEdition(book, carried);
   if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
+}
+
+/**
+ * The book opened is another edition of one read before (R22, graham-1): say so, and whether the place from the other
+ * copy was found in it. When it was not, the chapter of the same name is offered.
+ */
+function sayOtherEdition(book: Book, carried: CarriedPlace): void {
+  const title = titleOf(book);
+  const kept = 'Each copy keeps its own place.';
+  if (carried.at) return showNotice(`Opened where you were in your other copy of ${title}.`, `This file is a different edition of the book. ${kept}`);
+  const missing = `Could not find your place from your other copy of ${title} in this edition.`;
+  const was = carried.from ? `You were in ${carried.from}.` : '';
+  const chapter = carried.chapter;
+  if (!chapter?.location) return showNotice(missing, [was, `This copy opened at its start. ${kept}`].filter(Boolean).join(' '));
+  const location = chapter.location;
+  actionToast.value = {
+    message: missing,
+    detail: `${was} In this edition it is ${chapter.label.trim()}.`.trim(),
+    label: 'Go to that chapter',
+    run: () => {
+      if (reader.book.peek() !== book) return;
+      void reader.goTo(location).then(saveReadingPosition);
+    },
+  };
 }
 
 /** Say, in the page's place, why a file did not open and what to do next (story O4). */
@@ -813,11 +845,11 @@ export async function restoreLastBook(): Promise<void> {
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
-async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : rememberedPosition(key)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
@@ -929,10 +961,27 @@ export function saveReadingPosition(): void {
   const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
   const position = kept?.place ?? reader.position();
   const progress = kept ? (kept.progress ?? null) : reader.progress.value;
-  placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset) };
-  void writePlace();
+  // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
+  const onShelf = openOnShelf.peek();
+  if (onShelf?.book === book) {
+    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset, onShelf.id) };
+    void writePlace();
+  }
   const key = bookKey(book);
-  if (key) rememberPosition(key, position);
+  if (key) rememberPosition(key, position, { edition: editionOfBook(book), ...(kept ? {} : textOnScreen()) });
+}
+
+/** The text at the top of the screen and its chapter, kept with the place to find it in another edition (R22, graham-1). */
+function textOnScreen(): { sentence?: string; chapter?: string } {
+  // Optional: the tests' stand-ins for the reader may not have them.
+  const first = reader.firstWordOnScreen?.() ?? null;
+  const chapter = reader.partLabel?.peek()?.trim() || undefined;
+  if (!first) return chapter ? { chapter } : {};
+  const range = first.ownerDocument.createRange();
+  range.setStartBefore(first);
+  range.setEndAfter(blockOf(first));
+  const sentence = placeText(range.toString()) || undefined;
+  return { ...(sentence && { sentence }), ...(chapter && { chapter }) };
 }
 
 /** The open book's place, until it is stored: a place that could not be stored is written again once there is room (R22 mats-1). */
