@@ -590,12 +590,13 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
   - On the reading page it sits just above the bottom line, over the end of the page text. The bottom line ("2 pages left in this chapter") and its ⋯ never change, hide or move.
   - Over the low word panel it sits just above the panel's top edge. The panel's own rows (word and definition, the button row that ends with the level's name, level row, ‹ Close ›) never change, so the chosen level is always named.
   - In a place it sits just above the bottom band, over the end of the scrolling page, which keeps 44 px free at its end. The band never changes height.
+  - **Undo keeps a finger's width (44 px, `--target-min`) clear of a band the reader presses again and again** (Practice's answers, Sort's band). Above such a band the line stands 44 px higher than "just above", and the page keeps that room too. A tap meant for the next answer, a little high, must never take back the last one (`footerPlace` in `Toasts.tsx`). With a stack of bands (answers over a Close row) the line sits above the top one, never between them, so its coming moves no button.
   - When there is no message, nothing is drawn.
   - 44 px high: × at the far end, a small mark for the kind (the level's "Aa" sample for a word, a drag picture for a tip, an ink "!" circle for an error, never red), the words, then Undo or "Try again" at the thumb end.
   - Why above and not inside: inside the bottom line, Undo took the exact spot of ⋯, so reaching for the menu would undo 164 marks; inside the panel it pushed out the level's name (synthesis check, 7 Dec).
   - It never floats as a card over the page. A floating card covered rows and the last line of the book (4 of 8 readers turned it down).
 
-**From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today.
+**From:** messages round A (6 Dec); shared components round, part 1 (7 Dec): the bottom line ranked 2.00 and the named Undo 1.88, against 4.88 for today. The clearance above answer bands: R22 (Hana tapped Knew it twice and undid it, PR 598) and R23 (Sam on a shaking bus, Leif's left thumb, PR 625).
 
 ---
 
