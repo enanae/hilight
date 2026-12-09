@@ -920,10 +920,15 @@ input[type='range'] {
   transform: scaleX(-1);
 }
 
+/* When the text is large (the phone's own larger text, a browser's text zoom), the pages and the › go under the name,
+   at the row's end, rather than squeeze the name to a letter a line: the name keeps room for a word or two (.toc-head).
+   The end is the list's, in either direction: the pages run left to right in themselves. */
 .toc-link {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-2) var(--space-5);
   flex: 1;
   min-width: 0;
   min-height: var(--row-h);
@@ -935,8 +940,19 @@ input[type='range'] {
   cursor: pointer;
 }
 
+/* The number and the name. Where even the name would be squeezed (a nested entry, with very large text), the number
+   goes above it, at the start. */
+.toc-head {
+  display: flex;
+  flex: 1 1 8em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-width: 0;
+}
+
 .toc-text {
-  flex: 1;
+  flex: 1 1 5em;
   min-width: 0;
 }
 
