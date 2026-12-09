@@ -300,6 +300,17 @@ describe('Backups', () => {
     expect(screen.getByRole('button', { name: 'Hide words' }).getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('shows the words added from a backup in groups, new apart from changed, each with its level (R22, stefan-3)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }, { word: 'sol', level: 2 }, { word: 'gato', level: 1 }]);
+    await recordChange('es', { kind: 'copy', savedAt: Date.UTC(2026, 11, 9, 20) }, [{ word: 'sol', level: 0 }, { word: 'casa', level: 1 }, { word: 'gato', level: 0 }], (w) => vocabulary.level('es', w));
+    render(<CopiesPlace />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show words' }));
+    const heads = [...document.querySelectorAll('.copies-change-words h4')].map((h) => h.textContent);
+    expect(heads).toEqual(['New words (2)', 'Newer level from the backup (1)']);
+    const rows = [...document.querySelectorAll('.copies-change-words li')].map((li) => li.textContent);
+    expect(rows).toEqual(['gatoLearning', 'solKnown', 'casaKnown, was Learning']);
+  });
+
   it('opens an older word list too', async () => {
     render(<CopiesPlace />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
