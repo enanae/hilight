@@ -55,14 +55,16 @@ export interface TextOffsets {
  */
 export function textOffsets(root: Node, spans: readonly Node[]): TextOffsets {
   const offsets = new Map<Node, number>();
-  const walker = root.ownerDocument!.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const wanted = new Set(spans);
+  // Elements are walked as well as text, so that a span is met where it starts. Asking each span where a text lies
+  // (compareDocumentPosition) costs as much as the span's place among its siblings: in a paragraph of 20,000 words
+  // that was seconds for one chapter (edge-files:oneHugeParagraph).
+  const walker = root.ownerDocument!.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   let before = 0;
-  let next = 0;
-  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    // A span that starts before this text, or holds it, starts at the characters counted so far.
-    while (next < spans.length && spans[next]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) offsets.set(spans[next++]!, before);
-    before += node.data.length;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeType === Node.TEXT_NODE) before += (node as Text).data.length;
+    else if (wanted.has(node)) offsets.set(node, before);
   }
-  while (next < spans.length) offsets.set(spans[next++]!, before);
+  for (const span of spans) if (!offsets.has(span)) offsets.set(span, before);
   return { total: before, of: (span) => offsets.get(span) };
 }

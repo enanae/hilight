@@ -40,6 +40,9 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
   if (!doc || !run.nodes[0]!.parentNode) return;
   // What each text node becomes: plain strings and word spans, in order.
   const pieces: (string | HTMLElement)[][] = run.nodes.map(() => []);
+  // Read once: each read of a text node's data copies its whole text, which in a paragraph of 20,000 words made this
+  // loop take seconds (edge-files:oneHugeParagraph).
+  const lengths = run.nodes.map((node) => node.length);
   let position = 0;
   let n = 0;
   for (const token of tokenizeBlock(run.text, language)) {
@@ -47,7 +50,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
     const end = position + token.text.length;
     let first = true;
     while (position < end) {
-      while (n < run.nodes.length && run.offsets[n]! + run.nodes[n]!.data.length <= position) n++;
+      while (n < run.nodes.length && run.offsets[n]! + lengths[n]! <= position) n++;
       const nodeStart = run.offsets[n];
       if (nodeStart === undefined) break;
       if (nodeStart > position) {
@@ -55,7 +58,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
         position = Math.min(end, nodeStart);
         continue;
       }
-      const sliceEnd = Math.min(end, nodeStart + run.nodes[n]!.data.length);
+      const sliceEnd = Math.min(end, nodeStart + lengths[n]!);
       const text = run.text.slice(position, sliceEnd);
       if (word) {
         const span = doc.createElement('span');

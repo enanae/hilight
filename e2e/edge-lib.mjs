@@ -27,6 +27,30 @@ export async function openApp(ctx, size = DESKTOP, { book = 'spanish', before = 
   return page;
 }
 
+/**
+ * Waits until the open book is kept in the browser (its id under the library's open-book key), which happens just
+ * after it shows. A reload before that finds no book to reopen and shows the start screen, as it should.
+ */
+export async function bookKept(page) {
+  await page.waitFor(
+    () =>
+      new Promise((resolve) => {
+        const request = indexedDB.open('hilight-library');
+        request.onerror = () => resolve(false);
+        request.onsuccess = () => {
+          const db = request.result;
+          const keys = db.transaction('books').objectStore('books').getAllKeys();
+          keys.onsuccess = () => {
+            db.close();
+            resolve(keys.result.length > 0);
+          };
+          keys.onerror = () => (db.close(), resolve(false));
+        };
+      }),
+    { message: 'the book kept in the browser' },
+  );
+}
+
 /** What has focus, as a short string: id, aria-label or class, noting a shadow root. Source text, evaluated in the page. */
 export const ACTIVE = `(() => {
   let a = document.activeElement;

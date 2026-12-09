@@ -116,12 +116,15 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
     await page.settled({ atLeast: 500 });
-    const tocRows = await page.evaluate(() => {
+    // Contents is a low sheet as tall as what it holds (guidelines Group 2, PR 416): a short book's chapters all show
+    // whole; a long book's list has room for at least five rows.
+    const toc = await page.evaluate(() => {
       const list = document.querySelector('#toc-panel .toc-list').getBoundingClientRect();
-      const row = document.querySelector('#toc-panel .toc-link').getBoundingClientRect();
-      return Math.floor(Math.min(list.bottom, innerHeight) - list.top) / row.height;
+      const rows = [...document.querySelectorAll('#toc-panel .toc-link')].map((r) => r.getBoundingClientRect());
+      const bottom = Math.min(list.bottom, innerHeight);
+      return { all: rows.length, whole: rows.filter((r) => r.top >= list.top - 1 && r.bottom <= bottom + 1).length };
     });
-    assert.ok(tocRows >= 5, `${size.name}: Contents has room for ${tocRows.toFixed(1)} rows`);
+    assert.ok(toc.whole >= Math.min(5, toc.all), `${size.name}: Contents shows ${toc.whole} of ${toc.all} rows whole`);
     await page.clickButton('Close', { within: '#footline' });
 
     await page.openPlace('Vocabulary');
