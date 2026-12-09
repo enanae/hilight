@@ -42,7 +42,9 @@ import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
-import { reader } from '../actions';
+import { openShelfBook, reader } from '../actions';
+import { useShelfBook } from './vocab/use-shelf-book';
+import type { ShelfBook } from '../../vocab/db';
 import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { canSuggestNames, suggestsNames } from '../names';
@@ -372,6 +374,11 @@ export function VocabPanel(): JSX.Element {
   const lengths = reader.sectionLengths.value;
   const story = openStory.value;
   const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, lengths && story ? storyChapters(book.toc, lengths, story) : null) : null), [book, lengths, story]);
+  // With no book open (Vocabulary from the start page), a word's page finds its sentences in the book of this language
+  // opened last on this device (R21, hana-11, priya-17); Open in book opens it.
+  const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
+  const wordBook = book ?? shelfRead?.book ?? null;
+  const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
   const dayLine = (day: string): string => {
     if (!book || !chapterOf) return '';
     const read = dayReading(sittings.value, bookIdOf(book), day);
@@ -582,6 +589,7 @@ export function VocabPanel(): JSX.Element {
 
   /** "Open in book": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
+    if (!book && shelfRead) return void readInShelfBook(shelfRead.entry, occurrence);
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
     // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
     const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
@@ -589,6 +597,15 @@ export function VocabPanel(): JSX.Element {
     void import('../back-to-place').then(({ goKeepingPlace }) =>
       goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name),
     );
+  }
+
+  /** Open in book with no book open: the book of the sentences opens, at its own place, then goes to the sentence. */
+  async function readInShelfBook(entry: ShelfBook, occurrence: Occurrence): Promise<void> {
+    if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
+    await openShelfBook(entry);
+    if (!reader.book.peek()) return;
+    const { goKeepingPlace } = await import('../back-to-place');
+    await goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), wordChapterOf?.(occurrence.sectionIndex)?.title ?? null);
   }
 
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
@@ -951,10 +968,11 @@ export function VocabPanel(): JSX.Element {
             key={entries.length > 1 ? entryGroup.key : 'word'}
             group={entryGroup}
             language={lang}
-            book={book}
+            book={wordBook}
+            findingBook={!book && shelfRead?.reading === true}
             splitting={splitting}
             note={notes.get(lang, entryGroup.key)}
-            chapterOf={chapterOf}
+            chapterOf={wordChapterOf}
             onReadThere={readThere}
             family={
               // A language without family data has no Family tab at all (story Q7).
