@@ -2,6 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/pr
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryAnswer } from '../src/dictionary/word-history';
 import { useWordHistory, WordHistory } from '../src/app/components/vocab/WordHistory';
+import { JAPANESE } from './family-fixtures';
+
+// The Japanese family file (WF6), here a small stand-in: readings, and a meaning for 学 only.
+vi.mock('../src/families/families', async (actual) => ({
+  ...(await actual<typeof import('../src/families/families')>()),
+  loadFamilies: vi.fn(async (language: string) => (language === 'ja' ? JAPANESE : null)),
+}));
 
 /** The History tab as the word page shows it: there only once the word's history is found. */
 function HistoryTab(props: { language: string; word: string; shownPartOfSpeech: string | null; onOpenWord(word: string): void }) {
@@ -58,6 +65,14 @@ describe("a word's history in its History tab (WH3, Context tab option C)", () =
     await screen.findByRole('button', { name: '勉' });
     expect(screen.getByRole('button', { name: '強' })).toBeTruthy();
     expect(document.querySelector('.vt-history-line')?.textContent).toBe('From Chinese 勉強.');
+  });
+
+  it("gives each character its reading in the word and only a meaning that fits its words, from the family file", async () => {
+    answers.set('学校', group('From Middle Chinese.', {}, ['Noun']));
+    render(<HistoryTab language="ja" word="学校" shownPartOfSpeech="noun" onOpenWord={() => {}} />);
+    await waitFor(() => expect(screen.getByRole('button', { name: /学/ }).textContent).toBe('がっ学learning'));
+    // 校 has no meaning that fits its words: none is shown, and the dictionary's first one is not looked up.
+    expect(screen.getByRole('button', { name: /校/ }).textContent).toBe('こう校');
   });
 
   it('shows nothing for a word without a history, or whose history is above another part of speech', async () => {
