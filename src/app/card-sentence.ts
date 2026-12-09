@@ -4,12 +4,18 @@
  * ("comí"), so every place a sentence can come from is searched for the word
  * and for the forms that show its level, in this order:
  *
- * 1. the section of the book open now;
- * 2. the sentences where the word or one of its forms was last looked up
- *    (src/app/encounters.ts), the newest first;
+ * 1. the sentences where the word or one of its forms was last looked up
+ *    (src/app/encounters.ts), the newest first: the sentence where the reader
+ *    met and marked the word wins (R22, Ruth);
+ * 2. the section of the book open now;
  * 3. the whole book open now, read once per book and language.
+ *
+ * None is an entry of the book's glossary or index, and a long sentence is cut
+ * to the stretch around the word (clipAroundWord), so that the card's
+ * definition and answer stay in view.
  */
 import type { Book } from '../types';
+import { clipAroundWord, isGoodExample } from '../text/examples';
 import { firstExamples } from '../vocab/book-scan';
 import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
@@ -19,7 +25,9 @@ import { exampleAround } from './sentence';
 
 /** The sentence for a card: found at once when it can be, else by reading the open book. Null when none is found. */
 export function cardSentence(word: string, language: string, signal: AbortSignal): string | null | Promise<string | null> {
-  return sectionSentence(word, language) ?? encounterSentence(word, language) ?? bookSentence(word, language, signal);
+  const clip = (sentence: string | null) => sentence && clipAroundWord(sentence, language, (key) => standsFor(key, word, language));
+  const now = encounterSentence(word, language) ?? sectionSentence(word, language);
+  return now !== null ? clip(now) : bookSentence(word, language, signal).then(clip);
 }
 
 /** A sentence with the word from the open book's shown section, or null. */
@@ -40,7 +48,8 @@ function encounterSentence(word: string, language: string): string | null {
     .map((form) => lastEncounter(language, form))
     .filter((encounter) => encounter !== null);
   encounters.sort((a, b) => b.at - a.at);
-  return encounters[0]?.sentence ?? null;
+  // One saved before R22 may be a page of the book's glossary, taken then as one sentence.
+  return encounters.find((encounter) => isGoodExample(encounter.sentence, language))?.sentence ?? null;
 }
 
 /** Per book and language: the first example sentence of each word key. */

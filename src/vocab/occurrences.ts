@@ -5,7 +5,8 @@
  * "Open in book"); and where the reader is in the book, as the same fraction.
  */
 import { tokenizeBlock } from '../text/book-text';
-import { normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
+import { clipAround } from '../text/examples';
+import { isListLike, normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
 
 export interface Occurrence {
@@ -17,8 +18,10 @@ export interface Occurrence {
   form: string;
   /** How many words with the same key come before it in its section: which of the section's word spans it is. */
   nth: number;
-  /** The whole sentence, trimmed. */
+  /** The whole sentence, trimmed; a long one cut to the stretch around the word (clipAround), with an ellipsis. */
   sentence: string;
+  /** An entry of a list, such as the book's glossary or index, not a sentence of running text (R22). */
+  inList?: true;
   /** Printed with a capital inside its sentence (not as its first word), as a name is: Rosa, where the key is rosa. */
   capital?: true;
   /** Where the sentence starts in the book's text, 0 (the start) to 1 (the end). */
@@ -105,6 +108,7 @@ function occurrencesInBlock(
   wordOf: (key: string) => string,
 ): Omit<Found, 'sectionIndex'>[] {
   const sentences = sentenceBounds(block, language);
+  const inList = isListLike(block);
   const hits: Omit<Found, 'sectionIndex'>[] = [];
   // One hit per sentence for each word looked for.
   const lastSentence = new Map<string, number>();
@@ -125,7 +129,10 @@ function occurrencesInBlock(
     const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
     const first = token.text.charAt(0);
     const capital = first !== first.toLocaleLowerCase() && /[\p{L}\p{N}]/u.test(block.slice(bound.start, start));
-    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start, ...(capital && { capital: true as const }) });
+    const whole = block.slice(bound.start, bound.end);
+    const lead = whole.length - whole.trimStart().length;
+    const sentence = clipAround(whole.trim(), start - bound.start - lead, start - bound.start - lead + token.text.length, language);
+    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence, offset: bound.start, ...(capital && { capital: true as const }), ...(inList && { inList: true as const }) });
   }
   return hits;
 }
