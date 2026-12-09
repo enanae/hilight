@@ -844,8 +844,11 @@ const SCENES = [
       await page.key('k');
       await page.waitFor(() => document.querySelector('.undo-toast .message-line-text'), { message: 'the undo toast' });
       await ctx.capture('toast-undo');
-      await page.clickButton('Undo', { within: '.toast-area', partial: true });
-      await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast)'), { message: 'the undo toast gone' });
+      // Many words: "See N" opens their list (R21 design A), whose "Undo all N" takes them back.
+      await page.clickButton('See', { within: '.toast-area', partial: true });
+      await page.waitFor(() => document.querySelector('.changed-list'), { message: 'the list of words changed' });
+      await page.clickButton('Undo all', { within: '.changed-list', partial: true });
+      await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast), .changed-list'), { message: 'the undo toast gone' });
 
       // A file that is not a book has its own screen now (story O4); an error toast comes from a backup that is not one.
       await openCopies(page);
