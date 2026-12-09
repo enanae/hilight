@@ -50,7 +50,8 @@ const rowNow = (page) =>
       rowHeight: box.height,
       // One line: every dot's middle on the row's middle.
       oneLine: tops.every((t) => Math.abs(t - (box.top + box.height / 2)) < 2),
-      lastInside: last ? last.left < box.right : true,
+      // Every card in the row, or, when even the smallest dots cannot hold them, the cards to come fading out at the row's end.
+      lastInside: last ? last.left < box.right || row.querySelector('.practice-run.ahead')?.hasAttribute('data-cut') === true : true,
       name: now?.querySelector('.practice-step')?.textContent ?? null,
       nameInsideNow: now ? now.contains(now.querySelector('.practice-dot.now')) : false,
       namesOnCard: document.querySelectorAll('.practice-card .practice-step').length,
@@ -81,7 +82,7 @@ export async function phonePracticeRowStaysOneLine(ctx) {
     if (await page.evaluate(() => document.querySelector('.practice-end-title'))) break;
     assert.ok(row.oneLine, `card ${i}: the dots stand on one line`);
     assert.ok(row.rowHeight <= 28, `card ${i}: the row is one line high (${row.rowHeight} px)`);
-    assert.ok(row.lastInside, `card ${i}: the last card's dot is in the row, not cut off`);
+    assert.ok(row.lastInside, `card ${i}: the last card's dot is in the row, or the row fades out where the cards to come go on`);
     assert.ok(STEPS.includes(row.name), `card ${i}: the dot shown now names its step (${row.name})`);
     assert.ok(row.nameInsideNow, `card ${i}: the name is beside the dot shown now`);
     assert.equal(row.namesOnCard, 0, `card ${i}: the card does not repeat the step under the word`);
