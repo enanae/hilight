@@ -101,6 +101,13 @@ describe('the form tables of story CH8, as built', () => {
     ['ru', 'она', 'pron', 'prep', 'ней'],
     ['pl', 'on', 'pron', 'dat', 'jemu'],
     ['fi', 'hän', 'pron', 'all.sg', 'hänelle'],
+    // Articles (9 Dec): the language's two articles, each one table.
+    ['es', 'el', 'art', 'f.pl', 'las'],
+    ['fr', 'le', 'art', 'm.pl', 'les'],
+    ['it', 'il', 'art', 'm.pl', 'i'],
+    ['pt', 'um', 'art', 'f.sg', 'uma'],
+    ['de', 'der', 'art', 'art.dat.m', 'dem'],
+    ['de', 'ein', 'art', 'art.gen.f', 'einer'],
   ];
 
   it.each(EXPECTED)('%s %s (%s): %s is %s', (language, word, kind, name, form) => {

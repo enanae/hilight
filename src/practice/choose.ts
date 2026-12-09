@@ -106,8 +106,8 @@ export interface Candidate {
 /** The form `printed` takes in `paradigms`: the first table whose cells hold it, of the wanted kind when one is given. */
 function answerForm(printed: string, paradigms: readonly Paradigm[], kind?: ParadigmKind): AnswerForm | null {
   const holding = paradigms
-    // A pronoun's forms are not a Choose step: "han, honom, hans" are told apart by grammar, not by meaning.
-    .filter((p) => p.kind !== 'pron')
+    // A pronoun's or an article's forms are not a Choose step: "han, honom, hans" are told apart by grammar, not meaning.
+    .filter((p) => p.kind !== 'pron' && p.kind !== 'art')
     .map((p) => ({ p, cells: [...p.cells].filter(([, form]) => form.toLowerCase() === printed).map(([cell]) => cell) }))
     .filter(({ cells }) => cells.length > 0);
   const chosen = holding.find(({ p }) => p.kind === kind) ?? (holding.length === 1 ? holding[0] : undefined);

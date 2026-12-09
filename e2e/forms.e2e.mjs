@@ -130,12 +130,17 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
   const rect = await page.wordRect('mostraba', 0, { scroll: true });
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.levelsOf('mostraba').join('') === '1', { message: 'mostraba learning' });
-  const before = await page.wordRect('mostraban', 0);
+  // Measured from mostraba, as looking a word up may scroll the page to show it above the panel: only a change in the
+  // text's own layout counts as a jump.
+  const placeOf = async () => {
+    const [word, anchor] = [await page.wordRect('mostraban', 0), await page.wordRect('mostraba', 0)];
+    return [word.x - anchor.x, word.y - anchor.y, word.width];
+  };
+  const before = await placeOf();
   // The lookup answers: mostraban takes mostrar's level, and nothing moves on the page.
   await lookUp(page, 'mostraban');
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1', { message: 'mostraban takes the level of mostrar' });
-  const after = await page.wordRect('mostraban', 0);
-  assert.deepEqual([after.x, after.y, after.width], [before.x, before.y, before.width], 'no jump in the layout');
+  assert.deepEqual(await placeOf(), before, 'no jump in the layout');
 }
 
 /**
