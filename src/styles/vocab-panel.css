@@ -49,7 +49,7 @@
   left: 4px;
   width: 2px;
   background: transparent;
-  transition: background-color var(--dur-panel) ease;
+  transition: background-color var(--dur-panel) var(--ease-arrive);
 }
 .panel-resizer:hover::after,
 .vocab-panel.resizing .panel-resizer::after {

@@ -226,7 +226,7 @@
   box-shadow: none;
 }
 .sort-card:not(.under):not(.dragging) {
-  transition: transform var(--dur-fast) ease-out;
+  transition: transform var(--dur-fast) var(--ease-arrive);
 }
 .sort-swipe-label {
   position: absolute;
@@ -604,7 +604,7 @@ button.sort-list-row:focus-visible {
   touch-action: pan-y;
 }
 .practice-card.practice-swipe:not(.dragging) {
-  transition: transform var(--dur-fast) ease-out;
+  transition: transform var(--dur-fast) var(--ease-arrive);
 }
 .practice-card.practice-swipe .sort-swipe-label {
   top: 0;
@@ -805,6 +805,8 @@ button.sort-list-row:focus-visible {
 /* The page above is dimmed a little while a card is up, so the card is what the eye finds (v3-sort-card). */
 .modal.frame-low.practice-content:has(.sort-pass)::backdrop {
   background: rgb(30 25 15 / 0.1);
+  /* Fades in as the sheet rises (motion.css 1), not there at once. */
+  animation: hl-fade-in var(--dur-panel) var(--ease-arrive);
 }
 :root[data-theme='dark'] .modal.frame-low.practice-content:has(.sort-pass)::backdrop {
   background: rgb(0 0 0 / 0.3);

@@ -13,6 +13,7 @@ import { percentText } from '../percent';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
@@ -675,7 +676,7 @@ export function VocabPanel(): JSX.Element {
               aria-label="Search"
               title="Search"
               onClick={() => {
-                listScroll.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                listScroll.current?.scrollTo({ top: 0, behavior: smoothScroll() });
                 panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus({ preventScroll: true });
               }}
             >
