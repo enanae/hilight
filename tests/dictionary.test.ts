@@ -1335,6 +1335,12 @@ describe('labels, headings and references are not definitions (first-page check,
     expect(read([he], 'Pronoun')?.definitions[0]).toMatchObject({ text: 'he; him', labels: ['chiefly Mandarin, originally gender-neutral'] });
   });
 
+  it('marks a line that had a label even when the endpoint dropped its words (assiette, "(equestrianism)")', () => {
+    const emptyLabel = '<span class="usage-label-sense"></span> <a href="/wiki/seat">seat</a>, manner of being seated';
+    const definitions = read([emptyLabel, '<a href="/wiki/plate">plate</a>'], 'Noun')?.definitions;
+    expect(definitions?.map((d) => d.qualified)).toEqual([true, undefined]);
+  });
+
   it('keeps a description in place of a gloss, but not one that heads nested senses, and no references', () => {
     const pas = '<span class="use-with-mention" about="#mwt3">The most common adverb of negation, typically translating as <a href="/wiki/not">not</a></span>';
     const heading = '<span class="use-with-mention" about="#mwt4">referring to physical place</span> <ol><li><a href="/wiki/there">there</a></li></ol>';
