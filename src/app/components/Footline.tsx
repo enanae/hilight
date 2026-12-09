@@ -170,8 +170,9 @@ export function Footline() {
     <div ref={root} id="footline" class={['footline', open && 'desk-open', paged && 'footline-paged'].filter(Boolean).join(' ')}>
       {paged && <PageButton />}
       {open && (
-        // Grows up from ⋯, which has become Close in the same spot (SP4); with the left-handed setting, at the left.
-        <nav id="desk" class={readingHand.value === 'left' ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
+        // Grows up from ⋯, which has become Close in the same spot (SP4); with the left-handed setting, at the left; in a
+        // right-to-left book at the left too, where the line puts ⋯ (R23 youssef-16: it opened at the far right).
+        <nav id="desk" class={readingHand.value === 'left' || reader.rtl.value ? 'desk tools-menu tools-menu-left' : 'desk tools-menu'} aria-label="Menu">
           {GROUPS.map((group, i) => (
             <Fragment key={group[0]!.name}>
               {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
@@ -208,7 +209,7 @@ export function Footline() {
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
         <span class={closes ? 'footline-end footline-close' : 'footline-end'} aria-hidden="true">
-          {closes ? 'Close' : <Icon name="more" class="footline-end-icon" />}
+          {closes ? <span dir="ltr">Close</span> : <Icon name="more" class="footline-end-icon" />}
         </span>
       </button>
       <AnalyserAnnouncer />
@@ -254,7 +255,7 @@ function Position() {
   const download = analyserStates.value[language.value];
   if (download?.kind === 'loading') {
     return (
-      <span class="footline-place footline-analyser">
+      <span class="footline-place footline-analyser" dir="ltr">
         {languageName(language.value)} language pack {percentText(download.progress)}
       </span>
     );
@@ -264,7 +265,7 @@ function Position() {
   if (opening.value !== null) return <span class="footline-place" />;
   const label = reader.partLabel.value;
   const story = storyProgress.value;
-  if (finishedHere()) return <span class="footline-place">Finished</span>;
+  if (finishedHere()) return <span class="footline-place" dir="ltr">Finished</span>;
   const shows = bottomBarShows.value;
   const how = howFar(shows, story);
   return (
@@ -280,7 +281,13 @@ function Position() {
           {"\u00a0·\u00a0"}
         </span>
       )}
-      {how && <span class="footline-how">{how}</span>}
+      {/* The app's own words keep their direction in a right-to-left book's line (R23 youssef-3: "page left in this
+          chapter 1"): the line follows the book, its sentences stay as they are written. */}
+      {how && (
+        <span class="footline-how" dir="ltr">
+          {how}
+        </span>
+      )}
     </span>
   );
 }
@@ -304,7 +311,7 @@ function WaitLine(): JSX.Element | null {
   const busy = reader.busy?.value === true || open !== null;
   if (!busy || open?.first === true) return null;
   return (
-    <span class="footline-wait" role="status">
+    <span class="footline-wait" role="status" dir="ltr">
       <span class="hl-loading-spinner" aria-hidden="true" />
       {open ? OPENING_STEP_SHORT[open.step] : 'Opening the chapter…'}
     </span>
@@ -380,7 +387,7 @@ function KnownShare(): JSX.Element | null {
           return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
         })}
       </span>
-      <span class="footline-known">
+      <span class="footline-known" dir="ltr">
         <bdi dir="ltr">{percentText(knownShare(coverage))}</bdi> known
       </span>
     </span>

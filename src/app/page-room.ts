@@ -54,9 +54,14 @@ export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: 
   return Math.round(Math.min(0, left - textLeft));
 }
 
-/** The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). */
+/**
+ * The open column: Contents, Vocabulary, or a place opened as a frame (Settings, Help, the Diary, Practice, Sort). Two
+ * can be open, one over the other (Help opened from Vocabulary): the widest, which the page must clear (R23 youssef-2:
+ * the page made room for Vocabulary under Help, and Help covered the starts of the Arabic lines).
+ */
 function openColumn(doc: Document): HTMLElement | null {
-  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]');
+  const open = [...doc.querySelectorAll<HTMLElement>('.toc-panel.open, .vocab-panel.open, .frame-column[open]')];
+  return open.reduce<HTMLElement | null>((widest, column) => (widest && widest.offsetWidth >= column.offsetWidth ? widest : column), null);
 }
 
 /**

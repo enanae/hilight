@@ -1,6 +1,7 @@
 // GP2 and R21 D: the How many row (5, 12, 20, All due) agrees with the start button when fewer words are waiting.
 import { describe, expect, it } from 'vitest';
 import { readPracticeSize, sizeCells, sizeCount, type PracticeSize } from '../src/practice/settings';
+import { sizeAfterTimeAway } from '../src/practice/settings';
 
 const faces = (available: number, size: PracticeSize) => {
   const { cells, chosen } = sizeCells(available, size);
@@ -52,5 +53,22 @@ describe('sizeCells with words never practised (R22 lucia-1, graham-4)', () => {
     expect(cells.map((c) => c.dimmed)).toEqual([false, false, false, true]);
     expect(chosen).toBe(20);
     expect(count).toBe(20);
+  });
+});
+
+describe('sizeAfterTimeAway (back-after-a-break round, 1A)', () => {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2026, 11, 9);
+  it('starts a round of 5 when the longest-waiting due word fell due two weeks ago or more', () => {
+    expect(sizeAfterTimeAway('all', now - 14 * day, 0, now)).toBe(5);
+    expect(sizeAfterTimeAway(20, now - 200 * day, 0, now)).toBe(5);
+  });
+  it('keeps the stored size after a shorter wait, or with nothing due', () => {
+    expect(sizeAfterTimeAway('all', now - 13 * day, 0, now)).toBe('all');
+    expect(sizeAfterTimeAway(12, null, 0, now)).toBe(12);
+  });
+  it('gives the reader their own size once they pick one after the words fell due', () => {
+    expect(sizeAfterTimeAway('all', now - 30 * day, now - 29 * day, now)).toBe('all');
+    expect(sizeAfterTimeAway('all', now - 30 * day, now - 31 * day, now)).toBe(5);
   });
 });

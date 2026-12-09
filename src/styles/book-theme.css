@@ -1262,3 +1262,50 @@
 .hl-end-kept > .icon {
   flex: none;
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.hl-end-button,
+.hl-end-small-button,
+.hl-assumed-change {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.hl-end-button.hl-end-button:not(.hl-end-primary),
+
+.hl-end-small-button.hl-end-small-button,
+
+.hl-assumed-change.hl-assumed-change,
+
+:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .hl-assumed-change.hl-assumed-change,
+  .hl-end-button.hl-end-button,
+  .hl-end-small-button.hl-end-small-button,
+  .hl-banner.hl-end-banner.hl-end-banner {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.hl-end-button.diary-undo.diary-undo {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.hl-end-card.hl-end-card {
+  border-color: transparent;
+  background-color: var(--desk);
+}

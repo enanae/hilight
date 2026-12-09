@@ -23,7 +23,7 @@ import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueAgain, dueWords, isDue, neverPractised, isReturn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { practicePhrases, sessionSize, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
+import { practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -37,8 +37,9 @@ import { reader } from '../actions';
 import { bookWords, cardSentence } from '../card-sentence';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
+import { isRightToLeft } from '../../text/script';
 import { dismissUndo, language, languageName, levels, modal, practiceSource, showWordUndo, vocabularyVersion } from '../state';
-import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { MIN_WARM_UP, inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -127,8 +128,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     void pagesAheadNow(lang).then((found) => {
       if (!live || !found) return;
       setAhead(found);
-      // The warm-up is the first choice only when the pages ahead have something to practise.
-      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length > 0) setSource((current) => (current === 'any' ? 'ahead' : current));
+      // The warm-up is the first choice only when the pages ahead have enough to practise, as at the chapter end: a new
+      // reader who marked three words was offered "Warm up with 1 word" first (first-hour walk, 9 Dec).
+      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length >= MIN_WARM_UP) setSource((current) => (current === 'any' ? 'ahead' : current));
     });
     return () => {
       live = false;
@@ -503,6 +505,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const available = shownItems.length;
   // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
   const dueShown = shownSource === 'any' ? dueCountOf(shownItems) : available;
+  // The size the start screen shows: a first round of 5 after time away, for Words due today (sizeAfterTimeAway).
+  const startSize = (chosen: Source): PracticeSize => (chosen === 'any' ? sizeAfterTimeAway(sessionSize.value, oldestDueOf(itemsOf(chosen))) : sessionSize.value);
   const tabbed = useRef(false);
   useEffect(() => {
     if (run || available === 0) return;
@@ -513,7 +517,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       if (target?.closest('input, select, textarea')) return;
       if (tabbed.current && target?.closest('button, a')) return;
       event.preventDefault();
-      start(shownSource);
+      start(shownSource, startSize(shownSource));
     };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
@@ -571,7 +575,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           due={dueShown}
           languageName={languageName(lang)}
           oldestDue={shownSource === 'any' ? oldestDueOf(shownItems) : null}
-          onStart={() => start(shownSource)}
+          onStart={() => start(shownSource, startSize(shownSource))}
           paused={paused && { ...progressOf(paused), source: paused.source as Source }}
           onResume={() => paused && resume(paused)}
         />
@@ -581,7 +585,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   } else {
     body = (
       <>
-        <SessionDots dots={dotsOf(run)} />
+        <SessionDots dots={dotsOf(run)} rtl={isRightToLeft(lang)} />
         {cardFor(item, run)}
       </>
     );

@@ -45,6 +45,32 @@ export function readPracticeSize(value: unknown): PracticeSize {
 export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESSION_SIZE_KEY)));
 effect(() => void writeStored(SESSION_SIZE_KEY, String(sessionSize.value)));
 
+/** When the reader last picked a size themselves (ms since 1970; 0 when never): see sizeAfterTimeAway. */
+const SIZE_PICKED_KEY = 'hilight-practice-size-picked';
+export const sizePickedAt = signal<number>(Number(readStored(SIZE_PICKED_KEY)) || 0);
+effect(() => void writeStored(SIZE_PICKED_KEY, String(sizePickedAt.value)));
+
+/** The reader picks a size: kept for the next sessions, and marks that they chose it now (see sizeAfterTimeAway). */
+export function pickSize(size: PracticeSize, now = Date.now()): void {
+  sessionSize.value = size;
+  sizePickedAt.value = now;
+}
+
+/** Two weeks: a due word that has waited this long means the reader has been away. */
+export const AWAY_MS = 14 * 24 * 60 * 60 * 1000;
+
+/**
+ * The size Words due today starts on (back-after-a-break round, 9 Dec, 102 simulated readers, study 1A: best average
+ * rank, no reader put it last): after time away, when the longest-waiting due word fell due two weeks ago or more, a
+ * first round of 5, not the stored size ("Start with 350 words. Right. Not today.", R22 graham-4). Nothing else changes
+ * on screen. A size the reader picks after the words fell due is theirs again, and so is the stored size once nothing
+ * has waited two weeks.
+ */
+export function sizeAfterTimeAway(stored: PracticeSize, oldestDue: number | null, pickedAt = sizePickedAt.peek(), now = Date.now()): PracticeSize {
+  if (oldestDue === null || now - oldestDue < AWAY_MS || pickedAt > oldestDue) return stored;
+  return 5;
+}
+
 /**
  * How many of `available` items a session of `size` takes: "All due" takes the `due` ones (the first of them; every
  * item when not given), a number that many, never more than there are.
