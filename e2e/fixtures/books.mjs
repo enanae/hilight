@@ -443,8 +443,11 @@ function german() {
   });
 }
 
-/** Russian and Polish, each with an adjective whose table is a wide grid (story CH8: four and three gender columns). */
-function slavic(lang, title, text) {
+/**
+ * A book of one short chapter: Russian and Polish, each with an adjective whose table is a wide grid (story CH8: four
+ * and three gender columns), and Norwegian, with a strong verb, a weak verb and a noun in its definite form.
+ */
+function oneChapterBook(lang, title, text) {
   return epub({
     id: `e2e-${lang}-0001`,
     title,
@@ -472,8 +475,9 @@ export function writeBooks(dir) {
     locked: locked(),
     pictures: pictures(),
     german: german(),
-    russian: slavic('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
-    polish: slavic('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
+    russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
+    polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
+    norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};
