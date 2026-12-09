@@ -40,7 +40,9 @@ HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz 
    final consonant, and Korean pronouns the same way; these rows are not from Wiktionary's tables. The Japanese
    file, paradigms.ja.txt.gz, takes each verb's and i-adjective's class from its Wiktionary page (godan, ichidan,
    する, 来る) and makes its forms by the usual rules; a word is kept only when the negative and past forms made
-   this way are among the forms its page lists. These tables are shared under the same licence, CC BY-SA 4.0.
+   this way are among the forms its page lists. The Turkish file, paradigms.tr.txt.gz, keeps each noun's cases,
+   possessives and third-person possessive cases by their tags, and each verb's tenses by their place in its page's
+   table (the person tags of that table are out of step). These tables are shared under the same licence, CC BY-SA 4.0.
 
 The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
 them in memory.

@@ -183,6 +183,15 @@ describe('layParadigm for more languages (story CH8)', () => {
     expect(table.groups[1]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([['and, and then', '食べて']]);
   });
 
+  it('lays a Turkish verb out by tense with its persons, and a noun by case, then with my, your, his', () => {
+    const verb = layParadigm('tr', paradigm('gelmek', 'verb', { 'pres.1s': 'geliyorum', 'past.3s': 'geldi', 'neg.past.3s': 'gelmedi', inf: 'gelmek' }), () => 0)!;
+    expect(verb.groups.map((g) => g.name)).toEqual(['Tenses', 'Not', '']);
+    expect(verb.groups[0]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([['ben', 'geliyorum']]);
+    const noun = layParadigm('tr', paradigm('ev', 'noun', { 'dat.sg': 'eve', 'poss.1s': 'evim' }), () => 0)!;
+    expect(noun.groups.map((g) => g.name)).toEqual(['Cases', 'My, your, his']);
+    expect(noun.groups[1]!.cards[0]!.cells.map((c) => [c.label, c.form])).toEqual([['my', 'evim']]);
+  });
+
   it('lays a Korean pronoun out as a noun with its particles', () => {
     expect(layParadigm('ko', paradigm('나', 'pron', { topic: '나는', subject: '내가' }), () => 0)!.groups[0]!.cards[0]!.cells.map((c) => c.form)).toEqual(['나는', '내가']);
   });
