@@ -352,11 +352,16 @@ describe('practice: three steps', () => {
     expect(screen.getByText('casa-meaning')).toBeTruthy();
   });
 
-  it('a missed card\'s dot is hollow, not green, and each card names its step under the word (FS5, FS10, SP5)', async () => {
+  it('a missed card\'s dot is hollow, not green, and the dot of the card shown now opens into its step\'s name (FS5, FS10, R21 C)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     await start();
-    expect(document.querySelector('.practice-step')!.textContent).toMatch(/Recognise|Remember|Produce/);
+    const now = document.querySelector('.practice-dots .practice-now')!;
+    expect(now.querySelector('.practice-dot.now')).toBeTruthy();
+    expect(now.querySelector('.practice-step')!.textContent).toMatch(/^(Recognise|Remember|Produce)$/);
+    // The name is in the row only: the card does not repeat it under the word, and no count is shown.
+    expect(document.querySelectorAll('.practice-step')).toHaveLength(1);
+    expect(document.querySelector('.practice-dots')!.textContent).not.toMatch(/\d/);
     expect(document.querySelector('.practice-dots-key')).toBeNull();
     await answer(false);
     expect(dots()[0]).toBe('missed:0');
