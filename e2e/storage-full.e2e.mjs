@@ -215,6 +215,18 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
     assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource') && !/could not save|QuotaExceeded|quota/i.test(e)), [], 'no uncaught errors');
     for (const word of marked.slice(0, 5)) assert.ok((await page.evaluate((w) => window.__e2e.levelsOf(w), word)).every((l) => l === '1'), `"${word}" still shows learning`);
 
+    // Settings, Data says the device is nearly full and lists what takes the room, with a way to free it (R22 mats-2).
+    // Chrome's estimate does not follow the quota set above: it reports 98% used, as a full phone's does.
+    await page.evaluate(() => (navigator.storage.estimate = async () => ({ usage: 98e6, quota: 100e6 })));
+    await openSettingsAt(page, 'data');
+    const space = await page.waitFor(() => {
+      const card = document.querySelector('.space-card');
+      return card?.querySelector('.space-warning') && card.querySelector('.space-part') ? card.textContent : null;
+    }, { message: 'the space card with its warning and parts' });
+    assert.match(space, /This phone is nearly full\. Remove something below to make room/, space);
+    assert.match(space, /Reading diary/, space);
+    await closeSettings(page);
+
     // A backup, made now, holds every change: the way out the messages point to.
     const backup = await backUp(page, ctx);
     const backedUp = new Set(backup.words.map((w) => w.word));
