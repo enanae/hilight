@@ -13,6 +13,11 @@ const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー々〆〇
 /** A line break, with any spaces or tabs around it, between two such characters. */
 const BREAK_BETWEEN = new RegExp(`(?<=[${CJK}])[ \\t]*[\\r\\n]+[ \\t]*(?=[${CJK}])`, 'gu');
 
+/** The text without its line breaks between two Chinese or Japanese characters (also for the measuring tools). */
+export function withoutCjkLineBreaks(text: string): string {
+  return text.replace(BREAK_BETWEEN, '');
+}
+
 /** Drop every line break between two Chinese or Japanese characters in the text nodes under root. Returns how many text nodes changed. */
 export function joinCjkLineBreaks(root: Document | Element): number {
   const doc = root instanceof Document ? root : root.ownerDocument;
@@ -23,7 +28,7 @@ export function joinCjkLineBreaks(root: Document | Element): number {
     if (!text.data.includes('\n') && !text.data.includes('\r')) continue;
     // Preformatted text keeps its lines.
     if (text.parentElement?.closest('pre')) continue;
-    const joined = text.data.replace(BREAK_BETWEEN, '');
+    const joined = withoutCjkLineBreaks(text.data);
     if (joined !== text.data) {
       text.data = joined;
       changed++;

@@ -31,6 +31,18 @@ describe('Thai compounds joined by the word list', () => {
     expect(tokens.find((t) => t.text === ' ')?.isWord).toBe(false);
   });
 
+  it('joins a silenced consonant to the word before it (word splitting check, 9 Dec)', () => {
+    // เขตต์แดน, an old spelling of เขตแดน "border": the browser leaves ต์ on its own.
+    const words = wordsOf('ได้เกินเขตต์แดนกรุงไทย', 'th');
+    expect(words).not.toContain('ต์');
+    expect(words.some((w) => w.endsWith('ต์'))).toBe(true);
+  });
+
+  it('saves sara am typed in two parts as the one letter (ทํา is ทำ)', () => {
+    expect(wordsOf('เขาทํางาน', 'th').join(' ')).toContain('ทำ');
+    expect(wordsOf('น้ํา', 'th')).toEqual(['น้ำ']);
+  });
+
   it('never joins across a space', () => {
     // ห้อง (room) and สมุด (notebook) as two words.
     expect(wordsOf('ห้อง สมุด', 'th')).toEqual(['ห้อง', 'สมุด']);
