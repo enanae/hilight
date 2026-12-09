@@ -1964,6 +1964,16 @@
   color: var(--text);
 }
 
+/* The word's last practice answers under its definition (R21 D, M3): a session's dots, a miss a larger ring. */
+.vt-word-dots {
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.vt-word-dots > .practice-dot.missed {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {
   margin: 2px 0 8px;

@@ -177,10 +177,12 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   );
   // The panel lists the book's words by dictionary form: each row found wears the note's mark.
   assert.ok(rows.length > 0 && rows.every((r) => r.note), `the search finds the word by its note (${JSON.stringify(rows)})`);
-  // A tap on the row opens the word (story VT4), with the note.
+  // A tap on the row opens the word (story VT4); its note is in its Note tab (R21 D).
   const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row .vb-row-btn')));
   await page.click(row.x, row.y);
-  await page.waitFor((t) => document.querySelector('#vocab-panel .vb-entry-note')?.textContent.includes(t), { message: 'the note in the word\'s entry' }, text);
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-tabs'), { message: 'the word page' });
+  await page.clickButton('Note', { within: '#vocab-panel .vt-tabs' });
+  await page.waitFor((t) => document.querySelector('#vocab-panel .note-tab-field')?.value === t, { message: 'the note in the word\'s Note tab' }, text);
   await shot(page, 'panel-word-note');
 }
 
