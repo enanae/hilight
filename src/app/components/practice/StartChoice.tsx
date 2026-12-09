@@ -35,8 +35,11 @@ interface Props {
   ahead: { title: string; scope: string; readiness: Readiness; strip?: Strip | null } | null;
   /** Whether the reader has words they often miss (R21 D): the row is offered only then. */
   missed: boolean;
-  /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
-  phrases: { saved: number; reason: string | null };
+  /**
+   * How many phrases the language has saved, how many of them the reader knew today (not practised again today), and
+   * why My phrases has nothing to practise, when chosen and empty.
+   */
+  phrases: { saved: number; knewToday?: number; reason: string | null };
   /** How many items the chosen source has now. */
   available: number;
   /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
@@ -144,9 +147,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
           ]}
         />
       )}
-      {source === 'phrases' && phrases.saved > 0 && available > 0 && (
-        <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
-      )}
+      {source === 'phrases' && phrases.saved > 0 && available > 0 && <p class="practice-note">{phrasesText(phrases.saved, available, languageName, phrases.knewToday ?? 0)}</p>}
       {source === 'any' && available > 0 && <p class="practice-note practice-due">{dueText(due, available - due, languageName, oldestDue)}</p>}
       {available > 0 && <SizeRow unit={unit} available={available} due={due} />}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
@@ -199,6 +200,23 @@ export function dueText(due: number, fresh: number, language = '', oldestDue: nu
   const dueLine = due === 0 ? `No ${kind}words are due.` : `${words(due)} ${due === 1 ? 'is' : 'are'} due.${waitedSince(due, oldestDue, now)}`;
   if (fresh === 0) return dueLine;
   return `${dueLine} ${formatCount(fresh)}${due === 0 ? '' : ' more'} you have not practised yet.`;
+}
+
+/**
+ * The line over My phrases' sizes (R23 nina-12): the language named, as the words' line names it, and when fewer can
+ * be practised than are saved, how many and why, so that the sizes greyed out above as many have a reason in view.
+ * "7 of your 16 saved French phrases can be practised now. 8 are at levels that are not practised, and you knew 1 today."
+ */
+export function phrasesText(saved: number, available: number, language = '', knewToday = 0): string {
+  const kind = language ? `${language} ` : '';
+  if (available >= saved) return saved === 1 ? `You have 1 saved ${kind}phrase.` : `You have ${formatCount(saved)} saved ${kind}phrases.`;
+  const head = `${formatCount(available)} of your ${formatCount(saved)} saved ${kind}phrases can be practised now.`;
+  const known = Math.min(knewToday, saved - available);
+  const aside = saved - available - known;
+  const atLevels = aside === 0 ? '' : `${formatCount(aside)} ${aside === 1 ? 'is at a level that is' : 'are at levels that are'} not practised`;
+  const today = known === 0 ? '' : `you knew ${formatCount(known)} today`;
+  const why = [atLevels, today].filter(Boolean).join(', and ');
+  return why ? `${head} ${why[0]!.toUpperCase()}${why.slice(1)}.` : head;
 }
 
 /** How long a due word has waited, after time away: two weeks or more ("Some have waited since 12 September."). */

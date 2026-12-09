@@ -320,6 +320,17 @@
   line-height: 1.45;
   color: var(--text-muted);
 }
+/* The reader's own note under the definitions (R23 nina-4): ink at body size, as text the reader wrote. */
+.modal-body .practice-own-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.practice-own-note-label {
+  font-weight: 600;
+}
 .practice-word-class {
   font-family: var(--font-ui);
   font-size: var(--text-sm);

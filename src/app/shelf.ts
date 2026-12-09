@@ -10,7 +10,7 @@ import { bookReading, storyEdgesOf } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from './percent';
 import { rememberedLanguage, textLengthsOf } from './state';
-import { placeShare } from './story-share';
+import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
@@ -79,6 +79,10 @@ export function shelfFinished(book: ShelfBook): boolean {
 export function shelfShare(book: ShelfBook): number | null {
   const lengths = textLengthsOf(book.id, book.sectionCount);
   const edges = storyEdgesOf(bookReading.value[book.id]);
+  // How far through the whole text, as the open book counted it by its text when the place was kept (reader.ts,
+  // textFraction), with the story's edges as they are now. The kept scroll is only a stand-in: rows the app draws
+  // between the text take room on screen, and counted by the scroll one place read 25% here and 21% in the book (R23 nina-10).
+  if (lengths && book.progress !== undefined) return storyShare(Math.min(1, Math.max(0, book.progress)), lengths, storyChars(lengths, edges));
   const share = lengths ? placeShare(lengths, book.sectionIndex, book.scrollFraction, edges) : null;
   if (share !== null) return share;
   // Kept at the last save; a book last read before the story's edges were kept has its share of the whole text.

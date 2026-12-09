@@ -4,7 +4,7 @@
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
 import { Fragment, type JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
 import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
@@ -13,7 +13,7 @@ import { backupNotes } from '../backup-settings';
 import { levelName as nameOfLevel } from './LevelMark';
 import type { Level } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { CHANGES_MESSAGE, COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
+import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
 import { formatCount } from '../format';
 import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
@@ -170,14 +170,21 @@ const SHOWN_WORDS = 60;
 
 function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
   const [plan, setPlan] = useState<UndoPlan | null>(null);
-  const [open, setOpen] = useState(false);
+  // Opened from a message about this change (R23 nina-3): its words listed, and brought into view.
+  const [open, setOpen] = useState(() => changeShown.peek() === record.id);
+  const row = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    if (changeShown.peek() !== record.id) return;
+    changeShown.value = null;
+    row.current?.scrollIntoView?.({ block: 'start' });
+  }, []);
   const ask = async () => setPlan(await planUndo(record, vocabulary));
   const undo = async () => {
     const n = await undoChange(record, vocabulary);
     sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was undone.' : `Undid the change to ${formatCount(n)} ${n === 1 ? 'word' : 'words'}.`);
   };
   return (
-    <li class="copies-change">
+    <li ref={row} class="copies-change">
       <div class="copies-change-line">
         <span class="copies-change-text">
           {changeTitle(record)}
