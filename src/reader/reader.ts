@@ -26,9 +26,10 @@ import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
-import { stopsAt, wordOnAdjacentLine } from './word-stops';
+import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
+import { showsSpread, watchScreenShape } from './screen-shape';
 import { layOutUpTo } from './late-layout';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
@@ -334,8 +335,6 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
-/** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (style.css). */
-const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-foot.ts
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
@@ -769,7 +768,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       ...(inFocus && { inFocus }),
       onPage: () => updateProgress(),
       // Wider than a phone, two pages side by side (story VR11).
-      spread: () => !(typeof matchMedia === 'function' && matchMedia(PAGED_SCREEN).matches),
+      spread: showsSpread,
     });
   }
 
@@ -1212,7 +1211,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function stopFrom(first: number, dir: 1 | -1, includeKnown: boolean): { span: HTMLElement; label: string | null } | null {
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
       const spans = partSpans(i);
-      const span = (dir === 1 ? spans : [...spans].reverse()).find((s) => stopsAt(s, includeKnown));
+      const span = stopIn(spans, dir === 1 ? 0 : spans.length - 1, dir, includeKnown);
       if (span) return { span, label: words.parts[i]?.label ?? null };
     }
     return null;
@@ -1522,21 +1521,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       }, () => scroller.getBoundingClientRect(), gestureScheme);
-      // A phone turned on its side, or a window made wider, shows two pages side by side; narrower, one (VR7, VR11).
-      const pagedScreen = typeof matchMedia === 'function' ? matchMedia(PAGED_SCREEN) : null;
-      const onScreenChange = () => pages?.measure();
-      pagedScreen?.addEventListener?.('change', onScreenChange);
-      // A section shown while the reading screen was hidden gets its pages once the screen shows.
-      const shownAgain = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
+      // pages once the screen shows.
+      const stopPagedScreen = watchScreenShape(scroller, () => pages?.measure(), () => {
         if (pages || !vertical.value) return;
         applyPages();
         (pages as VerticalPages | null)?.measure();
       });
-      shownAgain?.observe(scroller);
-      const stopPagedScreen = () => {
-        pagedScreen?.removeEventListener?.('change', onScreenChange);
-        shownAgain?.disconnect();
-      };
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),
@@ -1904,11 +1895,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (tapped) return { span: tapped, onScreen: true };
       const first = firstVisibleWord(words.spans);
       const from = first ? words.spans.indexOf(first) : 0;
-      for (let i = Math.max(0, from); i < words.spans.length; i++) {
-        const span = words.spans[i]!;
-        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
-      }
-      return null;
+      const span = stopIn(words.spans, Math.max(0, from), 1, includeKnown);
+      return span ? { span, onScreen: onScreen(span) } : null;
     },
 
     endControls(onScreen = false) {
@@ -1925,12 +1913,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       settle();
       const around = partAround(from);
       if (!around) return null;
-      const { spans, at } = around;
-      for (let i = at + dir; i >= 0 && i < spans.length; i += dir) {
-        const span = spans[i]!;
-        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
-      }
-      return null;
+      const span = stopIn(around.spans, around.at + dir, dir, includeKnown);
+      return span ? { span, onScreen: onScreen(span) } : null;
     },
 
     wordOnLine(from, dir, includeKnown = false) {
