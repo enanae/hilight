@@ -342,6 +342,15 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return [...pool.current, ...fromPhrases, ...roundMeaningsBesides(own)];
   }
 
+  /** The three phrases offered for a gap phrase's gap: its own and two other saved phrases, or null with too few. */
+  function gapChoices(id: string, target: string): { choices: string[]; right: string } | null {
+    const row = phraseStore.get(lang, id);
+    if (!row?.sentence || row.sentence === row.text || !row.sentence.includes(row.text)) return null;
+    const others = allPhrases.filter((p) => p.id !== id).map((p) => p.text);
+    const choices = threeChoices(row.text, others, target, new Set(), shownBefore(target));
+    return choices ? { choices, right: row.text } : null;
+  }
+
   /** How often the card was shown earlier in the session: a card that comes back shuffles its choices (FS11). */
   const shownBefore = (target: string) => session?.log.filter((entry) => entry.item === target).length ?? 0;
 
@@ -378,7 +387,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
     if (step === RECOGNISE) {
       const choices = meaning ? threeChoices(meaning, meaningsBesides(target), target, roundMeaningsBesides(target), shownBefore(target)) : null;
-      return choices ? { step, choices, right: meaning } : { step: REMEMBER, choices: null, right: null };
+      if (choices) return { step, choices, right: meaning };
+      // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
+      // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
+      const gap = id !== null ? gapChoices(id, target) : null;
+      return gap ? { step, choices: gap.choices, right: gap.right } : { step: REMEMBER, choices: null, right: null };
     }
     if (step === CHOOSE) {
       const found = id === null && meaning && pathOf(target).includes(CHOOSE) ? chooseCardOf(target, result) : null;
@@ -561,6 +574,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           sentence={row.sentence}
           note={row.note ?? null}
           choices={shown.choices}
+          right={shown.right}
           languageName={languageName(lang)}
           onAnswer={grade}
           onShown={answerShown}
