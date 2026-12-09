@@ -62,3 +62,18 @@ export function linePosition(rect: DOMRect, vertical: boolean): { line: number; 
 export function forwardEdge(rtl: boolean, vertical: boolean): 'left' | 'right' {
   return rtl || vertical ? 'left' : 'right';
 }
+
+/**
+ * A wheel rolled up or down over a part of the page that scrolls that way itself and has room to (the end of a
+ * vertical book, which scrolls inside its strip): the roll is that part's, not the book's.
+ */
+export function wheelScrollsInside(event: WheelEvent, scroller: HTMLElement): boolean {
+  if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return false;
+  for (const target of event.composedPath()) {
+    if (target === scroller) return false;
+    if (!(target instanceof HTMLElement) || !/auto|scroll/.test(getComputedStyle(target).overflowY)) continue;
+    const room = event.deltaY > 0 ? target.scrollHeight - target.clientHeight - target.scrollTop : target.scrollTop;
+    if (room > 1) return true;
+  }
+  return false;
+}

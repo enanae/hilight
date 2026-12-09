@@ -86,6 +86,9 @@ export async function warmUpFromAChaptersEnd(ctx) {
       await page.key('1');
       await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning shown' });
       if (i === 0) await shot(page, 'phone-03-recognise-picked');
+      // Motion round 6, study 2C: the definitions neither right nor picked step back; the right one and a wrong pick stay whole.
+      const strengths = await page.evaluate(() => [...document.querySelectorAll('.practice-choice')].map((b) => ({ kept: b.matches('.right, .wrong'), opacity: Number(getComputedStyle(b).opacity) })));
+      assert.ok(strengths.every((c) => (c.kept ? c.opacity === 1 : c.opacity < 1 && c.opacity >= 0.7)), `the others step back, readable: ${JSON.stringify(strengths)}`);
       places.push((await cardState(page)).buttons.at(-1));
       await page.key('Enter');
       if (missed === null) missed = word;

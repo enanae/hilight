@@ -332,6 +332,12 @@
 .practice-choice:disabled {
   cursor: default;
 }
+/* Once a pick is made, the definitions that were neither right nor picked step back (motion round 6, study 2C), so
+   the right one stands out at once with nothing moving. They stay readable (less faded than a greyed-out
+   button), so a reader can still compare all three; the wrong pick keeps full strength, struck through. */
+.practice-choice:disabled:not(.right, .wrong) {
+  opacity: 0.72;
+}
 /* The reader's own wrong pick (F3): struck through in the Unknown line's colour, at full strength, so it reads as
    "this was your pick, and it was wrong", not as a button that can't be pressed. */
 .practice-choice.wrong {

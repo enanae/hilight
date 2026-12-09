@@ -9,6 +9,7 @@
  * - arabicPlain.epub: Arabic with no direction set anywhere, front pages first, as real Arabic epubs are; chineseFront.epub
  *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
+ * - japaneseChapters.epub: the same in two short chapters, for the end of a vertical chapter.
  * - large.epub: a short first section, then one of about 30,000 words.
  * - chapters.epub: six chapters, long and shorter than a screen in turn,
  *   for pressing the chapter buttons again and again.
@@ -302,6 +303,27 @@ function japanese() {
   });
 }
 
+/** The Japanese book in two chapters: a vertical chapter end before the book's end. */
+function japaneseChapters() {
+  const chapter = (n, title) => `<h2>${title}</h2>\n${paragraphs(Array.from({ length: n }, () => JAPANESE).flat())}`;
+  return epub({
+    id: 'e2e-ja-0002',
+    title: '駅の地図　二章',
+    author: 'テスト',
+    lang: 'ja',
+    spineDir: 'rtl',
+    css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
+    sections: [
+      { file: 'c1.xhtml', title: '第一章', body: chapter(2, '第一章　朝の駅') },
+      { file: 'c2.xhtml', title: '第二章', body: chapter(2, '第二章　地図') },
+    ],
+    toc: [
+      { label: '第一章　朝の駅', href: 'c1.xhtml' },
+      { label: '第二章　地図', href: 'c2.xhtml' },
+    ],
+  });
+}
+
 // ─── Large ───────────────────────────────────────────────────────────
 
 /** Paragraphs repeated until the section has about `words` words. */
@@ -466,6 +488,7 @@ export function writeBooks(dir) {
     arabic: arabic(),
     arabicPlain: arabicPlain(),
     japanese: japanese(),
+    japaneseChapters: japaneseChapters(),
     chinese: chinese(),
     chineseVertical: chineseVertical(),
     chineseFront: chineseFront(),

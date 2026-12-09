@@ -48,18 +48,23 @@ export function motionEase(name: Easing): string {
   return token(name) || FALLBACK_EASE[name];
 }
 
-/** Where something goes when it leaves: back down to the bottom of the screen, or out to the right edge. */
-export type LeaveWay = 'down' | 'right';
+/**
+ * Where something goes when it leaves: back down to the bottom of the screen, out to the right edge, or, for a small
+ * card that rose a little from its button (the Text card on a laptop), sinking back towards it as it fades.
+ */
+export type LeaveWay = 'down' | 'right' | 'sink';
 
 /** The keyframes for leaving `way`, from `from` (a translate: where a place still coming in has got to). */
 export function leavingFrames(way: LeaveWay, from = '0 0'): Keyframe[] {
+  // The way the card rose (hl-rise, motion.css), backwards.
+  if (way === 'sink') return [{ translate: from, opacity: 1 }, { translate: '0 16px', opacity: 0 }];
   // Past a laptop card's 12 px margin and its shadow (laptop-layers.css), so that no edge of it shows at the end.
   const off = way === 'down' ? '0 100%' : 'calc(100% + 24px) 0';
   return [{ translate: from }, { translate: off }];
 }
 
-/** The copies on their way out, by the place they are of: one opened again takes its copy away (stopLeaving). */
-const leavingCopies = new Map<string, HTMLElement>();
+/** The copies on their way out, with their backdrops, by the place they are of: one opened again takes them away (stopLeaving). */
+const leavingCopies = new Map<string, HTMLElement[]>();
 
 /**
  * Lets `element` be seen leaving `way` after the app has taken it away (a place that Preact removes on closing):
@@ -90,12 +95,16 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
   // Read before the copy is in the page, while the place's layout is as it was drawn: read after, every box's scroll
   // made the browser lay out the copy too, in a long frame that ate the start of the leave (edge paths, motion 2).
   const scrolls = scrollsOf(element);
+  // A modal dialog's dimmed backdrop goes with it: the copy is not in the top layer, so it has none of its own.
+  const dim = leavingBackdrop(element);
   parent.insertBefore(copy, element.nextSibling);
+  if (dim) parent.insertBefore(dim, copy);
+  const leaving = dim ? [dim, copy] : [copy];
   stopLeaving(place);
-  leavingCopies.set(place, copy);
+  leavingCopies.set(place, leaving);
   const remove = () => {
-    copy.remove();
-    if (leavingCopies.get(place) === copy) leavingCopies.delete(place);
+    leaving.forEach((box) => box.remove());
+    if (leavingCopies.get(place) === leaving) leavingCopies.delete(place);
   };
   // The first frame draws the page without the place, which can take a slow phone a quarter of a second: the copy is
   // scrolled in it and drawn at rest, and the leave starts with the next frame, so that all of it is seen.
@@ -103,7 +112,9 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
     keepScroll(copy, scrolls);
     requestAnimationFrame(() => {
       if (!copy.isConnected) return;
-      const out = copy.animate(leavingFrames(way, from), { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' });
+      const timing: KeyframeAnimationOptions = { duration: motionMs('--dur-leave'), easing: motionEase('--ease-leave'), fill: 'forwards' };
+      dim?.animate([{ opacity: dim.style.opacity }, { opacity: 0 }], timing);
+      const out = copy.animate(leavingFrames(way, from), timing);
       out.onfinish = remove;
       out.oncancel = remove;
     });
@@ -112,8 +123,26 @@ export function leaveAfterRemoval(element: HTMLElement, way: LeaveWay, place: st
 
 /** A place opened again while its copy is still leaving: the copy goes at once, so that only one of it shows. */
 export function stopLeaving(place: string): void {
-  leavingCopies.get(place)?.remove();
+  leavingCopies.get(place)?.forEach((box) => box.remove());
   leavingCopies.delete(place);
+}
+
+/**
+ * A stand-in for the dimmed backdrop of `element`, a modal dialog (Sort's low sheet dims the page above it), drawn
+ * as it is now, to fade out under the leaving copy; null for anything that is not modal or dims nothing.
+ */
+function leavingBackdrop(element: HTMLElement): HTMLElement | null {
+  if (!element.matches(':modal')) return null;
+  const backdrop = getComputedStyle(element, '::backdrop');
+  const colour = backdrop.backgroundColor;
+  // Not drawn at all: transparent, or any colour with nothing of it ("rgba(0, 0, 0, 0)").
+  if (!colour || /,\s*0\)$/.test(colour)) return null;
+  const dim = document.createElement('div');
+  dim.className = 'leaving-backdrop';
+  dim.setAttribute('aria-hidden', 'true');
+  dim.style.background = colour;
+  dim.style.opacity = backdrop.opacity || '1';
+  return dim;
 }
 
 /** How far `element` is from its place now (its translate, partway in), or undefined where it is in place. */

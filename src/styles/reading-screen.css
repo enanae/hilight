@@ -981,19 +981,21 @@
   margin-top: auto;
   justify-content: center;
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   font-size: var(--text-base);
 }
 .here-translate {
   margin-top: auto;
   align-self: flex-start;
-  height: 40px;
+  min-height: 40px;
 }
+/* A button's height is its least: with the phone's own larger text its words take two lines and it grows, rather than
+   run out of it. So for every button with words in it. */
 .here-translate,
 .panel-button {
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 2px 12px;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
@@ -1004,7 +1006,7 @@
   cursor: pointer;
 }
 .panel-button {
-  height: 36px;
+  min-height: 36px;
 }
 .here-note {
   margin: 0 0 8px;
@@ -1475,7 +1477,7 @@
 }
 /* Close drawn as a button between the arrows, as the arrows are (round E, CF4, CF12): a secondary button. */
 .panel-nav-close {
-  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -1944,14 +1946,18 @@
    instead, inside the same 36 px. */
 .word-panel-low-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 0 4px;
 }
+/* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
+   leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
 .word-panel-low-actions > .panel-button {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
+  max-width: max-content;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 2px 14px;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
@@ -2475,7 +2481,7 @@
 /* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
 .phrase-low-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 8px;
 }

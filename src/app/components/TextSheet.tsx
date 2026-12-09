@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
+import { leaveAfterRemoval, stopLeaving } from '../../motion';
 import { chooseDirection, directionOf, type Direction } from '../book-direction';
 import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
@@ -20,16 +21,35 @@ import { useBackCloses } from '../back-closes';
  * CF10) or Close closes it; focus inside it goes back to the footline.
  */
 export function TextSheet() {
-  const open = textSheetOpen.value;
-  const sheet = useRef<HTMLDivElement>(null);
-  // On screen whole, or scrolling inside it: never starting left of the window or above it.
-  useLayoutEffect(() => (open ? keepInView(sheet.current) : undefined), [open]);
   useEffect(() => () => void (textSheetOpen.value = false), []);
+  // Drawn while open only: it leaves as a copy when it closes (motion.ts), as a place does, and its live size readout
+  // is a status that would be found on the page otherwise.
+  return textSheetOpen.value ? <OpenTextSheet /> : null;
+}
+
+/** On a computer Text is a small card above the footline's end (panel-frame.css); on a phone a sheet at the bottom. */
+const CARD_QUERY = '(min-width: 600px) and (min-height: 500.02px)';
+/** The sheet's name for its copy on the way out (motion.ts). */
+const TEXT = 'Text';
+
+function OpenTextSheet() {
+  const sheet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = sheet.current!;
+    // Opened again while still leaving: only this one shows.
+    stopLeaving(TEXT);
+    // On screen whole, or scrolling inside it: never starting left of the window or above it.
+    const stopKeeping = keepInView(box);
+    return () => {
+      stopKeeping();
+      // Goes back the way it came (motion.css): down on a phone, sinking into the footline as it fades on a computer.
+      leaveAfterRemoval(box, window.matchMedia?.(CARD_QUERY).matches ? 'sink' : 'down', TEXT);
+    };
+  }, []);
   // Swipe down and the phone's back close it too (CF7, CF8).
-  useSwipeDownToClose(sheet, closeTextSheet, open);
-  useBackCloses(open, closeTextSheet);
+  useSwipeDownToClose(sheet, closeTextSheet);
+  useBackCloses(true, closeTextSheet);
   useEffect(() => {
-    if (!open) return;
     // Opened from the keyboard, the sheet's first control takes focus; opened by a pointer, the page keeps it.
     if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true });
     const close = closeTextSheet;
@@ -50,34 +70,29 @@ export function TextSheet() {
       document.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [open]);
+  }, []);
   return (
-    <div ref={sheet} id="text-sheet" class={open ? 'text-sheet frame-sheet frame-footline-closes open' : 'text-sheet frame-sheet frame-footline-closes'} role="group" aria-labelledby="text-sheet-title">
-      {/* Rendered while open only: its live size readout is a status that would be found on the page otherwise. */}
-      {open && (
-        <>
-          <FrameHandle />
-          <div class="frame-head">
-            <h2 id="text-sheet-title" class="frame-title sheet-title">
-              Text
-            </h2>
-          </div>
-          <div class="frame-body text-sheet-body">
-            <DirectionChoice />
-            <TextSizeChoice />
-            <ColourChoice />
-            <SpacingChoice />
-            <p class="text-sheet-more">
-              <span>More page settings</span>
-              <button type="button" class="btn btn-secondary" onClick={openPageSettings}>
-                Settings ›
-              </button>
-            </p>
-          </div>
-          {/* On a phone it covers the footline and closes from where ⋯ was (CF6); on a computer the footline's Close does. */}
-          <FrameLastRow onClose={closeTextSheet} closeName="Close Text" />
-        </>
-      )}
+    <div ref={sheet} id="text-sheet" class="text-sheet frame-sheet frame-footline-closes open" role="group" aria-labelledby="text-sheet-title">
+      <FrameHandle />
+      <div class="frame-head">
+        <h2 id="text-sheet-title" class="frame-title sheet-title">
+          Text
+        </h2>
+      </div>
+      <div class="frame-body text-sheet-body">
+        <DirectionChoice />
+        <TextSizeChoice />
+        <ColourChoice />
+        <SpacingChoice />
+        <p class="text-sheet-more">
+          <span>More page settings</span>
+          <button type="button" class="btn btn-secondary" onClick={openPageSettings}>
+            Settings ›
+          </button>
+        </p>
+      </div>
+      {/* On a phone it covers the footline and closes from where ⋯ was (CF6); on a computer the footline's Close does. */}
+      <FrameLastRow onClose={closeTextSheet} closeName="Close Text" />
     </div>
   );
 }
