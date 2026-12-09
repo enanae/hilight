@@ -78,11 +78,20 @@ export function cleanBackupBooks(value: unknown, isLanguage: (code: unknown) => 
   });
 }
 
-/** Put the books on the shelf after those already there (see addShelfBooks); how many were added. */
-export async function restoreBackupBooks(books: readonly BackupBook[]): Promise<number> {
+/**
+ * Put the books on the shelf after those already there (see addShelfBooks): how many were added, and the books of the
+ * file that are not on the shelf after it, as the shelf keeps the files of SHELF_MAX books only (R22 mats-3). Their
+ * words are restored all the same (words belong to a language, not to a book); their places are kept by the caller.
+ */
+export async function restoreBackupBooks(books: readonly BackupBook[]): Promise<{ added: number; left: ShelfBook[] }> {
   const withBytes = books.flatMap(({ data, ...entry }) => {
     const bytes = fromBase64(data);
     return bytes ? [{ ...entry, bytes: bytes.buffer as ArrayBuffer }] : [];
   });
-  return withBytes.length > 0 ? addShelfBooks(withBytes) : 0;
+  if (withBytes.length === 0) return { added: 0, left: [] };
+  const added = await addShelfBooks(withBytes);
+  const onShelf = new Set((await shelfBooks()).map((b) => b.id));
+  const seen = new Set<string>();
+  const left = withBytes.filter((b) => !onShelf.has(b.id) && !seen.has(b.id) && seen.add(b.id)).map(({ bytes: _, ...entry }) => entry);
+  return { added, left };
 }

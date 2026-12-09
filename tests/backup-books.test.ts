@@ -77,6 +77,21 @@ describe('a backup with books', () => {
     expect((await shelfBooks()).length).toBe(SHELF_MAX);
   });
 
+  it('from a file of 13 books, puts back 6, names the other 7 and why, and keeps their places (R22 mats-3)', async () => {
+    const file = (await movingFile()) as { books?: unknown[] };
+    file.books = Array.from({ length: 13 }, (_, i) => ({ ...entry(`b${i}`), sectionIndex: i, openedAt: 1000 - i, data: toBase64(new TextEncoder().encode(`epub ${i}`)) }));
+
+    const summary = await restoreBackup(file);
+    expect(summary.books).toBe(SHELF_MAX);
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['b0', 'b1', 'b2', 'b3', 'b4', 'b5']);
+    expect(summary.booksLeft).toEqual(['Title b6', 'Title b7', 'Title b8', 'Title b9', 'Title b10', 'Title b11', 'Title b12']);
+    expect(describeRestore(summary)).toContain(
+      '7 books were not put back, because HiLight keeps only 6 books on a device: “Title b6”, “Title b7”, “Title b8” and 4 more. Your words and your place in them are kept: open their files again to read them.',
+    );
+    const { rememberedPosition } = await import('../src/app/state');
+    expect(rememberedPosition('b12')).toEqual({ sectionIndex: 12, scrollFraction: 0.5 });
+  });
+
   it('drops malformed books and books in a language HiLight does not have', () => {
     const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])) };
     expect(cleanBackupBooks([good, { ...good, language: 'xx' }, { ...good, data: '' }, { ...good, scrollFraction: 2 }, null, 'a'], isLanguage)).toEqual([good]);

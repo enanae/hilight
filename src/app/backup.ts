@@ -13,7 +13,7 @@ import { BOOK_READING_KEY, cleanBookReading, mergeBookReading } from './book-rea
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
-import { getAllWords } from '../vocab/db';
+import { SHELF_MAX, getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { withWordKeys } from '../vocab/same-word';
@@ -139,6 +139,8 @@ export interface RestoreSummary {
   lookups: number;
   /** Books put on the shelf from the file; absent counts as none. */
   books?: number;
+  /** The titles of the file's books not put on the shelf, which keeps SHELF_MAX books only; absent counts as none. */
+  booksLeft?: string[];
   /** Practice records taken from the file (those of words in phrases included). */
   practice: number;
   corrections: number;
@@ -731,7 +733,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
     practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)),
-    books: await restoreBackupBooks(cleanBackupBooks(data.books, isLanguage)),
+    ...(await restoreShelf(cleanBackupBooks(data.books, isLanguage))),
     corrections: 0,
     settings: 0,
     reload: false,
@@ -761,6 +763,21 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
 }
 
 /**
+ * The file's books on the shelf, as many as it keeps (SHELF_MAX). The others are named in the message (R22 mats-3), and
+ * their places kept with the other books' places, so that opening the file again goes on where the reader was.
+ */
+async function restoreShelf(books: BackupBook[]): Promise<Pick<RestoreSummary, 'books' | 'booksLeft'>> {
+  const { added, left } = await restoreBackupBooks(books);
+  if (left.length === 0) return { books: added };
+  const places = left.map((b) => ({ book: b.id.replace(/\n\d+$/, ''), sectionIndex: b.sectionIndex, scrollFraction: b.scrollFraction }));
+  const known = new Set((cleanBookPositions(readJson(BOOK_POSITIONS_KEY)) ?? []).map((e) => e.book));
+  // A place this device has already for the book (read here since) stays.
+  const missing = places.filter((p) => !known.has(p.book));
+  if (missing.length > 0) mergeBookPositions(missing);
+  return { books: added, booksLeft: left.map((b) => b.title || b.name) };
+}
+
+/**
  * A backup from before the Unknown level could be "No mark" holds the old switch ('off') and a configuration
  * that still underlines unknown words (or none): after restoring, unknown words must look as they did. A
  * backup from this version agrees with itself and is left as it is; one with the switch on and no
@@ -772,6 +789,19 @@ function restoreUnknownMark(given: Record<string, unknown>): void {
   if (mark === 'off') levels.value = migrateUnderlineSwitch(levels.value, 'off');
   else if (validLevels(given.levels) === null) levels.value = withUnknownMark(levels.value, true);
   writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off');
+}
+
+/**
+ * The books of the file not put back (R22 mats-3): which, why, and that their words and places are kept. " 7 books were
+ * not put back, as HiLight keeps 6 books on a device: Niebla, Marianela, Pepita Jiménez and 4 more. Their words and your
+ * places in them are kept: open their files again to read them."
+ */
+function booksLeftText(left: readonly string[] | undefined): string {
+  if (!left || left.length === 0) return '';
+  const named = left.length <= 3 ? left.map((t) => `“${t}”`) : [...left.slice(0, 3).map((t) => `“${t}”`), `${formatCount(left.length - 3)} more`];
+  const list = named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
+  const books = left.length === 1 ? '1 book was' : `${formatCount(left.length)} books were`;
+  return ` ${books} not put back, because HiLight keeps only ${SHELF_MAX} books on a device: ${list}. Your words and your place in ${left.length === 1 ? 'it are' : 'them are'} kept: open ${left.length === 1 ? 'its file' : 'their files'} again to read ${left.length === 1 ? 'it' : 'them'}.`;
 }
 
 /** The notice for a finished restore. */
@@ -790,7 +820,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
-  const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
+  const skipped = (summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '') + booksLeftText(summary.booksLeft);
   if (parts.length === 0) return `Nothing new to add from this backup.${summary.kept ? ` ${plural(summary.kept, 'word')} you changed here since stay as they are.` : ''}${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
