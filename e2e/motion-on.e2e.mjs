@@ -230,7 +230,10 @@ export async function laptopTheBookMovesWithThePlace(ctx) {
   }
 }
 
-/** A chapter turned from the button above the text: the text turns in, and the button stays under the finger. */
+/**
+ * A chapter turned from the button above the text: its title arrives (motion round 3 done wide: the film title card)
+ * while the text itself stays still, and the button stays under the finger.
+ */
 export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
   const page = await openBook(ctx, PHONE, ctx.books.spanish);
   const next = await page.waitFor(() => {
@@ -243,14 +246,17 @@ export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
       const root = window.__e2e.root();
       const button = root.querySelector('.hl-start-next:not([hidden])');
       const r = button?.getBoundingClientRect();
-      const turning = [root.querySelector('.book-content'), window.__e2e.scroller()].some((el) => el.getAnimations().length > 0);
-      return { at: r ? [Math.round(r.left), Math.round(r.top)] : null, turning };
+      const content = root.querySelector('.book-content');
+      const title = [...content.querySelectorAll('h1, h2, h3, h4')].some((el) => el.getAnimations().length > 0);
+      const textMoves = [content, window.__e2e.scroller()].some((el) => el.getAnimations().length > 0);
+      return { at: r ? [Math.round(r.left), Math.round(r.top)] : null, title, textMoves };
     },
     () => page.click(next.x, next.y),
   );
   const places = new Set(frames.filter((f) => f.at).map((f) => f.at.join(',')));
   assert.deepEqual([...places], [`${Math.round(next.left)},${Math.round(next.top)}`], 'Next chapter stays where it was pressed on every frame');
-  assert.ok(frames.some((f) => f.turning), 'the next chapter turns in');
+  assert.ok(frames.some((f) => f.title), 'the next chapter\'s title arrives');
+  assert.ok(!frames.some((f) => f.textMoves), 'the text itself does not move');
 }
 
 /**

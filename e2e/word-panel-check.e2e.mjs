@@ -49,7 +49,8 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
   }
   const short = [tops.Stufe, tops.Schwester, tops.mir];
   assert.equal(new Set(short).size, 1, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
-  assert.ok(812 - short[0] <= 230, `a one-line definition's panel is no taller than 230 px: ${812 - short[0]}`);
+  // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
+  assert.ok(812 - short[0] <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - short[0]}`);
   assert.ok(short[0] - tops.gerne > 0 && short[0] - tops.gerne <= 30, `a longer definition grows it by a line at most: ${JSON.stringify(tops)}`);
 }
 

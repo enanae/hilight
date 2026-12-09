@@ -116,6 +116,10 @@
   --dur-trail: 0.45s;
   /* A word just marked is struck down and springs back over this (motion round 1: the typewriter strike). */
   --dur-knock: 0.2s;
+  /* A sign meant to be noticed in the book: a new chapter's title arriving, the ribbon at a place come back to (motion
+     round 3 done wide, 9 Dec: Ane found the 0.2 s chapter turn too quick to notice). Never waited on: the text is there
+     at once and readable throughout. */
+  --dur-notice: 0.8s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
@@ -220,6 +224,8 @@
   /* The learning word's tint, also behind --learning text. */
   --learning: #e0b040;
   --learning-bg: #584518;
+  /* The ribbon at a place the reader comes back to (place-mark.ts): a deep red, solid at night too. */
+  --ribbon: #c0574c;
   --known: #5cc497;
   --known-on-chosen: #2f7a55; /* Known inside a chosen cell (the light warm cell at night): the warm-up bar, GT1. */
   --known-bg: rgba(92, 196, 151, 0.12);
@@ -317,6 +323,7 @@
   --unknown-bg: rgba(124, 92, 214, 0.1);
   --learning: #865c00;
   --learning-bg: #fbe3a0;
+  --ribbon: #b0453c;
   --known: #27714e;
   --known-on-chosen: #7fd1a8; /* Known inside a chosen (ink) cell: the warm-up bar, GT1. */
   --known-bg: rgba(47, 138, 95, 0.1);
@@ -407,6 +414,7 @@
   --unknown-bg: rgba(125, 95, 184, 0.1);
   --learning: #76510f;
   --learning-bg: #e8cf8a;
+  --ribbon: #a4473a;
   --known: #41643d;
   --known-on-chosen: #7fd1a8;
   --known-bg: rgba(79, 122, 74, 0.1);

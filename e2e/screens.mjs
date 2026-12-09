@@ -24,6 +24,8 @@
  * --css              a style sheet laid over the app's own, after it loads: for trying out a look on the real screens
  * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
  *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
+ * --reach            beside the pictures, reach.json: every control a reader can press and its box (e2e/lib/reach.mjs),
+ *                     for tools/reach-report.mjs
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --text-size        the book's text size (12 to 32), stored before the app loads
@@ -48,6 +50,7 @@ import { writeFullBook } from './fixtures/full-book.mjs';
 import { closeAll, mainScroller, PLACES, scrollBy } from './lib/full-reader.mjs';
 import { BOTH, CATALOG, catalogFileName } from './screens-catalog.mjs';
 import { fitProblems } from './lib/fit.mjs';
+import { controlsOnPage } from './lib/reach.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -81,6 +84,7 @@ function parseArgs(argv) {
     else if (arg === '--top-blur') options.topBlur = true;
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--fit') options.fit = true;
+    else if (arg === '--reach') options.reach = true;
     else if (arg === '--text-size') options.textSize = Number(value());
     else if (arg === '--text-zoom') options.textZoom = Number(value());
     else if (arg === '--css') options.css = readFileSync(resolve(value()), 'utf8');
@@ -1765,6 +1769,7 @@ async function main() {
     rmSync(options.out, { recursive: true, force: true });
     const results = [];
     const fitFound = [];
+    const reachFound = [];
     let liveRequests = 0;
     const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
 
@@ -1866,6 +1871,7 @@ async function main() {
             const file = fileName(key, part);
             await page.screenshot(join(dir, file), { clip });
             if (options.fit) for (const problem of await fitProblems(page).catch(() => [])) fitFound.push({ size, file, ...problem });
+            if (options.reach) reachFound.push({ size, file, ...(await controlsOnPage(page).catch(() => ({ controls: [] }))) });
             if (options.styles) writeFileSync(join(dir, file.replace(/\.png$/, '.styles.json')), JSON.stringify(await page.evaluate(computedStyles)));
             if (still && !(await page.evaluate(still))) {
               rmSync(join(dir, file), { force: true });
@@ -1943,6 +1949,7 @@ async function main() {
     const total = `${Math.round((Date.now() - started) / 1000)} s`;
     writeIndex(options, results, total, liveRequests);
     if (options.fit) writeFileSync(join(options.out, 'fit.json'), JSON.stringify(fitFound, null, 1));
+    if (options.reach) writeFileSync(join(options.out, 'reach.json'), JSON.stringify(reachFound, null, 1));
     const count = results.filter((r) => r.file).length;
     const skipped = results.filter((r) => r.skipped).length;
     console.log(`${count} screenshots, ${skipped} states skipped, in ${total}${options.live ? `; ${liveRequests} Wiktionary requests` : ''}.`);

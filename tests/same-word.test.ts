@@ -24,6 +24,13 @@ describe('word keys', () => {
 });
 
 describe('joining the two spellings', () => {
+  it('keeps the kept spelling’s practice schedule with every spelling’s answers, the last eight', async () => {
+    const { joinedRecord } = await import('../src/app/join-words');
+    expect(joinedRecord({ box: 3, due: 9, answers: 'rr' }, [{ box: 1, due: 2, answers: 'mm' }])).toEqual({ box: 3, due: 9, answers: 'mmrr' });
+    expect(joinedRecord({ box: 3, due: 9 }, [{ box: 1, due: 2 }])).toEqual({ box: 3, due: 9 });
+    expect(joinedRecord({ box: 3, due: 9, answers: 'rrrrrr' }, [{ box: 1, due: 2, answers: 'mmmm' }]).answers).toBe('mmrrrrrr');
+  });
+
   it('keeps the level the reader set last', () => {
     const joins = wordJoins([{ word: "don't", level: 1, changed: 100 }, { word: 'don’t', level: 3, changed: 200 }, { word: 'chat', level: 2 }], 'en', rank);
     expect(joins).toEqual([{ word: "don't", from: ['don’t'], row: { word: "don't", level: 3, changed: 200 }, keptFrom: 'don’t' }]);
@@ -126,12 +133,24 @@ describe('in the app', () => {
       { language: 'ar', word: 'كتب', level: 4, changed: 1000 },
       { language: 'ar', word: 'الدَّرْسَ', level: 1 },
     ]);
+    const { notes } = await import('../src/notes/notes');
+    const { records, saveRecord } = await import('../src/practice/store');
+    await notes.set('ar', 'كَتَبَ', 'he wrote');
+    await notes.set('ar', 'كتب', 'books, too');
+    saveRecord('ar', 'كَتَبَ', { box: 2, due: 50, answers: 'rr' });
+    saveRecord('ar', 'كتب', { box: 4, due: 90, answers: 'mrm' });
+    const practiceBefore = records('ar');
     settleFormTable('ar');
     expect(await joinSameWords('ar')).toBe(1);
     expect(vocabulary.saved('ar').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
       { word: 'الدرس', level: 1 },
       { word: 'كتب', level: 2 },
     ]);
+    // Notes and the history of answers of both spellings are kept; the schedule is the kept level's spelling's.
+    expect(notes.get('ar', 'كتب')).toContain('he wrote');
+    expect(notes.get('ar', 'كتب')).toContain('books, too');
+    expect(records('ar')['كتب']).toEqual({ box: 2, due: 50, answers: 'mrmrr' });
+    expect(records('ar')['كَتَبَ']).toBeUndefined();
     expect(shownForm('ar', 'كتب')).toBe('كَتَبَ');
     expect(shownForm('ar', 'الدرس')).toBe('الدَّرْسَ');
     expect(placedMessage.value?.message).toBe('Joined 1 Arabic word written with different vowel marks (“كتب”)');
@@ -143,6 +162,7 @@ describe('in the app', () => {
     ].sort((a, b) => a.word.localeCompare(b.word)));
     expect(vocabulary.changedAt('ar', 'كتب')).toBe(1000);
     expect(shownForm('ar', 'كتب')).toBe('كتب');
+    expect(records('ar')).toEqual(practiceBefore);
   });
 
   it('runs again for a language joined by the apostrophe rule only, and never twice for one version', async () => {
