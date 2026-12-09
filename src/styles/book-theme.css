@@ -1289,3 +1289,16 @@
 .hl-forms-apart.hl-request-done > .placed-message > .hl-end-small-button {
   margin-top: var(--space-3);
 }
+
+/* "Kept on this iPhone" with a tick, under what was marked (motion round 12, 2B). */
+.hl-end-kept {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-3) 0 !important;
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text);
+}
+.hl-end-kept > .icon {
+  flex: none;
+}

@@ -13,7 +13,7 @@ import { backupRemind } from './backup-settings';
 import { formatCount } from './format';
 
 /** "today", "yesterday", "9 days ago". */
-function daysAgoText(at: number, now: number): string {
+export function daysAgoText(at: number, now: number): string {
   const day = (t: number) => {
     const d = new Date(t);
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;

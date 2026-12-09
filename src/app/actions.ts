@@ -52,7 +52,9 @@ import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { joinSameWords } from './join-words';
-import { countChanges, remindIfDue } from './backup-reminder';
+import { ask } from './requests';
+import { changesSinceBackup, countChanges, remindIfDue } from './backup-reminder';
+import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
@@ -386,7 +388,10 @@ const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => 
 // last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
 // A change another tab stored is counted there (the tallies are shared).
 vocabulary.subscribe(({ entries, moved, merged, elsewhere }) => {
-  if (!moved && !merged && !elsewhere) countChanges(entries.length, reminderBusy, backUpNow);
+  if (moved || merged || elsewhere) return;
+  countChanges(entries.length, reminderBusy, backUpNow);
+  // Once, with no backup yet, the next chapter end says where the words are kept (motion round 12, 1B).
+  if (tellKeptHereNow(changesSinceBackup())) ask({ id: 'kept-here', message: keptHereMessage(), label: 'Back up now', run: backUpNow, atRisk: false });
 });
 // The Home Screen invitation (story O5) counts the words saved.
 vocabulary.subscribe(({ entries, elsewhere }) => {

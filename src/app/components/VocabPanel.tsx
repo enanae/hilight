@@ -62,6 +62,9 @@ import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { deviceIcon, keptHereLine } from '../kept-here';
+import { copySavedVersion } from '../backup-reminder';
+import { openCopies } from '../copies';
 import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
 import { markedBy, markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
@@ -863,6 +866,7 @@ export function VocabPanel(): JSX.Element {
         )}
         {kindRow}
       </div>
+      {!chosen && <KeptHereRow />}
       {chosen && (
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
@@ -1463,4 +1467,19 @@ function appMarked(lang: string): Record<MarkedHow, Set<string>> {
 function markedAs(marked: Record<MarkedHow, Set<string>>, filter: MarkedFilter, lang: string, word: string): boolean {
   if (filter !== 'you') return marked[filter].has(word);
   return vocabulary.level(lang, word) !== 0 && !MARKED_HOW.some((how) => marked[how].has(word));
+}
+
+/**
+ * Where the words are kept, at the top of the list (motion round 12, 1C): "Kept on this iPhone. Last backup 3 days ago,
+ * 38 words changed since." A tap opens Backups and copies. It scrolls away with the list's top.
+ */
+function KeptHereRow(): JSX.Element {
+  void vocabularyVersion.value;
+  void copySavedVersion.value;
+  return (
+    <button type="button" class="vt-kept-here" onClick={openCopies}>
+      <Icon name={deviceIcon()} size={22} />
+      <span>{keptHereLine()}</span>
+    </button>
+  );
 }
