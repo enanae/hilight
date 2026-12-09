@@ -397,13 +397,15 @@ function ChapterBars(props: {
   const here = chapterOf(reader.sectionIndex.value)?.number;
   const hereAt = here === undefined ? -1 : chapters.findIndex((c) => c.number === here);
   const met = [...firsts.keys()].length;
+  const rtl = reader.rtl?.value === true;
   return (
     <div class="vt-chapters">
       <p class="vt-chapters-line">
         {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} of the book’s {formatCount(chapters.length)}{' '}
         chapters. Click a chapter to go to its sentences.
       </p>
-      <div class="vt-chapter-bars" data-level={props.level}>
+      {/* Chapter 1 where the book starts: on the right in a right-to-left book (R23 youssef-15). */}
+      <div class="vt-chapter-bars" data-level={props.level} dir={rtl ? 'rtl' : undefined}>
         {chapters.map((chapter) => {
           const found = firsts.get(chapter.number);
           const name = chapterText(chapter);
@@ -423,13 +425,13 @@ function ChapterBars(props: {
           );
         })}
       </div>
-      <div class="vt-chapter-ends" aria-hidden="true">
-        <span>Chapter {chapters[0]!.number}</span>
+      <div class="vt-chapter-ends" aria-hidden="true" dir={rtl ? 'rtl' : undefined}>
+        <span dir="ltr">Chapter {chapters[0]!.number}</span>
         <span>{chapters[chapters.length - 1]!.number}</span>
       </div>
       {hereAt >= 0 && (
-        <p class="vt-chapter-here" style={{ '--at': String((hereAt + 0.5) / chapters.length) }}>
-          <span>▲ you are in chapter {here}</span>
+        <p class={rtl ? 'vt-chapter-here vt-chapter-here-rtl' : 'vt-chapter-here'} style={{ '--at': String((hereAt + 0.5) / chapters.length) }}>
+          <span dir="ltr">{rtl ? `you are in chapter ${here} ▲` : `▲ you are in chapter ${here}`}</span>
         </p>
       )}
     </div>

@@ -72,7 +72,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   const title = frameTitle(book && titleOf(book), opening.value);
 
   return (
-    <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
+    // A right-to-left book's footline puts ⋯ at the left: what rises from it (Text) rises there too (reading-screen.css).
+    <div id="reader-area" class={['reader-area', open && 'open', open && reader.rtl.value && 'book-rtl'].filter(Boolean).join(' ')}>
       {open && title && (
         <h1 class="visually-hidden" lang={language.value} dir="auto">
           {title}

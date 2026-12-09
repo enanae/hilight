@@ -23,7 +23,7 @@ function UndoLabel({ text }: { text: string }): JSX.Element {
   return (
     <span class="btn-label undo-label" data-fit="whole-or-none">
       {/* The space is for its name read aloud and copied ("Undo hermana"); a flex box lays out no space between its pieces. */}
-      <span>Undo</span> <span class="undo-name">{name}</span>
+      <span>Undo</span> <span class="undo-name" dir="auto">{name}</span>
     </span>
   );
 }

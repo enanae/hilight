@@ -74,6 +74,14 @@ import { UndoMarks } from './components/diary/UndoMarks';
 import { useRowGloss } from './components/vocab/meaning';
 import { undoLabel } from './message-words';
 import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
+import { bookText } from '../text/script';
+
+
+/**
+ * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
+ * does, and one back points right (R23 youssef-15: "Sort the most used first >" pointed right in an Arabic book).
+ */
+const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -201,7 +209,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
               <SittingCount />
               {sectionIndex > 0 && (
                 <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={() => void reader.previousSection()}>
-                  <Icon name="chevron-left" size={18} />
+                  <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
                   Previous {noun}
                 </button>
               )}
@@ -406,7 +414,8 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
         </button>
       </div>
       <PanelTapHint />
-      <div class="hl-end-list" lang={sitting.language}>
+      {/* A right-to-left book's words run and line up from the right, as Vocabulary's rows do (R23 youssef-15). */}
+      <div class="hl-end-list" {...bookText(sitting.language)}>
         {rows.length > 0 && (
           <ul class="hl-end-rows">
             {rows.slice(0, SHOWN_WORDS).map((word) => (
@@ -414,7 +423,11 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
             ))}
           </ul>
         )}
-        {rows.length > SHOWN_WORDS && <p class="hl-diary-more">and {formatCount(rows.length - SHOWN_WORDS)} more</p>}
+        {rows.length > SHOWN_WORDS && (
+          <p class="hl-diary-more">
+            <span dir="ltr">and {formatCount(rows.length - SHOWN_WORDS)} more</span>
+          </p>
+        )}
         {/* Known words as they look on the page: plain words on one line, cut at two lines (story GC1, finding 36). */}
         {known.length > 0 && (
           <p class="hl-end-known" aria-label={`${formatCount(known.length)} marked ${levels.value.at(-1)!.name}`}>
@@ -474,7 +487,9 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
       <PanelWord word={word} level={level} lang={lang} opens>
         {word}
       </PanelWord>
-      <span class="hl-end-row-gloss">{gloss}</span>
+      <span class="hl-end-row-gloss" dir="auto">
+        {gloss}
+      </span>
     </li>
   );
 }
@@ -764,7 +779,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
         >
           <StepNumber n={1} />
-          Sort the most used first <Icon name="chevron-right" size={18} />
+          Sort the most used first <Icon name={runsLeft() ? 'chevron-left' : 'chevron-right'} size={18} />
         </button>
       )}
       {asking ? (
@@ -898,7 +913,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
   return (
     <div ref={card} class="hl-end-card hl-forms-apart" role="group" aria-label="These words have forms at different levels">
       <p class="hl-forms-apart-head">These words have forms at different levels</p>
-      <div class="hl-end-list" lang={lang}>
+      <div class="hl-end-list" {...bookText(lang)}>
         <ul class="hl-end-rows">
           {asked.map(({ word, forms }) => (
             <li key={word} class="hl-end-row hl-forms-apart-row">

@@ -599,6 +599,10 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
   }
+  /* In a right-to-left book ⋯ is at the footline's left end (R23 youssef-16). */
+  .reader-area.book-rtl .text-sheet {
+    inset-inline: 8px auto;
+  }
 
   /* Its rows of a label and three choices need more room than the Text sheet's. */
   .reader-area .book-as-read,

@@ -1845,6 +1845,11 @@
   left: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
   white-space: nowrap;
 }
+/* In a right-to-left book the chapters run from the right: the mark stands at its chapter from that side. */
+.vt-chapter-here-rtl > span {
+  left: auto;
+  right: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
+}
 
 /* In the laptop column (about 340 px) "Vocabulary" and Words / Phrases share the title row: the switch's cells are
    a little narrower there so the title is never covered (finished edges, iPhone-native round). */
