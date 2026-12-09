@@ -15,7 +15,8 @@ import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from 
 import { Icon } from '../Icon';
 import { TAB_ICONS, TabFace, tabKeyTarget } from '../PlaceTabs';
 import { reader } from '../../actions';
-import { LevelBand, type BandIgnore } from './LevelBand';
+import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
+import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
 
 /** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
@@ -101,18 +102,22 @@ export function PanelBand(props: {
   onBackToBook?: (() => void) | undefined;
 }) {
   const { tabs, level, marks, noLevel, label, onChoose, before, ignore, slots, onBackToBook } = props;
+  // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
+  // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
+  // whose step buttons name their words.
+  const ignoreBeside = ignore !== undefined && asSheet() && !panelStepBack.value && reader.vertical?.value !== true;
   return (
     <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
       {tabs && <PanelTabs names={tabs} slots={slots} />}
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-          <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignore} />
+          <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
           {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
         </div>
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
-        <PanelNav onBackToBook={onBackToBook} />
+        <PanelNav onBackToBook={onBackToBook} ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} />
       </div>
     </div>
   );
@@ -167,7 +172,7 @@ function focusNoteField(tabs: HTMLElement): boolean {
  * Next word in one row, Close under them; ergonomics round, 9 Dec). In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
-export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undefined } = {}) {
+export function PanelNav({ onBackToBook, ignore }: { onBackToBook?: (() => void) | undefined; ignore?: (BandIgnore & { disabled: boolean }) | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
   const step = panelStepBack.value;
   // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
@@ -219,6 +224,7 @@ export function PanelNav({ onBackToBook }: { onBackToBook?: (() => void) | undef
     <div class={classes} role="group" aria-label="Step through words" dir={rtl ? 'rtl' : undefined}>
       {back}
       {next}
+      {ignore && <IgnoreButton ignore={ignore} keys={false} disabled={ignore.disabled} class="panel-nav-ignore" />}
       {close}
     </div>
   );

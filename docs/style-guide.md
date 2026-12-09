@@ -75,7 +75,7 @@ The first ten came back in round after round, and most bad layouts in the record
 **Rule:**
 - On a phone, tabs, level buttons, Previous / Next and answers go in the bottom band.
 - On a laptop, keep pointer travel short: things open next to what was clicked.
-- Not in the bottom corners either: the corner on the holding-hand side makes the thumb bend into the palm with the wrist bent (the slowest, least precise spot on a phone), and the other corner is at the thumb's full stretch. A button pressed again and again goes in the middle of its row, wide and named, where a right or a left thumb sweeps without bending: the word panel's Next word, Practice's answers. Measure with `node e2e/screens.mjs --reach` and `node tools/reach-report.mjs` (thumb model in `tools/thumb-model.mjs`).
+- Not in the bottom corners either: the corner on the holding-hand side makes the thumb bend into the palm with the wrist bent (the slowest, least precise spot on a phone), and the other corner is at the thumb's full stretch. A button pressed again and again goes in the middle of its row, wide and named, where a right or a left thumb sweeps without bending: the word panel's Next word, Practice's answers. On a phone the word panel's row is ‹, Next word, Ignore (mirrored for the left hand), with Close under it; the level row holds the levels only. Measure with `node e2e/screens.mjs --reach` and `node tools/reach-report.mjs` (thumb model in `tools/thumb-model.mjs`).
 - Rare or risky actions may sit away from the thumb, on purpose. Sort's Undo is at the top for that reason; its last answer is also said in words under the card, where the eyes are (motion round 7).
 
 **Why:** Controls placed at the top failed every time:
