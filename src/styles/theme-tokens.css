@@ -111,6 +111,11 @@
   /* How long a wait goes unshown (motion round 8): an answer that comes sooner shows no grey bars, words or circle, so
      nothing flashes; one that comes later fades in, so the reader sees the wait end (WAIT_SHOWN_MS in motion.ts). */
   --wait-shown: 0.4s;
+  /* How long the fill a word in focus leaves behind takes to fade when the panel moves on after a mark (motion round 1,
+     wide redo, 9 Dec: study B, the afterimage): long enough for the eye to see where it came from, never waited on. */
+  --dur-trail: 0.45s;
+  /* A word just marked is struck down and springs back over this (motion round 1: the typewriter strike). */
+  --dur-knock: 0.2s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */

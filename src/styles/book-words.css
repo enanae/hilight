@@ -423,28 +423,42 @@
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }
 
-/* A word just marked while the word panel moves on settles into its new level's own colour (Ane, 8 Dec: "Move on,
-   marked word pulses"; motion round 1, 9 Dec, study B: first for 23 of 66 readers; the grey ring that spread for
-   0.9 s came last, as it said nothing about the level and glared in dark mode). A soft wash and edge of the level's
-   colour (--level-text, src/levels/marks.ts) shows over the mark and fades as it settles. Only paint changes, on this
-   one word. With reduced motion there is none: the mark itself shows the change (style guide 2.13). */
-.hl-word.hl-word-settle {
-  border-radius: 4px;
-  animation: hl-word-settle var(--dur-panel) var(--ease-arrive) 1;
+/* A word just marked while the word panel moves on (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and
+   afterimage", first or second for 30 of 66 readers, best average place 2.9 of 8; today's settling wash came seventh).
+   The word takes its level at once and is struck down 5 px and springs back, like a typebar striking the paper, so the
+   finger feels it landed; the fill of the word in focus jumps to the next word at once and leaves a fading copy of
+   itself on the word just marked (.hl-word-trail below, outline.ts leaveWordFillTrail), so the eye sees which word
+   was marked and where it went next. Nothing waits for either. Moved with `top`, as .hl-unchanged is: a transform does
+   not move an inline word, and inline-block would change where the line breaks. With reduced motion there is none:
+   the mark itself shows the change (style guide 2.13). */
+/* Struck down 5 px in the first quarter and sprung back, over --dur-knock: Ane (9 Dec, second board) found the first
+   2 px knock over 0.15 s too small to see, and liked this one. */
+.hl-word.hl-word-knock {
+  position: relative;
+  animation: hl-word-knock var(--dur-knock) ease-out 1;
 }
-@keyframes hl-word-settle {
-  from {
-    background-color: color-mix(in srgb, var(--level-text, var(--text)) 30%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--level-text, var(--text)) 50%, transparent);
+@keyframes hl-word-knock {
+  25% {
+    top: 5px;
   }
   to {
-    background-color: transparent;
-    box-shadow: 0 0 0 5px transparent;
+    top: 0;
+  }
+}
+.book-content .hl-word-trail svg {
+  animation: hl-word-trail var(--dur-trail) var(--ease-arrive) 1 forwards;
+}
+@keyframes hl-word-trail {
+  to {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hl-word.hl-word-settle {
+  .hl-word.hl-word-knock {
     animation: none;
+  }
+  .hl-word-trail {
+    display: none;
   }
 }
 /* The place a reader comes back to (motion round 3, study 2C, place-mark.ts): a short bar in the margin beside its
