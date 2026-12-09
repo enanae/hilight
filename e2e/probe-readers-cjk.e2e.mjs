@@ -65,7 +65,7 @@ export async function phoneJapaneseVertical(ctx) {
   await page.screenshot(`${DIR}/ja-phone-end.png`);
   log('ja end', JSON.stringify(await where(page)));
   // Sort a few words
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.settled({ atLeast: 500 });
   await page.clickButton('In the next pages', { partial: true }).catch(() => {});
   const sb = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Sort \d+ words?/.test(x.textContent.trim())); return b ? window.__e2e.rect(b) : null; });

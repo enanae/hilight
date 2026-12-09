@@ -114,7 +114,7 @@ export async function offlineEveryPlace(ctx) {
   await page.waitForBook({ timeout: 30_000 });
   await sleep(1000);
   const out = {};
-  for (const name of ['Vocabulary', 'Practice', 'Contents', 'Settings', 'Help', 'History', 'Sort']) {
+  for (const name of ['Vocabulary', 'Practice', 'Contents', 'Settings', 'Help', 'History', 'Sort words']) {
     try {
       await page.openPlace(name);
       await sleep(1500);
