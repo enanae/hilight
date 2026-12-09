@@ -1836,10 +1836,11 @@ See `start.example` and `start.example-caption`.
 - Known problems: none.
 
 #### `file.backup-name`
-- Text: `hilight-backup-{YYYY-MM-DD}.json`
-- Where: `VocabPanel.tsx:230`.
+- Text: `HiLight words, {device}, {D Mon YYYY}, {HH.MM}.json`
+- Example: `HiLight words, iPhone, 9 Dec 2026, 20.15.json`
+- Where: `backup.ts` (`backupFileName`).
 - When: Back up.
-- Job: Name of the downloaded file, so the reader can find it and tell backups apart by date.
+- Job: Name of the downloaded file, so the reader can find it and tell backups apart by device, day and time (two backups of one day must not share a name, R22).
 - Known problems: none.
 
 ## Appendix A. Longer texts

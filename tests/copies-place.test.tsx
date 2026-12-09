@@ -96,7 +96,7 @@ describe('Backups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(download.done()).toBe(true));
     download.restore();
-    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
+    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json$/);
     const file = JSON.parse(await download.text()) as {
       words: { language: string; word: string }[];
     };

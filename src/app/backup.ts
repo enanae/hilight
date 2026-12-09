@@ -800,18 +800,20 @@ export function describeRestore(summary: RestoreSummary): string {
 }
 
 /**
- * "HiLight words, iPhone, 7 Dec 2026.json": the date and the kind of device, so that copies from two devices are told
- * apart in a folder, and never a person's name (story KW8).
+ * "HiLight words, iPhone, 9 Dec 2026, 20.15.json": the kind of device, the day and the time, so that copies from two
+ * devices are told apart in a folder, and two made on one day neither overwrite each other nor look alike (R22,
+ * stefan-5); never a person's name (story KW8). The time has a full stop, not a colon, which file names cannot hold.
  */
 export function backupFileName(device: DeviceKind, at: Date): string {
   const day = at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const time = `${String(at.getHours()).padStart(2, '0')}.${String(at.getMinutes()).padStart(2, '0')}`;
   // Every copy saved from Copies of your words holds the books too: one name for all of them.
-  return `HiLight words, ${device}, ${day}.json`;
+  return `HiLight words, ${device}, ${day}, ${time}.json`;
 }
 
 /**
  * What a backup just made holds, said once it is handed to the browser:
- * "HiLight words, iPhone, 30 Nov 2026.json holds 25 words, 1 phrase and 2 notes."
+ * "HiLight words, iPhone, 30 Nov 2026, 20.15.json holds 25 words, 1 phrase and 2 notes."
  * It does not say the file was saved: Safari on an iPhone still asks, and
  * the reader can say no. Words count every language's saved words; phrases
  * and notes likewise.
