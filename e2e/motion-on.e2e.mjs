@@ -22,7 +22,7 @@ const PLACES = [
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],
-  ['Sort', '.sort-column[open]'],
+  ['Sort words', '.sort-column[open]'],
 ];
 const DETAILS = '#book-as-read.open';
 const HELP = '.help-content:not(.diary-content)';
