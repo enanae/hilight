@@ -5,7 +5,7 @@
  * language's own pronouns, so the tables read like the ones learners already know.
  */
 import type { Paradigm } from './paradigms';
-import { gridCard, listCard, namedGrid, personRows, type CardSpec, type GroupSpec, type KindGrids, type KindLayouts, type Persons } from './layout-spec';
+import { articleGrid, gridCard, listCard, namedGrid, personRows, type CardSpec, type GroupSpec, type KindGrids, type KindLayouts, type Persons } from './layout-spec';
 
 /** "masculine" → "Masculine", for a button in a pick-one row. */
 const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -252,6 +252,11 @@ const GERMAN_GENDER_BUTTONS: Record<(typeof GERMAN_GENDERS)[number][0], string> 
 
 const GERMAN: KindLayouts = {
   pron: [{ name: 'Forms', cards: [listCard('Pronoun', GERMAN_CASES)] }],
+  // The article as the adjective is laid out: a pick-one row of der, die, das, Plural, each a column of cases.
+  art: GERMAN_GENDERS.map(([gender, name]) => ({
+    name: GERMAN_GENDER_BUTTONS[gender],
+    cards: [listCard(capitalised(name), caseRows(GERMAN_CASES, gender, false, 'art.'))],
+  })),
   verb: [
     {
       name: 'Indicative',
@@ -916,8 +921,8 @@ export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
 
 /** Per language, the nouns and adjectives drawn as one grid shaped by the word (its gender, its feminine). */
 export const MORE_GRIDS: Readonly<Record<string, KindGrids>> = {
-  fr: { adj: romanceAdjective, noun: romanceNoun(frenchArticles) },
-  it: { adj: romanceAdjective, noun: romanceNoun(italianArticles) },
-  pt: { adj: romanceAdjective, noun: romanceNoun(portugueseArticles) },
+  fr: { adj: romanceAdjective, noun: romanceNoun(frenchArticles), art: articleGrid },
+  it: { adj: romanceAdjective, noun: romanceNoun(italianArticles), art: articleGrid },
+  pt: { adj: romanceAdjective, noun: romanceNoun(portugueseArticles), art: articleGrid },
 };
 

@@ -50,11 +50,10 @@ describe('the chapter strip (R21 B)', () => {
     expect(document.querySelector('.chapter-strip + .known-share-bar')).not.toBeNull();
   });
 
-  it('spans the whole strip in Vocabulary', () => {
+  it('draws no strip over the whole-book bar in Vocabulary (nightly clutter review, guideline 15)', () => {
     render(<KnownTextShare known={0.77} before={null} strip={stripOf(book, null)} />);
-    expect(document.querySelectorAll('.vt-share .chapter-strip-row > i')).toHaveLength(5);
-    expect(document.querySelector('.vt-share [data-lit]')).toBeNull();
-    expect(document.querySelector<HTMLElement>('.vt-share .chapter-strip-lens')!.style.clipPath).toMatch(/^polygon\(0% 0(px)?, 100% 0(px)?, 100% 100%, 0(px)? 100%\)$/);
+    expect(document.querySelector('.vt-share .chapter-strip')).toBeNull();
+    expect(document.querySelector('.vt-share .chapter-strip-lens')).toBeNull();
   });
 
   it('is left out for a book of one chapter', () => {

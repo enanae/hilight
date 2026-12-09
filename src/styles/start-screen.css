@@ -469,14 +469,21 @@
   gap: var(--space-6);
 }
 
-.start-another-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+/* The free book's Start is a row of its card, as on the cards above: a hairline over it, the full width of the card. */
+.start-another-row {
+  position: relative;
+  margin-inline: calc(-1 * var(--space-7));
+  width: calc(100% + 2 * var(--space-7));
+  padding-inline: var(--space-7);
 }
 
-.start-another-actions > * {
-  flex: 1 1 10rem;
+.start-another-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: var(--space-7) 0;
+  height: 0.5px;
+  background: var(--separator);
 }
 
 /* --- Where the idea comes from, and the links: quiet, under the tiles. --- */
