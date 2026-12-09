@@ -61,8 +61,10 @@
   /* A tab too short to scroll keeps the scrollbar's room: the tabs and buttons stay put from tab to tab. */
   scrollbar-gutter: stable;
   background: var(--paper);
-  /* A sideways swipe turns the page (SettingsBook.tsx): the browser keeps only the scrolling up and down. */
+  /* A sideways swipe turns the page (use-swipe-to-turn.ts): the browser keeps only the scrolling up and down. */
   touch-action: pan-y;
+  /* The page moved sideways under the finger, or turning in, is cut at the edge rather than scrolled to. */
+  overflow-x: hidden;
 }
 .settings-book .modal-body p {
   color: inherit;
