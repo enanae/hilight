@@ -825,7 +825,7 @@ function newHere(lang: string): boolean {
 }
 
 /**
- * "Next: Capítulo III", then one bar with its key in totals ("54% Known", "57% with the Learning words you got right",
+ * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
  * grey-text story GT1), the 6/12/20 choice and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {

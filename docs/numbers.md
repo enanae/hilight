@@ -12,9 +12,11 @@ changes meaning.
 2. **How far** counts the story only, from where it starts to where it ends. Title page, contents, licence and
    credits are outside it. The edges are found once per book (`src/reader/story-start.ts`, `src/reader/story-end.ts`)
    and can be moved in "This book, as HiLight read it". Code: `src/app/story-range.ts`.
-3. **Known** means the Known level only. Where a second number adds the middle levels, it says so in words: "82% if
-   you count the Learning words you got right when you last practised them" (`src/app/known-words.ts`; nine simulated
-   readers checked five wordings on 7 Dec 2026, and only this one was understood by all). Never "Known or Learning".
+3. **Known** means the Known level only. Where a second number adds the middle levels (the words at them got right
+   when last practised), it sits at the bar's yellow end after one "Aa" sample per middle level, each in its own look,
+   with no sentence (R21 B: readers read "with the Learning, Seen before, Familiar and Almost known words you got right"
+   three times). The words are kept for screen readers (`src/app/components/practice/KnownShareBar.tsx`). Never
+   "Known or Learning".
 4. **A percentage is a share of the text** (running words or characters). **A plain number counts words**, each word
    once.
 5. Every percentage rounds down (`src/app/percent.ts`), so no place shows 100% before the end, and two places never
@@ -50,7 +52,7 @@ changes meaning.
 | Book end | The first page "Then, 4 September" and "Today" | The story's first 30 or so words, each in its level at the book's first opening (the `from` of its first change in a sitting since, a bulk mark counting as a change from Unknown) and now. Left out unless at least 5 words differ. |
 | Vocabulary, level buttons | "Words in this book, each counted once": "109 Known" | Different words in the list at that level (rule 4). |
 | Start page, words tile | "212 Learning, 1,034 Known" | Saved words per level in that language, all books, each word once. |
-| Chapter end, warm-up | "Next: El puente. You know 64% of its text." and "82% if you count the Learning words you got right when you last practised them." | Running words of the next chapter at Known; the second line adds Learning words answered right lately. |
+| Chapter end, warm-up | "Next: El puente", a bar, and under it "Aa 64%" and, at the bar's yellow end, the middle levels' "Aa" samples and "82%" | Running words of the next chapter at Known; the second total adds the middle-level words answered right lately. |
 | Chapter end | "14 words in this chapter are still unknown." | Different words with no level in the chapter. |
 | Book end | "51% at the start, 64% now" | Same measure as the bottom bar's "% known", at the first opening and now. |
 | Book end, under "How the words were marked" | "8 words marked while you read it, and 793 with Mark the rest known" | Words of this book given a level since the first opening, one by one and all at once. |
