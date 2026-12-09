@@ -150,7 +150,7 @@ describe('App', () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Edits' }));
     const pill = within(dialog).getByRole('button', { name: 'Default book language: English' });
     fireEvent.click(pill);
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Korean' }));
@@ -172,7 +172,7 @@ describe('App', () => {
   async function chooseOwnDictionary(): Promise<HTMLElement> {
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Edits' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: Wiktionary' }));
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary link' }));
     return dialog;
@@ -214,7 +214,7 @@ describe('App', () => {
 
     act(() => void (modal.value = 'settings'));
     const again = await findDialog('Settings');
-    fireEvent.click(within(again).getByRole('button', { name: 'Data' }));
+    fireEvent.click(within(again).getByRole('tab', { name: 'Data' }));
     fireEvent.click(within(again).getByRole('button', { name: /^Words you look up go to your dictionary/ }));
     expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary link: Change dictionary' })).toBeTruthy();
     act(() => void (modal.value = null));
@@ -237,7 +237,7 @@ describe('App', () => {
       expect(found.classList.contains('modal-frame')).toBe(false);
       return found;
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Keys' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Keys' }));
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
     expect([...dialog.querySelectorAll('.card-section-title')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
     expect(dialog.querySelectorAll('.help-keys dt kbd').length).toBe(SHORTCUTS.length);
@@ -261,7 +261,7 @@ describe('App', () => {
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
     fireEvent.click(dialog.querySelector<HTMLElement>('.frame-back')!);
     // Your words: where they are kept, what is sent, practice, writing to the maker and the sources.
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Your words' }));
     expect(dialog.textContent).toContain('once a day');
     for (const name of ['Privacy', 'Practice and your levels', 'Sources and licences']) within(dialog).getByRole('button', { name: new RegExp(name) });
     for (const name of ['Send feedback', 'Report a problem']) within(dialog).getByRole('link', { name });
@@ -276,7 +276,7 @@ describe('App', () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Your words' }));
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Your words' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Privacy' }));
     expect(modal.value).toBe('settings');
   });

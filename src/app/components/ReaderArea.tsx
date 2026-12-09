@@ -55,6 +55,13 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
+  // A book opened: focus that the start page held went with it (to <body>); the text takes it, so that the keys mean the
+  // page and Shift+Tab reaches the footline. Focus somewhere real (a dialog over the book) is left where it is.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (open && (active === null || active === document.body)) scroller.current?.focus({ preventScroll: true });
+  }, [open]);
+
   // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
   const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
   useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, () => reader.holdPlace()) : undefined), [columnOpen]);

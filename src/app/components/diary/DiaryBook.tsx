@@ -10,6 +10,7 @@
  * each word ("looked up", "marked Known"), and Undo the marks from this
  * sitting. ‹ and › step to the sitting before and after, in the same place.
  */
+import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { clockTime, dayName, dayOf, placeOf, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
@@ -175,7 +176,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
         {firstLine && (
           <>
             <h4 class="diary-label">Where you began</h4>
-            <blockquote class="diary-line book-lang" lang={sitting.language}>
+            <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {firstLine}
             </blockquote>
           </>
@@ -183,7 +184,7 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
         {lastLine && lastLine !== firstLine && (
           <>
             <h4 class="diary-label">Where you stopped</h4>
-            <blockquote class="diary-line book-lang" lang={sitting.language}>
+            <blockquote class="diary-line book-lang" {...bookText(sitting.language)}>
               {lastLine}
             </blockquote>
           </>
@@ -192,12 +193,13 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
     );
   }
   return (
-    <p class="diary-lines book-lang" lang={sitting.language}>
-      <span>{quoted(clip(firstLine ?? lastLine!, 'start'), sitting.language)}</span>
+    // Each line in its own direction; "to" between them is the app's.
+    <p class="diary-lines book-lang">
+      <span {...bookText(sitting.language)}>{quoted(clip(firstLine ?? lastLine!, 'start'), sitting.language)}</span>
       {lastLine && lastLine !== firstLine && (
         <>
           {' '}
-          <span class="diary-to">to</span> <span>{quoted(clip(lastLine, 'end'), sitting.language)}</span>
+          <span class="diary-to">to</span> <span {...bookText(sitting.language)}>{quoted(clip(lastLine, 'end'), sitting.language)}</span>
         </>
       )}
     </p>

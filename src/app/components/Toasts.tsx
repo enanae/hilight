@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
@@ -228,11 +228,14 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   }
 
   return (
-    <div ref={area} class="toast-area">
-      {all.map((toast) => (
-        <ToastLine key={toast} toast={toast} />
-      ))}
-    </div>
+    <>
+      <DialogLiveRegion />
+      <div ref={area} class="toast-area">
+        {all.map((toast) => (
+          <ToastLine key={toast} toast={toast} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -291,3 +294,14 @@ if (typeof window !== 'undefined') {
 
 /** Toasts already said. */
 const said = new WeakSet<object>();
+
+/**
+ * The page's live region, again inside a modal dialog: the dialog makes the page inert, which takes the page's region
+ * out of what a screen reader hears, so the messages said while Sort, Practice, Help or Settings is open (undo offers,
+ * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before it.
+ */
+function DialogLiveRegion() {
+  const [before] = useState(() => pageSaid.peek());
+  const text = pageSaid.value;
+  return <LiveRegion text={text === before ? '' : text} />;
+}

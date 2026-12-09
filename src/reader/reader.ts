@@ -300,6 +300,12 @@ export interface Reader {
    */
   firstStop(includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
   /**
+   * The buttons under the shown chapter's text, in the order they show: the chapter's or the book's end
+   * (ReaderOptions.chapterEnd) and "Go on to …"; with `onScreen`, only those on screen. They stay out of the browser's
+   * Tab order (Shift+Tab from the text would jump there); the shortcuts take Tab to them (shortcuts.ts).
+   */
+  endControls(onScreen?: boolean): HTMLElement[];
+  /**
    * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
    * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
@@ -2014,6 +2020,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
       }
       return null;
+    },
+
+    endControls(onScreen = false) {
+      if (!mounted) return [];
+      const { endOffer, end, scroller } = mounted;
+      const buttons = [...(endOffer?.row.querySelectorAll<HTMLElement>('button, a[href]') ?? []), end];
+      return buttons.filter(
+        (button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)),
+      );
     },
 
     wordBeside(from, dir, includeKnown = false) {

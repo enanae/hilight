@@ -15,7 +15,7 @@ import {
 } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import { UnsafeArchiveError } from '../src/epub/zip';
-import { languageOfScript } from '../src/text/script';
+import { bookText, languageOfScript } from '../src/text/script';
 import type { Book } from '../src/types';
 
 const { openBook, openedAt, position } = await vi.hoisted(async () => {
@@ -104,6 +104,14 @@ describe('languageOfScript', () => {
     expect(languageOfScript(ENGLISH)).toBeNull();
     expect(languageOfScript('abcdefghij 가나다라마바사아자차')).toBeNull();
     expect(languageOfScript('')).toBeNull();
+  });
+});
+
+describe('bookText', () => {
+  it('gives the book\'s text its language, and its direction when it runs right to left', () => {
+    expect(bookText('ar')).toEqual({ lang: 'ar', dir: 'rtl' });
+    expect(bookText('he-IL')).toEqual({ lang: 'he-IL', dir: 'rtl' });
+    expect(bookText('es')).toEqual({ lang: 'es' });
   });
 });
 

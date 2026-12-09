@@ -151,7 +151,7 @@ describe('the book language', () => {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     const settings = await findDialog('Settings');
-    await act(() => void fireEvent.click(within(settings).getByRole('button', { name: 'Edits' })));
+    await act(() => void fireEvent.click(within(settings).getByRole('tab', { name: 'Edits' })));
     return findDialog('Settings');
   }
 
