@@ -987,3 +987,48 @@ button.sort-list-row:focus-visible {
   flex: 1 1 auto;
   justify-content: center;
 }
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.sort-undo,
+.sort-undo-lap {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-undo.sort-undo,
+.sort-undo-lap.sort-undo-lap {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.sort-box,
+.sort-card,
+.sort-next-page {
+  border-color: transparent;
+  background-color: var(--desk);
+}
+
+.sort-card {
+  border-radius: var(--radius-lg);
+}
+
+.sort-list li.now .sort-list-row,
+.sort-end-row[aria-expanded='true'] {
+  outline: none;
+  background-color: var(--fill-strong);
+}
