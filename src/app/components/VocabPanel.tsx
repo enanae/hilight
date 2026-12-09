@@ -814,7 +814,7 @@ export function VocabPanel(): JSX.Element {
         )}
         {kindRow}
       </div>
-      {!chosen && <KeptHereRow />}
+      {inScroll && <KeptHereRow />}
       {chosen && (
         <div class="vt-top vt-bar vt-choose-bar" inert={covered || reviewing}>
           <p class="vt-chosen-count" aria-live="polite">
@@ -911,6 +911,8 @@ export function VocabPanel(): JSX.Element {
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
       <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
         {inScroll && topParts}
+        {/* With the bars beside the list (a short window), the row goes at the top of the list, which keeps the whole height. */}
+        {barsBeside && chosen === null && <KeptHereRow />}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>

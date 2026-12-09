@@ -86,6 +86,7 @@ const TABLE: Record<string, Row[]> = {
   sv: [
     ['flickorna', 'flicka'],
     ['flickan', 'flicka'],
+    ['upptagna', 'upptagen', 'upptag'],
     ['flickor', 'flicka'],
     ['pojkarna', 'pojke', 'pojk'],
     ['pojken', 'pojke', 'pojk'],
@@ -158,5 +159,14 @@ describe('Nordic fallback forms', () => {
   it('gives no forms for a word with no ending, or for another language', () => {
     expect(fallbackForms('nb', 'og')).toEqual([]);
     expect(fallbackForms('en', 'jentene')).toEqual([]);
+  });
+});
+
+describe('Turkish forms', () => {
+  it('takes a plural or "my" off a word, then a plural before it', () => {
+    expect(fallbackForms('tr', 'babam')).toEqual(['baba']);
+    expect(fallbackForms('tr', 'meşguller')).toEqual(['meşgul']);
+    expect(fallbackForms('tr', 'kitaplarım')).toEqual(['kitaplar', 'kitap']);
+    expect(fallbackForms('tr', 'su')).toEqual([]);
   });
 });

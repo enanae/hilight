@@ -1,5 +1,6 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
+import { usableVerticalFont } from './lib/vertical-font.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
@@ -468,6 +469,7 @@ export async function chineseWordHasNoFormsTab(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
   await page.reload();
   await page.openBook(ctx.books.chineseVertical);
+  await usableVerticalFont(page);
   const at = await page.waitFor(() => {
     const h = window.__e2e;
     const span = h.words().find((s) => h.inView(s, true) && s.dataset.word);

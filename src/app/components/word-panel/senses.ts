@@ -17,8 +17,8 @@ export interface Sense {
   text: string;
   /** The word class, as the dictionary names it ("verb"), or ''. */
   partOfSpeech: string;
-  /** A noun's sense the dictionary labels (old, figurative, of a trade): listed after the plain ones (see wordSenses). */
-  qualifiedNoun?: true;
+  /** A sense that only names a letter of the alphabet: listed last (see lettersLast). */
+  letterName?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -47,19 +47,26 @@ export function glossSenses(gloss: string | undefined): Sense[] {
     .map((text) => ({ text, partOfSpeech: '' }));
 }
 
+/**
+ * A sense that only names a letter of the alphabet (Spanish a: "Name of the letter A."): in a book the word is almost
+ * always the word written with it ("to"), so it is listed last (see lettersLast).
+ */
+const LETTER_NAME = /^(?:the )?name of the (?:[\p{L}-]+ ){0,3}letter\b|^the \p{L}+ letter of the\b/iu;
+
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(d.qualified && /^noun$/iu.test(partOfSpeech) && { qualifiedNoun: true as const }) };
+  return { text: d.text, partOfSpeech, ...(LETTER_NAME.test(d.text) && { letterName: true as const }) };
 };
 
 /**
- * The senses with every labelled sense of a noun after the rest, each part in its order (definition check, 9 Dec).
- * Wiktionary often lists a noun's old, figurative or trade senses first: French assiette was "manner of being seated"
- * before "plate", and dit the old noun "saying" before the verb dire's "to say". Only nouns: a verb's labels are most
- * often "transitive" or "intransitive", which say nothing about how common the sense is.
+ * The senses with letter names last. A sense's label (old, figurative, of a trade) is not used to order them, though
+ * Wiktionary often lists an old or figurative sense first (French assiette: "manner of being seated" before "plate"):
+ * its definition endpoint keeps a label's place but not its words, and most labels name a field ("zoology") or a
+ * register, not a rare use. Moving labelled senses back made 6 of 416 first senses better and 20 worse in the starter
+ * books (definition check, 9 Dec: Turkish kuş became "a piece of fabric" instead of "bird", Russian мой "to wash").
  */
-function plainFirst(senses: readonly Sense[]): Sense[] {
-  return [...senses.filter((sense) => !sense.qualifiedNoun), ...senses.filter((sense) => sense.qualifiedNoun)];
+function lettersLast(senses: readonly Sense[]): Sense[] {
+  return [...senses.filter((sense) => !sense.letterName), ...senses.filter((sense) => sense.letterName)];
 }
 
 /**
@@ -83,7 +90,7 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
     else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();
-  return plainFirst(senses).filter((sense) => {
+  return lettersLast(senses).filter((sense) => {
     const key = sense.text.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
