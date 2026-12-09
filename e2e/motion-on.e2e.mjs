@@ -22,7 +22,7 @@ const PLACES = [
   ['Text', '#text-sheet.open'],
   ['Settings', '.settings-book[open]'],
   ['Help', '.help-content:not(.diary-content)[open]'],
-  ['Sort', '.sort-column[open]'],
+  ['Sort words', '.sort-column[open]'],
 ];
 const DETAILS = '#book-as-read.open';
 const HELP = '.help-content:not(.diary-content)';
@@ -250,4 +250,23 @@ export async function phoneChapterTurnLeavesThePressedButtonInPlace(ctx) {
   const places = new Set(frames.filter((f) => f.at).map((f) => f.at.join(',')));
   assert.deepEqual([...places], [`${Math.round(next.left)},${Math.round(next.top)}`], 'Next chapter stays where it was pressed on every frame');
   assert.ok(frames.some((f) => f.turning), 'the next chapter turns in');
+}
+
+/**
+ * Motion round 2, study 1B: the phone's word panel, closed with its Close button, sinks away down the screen as the
+ * Menu's places do; the book is there at once under it, and nothing can be pressed on the panel on its way out.
+ */
+export async function phoneWordPanelSinksAwayWhenClosed(ctx) {
+  const page = await openBook(ctx, PHONE, ctx.books.spanish);
+  const word = await page.wordRect('casa');
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'the word panel on a phone' });
+  await settle(page);
+  await page.clickButton('Close', { within: '.hl-popup' });
+  const leaving = await page.evaluate(() => {
+    const copy = document.querySelector('.hl-popup.leaving');
+    return copy && { hidden: copy.getAttribute('aria-hidden'), inert: copy.inert, live: window.__e2e.popup() !== null };
+  });
+  assert.deepEqual(leaving, { hidden: 'true', inert: true, live: false }, 'a copy that nothing can press sinks away; the panel itself is gone');
+  await page.waitFor(() => document.querySelector('.hl-popup.leaving') === null, { message: 'the copy is gone once it has left' });
 }

@@ -8,6 +8,7 @@ import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
+import { ChangedList } from './components/ChangedList';
 import { frameIsDialog } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
@@ -23,7 +24,7 @@ import { BeforeYouStartPage } from './sort-first';
 const closeFrame = () => (modal.value = null);
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
-const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading log', onClose: closeFrame } });
+const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'History', onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: 'Backups', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
@@ -123,6 +124,7 @@ export function App() {
       {modal.value === 'before' && <BeforeYouStartPage />}
       <DefinitionPopup />
       <Toasts />
+      <ChangedList />
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of
           levels (SettingsBook.tsx, PracticeFrame.tsx). */}
       {modal.value !== 'settings' && !frameIsDialog.value && <LevelRing />}

@@ -143,9 +143,10 @@ export async function phoneHoldSlideSetsEachOfSixLevels(ctx) {
     await page.waitFor((w, l) => window.__e2e.levelsOf(w).every((x) => x === String(l)), { message: `casa set to level ${id} by sector ${i}` }, 'casa', id);
     assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'the ring closed');
     assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no definition opened');
-    // The owner's finding: choosing a level raises no notice, as a tap raises none.
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast, .notice-toast').length), 0, 'no notice after the ring');
+    // Every level change gets the one message line, named by the word (R21 design A): no other notice.
+    const name = LEVELS[6].find((l) => l.id === id).name;
+    await page.waitFor((n) => [...document.querySelectorAll('.message-line-text')].some((el) => el.textContent.replace(/^Aa/, '').trim() === `casa: ${n}`), { message: `the line names casa: ${name}` }, name);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.notice-toast').length), 0, 'no notice after the ring');
   }
 }
 

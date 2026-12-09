@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
-import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
+import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
@@ -62,11 +62,13 @@ import { BARS_BESIDE_LIST, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
+import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookStart } from '../book-words';
 import { KnownTextShare } from './vocab/KnownTextShare';
+import { stripOf } from '../chapter-strip';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
@@ -876,10 +878,21 @@ export function VocabPanel(): JSX.Element {
         )}
         {filter !== 'all' && (
           <p class="vt-showing">
-            {/* The level wears its mark and no count is said: the list under it shows the words (GV2). */}
-            <span>
-              Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
-            </span>
+            {filter === UNKNOWN && !showingPhrases ? (
+              // The words never marked are the open book's only: no total for the language (GV2).
+              <span>
+                Showing only <LevelMark level={filter}>{levelNameOf(filter)}</LevelMark> {showingPhrases ? 'phrases' : 'words'}
+              </span>
+            ) : (
+              // The level's total in the language, over the list (R21 B, lucia-9).
+              <LevelTotal
+                config={config}
+                lang={lang}
+                level={filter}
+                count={levelTotal(config, showingPhrases ? savedPhrases : vocabulary.saved(lang), filter)}
+                what={showingPhrases ? 'phrases' : 'words'}
+              />
+            )}
             <button type="button" class="btn btn-secondary btn-small" onClick={() => refilter(() => setFilter('all'))}>
               Show all
             </button>
@@ -1088,7 +1101,7 @@ function unitOf(n: number, phrases: boolean): string {
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
   const start = openBookStart();
   return (
-    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }}>
+    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }} strip={stripOf(book, null)}>
       {book && <KnownNote book={book} />}
     </KnownTextShare>
   );
@@ -1246,7 +1259,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
     if (n === 0) return live('No likely names found.', 'No likely names found.');
     // Placeholder text, for the writer's review.
     return (
-      <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under Edits" onClick={openCorrectionSettings}>
+      <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under Language" onClick={openCorrectionSettings}>
         {`Check ${formatCount(n)} likely ${n === 1 ? 'name' : 'names'}`}
       </button>
     );
@@ -1256,7 +1269,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
     <button
       type="button"
       class="vb-show-more vocab-find-names-btn"
-      title={runHere ? 'Scan this book for character and place names' : 'Open Settings, under Edits, to look through this book for names'}
+      title={runHere ? 'Scan this book for character and place names' : 'Open Settings, under Language, to look through this book for names'}
       onClick={() => (runHere ? startNameSearch(book, lang) : openCorrectionSettings())}
     >
       Find names in this book

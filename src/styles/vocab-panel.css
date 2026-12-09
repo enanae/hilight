@@ -2045,3 +2045,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A chosen level's total in the language, over the list (LevelTotal.tsx, R21 B): the count as a heading in the book
+   face, as the mockup draws it, and where it counts under it. */
+.vt-level-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.vt-level-total-count {
+  font: 600 var(--text-xl) / 1.25 var(--font-book);
+  color: var(--text);
+}
+.vt-level-total-where {
+  font: 400 var(--text-sm) / 1.3 var(--font-book);
+  color: var(--text-muted);
+}

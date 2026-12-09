@@ -22,7 +22,7 @@ import { TryOnPage } from './TryOnPage';
 const TABS: readonly PlaceTab<SettingsTab>[] = [
   { id: 'reading', label: 'Reading', icon: 'tab-reading' },
   { id: 'study', label: 'Study', icon: 'tab-study' },
-  { id: 'edits', label: 'Edits', icon: 'tab-edits' },
+  { id: 'edits', label: 'Language', icon: 'language' },
   { id: 'data', label: 'Data', icon: 'copies' },
 ];
 

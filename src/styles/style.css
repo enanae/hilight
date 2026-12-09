@@ -230,6 +230,23 @@ input[type='range'] {
   color: var(--mark-text, inherit);
 }
 
+/* A word outside the book whose level the reader just changed (PanelWord.tsx): its new mark draws itself on, as in
+   the book (book-words.css, .hl-word-drawn). */
+.level-mark.level-mark-drawn {
+  animation: level-mark-draw var(--dur-fast) var(--ease-arrive) 1;
+}
+@keyframes level-mark-draw {
+  from {
+    background-size: 0% var(--mark-edge-width), 0% 60%;
+    text-decoration-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-mark.level-mark-drawn {
+    animation: none;
+  }
+}
+
 /* Forced colours: as in book-words.css. */
 @media (forced-colors: active) {
   .level-mark {

@@ -109,7 +109,7 @@ export async function phoneEveryNumberAgrees(ctx) {
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
 
   // RK7: Sort's end counts every word sorted since it opened, with the round said apart.
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await onSort(page, ['Which words'], 'the Sort start');
   await page.clickButton('In the next pages', { partial: true });
   await page.clickButton('6');
@@ -135,5 +135,13 @@ export async function phoneEveryNumberAgrees(ctx) {
   });
   assert.match(shelf, /\d+% read/, `the start page says how much is read (${shelf})`);
   assert.doesNotMatch(shelf, /Finished/);
+  // R21 B: under it, the book's chapters as a strip (kept when the book was open), in place of the plain bar.
+  const strip = await page.evaluate(() => {
+    const row = [...document.querySelectorAll('.start-book')].find((b) => b.textContent.includes('El reloj'));
+    return { segments: row?.querySelectorAll('.start-strip .chapter-strip-row > i').length ?? 0, bar: !!row?.querySelector('.start-progress-bar'), lens: !!row?.querySelector('.chapter-strip-lens') };
+  });
+  assert.ok(strip.segments >= 2, `the book's chapters under it (${JSON.stringify(strip)})`);
+  assert.equal(strip.bar, false, 'the strip in place of the bar');
+  assert.equal(strip.lens, false, 'no lens on the start page');
   await page.close();
 }

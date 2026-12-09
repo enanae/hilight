@@ -165,6 +165,30 @@ describe("a word's sheet on a phone, low or the page it grows into (stories LP3,
   });
 });
 
+describe('a pull and a flick, firm and one stop at a time (motion round 2, 3B)', () => {
+  const pull = (from: 'low' | 'large' | 'full', shown: number, velocity: number, began: number) => sheetRelease({ from, shown, velocity, began, low: 200, rest: 430, large: 520, full: 760, page: true });
+
+  it('goes back where it began after a pull shorter than 40 px, even a flick', () => {
+    expect(pull('low', 230, -0.8, 200)).toBe('low');
+    expect(pull('low', 170, 0.8, 200)).toBe('low');
+    expect(pull('large', 490, 0.8, 520)).toBe('large');
+    expect(pull('low', 245, -0.8, 200)).toBe('large');
+  });
+
+  it('never throws the low panel to the whole screen with one flick', () => {
+    expect(pull('low', 600, -0.8, 200)).toBe('large');
+    // Carried by the finger most of the way there, it ends there.
+    expect(pull('low', 700, -0.8, 200)).toBe('full');
+    expect(pull('large', 560, -0.8, 520)).toBe('full');
+  });
+
+  it('comes down one stop on a flick, and closes only from the lowest', () => {
+    expect(pull('full', 700, 0.8, 760)).toBe('large');
+    expect(pull('large', 450, 0.8, 520)).toBe('low');
+    expect(pull('low', 150, 0.8, 200)).toBe('closed');
+  });
+});
+
 describe('placeCard', () => {
   it("goes 8 px below the word's outline (4 px round the word), 360 px wide, and grows downwards within 60 % of the height", () => {
     expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 132, maxHeight: 480 });

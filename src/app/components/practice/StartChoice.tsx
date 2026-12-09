@@ -24,6 +24,7 @@ import { languageName } from '../../state';
 import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { KnownShareBar } from './KnownShareBar';
+import type { Strip } from '../../chapter-strip';
 import { chapterPlace } from '../../chapter-place';
 
 export type Source = 'ahead' | 'any' | 'phrases';
@@ -33,7 +34,7 @@ interface Props {
   source: Source;
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null when they have nothing to practise. */
-  ahead: { title: string; scope: string; readiness: Readiness } | null;
+  ahead: { title: string; scope: string; readiness: Readiness; strip?: Strip | null } | null;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
@@ -81,7 +82,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
                       <span class="practice-source-where">
                         {ahead.title} · {whereAhead(ahead.scope)}
                       </span>
-                      <KnownShareBar readiness={ahead.readiness} />
+                      <KnownShareBar readiness={ahead.readiness} strip={ahead.strip ?? null} />
                     </>
                   ),
                 },

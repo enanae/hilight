@@ -59,6 +59,7 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
+import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
 import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
@@ -825,7 +826,7 @@ function newHere(lang: string): boolean {
 }
 
 /**
- * "Next: Capítulo III", then one bar with its key in totals ("54% Known", "57% with the Learning words you got right",
+ * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
  * grey-text story GT1), the 6/12/20 choice and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
@@ -846,7 +847,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <p class="hl-warmup-next">
         Next: <bdi>{nameInSentence(name)}</bdi>
       </p>
-      <KnownShareBar readiness={readiness} />
+      <KnownShareBar readiness={readiness} strip={stripOf(ahead.book, ahead.sectionIndex)} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
         {SESSION_SIZES.map((n) => (

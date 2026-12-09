@@ -171,3 +171,35 @@ export async function chapterNameFollowsTheTextOnScreen(ctx) {
 export async function chapterNameFollowsTheTextOnScreenWithoutScrollAnchoring(ctx) {
   await chapterNameFollowsTheText(ctx, false);
 }
+
+/**
+ * Motion round 3, study 2C: a reopened book shows its place at once with a short bar in the margin beside the line
+ * of its first word, on the text's start side; it stays while the place settles, and goes once the reader scrolls on.
+ */
+export async function aReopenedBookMarksItsPlaceInTheMarginUntilTheReaderScrolls(ctx) {
+  const page = await newPage(ctx, true);
+  await page.openBook(ctx.books.spanish);
+  await chooseChapter(page, 'La montaña');
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 300));
+  await page.settled({ atLeast: 800 });
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.settled({ atLeast: 800 });
+  const mark = await page.evaluate(() => {
+    const bar = window.__e2e.root().querySelector('.hl-place-mark > span');
+    if (!bar) return null;
+    const b = bar.getBoundingClientRect();
+    const box = window.__e2e.scroller().getBoundingClientRect();
+    const word = window.__e2e.words().find((s) => {
+      const r = s.getBoundingClientRect();
+      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
+    });
+    const w = word.getBoundingClientRect();
+    const text = word.closest('p').getBoundingClientRect();
+        return { besideTheLine: b.top < w.bottom && b.bottom > w.top, inTheMargin: b.right <= text.left, thin: b.width <= 4 };
+  });
+  assert.deepEqual(mark, { besideTheLine: true, inTheMargin: true, thin: true }, `a thin bar in the margin beside the first line on screen`);
+  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
+  await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: 200 });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-place-mark') === null, { message: 'the bar goes once the reader scrolls on' });
+}

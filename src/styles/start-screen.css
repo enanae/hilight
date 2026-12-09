@@ -591,34 +591,61 @@
   line-height: 1.35;
   color: var(--text-muted);
 }
-/* "Hold a cover to see its number" beside a tiny cover with its number at the foot (grey-text rule 2.12). */
-.start-compared-note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-base);
-  line-height: 1.35;
+/* Under "Start another book" the cover draws the comparison (R21 C): green up to how much of its text the reader knows,
+   a dashed line at the book being read; held or pointed at, the two numbers on them. Drawn at a fixed size, as a
+   picture, so it reads the same at every text size, and the same size before the comparison is ready (nothing moves). */
+.start-compared-cover {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 56px;
+  height: 84px;
+  border-radius: 3px 6px 6px 3px;
+}
+/* The cover is drawn in plain paper tones here, not the title's own hue, so that only the fill is green. */
+.start-compared-cover > .book-cover {
+  --cover-ink: var(--text);
+  width: 56px;
+  height: 84px;
+  background: color-mix(in oklab, var(--text) 9%, var(--surface));
+  box-shadow:
+    inset 4px 0 0 color-mix(in oklab, var(--text) 22%, var(--surface)),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.start-compared-drawing {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.start-compared-fill {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: color-mix(in oklab, var(--known) 62%, transparent);
+}
+.start-compared-mark {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+  border-top: 2px dashed var(--text);
+}
+.start-compared-number {
+  position: absolute;
+  inset-inline-start: 7px;
+  height: 15px;
+  font: 600 12px / 15px var(--font-ui);
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-.start-compared-sample {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 38px;
-  height: 48px;
-  padding: 0 0 4px 4px;
-  /* Drawn like the covers above it: a soft colour with a darker spine, no ruled outline. */
-  border-radius: 2px 4px 4px 2px;
-  background: color-mix(in srgb, var(--known) 22%, var(--surface));
-  box-shadow:
-    inset 4px 0 0 color-mix(in srgb, var(--known) 45%, var(--surface)),
-    0 1px 2px rgb(0 0 0 / 0.12);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text);
+/* The book being read: its number at the cover's far edge, by its line. */
+.start-compared-now {
+  inset-inline: auto 3px;
+}
+/* On the green the number takes the desk's ink, which reads on it in every scheme. */
+:root[data-theme='dark'] .start-compared-number.on-fill,
+:root:not([data-theme]) .start-compared-number.on-fill {
+  color: var(--desk);
 }
 .start-starter,
 .start-recent-open {
@@ -671,6 +698,13 @@ nav.start-group-card {
   height: 3px;
   margin-top: 7px;
   background: var(--fill-strong);
+}
+/* How far, as the book's chapters with those read filled (R21 B), where the bar was. */
+.start-books .start-recent-text .start-strip {
+  display: block;
+}
+.start-books .start-recent-text .start-strip .chapter-strip {
+  margin-top: 7px;
 }
 .start-books .start-recent-text .start-progress-bar > span {
   background: var(--text);

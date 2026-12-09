@@ -206,7 +206,7 @@ export async function phoneWithFiveLevelsTheTapMarksWaitForTheirLevels(ctx) {
 export async function phoneSortListsMarkedWhileReadingFirst(ctx) {
   const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
   for (const word of ['casa', 'río']) await tapTo(page, word, '1');
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort-sources') !== null, { message: 'the start screen' });
   const first = await page.evaluate(() => {
     const b = document.querySelector('.sort-sources button');
@@ -257,7 +257,7 @@ export async function keysGiveLevelsInSort(ctx) {
   // The cards take the number keys and N (a keyboard on a tablet, or a computer).
   const page = await openSpanish(ctx, { gestures: 'ring', levels: FIVE });
   for (const word of ['casa', 'río']) await tapTo(page, word, '1');
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => /Marked New/.test(document.querySelector('.sort-sources')?.innerText ?? ''), { message: 'the start screen' });
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.give-count')?.textContent === '1 of 2', { message: 'the first card' });
@@ -323,7 +323,7 @@ export async function screensForTheMockupCheck(ctx) {
       await sortPage.click(at.x, at.y, { pointer: 'touch' });
       await sortPage.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: word }, word);
     }
-    await sortPage.openPlace('Sort');
+    await sortPage.openPlace('Sort words');
     await sortPage.waitFor(() => document.querySelector('.sort-sources') !== null, { message: 'the start screen' });
     await page.settled({ atLeast: 300 });
     await shot(sortPage, `${name}-6-sort`);
