@@ -29,3 +29,57 @@ export function layOutUpTo(content: Element, node: Node | null): boolean {
   }
   return changed;
 }
+
+/**
+ * Safari draws a paragraph left unlaid only once it is on screen, and an iPhone scrolls ahead of the page's own code:
+ * there the text came onto the screen in chunks, blank first and then drawn (Ane on her iPhone, 9 Dec 2026). So the
+ * page lays the paragraphs out itself before they come near: those within this much of the screen, either way, as the
+ * reader moves (layOutAhead), and the rest of the section a slice at a time once its words are marked (layOutSome).
+ */
+const AHEAD = '200%';
+
+/**
+ * Lay out each paragraph of content as it comes within two screens of the scroller's screen, until the returned stop
+ * is called. Paragraphs above the screen are left to layOutUpTo, which keeps the text on screen where it is.
+ */
+export function layOutAhead(content: Element, scroller: Element, vertical: () => boolean): () => void {
+  if (typeof IntersectionObserver !== 'function') return () => {};
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const screen = scroller.getBoundingClientRect();
+      for (const entry of entries) {
+        if (!entry.isIntersecting || before(entry.boundingClientRect, screen, vertical())) continue;
+        entry.target.setAttribute(LAID, '');
+        observer.unobserve(entry.target);
+      }
+    },
+    { root: scroller, rootMargin: AHEAD },
+  );
+  for (const paragraph of content.querySelectorAll(`p:not([${LAID}])`)) observer.observe(paragraph);
+  return () => observer.disconnect();
+}
+
+/**
+ * Lay out the next unlaid paragraphs of content, about `chars` characters of text, if they are below (or, in vertical
+ * text, beyond) the scroller's screen. Returns whether there are more to lay out.
+ */
+export function layOutSome(content: Element, scroller: Element, vertical: boolean, chars: number): boolean {
+  const unlaid = content.querySelectorAll(`p:not([${LAID}])`);
+  const first = unlaid[0];
+  if (!first) return false;
+  // One measure for the slice: the paragraphs after the first lie further on.
+  if (before(first.getBoundingClientRect(), scroller.getBoundingClientRect(), vertical)) return false;
+  let taken = 0;
+  for (const paragraph of unlaid) {
+    if (taken >= chars) return true;
+    paragraph.setAttribute(LAID, '');
+    taken += paragraph.textContent?.length ?? 0;
+  }
+  return false;
+}
+
+/** Whether box lies wholly before the screen: above it, or right of it in vertical text (whose lines run right to left). */
+function before(box: DOMRectReadOnly, screen: DOMRectReadOnly, vertical: boolean): boolean {
+  if (box.width + box.height === 0) return false;
+  return vertical ? box.left >= screen.right : box.bottom <= screen.top;
+}
