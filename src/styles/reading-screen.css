@@ -1500,10 +1500,11 @@
 }
 
 /* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). Placed by area, since the buttons come
-   in the order ‹ › Close (the phone's sheet reads them so). */
+   in the order ‹ › Close (the phone's sheet reads them so). With a mouse each arrow also shows its key, P or N, and
+   grows to hold it. */
 .hl-popup-moves.panel-nav {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto);
   gap: 8px;
   align-items: center;
   margin: 0;
@@ -1555,6 +1556,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   height: 44px;
   padding: 0;
   border: 1px solid var(--border-control);
@@ -2963,4 +2965,11 @@ body:has(.message-line) .vertical-foot {
 }
 .word-panel-head > .word-panel-low-level {
   align-self: center;
+}
+
+/* An arrow showing its key (a mouse) has a little room on either side of chevron and key. */
+@media (hover: hover) and (pointer: fine) {
+  .panel-nav .panel-nav-arrow:has(> .panel-nav-key) {
+    padding-inline: var(--space-4);
+  }
 }

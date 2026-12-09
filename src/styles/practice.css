@@ -778,10 +778,12 @@
   white-space: nowrap;
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
-   tight block"): no line between them, Next and Close 8 px apart, and the home bar's room left to Close's row. The
-   one line stays where the paper ends, over the bar (Ane, 7 Dec: two lines around Next looked unfinished). */
+   tight block"): no line between them, and the home bar's room left to Close's row. Next and Close are 16 px apart, as
+   the word panel's Next word and Close: a thumb that drops a little on a button pressed again and again must not
+   close the session (ergonomics round, 9 Dec: 3 readers slipped onto Close). The answers' hit areas reach down into
+   that gap, so it is theirs. The one line stays where the paper ends, over the bar (Ane, 7 Dec). */
 .practice-content:has(> .frame-last) {
-  --practice-bar-foot: var(--space-2);
+  --practice-bar-foot: var(--space-5);
 }
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);

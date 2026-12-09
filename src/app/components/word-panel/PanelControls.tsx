@@ -192,14 +192,28 @@ export function PanelNav({ onBackToBook, ignore }: { onBackToBook?: (() => void)
   // A right-to-left book reads on to the left, as its ← key, its swipes and its "← Next chapter" do: the row is mirrored,
   // Next word on the left pointing left (motion.css point 3: the next comes from the end of the line).
   const rtl = !vertical && reader.rtl?.value === true;
+  // The phone's sheet leaves the keys out: they never show on a touch screen, and they would join the buttons' names.
+  const keys = !asSheet();
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-prev" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
       <Icon name={vertical ? 'chevron-up' : rtl ? 'chevron-right' : 'chevron-left'} size={20} />
       {vertical && <StepWord dir={-1} />}
+      {/* Its key, where a keyboard is likely (key chips hide on touch screens): readers with a mouse did not know
+          N and P stepped, which only Help listed (ergonomics round, 9 Dec). */}
+      {keys && (
+        <kbd class="key-chip panel-nav-key" aria-hidden="true">
+          P
+        </kbd>
+      )}
     </button>
   );
   const next = (
     <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+      {keys && (
+        <kbd class="key-chip panel-nav-key" aria-hidden="true">
+          N
+        </kbd>
+      )}
       {vertical ? <StepWord dir={1} /> : <span class="panel-nav-next-label" aria-hidden="true">Next word</span>}
       <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
     </button>

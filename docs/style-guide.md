@@ -288,7 +288,7 @@ The placement register in the design synthesis has the full list, including what
   - Square corners, no handle.
   - Desk-tone bars top and bottom, a paper body.
   - A Close row at the bottom. Inside a place, the bottom row reads "‹ Vocabulary | Close" (Close and frame Study 2, 6 Dec).
-- **The bottom band is one tight block** (shared components, 7 Dec): the tabs or the one main button, then the Close row, 8 px apart. Nothing else sits inside the band, and it never changes height. An empty slot left between the tabs and Close looked "a bit ugly" (Ane, 7 Dec), so the message line sits above the band, not in it (part 9).
+- **The bottom band is one tight block** (shared components, 7 Dec): the tabs or the one main button, then the Close row, 8 px apart; 16 px where the button above is pressed again and again (Practice's answers and Next, Sort's band, the word panel's Next word: ergonomics round, 9 Dec). Nothing else sits inside the band, and it never changes height. An empty slot left between the tabs and Close looked "a bit ugly" (Ane, 7 Dec), so the message line sits above the band, not in it (part 9).
 - **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
 - **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
 - **Close from Settings goes back to where you came from,** in one step (3 Dec).
