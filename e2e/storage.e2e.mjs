@@ -156,6 +156,9 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   });
   await page.click(word.x, word.y);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
+  // The mark's own message ("word: Learning", Undo) holds the one message line until the reader's next step; the
+  // offer to update waits behind it (PR 515). Put away as a reader would, before the update comes.
+  await page.clickButton('Dismiss', { within: '.slip-area' });
   const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   await page.settled({ atLeast: 300 });
 

@@ -340,7 +340,7 @@ let ringWord: HTMLElement | null = null;
  * daniel-1). Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
  * line. The panel's buttons and keys say theirs already.
  */
-onLevelSet(({ source, printed, level, span, change }) => {
+onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
   if (source !== 'tap' && source !== 'ring') return;
   if (!span?.classList.contains('hl-word') || !change.before) return;
   const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
@@ -358,6 +358,8 @@ onLevelSet(({ source, printed, level, span, change }) => {
     return;
   }
   showUndo(message, undo);
+  // Read out by the page's live region with the message itself (Toasts.tsx), not a second time (edge paths).
+  return 'said';
 });
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
