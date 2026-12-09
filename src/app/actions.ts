@@ -229,6 +229,8 @@ export const reader = createReader({
   textLengths: textLengthStore,
   levels,
   nextLevel: nextLevelOnPath,
+  // With a mouse a click moves the word on a level, unless the reader swapped the mouse's gestures (Settings → Taps).
+  clickMovesOn: () => clickChangesLevel.value,
 });
 
 /** Wider than this, Vocabulary is a column beside the page, and pointing at the book searches it (story W5). */
