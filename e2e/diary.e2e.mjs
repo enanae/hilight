@@ -162,6 +162,37 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
   await page.close();
 }
 
+/** A word only looked up (its definition opened and closed, no level given) is not one the chapter end says was marked (R21 lucia-5, kasia-14). */
+export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
+  const page = await openSpanish(ctx);
+  const { word: looked, rect } = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.closest('p'))[0];
+    return { word: span.dataset.word, rect: h.rect(span) };
+  });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the definition of ${looked}` });
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.waitFor((w) => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.words.some((x) => x.word === w && x.looked), { message: 'the lookup noted in History' }, looked);
+  // The next word: the one looked up is still the first without a level.
+  const marked = await lookUpAndMark(page, 'Learning', 1);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'What you marked at the chapter end' });
+  const words = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-this-sitting .panel-word')].map((w) => w.textContent));
+  assert.equal(words.length, 1, `only the word marked is listed (${words.join(', ')})`);
+  assert.equal(words[0]?.toLowerCase(), marked.toLowerCase());
+  // The count, under the title once the words are put away.
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hide what you marked').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-sub'), { message: 'the count of new words' });
+  const count = await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-sub').textContent);
+  assert.equal(count, '1 new word in this reading session');
+  await page.close();
+}
+
 /**
  * The record the sorting pile reads (story SP1): the words passed on screen with no level go on the sitting with how
  * many times each was met, and "Mark the rest known" leaves a note of its words that Undo takes back.
