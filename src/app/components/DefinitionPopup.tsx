@@ -372,9 +372,11 @@ export function DefinitionPopup() {
       const height = locked ?? Math.max(needed, cardLeast);
       // The side is kept while the word stays open and the card still fits there whole; chosen again when it no longer does.
       const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
-      const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, cardCap(area, height));
+      // A right-to-left book's card lines up with the word's right edge, where its lines start.
+      const rtl = !surface.vertical && reader.rtl?.value === true;
+      const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept, rtl).maxHeight >= Math.min(height, cardCap(area, height));
       if (sentence && !fits) sideOf.current = { anchor: surface.anchor, side: cardSide(word, room, area, height, sentence, least) };
-      const beside = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
+      const beside = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined, rtl);
       // Beside a column of vertical text, the card's edges stand in the gaps between columns (story VR11).
       const placed = surface.vertical ? { ...beside, ...betweenColumns(beside, word) } : beside;
       // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its

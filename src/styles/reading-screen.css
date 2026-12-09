@@ -956,6 +956,17 @@
 .hl-popup:not(.hl-popup-sheet) .here-context {
   display: none;
 }
+/* A card too low for Here whole gives up that kept space before it cuts "Translate the sentence" (R23 youssef-17: the
+   button was half under the tabs, the empty space above it kept whole). Once the sentence is translated, the
+   translation takes its room again, and a card that is still too low scrolls. */
+.hl-popup:not(.hl-popup-sheet) .here-view {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.hl-popup:not(.hl-popup-sheet) .here-sentence:not(.here-sentence-translated) {
+  flex: 0 1 63px;
+  min-height: 0;
+}
 .here-context,
 .here-sentence .sentence-translation-text {
   display: -webkit-box;
