@@ -218,6 +218,7 @@ export function openSentence(spans: HTMLElement[], text: string): Phrase | null 
  * (nothing is shown then, and an open phrase closes).
  */
 export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'stop' | 'savedId'> = {}): Phrase | null {
+  showStop(null);
   const next = { ...makePhrase(from, to), ...extra };
   if (next.words.length < 2) {
     closePhrase();
@@ -244,15 +245,48 @@ export function openSavedPhrase(row: SavedPhrase): Phrase {
   return next;
 }
 
-/** While a drag is under way: the words are tinted, no sheet yet. */
+/**
+ * While a drag is under way: the words are tinted, no sheet yet. A finger past the phrase's limit (12 words, or the
+ * paragraph's end) sees a firm line at the end where the phrase stopped, for as long as it stays past it (motion
+ * round 4, study 2B); the sheet says why once the finger lifts.
+ */
 export function previewPhrase(from: HTMLElement, to: HTMLElement): void {
   if (phrase.value) phrase.value = null;
-  markPhrase(phraseRange(from, to).words);
+  const range = phraseRange(from, to);
+  markPhrase(range.words);
+  showStop(range.limit === null ? null : firstPiece(range.focus), range.words[0] === firstPiece(range.focus) && range.words.length > 1 ? 'start' : 'end');
 }
 
 export function closePhrase(): void {
   phrase.value = null;
   markPhrase([]);
+  showStop(null);
+}
+
+/** The word a phrase being dragged stopped at, wearing the firm line; null when it has none. */
+let stoppedAt: HTMLElement | null = null;
+const STOP_CLASS = 'hl-phrase-stop';
+
+/**
+ * Draw the firm line on `word`'s `end` of the phrase (the side away from where the drag began), or take it away. The
+ * side is given on screen (right, left, bottom or top), from the text's direction and writing mode.
+ */
+export function showStop(word: HTMLElement | null, end: 'start' | 'end' = 'end'): void {
+  if (stoppedAt && stoppedAt !== word) {
+    stoppedAt.classList.remove(STOP_CLASS);
+    delete stoppedAt.dataset.hlStop;
+  }
+  stoppedAt = word;
+  if (!word) return;
+  const style = word.ownerDocument.defaultView?.getComputedStyle(word);
+  word.dataset.hlStop = stopSide(end, style?.writingMode?.startsWith('vertical') === true, style?.direction === 'rtl');
+  word.classList.add(STOP_CLASS);
+}
+
+/** The screen side of a phrase's `end` (its last word's far side, or its first word's near side) in this text. */
+export function stopSide(end: 'start' | 'end', vertical: boolean, rtl: boolean): 'right' | 'left' | 'bottom' | 'top' {
+  if (vertical) return end === 'end' ? 'bottom' : 'top';
+  return (end === 'end') !== rtl ? 'right' : 'left';
 }
 
 /** Close the definition popup and the phrase sheet, whichever is open. */
