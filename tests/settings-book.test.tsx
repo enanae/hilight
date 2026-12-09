@@ -75,8 +75,8 @@ describe('the settings tabs (SP2, SP3)', () => {
     fireEvent.keyDown(tab('Study'), { key: 'End' });
     expect(openTab()).toBe('Data');
     fireEvent.keyDown(tab('Data'), { key: 'ArrowLeft' });
-    expect(openTab()).toBe('Edits');
-    fireEvent.keyDown(tab('Edits'), { key: 'Home' });
+    expect(openTab()).toBe('Language');
+    fireEvent.keyDown(tab('Language'), { key: 'Home' });
     expect(openTab()).toBe('Reading');
     expect(document.activeElement).toBe(tab('Reading'));
   });
