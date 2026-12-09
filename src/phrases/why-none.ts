@@ -3,6 +3,7 @@
  * translator for the language, or it is offline. The line says it where the definition would be, with the one button
  * that can fix it; after saving, it adds what happens next.
  */
+import { deviceHere, sendsCopies } from '../app/device-kind';
 import { dictionaryAnsweredLately } from '../dictionary/lookup';
 import { targetLanguage, translationSupport } from '../translate/translator';
 
@@ -24,11 +25,13 @@ export async function translationState(from: string): Promise<'ready' | NoTransl
   return { kind: 'download', mb: typeof support === 'object' ? support.downloadMb : null };
 }
 
-/** "this phone" on a phone, else "this browser": what has no translator. */
-function thisDevice(): string {
-  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  const narrow = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600;
-  return touch && narrow ? 'this phone' : 'this browser';
+/**
+ * Where there is no translator: "on this iPhone" on a phone or tablet, named as everywhere else (device-kind.ts),
+ * else "in this browser", since on a computer another browser may have one. It had its own guess from the screen's
+ * size, so an iPhone read "Kept on this iPhone" and "no translator on this phone", and an iPad "in this browser".
+ */
+function noTranslatorWhere(): string {
+  return sendsCopies() ? `on ${deviceHere()}` : 'in this browser';
 }
 
 /** A download's size in whole megabytes ("42 MB"), or nothing when it is not known. */
@@ -38,7 +41,7 @@ const size = (mb: number | null) => (mb ? ` (${Math.max(1, Math.round(mb))} MB)`
 export function reasonText(reason: NoTranslation, languageName: string): string {
   if (reason.kind === 'download') return `download needed${size(reason.mb)}`;
   if (reason.kind === 'offline') return 'you are offline';
-  return `no translator for ${languageName} ${thisDevice() === 'this phone' ? 'on this phone' : 'in this browser'}`;
+  return `no translator for ${languageName} ${noTranslatorWhere()}`;
 }
 
 /**
@@ -61,6 +64,6 @@ export function noTranslationLine(reason: NoTranslation, languageName: string, s
 
 /** Get it found nothing at all (PD6): neither the dictionary nor a translator for the language here. */
 export function nothingFoundLine(languageName: string): string {
-  const where = thisDevice() === 'this phone' ? 'on this phone' : 'in this browser';
+  const where = noTranslatorWhere();
   return `Not in the dictionary, and no translator for ${languageName} ${where}.`;
 }

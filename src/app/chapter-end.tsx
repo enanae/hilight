@@ -259,7 +259,7 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
   if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
   if (formsToAsk(language.value).length > 0) return true;
-  if (markedHere.value?.section === section) return true;
+  if (markedHereFor(section) !== null) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
 }
 
@@ -629,6 +629,15 @@ export function noteMarkedAtEnd(section: number, part: number | undefined, count
 const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
 
 /**
+ * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
+ * and for "See what you marked": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ */
+function markedHereFor(section: number, part?: number): { count: number } | null {
+  const marked = markedHere.value;
+  return marked && marked.section === section && marked.part === part && marked.book === reader.book.peek() ? marked : null;
+}
+
+/**
  * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
  * words are nearly all unknown). "See what you marked" asks the same, so a beginner's first chapter end has no empty sheet.
  */
@@ -640,8 +649,8 @@ function offersMarkRest(unmarked: number): boolean {
 function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
   vocabularyVersion.value;
   if (unmarked > 0) return offersMarkRest(unmarked) ? <MarkRestCard count={unmarked} section={section} part={part} where={where} /> : null;
-  const marked = markedHere.value;
-  if (!marked || marked.section !== section || marked.part !== part || marked.book !== reader.book.peek()) return null;
+  const marked = markedHereFor(section, part);
+  if (!marked) return null;
   // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
   const done = messageAt('mark-rest', markRestKey(section, part));
   if (done) {
@@ -1090,10 +1099,10 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
           <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
-          {learning > 0 && items.length > 0 && ahead ? (
+          {learning > 0 && items.length >= MIN_WARM_UP && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
-                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {config[1]?.name ?? 'Learning'}.
+                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {firstLevelName()}.
               </p>
               <button
                 type="button"
@@ -1282,7 +1291,7 @@ function whileReadingLine(marked: number, bulk: number, phrases: number): string
   const byHand = Math.max(0, marked - bulk);
   const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark the rest known”`;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} marked known with “Mark them Known”`;
   if (!words && !saved && !all) return null;
   const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
   const line = [read, all].filter(Boolean).join(', and ');

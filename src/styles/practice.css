@@ -172,7 +172,7 @@
 
 /* On a wider screen the dialog keeps one height, so that the answer buttons at its bottom stay where they are
    from card to card (design rule 5); on a phone it fills the screen (above). */
-@media (min-width: 601px) {
+@media (min-width: 600.02px) {
   .modal.practice-content {
     height: min(680px, 92vh);
   }
@@ -910,7 +910,7 @@
 
 /* While a practice card asks for the word itself (Choose before a pick, Produce before the word shows), the book beside
    Practice on a laptop is blurred, so that the word's highlight on the page doesn't give the answer away (F1). */
-@media (min-width: 601px) {
+@media (min-width: 600.02px) {
   .epub-viewer.answer-hidden > .epub-scroller {
     filter: blur(6px);
     transition: filter var(--dur-fast) var(--ease-arrive);

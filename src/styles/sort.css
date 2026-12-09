@@ -1020,3 +1020,9 @@ button.sort-list-row:focus-visible {
   outline: none;
   background-color: var(--fill-strong);
 }
+
+/* Sort's Undo with nothing to undo keeps its room in the title row, unseen (sort-parts.tsx). */
+.sort-undo[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}

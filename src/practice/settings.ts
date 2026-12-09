@@ -6,6 +6,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { TIME_AWAY_MS } from '../time-away';
 import { readStartStep, writeStartStep, type StartStep } from './steps';
 
 /** Saved phrases in practice: mixed in with the words, or not at all. */
@@ -57,7 +58,7 @@ export function pickSize(size: PracticeSize, now = Date.now()): void {
 }
 
 /** Two weeks: a due word that has waited this long means the reader has been away. */
-export const AWAY_MS = 14 * 24 * 60 * 60 * 1000;
+export const AWAY_MS = TIME_AWAY_MS;
 
 /**
  * The size Words due today starts on (back-after-a-break round, 9 Dec, 102 simulated readers, study 1A: best average

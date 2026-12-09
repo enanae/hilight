@@ -14,15 +14,7 @@ import { levels } from '../../state';
 import { levelWord } from '../LevelMark';
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
-import { Key, Snippet, TopLine } from './sort-parts';
-
-// After the pass, a Know it answer is named by its level, as everywhere else (R18 Q8).
-const ANSWER_NAMES: Record<Answer, string> = {
-  know: 'Known',
-  unsure: 'Not sure',
-  name: 'Ignored',
-  skip: 'Ignored',
-};
+import { Key, Snippet, TopLine, checkAnswerName } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -66,7 +58,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
         {folded.size > 0 && (
           <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
             <span>
-              {folded.size} {ANSWER_NAMES.know}
+              {folded.size} {checkAnswerName('know')}
             </span>
             <Icon name="chevron-down" class="sort-fold-arrow" />
           </button>
@@ -88,7 +80,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
                 class="sort-check-answers"
                 value={given === 'name' ? 'skip' : given}
                 onChange={(a) => onChange(i, a)}
-                options={ANSWERS.filter((a) => a !== 'name').map((a) => ({ value: a, label: a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a] }))}
+                options={ANSWERS.filter((a) => a !== 'name').map((a) => ({ value: a, label: a === 'skip' ? skipName(sort, item.word) : checkAnswerName(a) }))}
               />
             </div>
           );

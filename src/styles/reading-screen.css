@@ -415,7 +415,7 @@
 }
 
 /* Contents on a phone (story D2, mockup C1): a sheet rising from the footline, the top of the page left in view. */
-@media (max-width: 599.98px) and (min-height: 500.02px) {
+@media (max-width: 600px) and (min-height: 500.02px) {
   .reader-area.open ~ .toc-panel,
   .reader-area.open ~ .toc-panel[dir='rtl'] {
     top: max(var(--hl-head-h), 22svh);
@@ -597,7 +597,7 @@
 }
 
 /* Wider than a phone: the text sheet is a card at the footline's end, under the pointer's ⋯. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .reader-area .text-sheet {
     inset-inline: auto 8px;
     width: 23rem;
@@ -662,7 +662,7 @@
 }
 
 /* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .reader-area.open ~ .toc-panel {
     width: 21.25rem;
   }
@@ -756,7 +756,7 @@
 }
 
 /* Wider than a phone: a card at the foot of the page, as wide as a line of the slip. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .what-changed {
     inset-inline: 0;
     bottom: 8px;
@@ -1674,7 +1674,7 @@
   width: 100%;
   min-height: 48px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .word-list-question {
     align-items: stretch;
     max-width: 30rem;
@@ -1767,7 +1767,7 @@
   width: 100%;
   min-height: 48px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   /* The screen covers the whole page, its column 30rem wide in the middle. */
   .open-failure {
     padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
@@ -2848,4 +2848,51 @@ body:has(.message-line) .vertical-foot {
   width: 1em;
   height: 1em;
   border-width: 2px;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true'],
+.also-seen-same[aria-pressed='true'] {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+
+.shelf-open-epub,
+.word-panel-say,
+.panel-button {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.as-read-field,
+.note-tab-field,
+.definition-box > input {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.here-translate,
+
+.open-failure-file,
+
+.open-failure-store,
+
+.fix-row {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .panel-button.panel-button,
+  .here-translate.here-translate,
+  .what-changed-back.what-changed-back,
+  .shelf-open-epub.shelf-open-epub {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
 }

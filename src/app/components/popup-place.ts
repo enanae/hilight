@@ -5,14 +5,15 @@
  */
 import { pointsWithMouse } from '../input-modality';
 import { wordTab } from '../panel-state';
+import { PHONE_MAX_WIDTH } from '../../screen-size';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
 export const MESSAGE_GAP = 4;
 /** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
 export const TAP_SLOP = 10;
-/** Below this window width the popup is a sheet at the bottom of the screen. */
-const SHEET_BELOW_WIDTH = 600;
+/** Up to a phone's width (screen-size.ts) the popup is a sheet at the bottom of the screen. */
+const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
 export const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
@@ -544,7 +545,7 @@ function naturalHeight(part: HTMLElement): number {
 export const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
 /** Whether the popup is the sheet at the bottom of a phone's screen. */
-export const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
+export const asSheet = () => window.innerWidth <= SHEET_UP_TO_WIDTH;
 
 export { reducedMotion } from '../../motion';
 

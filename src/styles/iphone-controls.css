@@ -14,10 +14,7 @@
 
 /* --- Chosen menu options, ring labels and toggles: filled with ink, as a pick-one row's chosen cell (joined-row.css) --- */
 .ink-menu-option[aria-checked='true'],
-.level-ring-label.current,
-.as-read-other.chosen,
-.panel-button[aria-pressed='true'],
-.also-seen-same[aria-pressed='true'] {
+.level-ring-label.current {
   background-color: var(--chosen-fill);
   background-image: none;
   box-shadow: none;
@@ -91,14 +88,7 @@ textarea {
 }
 
 /* --- Every other button drawn with an outline: a fill instead (IN5) --- */
-.frame-head-back.btn,
 .footline-end.footline-close,
-.panel-nav-back,
-.panel-nav .panel-nav-arrow,
-.panel-nav-close,
-.shelf-open-epub,
-.word-panel-say,
-.panel-button,
 .practice-choice,
 .practice-choice-waiting {
   border-color: transparent;
@@ -106,9 +96,6 @@ textarea {
 }
 
 /* --- Fields: a fill, no outline; the focus ring shows where you type --- */
-.as-read-field,
-.note-tab-field,
-.definition-box > input,
 .input-full,
 .hl-note-input,
 .word-fix-input {
@@ -121,19 +108,6 @@ textarea {
 }
 
 /* More buttons that were drawn with an outline. */
-.frame-last > .btn,
-
-.here-translate,
-
-
-.open-failure-file,
-
-.open-failure-store,
-
-.fix-row {
-  border-color: transparent;
-  background-color: var(--fill);
-}
 /* Cards on the page (Settings' level cards, the start screen's tiles): a sheet of paper, no outline. */
 
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
@@ -167,31 +141,15 @@ textarea {
 /* Capsules on a phone, the frame's last row, the word panel's arrows and Close, and the book's own buttons. The
    doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
 @media (pointer: coarse), (max-width: 600px) {
-  .frame-last > .btn.btn,
-  .frame-head-back.btn.btn,
-  .panel-nav .panel-nav-arrow.panel-nav-arrow,
-  .panel-nav .panel-nav-close.panel-nav-close,
-  .panel-button.panel-button,
-  .here-translate.here-translate,
   .practice-choice.practice-choice,
-  .practice-choice-waiting.practice-choice-waiting,
-  .what-changed-back.what-changed-back,
-  .shelf-open-epub.shelf-open-epub {
+  .practice-choice-waiting.practice-choice-waiting {
     border-radius: var(--radius-pill);
     font-weight: 600;
   }
   /* Close and the step back line up with the content at 16 px, not 12. */
-  .frame-last {
-    padding-inline: var(--space-6);
-  }
 }
 
 /* The main button of a last row (Practice's end: Close is the one thing left to do) is ink, as every main button. */
-.frame-last > .btn-primary.btn-primary {
-  border-color: transparent;
-  background-color: var(--primary-fill);
-  color: var(--on-primary);
-}
 
 /* The right answer in Practice: an ink edge and an ink tick on paper, no colour (GP3): colour only ever means a level. */
 

@@ -36,6 +36,7 @@ import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
 import { placeOf, spanAt } from './word-place';
+import { PHONE_MAX_WIDTH } from '../screen-size';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -99,8 +100,8 @@ export function focusedWord(): HTMLElement | null {
   return span ? (wordPieces(span)[0] ?? span) : null;
 }
 
-/** Below this window width the popup is a sheet at the bottom (DefinitionPopup.tsx). */
-const SHEET_BELOW_WIDTH = 600;
+/** Up to a phone's width (screen-size.ts) the popup is a sheet at the bottom (DefinitionPopup.tsx). */
+const SHEET_UP_TO_WIDTH = PHONE_MAX_WIDTH;
 
 /**
  * Start the mode from the Word by word button, Tab or Enter: at the word last tapped
@@ -121,7 +122,7 @@ export function startWordMode(): boolean {
  * sheet scrolls it into view); else scrolled to first.
  */
 function open(span: HTMLElement, onScreen: boolean): void {
-  if (onScreen || (window.innerWidth < SHEET_BELOW_WIDTH && reader.vertical?.value !== true)) openStop(span);
+  if (onScreen || (window.innerWidth <= SHEET_UP_TO_WIDTH && reader.vertical?.value !== true)) openStop(span);
   else goTo(span);
 }
 

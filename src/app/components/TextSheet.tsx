@@ -11,6 +11,7 @@ import { ColourChoice, SpacingChoice, TextSizeChoice } from './settings/PageTab'
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
+import { COMPUTER_SCREEN } from '../../screen-size';
 
 /**
  * The desk's Text (stories D1 and DD3): text size, colours and line spacing, the very controls of Settings › Try on ›
@@ -28,7 +29,7 @@ export function TextSheet() {
 }
 
 /** On a computer Text is a small card above the footline's end (panel-frame.css); on a phone a sheet at the bottom. */
-const CARD_QUERY = '(min-width: 600px) and (min-height: 500.02px)';
+const CARD_QUERY = COMPUTER_SCREEN;
 /** The sheet's name for its copy on the way out (motion.ts). */
 const TEXT = 'Text';
 
