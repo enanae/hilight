@@ -15,6 +15,8 @@ const PAD_PX = 3;
 /** Along the line in Chinese and Japanese, where words have no space beside them: less, so the fill clears the next character. */
 const PAD_CLOSE_PX = 1;
 
+import { canAnimate, motionEase, motionMs } from '../motion';
+
 const OUTLINE_CLASS = 'hl-phrase-outline';
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -155,6 +157,8 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
 /** An outline over the text, drawn by one of the functions below: its overlay, and what redraws it when the page is laid out anew. */
 interface Overlay {
   drawn: { element: HTMLElement; redraw: () => void } | null;
+  /** Where its shapes' corner was last drawn on the screen. */
+  at: { left: number; top: number } | null;
   readonly className: string;
   /** Space between the text and the line, and the corners' radius. */
   readonly pad: number;
@@ -163,7 +167,7 @@ interface Overlay {
 }
 
 function overlay(className: string, pad: number, radius: number): Overlay {
-  const made: Overlay = { drawn: null, className, pad, radius, onResize: () => made.drawn?.redraw() };
+  const made: Overlay = { drawn: null, at: null, className, pad, radius, onResize: () => made.drawn?.redraw() };
   return made;
 }
 
@@ -219,6 +223,30 @@ export function clearWordRing(): void {
   clear(ringOverlay);
 }
 
+/**
+ * The next fill of the word in focus glides there from where the present one is, along the text, so the eye can
+ * follow the step to the next word (motion round 1, study B, 9 Dec: 23 of 66 readers' first choice). Called by a
+ * step to a word already on screen; a fill drawn for a tap, or more than a moment later, appears where it is.
+ */
+export function glideNextWordFill(): void {
+  glideFrom = wordOverlay.at && wordOverlay.drawn ? { ...wordOverlay.at, asked: Date.now() } : null;
+}
+let glideFrom: { left: number; top: number; asked: number } | null = null;
+/** A glide asked for longer ago than this is not the step's own (the fill is drawn in the next frame). */
+const GLIDE_ASKED_MS = 250;
+/** Further than this, the eye cannot follow a glide in its short time: the fill appears there. */
+const GLIDE_FURTHEST_PX = 480;
+
+function glide(svg: SVGSVGElement, left: number, top: number): void {
+  const from = glideFrom;
+  glideFrom = null;
+  if (!from || Date.now() - from.asked > GLIDE_ASKED_MS || !canAnimate(svg)) return;
+  const dx = from.left - left;
+  const dy = from.top - top;
+  if ((dx === 0 && dy === 0) || Math.hypot(dx, dy) > GLIDE_FURTHEST_PX) return;
+  svg.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: motionMs('--dur-fast'), easing: motionEase('--ease-arrive') });
+}
+
 /** Remove the fill of the word in focus. */
 export function clearWordFill(): void {
   clear(wordOverlay);
@@ -252,6 +280,8 @@ export function clearGuessOutline(): void {
 
 function clear(over: Overlay): void {
   if (!over.drawn) return;
+  // The place stays known a moment, so that the fill drawn next can glide from it.
+  if (over !== wordOverlay) over.at = null;
   over.drawn.element.remove();
   over.drawn = null;
   window.removeEventListener('resize', over.onResize);
@@ -306,6 +336,8 @@ function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
       return path;
     });
     svg.replaceChildren(...paths);
+    over.at = { left, top };
+    if (over === wordOverlay) glide(svg, left, top);
   };
   redraw();
   over.drawn = { element, redraw };
