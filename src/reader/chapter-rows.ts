@@ -1,0 +1,122 @@
+/**
+ * The rows around a chapter's text: Previous and Next above it, "Go on to …" below it, the chapter start's line
+ * and the ends after each part (chapter-marks.ts). Shown when a section is shown, hidden while one loads.
+ */
+import type { Book, TocItem } from '../types';
+import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
+import type { ChapterEnd, ChapterStart } from './reader';
+import type { SectionSearch } from './section-search';
+import type { SectionView } from './section-view';
+
+/** The parts of the reading frame the rows live in, while a book's text is mounted. */
+export interface RowFrame {
+  host: HTMLElement;
+  view: SectionView;
+  start: HTMLElement;
+  end: HTMLElement;
+  startNext: HTMLElement;
+  endOffer: ChapterEnd | null;
+  startNote: ChapterStart | null;
+}
+
+export interface ChapterRows {
+  /**
+   * Show Previous / Next above the text when a section with words lies in their direction, and "Go on to …" below it
+   * when one lies ahead (at the book's end the row goes: the end of the book is said in its place).
+   */
+  show(): Promise<void>;
+  /**
+   * Hide the three buttons. While a section loads their rows keep their room (a hidden button is only invisible, see
+   * book-theme.css), so the text does not shift under a restored position when the buttons appear; with no book open
+   * (`rows`) the rows go too.
+   */
+  hide(rows?: boolean): void;
+}
+
+interface Sources {
+  frame: () => RowFrame | null;
+  book: () => Book | null;
+  sectionIndex: () => number;
+  /** In vertical text and in right-to-left text the start row is at the right end and the end row at the left. */
+  vertical: () => boolean;
+  rtl: () => boolean;
+  search: SectionSearch;
+}
+
+function tocSize(items: TocItem[]): number {
+  return items.reduce((n, item) => n + 1 + tocSize(item.children), 0);
+}
+
+/**
+ * What to call a spine section in the interface. A table of contents with fewer entries than a fifth of the sections
+ * means the sections are not chapters (a scanned book with one section per printed page, for example).
+ */
+export function sectionNoun(book: Book | null): 'chapter' | 'section' {
+  return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
+}
+
+export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, search }: Sources): ChapterRows {
+  /** The part-end boxes in the shown section's text. */
+  let partEnds: HTMLElement[] = [];
+
+  /** Take the part-end boxes out of the text (chapter-marks.ts). */
+  function clearPartEnds(): void {
+    clearPartEndBoxes(partEnds, frame()?.endOffer);
+    partEnds = [];
+  }
+
+  function placeStartNote(mounted: RowFrame): void {
+    const row = mounted.startNote?.row;
+    if (row) placeStartNoteIn(mounted.view.content, row);
+  }
+
+  function placePartEnds(mounted: RowFrame, index: number): void {
+    clearPartEnds();
+    const offer = mounted.endOffer;
+    const b = book();
+    if (offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
+  }
+
+  function hide(rows = false): void {
+    const mounted = frame();
+    if (!mounted) return;
+    const { start, end, startNext } = mounted;
+    for (const button of [start, end, startNext]) {
+      button.hidden = true;
+      button.removeAttribute('aria-busy');
+      if (button.parentElement) button.parentElement.hidden = rows;
+    }
+    mounted.endOffer?.show(null);
+    mounted.startNote?.show(null);
+    clearPartEnds();
+  }
+
+  async function show(): Promise<void> {
+    const mounted = frame();
+    if (!mounted) return;
+    const { start, end, startNext } = mounted;
+    hide();
+    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
+    const index = sectionIndex();
+    mounted.endOffer?.show(index);
+    mounted.startNote?.show(index);
+    placeStartNote(mounted);
+    placePartEnds(mounted, index);
+    const b = book();
+    const noun = sectionNoun(b);
+    const backward = vertical() || rtl();
+    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
+    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
+    startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
+    end.textContent = goOnLabel(b, null, noun, backward);
+    const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
+    if (frame()?.start !== start || book() !== b || sectionIndex() !== index) return;
+    end.textContent = goOnLabel(b, next, noun, backward);
+    start.hidden = previous === null;
+    end.hidden = startNext.hidden = next === null;
+    if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
+    if (end.parentElement) end.parentElement.hidden = next === null;
+  }
+
+  return { show, hide };
+}

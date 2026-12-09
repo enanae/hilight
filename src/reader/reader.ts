@@ -12,7 +12,7 @@ import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
-import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
+import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
@@ -20,7 +20,7 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
-import { clearPartEnds as clearPartEndBoxes, goOnLabel, placePartEnds as placePartEndsIn, placeStartNote as placeStartNoteIn } from './chapter-marks';
+import { createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { appText, createSectionView, partEndBox, type SectionView } from './section-view';
@@ -429,15 +429,6 @@ function noCounts(levels: LevelConfig): WordCounts {
   return Object.fromEntries(levels.map((level) => [level.id, 0]));
 }
 
-function tocSize(items: TocItem[]): number {
-  return items.reduce((n, item) => n + 1 + tocSize(item.children), 0);
-}
-
-/**
- * What to call a spine section in the interface. A table of contents with
- * fewer entries than a fifth of the sections means the sections are not
- * chapters (a scanned book with one section per printed page, for example).
- */
 /**
  * Runs the text right to left when the book's language is written so. Many Arabic books set no direction of their
  * own (the browser would then lay them out left to right); a section's own dir="ltr" or dir="rtl" still wins.
@@ -447,9 +438,7 @@ function setDefaultDirection(content: HTMLElement, language: string): void {
   else content.removeAttribute('dir');
 }
 
-export function sectionNoun(book: Book | null): 'chapter' | 'section' {
-  return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
-}
+export { sectionNoun };
 
 export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
@@ -501,6 +490,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let navigation = 0;
   /** Finds the chapters to go to: those with words or pictures, those with a word to stop at. */
   const search = createSectionSearch(() => book.value, () => language, vocabulary);
+  /** Previous, Next and Go on around the text, the chapter start's line and the part ends. */
+  const chapterRows = createChapterRows({ frame: () => mounted, book: () => book.value, sectionIndex: () => sectionIndex.value, vertical: () => vertical.value, rtl: () => rtl.value, search });
   /** Characters of text per section of the open book, once measured; the measuring in progress. */
   const sectionLengths = signal<readonly number[] | null>(null);
   let measuring: AbortController | null = null;
@@ -1338,80 +1329,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
   }
 
-  /**
-   * Show Previous / Next above the text when a section with words lies in their direction, and
-   * "Go on to …" below it when one lies ahead (at the book's end the row goes: the end of the
-   * book is said in its place).
-   */
-  async function showBanners(): Promise<void> {
-    if (!mounted) return;
-    const { start, end, startNext } = mounted;
-    hideBanners();
-    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
-    const index = sectionIndex.value;
-    mounted.endOffer?.show(index);
-    mounted.startNote?.show(index);
-    placeStartNote();
-    placePartEnds(index);
-    const b = book.value;
-    const noun = sectionNoun(b);
-    // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
-    const backward = vertical.value || rtl.value;
-    for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl.value ? 'rtl' : 'ltr');
-    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
-    startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    end.textContent = goOnLabel(b, null, noun, backward);
-    const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
-    if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    end.textContent = goOnLabel(b, next, noun, backward);
-    start.hidden = previous === null;
-    end.hidden = startNext.hidden = next === null;
-    if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
-    if (end.parentElement) end.parentElement.hidden = next === null;
-  }
-
-  /** The part-end boxes in the shown section's text. */
-  let partEnds: HTMLElement[] = [];
   /** The box above the first paragraph (showLead), while it is there. */
   let lead: { host: HTMLElement; remove: () => void } | null = null;
   function clearLead(): void {
     lead?.remove();
   }
 
-  /** Take the part-end boxes out of the text (chapter-marks.ts). */
-  function clearPartEnds(): void {
-    clearPartEndBoxes(partEnds, mounted?.endOffer);
-    partEnds = [];
+  function showBanners(): Promise<void> {
+    // As hideBanners: a block above the first paragraph whose section went is taken with it.
+    if (mounted && !lead?.host.isConnected) clearLead();
+    return chapterRows.show();
   }
 
-  function placeStartNote(): void {
-    const row = mounted?.startNote?.row;
-    if (mounted && row) placeStartNoteIn(mounted.view.content, row);
-  }
-
-  function placePartEnds(index: number): void {
-    clearPartEnds();
-    const offer = mounted?.endOffer;
-    const b = book.value;
-    if (mounted && offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
-  }
-
-  /**
-   * Hide the three buttons. While a section loads their rows keep their room (a hidden button is
-   * only invisible, see book-theme.css), so the text does not shift under a restored position
-   * when the buttons appear; with no book open the rows go too.
-   */
+  /** Hide the chapter rows (chapter-rows.ts); with `rows`, no book is open and the rows go too. */
   function hideBanners(rows = false): void {
     if (!mounted) return;
-    const { start, end, startNext } = mounted;
-    for (const button of [start, end, startNext]) {
-      button.hidden = true;
-      button.removeAttribute('aria-busy');
-      if (button.parentElement) button.parentElement.hidden = rows;
-    }
-    mounted.endOffer?.show(null);
-    mounted.startNote?.show(null);
-    clearPartEnds();
+    chapterRows.hide(rows);
     // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
     // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
     if (rows || !lead?.host.isConnected) clearLead();
