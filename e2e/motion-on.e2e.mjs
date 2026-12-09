@@ -325,7 +325,7 @@ export async function laptopTextCardSinksAndFades(ctx) {
  */
 export async function phoneSortsDimmedPageFadesOutWithIt(ctx) {
   const page = await openBook(ctx, PHONE, ctx.books.spanish);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   // Once the sheet has risen: its choices move under the finger until then.
   await settle(page);

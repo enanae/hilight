@@ -107,7 +107,7 @@ describe('the Text sheet, from the desk', () => {
     openText();
     expect(within(sheet()).getByRole('heading', { name: 'Text' })).toBeTruthy();
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
-    expect(sheet().classList.contains('open')).toBe(false);
+    expect(document.getElementById('text-sheet')).toBeNull(); // drawn only while open (it leaves as a copy, motion.ts)
     expect(modal.value).toBe('settings');
     expect(takeSettingsPlace()).toEqual({ page: 'text' });
   });
@@ -129,19 +129,19 @@ describe('the Text sheet, from the desk', () => {
     const close = openText();
     within(sheet()).getByRole('button', { name: 'Smaller text' }).focus();
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(sheet().classList.contains('open')).toBe(false);
+    expect(document.getElementById('text-sheet')).toBeNull(); // drawn only while open (it leaves as a copy, motion.ts)
     expect(document.activeElement).toBe(close);
   });
 
   it('closes with a click outside it, and with the footline’s Close where ⋯ was', () => {
     openText();
     fireEvent.click(screen.getByText('outside'));
-    expect(sheet().classList.contains('open')).toBe(false);
+    expect(document.getElementById('text-sheet')).toBeNull(); // drawn only while open (it leaves as a copy, motion.ts)
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Text' }));
     expect(sheet().classList.contains('open')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(sheet().classList.contains('open')).toBe(false);
+    expect(document.getElementById('text-sheet')).toBeNull(); // drawn only while open (it leaves as a copy, motion.ts)
   });
 });
 

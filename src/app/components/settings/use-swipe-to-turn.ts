@@ -66,7 +66,7 @@ export function useSwipeToTurn(body: { current: HTMLElement | null }, canTurn: (
         // Measured once, as the swipe starts: measured at each move, the browser laid the page out each time.
         press.width = Math.max(1, element.clientWidth);
         // A page still turning in is the finger's now, from where it is.
-        press.page?.getAnimations().forEach((animation) => animation.finish());
+        press.page?.getAnimations?.().forEach((animation) => animation.finish());
       }
       press.speed.add(event.clientX, event.timeStamp);
       if (press.page) follow(press.page, dx);
