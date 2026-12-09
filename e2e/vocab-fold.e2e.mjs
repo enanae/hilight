@@ -198,3 +198,35 @@ export async function withAWordOpenThePanelDragsNarrowerAndWider(ctx) {
   assert.equal(await panelWidth(page), 940, 'the width dragged to with a word open is kept');
   await page.close();
 }
+
+/**
+ * On a phone held upright the bottom bars slide away while the list scrolls down and come back on a scroll up, as
+ * Safari's address bar does (Ane, 9 Dec); the level row and Close never move.
+ */
+export async function onAPhoneTheBottomBarsFoldWhileScrollingDown(ctx) {
+  const page = await vocabularyWithALongList(ctx, PHONE);
+  const measure = () =>
+    page.evaluate(() => {
+      const bars = document.querySelector('#vocab-panel .vt-thumb-bars');
+      return { bars: bars.getBoundingClientRect().height, levels: document.querySelector('#vocab-panel .vt-level-row').getBoundingClientRect().top, inert: bars.inert };
+    });
+  const scrollTo = async (top) => {
+    await page.evaluate((t) => {
+      const scroller = document.querySelector('#vocab-panel .vocab-scroll');
+      scroller.scrollTop = t;
+    }, top);
+    await page.settled({ atLeast: 500 });
+  };
+  const shown = await measure();
+  assert.ok(shown.bars > 80, `the bars show at the top of the list (${shown.bars} px)`);
+  await scrollTo(400);
+  await scrollTo(800);
+  const folded = await measure();
+  assert.ok(folded.bars < 2, `scrolling down folds them (${folded.bars} px)`);
+  assert.ok(folded.inert, 'folded, they cannot be pressed');
+  assert.ok(Math.abs(folded.levels - shown.levels) < 1, 'the level row stays put');
+  await scrollTo(700);
+  const back = await measure();
+  assert.ok(Math.abs(back.bars - shown.bars) < 1 && !back.inert, `a scroll up brings them back (${back.bars} px)`);
+  await page.close();
+}

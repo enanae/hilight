@@ -59,6 +59,7 @@ import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
+import { useFoldingBars } from './vocab/use-folding-bars';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
@@ -733,6 +734,8 @@ export function VocabPanel(): JSX.Element {
   // at the top they were out of reach of the hand holding the phone (ergonomics round 3, 9 Dec, study C). The order
   // stays at the top of the list, as a pick-one row, and scrolls away with it.
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
+  // A search being typed keeps them in sight.
+  const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
@@ -983,9 +986,11 @@ export function VocabPanel(): JSX.Element {
           ) : (
           <>
           {searchBelow && (
-            <div class="vt-thumb-bars">
-              {searchRow}
-              {kindRow}
+            <div class={barsFolded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={barsFolded}>
+              <div class="vt-thumb-bars-inner">
+                {searchRow}
+                {kindRow}
+              </div>
             </div>
           )}
           <LevelFilter

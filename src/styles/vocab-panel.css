@@ -2176,15 +2176,34 @@
    Search first, so the keyboard opens right under it; Words / Phrases across the band's width, as under a word page's
    tabs. */
 .vt-thumb-bars {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: var(--gap-buttons);
+  transition:
+    grid-template-rows var(--dur-panel) var(--ease-arrive),
+    margin-bottom var(--dur-panel) var(--ease-arrive),
+    opacity var(--dur-panel) var(--ease-arrive);
+}
+.vt-thumb-bars-inner {
   display: flex;
   flex-direction: column;
   gap: var(--gap-buttons);
-  margin-bottom: var(--gap-buttons);
+  min-height: 0;
+  overflow: hidden;
+  /* Room for the chosen tab's ring and the field's focus ring, which overflow would clip. */
+  padding: 3px;
+  margin: -3px;
 }
-.vt-thumb-bars > .vt-kind {
+/* Scrolling down the list (use-folding-bars.ts): the bars slide down under the level row, which never moves. */
+.vt-thumb-bars-folded {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+}
+.vt-thumb-bars-inner > .vt-kind {
   display: flex;
 }
-.vt-thumb-bars > .vt-kind > .place-tab {
+.vt-thumb-bars-inner > .vt-kind > .place-tab {
   flex: 1 1 0;
   justify-content: center;
 }
