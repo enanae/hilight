@@ -5,9 +5,6 @@
 import { displayLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, type Level } from '../types';
 
-/** Where reading gets comfortable: the share of known running words that the band marks. */
-export const COMFORT_MARKS = [0.95, 0.98] as const;
-
 export interface Coverage {
   /** Every running word counted, but those on levels off the path. */
   total: number;
