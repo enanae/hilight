@@ -644,16 +644,22 @@ export function VocabPanel(): JSX.Element {
         );
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
   // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
+  // With a book open the search looks through every word of the book, the ones never marked too, and the field says
+  // so, with no count: "Search 7,745 words" beside about 3,900 saved read as a count of the reader's words, and the
+  // book's count does not fit a phone's field beside its name (R21).
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
+  const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
   const searchHint =
     filter !== 'all'
       ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
-      : listed > 0
-        ? `Search ${formatCount(listed)} ${noun}`
-        : showingPhrases
-          ? 'Search your phrases'
-          : 'Search your words';
+      : wholeBook
+        ? 'Search the book’s words'
+        : listed > 0
+          ? `Search ${formatCount(listed)} ${noun}`
+          : showingPhrases
+            ? 'Search your phrases'
+            : 'Search your words';
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
