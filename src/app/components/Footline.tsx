@@ -14,7 +14,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { knownShare } from '../../vocab/coverage';
 import { useBookCoverage } from '../book-coverage';
-import { reader } from '../actions';
+import { closeBook, reader } from '../actions';
+import { HiMark } from './HiMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
@@ -34,7 +35,8 @@ import { useMediaQuery } from '../use-media';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 
 interface Place {
-  icon: IconName;
+  /** Its icon; the Start page row wears the Hi mark in its place (R21 D). */
+  icon: IconName | 'hi';
   name: string;
   title: string;
   run(): void;
@@ -45,9 +47,9 @@ interface Place {
 /**
  * The tools menu (shared parts SP4, drawing 05; guidelines round GR5), in groups, the group nearest the thumb first: it
  * grows up from ⋯, so the first place is at the bottom. Vocabulary, Practice and Sort, the three that work on your
- * words (Ane, 8 Dec); Text and Contents; then History, Backups, Settings and Help at the far end. The menu holds only
- * places: other books are reached from the shelf under the book's name (DD7). Practice is the reading screen's one
- * door to practice (Q4, DD5).
+ * words (Ane, 8 Dec); Text and Contents; then History, Backups, Settings and Help, and at the far end Start page with
+ * the Hi mark, the way home (R21 D, M4): the shelf's first tile is the same. Other books are reached from the shelf
+ * under the book's name (DD7). Practice is the reading screen's one door to practice (Q4, DD5).
  */
 const GROUPS: Place[][] = [
   [
@@ -67,6 +69,8 @@ const GROUPS: Place[][] = [
     { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },
     { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
     { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
+    // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
+    { icon: 'hi', name: 'Start page', title: 'Go to the start page; this book keeps its place', run: () => closeBook(), key: 'H' },
   ],
 ];
 
@@ -173,7 +177,7 @@ export function Footline() {
               {i > 0 && <div class="tools-menu-gap" aria-hidden="true" />}
               {group.map((place) => (
                 <button key={place.icon} type="button" class="desk-place" title={place.title} aria-keyshortcuts={place.key} onClick={go(place)}>
-                  <Icon name={place.icon} size={22} class="desk-icon" />
+                  {place.icon === 'hi' ? <HiMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
                   <span class="desk-place-name">{place.name}</span>
                   {/* The key is drawn from its attribute, so that the row's text stays its name. */}
                   {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}

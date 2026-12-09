@@ -3,6 +3,7 @@
  * those pages are, the saved words and phrases on them that practice takes,
  * and how much of them the reader knows (src/practice/ahead.ts).
  */
+import type { PracticeSize } from '../practice/settings';
 import { signal } from '@preact/signals';
 import { displayLevel, type LevelConfig } from '../levels/config';
 import { offPathOf } from '../levels/path';
@@ -185,4 +186,4 @@ export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number)
 export const knownLevelThere = (r: Readiness): number => (r.total === 0 ? 0 : r.known / r.total);
 
 /** A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. */
-export const warmUpRequest = signal<{ ahead: PagesAhead; size: number } | null>(null);
+export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize } | null>(null);

@@ -125,7 +125,7 @@ async function readPractice(page) {
   return { nextPages: text.match(/next ([\d,]+) pages?/)?.[1] ?? null, text: text.slice(0, 200) };
 }
 
-/** The start page, reached from the book's name (the shelf, then More books): "44% read" beside the book. */
+/** The start page, reached from the book's name (the shelf, then Start page): "44% read" beside the book. */
 async function readStartPage(page) {
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('.start-recent-book') || null, { message: 'the start page with the recent books', timeout: 10_000 });

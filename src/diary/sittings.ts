@@ -389,6 +389,21 @@ export function lastChangeDates(all: readonly Sitting[], language: string): Map<
   return dates;
 }
 
+/** The words each bulk mark of a language gave a level, by the day it was made (R21 B: the stack in Vocabulary's days). */
+export function bulkWordsByDay(all: readonly Sitting[], language: string): Map<string, Set<string>> {
+  const days = new Map<string, Set<string>>();
+  for (const sitting of all) {
+    if (sitting.language !== language) continue;
+    for (const mark of sitting.bulk ?? []) {
+      const day = dayOf(mark.at);
+      const words = days.get(day) ?? new Set<string>();
+      for (const word of mark.words) words.add(word);
+      days.set(day, words);
+    }
+  }
+  return days;
+}
+
 /** Where in a book the reader read on one day: the first and last section of its sittings, and where the last one ended. */
 export interface DayReading {
   from: number;

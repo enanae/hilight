@@ -360,9 +360,13 @@ export async function desktopSortWithKeys(ctx) {
   await page.close();
 }
 
-/** A finger drags across an element: from its centre, `dx` sideways in a few steps, then lets go. */
+/** A finger drags across a card: from its word (not the bar under it, which a finger reads along: R21 C), `dx` sideways in a few steps, then lets go. */
 async function swipe(page, selector, dx) {
-  const r = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), selector);
+  const r = await page.evaluate((s) => {
+    const card = window.__e2e.rect(document.querySelector(s));
+    const word = document.querySelector(`${s} .sort-word`);
+    return word ? { x: card.x, y: window.__e2e.rect(word).y } : card;
+  }, selector);
   await page.touch('touchStart', [{ x: r.x, y: r.y }]);
   for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: r.x + (dx * i) / 6, y: r.y }]);
   await page.touch('touchEnd', []);
@@ -379,6 +383,8 @@ export async function phoneSortCardSwipes(ctx) {
   await swipe(page, '.sort-card:not(.under)', 200);
   // The last answer is Undo's tooltip ("de: Know it"); the button itself reads "Undo de" (GR3).
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Know it`, { message: 'a swipe right is Know it' }, first);
+  // The next card on top (the answered one may still be leaving).
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, first);
   const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   await swipe(page, '.sort-card:not(.under)', -200);
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not sure`, { message: 'a swipe left is Not sure' }, second);
@@ -400,7 +406,8 @@ export async function phoneSortCardSwipeThatDriftsStillAnswers(ctx) {
   const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   const scrolled = () => page.evaluate(() => [...document.querySelectorAll('dialog.practice-content, dialog.practice-content *')].reduce((sum, e) => sum + e.scrollTop, 0));
   const before = await scrolled();
-  const r = await page.evaluate(() => window.__e2e.rect(document.querySelector('.sort-card:not(.under)')));
+  // From the word, above the bar of where it is met (a finger along the bar reads other places, R21 C).
+  const r = await page.evaluate(() => ({ x: window.__e2e.rect(document.querySelector('.sort-card:not(.under)')).x, y: window.__e2e.rect(document.querySelector('.sort-card:not(.under) .sort-word')).y + 20 }));
   await page.touch('touchStart', [{ x: r.x - 60, y: r.y - 20 }]);
   for (let i = 1; i <= 8; i++) {
     await page.touch('touchMove', [{ x: r.x - 60 + (200 * i) / 8, y: r.y - 20 + (110 * i) / 8 }]);
@@ -423,7 +430,7 @@ export async function phonePracticeCardSwipes(ctx) {
   await page.key('Escape').catch(() => {});
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let swiped = 0;
@@ -465,5 +472,72 @@ export async function phoneNotAWordInJapanese(ctx) {
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Remove ${word} from this sort`);
   await page.waitFor((w) => document.querySelector('.sort-undo')?.title === `${w}: Not a word`, { message: 'the piece taken out, under its own name' }, word);
+  await page.close();
+}
+
+/**
+ * Where the word is met (R21 C, daniel-6, rosa-3): the book's bar with a bookmark at the reader's place and one row of
+ * ticks, the shown sentence's place ringed; a finger along the bar brings the sentence from another place, and the card
+ * does not answer or move.
+ */
+export async function phoneSortBarReadsOtherPlaces(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('6');
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it', 'Not sure'], 'the first card');
+  await page.settled({ atLeast: 300 });
+  const bar = await page.evaluate(() => {
+    const card = document.querySelector('.sort-card:not(.under)');
+    const el = card.querySelector('.sort-bar');
+    const box = el.getBoundingClientRect();
+    const ticks = [...el.querySelectorAll('.sort-bar-tick')].map((t) => t.getBoundingClientRect());
+    const ring = el.querySelector('.sort-bar-ring')?.getBoundingClientRect();
+    return {
+      word: card.querySelector('.sort-word').textContent,
+      sentence: card.querySelector('.sort-sentence').textContent,
+      height: box.height,
+      ticks: ticks.length,
+      // One row: every tick stands on the bar's middle, none above or below another.
+      oneRow: ticks.every((t) => Math.abs(t.top + t.height / 2 - (box.top + 20)) < 1),
+      ring: ring ? { x: ring.left + ring.width / 2 } : null,
+      bookmark: el.querySelector('.sort-bar-bookmark') !== null,
+      follows: el.classList.contains('follows'),
+      box: { left: box.left, width: box.width, y: box.top + 20 },
+    };
+  });
+  assert.ok(bar.ticks > 1, `ticks where the word is met (${bar.ticks})`);
+  assert.ok(bar.oneRow, 'one row of ticks');
+  assert.ok(bar.height <= 44, `the bar is one row high (${bar.height})`);
+  assert.ok(bar.ring, 'the shown sentence’s place is ringed');
+  assert.ok(bar.bookmark, 'a bookmark at the reader’s place');
+  assert.ok(bar.follows, 'the bar follows a finger');
+  await shot(page, 'sort-bar');
+
+  // Drag from the ring to the far end of the bar: the sentence follows, the ring moves, the card stays.
+  const answers = await centre(page, 'Know it');
+  const from = bar.ring.x;
+  const to = from < bar.box.left + bar.box.width / 2 ? bar.box.left + bar.box.width - 4 : bar.box.left + 4;
+  await page.touch('touchStart', [{ x: from, y: bar.box.y }]);
+  for (let i = 1; i <= 8; i++) await page.touch('touchMove', [{ x: from + ((to - from) * i) / 8, y: bar.box.y }]);
+  await page.touch('touchEnd', []);
+  await page.settled({ atLeast: 200 });
+  const after = await page.evaluate(() => {
+    const card = document.querySelector('.sort-card:not(.under)');
+    const ring = card.querySelector('.sort-bar-ring').getBoundingClientRect();
+    return { word: card.querySelector('.sort-word').textContent, sentence: card.querySelector('.sort-sentence').textContent, ring: ring.left + ring.width / 2 };
+  });
+  assert.equal(after.word, bar.word, 'the card did not answer');
+  assert.notEqual(after.sentence, bar.sentence, 'the sentence from another place');
+  assert.ok(Math.abs(after.ring - to) < Math.abs(bar.ring.x - to), 'the ring followed the finger');
+  assert.deepEqual(await centre(page, 'Know it'), answers, 'the answers stay where they were');
+  await shot(page, 'sort-bar-dragged');
+
+  // The card still answers after a drag. A reader's tap comes a moment after the drag: Chrome drops the click of a
+  // tap that lands within its double-tap time of the drag's end (on a busy machine, later than 500 ms).
+  await new Promise((r) => setTimeout(r, 1500));
+  await page.clickButton('Know it');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, bar.word);
   await page.close();
 }

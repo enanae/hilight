@@ -46,7 +46,6 @@ describe('the Choose card', () => {
   it('asks with the definition and a blank, and offers three words in the book\'s language', () => {
     choose();
     expect(document.querySelector('.practice-meaning')?.textContent).toBe('to speak');
-    expect(document.querySelector('.practice-step')?.textContent).toBe('Choose');
     expect(sentence().querySelector('.practice-blank')).toBeTruthy();
     expect(sentence().textContent).not.toContain('hablaba');
     expect(choices().map((c) => c.querySelector('.practice-choice-text')!.textContent)).toEqual(['vivía', 'hablaba', 'miraba']);

@@ -96,7 +96,7 @@ async function openDefinitions(page, count) {
 async function practise(page) {
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice start' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a practice session' });
   for (let card = 0; card < 40; card++) {

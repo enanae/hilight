@@ -14,6 +14,8 @@ import { reader } from './actions';
 import { offPath } from './level-order';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
 import { language, levels, wordSplitting } from './state';
+import { sittings } from './diary';
+import { levelsThen } from '../diary/then-levels';
 
 interface Scan {
   book: Book;
@@ -68,20 +70,31 @@ function readOpenBook(): (() => void) | undefined {
   };
 }
 
-/** What the reader knows of a book, from its words: the share of its running words known, and how many of its different words have a level. */
-export function bookStart(words: ReadonlyMap<string, number>, lang: string): BookStart {
+/**
+ * What the reader knows of a book, from its words: the share of its running words known, and how many of its different
+ * words have a level. With `since` (the book's first opening), each word at the level it had then, rebuilt from the
+ * diary (then-levels.ts): so that a start kept once the words are read, after a first round of Sort or a first mark,
+ * still says what the reader knew before it (R21 B, lucia-8: "26% when you began" for a reader who began with nothing).
+ */
+export function bookStart(words: ReadonlyMap<string, number>, lang: string, since: number | null = null): BookStart {
   const config = levels.peek();
-  const levelOf = (word: string) => vocabulary.level(lang, word);
+  const today = (word: string) => vocabulary.level(lang, word);
+  const then = since === null ? null : levelsThen(sittings.peek(), lang, since, words.keys(), today);
+  const levelOf = then ? (word: string) => then.get(word) ?? today(word) : today;
   const marked = [...words.keys()].filter((word) => displayLevel(config, levelOf(word)) !== UNKNOWN).length;
   return { known: knownShare(bookCoverage(words, levelOf, config, offPath.peek())), marked };
 }
 
-/** What the reader knew of the open book when they first opened it (story Q14), or null when that was not kept. */
-export function openBookStart(): BookStart | null {
+/**
+ * What the reader knew of the open book when they first opened it (story Q14), with that day (null for a book kept
+ * before the day was), for "40% on 4 October"; null when the start was not kept.
+ */
+export function openBookBegan(): { start: BookStart; at: number | null } | null {
   const book = reader.book.value;
   const kept = openOnShelf.value;
   if (!book || kept?.book !== book) return null;
-  return shelf.value.find((b) => b.id === kept.id)?.start ?? null;
+  const entry = shelf.value.find((b) => b.id === kept.id);
+  return entry?.start ? { start: entry.start, at: entry.firstOpenedAt ?? null } : null;
 }
 
 /**
@@ -97,5 +110,5 @@ function keepBookStart(): void {
   const id = kept?.book === book ? kept.id : null;
   const entry = shelf.value.find((b) => b.id === id);
   if (!id || !entry || entry.firstOpenedAt === undefined || entry.start !== undefined) return;
-  void saveBookStart(id, untracked(() => bookStart(words, lang))).then((kept) => kept && refreshShelf(), () => {});
+  void saveBookStart(id, untracked(() => bookStart(words, lang, entry.firstOpenedAt ?? null))).then((kept) => kept && refreshShelf(), () => {});
 }

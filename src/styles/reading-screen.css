@@ -1406,6 +1406,37 @@
   font-weight: 600;
   line-height: 1;
 }
+/* The chosen level in a colour-only level row (word panel focus group, 9 Dec, 102 simulated readers: average rank 1.96,
+   34 first places; the ink fill last at 4.43): a raised cell, as an iPhone's segmented control draws its chosen part,
+   with a tick before the sample. The ink fill looked like the button to press, was the loudest thing in the panel, and
+   hid the Unknown sample, which has no tint of its own, inside it. The sample keeps its own look on the raised cell, and
+   the tick stands to its left so that the sample stays in the middle of its cell. */
+.level-band-samples .level-band-row > button[aria-pressed='true'] {
+  background-color: var(--level-chosen-cell);
+  box-shadow: var(--level-chosen-shadow);
+  color: var(--text);
+}
+.level-band-samples .level-band-row > button[aria-pressed='true'] .level-mark {
+  background-color: transparent;
+  color: var(--text);
+}
+/* Its keyboard ring is the usual one: the page colour drawn for the ink cell would not show on the raised cell. */
+.level-band-samples .level-band-row > button[aria-pressed='true']:focus-visible {
+  outline-color: var(--focus-ring);
+}
+.level-band-samples .level-band-row > button[aria-pressed='true']::before {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(50% + 1.35rem);
+  transform: translateY(-50%);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
 .level-band-samples .level-band-row > button::after {
   position: absolute;
   bottom: calc(100% + var(--space-3));

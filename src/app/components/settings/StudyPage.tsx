@@ -12,7 +12,7 @@ import type { JSX } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
-import { practicePhrases } from '../../../practice/settings';
+import { chosenStartSteps, practicePhrases } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { readerLevels } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -23,7 +23,9 @@ import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
-import { PracticeStart } from './PracticeStart';
+import { PracticeStart, sampleLevel } from './PracticeStart';
+import { StepSample } from './StepSample';
+import { startSteps } from '../../../practice/steps';
 import { BookChoice, BookSection, TickRow } from './parts';
 import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
 import { readPastKnown } from '../../read-past';
@@ -287,6 +289,17 @@ export function PracticeSentence(): JSX.Element {
       {practisable.map((level) => (
         <PracticeStart key={level.id} level={level} />
       ))}
+      <ChosenStepSample practisable={practisable.map((level) => level.id)} />
     </div>
   );
+}
+
+/** The small card under the rows: what the step chosen in the row pressed last (the first row until then) asks. */
+function ChosenStepSample({ practisable }: { practisable: Level[] }): JSX.Element | null {
+  const lang = language.value;
+  const level = sampleLevel.value !== null && practisable.includes(sampleLevel.value) ? sampleLevel.value : practisable[0];
+  if (!lang || level === undefined) return null;
+  const step = startSteps(levels.value, chosenStartSteps.value).get(level);
+  if (step === undefined || step === 'off') return null;
+  return <StepSample lang={lang} level={level} step={step} />;
 }
