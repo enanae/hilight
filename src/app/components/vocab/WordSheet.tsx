@@ -12,7 +12,8 @@ import type { ComponentChildren, JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
-import type { Paradigm, ParadigmTable } from '../../../forms/paradigms';
+import type { ParadigmTable } from '../../../forms/paradigms';
+import { pickedSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level } from '../../../types';
@@ -119,6 +120,7 @@ export function WordSheet(props: Props): JSX.Element {
         <FormsTab
           group={group}
           language={language}
+          likely={lookup?.ok ? lemmaOf(lookup.entry, group.key) : null}
           seen={occurrences ? occurrences.map((o) => o.form) : null}
           onPickForm={(form) => {
             setOnlyForm(form);
@@ -520,27 +522,49 @@ function SentenceMore(props: { occurrence: Occurrence; language: string; matches
  * A word's tables: its own, or, for a word saved as printed whose dictionary form this device doesn't know yet (German
  * "wartet" before its definition was read), those of the one dictionary word that has it as a form.
  */
-function paradigmsOf(table: ParadigmTable | null, word: string): Paradigm[] {
+/**
+ * The words whose tables the Forms tab may show for a word: the word itself where the table has it, and each
+ * dictionary word it is a form of. A printed word may be several (Norwegian kastet: kaste "throw" or kast "a throw";
+ * huset: hus or huse; Swedish kon: kon or ko), so the tab offers them as a pick-one row (4.7% of running words in the
+ * Norwegian starter book showed an empty tab).
+ */
+function formsWords(table: ParadigmTable | null, word: string): string[] {
   if (!table) return [];
-  const own = table.of(word);
-  if (own.length > 0) return own;
-  const lemmas = table.lemmasOf(word);
-  return lemmas.length === 1 ? table.of(lemmas[0]!) : [];
+  const words = [word, ...table.lemmasOf(word).filter((lemma) => lemma !== word)];
+  return words.filter((w) => table.of(w).length > 0);
+}
+
+/** The one to show first: the dictionary word the reader's picked meaning names, else the dictionary's, else the first. */
+function likelyWord(words: readonly string[], language: string, key: string, likely: string | null): string | null {
+  const named = pickedSense(language, key)?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
+  return [named, likely].find((w): w is string => !!w && words.includes(w)) ?? words[0] ?? null;
+}
+
+/** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
+function kindsOf(table: ParadigmTable, word: string): string {
+  const names = { verb: 'verb', noun: 'noun', adj: 'adjective' } as const;
+  const kinds = [...new Set(table.of(word).map((p) => names[p.kind]))];
+  return kinds.join(' and ');
 }
 
 /** Other forms (VT15): the conjugation table where the language has one; otherwise every known form in one list. */
 function FormsTab({
   group,
   language,
+  likely,
   seen,
   onPickForm,
 }: {
   group: WordGroup;
   language: string;
+  /** The dictionary word the word's entry says it is a form of, if any. */
+  likely: string | null;
   seen: readonly string[] | null;
   onPickForm(form: string): void;
 }): JSX.Element {
   const paradigms = useParadigms(language);
+  const [chosen, setChosen] = useState<string | null>(null);
+  useEffect(() => setChosen(null), [group.key, language]);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
@@ -550,7 +574,22 @@ function FormsTab({
   // The book's forms are word keys, in lower case; a table spells German nouns with their capital (Schule).
   const timesOf = (form: string) => times.get(form) ?? times.get(form.toLowerCase()) ?? 0;
   const pickForm = (form: string) => onPickForm(times.has(form) ? form : form.toLowerCase());
-  const tables = paradigmsOf(paradigms, group.key)
+  const words = formsWords(paradigms, group.key);
+  const shownWord = chosen !== null && words.includes(chosen) ? chosen : likelyWord(words, language, group.key, likely);
+  const choice =
+    paradigms && words.length > 1 ? (
+      <div class="joined-row vb-parts vt-forms-choice" role="group" aria-label="Which word this is">
+        {words.map((word) => (
+          <button key={word} type="button" aria-pressed={word === shownWord} onClick={() => setChosen(word)}>
+            <span class="vb-part-text book-lang" lang={language}>
+              {word}
+            </span>
+            <span class="vb-part-under">{kindsOf(paradigms, word)}</span>
+          </button>
+        ))}
+      </div>
+    ) : null;
+  const tables = (paradigms && shownWord ? paradigms.of(shownWord) : [])
     .map((p) => layParadigm(language, p, timesOf))
     .filter((t): t is LaidTable => t !== null);
   // An adjective that is also a noun (chico) shows the noun as one line under its grid: "As a noun: el chico, los chicos".
@@ -569,6 +608,7 @@ function FormsTab({
   if (tables.length === 0) return <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />;
   return (
     <div class="vt-forms">
+      {choice}
       {key}
       {drawn.map((table, i) => (
         <FormTable key={i} table={table} titled={drawn.length > 1} language={language} onPickForm={pickForm} />
