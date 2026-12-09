@@ -222,6 +222,22 @@ export function clearWordRing(): void {
   clear(ringOverlay);
 }
 
+/** How long the copy left by leaveWordFillTrail stays (book-words.css, .hl-word-trail: --dur-trail), with a little to spare. */
+const TRAIL_MS = 600;
+
+/**
+ * Leave a copy of the fill of the word in focus where it is now, fading (motion round 1, study B: the afterimage), before
+ * the fill moves on to the next word after a mark. The copy is the drawn overlay itself, so nothing is measured again.
+ */
+export function leaveWordFillTrail(): void {
+  const drawn = wordOverlay.drawn?.element;
+  if (!drawn?.parentElement || drawn.hidden) return;
+  const trail = drawn.cloneNode(true) as HTMLElement;
+  trail.classList.add('hl-word-trail');
+  drawn.before(trail);
+  window.setTimeout(() => trail.remove(), TRAIL_MS);
+}
+
 /** Remove the fill of the word in focus. */
 export function clearWordFill(): void {
   clear(wordOverlay);
