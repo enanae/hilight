@@ -122,6 +122,11 @@ describe('Choose options from the form tables of story CH8', () => {
     expect(formOptions('cats', 'cat', english, sources(['dog', 'house']), 'x', 'noun')?.sort()).toEqual(['dogs', 'houses']);
   });
 
+  it('makes no Choose step of a pronoun: han, honom and hans are told apart by grammar, not by meaning', () => {
+    const swedish = tablesOf(read('sv'), true);
+    expect(formOptions('honom', 'han', swedish, sources(['hon', 'jag', 'vi']), 'x')).toBeNull();
+  });
+
   it('puts Russian verbs into the answer\'s person, without stress marks', () => {
     const russian = tablesOf(read('ru'), true);
     expect(formOptions('говорю', 'говорить', russian, sources(['читать', 'знать']), 'x', 'verb')?.sort()).toEqual(['знаю', 'читаю']);

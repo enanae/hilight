@@ -588,7 +588,7 @@ function likelyWord(words: readonly string[], language: string, key: string, lik
 
 /** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
 function kindsOf(table: ParadigmTable, word: string): string {
-  const names = { verb: 'verb', noun: 'noun', adj: 'adjective' } as const;
+  const names = { verb: 'verb', noun: 'noun', adj: 'adjective', pron: 'pronoun' } as const;
   const kinds = [...new Set(table.of(word).map((p) => names[p.kind]))];
   return kinds.join(' and ');
 }
