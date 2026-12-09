@@ -1825,6 +1825,8 @@ kbd,
 .hl-loading-overlay.visible {
   opacity: 1;
   pointer-events: auto;
+  /* After 200 ms, as the spinner: a chapter turned at once shows no flash of the veil. */
+  transition: opacity var(--dur-fast) 200ms;
 }
 
 .hl-loading-overlay.first {
@@ -1962,6 +1964,9 @@ kbd,
   border: 3px solid var(--border);
   border-top-color: var(--text);
   border-radius: 50%;
+}
+/* Turning only while it can be seen: hidden, it would still be drawn again every frame. */
+.hl-loading-overlay.visible > .hl-loading-spinner {
   animation: spin 0.7s linear infinite;
 }
 

@@ -108,8 +108,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 }
 
 /**
- * What the page shows while it waits. While a section or a book loads, the page on screen dims at
- * once (style.css) and a spinner with the step joins it after 200 ms, so that a short wait shows none.
+ * What the page shows while it waits. While a section or a book loads, the page on screen dims and a
+ * spinner with the step shows, both after 200 ms (style.css), so that a short wait shows none.
  * With no book on screen yet (the last book being restored), the book's title and the step show from
  * the start, in place of the text. While a long section's words are marked after it is shown, a line
  * at the top fills, also only after 200 ms.
