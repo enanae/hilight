@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { zipStored } from './fixtures/zip.mjs';
 import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
+import { usableVerticalFont } from './lib/vertical-font.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -319,7 +320,9 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-note, .practice-content:is([open], .practice-column) .practice-sources'), { message: 'Practice from the desk by keys' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
-  assert.equal((await active(page)).id, 'btn-desk', 'focus back on the footline after Practice');
+  // A place of the menu gives focus back to the text, where Space turns the page (PR 504, readers finding 9).
+  const afterPractice = await active(page);
+  assert.match(afterPractice.cls, /epub-scroller/, `focus back on the text after Practice (${JSON.stringify(afterPractice)})`);
 
   // Contents opened by a key: choosing an entry gives focus to the text, where Tab goes on word by word.
   await page.key('Escape');
@@ -478,25 +481,38 @@ export async function tipsComeOnlyAfterALongerWay(ctx) {
 
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
 
-export async function tapRaisesNoNotice(ctx) {
+export async function aTapGetsOnlyTheMessageLine(ctx) {
   const page = await open(ctx);
-  // The owner's finding: a tap changes the word's level and says nothing (no "casa: learning · Undo" notice).
-  const toasts = () => page.evaluate(() => document.querySelectorAll('.app > .toast-area > *, .undo-toast, .notice-toast').length);
+  // The owner's first finding (6 Dec) was a tap raising a separate "casa: learning · Undo" notice box. Since R21
+  // design A (PR 515, 9 Dec) every level change, a tap included, is named on the one message line, with Undo named
+  // by the word. So a tap gets that line and nothing else: no second notice beside it.
+  const notices = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.app > .toast-area > *')].filter((el) => window.__e2e.visible(el)).map((el) => ({
+        line: el.matches('.message-line') || !!el.querySelector('.message-line'),
+        text: window.__e2e.text(el.querySelector('.message-line-text') ?? el).replace(/^Aa/, '').trim(),
+      })),
+    );
+  const onlyTheLine = async (w) => {
+    const shown = await notices();
+    assert.equal(shown.length, 1, `one notice after the tap on ${w} (${JSON.stringify(shown)})`);
+    assert.ok(shown[0].line && shown[0].text.startsWith(`${w}:`), `it is the message line naming ${w} (${JSON.stringify(shown)})`);
+  };
   for (const w of ['casa', 'vivía', 'pequeña']) {
     const r = await page.wordRect(w, 0);
     await page.click(r.x, r.y);
     await page.waitFor((t) => window.__e2e.levelsOf(t).some((l) => l !== '0' && l !== undefined), { message: `${w} marked by the tap` }, w);
     await page.settled({ atLeast: 400 });
-    assert.equal(await toasts(), 0, `no notice after the tap on ${w}`);
+    await onlyTheLine(w);
   }
-  await shot(page, 'phone-07-tap-no-notice');
-  // With the sheet open, a tap on another word marks it and closes the sheet (QM3), still without a notice.
+  await shot(page, 'phone-07-tap-message-line');
+  // With the sheet open, a tap on another word marks it and closes the sheet (QM3), and again gets only the line.
   await press(page, 'agua');
   const rio = await page.wordRect('río', 1);
   await page.click(rio.x, rio.y);
   await page.waitFor(() => window.__e2e.popup() === null && window.__e2e.levelsOf('río').every((l) => l === '1'), { message: 'río marked, the sheet closed' });
   await page.settled({ atLeast: 400 });
-  assert.equal(await toasts(), 0, 'no notice after the tap on río');
+  await onlyTheLine('río');
 }
 
 // ─── 10. Right to left and vertical text ──────────────────────────────
@@ -561,6 +577,7 @@ export async function verticalBookOpensVerticalAndTheWordStaysClear(ctx) {
   // A book made in vertical text opens that way until the reader chooses Across for it (story V4).
   const page = await open(ctx, { book: ctx.books.japanese, settings: { 'hilight-analysers': JSON.stringify({ ja: 'no' }) } });
   assert.equal(await page.evaluate(() => getComputedStyle(window.__e2e.words()[0]).writingMode), 'vertical-rl', 'vertical as the book was made');
+  await usableVerticalFont(page);
   await shot(page, 'phone-10-japanese-vertical');
   // A word low in a column on screen.
   const low = await page.evaluate(() => {

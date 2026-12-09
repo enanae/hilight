@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { usableVerticalFont } from './lib/vertical-font.mjs';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A folder to write screenshots into, when set. */
@@ -211,22 +212,6 @@ export async function phoneRightToLeftSelectsInReadingOrder(ctx) {
   const sheet = await phraseSheet(page);
   assert.deepEqual(sheet.lines, run.map((w) => w.text), 'the lines in reading order');
   assert.ok(sheet.label.startsWith(`Phrase: ${run[0].text}`), sheet.label);
-}
-
-/**
- * Some Linux machines (the cloud test machines) fall back for kanji to a font with no vertical metrics: in vertical
- * text every kanji then has no height and they all overlap, so no finger can find one. A phone or a Mac has a proper
- * Japanese font. When the words have no height, the test gives the book an installed font that has them.
- */
-async function usableVerticalFont(page) {
-  const flat = await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height === 0));
-  if (!flat) return;
-  await page.evaluate(() => {
-    window.__e2e.content().style.fontFamily = "'IPAGothic', 'IPAexGothic', 'Noto Sans CJK JP', sans-serif";
-  });
-  await page.waitFor(() => !window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height === 0), {
-    message: 'kanji with a height in vertical text (no Japanese font with vertical metrics on this machine)',
-  });
 }
 
 export async function phoneVerticalTextSelectsDownAColumn(ctx) {

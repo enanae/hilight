@@ -22,6 +22,7 @@ import { PlacedMessage } from '../PlacedMessage';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
+import { bookText } from '../../../text/script';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
@@ -411,7 +412,9 @@ function ChooseWaiting({ meaning, children }: { meaning?: ComponentChildren; chi
 /** The word in its level's mark, answering tap and hold as in the book, and its reading when given. */
 function Headword({ word, level, lang, reading, wordClass }: { word: string; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined }): JSX.Element {
   return (
-    <div class="practice-word book-lang" lang={lang} dir="auto">
+    // Direction from the language, not dir="auto": the word's own PanelWord carries dir="auto", and an auto parent skips
+    // a child with its own dir, so it found no letters and fell back to left to right.
+    <div class="practice-word book-lang" {...bookText(lang)}>
       <PanelWord word={word} level={level} lang={lang}>
         {word}
       </PanelWord>
@@ -451,7 +454,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const reading = readingOf(text, lang);
   // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
   const phrase = (withReading: boolean) => (
-    <div class="practice-word book-lang practice-phrase" lang={lang} dir="auto">
+    <div class="practice-word book-lang practice-phrase" {...bookText(lang)}>
       <LevelMark level={level}>{text}</LevelMark>
       {withReading && reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
     </div>

@@ -7,6 +7,7 @@
  * CHARACTER_FAMILY_SHOTS=<folder> keeps a screenshot of each tree; E2E_THEME=light|sepia|dark picks the colours.
  */
 import assert from 'node:assert/strict';
+import { usableVerticalFont } from './lib/vertical-font.mjs';
 
 /** These tests open the word panel with a hold, as the settings before 7 Dec 2026 did: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -61,21 +62,6 @@ const familyTab = (page) =>
       partsFit: [...family.querySelectorAll('.vb-parts > button')].every((button) => button.scrollWidth <= button.clientWidth + 1),
     };
   });
-
-/**
- * Vertical Japanese needs a font with vertical metrics, which this machine may lack: its kanji then have no height and
- * run into each other. As e2e/phrases.e2e.mjs does, the text takes a Japanese font the machine has.
- */
-async function usableVerticalFont(page) {
-  const flat = await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height < 2));
-  if (!flat) return;
-  await page.evaluate(() => {
-    window.__e2e.content().style.fontFamily = "'IPAGothic', 'IPAexGothic', 'Noto Sans CJK JP', sans-serif";
-  });
-  await page.waitFor(() => !window.__e2e.words().some((s) => window.__e2e.inView(s, true) && s.getBoundingClientRect().height < 2), {
-    message: 'kanji with a height in vertical text',
-  });
-}
 
 /** Opens the word's page in Vocabulary from a hold in the book, then its Family tab. */
 async function openFamily(page, word, { laptop = false } = {}) {
