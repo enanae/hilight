@@ -1063,7 +1063,6 @@ export function VocabPanel(): JSX.Element {
             book={wordBook}
             findingBook={!book && shelfRead?.reading === true}
             splitting={splitting}
-            note={notes.get(lang, entryGroup.key)}
             chapterOf={wordChapterOf}
             onReadThere={readThere}
             family={
