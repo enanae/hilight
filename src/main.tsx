@@ -55,6 +55,7 @@ import { watchReadPast } from './app/read-past';
 import { watchStoryEdges } from './app/story-range';
 import { watchReadingTime } from './app/requests';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
+import { saveWhenLeaving } from './app/save-when-leaving';
 
 startTheme();
 startPressFeedback();
@@ -84,10 +85,7 @@ window.addEventListener('unhandledrejection', (event) => {
 
 // Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more
 // reliably than they fire pagehide; and a second after scrolling stops, so that a killed tab loses little.
-window.addEventListener('pagehide', saveReadingPosition);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') saveReadingPosition();
-});
+saveWhenLeaving(saveReadingPosition);
 let scrollSave: ReturnType<typeof setTimeout> | undefined;
 // Scroll events do not bubble; the reader's scroller is reached in the capture phase.
 window.addEventListener(

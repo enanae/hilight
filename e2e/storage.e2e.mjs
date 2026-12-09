@@ -191,6 +191,47 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   }
 }
 
+/**
+ * Bug check (8 Dec): a new version arriving while a word's sheet was open on a phone put "Reload to update" under the
+ * sheet, where it could not be seen or pressed. It shows in the line just above the sheet, as the panel's own
+ * messages do, and works from there.
+ */
+export async function anUpdateWhileAWordSheetIsOpenShowsAboveTheSheet(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'the worker controls the page' });
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: "the word's sheet" });
+  await page.settled({ atLeast: 300 });
+
+  const worker = join(ctx.buildDir, 'sw.js');
+  const versionA = readFileSync(worker, 'utf8');
+  const cacheA = versionA.match(/hilight-app-[0-9a-f]+/)[0];
+  const cacheB = `${cacheA.slice(0, -4)}d0d0`;
+  try {
+    writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    const offer = await page.waitFor(
+      () => {
+        const button = window.__e2e.button('Reload to update');
+        if (!button) return null;
+        const r = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { seen: button.contains(hit), onSheet: button.closest('.hl-popup') !== null, sheetOpen: window.__e2e.popup() !== null };
+      },
+      { timeout: 20_000, message: 'Reload to update offered' },
+    );
+    assert.ok(offer.sheetOpen, 'the sheet is still open');
+    assert.ok(offer.onSheet, 'the offer is in the line above the sheet');
+    assert.ok(offer.seen, 'nothing covers the offer');
+    await page.clickButton('Reload to update');
+    await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: "the new version's files are stored" }, cacheB);
+    await page.waitForBook();
+  } finally {
+    writeFileSync(worker, versionA);
+  }
+}
+
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */
 export async function reloadShowsTheBookNotTheStartScreen(ctx) {
   const page = await openSpanish(ctx);
