@@ -14,6 +14,14 @@
      line of its own wears the soft button look (.link-button). Progress, pins, tints and icons are ink or grey. */
   --link: var(--text);
   --focus-ring: var(--accent);
+  /* The keyboard's ring and the chosen line never look alike (R23 daniel-2): the ring is 3 px of blue standing 2 px
+     off the control, with the page between them; a chosen option is a 2 px ink line on its own edge, with a tick. In
+     dark, where blue and ink are both light, the gap and the weight still tell them apart. Where the ring cannot stand
+     outside (a row as wide as its list, the bar at the screen's foot), it stands as far inside the edge instead
+     (--focus-inset), still clear of it. */
+  --focus-width: 3px;
+  --focus-gap: 2px;
+  --focus-inset: calc(-1 * (var(--focus-width) + var(--focus-gap)));
   /* The main button (round B, locked by Ane 6 Dec): ink by day, muted paper at night (open points P7, 7 Dec), each
      scheme's --primary-fill and --on-primary below. */
   /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a

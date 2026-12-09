@@ -27,7 +27,8 @@
   border: none;
   border-radius: var(--radius-track);
   background-color: var(--fill);
-  overflow: hidden;
+  /* Not clipped: the keyboard's ring stands outside the cell it is on (below). */
+  overflow: visible;
 }
 
 .joined-row.joined-column {
@@ -176,10 +177,13 @@
 
 /* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */
 
-/* Focus is drawn inside the cell, inside the track, in the usual ring colour on the raised cell too. */
+/* The keyboard's ring stands outside the cell, over the track and its neighbours, as it does round any control: the
+   chosen cell's ink line is on the cell's own edge, so the two are never alike (R23 daniel-2). Drawn inside the cell
+   until then, the ring looked like a second chosen cell in dark. */
 .joined-row > button:focus-visible,
 .joined-row > label:has(> input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -3px;
+  z-index: 2;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 

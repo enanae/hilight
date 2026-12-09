@@ -479,8 +479,8 @@
   cursor: pointer;
 }
 .sort-end-row:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-end-row[aria-expanded='true'] {
   outline-offset: -2px;
@@ -565,8 +565,8 @@ button.sort-list-row {
   cursor: pointer;
 }
 button.sort-list-row:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-list li.now .sort-list-row {
   outline-offset: -2px;
@@ -787,8 +787,8 @@ button.sort-list-row:focus-visible {
   cursor: pointer;
 }
 .sort-check-fold:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-inset);
 }
 .sort-check-fold .sort-fold-arrow {
   transition: transform var(--dur-fast);

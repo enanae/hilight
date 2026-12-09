@@ -18,7 +18,7 @@ import { closeDialog, escapeDialog, definition, levels, modal, openPractice, pan
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
 
 export interface Shortcut {
-  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open. */
+  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open (and undo-key.ts Z). */
   mode: 'reading' | 'popup';
   section: ShortcutSection;
   /** KeyboardEvent.key values that trigger it. */
@@ -114,7 +114,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+← →',
-    help: 'Add the next or previous word, to translate a phrase',
+    help: 'Add the next or previous word, to make a phrase you can translate or save',
     run: () => {},
   },
   {
@@ -185,6 +185,12 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
     help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
     run: () => closeBook(),
+  },
+  {
+    // Pressed by undo-key.ts, wherever an Undo button is shown (R23 daniel-5).
+    mode: 'popup', section: 'General', keys: [], label: 'Z',
+    help: 'Undo the last change, when an Undo button is shown',
+    run: () => {},
   },
   {
     mode: 'reading', section: 'General', keys: ['?'], label: '?',

@@ -497,7 +497,7 @@ describe('the keys in help and in the popup', () => {
       ['Space', 'Mark with the same level as last time, then go to the next word'],
       ['← → / N / P', 'Next or previous word'],
       ['↑ ↓', 'Word on the line below or above'],
-      ['Shift+← →', 'Add the next or previous word, to translate a phrase'],
+      ['Shift+← →', 'Add the next or previous word, to make a phrase you can translate or save'],
       ['S', 'Select the whole sentence'],
       ['I', 'Ignore the word (for example a name), then go to the next word'],
       ['F', 'Fix the word: change where it starts and ends, or which word it is looked up as'],

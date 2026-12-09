@@ -60,7 +60,24 @@ export function TocPanel() {
   useSwipeDownToClose(panelElement, () => (panel.value = null));
   // Pulled up from its handle, a long Contents takes the full height (GR1).
   usePullUp(panelElement, open);
-  useFocusReturn(open, panelElement, (root) => root.querySelector<HTMLElement>('.toc-link[aria-current="true"]') ?? root.querySelector<HTMLElement>('.toc-link'));
+  // In a long contents the branch that holds the chapter on screen is opened by the effect below, a render later: the
+  // entry is focused once it is there, not the book's first row (R23 daniel-8).
+  const focusHere = useRef(false);
+  const hereLink = (root: HTMLElement | null) => root?.querySelector<HTMLElement>('.toc-link[aria-current="true"]') ?? null;
+  useFocusReturn(open, panelElement, (root) => {
+    const here = hereLink(root);
+    focusHere.current = here === null && currentPath !== null;
+    return here ?? root.querySelector<HTMLElement>('.toc-link');
+  });
+  useLayoutEffect(() => {
+    if (!focusHere.current) return;
+    const root = panelElement.current;
+    const here = hereLink(root);
+    if (!open || !here || !root) return;
+    focusHere.current = false;
+    // Only while focus is still where opening put it: a key pressed since moved it on.
+    if (document.activeElement === root.querySelector('.toc-link')) here.focus({ preventScroll: true });
+  });
 
   useLayoutEffect(() => {
     if (!open || !currentPath) return;
@@ -104,8 +121,9 @@ export function TocPanel() {
       progress: beside ? (kept.progress ?? null) : reader.progress.value,
       read: new Set(readingOf(book).read),
       story: openStory.value,
-      // Chapters that share the file on screen are measured there.
-      shown: beside ? null : shownSpan(),
+      // Chapters that share the file on screen are measured there, after a jump too: measured only before it, the
+      // story's first chapter was found among the title pages and the chapters' numbers changed (R23 daniel-8).
+      shown: shownSpan(),
       charsPerPage: charsPerPage(),
       // A chapter shown is counted in the screens it filled, as the bottom bar counted them there.
       pagesOf: sectionPages,

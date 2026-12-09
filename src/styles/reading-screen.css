@@ -206,6 +206,13 @@
   cursor: pointer;
 }
 
+/* The bar is as wide as the screen and stands at its foot: the keyboard's ring goes inside it, clear of its edge, all
+   round. Outside, all but a 1 px line along its top fell off the screen (R23 daniel-3). */
+.footline-row:focus-visible {
+  outline-offset: var(--focus-inset);
+  border-radius: var(--radius);
+}
+
 .footline-place {
   display: flex;
   flex: 1 1 auto;
@@ -848,6 +855,10 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+/* The phrase wraps, not "phrase" beside it: squeezed by a long phrase it read "ph…" (R23 daniel-7). */
+.word-panel-word:has(> .phrase-text) ~ .word-panel-class {
+  flex: none;
+}
 /* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
    nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
    (message-line.css), never here. */
@@ -1379,9 +1390,11 @@
   background: transparent;
 }
 
-/* Focus inside the thumb, inside the track. */
+/* The keyboard's ring stands outside the cell, as in every pick-one row (joined-row.css): the chosen cell's ink line is
+   on its own edge (R23 daniel-2). */
 .level-band-row > button:focus-visible {
-  outline-offset: -3px;
+  z-index: 2;
+  outline-offset: var(--focus-gap);
 }
 
 

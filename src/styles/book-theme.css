@@ -545,8 +545,8 @@
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
 .hl-banner:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-gap);
 }
 
 .hl-end-button {
