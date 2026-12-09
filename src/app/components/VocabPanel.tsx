@@ -21,6 +21,7 @@ import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../typ
 import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import { groupWords, type WordGroup } from '../../vocab/groups';
+import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './vocab/search-folds';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
@@ -81,7 +82,6 @@ import { phraseStore, type SavedPhrase } from '../../phrases/store';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
-import { whenIdle } from '../../reader/slices';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
 import { withBookText } from './BookText';
@@ -90,8 +90,6 @@ import { withBookText } from './BookText';
 export const ALL_ROWS = '*all';
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
-/** How many rows' words are folded for the search in one idle moment (see foldOf). */
-const FOLD_STEP = 400;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 
@@ -327,52 +325,11 @@ export function VocabPanel(): JSX.Element {
   }, [words, lemmas, lang, bookMode]);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
-  // Each word by the search fold, worked out once and kept for the language (a row's forms change as dictionary forms
-  // arrive, its words do not), not again at each key typed: a few hundred at a time while the page is idle once the
-  // list is shown, so that the first key typed finds them ready.
-  const folds = useMemo(() => new Map<string, string>(), [lang]);
-  const foldOf = (word: string) => {
-    let folded = folds.get(word);
-    if (folded === undefined) folds.set(word, (folded = searchFold(word, lang)));
-    return folded;
-  };
-  const rowWords = (group: WordGroup) => [group.key, ...group.words.map((w) => w.word)];
-  const rowFolds = useMemo(() => new WeakMap<WordGroup, string[]>(), [folds]);
-  const foldsOfRow = (group: WordGroup) => {
-    let folded = rowFolds.get(group);
-    if (!folded) rowFolds.set(group, (folded = rowWords(group).map(foldOf)));
-    return folded;
-  };
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    void (async () => {
-      for (let start = 0; live && start < allGroups.length; start += FOLD_STEP) {
-        await whenIdle();
-        if (live) allGroups.slice(start, start + FOLD_STEP).forEach(foldsOfRow);
-      }
-    })();
-    return () => void (live = false);
-  }, [open, allGroups, folds]);
+  const { foldOf, foldsOfRow } = useSearchFolds(open, lang, allGroups);
   // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
   // skole): the row of the word whose level it shows.
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
-  const byForm = (group: WordGroup) => queryKey !== null && queryKey !== query && group.key === queryKey;
-  const matchesText = (group: WordGroup) =>
-    jumping ||
-    (!query && !noteQuery) ||
-    (query !== '' && (byForm(group) || foldsOfRow(group).some((folded) => folded.includes(foldedQuery)))) ||
-    (noteQuery !== '' && rowWords(group).some(noteMatches));
-  // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
-  const spellingRank = (group: WordGroup): number | undefined => {
-    if (jumping || query === '' || foldedQuery === '') return undefined;
-    let best: number | undefined = byForm(group) ? 0 : undefined;
-    for (const folded of foldsOfRow(group)) {
-      const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
-      if (rank !== undefined && (best === undefined || rank < best)) best = rank;
-    }
-    return best;
-  };
+  const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
@@ -398,8 +355,8 @@ export function VocabPanel(): JSX.Element {
           (group) => !notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null),
         ),
         levelOf: levelOfGroup,
-        matchesText,
-        spellingRank,
+        matchesText: (group) => matchesText(rowSearch, group),
+        spellingRank: (group) => spellingRank(rowSearch, group),
         sentenceWords,
         filter,
         order,
