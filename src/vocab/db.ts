@@ -425,6 +425,24 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
  * with the same title, or two without one), when the next free "<id>\n2", "<id>\n3"... is used, so that neither
  * replaces the other (story M5). The same file opened again finds the id it was kept under.
  */
+/** The shelf's copies of a book: the books kept under its id, and under "<id>\n2", "<id>\n3"... (see shelfIdFor), most recently opened first. */
+export async function shelfCopiesOf(base: string): Promise<ShelfBook[]> {
+  return (await shelfBooks()).filter((b) => b.id === base || (b.id.startsWith(`${base}\n`) && /^\d+$/.test(b.id.slice(base.length + 1))));
+}
+
+/** The shelf id these bytes are kept under, among the copies of a book (shelfCopiesOf), or null when they are not kept. */
+export async function shelfIdHolding(base: string, file: Blob): Promise<string | null> {
+  const db = await library();
+  let bytes: ArrayBuffer | null = null;
+  for (const copy of await shelfCopiesOf(base)) {
+    const kept = await db.get('books', bookData(copy.id));
+    if (!isBytes(kept)) continue;
+    bytes ??= await file.arrayBuffer();
+    if (sameBytes(kept as ArrayBuffer, bytes)) return copy.id;
+  }
+  return null;
+}
+
 async function shelfIdFor(base: string, bytes: ArrayBuffer): Promise<string> {
   const db = await library();
   for (let copy = 1; ; copy += 1) {
@@ -490,6 +508,20 @@ export async function renameOpenShelfBook(title: string): Promise<boolean> {
   if (found) void tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF);
   await tx.done;
   return found;
+}
+
+/**
+ * Give shelf books the language the reader chose for them, by id. Each shelf entry keeps the language its book was
+ * kept in, which a later choice in the language menu did not change (R22 ruth-1). Returns whether any changed.
+ */
+export async function setShelfLanguages(languages: ReadonlyMap<string, string>): Promise<boolean> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = await tx.store.get(SHELF);
+  const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const changed = books.some((b) => languages.has(b.id) && languages.get(b.id) !== b.language);
+  if (changed) void tx.store.put(books.map((b) => (languages.has(b.id) ? { ...b, language: languages.get(b.id)! } : b)), SHELF);
+  await tx.done;
+  return changed;
 }
 
 function isQuotaError(error: unknown): boolean {
@@ -597,9 +629,12 @@ function isLegacyBook(value: unknown): value is LegacyBook {
  * Remember where the reader is in the open book, and how far through its text and its story (when known); does
  * nothing when no book is open.
  */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number): Promise<void> {
+export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null, textOffset?: number, bookId?: string): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
+  const [open, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
+  // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
+  // opened is not on the shelf yet, and its place went onto that other copy (R22, graham-1).
+  const id = bookId ?? open;
   if (typeof id === 'string' && Array.isArray(shelf)) {
     void tx.store.put(
       shelf.map((b) => {

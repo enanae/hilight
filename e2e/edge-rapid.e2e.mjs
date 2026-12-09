@@ -120,8 +120,10 @@ export async function holdingKInTheTextMarksTheChapterOnceNotRepeatedly(ctx) {
   const page = await openApp(ctx);
   await hold(page, { key: 'k', code: 'KeyK', keyCode: 75 }, 8);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'marking done' });
-  const toasts = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area .message-line-text')].map((e) => e.textContent.trim()).filter((t) => t.startsWith('Marked')));
-  assert.equal(toasts.length, 1, `one message, not a stack: ${JSON.stringify(toasts)}`);
+  // Since #525 the line names the first word and a count ("casa and 163 more: Known"), no longer "Marked N words Known."
+  const lines = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area .message-line-text')].map((e) => e.textContent.trim()));
+  assert.equal(lines.length, 1, `one message, not a stack: ${JSON.stringify(lines)}`);
+  assert.match(lines[0], /^(?:Aa)?\S+(?: and \d+ more)?: Known$/, `the chapter was marked Known: ${JSON.stringify(lines)}`);
 }
 
 /** Tab held down in the text: the first press starts the mode, the repeats walk along the popup's controls; nothing is marked and nothing breaks. */

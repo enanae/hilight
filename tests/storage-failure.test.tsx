@@ -6,8 +6,8 @@ import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const UNAVAILABLE = "HiLight can't save on this device right now, so changes you make now may be lost when you close it. To keep your words, back them up in Settings, on the Data tab.";
-const FULL = "Your browser's storage is full, so new changes may not be saved.";
-const NOT_SAVED = 'Could not save your words. Back up before you close HiLight, so that you keep them.';
+const NOT_SAVED = 'Your words are not saved.';
+const SETTINGS_NOT_SAVED = 'Your settings are not saved.';
 const BLOCKED = 'Close any other open HiLight tabs, then reload this page to load your saved words.';
 
 const ownLocalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
@@ -53,10 +53,11 @@ async function freshModules() {
   return { state, vocabulary };
 }
 
-/** The messages of the toasts shown now, the action toast included. */
+/** The messages of the toasts shown now, the action toast and the message about changes not saved included. */
 function shown(state: typeof import('../src/app/state')): string[] {
   const messages = state.toasts.value.map((t) => t.message);
   if (state.actionToast.value) messages.push(state.actionToast.value.message);
+  if (state.unsavedWarning.value) messages.push(state.unsavedWarning.value.message);
   return messages;
 }
 
@@ -125,7 +126,8 @@ describe('localStorage full', () => {
     state.fontSize.value = 19;
     state.rememberBookLanguage('Libro\nAutora', 'es');
     expect(state.rememberedLanguage('Libro\nAutora')).toBe('es');
-    expect(shown(state)).toEqual([FULL]);
+    // Said as a change not saved, with what to do (R22 mats-1), not as a passing notice.
+    expect(shown(state)).toEqual([SETTINGS_NOT_SAVED]);
   });
 });
 
@@ -233,11 +235,11 @@ describe('saving words fails later', () => {
     await expect(vocabulary.set('es', [{ word: 'casa', level: 1 }])).resolves.toEqual([{ word: 'casa', level: 0 }]);
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(heard).toHaveBeenCalledTimes(1);
-    expect(state.actionToast.value?.message).toBe(NOT_SAVED);
-    expect(state.actionToast.value?.label).toBe('Back up');
+    expect(state.unsavedWarning.value?.message).toBe(NOT_SAVED);
+    expect(state.unsavedWarning.value?.detail).toBe('This device is full. Back up now, then make room in Settings.');
 
-    // Dismissed, then another failed save: not shown again.
-    state.actionToast.value = null;
+    // Put away, then another failed save of words: not shown again.
+    state.putAwayUnsaved();
     await vocabulary.set('es', [{ word: 'perro', level: 2 }]);
     expect(vocabulary.level('es', 'perro')).toBe(2);
     expect(shown(state)).toEqual([]);
@@ -272,7 +274,8 @@ describe('saving words fails later', () => {
     vi.doMock('../src/app/backup', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/app/backup')>()), downloadBackup }));
     const { state, vocabulary } = await freshModules();
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
-    state.actionToast.value?.run();
+    expect(state.unsavedWarning.value).not.toBeNull();
+    state.backUpUnsaved();
     await vi.waitFor(() => expect(downloadBackup).toHaveBeenCalledOnce());
   });
 });

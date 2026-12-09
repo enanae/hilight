@@ -96,7 +96,7 @@ describe('Backups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(download.done()).toBe(true));
     download.restore();
-    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}\.json$/);
+    expect(download.name()).toMatch(/^HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json$/);
     const file = JSON.parse(await download.text()) as {
       words: { language: string; word: string }[];
     };
@@ -203,6 +203,40 @@ describe('Backups', () => {
     await vocabulary.set('fr', [{ word: 'chat', level: 0 }]);
   });
 
+  it('Replace and its Undo leave every word as it was, dates too, and the count of words changed since the last backup (R22)', async () => {
+    // The counting is wired up where the reader is made.
+    await import('../src/app/actions');
+    const { backupMade, changesSinceBackup } = await import('../src/app/backup-reminder');
+    const { putBack } = await import('../src/vocab/put-back');
+    const OLD = Date.UTC(2026, 10, 2, 9);
+    // Words set weeks ago, then a backup.
+    await putBack(vocabulary, 'es', [
+      { word: 'casa', level: 1, changed: OLD },
+      { word: 'sol', level: 2, changed: OLD + 1000 },
+      { word: 'mar', level: 3 },
+    ]);
+    backupMade();
+    // One word changed since.
+    await vocabulary.set('es', [{ word: 'luz', level: 1 }]);
+    const datesBefore = ['casa', 'sol', 'mar', 'luz'].map((w) => vocabulary.changedAt('es', w));
+    expect(changesSinceBackup()).toBe(1);
+    render(<CopiesPlace />);
+    choose(copy([{ language: 'es', word: 'casa', level: 3, changed: OLD - 5000 }, { language: 'es', word: 'gato', level: 1, changed: OLD - 4000 }], { created: new Date(OLD - 1000).toISOString() }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace my words with this backup…' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Replace with / }));
+    // casa, gato, sol and mar differ from the backup; luz, added since, is gone as in the backup.
+    await waitFor(() => expect(changesSinceBackup()).toBe(4));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Undo \d/ }));
+    await waitFor(() => expect(changesSinceBackup()).toBe(1));
+    expect(['casa', 'sol', 'mar', 'luz', 'gato'].map((w) => vocabulary.level('es', w))).toEqual([1, 2, 3, 1, 0]);
+    // Not today's date: the words keep the dates they had, so they win no "newest change" they should not.
+    expect(['casa', 'sol', 'mar', 'luz'].map((w) => vocabulary.changedAt('es', w))).toEqual(datesBefore);
+    expect(vocabulary.changedAt('es', 'casa')).toBe(OLD);
+    expect(vocabulary.changedAt('es', 'mar')).toBeUndefined();
+    expect(changesSinceBackup()).toBe(1);
+  });
+
   it('adds from a copy, keeps the change in Changes, and its Undo asks with numbers', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     render(<CopiesPlace />);
@@ -264,6 +298,17 @@ describe('Backups', () => {
     const words = [...document.querySelectorAll('.copies-change-words .diary-words > *')].map((w) => w.textContent);
     expect(words).toEqual(['casa', 'gato']);
     expect(screen.getByRole('button', { name: 'Hide words' }).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('shows the words added from a backup in groups, new apart from changed, each with its level (R22, stefan-3)', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }, { word: 'sol', level: 2 }, { word: 'gato', level: 1 }]);
+    await recordChange('es', { kind: 'copy', savedAt: Date.UTC(2026, 11, 9, 20) }, [{ word: 'sol', level: 0 }, { word: 'casa', level: 1 }, { word: 'gato', level: 0 }], (w) => vocabulary.level('es', w));
+    render(<CopiesPlace />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Show words' }));
+    const heads = [...document.querySelectorAll('.copies-change-words h4')].map((h) => h.textContent);
+    expect(heads).toEqual(['New words (2)', 'Newer level from the backup (1)']);
+    const rows = [...document.querySelectorAll('.copies-change-words li')].map((li) => li.textContent);
+    expect(rows).toEqual(['gatoLearning', 'solKnown', 'casaKnown, was Learning']);
   });
 
   it('opens an older word list too', async () => {

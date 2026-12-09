@@ -17,6 +17,8 @@ export interface Sense {
   text: string;
   /** The word class, as the dictionary names it ("verb"), or ''. */
   partOfSpeech: string;
+  /** A noun's sense the dictionary labels (old, figurative, of a trade): listed after the plain ones (see wordSenses). */
+  qualifiedNoun?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -45,7 +47,20 @@ export function glossSenses(gloss: string | undefined): Sense[] {
     .map((text) => ({ text, partOfSpeech: '' }));
 }
 
-const asSense = (d: Definition): Sense => ({ text: d.text, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) });
+const asSense = (d: Definition): Sense => {
+  const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
+  return { text: d.text, partOfSpeech, ...(d.qualified && /^noun$/iu.test(partOfSpeech) && { qualifiedNoun: true as const }) };
+};
+
+/**
+ * The senses with every labelled sense of a noun after the rest, each part in its order (definition check, 9 Dec).
+ * Wiktionary often lists a noun's old, figurative or trade senses first: French assiette was "manner of being seated"
+ * before "plate", and dit the old noun "saying" before the verb dire's "to say". Only nouns: a verb's labels are most
+ * often "transitive" or "intransitive", which say nothing about how common the sense is.
+ */
+function plainFirst(senses: readonly Sense[]): Sense[] {
+  return [...senses.filter((sense) => !sense.qualifiedNoun), ...senses.filter((sense) => sense.qualifiedNoun)];
+}
 
 /**
  * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
@@ -68,7 +83,7 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
     else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();
-  return senses.filter((sense) => {
+  return plainFirst(senses).filter((sense) => {
     const key = sense.text.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);

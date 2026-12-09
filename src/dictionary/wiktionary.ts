@@ -143,6 +143,8 @@ interface Line {
   nested: number;
   /** The labels before or in the line, without their brackets: "chiefly Mandarin", "with accusative", "colloquial". */
   labels: string[];
+  /** Whether the line had a label at all: the definition endpoint keeps the label's place but not its words. */
+  qualified: boolean;
 }
 
 /**
@@ -207,6 +209,7 @@ function readDefinition(html: string): Line {
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
   const reference = body.querySelector(REFERENCE) !== null;
+  const qualified = body.querySelector(LABELS) !== null;
   const labels = takeLabels(body);
   // Over nested senses, a description alone is their heading, not a definition of its own.
   const heading = nested > 0 && [...body.querySelectorAll(DESCRIPTION)].some((el) => (el.textContent ?? '').trim() === (body.textContent ?? '').trim());
@@ -215,7 +218,7 @@ function readDefinition(html: string): Line {
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
-  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels };
+  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested, labels, qualified };
 }
 
 /** Whether every bracket in the text is closed after it is opened. */
@@ -350,7 +353,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       } else if (line.formOf) {
         definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
       } else {
-        definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }) });
+        definitions.push({ partOfSpeech, text: line.text, group, ...(line.labels.length > 0 && { labels: line.labels }), ...(line.qualified && { qualified: true as const }) });
       }
     }
   }

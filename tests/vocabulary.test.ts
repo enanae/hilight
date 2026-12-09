@@ -17,7 +17,7 @@ import {
   saveBookPosition,
   saveBookStart,
 } from '../src/vocab/db';
-import { createVocabulary } from '../src/vocab/vocabulary';
+import { createVocabulary, undoSet } from '../src/vocab/vocabulary';
 import type { DictionaryEntry } from '../src/types';
 
 beforeEach(async () => {
@@ -43,11 +43,25 @@ describe('vocabulary', () => {
     expect(vocab.saved('es')).toEqual([{ word: 'hola', level: 1 }, { word: 'adios', level: 2 }]);
   });
 
+  it('undoSet puts back the earlier date with the level, and no date where there was none (R22)', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'hola', level: 1, changed: 1000 }, { word: 'gato', level: 2 }], { exact: true, dated: true });
+    const previous = await vocab.set('es', [{ word: 'hola', level: 3 }, { word: 'gato', level: 3 }, { word: 'sol', level: 1 }]);
+    expect(vocab.changedAt('es', 'hola')).toBeGreaterThan(1000);
+    await undoSet(vocab, 'es', previous)();
+    expect(vocab.saved('es')).toEqual([{ word: 'hola', level: 1 }, { word: 'gato', level: 2 }]);
+    expect(vocab.changedAt('es', 'hola')).toBe(1000);
+    expect(vocab.changedAt('es', 'gato')).toBeUndefined();
+    expect(vocab.exportRows('es')).toEqual([{ language: 'es', word: 'hola', level: 1, changed: 1000 }, { language: 'es', word: 'gato', level: 2 }]);
+  });
+
   it('returns previous levels that undo the call', async () => {
     const vocab = createVocabulary();
     await vocab.set('es', [{ word: 'hola', level: 1 }]);
+    const at = vocab.changedAt('es', 'hola')!;
     const undo = await vocab.set('es', [{ word: 'hola', level: 2 }, { word: 'gato', level: 1 }]);
-    expect(undo).toEqual([{ word: 'hola', level: 1 }, { word: 'gato', level: 0 }]);
+    // Each earlier level carries its date, so that an undo can put it back (R22, stefan-1).
+    expect(undo).toEqual([{ word: 'hola', level: 1, changed: at }, { word: 'gato', level: 0 }]);
     await vocab.set('es', undo);
     expect(vocab.saved('es')).toEqual([{ word: 'hola', level: 1 }]);
   });
@@ -191,6 +205,7 @@ describe('importRows', () => {
     expect(listener).toHaveBeenCalledWith({
       language: 'es',
       entries: [{ word: 'a', level: 1 }, { word: 'c', level: 2 }],
+      imported: true,
     });
   });
 });

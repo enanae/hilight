@@ -2,7 +2,7 @@
  * Once per language, when its table of word forms is in use: words whose level an earlier version moved to a
  * wrong dictionary form get it back (src/vocab/restore-moved.ts), with one undo.
  */
-import { readSittings } from '../diary/sittings';
+import { loadSittings, readSittings } from '../diary/sittings';
 import { formTable } from '../forms/registry';
 import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
@@ -44,7 +44,7 @@ function recordedLevels(language: string): Map<string, Level> {
 /** Give back the language's moved levels, once, if its table is in use. Returns how many words got theirs back. */
 export async function giveBackMovedLevels(language: string): Promise<number> {
   if (!formTable(language) || givenBack()[language]) return 0;
-  await vocabulary.load(language);
+  await Promise.all([vocabulary.load(language), loadSittings()]);
   const lemmas = await getLemmas(language).catch(() => new Map<string, string | null>());
   const recorded = recordedLevels(language);
   const entries = movedLevels({

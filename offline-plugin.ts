@@ -24,8 +24,21 @@ const WORKER_FILE = 'sw.js';
  */
 export function precacheFiles(bundleFiles: string[], publicFiles: string[] = []): string[] {
   const shell = bundleFiles.filter((name) => /\.(html|js|css|woff2)$/.test(name) && name !== WORKER_FILE);
-  const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name));
+  // Not preview.png: the picture for link previews, which the app never shows.
+  const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name) && name !== 'preview.png');
   return [...new Set([...shell, ...extras])].sort();
+}
+
+/**
+ * Of the files kept for offline use, those only some readers need, stored by the worker when first used rather than
+ * at install: other languages' analysers and word lists (Chinese, Japanese, Korean, Vietnamese), the translation
+ * engine, and the book font's Cyrillic, Greek and Vietnamese letters. A first visit on a slow line then downloads
+ * about half as much in the background while the reader starts reading (felt speed, 9 Dec).
+ */
+const LATER = /^assets\/(hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot)|^assets\/literata-(cyrillic|greek|vietnamese)/;
+
+export function laterFiles(files: string[]): string[] {
+  return files.filter((name) => LATER.test(name));
 }
 
 /** The cache name for these files: the prefix and a hash of each file's name and contents, in order. */
@@ -44,16 +57,20 @@ export async function cacheName(files: [name: string, contents: string | Uint8Ar
 }
 
 /** The worker source with the cache name and file list filled in. */
-export function fillWorker(source: string, cache: string, files: string[]): string {
+export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files)): string {
   const values: [placeholder: string, value: unknown][] = [
     ["'__CACHE_NAME__'", cache],
     ["'__CACHE_PREFIX__'", APP_CACHE_PREFIX],
     ['[/* __FILES__ */]', files],
   ];
+  // Optional: a worker written before files were stored on first use (the emergency worker in the recovery note)
+  // stores every file at install.
+  const optional: [placeholder: string, value: unknown][] = [['[/* __LATER__ */]', later]];
+  const withOptional = optional.reduce((filled, [placeholder, value]) => filled.replace(placeholder, JSON.stringify(value)), source);
   return values.reduce((filled, [placeholder, value]) => {
     if (!filled.includes(placeholder)) throw new Error(`${WORKER_SOURCE}: the placeholder ${placeholder} is missing`);
     return filled.replace(placeholder, JSON.stringify(value));
-  }, source);
+  }, withOptional);
 }
 
 /** Emits sw.js at the root of the build. Build only: the dev server registers no worker. */

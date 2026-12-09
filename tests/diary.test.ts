@@ -74,6 +74,10 @@ describe('the words of a sitting', () => {
     s = withLevel(s, 'brinco', 1, 5);
     expect(s.words).toEqual([{ word: 'brinco', from: 0, to: 5 }]);
     expect(marksOf(s)).toEqual([{ word: 'brinco', from: 0, to: 5 }]);
+    // The date of the level before the first change is kept, for an undo (R22).
+    let d = withLevel(sitting(), 'brinco', 2, 3, 1000);
+    d = withLevel(d, 'brinco', 3, 4, 2000);
+    expect(marksOf(d)).toEqual([{ word: 'brinco', from: 2, fromAt: 1000, to: 4 }]);
   });
 
   it('drops a word changed back to where it was, unless it was looked up', () => {

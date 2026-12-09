@@ -5,6 +5,7 @@
  * - spanish.epub: three chapters; chapters 2 and 3 share one file, and the
  *   contents point at them with fragments. Names (Marta, Tomás), inflected
  *   verbs (hablaba → hablar).
+ * - spanishRevised.epub: a newer edition of the same book, its chapters renamed and split (R22, graham-1).
  * - arabic.epub: one right-to-left chapter (dir="rtl" on <html>, spine rtl).
  * - arabicPlain.epub: Arabic with no direction set anywhere, front pages first, as real Arabic epubs are; chineseFront.epub
  *   the Chinese text with front pages, so that both open at their chapter with the line "Opened at …".
@@ -148,6 +149,32 @@ function spanish() {
       { label: 'La casa del río', href: 'c1.xhtml' },
       { label: 'El puente', href: 'c2.xhtml#cap2' },
       { label: 'La montaña', href: 'c2.xhtml#cap3' },
+    ],
+  });
+}
+
+/**
+ * A newer edition of the Spanish book (R22, graham-1): the same title and author, a foreword added, the chapters
+ * renamed "Capítulo N." and chapters two and three each in a file of their own. Section 1 is chapter one here, where it
+ * holds chapters two and three in the first edition.
+ */
+function spanishRevised() {
+  return epub({
+    id: 'e2e-es-0002',
+    title: 'El reloj de la montaña',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [
+      { file: 'p.xhtml', title: 'Prólogo', body: `<h2 id="pro">Prólogo a esta edición</h2>\n${paragraphs(['Esta edición corrige algunas erratas de la primera y divide los capítulos de otra manera.'])}` },
+      { file: 'c1.xhtml', title: 'Capítulo 1', body: `<h2 id="cap1">Capítulo 1. La casa del río</h2>\n${paragraphs(SPANISH_CHAPTER_ONE)}` },
+      { file: 'c2.xhtml', title: 'Capítulo 2', body: `<h2 id="cap2">Capítulo 2. El puente</h2>\n${paragraphs(SPANISH_CHAPTER_TWO)}` },
+      { file: 'c3.xhtml', title: 'Capítulo 3', body: `<h2 id="cap3">Capítulo 3. La montaña</h2>\n${paragraphs(SPANISH_CHAPTER_THREE)}` },
+    ],
+    toc: [
+      { label: 'Prólogo a esta edición', href: 'p.xhtml' },
+      { label: 'Capítulo 1. La casa del río', href: 'c1.xhtml' },
+      { label: 'Capítulo 2. El puente', href: 'c2.xhtml' },
+      { label: 'Capítulo 3. La montaña', href: 'c3.xhtml' },
     ],
   });
 }
@@ -484,6 +511,7 @@ export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
     spanish: spanish(),
+    spanishRevised: spanishRevised(),
     names: names(),
     arabic: arabic(),
     arabicPlain: arabicPlain(),

@@ -171,6 +171,6 @@ describe('practice records in a backup', () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '2026-01-01', words: [], phrases: [], settings: { fontSize: 18 } });
     expect(summary).toMatchObject({ practice: 0, lookups: 0, settings: 1 });
     expect(localStorage.getItem(key)).toBeNull();
-    expect(describeRestore(summary)).toBe('Added from the backup: your settings.');
+    expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size.');
   });
 });
