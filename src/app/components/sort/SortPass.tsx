@@ -43,6 +43,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'pass', sort.at);
   useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at);
+  const cameBack = useCameBack(sort.at);
   const notAWord = offersNotAWord(sort.language);
   // Not a word's sheet, for the word shown: null when shut, undefined while the longer word is looked for.
   const [asking, setAsking] = useState<{ at: number; longer: string | null | undefined } | null>(null);
@@ -65,7 +66,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
         />
         <div class="sort-stack">
           {next && <PassCard item={next} lang={sort.language} under />}
-          <PassCard key={sort.at} item={item} lang={sort.language} cardRef={card} />
+          <PassCard key={sort.at} item={item} lang={sort.language} cardRef={card} cameBack={cameBack} />
           {/* Beside the list the answers follow the card: every word of the sort is laid out unseen in the card's
               place, so the card's room is the tallest word's from the first, and the answers never move down under
               the pointer when a longer sentence comes (R21, daniel-6: 317 to 342 px). Shown only there (sort.css). */}
@@ -78,6 +79,11 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
             ))}
           </div>
         </div>
+        {/* The last answer in words, under the card where the eyes are, until the next answer replaces it (motion
+            round 7, 2C). Its line is kept when empty, so nothing under it moves on the first answer. */}
+        <p class="sort-last" aria-live="polite">
+          {last}
+        </p>
       </div>
       <div class="sort-band">
         {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={onCut} />}
@@ -117,6 +123,14 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   );
 }
 
+/** True while the card shown was brought back by Undo: the place in the sort went back since the last draw. */
+function useCameBack(at: number): boolean {
+  const before = useRef(at);
+  const cameBack = at < before.current;
+  before.current = at;
+  return cameBack;
+}
+
 /** "好意 looks like part of a longer word": the longer word to sort instead, when the dictionary knows one, or take it out. */
 function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; longer: string | null | undefined; onLonger(longer: string): void; onTakeOut(): void }): JSX.Element {
   return (
@@ -148,14 +162,18 @@ function PassCard({
   lang,
   under = false,
   cardRef,
+  cameBack = false,
 }: {
   item: SortItem;
   lang: string;
   under?: boolean;
   cardRef?: RefObject<HTMLDivElement | null>;
+  /** Brought back by Undo: it fades in where it was (motion round 7, 3C). */
+  cameBack?: boolean;
 }): JSX.Element {
+  const kind = under ? 'sort-card under' : cameBack ? 'sort-card came-back' : 'sort-card';
   return (
-    <div ref={cardRef} class={under ? 'sort-card under' : 'sort-card'} aria-hidden={under || undefined}>
+    <div ref={cardRef} class={kind} aria-hidden={under || undefined}>
       {!under && (
         <>
           {/* The answer the card is heading for, on the corner it moves towards, in the words and arrow of its button. */}
