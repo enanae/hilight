@@ -64,6 +64,7 @@ export async function phoneAToZSearchGoesToTheWord(ctx) {
     return {
       orders: !!document.querySelector('#vocab-panel .vt-orders'),
       found: document.querySelector('#vocab-panel .vt-found') !== null,
+      notices: document.querySelector('#vocab-panel .vocab-list')?.previousElementSibling?.textContent ?? '',
       earlier: !!document.querySelector('#vocab-panel .vb-show-earlier'),
       rows: rows.length,
       fourth: rows[3] ?? null,
@@ -73,6 +74,7 @@ export async function phoneAToZSearchGoesToTheWord(ctx) {
   });
   assert.ok(after.orders, 'the order stays in sight');
   assert.equal(after.found, false, 'no "Words that match" section: the list is whole');
+  assert.ok(!/match/.test(after.notices), `nothing said about matches (${after.notices})`);
   assert.ok(after.fourth?.startsWith('ma'), `the first word that starts with "ma" is a few rows down (${JSON.stringify(after)}, first was ${first})`);
   assert.equal(after.marked, after.fourth, 'the word found is marked');
   assert.ok(after.typing, 'the search field keeps the typing');
