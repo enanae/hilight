@@ -318,11 +318,11 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (move) stepAfterMark(word, level);
 }
 
-/** How long a marked word's knock lasts (book-words.css, .hl-word-knock: --dur-fast), with a little to spare. */
+/** How long a marked word's knock lasts (book-words.css, .hl-word-knock: --dur-knock), with a little to spare. */
 const KNOCK_MS = 250;
 
 /**
- * The word just marked gives one small knock as the panel moves on, and the fill of the word in focus leaves a fading
+ * The word just marked is struck down and springs back as the panel moves on, and the fill of the word in focus leaves a fading
  * copy on it (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and afterimage", where today's settling wash
  * came seventh of eight), so the reader feels the mark land and sees which word took it. Neither is waited on. Started
  * again in the next frame if the same word is marked twice in a row: never by reading the book's layout to restart it,
