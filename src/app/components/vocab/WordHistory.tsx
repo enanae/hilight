@@ -7,8 +7,10 @@
  *   typeface and its language beside it, ending at the word itself, filled.
  * - Built from parts (un- + glauben + -lich): each part a button with its short definition under it; a press opens
  *   the part's own page, as a relative in the family tree does.
- * - Chinese and Japanese words of several characters: each character a button with its definition, then the page's
- *   first sentence.
+ * - Chinese and Japanese words of several characters: each character a button with its reading in this word and its
+ *   meaning, then the page's first sentence. Both come from the family file (WF6), whose meaning is one that fits the
+ *   character's words; a character the file has no fitting meaning for shows none, rather than the dictionary's first
+ *   (館 "hotel" in 図書館). A character the file lacks is looked up as before.
  * - Anything else: the first sentence, in words.
  * When Wiktionary says more, "Read more on Wiktionary" opens the page there; the long text is never shown here.
  * A word with no history shows nothing at all, and nothing is shown while it is being fetched.
@@ -18,11 +20,19 @@ import { useEffect, useState } from 'preact/hooks';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { historyFor, type HistoryPart, type WordHistory as History } from '../../../dictionary/wiktionary-history';
 import { fetchWordHistory, keptHistory } from '../../../dictionary/word-history';
+import { characterFacts } from '../../../families/families';
+import { useFamilies } from './FamilyTree';
 import { shortGloss, useLookup } from './meaning';
 
 /** Languages whose words are drawn as their characters, when the page names no steps or parts. */
 const CHARACTER_LANGUAGES = /^(ja|zh)/;
 const HAN = /\p{Script=Han}/u;
+
+/** A part as drawn: for a character, its reading, and whether the family file settled its meaning (no lookup then). */
+interface DrawnPart extends HistoryPart {
+  reading?: string;
+  settled?: boolean;
+}
 
 /** The history above the shown definition, or null while it is fetched and when there is none. */
 export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null): History | null {
@@ -49,10 +59,11 @@ function headingOf(partOfSpeechName: string | null): string | null {
 /** The History tab's page: the drawing, the page's first sentence where the drawing does not say it, and the link to the rest. */
 export function WordHistory(props: { history: History; language: string; word: string; onOpenWord(word: string): void }): JSX.Element {
   const { history, language, word } = props;
-  const characters = history.parts.length === 0 && history.steps.length === 0 && CHARACTER_LANGUAGES.test(language) ? [...word].filter((c) => HAN.test(c)) : [];
+  const families = useFamilies(CHARACTER_LANGUAGES.test(language) ? language : '');
+  const characters = history.parts.length === 0 && history.steps.length === 0 && CHARACTER_LANGUAGES.test(language) ? charactersOf(word, families) : [];
   let picture: JSX.Element | null = null;
   if (history.parts.length >= 2) picture = <Parts parts={history.parts} language={language} onOpenWord={props.onOpenWord} />;
-  else if (characters.length >= 2) picture = <Parts parts={characters.map((c) => ({ word: c }))} language={language} onOpenWord={props.onOpenWord} />;
+  else if (characters.length >= 2) picture = <Parts parts={characters} language={language} onOpenWord={props.onOpenWord} />;
   else if (history.steps.length > 0) picture = <Steps history={history} word={word} language={language} />;
   return (
     <section class="vt-history" aria-label="Word history">
@@ -65,6 +76,12 @@ export function WordHistory(props: { history: History; language: string; word: s
       )}
     </section>
   );
+}
+
+/** A Chinese or Japanese word's characters, with their readings and fitting meanings where the family file has them. */
+function charactersOf(word: string, families: ReturnType<typeof useFamilies>): DrawnPart[] {
+  if (families?.kind !== 'characters') return [...word].filter((c) => HAN.test(c)).map((c) => ({ word: c }));
+  return characterFacts(families, word).map((facts) => ({ word: facts.character, reading: facts.reading, gloss: facts.meaning, settled: facts.known }));
 }
 
 /** Oldest on the left, the word itself last. */
@@ -91,7 +108,7 @@ function Steps({ history, word, language }: { history: History; word: string; la
 }
 
 /** The parts a word is built from, or its characters, joined by "+": each opens its own page. */
-function Parts({ parts, language, onOpenWord }: { parts: HistoryPart[]; language: string; onOpenWord(word: string): void }): JSX.Element {
+function Parts({ parts, language, onOpenWord }: { parts: DrawnPart[]; language: string; onOpenWord(word: string): void }): JSX.Element {
   return (
     <ul class="vt-history-parts">
       {parts.map((part, i) => (
@@ -108,12 +125,21 @@ function Parts({ parts, language, onOpenWord }: { parts: HistoryPart[]; language
   );
 }
 
-/** One part: the word in the book's typeface, its short definition under it once looked up. */
-function Part({ part, language, onOpen }: { part: HistoryPart; language: string; onOpen(): void }): JSX.Element {
+/** One part. A part whose meaning the family file settled is drawn as it is; any other is looked up first. */
+function Part({ part, language, onOpen }: { part: DrawnPart; language: string; onOpen(): void }): JSX.Element {
+  return part.settled ? <PartButton part={part} gloss={part.gloss ?? ''} language={language} onOpen={onOpen} /> : <LookedUpPart part={part} language={language} onOpen={onOpen} />;
+}
+
+function LookedUpPart({ part, language, onOpen }: { part: DrawnPart; language: string; onOpen(): void }): JSX.Element {
   const found = useLookup(language, part.word, 0);
-  const gloss = part.gloss ?? (found?.ok ? shortGloss(found.entry) : '');
+  return <PartButton part={part} gloss={part.gloss ?? (found?.ok ? shortGloss(found.entry) : '')} language={language} onOpen={onOpen} />;
+}
+
+/** The word in the book's typeface, a character's reading over it, its short definition under it. */
+function PartButton({ part, gloss, language, onOpen }: { part: DrawnPart; gloss: string; language: string; onOpen(): void }): JSX.Element {
   return (
     <button type="button" class="vt-history-part" onClick={onOpen}>
+      {part.reading && <span class="vt-history-part-reading">{part.reading}</span>}
       <span class="vt-history-part-word book-lang" lang={language}>
         {part.word}
       </span>
@@ -121,4 +147,3 @@ function Part({ part, language, onOpen }: { part: HistoryPart; language: string;
     </button>
   );
 }
-
