@@ -42,6 +42,30 @@ const GRAMMAR: Record<string, ReadonlySet<string>> = {
     hva hvem hvor hvordan hvorfor hvilken hvilket hvilke
     eg ein eit dei dykk ho me frå då ikkje òg berre noko nokon nokre kva kven kvar korleis kvifor vere vore
   `),
+  sv: words(`
+    och i på till av för med som att det en ett den de dem där här då nu om från men så eller när än eftersom
+    jag du han hon vi ni mig dig honom henne oss er sig man
+    min mitt mina din ditt dina sin sitt sina hans hennes vår vårt våra ert era deras dess
+    är var varit har hade haft blir blev blivit kan kunde ska skulle vill ville måste får fick inte vid hos under över efter före utan mot
+  `),
+  da: words(`
+    og i på til af for med som at det en et den de dem der her da nu om fra men så eller når end hvis fordi
+    jeg du han hun vi mig dig ham hende os jer sig man
+    min mit mine din dit dine sin sit sine hans hendes vores jeres deres dets dens
+    er var været har havde haft bliver blev blevet kan kunne skal skulle vil ville må måtte ikke ved hos under over efter før uden mod
+  `),
+  nl: words(`
+    de het een en of maar want dus dat die dit deze wat wie waar als dan in op aan van voor met door bij naar uit tot om over onder tegen zonder
+    ik jij je hij zij ze wij we jullie u mij me hem haar ons hen hun zich men
+    mijn jouw uw zijn onze ons
+    is was ben bent waren heb hebt heeft had hadden word wordt werd kan kun kunt kunnen kon zal zou wil wilt moet mag niet er
+  `),
+  pl: words(`
+    i a w we z ze na do że się nie to jak co ale o po za od przez dla przy bez pod nad przed między u ku czy lub albo
+    ja ty on ona ono my wy oni one mnie mi cię ci go jego jej mu nam nas was wam im ich sobie siebie
+    mój moja moje moi mojego mojej twój twoja twoje swój swoja swoje nasz nasza nasze wasz wasza wasze
+    jest są był była było byli były będzie będą być ten ta te tego tej kto komu kogo co czego tak już też tylko
+  `),
   ar: words(`
     في من إلى الى على عن مع عند لدى منذ حتى بين نحو دون
     و ف ب ل ك أن ان إن أو او ثم بل لكن لأن إذا اذا لو كي

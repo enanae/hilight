@@ -308,7 +308,8 @@ const INFLECTION = new RegExp(
 
 /** Whether a form-of line names the word it is an inflected form of, judged by its words before the linked word. */
 function isInflection(text: string, lemma: string | null): boolean {
-  const before = lemma && text.includes(lemma) ? text.slice(0, text.indexOf(lemma)) : text;
+  // The last time the word is named: a short one may be inside a word before it (ir in "third-person … of ir").
+  const before = lemma && text.includes(lemma) ? text.slice(0, text.lastIndexOf(lemma)) : text;
   return INFLECTION.test(before);
 }
 
@@ -348,7 +349,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }) });
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...(pointer && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
         formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group });
       } else if (line.formOf) {
         definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });
@@ -360,7 +361,7 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
   if (definitions.length === 0) return null;
   const ownMeanings = definitions.some((d) => !d.formOf && !d.pointer);
   const kept: Definition[] = ownMeanings
-    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group }) => ({ partOfSpeech, text, group }))]
+    ? [...definitions.filter((d) => !d.pointer), ...definitions.filter((d) => d.pointer).map(({ partOfSpeech, text, group, qualified }) => ({ partOfSpeech, text, group, ...(qualified && { qualified }) }))]
     : definitions.map(({ pointer: _, ...d }) => d);
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...kept.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
