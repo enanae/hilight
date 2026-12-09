@@ -39,7 +39,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
+import { PRACTICE_SIZES, practicePhrases, sessionSize, sizeCount, type PracticeSize } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
@@ -826,7 +826,7 @@ function newHere(lang: string): boolean {
 
 /**
  * "Next: Capítulo III", then one bar with its key in totals ("54% Known", "57% with the Learning words you got right",
- * grey-text story GT1), the 6/12/20 choice and Warm up.
+ * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
@@ -849,9 +849,9 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <KnownShareBar readiness={readiness} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
-        {SESSION_SIZES.map((n) => (
+        {[...PRACTICE_SIZES, 'all' as const].map((n: PracticeSize) => (
           <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-            <span class="cell-label">{n}</span>
+            <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
           </button>
         ))}
       </div>
@@ -863,7 +863,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
           modal.value = 'practice';
         }}
       >
-        {startLabel('Warm up', Math.min(size, items.length), 'words')}
+        {startLabel('Warm up', sizeCount(size, items.length), 'words')}
       </button>
     </div>
   );

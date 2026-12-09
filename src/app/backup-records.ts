@@ -62,6 +62,7 @@ function keepRecord(entry: unknown): PracticeRecord | undefined {
     ...(entry.missed ? { missed: true as const } : {}),
     ...(entry.step !== undefined ? { step: entry.step } : {}),
     ...(entry.level !== undefined ? { level: entry.level } : {}),
+    ...(entry.answers !== undefined ? { answers: entry.answers } : {}),
   };
 }
 

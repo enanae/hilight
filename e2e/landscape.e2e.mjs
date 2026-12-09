@@ -123,7 +123,7 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'practice' });
   await shot(page, 'sideways-04-practice-start');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-start'), [], 'Start is on screen');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   await new Promise((resolve) => setTimeout(resolve, 400));

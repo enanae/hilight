@@ -418,7 +418,7 @@ export async function phonePracticeCardSwipes(ctx) {
   await page.key('Escape').catch(() => {});
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let swiped = 0;

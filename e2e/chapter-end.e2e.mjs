@@ -214,7 +214,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
   assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
-  assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
+  assert.deepEqual(card.sizes, ['5:true', '12:false', '20:false', 'All due:false']);
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 2);
   await shot(page, 'chapter-end-warm-up');

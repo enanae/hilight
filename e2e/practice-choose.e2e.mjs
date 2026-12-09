@@ -43,7 +43,7 @@ async function oneChooseCard(page, ctx) {
   await page.evaluate(() => document.querySelector('#btn-practice')?.click());
   if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 1 word', { within: '.practice' });
   return page.waitFor(() => {
     const buttons = [...document.querySelectorAll('.practice-choice')];

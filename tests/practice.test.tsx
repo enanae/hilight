@@ -81,7 +81,7 @@ beforeAll(() => import('../src/app/components/settings/SettingsBook'), 30_000);
 beforeEach(async () => {
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
-  sessionSize.value = 6;
+  sessionSize.value = 5;
   chosenStartSteps.value = {};
   practicePhrases.value = 'mixed';
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
@@ -153,22 +153,41 @@ describe('practice: the start', () => {
     expect(await findDialog('Practice')).toBeTruthy();
   });
 
-  it('offers any of the words without a book, 6, 12 or 20 of them, and names on Start the number it gives (story M8)', async () => {
+  it('offers the words due today without a book, 5, 12, 20 or All due, and names on Start the number it gives (story M8, R21 D)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Any of my Spanish words/ }).getAttribute('aria-pressed')).toBe('true');
+    // Nothing missed often yet: that source is not offered.
+    expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
-    // Three are waiting: the first cell takes them all and says so; the larger ones would give no more (GP2).
+    // Three are waiting: the numbers would give no more than All due, so they are greyed out (GP2), without a count.
     const cells = [...sizes.querySelectorAll('button')];
-    expect(cells.map((b) => b.textContent)).toEqual(['All 3', '12', '20']);
-    expect(cells.map((b) => b.disabled)).toEqual([false, true, true]);
-    expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
+    expect(cells.map((b) => b.disabled)).toEqual([true, true, true, false]);
+    expect(cells[3]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
     // No sentence explains it: the row agrees with the button (GP2).
     expect(screen.queryByText(/This session is shorter/)).toBeNull();
     // "Most overdue first" names the order (story GT1), not a count of words due.
     expect(document.body.textContent).not.toMatch(/\d[\d,]*\s*(words?\s*)?(ready|due|overdue|waiting)\b/);
+  });
+
+  it('offers the words you often miss, drawn as missed dots, and practises just those, due or not (R21 D)', async () => {
+    await save(['casa', 'perro', 'gato']);
+    // perro was missed twice lately and is not due; gato was missed once.
+    saveRecord('es', 'perro', { box: 1, due: NOW + DAY_MS, step: 0, level: 1, answers: 'mrmr' });
+    saveRecord('es', 'gato', { box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'rm' });
+    await open();
+    const row = screen.getByRole('button', { name: /Words you often miss/ });
+    expect(row.querySelectorAll('.practice-dot.missed')).toHaveLength(3);
+    await act(() => void fireEvent.click(row));
+    expect(row.getAttribute('aria-pressed')).toBe('true');
+    const cells = [...screen.getByRole('group', { name: 'How many words?' }).querySelectorAll('button')];
+    expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All due']);
+    await start();
+    expect(currentWord()).toBe('perro');
+    expect(dots()).toHaveLength(1);
   });
 
   it('says when there are no saved words, and when nothing is due, without a count', async () => {
@@ -248,7 +267,7 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-choice.right')?.textContent).toContain('casa-meaning');
     expect(answerShown).toHaveBeenCalledTimes(1);
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
-    expect(records('es').casa).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1 });
+    expect(records('es').casa).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r' });
     expect(currentWord()).toBe('perro');
   });
 
@@ -257,7 +276,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     await answer(false);
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
   });
 
   it('Remember: the word, the meaning shown in its room on a tap of the card; Knew it moves it to Say it', async () => {
@@ -278,7 +297,7 @@ describe('practice: three steps', () => {
     expect(screen.queryByRole('button', { name: 'Show the definition' })).toBeNull();
     expect(screen.getByRole('button', { name: /^Knew it/ })).toBeTruthy();
     await act(() => void fireEvent.keyDown(document.body, { key: '2' }));
-    expect(records('es').casa).toEqual({ box: 2, due: NOW + 3 * DAY_MS, step: 2, level: 1 });
+    expect(records('es').casa).toEqual({ box: 2, due: NOW + 3 * DAY_MS, step: 2, level: 1, answers: 'r' });
   });
 
   it('Produce: the meaning and the sentence with the word blanked; a tap fills it; a miss goes back to Choose', async () => {
@@ -294,7 +313,7 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-sentence')?.textContent).toContain('La casa es grande.');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeNull();
     await answer(false);
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 2, level: 1 });
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 2, level: 1, answers: 'm' });
   });
 
   it('1 on a card not yet turned over shows its meaning first, and grades nothing (FS6, GP4)', async () => {
@@ -308,7 +327,7 @@ describe('practice: three steps', () => {
     expect(records('es').casa?.step).toBe(1);
     expect(screen.getByRole('button', { name: /^Did not know/ })).toBeTruthy();
     await act(() => void fireEvent.keyDown(document.body, { key: '1' }));
-    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
     expect(currentWord()).not.toBe('casa');
   });
 
@@ -423,6 +442,7 @@ describe('practice: three steps', () => {
   it('only the first answer in a session moves the step: a missed word comes back three cards later, at most twice', async () => {
     const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
     await save(words);
+    sessionSize.value = 12;
     await open();
     await start();
     expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
@@ -435,7 +455,7 @@ describe('practice: three steps', () => {
     }
     // a1 missed three times: it came back twice, then not again.
     expect(order).toEqual(['a1', 'a2', 'a3', 'a4', 'a1', 'a5', 'a6', 'a1']);
-    expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    expect(records('es').a1).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1, answers: 'm' });
     expect(practiceRoundDone).toHaveBeenCalledTimes(1);
     expect(practiceAnswered).toHaveBeenCalledTimes(8);
     // The words that went up are on the ladder; only the missed one keeps a row, saying where it stays (GP5).
@@ -481,7 +501,7 @@ describe('practice: the end screen', () => {
     expect(document.querySelector('.step-ladder-passed')?.textContent).toContain('casa');
     expect(endRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
-    expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1 });
+    expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 3, level: 1, passes: 1, answers: 'r' });
   });
 
   it('a miss at Produce starts the passes again', async () => {
@@ -540,7 +560,7 @@ describe('practice: levels set the starting step (P8)', () => {
     await start();
     // Oldest saved first: the New words at Recognise, then Seen at Choose, then Familiar at Produce. With no
     // sentence to fill, Seen's Choose card has nothing fair to offer and is shown at Produce (CH3).
-    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
+    expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0', 'ahead:0']);
     cleanup();
     sessionSize.value = 20;
     await open();
@@ -778,7 +798,7 @@ describe('the warm-up (P4)', () => {
     const { nextChapter } = await import('../src/app/warm-up');
     const ahead = (await nextChapter(book, 'es', 0)) as PagesAhead;
     expect(ahead.label).toBe('Chapter III');
-    warmUpRequest.value = { ahead, size: 6 };
+    warmUpRequest.value = { ahead, size: 5 };
     modal.value = 'practice';
     await open({}, 'Warm-up');
     await lookupsSettle();

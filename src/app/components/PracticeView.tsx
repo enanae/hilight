@@ -22,8 +22,8 @@ import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { choosesIn } from '../../practice/choose';
-import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { WARM_UP_MOST, practicePhrases, sessionSize } from '../../practice/settings';
+import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { practicePhrases, sessionSize, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
@@ -135,7 +135,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const allPhrases = phraseStore.list(lang);
   const withPhrases = practicePhrases.value !== 'off';
 
-  // Any of my words: the practised words and phrases due now, the longest waiting first, in turn.
+  // Words due today: the practised words and phrases due now, the longest waiting first, in turn.
   const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, vocabulary.levelWord(lang, word)));
   const wordRecords = useMemo(() => records(lang), [lang, answers, run === null]);
   const phraseRecords = useMemo(() => records(lang, PHRASE_PRACTICE_KEY), [lang, answers, run === null]);
@@ -154,14 +154,22 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return [...due, ...later].map(phraseItem);
   };
 
+  // Words you often miss (R21 D): the practised words and phrases missed often lately, due or not, the most missed first.
+  const missedItems = (): string[] => {
+    const words = saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => s.word);
+    const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => p.id) : [];
+    return inTurn(oftenMissed(words, wordRecords), oftenMissed(phrases, phraseRecords).map(phraseItem));
+  };
+
   function itemsOf(chosen: Source): string[] {
     if (chosen === 'phrases') return myPhraseItems();
+    if (chosen === 'missed') return missedItems();
     if (chosen === 'ahead') return ahead ? warmUpItems(ahead, config, withPhrases, now()) : [];
     return anyItems();
   }
 
-  /** A warm-up chosen here takes the pages' words, up to WARM_UP_MOST; any other session the size chosen (GP1). */
-  function start(chosen: Source = source, size: number = chosen === 'ahead' ? WARM_UP_MOST : sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
+  /** A session of the chosen source, as many items as the size chosen (5, 12, 20 or all of them) takes (R21 D). */
+  function start(chosen: Source = source, size: PracticeSize = sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
     setPaused(null);
@@ -172,7 +180,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.clear();
     forgetChooseCards();
     setUndos([]);
-    const session = startSession(itemsOf(chosen), size);
+    const items = itemsOf(chosen);
+    const session = startSession(items, sizeCount(size, items.length));
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
     lookAll(session.queue);
@@ -435,7 +444,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
   // The warm-up is offered only when the pages ahead have words to practise (GP1); else any of the reader's words.
   const warmUpOffered = !run && ahead !== null && itemsOf('ahead').length > 0;
-  const shownSource: Source = source === 'ahead' && !warmUpOffered ? 'any' : source;
+  const missedOffered = !run && missedItems().length > 0;
+  const shownSource: Source = (source === 'ahead' && !warmUpOffered) || (source === 'missed' && !missedOffered) ? 'any' : source;
   const available = run ? 0 : itemsOf(shownSource).length;
   const tabbed = useRef(false);
   useEffect(() => {
@@ -499,6 +509,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           source={shownSource}
           onSource={setSource}
           ahead={warmUpOffered && ahead ? aheadSummary(ahead, config, now()) : null}
+          missed={missedOffered}
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           onStart={() => start(shownSource)}

@@ -32,7 +32,17 @@ export interface PracticeRecord {
   level?: number;
   /** How many sessions in a row the word has passed Say it in; absent when none. */
   passes?: number;
+  /**
+   * The word's last first answers in a session, oldest first, at most HISTORY_LENGTH: "r" right, "m" missed (R21 D).
+   * Drawn as dots on its word page, and how "Words you often miss" finds it. Absent in records kept before.
+   */
+  answers?: string;
 }
+
+/** How many of a word's last answers its record keeps. */
+export const HISTORY_LENGTH = 8;
+/** How many misses among its last answers make a word one the reader often misses. */
+export const OFTEN_MISSED = 2;
 
 /**
  * How many on-time passes of Say it in a row a word needs before the end screen offers Known: a recall after a real
@@ -52,7 +62,8 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.missed === undefined || r.missed === true) &&
     (r.step === undefined || isStep(r.step)) &&
     (r.level === undefined || Number.isInteger(r.level)) &&
-    (r.passes === undefined || (Number.isInteger(r.passes) && (r.passes as number) > 0))
+    (r.passes === undefined || (Number.isInteger(r.passes) && (r.passes as number) > 0)) &&
+    (r.answers === undefined || (typeof r.answers === 'string' && /^[rm]{1,8}$/u.test(r.answers)))
   );
 }
 
@@ -75,9 +86,27 @@ export function isEarly(record: PracticeRecord | undefined, now: number): boolea
  * the passes in a row, and any miss ends the run.
  */
 export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
-  if (correct && isEarly(record, now)) return { ...record!, step: next, level };
-  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level };
+  const answers = `${record?.answers ?? ''}${correct ? 'r' : 'm'}`.slice(-HISTORY_LENGTH);
+  if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers };
+  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
+}
+
+/** How many of the word's last answers were misses; a record kept before answers were kept counts its last miss. */
+export function missCount(record: PracticeRecord | undefined): number {
+  if (record?.answers === undefined) return record?.missed ? 1 : 0;
+  return [...record.answers].filter((a) => a === 'm').length;
+}
+
+/**
+ * The words among `words` the reader often misses (R21 D, "Words you often miss"): OFTEN_MISSED or more misses among
+ * their last answers, whether due or not; the most missed first, then the ones missed last, then in the order given.
+ */
+export function oftenMissed(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>): string[] {
+  const get = (word: string) => (Object.hasOwn(records, word) ? records[word] : undefined);
+  const found = words.filter((word) => missCount(get(word)) >= OFTEN_MISSED);
+  const lastMiss = (word: string) => (get(word)?.answers ?? '').lastIndexOf('m') - (get(word)?.answers ?? '').length;
+  return found.sort((a, b) => missCount(get(b)) - missCount(get(a)) || lastMiss(b) - lastMiss(a));
 }
 
 /** Whether the word has passed Say it on time, over growing gaps, often enough for the end screen to offer Known. */

@@ -2,7 +2,7 @@
  * Practice's choices, kept in localStorage like the other settings: whether
  * saved phrases come up (Settings → How you study), where each level's words
  * start (Settings → Marks, story P8), and how many words the last session
- * took, which the next one offers first (story P2).
+ * took, which the next one offers first (story P2, R21 D: 5, 12, 20 or all).
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
@@ -22,42 +22,50 @@ export function readPhraseOrder(value: unknown): PhraseOrder | undefined {
 export const practicePhrases = signal<PhraseOrder>(readPhraseOrder(readStored(PRACTICE_PHRASES_KEY)) ?? 'mixed');
 effect(() => void writeStored(PRACTICE_PHRASES_KEY, practicePhrases.value));
 
-/** How many words a session takes (story P2): the reader picks one at the start of each session. */
+/** Sort's sizes (story P2's row, kept by Sort): 6, 12 or 20 words. */
 export const SESSION_SIZES = [6, 12, 20] as const;
 export type SessionSize = (typeof SESSION_SIZES)[number];
-/** A warm-up from the menu takes the Learning words of the pages ahead, at most this many (guidelines round GP1). */
-export const WARM_UP_MOST: number = Math.max(...SESSION_SIZES);
+
+/**
+ * How many words a practice session takes (R21 D): 5, 12 or 20, or every word the chosen source has ("All due"). The
+ * same row is offered for every source, the warm-up included, so a short break can take 5 anywhere.
+ */
+export const PRACTICE_SIZES = [5, 12, 20] as const;
+export type PracticeSize = (typeof PRACTICE_SIZES)[number] | 'all';
 const SESSION_SIZE_KEY = 'hilight-practice-size';
-const storedSize = Number(readStored(SESSION_SIZE_KEY));
-export const sessionSize = signal<SessionSize>(SESSION_SIZES.includes(storedSize as SessionSize) ? (storedSize as SessionSize) : 6);
+
+/** A stored size, as this version reads it: 6 (the smallest before R21) reads as 5, "all" as every word. */
+export function readPracticeSize(value: unknown): PracticeSize {
+  if (value === 'all') return 'all';
+  const n = Number(value);
+  if (n === 6) return 5;
+  return PRACTICE_SIZES.includes(n as (typeof PRACTICE_SIZES)[number]) ? (n as PracticeSize) : 5;
+}
+
+export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESSION_SIZE_KEY)));
 effect(() => void writeStored(SESSION_SIZE_KEY, String(sessionSize.value)));
 
-/** A cell of the How many row: the size it sets, how many words it gives, and whether it can be picked. */
+/** How many of `available` items a session of `size` takes. */
+export function sizeCount(size: PracticeSize, available: number): number {
+  return size === 'all' ? available : Math.min(size, available);
+}
+
+/** A cell of the How many row: the size it sets, and whether it can be picked. */
 export interface SizeCell {
-  size: SessionSize;
-  /** How many words a session of this size takes now: the size, or all there are when fewer are waiting. */
-  count: number;
-  /** The first cell that takes every word waiting, with fewer waiting than it asks for: "All 5". */
-  all: boolean;
-  /** A larger cell than the one that already takes every word: it would give no more (dimmed). */
+  size: PracticeSize;
+  /** A number as large as the words waiting, or larger: it would give what "All due" gives (greyed out). */
   dimmed: boolean;
 }
 
 /**
- * The How many row when `available` words are waiting (guidelines round GP2): the cells up to the first that takes
- * them all are as they are, that one says "All 5", and the larger ones are dimmed, so that the chosen cell always
- * agrees with the start button. `chosen` is the cell shown chosen for the stored size: the "All" cell when the stored
- * size is larger than it.
+ * The How many row when `available` items are waiting: 5, 12, 20 and "All due", the numbers that would take every
+ * item greyed out, so that the chosen cell always agrees with the start button (guidelines round GP2). `chosen` is the
+ * cell shown chosen for the stored size: "All due" when the stored number is greyed out; what is stored stays.
  */
-export function sizeCells(available: number, size: SessionSize): { cells: SizeCell[]; chosen: SessionSize } {
-  const allAt = SESSION_SIZES.find((n) => n >= available) ?? null;
-  const cells = SESSION_SIZES.map((n) => ({
-    size: n,
-    count: Math.min(n, available),
-    all: n === allAt && available < n,
-    dimmed: allAt !== null && n > allAt,
-  }));
-  return { cells, chosen: allAt !== null && size > allAt ? allAt : size };
+export function sizeCells(available: number, size: PracticeSize): { cells: SizeCell[]; chosen: PracticeSize } {
+  const cells: SizeCell[] = [...PRACTICE_SIZES.map((n) => ({ size: n, dimmed: n >= available })), { size: 'all', dimmed: false }];
+  const chosen = size !== 'all' && size >= available ? 'all' : size;
+  return { cells, chosen };
 }
 
 /** The starting step the reader chose for a level, by level id; a level not listed takes the spread (steps.ts). */
