@@ -33,6 +33,22 @@ export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
   fi: 'Finnish',
 };
 
+/**
+ * A language whose words Wiktionary also files under a sister written standard, read when the language's own entry
+ * is missing: a Norwegian book may be written in Nynorsk (ikkje, eg, kva), which the app reads as Norwegian and whose
+ * words have only a Nynorsk entry. The sister's entry comes from the same answer, so it costs no extra request.
+ */
+const SISTERS: Record<string, { code: string; name: string }> = {
+  nb: { code: 'nn', name: 'Norwegian Nynorsk' },
+};
+
+/** The headings a language's entry may sit under on a page, its own first: Norwegian Bokmål, then Norwegian Nynorsk. */
+export function sectionNames(language: string): string[] {
+  const name = WIKTIONARY_LANGUAGE_NAMES[language];
+  const sister = SISTERS[language];
+  return name ? [name, ...(sister ? [sister.name] : [])] : [];
+}
+
 /** One part of speech in a language's entry. */
 export interface Section {
   partOfSpeech: string;
@@ -76,21 +92,29 @@ const TRANSLINGUAL = 'Translingual';
  * The sections of a definition response that belong to one language. The
  * response groups entries by the language code of the headword (the
  * definitions are in English); some languages come under "other" with a
- * language name. Never returns another language's entry.
+ * language name. Never returns another language's entry, apart from a
+ * sister standard's when the language has none (SISTERS: Nynorsk for Norwegian).
  */
 export function sectionsFor(data: unknown, language: string): Section[] {
+  const own = sectionsOfCode(data, language);
+  if (own.length > 0) return own;
+  const sister = SISTERS[language];
+  return sister ? sectionsOfCode(data, sister.code, sister.name) : [];
+}
+
+/** The sections filed under one language code, or under "other" with the language's name. */
+function sectionsOfCode(data: unknown, code: string, languageName = WIKTIONARY_LANGUAGE_NAMES[code]): Section[] {
   if (!isRecord(data)) return [];
-  const own = data[language];
+  const own = data[code];
   // The endpoint files a page's Translingual section (ISO codes, symbols: "ISO 639-3 language code for Chitwania
   // Tharu" for "the") under the first language, often English: it is no entry of the word in that language.
   const inLanguage = Array.isArray(own) ? own.filter((s) => !(isRecord(s) && s.language === TRANSLINGUAL)) : [];
   if (inLanguage.length > 0) {
     return inLanguage.flatMap((s) => toSection(s) ?? []);
   }
-  const name = WIKTIONARY_LANGUAGE_NAMES[language];
   const other = data.other;
-  if (name && Array.isArray(other)) {
-    return other.flatMap((s) => (isRecord(s) && s.language === name ? (toSection(s) ?? []) : []));
+  if (languageName && Array.isArray(other)) {
+    return other.flatMap((s) => (isRecord(s) && s.language === languageName ? (toSection(s) ?? []) : []));
   }
   return [];
 }

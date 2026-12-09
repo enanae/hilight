@@ -1,7 +1,7 @@
 import type { Fetched } from './fetch-json';
 import type { Limit } from './limit';
 import { fetchWiktionaryJson } from './wiktionary-client';
-import { type Section, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
+import { type Section, sectionNames, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
 import {
   isSplitPage,
   languageSectionIndex,
@@ -74,11 +74,12 @@ function get(url: string, options: RequestOptions): Promise<Fetched> {
  * page's section list, then the section's HTML. On a split page the language
  * is looked for on the subpage whose range covers its name.
  */
-async function fetchFromPage(languageName: string, word: string, options: RequestOptions): Promise<PageAnswer> {
+async function fetchFromPage(languageNames: readonly string[], word: string, options: RequestOptions): Promise<PageAnswer> {
+  const languageName = languageNames[0] ?? '';
   let page = word;
   let fetched = await get(pageSectionsUrl(page), options);
   if (fetched.kind !== 'data') return notData(fetched);
-  let index = languageSectionIndex(fetched.data, languageName);
+  let index = languageSectionIndex(fetched.data, languageNames);
 
   if (index === null && isSplitPage(fetched.data)) {
     const subpages = await get(subpagesUrl(word), options);
@@ -88,7 +89,7 @@ async function fetchFromPage(languageName: string, word: string, options: Reques
     page = subpage;
     fetched = await get(pageSectionsUrl(page), options);
     if (fetched.kind !== 'data') return notData(fetched);
-    index = languageSectionIndex(fetched.data, languageName);
+    index = languageSectionIndex(fetched.data, languageNames);
   }
   if (index === null) return MISSING;
 
@@ -118,25 +119,25 @@ async function fetchDefinition(language: string, word: string, options: RequestO
  * once, and the page request is cancelled when the endpoint has the entry.
  */
 async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
-  const name = WIKTIONARY_LANGUAGE_NAMES[language];
-  if (!name) return fetchDefinition(language, word, options);
+  const names = sectionNames(language);
+  if (names.length === 0) return fetchDefinition(language, word, options);
   // A Japanese word in kana only: the definition endpoint leaves out the page's "see" box, which lists the words it
   // may be written as (つく: 付く, 着く, 突く…), so it answers with the page's few other lines (つく: "a rafter"). The
   // page is read first.
   if (options.headwords || (language === 'ja' && KANA_ONLY.test(word))) {
-    const fromPage = await fetchFromPage(name, word, options);
+    const fromPage = await fetchFromPage(names, word, options);
     return fromPage.kind === 'missing' ? fetchDefinition(language, word, options) : fromPage;
   }
   if (!PAGE_ALONGSIDE.has(language)) {
     const answer = await fetchDefinition(language, word, options);
-    return answer.kind === 'missing' ? fetchFromPage(name, word, options) : answer;
+    return answer.kind === 'missing' ? fetchFromPage(names, word, options) : answer;
   }
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (options.signal?.aborted) cancel();
   options.signal?.addEventListener('abort', cancel);
   try {
-    const fromPage = fetchFromPage(name, word, { ...options, signal: controller.signal });
+    const fromPage = fetchFromPage(names, word, { ...options, signal: controller.signal });
     const answer = await fetchDefinition(language, word, options);
     if (answer.kind === 'found') {
       controller.abort();
