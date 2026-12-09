@@ -9,7 +9,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { shownWord, type Outcome, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
 import { levels } from '../../state';
-import { BookTrack } from '../vocab/BookTrack';
+import { SortBar, shownSentence } from './SortBar';
 import { FrameSlot } from '../frame/FrameSlot';
 import { undoLabel } from '../../message-words';
 import { SentenceText } from '../vocab/SentenceText';
@@ -67,13 +67,27 @@ const matcher = (item: SortItem, lang: string) => (key: string) => standsFor(key
 
 /** The word's sentence wearing its level, whole when short, else the piece around it (D2). */
 export function CardSentence({ item, lang }: { item: SortItem; lang: string }): JSX.Element | null {
-  if (!item.sentence) return null;
-  const text = item.sentence.length > LONG_SENTENCE_CHARS ? pieceOf(item.sentence, lang, matcher(item, lang)) : item.sentence;
+  // The sentence at the place picked on the bar, when one is (R21 C).
+  const sentence = shownSentence(item);
+  if (!sentence) return null;
+  const text = sentence.length > LONG_SENTENCE_CHARS ? pieceOf(sentence, lang, matcher(item, lang)) : sentence;
   return (
     <p class="sort-sentence book-lang" {...bookText(lang)}>
       <SentenceText text={text} language={lang} matches={matcher(item, lang)} />
     </p>
   );
+}
+
+/** The longest of the item's other sentences as a card would show it (whole, or the piece), when it is longer than its own. */
+export function longestPiece(item: SortItem, lang: string): string | null {
+  const shown = (sentence: string) => (sentence.length > LONG_SENTENCE_CHARS ? pieceOf(sentence, lang, matcher(item, lang)) : sentence);
+  const own = item.sentence ? shown(item.sentence).length : 0;
+  let longest: string | null = null;
+  for (const { sentence } of item.samples ?? []) {
+    const text = shown(sentence);
+    if (text.length > own && text.length > (longest?.length ?? 0)) longest = sentence;
+  }
+  return longest;
 }
 
 /** A short piece of the sentence around the word, the word in bold, for the check (D2). */
@@ -110,15 +124,17 @@ export function pieceOf(sentence: string, lang: string, matches: (key: string) =
 }
 
 /**
- * The word in large type and the strip of where it is met (the dots say how often; no line of text repeats it, Ane 8 Dec). `children` (a Not sure card's definition, once
- * asked for) go right under the word, where the Vocabulary word page and the word panel put a definition.
+ * The word in large type and the bar of where it is met in the book (R21 C: the ticks say how often and where; no line
+ * of text repeats it, Ane 8 Dec). `children` (a Not sure card's definition, once asked for) go right under the word,
+ * where the Vocabulary word page and the word panel put a definition. `live`: the card on top, whose bar a finger can
+ * move along; the card under it and the unseen cards that keep the room only draw theirs.
  */
-export function WordHead({ item, children }: { item: SortItem; children?: ComponentChildren }): JSX.Element {
+export function WordHead({ item, lang, live = false, children }: { item: SortItem; lang: string; live?: boolean; children?: ComponentChildren }): JSX.Element {
   return (
     <>
       <div class="sort-word">{shownWord(item)}</div>
       {children}
-      {item.places.length > 0 && <BookTrack places={item.places} current={-1} readTo={item.readTo} onPick={() => {}} />}
+      {item.places.length > 0 && <SortBar item={item} lang={lang} live={live} />}
     </>
   );
 }

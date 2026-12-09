@@ -21,6 +21,7 @@ import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
+import { shownSentence } from './SortBar';
 
 interface Props {
   sort: Sort;
@@ -60,18 +61,20 @@ function CardFace({ item, lang }: { item: SortItem; lang: string }): JSX.Element
   const [shown, setShown] = useState(false);
   // The word's class in the sentence and the sentence's translation pick the sense that fits it; the translation stands
   // in when the dictionary has nothing.
-  const around = item.sentence ? splitAtWord(item.sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
+  // The sentence at the place picked on the bar, when one is (R21 C): its translation follows it.
+  const sentence = shownSentence(item);
+  const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, item.word, lang)) : null;
   const translations = useSentenceTranslations(around, lang);
   return (
     <>
-      <WordHead item={item}>
+      <WordHead item={item} lang={lang} live>
         {shown ? <Definition word={item.word} heading={shownWord(item)} lang={lang} translations={translations} wordClass={around?.wordClass} /> : <Cover kind="definition" />}
       </WordHead>
       <CardSentence item={item} lang={lang} />
-      {item.sentence &&
+      {sentence &&
         (shown ? (
           <div class="sort-translation">
-            <PhraseTranslation text={item.sentence} noun="sentence" language={lang} onResize={() => {}} compact />
+            <PhraseTranslation text={sentence} noun="sentence" language={lang} onResize={() => {}} compact />
           </div>
         ) : (
           <Cover kind="translation" />
