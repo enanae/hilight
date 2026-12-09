@@ -27,7 +27,7 @@ import { WordPartsLine } from '../word-panel/WordPartsLine';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
-import { CHOOSE, PRODUCE, RECOGNISE, STEP_NAMES, type Step } from '../../../practice/steps';
+import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
@@ -48,16 +48,6 @@ interface Answers {
   onAnswer(correct: boolean): void;
   /** The answer is being shown: a page turns (sound/feedback.ts). */
   onShown(): void;
-}
-
-/** The card's step under the word (SP5, drawing 13): its circle, filled as far as the step, and its name. */
-function StepName({ step }: { step: Step }): JSX.Element {
-  return (
-    <p class="practice-step">
-      <i class="practice-dot ahead" data-step={step} aria-hidden="true" />
-      {STEP_NAMES[step]}
-    </p>
-  );
 }
 
 /** While `hidden`, the book beside Practice is blurred, so that it doesn't show the word the card asks for (F1). */
@@ -320,7 +310,6 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <Headword word={word} level={level} lang={lang} reading={reading} />
-            <StepName step={step} />
             {inSentence(false)}
           </>
         )}
@@ -330,18 +319,17 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // A Choose card always looks like one (R21 C): the sentence with its gap leads, the meaning small under it, and the
   // three answers are words side by side, never the meanings' full-width rows of Recognise. While the word is still
   // looked up it waits with the gap, never showing the word it asks for.
-  if (step === CHOOSE && result === null) return <ChooseWaiting>{label}<StepName step={step} /></ChooseWaiting>;
+  if (step === CHOOSE && result === null) return <ChooseWaiting>{label}</ChooseWaiting>;
   if (step === CHOOSE && result?.ok) {
     // The right word drops into the gap once a word is picked.
     const meaning = <p class="practice-choose-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>;
     const choose = props.choose ?? null;
-    if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}<StepName step={step} /></ChooseWaiting>;
+    if (!choose || !props.choices || !props.right) return <ChooseWaiting meaning={meaning}>{label}</ChooseWaiting>;
     return (
       <PickCard kind={{ question: 'Which word?', reason: 'Choose a word first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
         {(picked) => (
           <>
             {label}
-            <StepName step={step} />
             <CardSentence text={choose.sentence} word={word} lang={lang} level={level} blank={!picked} printed={choose.answer} />
             {meaning}
           </>
@@ -361,7 +349,6 @@ export function WordCard(props: WordCardProps): JSX.Element {
           <>
             {label}
             <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
-            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -385,7 +372,6 @@ export function WordCard(props: WordCardProps): JSX.Element {
           {label}
           {/* The reading gives the answer away for a word in kanji: it shows with the meaning (fix story S8). */}
           <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} wordClass={shown && result?.ok ? firstWordClass(result.entry) : undefined} />
-          <StepName step={step} />
           {inSentence(false)}
         </>
       )}
@@ -448,6 +434,8 @@ export interface PhraseCardProps extends Answers {
   /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
   row?: SavedPhrase | null;
   choices: readonly string[] | null;
+  /** The right one of `choices`: its definition at Recognise, or the phrase itself when it is practised from a gap. */
+  right?: string | null;
   languageName: string;
 }
 
@@ -475,7 +463,6 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {label}
             {phrase(true)}
-            <StepName step={step} />
             {inSentence(false)}
           </>
         )}
@@ -493,7 +480,6 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {label}
             <p class="practice-meaning">{translation}</p>
-            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -509,6 +495,21 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       {props.row && <PhraseDefinitionLine row={props.row} addAlways brief class="practice-definition-line" />}
     </>
   );
+  // One step easier than recalling the gap (R21 D, priya-7): three phrases to pick the one that fills it; once picked,
+  // the right one drops into the gap.
+  if (gap && step === RECOGNISE && props.choices && props.right) {
+    return (
+      <PickCard kind={{ question: 'Which phrase?', reason: 'Pick a phrase first', lang }} choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {(picked) => (
+          <>
+            {/* Placeholder text, for the writer. */}
+            <p class="practice-kind">Phrase: fill in the gap</p>
+            {inSentence(!picked)}
+          </>
+        )}
+      </PickCard>
+    );
+  }
   if (gap) {
     return (
       <Recall
@@ -520,7 +521,6 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <>
             {/* Placeholder text, for the writer. */}
             <p class="practice-kind">Phrase: fill in the gap</p>
-            <StepName step={step} />
             {inSentence(!shown)}
           </>
         )}
@@ -542,7 +542,6 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
         <>
           {label}
           {phrase(shown)}
-          <StepName step={step} />
           {inSentence(false)}
         </>
       )}

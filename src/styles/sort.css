@@ -159,6 +159,21 @@
   height: 10px;
   border-color: var(--text);
 }
+/* The last answer in words under the card (motion round 7, 2C): one line, always kept, so nothing below moves. */
+.sort-last {
+  min-height: calc(var(--text-base) * 1.4);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text);
+}
+/* A word brought back by Undo fades in where it was (motion round 7, 3C); it can be answered at once. */
+.sort-card.came-back {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
 .sort-top-last {
   flex: 1 1 0;
   min-width: 0;
@@ -364,11 +379,61 @@
   display: flex;
   justify-content: center;
 }
-/* The strip of where the word is met, with no words under it in Sort: the dots and the triangle at the reader's place
-   say it (Ane, 8 Dec: too much text). */
-.sort-body .vb-track-axis {
-  height: 10px;
-  font-size: 0;
+/* Where the word is met (SortBar.tsx, R21 C): the book's progress bar, the read part shaded and a bookmark at the
+   reader's place, a tick where the word is met, taller where it is met more, the shown sentence's place ringed in the
+   word's colour. One row always; no words under it (Ane, 8 Dec: too much text). */
+.sort-bar {
+  position: relative;
+  height: 40px;
+  margin: 2px 0 4px;
+}
+.sort-bar.follows {
+  cursor: pointer;
+  /* A finger along the bar moves the ring; it does not scroll the card or swipe it. */
+  touch-action: none;
+}
+.sort-bar-track {
+  position: absolute;
+  inset: 16px 0 auto;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.sort-bar-read {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--text) 22%, var(--border));
+}
+.sort-bar-tick {
+  position: absolute;
+  top: 20px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+/* The shown sentence's place: a ring in the colour the word wears in the sentence (its level's line, tint or text,
+   made solid, as Known share's bar draws a level). */
+.sort-bar-ring {
+  position: absolute;
+  top: 20px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--level-band, var(--text)) 80%, var(--level-text, var(--text)));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+/* The bookmark at the reader's place, standing on the bar, in ink. */
+.sort-bar-bookmark {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 13px;
+  background: var(--text);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+  transform: translateX(-50%);
 }
 .sort-outside {
   display: flex;

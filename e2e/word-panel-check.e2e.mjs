@@ -15,8 +15,8 @@ const GERMAN = new URL('../public/starters/de.epub', import.meta.url).pathname;
 const settle = (page, ms = 400) => page.settled({ atLeast: ms });
 
 /** A 375 px phone with the German starter book, its definitions from the recorded dictionary. */
-async function germanPhone(ctx) {
-  const page = await ctx.newPage({ width: 375, height: 812, formTables: 'real' });
+async function germanPhone(ctx, size = { width: 375, height: 812 }) {
+  const page = await ctx.newPage({ ...size, formTables: 'real' });
   page.answerOutside(new RecordedDictionary(DICT).answerer());
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
@@ -53,6 +53,26 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
   assert.ok(short[0] - tops.gerne > 0 && short[0] - tops.gerne <= 30, `a longer definition grows it by a line at most: ${JSON.stringify(tops)}`);
 }
 
+export async function steppingWordToWordKeepsTheTopEdge(ctx) {
+  // Focus group follow-up (9 Dec): the panel grows for gerne's longer definition and keeps that height for the words
+  // after it, so the top edge never jumps while the reader steps with ›; it is as tall as its content when opened again.
+  for (const size of [{ width: 375, height: 812 }, { width: 320, height: 568 }]) {
+    const page = await germanPhone(ctx, size);
+    const first = await openWordAt(page, 6);
+    const tops = [first.top];
+    for (let i = 0; i < 4; i++) {
+      await page.clickButton('Next word', { within: '.hl-popup' });
+      await settle(page, 700);
+      tops.push(await page.evaluate(() => Math.round(window.__e2e.popup().getBoundingClientRect().top)));
+    }
+    assert.equal(new Set(tops).size, 1, `one top edge while stepping at ${size.width} px: ${JSON.stringify(tops)}`);
+    await page.key('Escape');
+    await settle(page);
+    const again = await openWordAt(page, 3);
+    assert.ok(again.top > first.top, `opened again on a short definition, the panel is lower (${first.top}, ${again.top})`);
+  }
+}
+
 export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx) {
   // Word panel focus group (9 Dec): Listen beside the word, as on the computer's card; Translate the sentence and Fix stay
   // visible; the chosen level's name ends their row, right above the levels, and follows a new mark.
@@ -70,6 +90,11 @@ export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx)
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
         buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.textContent.trim()),
         name: p.querySelector('.word-panel-low-level b')?.textContent ?? null,
+        purpose: (() => {
+          const span = p.querySelector('.word-panel-low-level span');
+          const r = span?.getBoundingClientRect();
+          return r && r.width > 0 && span.scrollWidth <= Math.ceil(r.width) ? span.textContent : null;
+        })(),
         nameAbove: named !== null && named.bottom <= levels.top && levels.top - named.bottom < 30,
         nameWhole: named !== null && p.querySelector('.word-panel-low-level b').scrollWidth <= Math.ceil(named.width),
         bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
@@ -79,6 +104,7 @@ export async function listenIsBesideTheWordAndTheLevelIsNamedAboveTheLevels(ctx)
   assert.ok(before.listenBeside, 'Listen beside the word');
   assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix']);
   assert.equal(before.name, 'Unknown');
+  assert.equal(before.purpose, 'New to you', 'what the level is for shows under its name');
   assert.ok(before.nameAbove && before.nameWhole, `the level's name, whole, right above the levels: ${JSON.stringify(before)}`);
   assert.equal(before.bandLine, false, 'no second line naming the level under the levels');
   // Marked, the panel moves on to the next word (the setting's default); back on the word, its row names the new level.

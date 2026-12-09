@@ -68,6 +68,8 @@ import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
 import { clearHeaderNote, clearPanelMessage, showHeaderNote } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
+import { noteOpenedByTap } from './opened-by-tap';
+import { matchingAt } from './forms-apart';
 import {
   bookKey,
   chooseBookLanguage,
@@ -189,7 +191,7 @@ export const reader = createReader({
     movedBy('tap');
     closePhrase();
     defineWord(span);
-    wordOpenedByTap(span, reader.wordBeside);
+    openedByTap(span);
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
@@ -314,7 +316,14 @@ vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabul
 function showMeaning(span: HTMLElement): void {
   if (openChunk(span)) return;
   defineWord(span);
+  openedByTap(span);
+}
+
+/** A word the reader opened by a tap or a click on the page: told to the tips, and left out of page-turn marking. */
+function openedByTap(span: HTMLElement): void {
   wordOpenedByTap(span, reader.wordBeside);
+  const word = span.dataset.word;
+  if (word) noteOpenedByTap(language.value, vocabulary.levelWord(language.value, word));
 }
 
 /** Said when a finger lifts from the menu of levels away from every level. */
@@ -340,7 +349,7 @@ let ringWord: HTMLElement | null = null;
  * daniel-1). Over the word panel when it is open (as its own level buttons do, word-mode.ts), else above the bottom
  * line. The panel's buttons and keys say theirs already.
  */
-onLevelSet(({ source, printed, level, span, change }) => {
+onLevelSet(({ source, printed, level, span, change }): 'said' | undefined => {
   if (source !== 'tap' && source !== 'ring') return;
   if (!span?.classList.contains('hl-word') || !change.before) return;
   const message = `${printed || change.entries[0]!.word}: ${levelLabel(level)}`;
@@ -358,6 +367,8 @@ onLevelSet(({ source, printed, level, span, change }) => {
     return;
   }
   showUndo(message, undo);
+  // Read out by the page's live region with the message itself (Toasts.tsx), not a second time (edge paths).
+  return 'said';
 });
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
@@ -392,8 +403,8 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
     n === 1
       ? `Forms of “${merged[0]!.word}” had different levels. They now all have ${which}.`
       : `Forms of ${formatCount(n)} words had different levels. Each word now has ${which}.`;
-  // In Practice, on that word's card (MA4), not over the round.
-  const onCard = untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined;
+  // At the chapter's end, in the card that asked (forms-apart.ts); in Practice, on that word's card (MA4), not over the round.
+  const onCard = matchingAt.current ?? (untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined);
   const undo = undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier })));
   // Kept in Changes too, where it can be undone for 30 days (story KW4).
   const kept: 'set' | 'both' | 'further' = merged.every((m) => m.kept === 'set') ? 'set' : merged.some((m) => m.kept === 'set') ? 'both' : 'further';

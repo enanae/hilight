@@ -295,14 +295,20 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     arrive(table);
     const ms = performance.now() - started;
     // The in-memory database stands in for IndexedDB; its write of 8,700 operations is slow under a parallel test run.
-    await vi.waitFor(async () => expect((await getWords('es')).length).toBe(verbs), { timeout: 20_000, interval: 100 });
+    // The verbs whose forms disagree keep their three rows until matched.
+    await vi.waitFor(async () => expect((await getWords('es')).length).toBe(verbs + 2 * (verbs / 10)), { timeout: 20_000, interval: 100 });
     console.log(`first-run move of ${rows.length} saved forms (${verbs} words): ${ms.toFixed(0)} ms in the page, one write of ${writes.mock.calls[0]?.[1].length} rows and ${writes.mock.calls[0]?.[2].length} deletions`);
     expect(writes).toHaveBeenCalledTimes(1);
-    expect(vocab.level('es', 'v00000o')).toBe(2);
+    // Every tenth verb's forms disagree: kept apart, each form at its own level, until the reader matches them (R21 A).
+    expect(vocab.level('es', 'v00000o')).toBe(1);
     expect(vocab.level('es', 'v00001as')).toBe(1);
     const moved = changes.filter((change) => change.all);
     expect(moved).toHaveLength(1);
-    expect(moved[0]!.merged).toHaveLength(verbs / 10);
+    expect(moved[0]!.merged).toHaveLength(0);
+    expect(vocab.apart('es')).toHaveLength(verbs / 10);
+    await vocab.matchForms('es', vocab.apart('es').map(({ word }) => word));
+    expect(vocab.level('es', 'v00000o')).toBe(2);
+    expect(changes.at(-1)!.merged).toHaveLength(verbs / 10);
     expect(ms).toBeLessThan(2000);
   });
 
@@ -317,12 +323,14 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     await first.vocab.load('es');
     first.arrive(parseFormTable(SPANISH));
     await new Promise((r) => setTimeout(r, 20));
+    await first.vocab.matchForms('es', ['poder']);
     // Shown moved in this session; stored as before.
     expect(first.vocab.level('es', 'podía')).toBe(2);
     expect(Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]))).toEqual({ podía: 1, puedo: 2 });
     refused.mockRestore();
     const second = setUp(parseFormTable(SPANISH));
     await second.vocab.load('es');
+    await second.vocab.matchForms('es', ['poder']);
     expect(Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]))).toEqual({ poder: 2 });
   });
 

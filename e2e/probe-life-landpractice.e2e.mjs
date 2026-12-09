@@ -16,14 +16,14 @@ export async function practiceSidewaysWithScroll(ctx) {
   await page.clickButton('Practice', { within: '#desk', partial: true });
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'));
   const hit = await page.evaluate(() => {
-    const b = window.__e2e.button('Any of my Spanish words', document, true);
+    const b = window.__e2e.button('Words due today', document, true);
     const r = b.getBoundingClientRect();
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return { centre: Math.round(r.top + r.height / 2), hit: h.className || h.tagName, inside: b.contains(h) };
   });
   console.log('PROBE centre of the choice', JSON.stringify(hit));
   const max = await page.evaluate(async () => {
-    const b = window.__e2e.button('Any of my Spanish words', document, true);
+    const b = window.__e2e.button('Words due today', document, true);
     let sc = b.parentElement;
     while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
     if (!sc) return 'no scroller';
@@ -36,7 +36,7 @@ export async function practiceSidewaysWithScroll(ctx) {
   });
   console.log('PROBE scrolled to the end', JSON.stringify(max));
   await page.screenshot('/tmp/probe-shots/land-practice-scrolled.png');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   console.log('PROBE started with 3 words after scrolling the choice into view');

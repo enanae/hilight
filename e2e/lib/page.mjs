@@ -476,14 +476,14 @@ export class Page {
     }
   }
 
-  /** Open the shelf from the book's name and go to the start page with its "More books" tile, keeping the book (DD7). */
+  /** Open the shelf from the book's name and go to the start page with its "Start page" tile, keeping the book (DD7, R21 D). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
       const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
       await this.click(name.x, name.y);
     }
     await this.waitFor(() => document.querySelector('#shelf:not([hidden])'), { message: 'the shelf open' });
-    await this.clickButton('More books', { within: '#shelf' });
+    await this.clickButton('Start page', { within: '#shelf' });
   }
 
   /** Click the button with this accessible name; fails when there is none on screen. */
@@ -567,7 +567,13 @@ export class Page {
       (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
-        if (s && !window.__e2e.inView(span)) span.scrollIntoView({ block: 'center' });
+        // Brought to the middle when off screen or covered (a message line over the last lines), as a reader would scroll it clear.
+        const covered = () => {
+          const r = span.getBoundingClientRect();
+          const hit = window.__e2e.root().elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !span.contains(hit);
+        };
+        if (s && (!window.__e2e.inView(span) || covered())) span.scrollIntoView({ block: 'center' });
         return { ...window.__e2e.rect(span), word: span.dataset.word, level: span.dataset.level };
       },
       text,

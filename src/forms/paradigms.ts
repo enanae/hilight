@@ -6,7 +6,8 @@
  */
 import { gunzipText } from './download';
 
-export type ParadigmKind = 'verb' | 'noun' | 'adj';
+/** A personal pronoun's table ('pron', 9 Dec): its subject, object and possessive forms, or its cases. */
+export type ParadigmKind = 'verb' | 'noun' | 'adj' | 'pron';
 
 /**
  * A noun's gender, for its article ("el / los") and so that a Choose option never has another one: masculine,
@@ -112,7 +113,7 @@ function isGender(gender: string | undefined): gender is NounGender {
 }
 
 function isKind(kind: string | undefined): kind is ParadigmKind {
-  return kind === 'verb' || kind === 'noun' || kind === 'adj';
+  return kind === 'verb' || kind === 'noun' || kind === 'adj' || kind === 'pron';
 }
 
 /** "-" none, "=" the word itself, else the number of the word's letters kept and the rest ("3go" from tener). */

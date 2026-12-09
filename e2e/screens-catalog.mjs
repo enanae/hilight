@@ -63,7 +63,7 @@ export const CATALOG = [
   ['levels-six-settings', 'levels-six-settings', BOTH, 'Marks with six levels.'],
   ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
-  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa", "hablaba" and "era" saved as learning.'],
+  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa", "hablaba" and "era" saved as learning, "era" missed twice lately.'],
   ['practice-front', 'practice-front', BOTH, 'Practice: a card at Recognise, three meanings to pick from.'],
   ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a meaning picked.'],
   ['practice-remember', 'practice-remember', BOTH, 'Practice: a card at Remember, the meaning hidden until a tap.'],

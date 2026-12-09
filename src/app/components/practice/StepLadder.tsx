@@ -79,10 +79,10 @@ function Chip({ climb, children }: { climb: Climb; children: JSX.Element | JSX.E
 const FILLS = ['M12 12V3A9 9 0 0 1 21 12Z', 'M12 3A9 9 0 0 1 12 21Z', 'M12 12V3A9 9 0 1 1 3 12Z', null] as const;
 
 /** A step's circle, filled a quarter, a half, three quarters or fully: the same fills as the session's dots. */
-function StepCircle({ step }: { step: Step }): JSX.Element {
+export function StepCircle({ step, size = 22 }: { step: Step; size?: number }): JSX.Element {
   const fill = FILLS[step];
   return (
-    <svg class="step-ladder-circle" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="step-ladder-circle" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="9" fill={fill ? 'none' : 'currentColor'} stroke="currentColor" stroke-width="1.75" />
       {fill && <path d={fill} fill="currentColor" />}
     </svg>

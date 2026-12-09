@@ -52,7 +52,6 @@ describe('the Choose card', () => {
     expect(sentence().compareDocumentPosition(meaning) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The three words side by side, unlike Recognise's three meanings.
     expect(document.querySelector('.practice-choices')!.classList.contains('practice-choice-words')).toBe(true);
-    expect(document.querySelector('.practice-step')?.textContent).toBe('Choose');
     expect(sentence().querySelector('.practice-blank')).toBeTruthy();
     expect(sentence().textContent).not.toContain('hablaba');
     expect(choices().map((c) => c.querySelector('.practice-choice-text')!.textContent)).toEqual(['vivía', 'hablaba', 'miraba']);

@@ -3,6 +3,10 @@
  * typeface wearing its level's mark, and its short definition at the end, looked up once the row is on screen and cut
  * with an ellipsis when long; in Most frequent, how often it comes up from the reader's place on ("46 times"). A tap on
  * the row opens the word. Every marked word in it answers as in the book (PanelWord).
+ *
+ * The row's two halves are drawn (R21 design A, graham-2, daniel-2): a › at its end says the rest of the row opens the
+ * word, and with a mouse the pointer shows which half it is on: on the word, the level a click will give it; on the
+ * rest, the row's wash and a brighter ›.
  */
 import { shownForm } from '../../../vocab/shown-forms';
 import type { JSX } from 'preact';
@@ -78,14 +82,17 @@ function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFoc
               {shownForm(language, group.key)}
             </PanelWord>
           )}
-          {hasNote(group.key) && (
-            <span class="vb-note-mark" title="Has a note">
-              <Icon name="note" size={16} />
-              <span class="visually-hidden">Has a note</span>
-            </span>
-          )}
-          <span class="vb-row-gloss">{gloss}</span>
-          {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
+          <span class="vb-row-rest">
+            {hasNote(group.key) && (
+              <span class="vb-note-mark" title="Has a note">
+                <Icon name="note" size={16} />
+                <span class="visually-hidden">Has a note</span>
+              </span>
+            )}
+            <span class="vb-row-gloss">{gloss}</span>
+            {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
+            {!chosen && <Icon name="chevron-right" size={18} class="vb-row-open" />}
+          </span>
         </span>
       </button>
     </li>

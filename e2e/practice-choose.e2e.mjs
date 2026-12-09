@@ -43,7 +43,7 @@ async function oneChooseCard(page, ctx) {
   await page.evaluate(() => document.querySelector('#btn-practice')?.click());
   if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 1 word', { within: '.practice' });
   return page.waitFor(() => {
     const buttons = [...document.querySelectorAll('.practice-choice')];
@@ -144,23 +144,28 @@ export async function chooseIsAStartingStepInSettings(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'study');
-  // CH7: Choose joins the starting steps: the four steps in one row and Left out under them, none cut off on a 375 px phone.
+  // CH7, R21 C: the five choices are circles in one joined row, each named for a screen reader, none cut off on a
+  // 375 px phone; the sentence above ends with the chosen step's name.
   const rows = await page.waitFor(() => {
     const groups = [...document.querySelectorAll('.level-practice > .joined-row')];
     if (groups.length === 0) return null;
     groups[0].scrollIntoView({ block: 'center' });
     return groups.map((group) => ({
       labels: [...group.querySelectorAll('button')].map((b) => b.textContent),
-      tops: new Set([...group.querySelectorAll('button')].slice(0, 4).map((b) => Math.round(b.getBoundingClientRect().top))).size,
-      cut: [...group.querySelectorAll('.cell-label')].filter((label) => label.scrollWidth > label.clientWidth + 1 || label.getBoundingClientRect().right > label.parentElement.getBoundingClientRect().right + 1).length,
+      circles: group.querySelectorAll('button svg').length,
+      tops: new Set([...group.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top))).size,
       right: Math.round(group.getBoundingClientRect().right),
+      sentence: group.parentElement.querySelector('.book-switch-label').textContent,
+      chosen: group.querySelector('[aria-pressed="true"]').textContent,
     }));
   }, { message: 'the starting steps' });
   for (const row of rows) {
     assert.deepEqual(row.labels, ['Recognise', 'Remember', 'Choose', 'Produce', 'Left out']);
-    assert.equal(row.tops, 1, 'the four steps in one row');
-    assert.equal(row.cut, 0, `no cell label cut off: ${JSON.stringify(row)}`);
+    assert.equal(row.circles, 5, 'a circle in each cell');
+    assert.equal(row.tops, 1, 'the five in one row');
     assert.ok(row.right <= 375, `inside the screen: ${row.right}`);
+    if (row.chosen === 'Left out') assert.match(row.sentence, /words are left out$/);
+    else assert.ok(row.sentence.endsWith(`start at ${row.chosen}`), `the sentence ends with the chosen step: ${row.sentence}`);
   }
   await shot(page, 'phone-settings-starting-steps');
 }

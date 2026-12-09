@@ -44,7 +44,7 @@ export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   await page.close();
 }
 
-/** R17 S16: More books opens the start page at its top, not half way down. */
+/** R17 S16: the shelf's Start page opens the start page at its top, not half way down. */
 export async function phoneMoreBooksOpensTheStartPageAtItsTop(ctx) {
   const page = await ctx.newPage(PHONE);
   await page.goto(ctx.appUrl);
@@ -82,7 +82,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 6 words', { within: '.practice' });
   for (let i = 0; i < 40; i++) {
     const state = await page.waitFor(
@@ -227,7 +227,7 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'nothing to go on with yet');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await answerOneCard(page);
   await closePractice(page);

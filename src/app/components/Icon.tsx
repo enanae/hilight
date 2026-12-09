@@ -289,6 +289,14 @@ const SHAPES = {
   ),
   // A play button's triangle, as a line drawing with soft corners: hear a sound or a word.
   play: <path d="M8.25 5.6v12.8a.75.75 0 0 0 1.13.65l10.1-6.4a.75.75 0 0 0 0-1.3L9.38 4.95a.75.75 0 0 0-1.13.65z" />,
+  // Three slabs, the widest at the bottom: words marked all at once (R21 B), beside their count in Vocabulary's days.
+  stack: (
+    <g fill="currentColor" stroke="none">
+      <rect x="3" y="15" width="18" height="5" rx="2" />
+      <rect x="5" y="9.5" width="14" height="4" rx="2" opacity=".75" />
+      <rect x="7" y="4.5" width="10" height="3.5" rx="1.75" opacity=".5" />
+    </g>
+  ),
   alert: (
     <>
       <circle cx="12" cy="12" r="9" />

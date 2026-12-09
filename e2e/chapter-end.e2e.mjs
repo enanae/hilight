@@ -215,7 +215,9 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   // One bar and its key in totals, never a difference (GT1), each after an "Aa" in its level's look (GP1).
   assert.match(card.key[0], /^Aa\d+% Known$/);
   assert.equal(card.legend, '4 words to warm up');
-  assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
+  // Fewer words than 5 are waiting: every number is greyed out and All due shows chosen, as the button agrees (GP2).
+  assert.deepEqual(card.sizes, ['5:false', '12:false', '20:false', 'All due:true']);
+  assert.equal(await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-sizes button:disabled')].length), 3);
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 2);
   // The figure sits on the book's chapters, the next one lit (R21 B).
@@ -287,7 +289,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(calm.title, 'End of El reloj de la montaña');
   assert.match(calm.known, /^When you started, you knew \d+% of the words in this book\. Today you know \d+%\.$/);
   assert.match(calm.percent, /^\d+%$/);
-  assert.match(calm.then, /^\d+% when you began$/);
+  assert.match(calm.then, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/, 'dated, as Vocabulary says it (R21 B)');
   assert.equal(calm.key, 'Aa KnownAa Unknown');
   assert.deepEqual(calm.heads, ['When you began', 'Today']);
   assert.equal(calm.days, null, 'the days wait behind See what you marked');
@@ -384,7 +386,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   });
   await shot(page, 'chapter-end-calm');
   assert.equal(calm.open, false, 'a later chapter end starts calm');
-  assert.equal(calm.sub, '1 new word in this reading session');
+  assert.equal(calm.sub, `1 new word ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
   assert.deepEqual(calm.buttons, ['See what you marked']);
   const before = await rectOf(page, '.hl-end-toggle');
@@ -489,6 +491,109 @@ export async function phoneWhatYouMarkedShowsALevelGivenAfterALookUp(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-end-row').length === 3, { message: 'three rows in What you marked' });
   const rows = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => [w.textContent, w.dataset.level]));
   assert.deepEqual(rows.filter(([, level]) => level !== '1'), [], 'every word wears Learning in What you marked, as in the book');
+  await page.close();
+}
+
+/** "this evening", "tonight": the part of the day now, as History names a reading (diary/sittings.ts whenSaid). */
+const partOfDay = (page) =>
+  page.evaluate(() => {
+    const hour = new Date().getHours();
+    return hour >= 5 && hour < 12 ? 'this morning' : hour >= 12 && hour < 17 ? 'this afternoon' : hour >= 17 && hour < 23 ? 'this evening' : 'tonight';
+  });
+
+/**
+ * R21 B (kasia-14): at a later chapter end of the same reading, the line above Go on to names the reading as History
+ * does ("This evening"), with the count of words marked beside it, and Open.
+ */
+export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
+  // Six chapters: a chapter end that is not the book's end comes after the first one.
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.chapters);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  // One word marked: with these settings a tap gives it a level.
+  const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
+  const at = await page.wordRect(word, 0, { scroll: true });
+  await page.click(at.x, at.y);
+  await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the first chapter end, in full' });
+  await page.settled({ atLeast: 600 });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Go on to') && b.offsetParent).click());
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'the next chapter' });
+  await page.settled({ atLeast: 500 });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle, .hl-chapter-end .hl-sitting-line'), { message: "El puente's end" });
+  await page.evaluate(() => {
+    const toggle = window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle');
+    if (toggle && toggle.textContent.trim() === 'See what you marked') toggle.click();
+  });
+  const line = await page.waitFor(
+    () => {
+      const el = window.__e2e.root().querySelector('.hl-sitting-line');
+      return el ? { label: el.getAttribute('aria-label'), text: el.querySelector('.hl-sitting-line-text').textContent, count: el.querySelector('.hl-sitting-line-count')?.textContent ?? null, button: el.querySelector('button').textContent.trim() } : null;
+    },
+    { timeout: 10_000, message: 'the line for this reading' },
+  );
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-sitting-line').scrollIntoView({ block: 'center' }));
+  await page.settled({ atLeast: 300 });
+  await shot(page, 'chapter-end-this-evening');
+  const when = await partOfDay(page);
+  const named = when.charAt(0).toUpperCase() + when.slice(1);
+  assert.deepEqual(line, { label: `${named}, 1 word marked`, text: named, count: '1', button: 'Open' });
+  await page.close();
+}
+
+/**
+ * R21 B (graham-21): a day in Vocabulary counts the words marked one by one, then a stack and the words marked all at
+ * once, so "Today 3, stack 40" can be checked against the Reading log's 3 words.
+ */
+export async function phoneVocabularyDayCountsWordsMarkedAllAtOnceApart(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  // Three words marked one by one: with these settings a tap gives a word a level.
+  for (let i = 0; i < 3; i++) {
+    const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.level === '0' && !s.dataset.name && !s.dataset.grammar).textContent);
+    const at = await page.wordRect(word, 0, { scroll: true });
+    await page.click(at.x, at.y);
+    await page.waitFor((w) => !window.__e2e.words().some((s) => s.textContent === w && s.dataset.level === '0'), { message: `${word} marked` }, word);
+    await page.settled({ atLeast: 300 });
+  }
+  // The rest of the chapter marked Known all at once.
+  await page.settled({ atLeast: 800 });
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  const button = await page.waitFor(
+    () => {
+      const s = window.__e2e.scroller();
+      s.scrollTop = s.scrollHeight;
+      const r = window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-btn'));
+      return r.top > 0 && r.bottom < innerHeight ? r : null;
+    },
+    { message: 'Mark them Known on screen' },
+  );
+  await page.settled({ atLeast: 300 });
+  await page.click(button.x + button.width / 4, button.y);
+  const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
+  await page.click(yes.x, yes.y);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message'), { message: 'marked' });
+  await page.openPlace('Vocabulary');
+  const day = await page.waitFor(
+    () => {
+      const head = document.querySelector('#vocab-panel.open .vt-day-head');
+      const count = head?.querySelector('.vt-day-count');
+      return count?.querySelector('.vt-day-stack')
+        ? { name: head.querySelector('.vt-day-name').textContent, title: count.title, one: count.querySelector('.vt-day-one')?.textContent ?? null, stack: count.querySelector('.vt-day-stack').textContent, icon: !!count.querySelector('.vt-day-stack svg') }
+        : null;
+    },
+    { timeout: 15_000, message: "Today's count with a stack" },
+  );
+  await shot(page, 'vocabulary-day-stack');
+  assert.equal(day.name, 'Today');
+  assert.equal(day.one, '3', 'the three words marked by hand');
+  assert.ok(day.icon, 'the stack');
+  assert.match(day.stack, /^[\d,]+$/);
+  assert.equal(day.title, `3 marked one by one, ${day.stack} marked all at once`);
   await page.close();
 }
 
