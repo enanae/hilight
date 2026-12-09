@@ -46,9 +46,11 @@ export function HereView(props: {
   machine?: string | null;
   /** Who marked the word, when the app did (KW11): "Known since 5 Dec, marked when you turned the page." */
   marked?: string | null;
+  /** Buttons beside Translate the sentence, in the same row (the page's "Add a note"). */
+  after?: ComponentChildren;
   onResize(): void;
 }) {
-  const { word, result, sense, index, window: shown, waiting, like, machine, marked, onResize } = props;
+  const { word, result, sense, index, window: shown, waiting, like, machine, marked, after, onResize } = props;
   return (
     // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
     <div class="here-view" data-sheet-whole="">
@@ -56,7 +58,7 @@ export function HereView(props: {
       {sense && index > 0 && <p class="here-where">Definition {index + 1} in the dictionary, picked for this sentence</p>}
       {marked && <p class="here-where here-marked-by">{marked}</p>}
       {like}
-      {shown && <HereSentence window={shown} onResize={onResize} />}
+      {shown && <HereSentence window={shown} onResize={onResize} after={after} />}
     </div>
   );
 }
@@ -66,7 +68,7 @@ export function HereView(props: {
  * sentence" pinned just above the tabs; translating swaps the words for the translation in the same space, and the
  * button becomes "Show the Spanish" without moving.
  */
-export function HereSentence({ window: shown, onResize }: { window: SentenceWindow; onResize(): void }) {
+export function HereSentence({ window: shown, onResize, after }: { window: SentenceWindow; onResize(): void; after?: ComponentChildren }) {
   const [translating, setTranslating] = useState(false);
   const lang = language.value;
   return (
@@ -82,10 +84,23 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
           </p>
         )}
       </div>
-      <button type="button" class="here-translate" aria-pressed={translating} onClick={() => setTranslating(!translating)}>
-        {translating ? `Show the ${languageName(lang)}` : 'Translate the sentence'}
-      </button>
+      {after ? (
+        <div class="here-sentence-actions">
+          <TranslateButton translating={translating} lang={lang} onToggle={() => setTranslating(!translating)} />
+          {after}
+        </div>
+      ) : (
+        <TranslateButton translating={translating} lang={lang} onToggle={() => setTranslating(!translating)} />
+      )}
     </>
+  );
+}
+
+function TranslateButton({ translating, lang, onToggle }: { translating: boolean; lang: string; onToggle(): void }) {
+  return (
+    <button type="button" class="here-translate" aria-pressed={translating} onClick={onToggle}>
+      {translating ? `Show the ${languageName(lang)}` : 'Translate the sentence'}
+    </button>
   );
 }
 

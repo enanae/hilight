@@ -79,15 +79,9 @@ async function openFamily(page, word, { laptop = false } = {}) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word panel of ${word}` });
   await wait(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
-  if (laptop) {
-    await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
-    await page.clickButton('Family');
-  } else {
-    await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the word page' });
-    const family = await page.buttonCenter('Family');
-    assert.ok(family, 'a Family tab');
-    await page.click(family.x, family.y);
-  }
+  // On a phone too, the word's page in Vocabulary (word panel tabs round, 9 Dec: the full panel has no Family tab).
+  await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: `the word page in Vocabulary${laptop ? '' : ' on a phone'}` });
+  await page.clickButton('Family');
   await page.waitFor(() => (window.__e2e.popup() ?? document).querySelector('.vb-tree-relatives .vb-node') != null || document.querySelector('.vb-tree-relatives .vb-node') != null, {
     message: 'the family tree',
   });

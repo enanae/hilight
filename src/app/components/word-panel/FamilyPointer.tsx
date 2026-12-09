@@ -11,7 +11,7 @@ import type { ShownParts } from './use-word-parts';
 export function FamilyPointer({ parts, lang, word, onOpen }: { parts: ShownParts; lang: string; word: string; onOpen(): void }): JSX.Element | null {
   if (!parts) return null;
   return (
-    <button type="button" class="btn btn-small btn-secondary family-pointer" aria-label={`The parts of ${word}, on the Family tab`} onClick={onOpen}>
+    <button type="button" class="btn btn-small btn-secondary family-pointer" aria-label={`The parts of ${word}, and its family`} onClick={onOpen}>
       <Icon name="tab-family" size={18} />
       <span class="book-lang" lang={lang}>
         {parts.kind === 'parts' ? parts.parts.map((part) => part.text).join(' + ') : `${parts.shared.syllable} · ${parts.shared.example}`}

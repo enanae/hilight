@@ -92,6 +92,9 @@ export function LowLine(props: {
   onShow(): void;
   /** A tap on the line opens the full panel (LP2); the handle does the same from the keyboard. */
   onOpen(): void;
+  /** The line's Open in Vocabulary button: the word's page in Vocabulary, with its family, history, every sentence
+   *  and note (word panel tabs round, 9 Dec), which the full panel no longer holds. The full panel when not given. */
+  onVocabulary?: (() => void) | undefined;
   name: LowName | null;
   /** The choice of dictionary form, when the word has two and the line offers no name. */
   forms?: LowForms | null;
@@ -100,7 +103,7 @@ export function LowLine(props: {
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name, forms = null, actions = null, parts = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, onVocabulary, name, forms = null, actions = null, parts = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
@@ -187,7 +190,7 @@ export function LowLine(props: {
           title="Open in Vocabulary"
           onClick={(event) => {
             event.stopPropagation();
-            onOpen();
+            (onVocabulary ?? onOpen)();
           }}
         >
           <Icon name="vocabulary" />

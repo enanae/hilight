@@ -89,12 +89,11 @@ export async function aPhoneShowsTheRootOverTheTree(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
   await wait(page, 400);
+  // The line's Open in Vocabulary opens the word's page in Vocabulary, where the family is (word panel tabs round, 9 Dec).
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the word page' });
-  const family = await page.buttonCenter('Family');
-  assert.ok(family, 'a Family tab for Arabic');
-  await page.click(family.x, family.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
+  await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'a Family tab for Arabic' });
+  await page.clickButton('Family');
+  await page.waitFor(() => document.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
   await wait(page, 400);
   checkTree(await familyTab(page));
   await shot(page, 'phone-family');
@@ -110,11 +109,11 @@ export async function aWordWithTheArticleFindsItsRoot(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of الكتاب' });
   await wait(page, 400);
+  // The line's Open in Vocabulary opens the word's page in Vocabulary, where the family is (word panel tabs round, 9 Dec).
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the word page' });
-  const family = await page.buttonCenter('Family');
-  await page.click(family.x, family.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
+  await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'a Family tab for Arabic' });
+  await page.clickButton('Family');
+  await page.waitFor(() => document.querySelector('.vb-root-letters') != null, { message: 'the root over the tree' });
   const tab = await familyTab(page);
   assert.equal(tab.letters, 'ك ت ب');
   assert.equal(tab.centre, 'الكتاب');
@@ -149,9 +148,9 @@ export async function arabicSentencesOutsideThePageRunRightToLeft(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel of كتاب' });
   await wait(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vt-sentence') != null, { message: 'the word page with its sentences' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence') != null, { message: 'the word page with its sentences' });
   const sentences = await page.evaluate(() => {
-    const root = window.__e2e.popup();
+    const root = document.querySelector('#vocab-panel');
     const head = root.querySelector('.vt-chapter-head');
     return {
       directions: [...root.querySelectorAll('.vt-sentence')].map((s) => getComputedStyle(s).direction),

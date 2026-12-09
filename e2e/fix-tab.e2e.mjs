@@ -55,7 +55,7 @@ export async function aWordsPageHasNoFixTabAndTheLowPanelHasFix(ctx) {
   await openWord(page, 'casa');
   assert.ok(await page.buttonCenter('Fix', { within: '.hl-popup' }), 'Fix in the low word panel');
   await page.wholeSheet();
-  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms', 'Family', 'Note']);
+  assert.deepEqual(await tabs(page), ['Context', 'Define', 'Forms']);
   await shot(page, 'phone-1-tabs');
 }
 

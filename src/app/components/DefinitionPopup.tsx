@@ -46,7 +46,7 @@ import { focusedElement, usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { useMoreBelow } from './word-panel/use-more-below';
 import { FormsView } from './word-panel/FormsView';
-import { NoteTab } from './word-panel/NoteTab';
+import { NoteButton, NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
@@ -65,7 +65,7 @@ import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
 import { FamilyPointer } from './word-panel/FamilyPointer';
-import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
+import { PageFamily, PageHistory, usePageExtras, type PageExtras } from './word-panel/PageExtras';
 import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
@@ -73,7 +73,7 @@ import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
-import { contentHeight, CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { contentHeight, CONTEXT_MOST_SHARE, CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -236,8 +236,9 @@ export function DefinitionPopup() {
    * small phone the stop under the word's line left one line of definition (fit check, 8 Dec: 47 px at 320 × 568): the
    * page then grows to give the body its lines, and the book scrolls the word up above it once more.
    * `content`: what the drawn page holds. Each tab is as tall as that (full word panel focus group, 9 Dec: a long tab
-   * was cut off and a short one left an empty band): Context and Fix up to the stop under the word's line, so the word
-   * stays in sight, and any other tab up to the whole room, as a part the reader opened gets the room it needs. On the same
+   * was cut off and a short one left an empty band), up to the whole room. Context and Fix work on the word in the text:
+   * taller than the stop under the word's line, the book scrolls the word up above them (reveal); another tab may cover
+   * it, as a part the reader opened gets the room it needs. On the same
    * tab the page only grows (a part that arrives late), so its top edge does not drop under the reader's eyes.
    */
   const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2], need = 0, content?: number) => {
@@ -249,12 +250,16 @@ export function DefinitionPopup() {
       let tab = kept.tab;
       if (content !== undefined) {
         const shown = wordTab.peek();
-        // Fix works on the word in the text, which stays in sight above it as it does with Context.
-        const fit = Math.max(least, Math.min(content, shown === 'here' || shown === 'fix' ? Math.max(kept.stop, least) : most));
+        // Fix works on the word in the text and its list can be long: it stays under the word's line and scrolls.
+        // Context keeps room for the word's line above it (CONTEXT_MOST_SHARE).
+        const cap = shown === 'fix' ? Math.max(kept.stop, least) : shown === 'here' ? Math.max(kept.stop, least, Math.min(most, CONTEXT_MOST_SHARE * (area.bottom - area.top))) : most;
+        const fit = Math.max(least, Math.min(content, cap));
         height = tab === shown ? Math.max(height, fit) : fit;
         tab = shown;
       }
-      if (Math.abs(height - kept.height) > 0.5 || tab !== kept.tab) pageFor.current = { ...kept, height, tab, revealed: height > kept.height + 0.5 && height <= kept.stop ? false : kept.revealed };
+      // Context and Fix work on the word in the text: grown past the stop, the book scrolls the word up above them again.
+      const keepsWord = tab === 'here' || tab === 'fix';
+      if (Math.abs(height - kept.height) > 0.5 || tab !== kept.tab) pageFor.current = { ...kept, height, tab, revealed: height > kept.height + 0.5 && (keepsWord || height <= kept.stop) ? false : kept.revealed };
       return pageFor.current!.height;
     }
     const stop = Math.max(pageSheetHeight(room, area, word), Math.min(most, need));
@@ -416,7 +421,8 @@ export function DefinitionPopup() {
     // The message line just above the sheet ("fin: Known", Undo) covers the page too: the word is kept clear of it.
     // On the page (WP8) its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
     // A tab grown past the stop under the word's line covers the word on purpose: the word is kept clear of the stop only.
-    const page = isPage(sheetHeight) && pageFor.current?.anchor === surface.anchor ? room.bottom - Math.min(pageFor.current.height, pageFor.current.stop) : Infinity;
+    const kept = pageFor.current;
+    const page = isPage(sheetHeight) && kept?.anchor === surface.anchor ? room.bottom - (kept.tab === 'here' || kept.tab === 'fix' || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
     const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
     const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
@@ -907,7 +913,9 @@ export function DefinitionPopup() {
               lang={language.value}
               wordClass={headClass(popup, result)}
               level={popup && lowFits && placement?.sheet && isPage(sheetHeight) && wordMarks(popup.word) ? { word: popup.word, lang: language.value } : undefined}
-              onOpenVocabulary={placement && !placement.sheet ? openCardInVocabulary : undefined}
+              // The card's, and the phone's full panel's (word panel tabs round, 9 Dec): the family, the history, every
+              // sentence and the note are on the word's page in Vocabulary, a press away.
+              onOpenVocabulary={placement ? openCardInVocabulary : undefined}
             />
           }
           corner={handle}
@@ -1074,6 +1082,7 @@ function WordPanelBody(props: {
         covered={low.covered}
         onShow={low.onShow}
         onOpen={low.onOpen}
+        onVocabulary={openCardInVocabulary}
         name={forms ? null : name}
         forms={forms}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, levelOf: wordMarks(popup.word) ? popup.word : null, onFix: low.onFix, onResize }}
@@ -1131,11 +1140,11 @@ function WordPanelBody(props: {
         like={likeAround(span)}
         machine={machine}
         marked={markedLine(lang, popup.word)}
+        after={page ? <NoteButton word={popup.word} onOpen={() => (wordTab.value = 'note')} /> : undefined}
         onResize={onResize}
       />
       {/* Not under a test card the reader uncovered: Translate the sentence stays where Show definition was (press in place). */}
       {page && <FamilyPointer parts={pageParts} lang={lang} word={page.word} onOpen={() => (wordTab.value = 'family')} />}
-      {page && !(covered && covered.word === popup.word && covered.anchor === popup.anchor) && <PageSentences word={popup.word} language={lang} />}
     </>
   );
 }

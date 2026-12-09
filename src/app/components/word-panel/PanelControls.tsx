@@ -62,20 +62,13 @@ export interface PageTabs {
 }
 
 /**
- * The tabs of the Vocabulary word page that grew from the low word panel (WP7): Context, Define, Forms, Family, Note
- * and History. Family only where the language has family data, History only when the word has one, Forms not in
- * Chinese. Fix is not a tab there: the low word panel's Fix button opens it (WP2).
+ * The tabs of the page that grew from the low word panel (WP7): Context, Define and Forms (Forms not in Chinese), what
+ * a reader uses while reading (word panel tabs round, 9 Dec: of 17 readers, 17 wanted Context and Define as tabs, 13
+ * Forms, 6 Family, 3 Note, 2 History). Fix and Note are not tabs there: the low panel's Fix button and Context's "Add a
+ * note" open them, and a word's parts open its family (FamilyPointer); History is on the word's Vocabulary page.
  */
-function pageTabsOf(page: PageTabs, firstTab: string, forms: boolean): [WordTab, string][] {
-  return [
-    ['here', firstTab],
-    ['meanings', 'Define'],
-    ...(forms ? [['forms', 'Forms'] as [WordTab, string]] : []),
-    ...(page.family ? [['family', 'Family'] as [WordTab, string]] : []),
-    ['note', 'Note'],
-    // Last: it shows once the history has arrived, and nothing moves when it does (press in place).
-    ...(page.history ? [['history', 'History'] as [WordTab, string]] : []),
-  ];
+function pageTabsOf(_page: PageTabs, firstTab: string, forms: boolean): [WordTab, string][] {
+  return [['here', firstTab], ['meanings', 'Define'], ...(forms ? [['forms', 'Forms'] as [WordTab, string]] : [])];
 }
 
 /** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
@@ -131,7 +124,8 @@ export function PanelBand(props: {
 function PanelTabs({ names, slots: given }: { names: readonly string[]; slots?: readonly WordTab[] | undefined }) {
   const slots = given ?? SLOTS.slice(0, names.length);
   // Fix opened from the low word panel's row is not a tab of the page (WP7): then no tab is pressed.
-  const current = slots.includes(wordTab.value) ? wordTab.value : wordTab.value === 'fix' && !slots.includes('fix') ? null : 'here';
+  // Fix, a note or a family opened from the page, which has no tab for them: then no tab is pressed.
+  const current = slots.includes(wordTab.value) ? wordTab.value : ['fix', 'note', 'family'].includes(wordTab.value) ? null : 'here';
   const onKeyDown = (event: KeyboardEvent) => {
     // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).
     if (current === 'note' && ((event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter') && focusNoteField(event.currentTarget as HTMLElement)) {

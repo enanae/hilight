@@ -1062,59 +1062,29 @@
   font-size: var(--text-base);
 }
 
-/* Define (R8, F1; guidelines GB3): each definition a soft button, numbered, in the dictionary's order; the one this
-   page uses has the ink edge of a chosen answer in Practice and "on this page" in ink, not green (colour only means a
-   level). */
+/* Define (R8, F1): the definitions as one pick-one column (joined-row.css), the one this page uses outlined with a ✓
+   (word panel tabs round, 9 Dec). Space alone parts the rows: no lines between them, which made the panel look like a
+   list (Ane, 9 Dec). */
 .meanings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
+  /* No lines between the rows (joined-row.css draws them with the separator colour). */
+  --separator: transparent;
   font-size: var(--text-lg);
-  list-style: none;
-  counter-reset: meaning;
 }
-.meanings-list li {
-  counter-increment: meaning;
-}
-.meanings-pick {
+.meanings-list.joined-column > .meanings-pick {
   display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--fill-strong);
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+  font-size: inherit;
+  line-height: 1.35;
+  background-image: none;
 }
-.meanings-pick::before {
-  content: counter(meaning) '. ';
-}
-.meanings-list li.here > .meanings-pick {
-  background: var(--paper, var(--bg));
-  box-shadow: inset 0 0 0 2px var(--text);
+.meanings-list.joined-column > .meanings-pick.here {
   font-weight: 600;
 }
 .meanings-pick em {
   color: var(--text-muted);
   font-weight: 400;
 }
-.meanings-here {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 8px;
-  border: 1.5px solid var(--text);
-  border-radius: var(--radius-pill);
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: 2px;
+.meanings-view > .panel-small-line:last-child {
+  margin-top: var(--space-5);
 }
 
 /* Forms (R8): what form this is, then the forms wearing their marks. */
@@ -2963,4 +2933,54 @@ body:has(.message-line) .vertical-foot {
 }
 .word-panel-head > .word-panel-low-level {
   align-self: center;
+}
+
+/* Context on the page a phone's low word panel grows into: Translate the sentence and "Add a note" side by side
+   (word panel tabs round, 9 Dec), where Translate alone stood. */
+.here-sentence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
+  margin-top: auto;
+}
+.here-sentence-actions > .here-translate {
+  margin-top: 0;
+}
+/* The note opened from there is a slip of paper to write on, raised a little off the panel, not a boxed field. */
+.word-panel-page .note-tab-field {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(60 40 10 / 0.16);
+}
+/* Forms: the dictionary form and this form drawn big, "lesen → lese", the form in the book's highlight of a found
+   word; the arrow turns round in a right-to-left book. */
+.forms-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-5);
+  margin: var(--space-3) 0 0;
+}
+.forms-pair > .forms-chip,
+.forms-this {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-2xl);
+}
+.forms-this {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--learning-bg);
+}
+.forms-arrow {
+  color: var(--text-muted);
+  font-size: var(--text-xl);
+}
+.forms-pair:dir(rtl) > .forms-arrow {
+  transform: scaleX(-1);
+}
+/* On that page Context is as tall as what it holds (the panel fits it), so it does not stretch to fill the body: a
+   stretched view would measure as tall as the tab before it. */
+.word-panel-page > .hl-popup-body > .here-view {
+  flex: 0 0 auto;
 }

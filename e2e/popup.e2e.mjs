@@ -222,7 +222,7 @@ export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
         await define(page, word);
         const start = await where(page);
         assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
-        for (const tab of ['Define', 'Forms', 'Note', 'Context', 'Forms', 'Define']) {
+        for (const tab of label === 'phone' ? ['Define', 'Forms', 'Context', 'Forms', 'Define'] : ['Define', 'Forms', 'Note', 'Context', 'Forms', 'Define']) {
           await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
           await new Promise((resolve) => setTimeout(resolve, 350));
           assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
