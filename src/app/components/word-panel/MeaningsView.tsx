@@ -1,7 +1,7 @@
 /**
- * The panel's Define tab (stories R8 and F1): the dictionary's definitions in its order, each a soft button, the one
- * this page uses with an ink edge and "on this page" (guidelines GB3). Pressing another makes it the one shown for
- * this word from then on.
+ * The panel's Define tab (stories R8 and F1): the dictionary's definitions in its order, as one pick-one column (word
+ * panel tabs round, 9 Dec: 11 of 17 readers), the one this page uses outlined with a ✓, as every chosen option is.
+ * Pressing another makes it the one shown for this word from then on.
  */
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
@@ -34,17 +34,15 @@ export function MeaningsView(props: {
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
       {note && <p class="panel-small-line">{note}</p>}
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}
-      <ol class="meanings-list">
+      <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
-          <li key={sense.text} class={i === here ? 'here' : undefined}>
-            <button type="button" class="meanings-pick" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
-              {mixed && sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
-              {sense.text}
-              {i === here && <span class="meanings-here">on this page</span>}
-            </button>
-          </li>
+          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
+            {mixed && sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
+            {sense.text}
+            {i === here && <span class="visually-hidden"> (on this page)</span>}
+          </button>
         ))}
-      </ol>
+      </div>
       {entry && getDictionarySetting(lang) === null && (
         <p class="panel-small-line">
           From{' '}

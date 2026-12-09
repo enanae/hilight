@@ -128,6 +128,13 @@ export function largeSheetHeight(room: Box, area: Box, rest: number): number {
 export const PAGE_LEAST_SHARE = 0.6;
 
 /**
+ * The most of the visible height Context takes on the full word panel when what it holds is taller than the stop under
+ * the word's line (word panel tabs round, 9 Dec): the book scrolls the word up above it, and a longer definition
+ * scrolls inside, so that the word's line stays in sight above the panel.
+ */
+export const CONTEXT_MOST_SHARE = 0.75;
+
+/**
  * The height of the page a phone's low word panel grows into (stories WP7, WP8): up to just under the word's line, so
  * that the word stays in sight above it, and never less than PAGE_LEAST_SHARE of the visible height: a word lower than
  * that is scrolled up once, by the least, to stay in sight (revealScroll). Never more than the room between the bars.

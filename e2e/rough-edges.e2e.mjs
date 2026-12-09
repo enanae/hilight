@@ -204,8 +204,8 @@ export async function everySurfaceWhole(ctx) {
       await settle(page, 500);
       if (size.mobile !== false) await page.wholeSheet();
       await settle(page, 400);
-      // A phone's page has Family in place of Fix, which is the low word panel's button (WP2, WP7).
-      for (const tab of size.mobile !== false ? ['Context', 'Define', 'Forms', 'Family', 'Note'] : ['Context', 'Define', 'Forms', 'Note', 'Fix']) {
+      // A phone's full panel has Context, Define and Forms (word panel tabs round, 9 Dec); Fix is the low panel's button.
+      for (const tab of size.mobile !== false ? ['Context', 'Define', 'Forms'] : ['Context', 'Define', 'Forms', 'Note', 'Fix']) {
         await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page, 300);
         await shot(page, `${label}-${theme}-word-${tab.replace(' ', '').toLowerCase()}`);

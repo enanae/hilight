@@ -5,6 +5,7 @@
  * text and in forced colours, the phrase sheet before it is saved, and a saved note at the sheet's default height.
  */
 import assert from 'node:assert/strict';
+import { openNote } from './lib/open-note.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -214,7 +215,7 @@ export async function phoneUnsavedPhraseShowsNoLevelPressed(ctx) {
 export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   const page = await withBook(ctx);
   await define(page, 'casa');
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await openNote(page);
   await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
     const field = document.querySelector('.hl-popup .note-tab-field');
@@ -225,7 +226,7 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   await page.key('Escape');
   await page.settled({ atLeast: 400 });
   await define(page, 'casa');
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await openNote(page);
   await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
   await page.settled({ atLeast: 300 });
   const seen = await page.evaluate(() => {

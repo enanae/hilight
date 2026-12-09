@@ -10,6 +10,7 @@
  *   for a new reader, and a reader's stored choice is kept.
  */
 import assert from 'node:assert/strict';
+import { openNote } from './lib/open-note.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -68,7 +69,7 @@ export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
   const [word] = await visibleWords(page);
   await define(page, word);
   const before = await page.evaluate(() => window.__e2e.counts());
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await openNote(page);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
   // As on iOS, where the field may not get focus: the keys arrive at the page.
   await page.evaluate(() => document.activeElement?.blur());

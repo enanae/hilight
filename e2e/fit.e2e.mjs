@@ -106,10 +106,14 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
   const phone = size.mobile !== false;
   if (phone) {
     await page.wholeSheet();
-    for (const tab of ['Context', 'Define', 'Forms', 'Family', 'Note']) {
+    // The full panel's tabs since the word panel tabs round (9 Dec), then the note Context opens.
+    for (const tab of ['Context', 'Define', 'Forms']) {
       await page.clickButton(tab, { within: '.hl-popup' });
       await look(`the word page, ${tab}`);
     }
+    await page.clickButton('Context', { within: '.hl-popup' });
+    await page.clickButton('Add a note', { within: '.hl-popup', reveal: true });
+    await look('the word page, its note');
     await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   } else {
     for (const tab of ['Context', 'Define', 'Forms', 'Note']) {

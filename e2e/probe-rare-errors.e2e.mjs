@@ -2,6 +2,7 @@
 export const onlyWhenNamed = true;
 export const startsWithOldSettings = true;
 import { readFileSync, writeFileSync } from 'node:fs';
+import { openNote } from './lib/open-note.mjs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openApp, PHONE, define } from './edge-lib.mjs';
@@ -49,7 +50,7 @@ export async function updateWhileAWordPanelIsOpen(ctx) {
   await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'worker controls the page' });
   await define(page, 'casa');
   await page.wholeSheet();
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await openNote(page);
   const f = await page.waitFor(() => { const el = window.__e2e.popup()?.querySelector('.note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
   await page.click(f.x, f.y);
   await page.session.send('Input.insertText', { text: 'nota antes de actualizar' });
@@ -82,7 +83,7 @@ export async function updateWhileAWordPanelIsOpen(ctx) {
     await sleep(800);
     await define(page, 'casa');
     await page.wholeSheet();
-    await page.clickButton('Note', { within: '.hl-popup' });
+    await openNote(page);
     log('note after update', JSON.stringify(await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null).catch(() => null)));
   }
 }

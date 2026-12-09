@@ -2,6 +2,7 @@
 export const onlyWhenNamed = true;
 export const startsWithOldSettings = true;
 import { setTimeout as sleep } from 'node:timers/promises';
+import { openNote } from './lib/open-note.mjs';
 import { openFullReader, openPlace, settle } from './lib/full-reader.mjs';
 import { openApp, PHONE, define } from './edge-lib.mjs';
 
@@ -18,7 +19,7 @@ export async function noteTypedThenReloadAtOnce(ctx) {
     await define(page, word);
     await settle(page, 300);
     await page.wholeSheet();
-    await page.clickButton('Note', { within: '.hl-popup' });
+    await openNote(page);
     const f = await page.waitFor(() => { const el = window.__e2e.popup()?.querySelector('.note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
     await page.click(f.x, f.y);
     await typeText(page, `nota ${wait}`);
@@ -29,7 +30,7 @@ export async function noteTypedThenReloadAtOnce(ctx) {
     await define(page, word);
     await settle(page, 300);
     await page.wholeSheet();
-    await page.clickButton('Note', { within: '.hl-popup' });
+    await openNote(page);
     const kept = await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null, { message: 'note' }).catch(() => '(none)');
     log('note typed then reload after', wait, 'ms on', word, '-> kept:', JSON.stringify(kept));
     await page.key('Escape'); await page.key('Escape');

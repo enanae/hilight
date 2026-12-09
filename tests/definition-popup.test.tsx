@@ -334,7 +334,7 @@ describe('DefinitionPopup', () => {
     });
     const popup = screen.getByRole('dialog');
     fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    expect([...popup.querySelectorAll('.meanings-list li')].map((li) => li.textContent)).toEqual(['this city; our cityon this page']);
+    expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
 

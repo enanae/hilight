@@ -416,19 +416,30 @@ export async function backFromThePageReadingOnClosesThePanelAndRingsTheWord(ctx)
   await page.waitFor(() => document.querySelector('.book-host')?.shadowRoot?.querySelector('.hl-word-ring') == null, { message: 'the next tap takes the ring away' });
 }
 
-export async function thePageShowsEverySentenceAndItsTabs(ctx) {
-  // Word panel round (WP7): the page that grew from the low panel lists every sentence with the word under the one on
-  // screen, and its tabs are Context, Define, Forms, Family (Spanish has families), Note; Fix is the low panel's button.
+export async function theFullPanelHasTheTabsUsedWhileReading(ctx) {
+  // Word panel tabs round (9 Dec): the full panel's tabs are what a reader uses while reading, Context, Define and
+  // Forms; Context ends with Translate the sentence and Add a note, and nothing in it is cut off. Every sentence with the
+  // word and its family are on the word's page in Vocabulary, which the head's Open in Vocabulary opens.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.word-page-sentences .vt-sentence-toggle').length > 1, { message: 'every sentence with casa' });
-  const tabs = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].map((t) => t.dataset.label));
-  assert.deepEqual(tabs.slice(0, 5), ['Context', 'Define', 'Forms', 'Family', 'Note']);
-  assert.ok(!tabs.includes('Fix'), 'no Fix tab on the page');
-  const family = await page.buttonCenter('Family');
-  await page.click(family.x, family.y);
-  await page.waitFor(() => /casar/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the family tree of casa' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sentence-actions') != null, { message: 'Context with its buttons' });
+  const seen = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const body = popup.querySelector('.hl-popup-body');
+    return {
+      tabs: [...popup.querySelectorAll('[role="tab"]')].map((t) => t.dataset.label),
+      buttons: [...popup.querySelectorAll('.here-sentence-actions > button')].map((b) => b.textContent.trim()),
+      sentences: popup.querySelector('.word-page-sentences') !== null,
+      cut: body.scrollHeight - body.clientHeight,
+    };
+  });
+  assert.deepEqual(seen.tabs, ['Context', 'Define', 'Forms']);
+  assert.deepEqual(seen.buttons, ['Translate the sentence', 'Add a note']);
+  assert.equal(seen.sentences, false, 'no list of every sentence in the panel');
+  assert.ok(seen.cut <= 1, `Context shows whole: ${seen.cut} px cut`);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary, with its family' });
 }
 
 export async function aWordsPartsSitOnOneRowBetweenTheLineAndTheButtons(ctx) {
@@ -493,8 +504,8 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await tapWord(page, 'casa', 0);
   const low = await sheet(page);
   await drag(page, low.handle.x, low.handle.y, -PAST_THE_MIDDLE);
-  const family = await page.buttonCenter('Family');
-  await page.click(family.x, family.y);
+  // The parts button at the end of Context opens the family, which starts on those parts (no Family tab since 9 Dec).
+  await page.clickButton('The parts of casa', { within: '.hl-popup', partial: true, reveal: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the parts above the tree' });
   const relatives = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.vb-tree-relatives .vb-node-word')].map((n) => n.textContent));
   assert.deepEqual((await relatives()).sort(), ['casar', 'casita']);
@@ -540,12 +551,13 @@ export async function contextPointsToTheWordsPartsOnFamily(ctx) {
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
-  // Word panel round (WP3): the line ends with a button named Open in Vocabulary, which grows the panel into the page.
+  // Word panel round (WP3): the line ends with a button named Open in Vocabulary. Since the word panel tabs round
+  // (9 Dec) it opens the word's page in Vocabulary, as the laptop's card does; a tap on the line grows the full panel.
   const page = await openCasa(ctx);
   const open = await page.buttonCenter('Open in Vocabulary', { within: '.hl-popup' });
   assert.ok(open, 'Open in Vocabulary at the line\'s end');
   await page.click(open.x, open.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-nav-to-book') != null, { message: 'the page, with Back to the book' });
+  await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
 }
 
 export async function aLaptopCardOpensTheWordInVocabularyAndEscComesBack(ctx) {

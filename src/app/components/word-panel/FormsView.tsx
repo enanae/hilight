@@ -24,8 +24,23 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
   const lines = formLines(entry, shown);
   const lemma = linesLemma(entry, lines, word) ?? (lines.length < formLines(entry).length ? null : lemmaOf(entry, word)) ?? word;
   const known = [...new Set([lemma, ...forms.formsOf(lang, lemma), word])];
+  // The dictionary form and this one, drawn big (word panel tabs round, 9 Dec: "lesen → lese"), when they differ; the
+  // other forms met so far follow as before.
+  const pair = normalizeWord(lemma, lang) !== normalizeWord(printed, lang);
+  const others = pair ? known.filter((form) => form !== lemma && form !== word) : known;
   return (
     <div class="forms-view">
+      {pair && (
+        <p class="forms-pair book-lang" lang={lang} dir="auto">
+          <PanelWord word={lemma} level={vocabulary.level(lang, lemma)} lang={lang} class="forms-chip">
+            {lemma}
+          </PanelWord>
+          <span class="forms-arrow" aria-label="becomes">
+            →
+          </span>
+          <span class="forms-this">{printed}</span>
+        </p>
+      )}
       <p class="forms-what">
         {lines.length > 0 ? (
           <>
@@ -43,13 +58,15 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
           </>
         )}
       </p>
+      {others.length > 0 && (
       <div class="forms-chips book-lang" lang={lang}>
-        {known.map((form) => (
+        {others.map((form) => (
           <PanelWord key={form} word={form} level={vocabulary.level(lang, form)} lang={lang} class="forms-chip">
             {form}
           </PanelWord>
         ))}
       </div>
+      )}
     </div>
   );
 }

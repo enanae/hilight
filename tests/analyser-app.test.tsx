@@ -380,7 +380,7 @@ describe('the definition popup with an analyser', () => {
     // The entry adds to the gloss, so both are listed under the gloss's source (one that only repeats it is not: see definition-popup.test.tsx).
     fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
-    expect(popup.querySelectorAll('.meanings-list li')).toHaveLength(2);
+    expect(popup.querySelectorAll('.meanings-list > .meanings-pick')).toHaveLength(2);
     expect(popup.textContent).toContain('telephone; phone call');
 
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });

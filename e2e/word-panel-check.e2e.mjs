@@ -171,7 +171,7 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
 /**
  * Full word panel focus group, round 2 (9 Dec): the page the low panel grows into names the level at the end of the
  * word's row, not on a line over the levels, and each tab is as tall as what it holds: Context up to the stop under
- * the word's line, a short Forms lower, Family up to the whole screen. The levels and Back to the book stay put.
+ * the word's line, a short Forms lower, a long Define up to the whole screen. The levels and Back to the book stay put.
  */
 export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   const page = await germanPhone(ctx);
@@ -202,9 +202,10 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
   const forms = await tab('Forms');
   assert.ok(forms.top > context.top + 40, `Forms holds little, so its panel is lower than Context's: ${forms.top} vs ${context.top}`);
   assert.ok(forms.cut <= 1, `Forms shows whole: ${forms.cut} px cut`);
-  const family = await tab('Family');
-  assert.ok(family.top < context.top - 100, `Family rises above the stop under the word: ${family.top} vs ${context.top}`);
-  assert.equal(new Set([context.levels, forms.levels, family.levels]).size, 1, 'the levels stay in one place');
+  const define = await tab('Define');
+  assert.ok(define.top < context.top - 60, `Define, with four definitions, rises above Context: ${define.top} vs ${context.top}`);
+  assert.ok(define.cut <= 1, `Define shows whole: ${define.cut} px cut`);
+  assert.equal(new Set([context.levels, forms.levels, define.levels]).size, 1, 'the levels stay in one place');
   const back = await tab('Context');
   assert.equal(back.top, context.top, 'Context goes back to the stop under the word');
 }

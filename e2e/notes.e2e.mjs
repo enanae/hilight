@@ -88,9 +88,23 @@ const popupState = (page) =>
     };
   });
 
+/**
+ * Open the note of the word shown: on a phone's full panel, the "Add a note" (or "Your note") button beside Translate the
+ * sentence (word panel tabs round, 9 Dec); on a laptop's card, its Note tab.
+ */
+async function pressNote(page) {
+  const at = await page.waitFor(() => {
+    const button = [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].find((b) => /^(Add a note|Your note|Note)$/.test(b.textContent.trim()));
+    if (!button) return null;
+    button.scrollIntoView({ block: 'nearest' });
+    return window.__e2e.rect(button);
+  }, { message: 'the way to the note' });
+  await page.click(at.x, at.y);
+}
+
 /** Open the Note tab and tap its field. */
 async function openNoteTab(page) {
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await pressNote(page);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
   await tapInBody(page, '.note-tab-field');
   await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
@@ -98,7 +112,7 @@ async function openNoteTab(page) {
 
 /** The note kept for the word shown, as the Note tab shows it. */
 async function noteShown(page) {
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await pressNote(page);
   return page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null, { message: 'the note in the Note tab' });
 }
 
@@ -135,7 +149,8 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   assert.equal(writing.value, text, 'every key arrived in the field');
   assert.ok(writing.focused, 'the field kept the focus');
   assert.equal(writing.label, 'Definition of mostraba', 'the popup stayed on its word');
-  assert.equal(writing.tab, 'Note', 'still on the Note tab');
+  // The full panel has no Note tab (word panel tabs round, 9 Dec): the note stays open, with no tab pressed.
+  assert.equal(writing.tab, null, 'still on the note, no tab pressed');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('mostraba')), levelsBefore, 'typing changed no level');
   await shot(page, 'popup-note-field');
 
@@ -400,7 +415,7 @@ export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
     };
   });
   await define(page, 'mostraba');
-  await page.clickButton('Note', { within: '.hl-popup' });
+  await pressNote(page);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
   const sheetBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
   await tapInBody(page, '.note-tab-field');
