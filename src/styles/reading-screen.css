@@ -981,19 +981,21 @@
   margin-top: auto;
   justify-content: center;
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   font-size: var(--text-base);
 }
 .here-translate {
   margin-top: auto;
   align-self: flex-start;
-  height: 40px;
+  min-height: 40px;
 }
+/* A button's height is its least: with the phone's own larger text its words take two lines and it grows, rather than
+   run out of it. So for every button with words in it. */
 .here-translate,
 .panel-button {
   display: inline-flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 2px 12px;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
@@ -1004,7 +1006,7 @@
   cursor: pointer;
 }
 .panel-button {
-  height: 36px;
+  min-height: 36px;
 }
 .here-note {
   margin: 0 0 8px;
@@ -1475,7 +1477,7 @@
 }
 /* Close drawn as a button between the arrows, as the arrows are (round E, CF4, CF12): a secondary button. */
 .panel-nav-close {
-  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -1831,7 +1833,7 @@
 /* The reading over the word, as furigana or pinyin are printed: in ink and large enough to read (WP4). */
 .word-panel-low-word rt,
 .word-panel-low-base rt {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--text);
   ruby-position: over;
@@ -1839,13 +1841,9 @@
 .word-panel-low:has(rt) {
   padding-top: 8px;
 }
-/* One height for every word (word panel check, 8 Dec: the top edge jumped by up to 26 px between words). The line
-   always keeps room for a reading over the word and a definition on two lines, the tallest it can be, so a short
-   definition or a word with no reading leaves the panel where it was: a button's height and one more line of the
-   definition (44 px + 26 px at the usual text size), growing with the text size. */
-.word-panel-low-sheet .word-panel-low-line {
-  min-height: calc(var(--target-min) + 1.3 * var(--text-lg) + 4px);
-}
+/* The panel is as tall as what it holds (word panel focus group, 9 Dec): the 8 Dec fixed height kept an empty line under
+   most definitions, and readers ranked every version that took it out above it. The line is a button's height at least,
+   so a word with a one-line definition and one with two keep one top edge; only a long definition grows it. */
 .word-panel-low-sheet .word-panel-low:has(rt) {
   padding-top: 0;
 }
@@ -1853,7 +1851,8 @@
 .word-panel-low-translation:not(:has(.phrase-translation > *)) {
   display: none;
 }
-/* The definition takes up to two lines, then ends with three dots (WP5): the sheet grows upwards for it. */
+/* The definition takes up to three lines, then ends with three dots (WP5, and the focus group of 9 Dec): the sheet grows
+   upwards for it. */
 .word-panel-low-sheet .word-panel-low-row {
   flex-wrap: wrap;
   row-gap: 2px;
@@ -1863,13 +1862,42 @@
 }
 .word-panel-low-sheet .word-panel-low-gloss {
   /* Beside the word while the two leave the definition about 8rem; under it only for a long word. At 12rem a word of
-     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. */
-  flex: 1 1 8rem;
+     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. At a large text size
+     the room grows with the text, so that a definition goes under the word at full width, never into a narrow column. */
+  flex: 1 1 max(8rem, 8 * (var(--panel-book-size, 18px) - 2px));
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+/* The word and its definition follow the reader's text size, never smaller than the panel's own (focus group, 9 Dec:
+   at the largest sizes the book's words were bigger than the panel's). --panel-book-size is the book's size. */
+.word-panel-low-sheet .word-panel-low-row > .word-panel-low-gloss {
+  font-size: max(var(--text-lg), calc(var(--panel-book-size, 18px) - 2px));
+}
+.word-panel-low-sheet .word-panel-low-row > .word-panel-low-word {
+  font-size: calc(clamp(20px, var(--panel-book-size, 18px) + 2px, 28px) * var(--book-lang-scale, 1));
+  /* As tall as the face's letters, so that a large word at the panel's top edge is not cut off. */
+  line-height: 1.45;
+}
+/* A right-to-left book's English definition under the word starts on the word's side (focus group, 9 Dec). */
+.word-panel-low-sheet .word-panel-low-row[dir='rtl'] > .word-panel-low-gloss {
+  text-align: right;
+}
+/* Listen beside the word it says (focus group, 9 Dec), a round soft button as on the computer's word card. */
+.word-panel-low-row > .word-panel-low-listen {
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.word-panel-low-row > .word-panel-low-listen svg {
+  width: 16px;
+  height: 16px;
 }
 /* The word's parts (word parts round, WP1): one line of plain text between the line and the buttons, each part in the
    book's face in ink, its meaning muted after it, "+" between parts. Not a button: readers took pills for the buttons
@@ -1918,24 +1946,55 @@
    instead, inside the same 36 px. */
 .word-panel-low-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 0 4px;
 }
+/* Translate the sentence takes the room left, up to its one line, down to its longest word on a line; where even that
+   leaves no room for Fix (the phone's own larger text), Fix goes on the next line rather than past the screen's edge. */
 .word-panel-low-actions > .panel-button {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
+  max-width: max-content;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 2px 14px;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
 }
-.word-panel-low-actions > .panel-button:not(.word-panel-low-listen):not(.word-panel-low-fix) {
+.word-panel-low-actions > .panel-button:not(.word-panel-low-fix) {
   white-space: normal;
 }
-.word-panel-low-actions > .word-panel-low-listen,
 .word-panel-low-actions > .word-panel-low-fix {
   flex: none;
+}
+/* The chosen level's name at the row's end, right above the levels it names (focus group, 9 Dec), and under it in
+   muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT): two lines in the buttons' height. */
+.word-panel-low-level {
+  flex: none;
+  margin-inline-start: auto;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-block: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  text-align: end;
+  white-space: nowrap;
+}
+.word-panel-low-level b {
+  color: var(--text);
+}
+/* In every other phone sheet (a phrase's, and the page a panel grows into) it has a line of its own above the levels, so
+   that the levels stand where a word's low panel has them and stay under the finger as a panel grows (press in place). */
+.word-panel-low-sheet:has(.word-panel-low-level) .level-band-chosen {
+  display: none;
+}
+.hl-popup-sheet .level-band-chosen {
+  order: -1;
+  margin: 0;
 }
 /* Translate the sentence while it works: the download fills it from its start (--done), and translating, which has no
    measure, is a soft band that moves across it. Nothing else in the panel moves. */
@@ -1961,15 +2020,6 @@
     animation: none;
     background-size: 100% 100%;
   }
-}
-.word-panel-low-actions > .word-panel-low-listen {
-  width: 40px;
-  padding: 0;
-  justify-content: center;
-}
-.word-panel-low-actions > .word-panel-low-listen svg {
-  width: 18px;
-  height: 18px;
 }
 /* Fix stands a little apart from Translate the sentence, so that the two are not pressed by mistake. */
 .word-panel-low-actions > .word-panel-low-fix {
@@ -2426,7 +2476,7 @@
 /* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
 .phrase-low-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 8px;
 }

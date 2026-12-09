@@ -56,7 +56,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Start page']);
   await shot(page, 'diary-desk');
   await page.clickButton('History', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
@@ -159,6 +159,53 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
   assert.deepEqual(card.buttons, ['Open in History', 'Undo all of these']);
   await page.settled({ atLeast: 300 });
   await shot(page, 'diary-chapter-end-dark');
+  await page.close();
+}
+
+/**
+ * "Undo all of these" from the keyboard (edge paths, readers): focus went to <body> as the pressed button gave way to
+ * its question, and again when the card went. It goes to Keep them, back to Undo with Keep them, and after Undo them to
+ * the line that says what was done, where Undo was; the card stays to say it.
+ */
+export async function phoneChapterEndUndoAllKeepsFocus(ctx) {
+  const page = await openSpanish(ctx);
+  await lookUpAndMark(page, 'Learning', 0);
+  await lookUpAndMark(page, 'Known', 0);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting .diary-undo'), { message: 'Undo all of these' });
+  /** The focused element inside the book's shadow root, by its class and text; null when focus is on <body>. */
+  const focused = () =>
+    page.evaluate(() => {
+      let el = document.activeElement;
+      while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+      return el && el !== document.body ? { cls: el.className, text: el.textContent.trim() } : null;
+    });
+  // Pressed with focus on it, as Enter does: the button gives way to the question under focus.
+  const pressUndo = async () => {
+    await page.evaluate(() => {
+      const undo = window.__e2e.root().querySelector('.hl-this-sitting .diary-undo');
+      undo.focus();
+      undo.click();
+    });
+    await page.waitFor(() => window.__e2e.root().querySelector('.hl-diary-ask'), { message: 'the question' });
+    await page.settled({ atLeast: 100 });
+  };
+  await pressUndo();
+  assert.equal((await focused())?.text, 'Keep them', 'the question takes focus on its safe answer');
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-diary-ask button')].find((b) => b.textContent.trim() === 'Keep them').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting .diary-undo'), { message: 'Undo all of these again' });
+  await page.settled({ atLeast: 100 });
+  assert.equal((await focused())?.text, 'Undo all of these', 'Keep them gives focus back to Undo');
+  await pressUndo();
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-diary-ask .hl-end-primary').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting [role="status"]'), { message: 'what was done, in the card' });
+  await page.settled({ atLeast: 100 });
+  const after = await focused();
+  assert.ok(after, 'focus is not left on <body>');
+  assert.match(after.text, /set back to their earlier levels/);
   await page.close();
 }
 

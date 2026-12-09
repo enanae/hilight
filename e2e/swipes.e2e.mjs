@@ -86,7 +86,7 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   // The first card that asks to show its definition: a card that asks to choose is answered first.
@@ -160,6 +160,72 @@ export async function aSettingsPageTurnsWithASidewaysSwipeAndScrollsWithADragUp(
   await fingerDrag(page, { x: body.x + 120, y: body.y }, -200, 40);
   await page.waitFor((t) => document.querySelector('.book-tabs [aria-selected="true"], .book-tabs [aria-current="page"]')?.textContent.trim() !== t, { message: 'the next page' }, first);
   await heldStill(page, 'Settings page');
+  await page.close();
+}
+
+/**
+ * Motion rule 5 (motion.css): a Settings page follows the finger while it swipes, and on letting go carries on.
+ * Before, nothing moved until the finger lifted, and then the next page turned in from 24 px away. Now the page is
+ * where the finger has moved it on every move, stays put towards a side with no page (the first tab; no give past an edge, motion round 2),
+ * springs back when let go too soon, and once let go far enough carries on out before the next page turns in.
+ */
+export async function aSettingsPageFollowsTheFingerAndCarriesOnWhenLetGo(ctx) {
+  const page = await ctx.newPage({ motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSettingsAt(page, 'reading');
+  await settle(page);
+  const tab = () => page.evaluate(() => document.querySelector('.book-tabs [aria-selected="true"], .book-tabs [aria-current="page"]')?.textContent.trim());
+  const shift = () => page.evaluate(() => Math.round(document.querySelector('.settings-book .book-page').getBoundingClientRect().left - document.querySelector('.settings-book .modal-body').getBoundingClientRect().left));
+  const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.settings-book .modal-body')));
+  const rest = await shift();
+  const first = await tab();
+  /** A finger down at `from`, moved by `dx` in eight steps and held there: where the page is then. */
+  const hold = async (from, dx) => {
+    await page.touch('touchStart', [from]);
+    for (let i = 1; i <= 8; i++) {
+      await page.touch('touchMove', [{ x: from.x + (dx * i) / 8, y: from.y }]);
+      await sleep(16);
+    }
+    return (await shift()) - rest;
+  };
+
+  // Towards the next page (left, from the first tab): the page is where the finger has moved it.
+  const centre = { x: body.x + 60, y: body.y };
+  const followed = await hold(centre, -40);
+  assert.ok(Math.abs(followed + 40) <= 2, `the page moves with the finger: ${followed} px for a finger 40 px left`);
+  await page.touch('touchEnd', []);
+  await settle(page);
+  assert.equal(await shift(), rest, 'let go too soon, it springs back to its place');
+  assert.equal(await tab(), first, 'and turns no page');
+
+  // Towards no page (right, from the first tab): it stays put, as a sheet does past its highest stop.
+  const given = await hold({ x: body.x - 100, y: body.y }, 160);
+  assert.equal(given, 0, `towards a side with no page it stays put: ${given} px for a finger 160 px right`);
+  await page.touch('touchEnd', []);
+  await settle(page);
+  assert.equal(await shift(), rest, 'and goes back');
+  assert.equal(await tab(), first, 'turning no page');
+
+  // Far enough left and let go: it carries on out, past where the finger left it, then the next page turns in.
+  const held = await hold({ x: body.x + 120, y: body.y }, -160);
+  await page.evaluate(() => {
+    const frames = (window.__shifts = []);
+    const old = document.querySelector('.settings-book .book-page');
+    const tick = () => {
+      if (!old.isConnected) return;
+      frames.push(old.getBoundingClientRect().left - document.querySelector('.settings-book .modal-body').getBoundingClientRect().left);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.touch('touchEnd', []);
+  await page.waitFor((t) => document.querySelector('.book-tabs [aria-selected="true"], .book-tabs [aria-current="page"]')?.textContent.trim() !== t, { message: 'the next page' }, first);
+  const out = await page.evaluate(() => window.__shifts.map((x) => Math.round(x)));
+  assert.ok(Math.min(...out) - rest < held - 60, `let go, the page carries on out from ${held} px: ${JSON.stringify(out)}`);
+  await settle(page);
+  assert.equal(await shift(), rest, 'and the next page rests in its place');
   await page.close();
 }
 

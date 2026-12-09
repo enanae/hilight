@@ -124,11 +124,11 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'practice' });
   await shot(page, 'sideways-04-practice-start');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-start'), [], 'Start is on screen');
-  // The warm-up comes first, and the other choice is under the bar with Start: a finger scrolls it clear, then taps it.
+  // The choices below the first are under the bar with Start: a finger scrolls them clear. Then the first is tapped.
   const body = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-content .modal-body')));
   await scrollBy(page, { x: body.x, y: body.y }, 400);
-  assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choice is clear of the bar');
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  assert.deepEqual(await covered(page, '.practice-content', '.practice-sources .practice-source:not(:first-child)'), [], 'scrolled down, the other choices are clear of the bar');
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
   await new Promise((resolve) => setTimeout(resolve, 400));
@@ -227,6 +227,45 @@ export async function placesAndTheWordsCardKeepClearOfTheNotch(ctx) {
     await page.key('Escape');
     await settle(page, 300);
   }
+}
+
+/**
+ * Bug check (9 Dec): what a finger can press keeps clear of the home bar's strip, as of the notch. Before,
+ * with the bottom inset of an iPhone held sideways, the end of Vocabulary's word list (Show more, the last row) sat in
+ * the strip, under the home bar, scrolled as far as it goes. The footline's contents keep clear too; its own box runs
+ * to the screen's foot, padded by the inset. The text of each control is measured, not its padding.
+ */
+export async function theFootlineAndTheEndOfTheWordListKeepClearOfTheHomeBar(ctx) {
+  const page = await openFullReader(ctx, { width: 812, height: 375 });
+  await page.session.send('Emulation.setSafeAreaInsetsOverride', { insets: NOTCH_SIDES });
+  await settle(page, 300);
+  /** The controls in `within` whose contents reach into the home bar's strip, each scrolled as far down as it goes. */
+  const inTheStrip = (within) =>
+    page.evaluate(
+      (w, bottom) => {
+        const scroller = (el) => {
+          for (let box = el.parentElement; box; box = box.parentElement) if (/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return box;
+          return null;
+        };
+        const controls = [...document.querySelectorAll(`${w} :is(button, a[href], input, select, [role="tab"], li)`)].filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0);
+        controls.forEach((el) => scroller(el)?.scrollTo({ top: 1e6 }));
+        return controls
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            const foot = r.bottom - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth);
+            return r.width > 1 && r.top < innerHeight && foot > innerHeight - bottom + 1;
+          })
+          .map((el) => (el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 30));
+      },
+      within,
+      NOTCH_SIDES.bottom,
+    );
+  assert.deepEqual(await inTheStrip('#footline'), [], "the footline's contents keep clear of the home bar");
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  await settle(page, 300);
+  assert.deepEqual(await inTheStrip('#vocab-panel'), [], 'Vocabulary, its word list scrolled to the end, keeps clear of the home bar');
+  await page.close?.();
 }
 
 /**

@@ -247,6 +247,11 @@
 .vb-row.kb > .vb-row-btn {
   box-shadow: inset 3px 0 0 var(--focus-ring);
 }
+/* The row of the word whose page the reader just came back from (motion round 5, study 2B): a soft fill that stays
+   until the reader scrolls, presses or uses a key, as the bar beside a line does in the book. */
+.vb-row.came-back > .vb-row-btn {
+  background-color: var(--selected);
+}
 .vb-row.kb > .vb-row-btn:focus-visible {
   outline: none;
 }
@@ -265,6 +270,41 @@
 @media (hover: hover) {
   .vb-row-btn:hover {
     background: var(--surface-hover-faint);
+  }
+}
+/* The row's two halves (R21 design A, graham-2, daniel-2): the word changes its level as in the book; the rest, ending
+   in a ›, opens the word. With a mouse the pointer shows which half it is on: on the word, no row wash, only the word
+   wearing the level a click will give it (style.css, data-next); on the rest, the wash behind the rest alone and a
+   brighter ›. */
+.vb-row-rest {
+  display: flex;
+  flex: 1 1 auto;
+  /* Beside the word, whatever the rest holds (an empty definition leaves only the ›). */
+  align-self: center;
+  align-items: baseline;
+  gap: inherit;
+  min-width: 0;
+}
+.vb-row-open {
+  flex: none;
+  align-self: center;
+  margin-inline-end: -4px;
+  color: var(--text-muted);
+}
+@media (hover: hover) {
+  .vb-row-btn:has(.vb-row-rest):hover {
+    background: none;
+  }
+  .vb-row-btn:has(.vb-row-rest) .vb-row-rest {
+    margin: -6px -10px -6px -6px;
+    padding: 6px 10px 6px 6px;
+    border-radius: var(--radius-sm);
+  }
+  .vb-row-btn:hover:not(:has(.vb-row-word:hover)) .vb-row-rest {
+    background: var(--surface-hover);
+  }
+  .vb-row-btn:hover:not(:has(.vb-row-word:hover)) .vb-row-open {
+    color: var(--text);
   }
 }
 /* The open word: the chosen tint and an ink edge (rule B10). */
@@ -384,91 +424,6 @@
   border: 1.75px solid var(--text);
   background: none;
   opacity: 0.45;
-}
-
-/* --- The track of a word's sentences in the book (BookTrack.tsx) --- */
-.vb-track {
-  min-width: 0;
-}
-/* 38 px: the lowest dot of a stack, 8 px under the line, ends 2.5 px above the triangle of "you are here". */
-.vb-track-line {
-  position: relative;
-  height: 38px;
-  cursor: pointer;
-}
-.vb-track-line::before,
-.vb-track-read {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: var(--radius-pill);
-}
-.vb-track-line::before {
-  right: 0;
-  background: var(--border);
-}
-.vb-track-read {
-  background: color-mix(in srgb, var(--text) 16%, var(--border));
-}
-/* Dots in the text's colour; the shown sentence's a larger dot ringed in the page colour. */
-.vb-track-dot {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--text);
-}
-.vb-track-dot.current {
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  background: var(--text);
-  box-shadow: 0 0 0 1.5px var(--bg);
-  z-index: 1;
-}
-.vb-track-axis {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  height: 1.5em;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-/* "you are here", under a small triangle pointing at the place. */
-.vb-track-here {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-/* Near an end, the words run inward from the triangle instead of round it, so that they stay inside the track. */
-.vb-track-here[data-edge='start'] {
-  transform: translateX(-6px);
-}
-.vb-track-here[data-edge='end'] {
-  transform: translateX(calc(-100% + 6px));
-}
-.vb-track-here[data-edge='start']::before {
-  left: 6px;
-}
-.vb-track-here[data-edge='end']::before {
-  left: calc(100% - 6px);
-}
-.vb-track-here::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -5px;
-  margin-left: -4px;
-  border: 4px solid transparent;
-  border-top: 0;
-  border-bottom: 5px solid var(--text-muted);
 }
 
 /* --- The entry --- */
@@ -933,10 +888,13 @@
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
-/* The bar, its "when you began" notch and the label under the notch (story GT3). */
+/* The bar, its "when you began" notch and the label under the notch (story GT3). The label takes its own line under
+   the bar, so that it pushes the key down as the text grows rather than lying over it; without one the room stays. */
 .vt-share-track {
   position: relative;
   margin: 10px 0 0;
+}
+.vt-share-track:not(:has(> .vt-share-began-label)) {
   padding-bottom: 22px;
 }
 .vt-share-bar {
@@ -958,9 +916,12 @@
   margin-inline-start: -1px;
   background: var(--text);
 }
+/* Moved along the bar by its inline start (KnownTextShare.tsx), in a share of the bar's width. */
 .vt-share-began-label {
-  position: absolute;
-  top: 18px;
+  position: relative;
+  display: block;
+  inline-size: max-content;
+  margin-top: 6px;
   translate: -50% 0;
   font-size: var(--text-base);
   color: var(--text);
@@ -1064,6 +1025,19 @@
 }
 .vt-day-count {
   font-variant-numeric: tabular-nums;
+}
+/* Words marked one by one, then a stack and the words marked all at once (R21 B): "6 ≡ 74". */
+.vt-day-how {
+  display: inline-flex;
+  align-items: center;
+}
+.vt-day-one {
+  margin-inline-end: 8px;
+}
+.vt-day-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .vt-day-line {
   flex-basis: 100%;
@@ -1964,6 +1938,16 @@
   color: var(--text);
 }
 
+/* The word's last practice answers under its definition (R21 D, M3): a session's dots, a miss a larger ring. */
+.vt-word-dots {
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.vt-word-dots > .practice-dot.missed {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {
   margin: 2px 0 8px;

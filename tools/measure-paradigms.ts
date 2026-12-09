@@ -80,6 +80,10 @@ function measure(language: string): Record<string, string | number> {
     const options = formOptions(answer, lemma, tables, { own, book, definitionOf: () => null }, lemma);
     if (options) chosen++;
   }
+  if (process.env.MISSES) {
+    const top = [...counts.entries()].filter(([w]) => !inTable(w)).sort((a, b) => b[1] - a[1]).slice(0, Number(process.env.MISSES));
+    console.log(`  misses: ${top.map(([w, n]) => `${w} ${n}`).join(', ')}`);
+  }
   const percent = (part: number, whole: number) => `${whole ? Math.round((part / whole) * 100) : 0}%`;
   return {
     language,

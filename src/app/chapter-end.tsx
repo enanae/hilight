@@ -39,7 +39,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
-import { SESSION_SIZES, practicePhrases, sessionSize } from '../practice/settings';
+import { practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
 import { phraseStore, phrasesVersion } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
@@ -65,13 +65,14 @@ import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
-import { daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
+import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
 import { firstPageOf, type PagePiece } from './first-page';
 import type { StoryEdge } from './book-reading';
 import { PanelTapHint } from './components/vocab/PanelTapHint';
 import { UndoMarks } from './components/diary/UndoMarks';
 import { useRowGloss } from './components/vocab/meaning';
 import { undoLabel } from './message-words';
+import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -209,6 +210,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
           <GiveLevelsCard section={sectionIndex} noun={noun} />
+          <FormsApartCard section={sectionIndex} />
           {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
           <WarmUpCard ahead={ahead} main={false} />
           <RequestCard />
@@ -249,6 +251,7 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
   if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
+  if (formsToAsk(language.value).length > 0) return true;
   if (markedHere.value?.section === section) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
 }
@@ -295,8 +298,13 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
   );
 }
 
-/** The book's scroller around an element inside the book's shadow root. */
+/**
+ * What scrolls the end up and down: in vertical text the end's own strip (book-theme.css), else the book's scroller
+ * around the book's shadow root.
+ */
 function scrollerOf(element: HTMLElement): HTMLElement | null {
+  const end = element.closest<HTMLElement>('.hl-chapter-end');
+  if (end && getComputedStyle(end).overflowY === 'auto') return end;
   const root = element.getRootNode();
   return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
 }
@@ -368,14 +376,20 @@ function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | nu
  * later chapter ends, which show ThisSittingLine.
  */
 function ThisSitting({ section }: { section: number }): JSX.Element | null {
-  const sitting = sittingNow();
+  // Once drawn with its words, the card stays while the chapter end is shown: after "Undo all of these" it says what
+  // was done where Undo was, and focus stays there (a card gone with the focused button left focus on <body>).
+  const drawn = useRef<Sitting | null>(null);
+  const sitting = sittingNow() ?? drawn.current;
   const n = sitting ? markedWords(sitting).length : 0;
+  if (sitting && n > 0) drawn.current = { ...sitting, words: [] };
+  /** Drawn with words in this reading session (a new one with none yet has no card). */
+  const stays = sitting !== null && drawn.current?.id === sitting.id;
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
   }, n > 0);
   if (!sitting || !inFullHere(sitting, section)) return null;
   // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
-  if (n === 0) return null;
+  if (!stays) return null;
   const { rows, known } = splitKnown(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
@@ -410,11 +424,9 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           </p>
         )}
       </div>
-      {n > 0 && (
-        <div class="hl-diary-buttons">
-          <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
-        </div>
-      )}
+      <div class="hl-diary-buttons">
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" label="Undo all of these" onAsking={useQuestion} />
+      </div>
     </div>
   );
 }
@@ -626,7 +638,7 @@ const KEEP_UNDO_MS = 1500;
  */
 function keepUndoUnder(button: HTMLElement): void {
   const root = button.getRootNode();
-  const scroller = root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : button.closest<HTMLElement>('.epub-scroller');
+  const scroller = scrollerOf(button);
   if (!scroller) return;
   const top = button.getBoundingClientRect().top;
   const until = performance.now() + KEEP_UNDO_MS;
@@ -808,6 +820,113 @@ function GiveLevelsCard({ section, noun }: { section: number; noun: string }): J
 }
 
 /**
+ * "These words have forms at different levels" (R21 design A): the words whose forms kept levels of their own, each
+ * row the dictionary form then its forms, every one wearing its level and answering a tap as in the book (a level set
+ * on any gives them all that level). "Give each the level set last" matches them all, with Undo in the card; "Leave them
+ * as they are" is not asked again. Answered, the card keeps its room, with what came of it and its ×, so that nothing
+ * below slides up under the finger (press in place). Nothing of this happens on opening the book.
+ */
+function FormsApartCard({ section }: { section: number }): JSX.Element | null {
+  const lang = language.value;
+  vocabularyVersion.value;
+  // The words asked about stay in the card while it is shown: a tap that gives one word's forms one level leaves its row.
+  // Words found apart later (the language's table of forms read after the chapter's end was drawn) join them.
+  const askedSoFar = useRef<{ word: string; forms: string[] }[]>([]);
+  const now = formsToAsk(lang);
+  const [answered, setAnswered] = useState<{ height: number; left: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const key = `${section}`;
+  if (answered === null) for (const group of now) if (!askedSoFar.current.some(({ word }) => word === group.word)) askedSoFar.current = [...askedSoFar.current, group];
+  const asked = askedSoFar.current;
+  const waiting = now.filter(({ word }) => asked.some((group) => group.word === word));
+  useQuestion(answered === null && waiting.length > 0);
+  if (asked.length === 0) return null;
+  if (answered !== null) {
+    const done = messageAt('forms-apart', key);
+    const said = answered.left ? { message: 'Their forms keep the levels they have.', undo: undefined } : done;
+    return (
+      <div ref={card} class="hl-end-card hl-request hl-request-done hl-forms-apart" style={{ minHeight: `${answered.height}px` }}>
+        {said && (
+          <div class="placed-message" role="status">
+            <p class="hl-request-text">{said.message}</p>
+            {said.undo && done && (
+              <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => undoInPlace(done)}>
+                {undoLabel(done.message)}
+              </button>
+            )}
+            <button
+              type="button"
+              class="hl-message-close"
+              tabIndex={-1}
+              aria-label="Dismiss"
+              title="Dismiss"
+              onClick={() => (answered.left ? setAnswered({ ...answered, left: false }) : done && dismissPlaced(done))}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  const keep = () => card.current?.getBoundingClientRect().height ?? 0;
+  const setLast = waiting.some(({ word, forms }) => [word, ...forms].some((form) => vocabulary.changedAt(lang, form) !== undefined));
+  return (
+    <div ref={card} class="hl-end-card hl-forms-apart" role="group" aria-label="These words have forms at different levels">
+      <p class="hl-forms-apart-head">These words have forms at different levels</p>
+      <div class="hl-end-list" lang={lang}>
+        <ul class="hl-end-rows">
+          {asked.map(({ word, forms }) => (
+            <li key={word} class="hl-end-row hl-forms-apart-row">
+              {[word, ...forms].map((form) => (
+                <PanelWord key={form} word={form} level={vocabulary.level(lang, form)} lang={lang} opens>
+                  {form}
+                </PanelWord>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {waiting.length > 0 && (
+        <div class="hl-end-stack">
+          <button
+            type="button"
+            class="hl-end-button hl-end-primary hl-forms-apart-match"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={async () => {
+              const height = keep();
+              setBusy(true);
+              try {
+                await matchFormsAt(lang, waiting.map(({ word }) => word), { place: 'forms-apart', key });
+              } finally {
+                setBusy(false);
+                setAnswered({ height, left: false });
+              }
+            }}
+          >
+            {setLast ? 'Give each the level set last' : 'Give each the level further along'}
+          </button>
+          <button
+            type="button"
+            class="hl-end-button hl-forms-apart-leave"
+            tabIndex={-1}
+            disabled={busy}
+            onClick={() => {
+              setAnswered({ height: keep(), left: true });
+              leaveFormsApart(lang, waiting.map(({ word }) => word));
+            }}
+          >
+            Leave them as they are
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The first book in a language, while the reader has few words with a level there: Sort the chapter's most used
  * words before marking the rest (SF5).
  */
@@ -827,7 +946,7 @@ function newHere(lang: string): boolean {
 
 /**
  * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
- * grey-text story GT1), the 6/12/20 choice and Warm up.
+ * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
  */
 function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.Element | null {
   const config = levels.value;
@@ -839,6 +958,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
   const items = warmUpItems(ahead, config, practicePhrases.value !== 'off', now);
   if (items.length < MIN_ITEMS) return null;
   const size = sessionSize.value;
+  const { cells, chosen } = sizeCells(items.length, size);
   const readiness = readinessOf(ahead, config, now);
   const name = ahead.label ?? 'the next chapter';
   return (
@@ -850,9 +970,10 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
       <KnownShareBar readiness={readiness} strip={stripOf(ahead.book, ahead.sectionIndex)} />
       <p class="hl-end-legend">{items.length === 1 ? '1 word' : `${formatCount(items.length)} words`} to warm up</p>
       <div class="joined-row hl-warmup-sizes" role="group" aria-label="How many words">
-        {SESSION_SIZES.map((n) => (
-          <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-            <span class="cell-label">{n}</span>
+        {/* As in Practice's start, numbers as large as the words waiting are greyed out, so the row agrees with the button (GP2). */}
+        {cells.map(({ size: n, dimmed }) => (
+          <button key={n} type="button" aria-pressed={chosen === n} disabled={dimmed} onClick={() => (sessionSize.value = n)}>
+            <span class="cell-label">{n === 'all' ? 'All due' : n}</span>
           </button>
         ))}
       </div>
@@ -864,7 +985,7 @@ function WarmUpCard({ ahead, main }: { ahead: PagesAhead; main: boolean }): JSX.
           modal.value = 'practice';
         }}
       >
-        {startLabel('Warm up', Math.min(size, items.length), 'words')}
+        {startLabel('Warm up', sizeCount(size, items.length), 'words')}
       </button>
     </div>
   );
@@ -904,7 +1025,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
       {/* Below the title, a darker end with two light cards on it (story GE1, Ane's A and B): how much of the book's
           text is Known now and when the reader began, as a bar, then its first lines then and today. */}
       <div ref={area} class="hl-book-end-area">
-        {now && <BookKnownBar start={from} now={now.known} />}
+        {now && <BookKnownBar start={from} now={now.known} since={entry?.firstOpenedAt ?? null} />}
         <FirstPageThenToday book={book} since={entry?.firstOpenedAt ?? null} />
         <EndSteps
           place={markRestKey(sectionIndex)}
@@ -968,10 +1089,10 @@ function useEndInView(): { current: HTMLDivElement | null } {
 /**
  * How much of the book's text the reader marked Known, as the Vocabulary bar (story GE1, option A): "41%" large with
  * "of this book's text you marked Known", the bar with its Known part in ink and the rest underlined-word lilac, a
- * mark where it stood when the reader began with "12% when you began", and a key of "Aa" samples: plain for Known,
+ * mark where it stood when the reader began with "12% on 4 October" ("12% when you began" when that day is not known), and a key of "Aa" samples: plain for Known,
  * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
  */
-export function BookKnownBar({ start, now }: { start: number | null; now: number }): JSX.Element {
+export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const percent = (share: number) => Math.floor(share * 100);
   const known = levels.value.at(-1)!.name;
   const began = start !== null && percent(start) !== percent(now) ? start : null;
@@ -987,7 +1108,8 @@ export function BookKnownBar({ start, now }: { start: number | null; now: number
       </div>
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
-          {percent(began)}% when you began
+          {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
+          {percent(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">

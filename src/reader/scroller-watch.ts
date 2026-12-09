@@ -1,5 +1,5 @@
 /** How the reader follows its scroller: scrolling, a change of size, and a mouse wheel over vertical text. */
-import { scrollAxis } from './axis';
+import { scrollAxis, wheelScrollsInside } from './axis';
 
 /** How far one line of a mouse wheel scrolls vertical text. */
 const WHEEL_LINE_PX = 40;
@@ -80,7 +80,7 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
   scroller.addEventListener('scroll', onScroll, { passive: true });
   // A mouse wheel turns downwards; vertical text scrolls sideways, so the wheel pages it forward to the left.
   const onWheel = (event: WheelEvent) => {
-    if (!watch.vertical() || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    if (!watch.vertical() || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || wheelScrollsInside(event, scroller)) return;
     event.preventDefault();
     const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? axis().screen(scroller) : 1;
     axis().scrollBy(scroller, event.deltaY * unit);

@@ -27,6 +27,7 @@
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --text-size        the book's text size (12 to 32), stored before the app loads
+ * --text-zoom        the phone's own larger text or the browser's text zoom, as a percentage of the root font (150, 200)
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -81,6 +82,7 @@ function parseArgs(argv) {
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--text-size') options.textSize = Number(value());
+    else if (arg === '--text-zoom') options.textZoom = Number(value());
     else if (arg === '--css') options.css = readFileSync(resolve(value()), 'utf8');
     else if (arg === '--theme') {
       options.theme = value();
@@ -1112,18 +1114,19 @@ const SCENES = [
         localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
       });
       await ctx.chapterTop();
-      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise).
+      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise). era was missed twice lately, so
+      // the start offers "Words you often miss" (R21 D).
       await page.evaluate(() => {
         const due = Date.now() - 1000;
         const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
-        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
+        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1, answers: 'rmrmr' }, ser: { box: 2, due, step: 2, level: 1 } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+      await page.clickButton('Words due today', { within: '.practice', partial: true });
       await page.evaluate(() => document.querySelector('.practice-start').click());
       const seen = new Set();
       for (let i = 0; i < 8; i++) {
@@ -1349,7 +1352,7 @@ const SCENES = [
     async run(page, ctx) {
       // A returning reader: a book open before (also when this scene runs alone, with --only).
       if (ctx.current === null) await ctx.ensureBook('es');
-      // The start page is behind the shelf's "More books" now (no Close book on the desk).
+      // The start page is behind the shelf's "Start page" tile now (no Close book on the desk).
       await page.moreBooks();
       ctx.current = null;
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current'), { message: 'the start page with Continue reading' });
@@ -1771,6 +1774,10 @@ async function main() {
       // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
       if (options.textSize) {
         const source = `try { localStorage.setItem('hilight-text-size', ${JSON.stringify(String(options.textSize))}); } catch (e) {}`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
+      if (options.textZoom) {
+        const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { font-size: ${options.textZoom}% !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       if (options.theme) {

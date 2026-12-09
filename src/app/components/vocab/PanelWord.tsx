@@ -15,6 +15,8 @@
  *   (`opens`: the chapter's end, the diary, practice's end) answers as a tap in
  *   the book does (R18 Q5): with "A tap on a word: Marks it", one level along,
  *   with an undo; else its page in Vocabulary opens.
+ * - under a mouse pointer, when a click moves it on: it wears the level a click will give it, faintly, as in the book
+ *   (R21 design A; data-next, drawn by style.css), until a press or the pointer leaves.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -134,8 +136,19 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     }
   }
 
+  // The level a click will give the word, shown faintly while a mouse is over it (as reader.ts does in the book).
+  const onPointerEnter = (event: PointerEvent) => {
+    const span = element.current;
+    if (span && event.pointerType === 'mouse' && clickChangesLevel.value) span.dataset.next = String(nextLevelOnPath(currentLevel()));
+  };
+  const onPointerLeave = () => {
+    if (element.current) delete element.current.dataset.next;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     lastPointer.current = event.pointerType;
+    // After a press the level the click gave shows plainly, until the pointer comes back.
+    if (element.current) delete element.current.dataset.next;
     if (event.button !== 0) return;
     cancel();
     swallowClick.current = false;
@@ -214,6 +227,8 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       lang={lang}
       // A word of the book keeps its own direction in a line of the app's (an Arabic word in an English row).
       dir="auto"
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

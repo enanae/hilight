@@ -3,6 +3,10 @@
  * typeface wearing its level's mark, and its short definition at the end, looked up once the row is on screen and cut
  * with an ellipsis when long; in Most frequent, how often it comes up from the reader's place on ("46 times"). A tap on
  * the row opens the word. Every marked word in it answers as in the book (PanelWord).
+ *
+ * The row's two halves are drawn (R21 design A, graham-2, daniel-2): a › at its end says the rest of the row opens the
+ * word, and with a mouse the pointer shows which half it is on: on the word, the level a click will give it; on the
+ * rest, the row's wash and a brighter ›.
  */
 import { shownForm } from '../../../vocab/shown-forms';
 import type { JSX } from 'preact';
@@ -21,6 +25,8 @@ export interface RowProps {
   levelOf: (group: WordGroup) => Level;
   /** The row the list's keys are on (story W2), shown with a blue edge; the open word's row on a laptop. */
   focused?: string | null;
+  /** The row of the word whose page the reader just came back from, which keeps a soft fill (motion round 5). */
+  cameBackTo?: string | null;
   /** The row Tab stops at, the list's one Tab stop (roving tabindex); ↑ and ↓ move through the rest. */
   tabStop?: string | null;
   /** A row's button took focus. */
@@ -44,14 +50,14 @@ export function WordList({ groups, ...rowProps }: RowProps & { groups: readonly 
   );
 }
 
-function WordRow({ group, language, levelOf, focused, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
+function WordRow({ group, language, levelOf, focused, cameBackTo, tabStop, onFocusRow, onOpen, hasNote, timesOf, chosen }: RowProps & { group: WordGroup }): JSX.Element {
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   const times = timesOf?.(group);
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
-    <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
+    <li ref={rowElement} class={'vb-row' + (focused === group.key ? ' kb' : '') + (cameBackTo === group.key ? ' came-back' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
       <button
         type="button"
         class={'vb-row-btn' + (chosen ? ' vt-choosing' : '')}
@@ -76,14 +82,17 @@ function WordRow({ group, language, levelOf, focused, tabStop, onFocusRow, onOpe
               {shownForm(language, group.key)}
             </PanelWord>
           )}
-          {hasNote(group.key) && (
-            <span class="vb-note-mark" title="Has a note">
-              <Icon name="note" size={16} />
-              <span class="visually-hidden">Has a note</span>
-            </span>
-          )}
-          <span class="vb-row-gloss">{gloss}</span>
-          {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
+          <span class="vb-row-rest">
+            {hasNote(group.key) && (
+              <span class="vb-note-mark" title="Has a note">
+                <Icon name="note" size={16} />
+                <span class="visually-hidden">Has a note</span>
+              </span>
+            )}
+            <span class="vb-row-gloss">{gloss}</span>
+            {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
+            {!chosen && <Icon name="chevron-right" size={18} class="vb-row-open" />}
+          </span>
         </span>
       </button>
     </li>

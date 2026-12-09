@@ -387,7 +387,7 @@ export async function phoneCards(ctx) {
   await page.key('Escape').catch(() => {});
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'Practice' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
   await sleep(600);

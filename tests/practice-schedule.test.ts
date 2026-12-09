@@ -11,6 +11,8 @@ import {
   answerCard as answerOne,
   isDue,
   isRecord,
+  missCount,
+  oftenMissed,
   LAST_BOX,
   RETURN_AFTER,
   skipCard,
@@ -66,12 +68,12 @@ describe('answer', () => {
 describe('Known after on-time passes over growing gaps (Anki-style, Ane 3 Dec)', () => {
   it('a right answer before the word is due moves its step, not its box, due time or passes', () => {
     const record: PracticeRecord = { box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 1 };
-    expect(answerAtStep(record, true, NOW, 2, 1, true)).toEqual(record);
-    expect(answerAtStep({ box: 1, due: NOW + DAY_MS, step: 0, level: 1 }, true, NOW, 1, 1)).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1 });
+    expect(answerAtStep(record, true, NOW, 2, 1, true)).toEqual({ ...record, answers: 'r' });
+    expect(answerAtStep({ box: 1, due: NOW + DAY_MS, step: 0, level: 1 }, true, NOW, 1, 1)).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1, answers: 'r' });
   });
 
   it('a miss counts at any time, and ends the passes', () => {
-    expect(answerAtStep({ box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 2 }, false, NOW, 1, 1)).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
+    expect(answerAtStep({ box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 2 }, false, NOW, 1, 1)).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1, answers: 'm' });
   });
 
   it('Known is offered after three on-time passes, with gaps of 7, 16 and 35 days after them', () => {
@@ -83,7 +85,7 @@ describe('Known after on-time passes over growing gaps (Anki-style, Ane 3 Dec)',
       record = answerAtStep(record, true, now, 2, 1, true);
       gaps.push((record.due - now) / DAY_MS);
       // Practised again the next day, early (a warm-up): it doesn't count.
-      expect(answerAtStep(record, true, now + DAY_MS, 2, 1, true)).toEqual(record);
+      expect(answerAtStep(record, true, now + DAY_MS, 2, 1, true)).toEqual({ ...record, answers: `${record.answers}r` });
       now = record.due;
     }
     expect(readyForKnown(record)).toBe(true);
@@ -159,5 +161,33 @@ describe('a session', () => {
     expect(s.shown).toBe(3);
     expect(s.answered).toEqual(['a']);
     expect(answerCard(s, true)).toBe(s);
+  });
+});
+
+describe('answer history and words often missed (R21 D)', () => {
+  const at = Date.UTC(2026, 11, 9);
+  const answerAll = (answers: readonly boolean[]) =>
+    answers.reduce<PracticeRecord | undefined>((record, correct, i) => answerAtStep(record, correct, at + i * 40 * DAY_MS, 0, 1), undefined)!;
+
+  it('keeps each first answer, right or missed, the last eight only', () => {
+    expect(answerAll([true, false, true]).answers).toBe('rmr');
+    expect(answerAll(Array.from({ length: 10 }, (_, i) => i % 2 === 0)).answers).toBe('rmrmrmrm');
+    expect(isRecord({ box: 0, due: 0, answers: 'rmx' })).toBe(false);
+    expect(isRecord({ box: 0, due: 0, answers: 'rmr' })).toBe(true);
+  });
+
+  it('counts a record kept before history by its last miss', () => {
+    expect(missCount({ box: 0, due: 0, missed: true })).toBe(1);
+    expect(missCount(undefined)).toBe(0);
+  });
+
+  it('finds the words missed twice or more lately, the most missed first, due or not', () => {
+    const records: Record<string, PracticeRecord> = {
+      once: answerAll([false, true]),
+      twice: answerAll([false, true, false, true]),
+      thrice: answerAll([false, false, true, false]),
+      fresh: answerAll([true]),
+    };
+    expect(oftenMissed(['once', 'twice', 'thrice', 'fresh', 'never'], records)).toEqual(['thrice', 'twice']);
   });
 });

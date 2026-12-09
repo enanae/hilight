@@ -230,6 +230,20 @@ input[type='range'] {
   color: var(--mark-text, inherit);
 }
 
+/* A word outside the book under a mouse pointer (PanelWord.tsx) wears the level a click will give it, faintly, as in the
+   book (book-words.css, R21 design A): the generated --next-* look of that level in place of its own mark. */
+@media (hover: hover) {
+  .level-mark[data-next]:hover {
+    color: var(--next-text) !important;
+    text-decoration-line: var(--next-decoration);
+    text-decoration-color: var(--next-line);
+    background: var(--next-tint-image, none) 0 100% / 100% 60% no-repeat;
+    outline: 1px solid var(--next-edge);
+    outline-offset: 0;
+    border-radius: var(--radius-sm);
+  }
+}
+
 /* A word outside the book whose level the reader just changed (PanelWord.tsx): its new mark draws itself on, as in
    the book (book-words.css, .hl-word-drawn). */
 .level-mark.level-mark-drawn {
@@ -920,10 +934,15 @@ input[type='range'] {
   transform: scaleX(-1);
 }
 
+/* When the text is large (the phone's own larger text, a browser's text zoom), the pages and the › go under the name,
+   at the row's end, rather than squeeze the name to a letter a line: the name keeps room for a word or two (.toc-head).
+   The end is the list's, in either direction: the pages run left to right in themselves. */
 .toc-link {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-2) var(--space-5);
   flex: 1;
   min-width: 0;
   min-height: var(--row-h);
@@ -935,8 +954,19 @@ input[type='range'] {
   cursor: pointer;
 }
 
+/* The number and the name. Where even the name would be squeezed (a nested entry, with very large text), the number
+   goes above it, at the start. */
+.toc-head {
+  display: flex;
+  flex: 1 1 8em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-width: 0;
+}
+
 .toc-text {
-  flex: 1;
+  flex: 1 1 5em;
   min-width: 0;
 }
 

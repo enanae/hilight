@@ -24,9 +24,9 @@ import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
-import type { DayPart } from '../../vocab/recent';
+import { countByHow, type DayPart } from '../../vocab/recent';
 import type { Occurrence } from '../../vocab/occurrences';
-import { dayName, dayOf, dayReading } from '../../diary/sittings';
+import { bulkWordsByDay, dayName, dayOf, dayReading } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
 import { chapterNamer, dayChaptersText } from '../chapter-names';
 import { storyChapters } from '../chapter-place';
@@ -64,9 +64,10 @@ import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
 import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
-import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
+import { markedBy, markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
-import { openBookStart } from '../book-words';
+import { openBookBegan } from '../book-words';
+import { dateSaid } from '../../diary/then-levels';
 import { KnownTextShare } from './vocab/KnownTextShare';
 import { stripOf } from '../chapter-strip';
 import { WordList, type RowProps } from './vocab/WordList';
@@ -125,6 +126,12 @@ export function VocabPanel(): JSX.Element {
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
+  /**
+   * The row of the word whose page the reader just came back from: it keeps a soft fill until the reader scrolls the
+   * list, presses in it or uses a key, so the eye finds its place again (motion round 5, study 2B). Only the reader's
+   * own scrolling lets go of it, not the list bringing that row on screen.
+   */
+  const [cameBackTo, setCameBackTo] = useState<string | null>(null);
   // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const panelElement = useRef<HTMLDivElement>(null);
@@ -423,6 +430,20 @@ export function VocabPanel(): JSX.Element {
   const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
   const wordBook = book ?? shelfRead?.book ?? null;
   const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
+  // Words marked all at once on a day, for its stack (R21 B): the app's marks still kept (page turns, the rest of a
+  // chapter, a backup) made that day, and the diary's notes of Mark the rest known that day. A backup that kept the
+  // day a word was marked leaves it on that day, marked as it was then.
+  const bulkByDay = useMemo(() => bulkWordsByDay(sittings.value, lang), [lang, shownVersion.current.sittings]);
+  const atOnce = (group: WordGroup, day: string | null): boolean => {
+    if (day === null) return false;
+    const names = [group.key, ...group.words.map((w) => w.word)];
+    const bulk = bulkByDay.get(day);
+    return names.some((name) => {
+      if (bulk?.has(name)) return true;
+      const app = MARKED_HOW.some((how) => marked[how].has(name)) ? markedBy(vocabulary, lang, name) : null;
+      return app !== null && dayOf(app.at) === day;
+    });
+  };
   const dayLine = (day: string): string => {
     if (!book || !chapterOf) return '';
     const read = dayReading(sittings.value, bookIdOf(book), day);
@@ -562,6 +583,11 @@ export function VocabPanel(): JSX.Element {
     }
   }
 
+  /** The reader moves on in the list: the row they came back to lets go of its fill. */
+  const letGoOfCameBack = () => {
+    if (cameBackTo !== null && entries.length === 0) setCameBackTo(null);
+  };
+
   /** Open a row's word, and remember it as the word looked at last. */
   function openWord(key: string): void {
     // The search field lets go of the keyboard, or iOS leaves its selection and autocorrect bubble over the word's page.
@@ -699,6 +725,7 @@ export function VocabPanel(): JSX.Element {
     language: lang,
     levelOf: levelOfGroup,
     focused,
+    cameBackTo,
     // The list's one Tab stop (roving tabindex): the row the keys are on, else the first row.
     tabStop: focused !== null && rows.includes(focused) ? focused : (rows[0] ?? null),
     // A row reached with Tab is the row the keys are on, so that ↑, ↓, Enter and the digits go on from it.
@@ -933,7 +960,7 @@ export function VocabPanel(): JSX.Element {
       <FrameHandle />
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onWheel={letGoOfCameBack} onTouchMove={letGoOfCameBack} onPointerDown={letGoOfCameBack} onKeyDown={letGoOfCameBack}>
         {inScroll && topParts}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
@@ -981,7 +1008,7 @@ export function VocabPanel(): JSX.Element {
                 view.lead.length > 0 && <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
               )}
               {view.days ? (
-                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} />
+                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} atOnce={atOnce} />
               ) : (
                 <WordList groups={groups.slice(view.lead.length, limit)} {...rowProps} />
               )}
@@ -1051,7 +1078,6 @@ export function VocabPanel(): JSX.Element {
             book={wordBook}
             findingBook={!book && shelfRead?.reading === true}
             splitting={splitting}
-            note={notes.get(lang, entryGroup.key)}
             chapterOf={wordChapterOf}
             onReadThere={readThere}
             family={
@@ -1072,7 +1098,10 @@ export function VocabPanel(): JSX.Element {
               ) : null
             }
             backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : 'Back to list'}
-            onBack={() => setEntries(entries.slice(0, -1))}
+            onBack={() => {
+              if (entries.length === 1) setCameBackTo(entries[0]!);
+              setEntries(entries.slice(0, -1));
+            }}
             onOpenWord={(word) => setEntries([...entries, word])}
           />
         </>
@@ -1099,16 +1128,24 @@ function unitOf(n: number, phrases: boolean): string {
 
 /** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
 function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
-  const start = openBookStart();
+  // Dated (R21 B): "40% on 4 October", the day the book was first opened; a book kept before that was says "when you began".
+  const began = openBookBegan();
   return (
-    <KnownTextShare known={knownShare(coverage)} before={start && { share: start.known, when: 'when you began' }} strip={stripOf(book, null)}>
+    <KnownTextShare known={knownShare(coverage)} before={began && { share: began.start.known, when: began.at === null ? 'when you began' : `on ${dateSaid(began.at)}` }} strip={stripOf(book, null)}>
       {book && <KnownNote book={book} />}
     </KnownTextShare>
   );
 }
 
 /** Recent's days (VT3): a heading per day that sticks while its words scroll, with the day, its count and the chapters read. */
-function DayList({ days, limit, rowProps, dayLine }: { days: DayPart<WordGroup>[]; limit: number; rowProps: RowProps; dayLine: (day: string) => string }): JSX.Element {
+function DayList(props: {
+  days: DayPart<WordGroup>[];
+  limit: number;
+  rowProps: RowProps;
+  dayLine: (day: string) => string;
+  atOnce: (group: WordGroup, day: string | null) => boolean;
+}): JSX.Element {
+  const { days, limit, rowProps, dayLine, atOnce } = props;
   let left = limit;
   const now = Date.now();
   return (
@@ -1122,7 +1159,7 @@ function DayList({ days, limit, rowProps, dayLine }: { days: DayPart<WordGroup>[
           <section key={part.day ?? 'earlier'} class="vt-day" aria-label={dayTitle(part, now)}>
             <h3 class="vt-day-head">
               <span class="vt-day-name">{dayTitle(part, now)}</span>
-              <span class="vt-day-count">{formatCount(part.items.length)}</span>
+              {part.unmarked ? <span class="vt-day-count">{formatCount(part.items.length)}</span> : <DayCount count={countByHow(part.items, (group) => atOnce(group, part.day))} />}
               {line && <span class="vt-day-line">{line}</span>}
             </h3>
             <WordList groups={items} {...rowProps} />
@@ -1130,6 +1167,28 @@ function DayList({ days, limit, rowProps, dayLine }: { days: DayPart<WordGroup>[
         );
       })}
     </>
+  );
+}
+
+/**
+ * A day's count (R21 B, graham-21): the words marked one by one, then a stack and the words marked all at once, "6 ≡ 74";
+ * a day with only one kind shows only that one. Said in full to a screen reader and on a laptop's pointer.
+ */
+function DayCount({ count }: { count: { oneByOne: number; atOnce: number } }): JSX.Element {
+  const { oneByOne, atOnce } = count;
+  if (atOnce === 0) return <span class="vt-day-count">{formatCount(oneByOne)}</span>;
+  const said = [oneByOne > 0 ? `${formatCount(oneByOne)} marked one by one` : null, `${formatCount(atOnce)} marked all at once`].filter(Boolean).join(', ');
+  return (
+    <span class="vt-day-count" title={said}>
+      <span class="visually-hidden">{said}</span>
+      <span class="vt-day-how" aria-hidden="true">
+        {oneByOne > 0 && <span class="vt-day-one">{formatCount(oneByOne)}</span>}
+        <span class="vt-day-stack">
+          <Icon name="stack" size="1.05em" />
+          {formatCount(atOnce)}
+        </span>
+      </span>
+    </span>
   );
 }
 

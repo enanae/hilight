@@ -82,6 +82,13 @@
 .hl-popup.leaving {
   pointer-events: none;
 }
+/* The dimmed backdrop of a modal place (Sort's low sheet) fades out under its copy (motion.ts). */
+.leaving-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  pointer-events: none;
+}
 
 /* --- 1. Text, a sheet at the foot of a phone's screen --- */
 @media (max-width: 599.98px), (max-height: 500px) {

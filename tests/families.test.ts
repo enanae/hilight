@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, parseFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
 import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
@@ -18,6 +18,17 @@ describe('a word\'s family, built from a root', () => {
 
   it('is none for a word the file says nothing about', () => {
     expect(familyOf(SPANISH, 'perro')).toBeNull();
+  });
+});
+
+describe('a family file read with no inherited keys', () => {
+  it('finds the family of a word that is also a name JavaScript gives every object (Spanish "constructor")', () => {
+    const data = parseFamilies(
+      JSON.stringify({ format: 1, language: 'es', kind: 'roots', words: { construir: { g: 'to build' }, constructor: { g: 'builder' } }, families: { construir: ['constructor'] }, roots: { constructor: 'construir' }, stems: {}, affixes: {} }),
+    );
+    expect(familyOf(data, 'constructor')?.key).toBe('construir');
+    expect(familyOf(data, 'tostring')).toBeNull();
+    expect(familyOf(data, 'valueOf')).toBeNull();
   });
 });
 

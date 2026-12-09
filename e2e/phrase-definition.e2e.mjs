@@ -266,12 +266,14 @@ export async function wordListShowsWhatIsMissing(ctx) {
 export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   const page = await openSpanish(ctx);
   await seed(page);
+  // Already practised once: at Remember the gap is recalled (at Recognise it comes with three phrases to pick from).
+  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 1, due: Date.now() - 1000, step: 1, level: 1 } } })));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
   await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   let gap = null;
@@ -297,4 +299,35 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   const back = await page.evaluate(() => document.querySelector('.practice-card').textContent);
   assert.ok(back.includes('Get definition') && back.includes('Add a definition'), back);
   assert.ok(!back.includes('No definition was saved'));
+}
+
+/** R21 D (priya-7): a gap phrase at Recognise, one step easier than recalling it, offers three phrases for its gap. */
+export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
+  const page = await openSpanish(ctx);
+  await seed(page);
+  // Missed last time: back at Recognise.
+  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 0, due: Date.now() - 1000, missed: true, step: 0, level: 1 } } })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Phrases', { within: '.practice' });
+  await page.clickButton('Start', { within: '.practice', partial: true });
+  // The missed phrase comes first.
+  await page.waitFor(() => document.querySelector('.practice-card .practice-kind')?.textContent === 'Phrase: fill in the gap', { message: 'the gap card' });
+  const card = await page.evaluate(() => ({
+    blank: document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label') ?? null,
+    choices: [...document.querySelectorAll('.practice-choice .practice-choice-text')].map((c) => c.textContent),
+    dot: document.querySelector('.practice-dots .practice-dot.now')?.getAttribute('data-step') ?? null,
+  }));
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/practice-gap-choices.png`);
+  assert.equal(card.blank, 'hidden phrase');
+  assert.equal(card.choices.length, 3, JSON.stringify(card));
+  assert.ok(card.choices.includes('a menudo'), JSON.stringify(card));
+  assert.equal(card.dot, '0', 'its dot shows Recognise');
+  await page.clickButton('a menudo', { within: '.practice-choices', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the pick shown' });
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')), null, 'the phrase drops into the gap');
 }
