@@ -390,10 +390,20 @@ export class Page {
    * size is then kept from word to word for the rest of the page's sitting. Does nothing when no sheet is low.
    */
   async wholeSheet() {
-    const handle = await this.evaluate(() => {
-      const popup = window.__e2e.popup();
-      return popup?.querySelector('.word-panel-low') ? window.__e2e.rect(popup.querySelector('.hl-popup-handle')) : null;
-    });
+    const handleNow = () =>
+      this.evaluate(() => {
+        const popup = window.__e2e.popup();
+        return popup?.querySelector('.word-panel-low') ? window.__e2e.rect(popup.querySelector('.hl-popup-handle')) : null;
+      });
+    // The low panel is as tall as what it holds (focus group, 9 Dec): a row that arrives late (the two dictionary forms)
+    // raises it. The tap waits until the handle has stopped moving, as a finger would.
+    let handle = await handleNow();
+    for (let i = 0; handle && i < 20; i++) {
+      await sleep(150);
+      const next = await handleNow();
+      if (next && Math.abs(next.y - handle.y) < 0.5) break;
+      handle = next;
+    }
     if (!handle) return;
     await this.click(handle.x, handle.y);
     await this.waitFor(() => window.__e2e.popup()?.querySelector('[role="tablist"]') && !('settling' in window.__e2e.popup().dataset), { message: 'the whole word panel, settled' });
