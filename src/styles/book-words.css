@@ -536,3 +536,19 @@
     animation: none;
   }
 }
+
+/* A phrase being dragged past its limit (12 words, or the paragraph's end) shows a firm line just beyond the word
+   it stopped at, on the side away from where the drag began, while the finger stays past it (motion round 4,
+   study 2B; selection.ts showStop). A shadow, as the book's colour reset takes backgrounds and borders. */
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='right'] {
+  box-shadow: 4px 0 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='left'] {
+  box-shadow: -4px 0 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='bottom'] {
+  box-shadow: 0 4px 0 -1px var(--text);
+}
+#hilight-book .hl-word.hl-phrase-stop[data-hl-stop='top'] {
+  box-shadow: 0 -4px 0 -1px var(--text);
+}
