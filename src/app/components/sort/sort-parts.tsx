@@ -6,7 +6,8 @@ import { bookText } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
-import { shownWord, type Outcome, type SortItem } from '../../../pile/pile';
+import { shownWord, type Answer, type Outcome, type SortItem } from '../../../pile/pile';
+import { KNOWN } from '../../../types';
 import { levelName } from '../LevelMark';
 import { levels } from '../../state';
 import { SortBar, shownSentence } from './SortBar';
@@ -52,7 +53,9 @@ export function TopLine({
           data-key="z"
           aria-keyshortcuts="Z"
           title={last ?? undefined}
-          disabled={onUndo === null}
+          // Nothing to undo: gone, not greyed out (style guide, Close, Back, Undo), keeping its room so the title row
+          // never moves; a greyed Undo was read as broken.
+          hidden={onUndo === null}
           onClick={() => onUndo?.()}
         >
           {last && onUndo ? undoLabel(last) : 'Undo'}
@@ -165,6 +168,17 @@ export function Key({ children }: { children: string }): JSX.Element {
       {children}
     </kbd>
   );
+}
+
+/**
+ * A pass answer's name after the pass, on the check screen and in the list beside the card: Know it is named by the
+ * Known level's own name, as everywhere else (R18 Q8). One table: the two screens had a copy each, with "Known" typed
+ * in, so a reader who renamed the level saw both names at once.
+ */
+export function checkAnswerName(answer: Answer): string {
+  if (answer === 'know') return levelName(levels.value, KNOWN);
+  if (answer === 'unsure') return 'Not sure';
+  return 'Ignored';
 }
 
 /** An outcome's name: the level's own name, or "Ignored" (or "Not a word", for a word cut out). */

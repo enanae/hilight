@@ -41,7 +41,7 @@
   }
 
   /* The controls that had no hover. */
-  :is(.message-line-close, .hl-assumed-close, .hl-message-close):hover {
+  :is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close):hover {
     background-color: var(--fill-strong);
   }
   /* Rows that open a page, and tabs other than the current one. By role and shape rather than one screen's

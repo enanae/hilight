@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 /** A phone held upright: Vocabulary is a full page whose bars fold away while the list scrolls (story VT17). */
-export const PHONE_UPRIGHT = '(max-width: 600px) and (min-height: 500.02px)';
+export { PHONE_UPRIGHT } from '../screen-size';
 
 /**
  * A window too short for a list under bars (a phone on its side, a short laptop window): Vocabulary's bars sit beside

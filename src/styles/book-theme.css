@@ -60,7 +60,7 @@
 }
 /* Ragged on phones, justified from 600 px with hyphenation limited to long
    words; Chinese and Japanese justified at every size. */
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   .book-content {
     /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
     --book-align: var(--book-narrow-align, justify);
@@ -433,7 +433,7 @@
 :host([data-writing='vertical-rl']) {
   --book-column-ends: 32px;
 }
-@media (min-width: 600px) {
+@media (min-width: 600.02px) {
   :host([data-writing='vertical-rl']) {
     --book-column-ends: 40px;
   }

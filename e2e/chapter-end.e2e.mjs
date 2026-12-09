@@ -237,7 +237,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // A new book: its start is kept once its words are read.
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end'), { message: 'the chapter end' });
   await page.settled({ atLeast: 2500 });
-  for (const word of ['casa', 'puerta']) {
+  for (const word of ['casa', 'puerta', 'carta']) {
     const r = await page.wordRect(word, 0, { scroll: true });
     await page.click(r.x, r.y);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
@@ -316,7 +316,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(top.toggle, 'Hide what you marked');
   const at = (name) => top.order.findIndex((c) => c.includes(name));
   assert.ok(at('hl-end-days') === 0 && at('hl-first-page-again') === 1 && at('hl-how-marked') === 2, `days, first page again, how marked (${top.order})`);
-  assert.match(top.practise, /^2 words from this book are Learning\.Practise them$/);
+  assert.match(top.practise, /^3 words from this book are Learning\.Practise them$/);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-book-end').scrollIntoView({ block: 'start' }));
   await page.settled({ atLeast: 300 });
   await shot(page, 'book-end-top');
@@ -324,7 +324,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-how-marked'), { message: 'How the words were marked open' });
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   const how = await page.evaluate(() => window.__e2e.root().querySelector('.hl-how-marked').textContent);
-  assert.match(how, /\d+ words marked while you read it, and \d+ marked known with “Mark the rest known”\./);
+  assert.match(how, /\d+ words marked while you read it, and \d+ marked known with “Mark them Known”\./);
   await page.settled({ atLeast: 200 });
   await shot(page, 'book-end-marked');
   await scrollToEnd(page);

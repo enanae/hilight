@@ -7,6 +7,7 @@
  * so the history holds no stale steps.
  */
 import { useEffect, useRef } from 'preact/hooks';
+import { COMPUTER_SCREEN, screenMatches } from '../screen-size';
 
 const MARK = 'hilight-open';
 
@@ -91,8 +92,8 @@ function closedElsewhere(layer: Layer): void {
   syncHistory();
 }
 
-/** A computer's screen (frame-place.ts, COLUMN_QUERY): kept here so that this module imports nothing of the app's. */
-const wideScreen = () => typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 601px) and (min-height: 501px)').matches;
+/** A computer's screen (screen-size.ts, which imports nothing, so this module still imports nothing of the app's). */
+const wideScreen = () => screenMatches(COMPUTER_SCREEN);
 
 /** While `open`, a step back closes it (`close` is read when that happens). */
 export function useBackCloses(open: boolean, close: () => void): void {

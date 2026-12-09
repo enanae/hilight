@@ -22,6 +22,7 @@
  * MAX_PHRASES phrases and MAX_BULK notes of at most MAX_PASSED words each.
  */
 import { searchFold } from '../text/word-key';
+import { TIME_AWAY_MS } from '../time-away';
 import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
 import { getSittings, writeSittingRows } from './db';
 import { isStoredLevel, type Level } from '../types';
@@ -32,7 +33,7 @@ export const SITTING_GAP_MS = 30 * 60 * 1000;
 /** A sitting shorter than this with no words is not kept: a book opened and closed again. */
 export const MIN_SITTING_MS = 60 * 1000;
 /** After a gap this long, opening the book shows where the reader was (Last time). */
-export const LONG_GAP_MS = 14 * 24 * 60 * 60 * 1000;
+export const LONG_GAP_MS = TIME_AWAY_MS;
 export const MAX_SITTINGS = 500;
 export const MAX_WORDS = 300;
 export const MAX_PASSED = 400;

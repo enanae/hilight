@@ -121,6 +121,7 @@ import {
   type MessagePlace,
 } from './state';
 import { undoneMessage } from './message-words';
+import { WIDER_THAN_PHONE } from '../screen-size';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -249,7 +250,7 @@ export const reader = createReader({
 });
 
 /** Wider than this, Vocabulary is a column beside the page, and pointing at the book searches it (story W5). */
-const VOCABULARY_BESIDE_PAGE = '(min-width: 600px)';
+const VOCABULARY_BESIDE_PAGE = WIDER_THAN_PHONE;
 
 /**
  * With Vocabulary open beside the page, a right-click on a word opens no card: the list finds the word (its
