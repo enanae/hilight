@@ -1335,9 +1335,12 @@
   opacity: 0.8;
 }
 
-/* Press: the cell darkens a little under the finger. */
-.level-band-row > :is(button, label):active:not(:disabled) {
-  background-image: linear-gradient(var(--fill), var(--fill));
+/* Press: the same tint as every control under the finger (native-touch.css), over the divider too (joined-row.css). */
+.level-band-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)),
+.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):active:not(:disabled) {
+  --hover-wash: var(--surface-hover-strong);
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
   background-size: 100% 100%;
 }
 @media (hover: hover) {

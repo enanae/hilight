@@ -69,7 +69,7 @@
   min-height: var(--target-min, 44px);
   padding: 0;
   border: 0;
-  background: none;
+  background-color: transparent;
   color: var(--text);
   font: inherit;
   text-align: start;

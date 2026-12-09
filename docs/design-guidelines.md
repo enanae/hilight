@@ -30,6 +30,7 @@ Ask these of every screen. Each one links to its principle further down.
 13. Is there one thing on the screen that clearly leads, with everything else a step back? ([13](#13-one-thing-leads))
 14. How many choices does the reader face at once, and could the rarely used ones wait a step? ([14](#14-few-choices-at-a-time-in-small-groups))
 15. Does every line, box, shade, icon and text style on the screen carry information? ([15](#15-cut-visual-noise))
+16. Does every movement show where something came from, where it went, or that a touch landed, and is it over before the reader wants to act again? ([16](#16-motion-shows-what-changed))
 
 Principles 12 to 15 are about **space, tidiness and mental effort**: how much a screen asks the reader to sort out before they can use it. The [clutter count](#the-clutter-count) after them turns them into numbers an audit can check.
 
@@ -358,6 +359,39 @@ Most of the principles above aim at instant reading. That is wrong in a few plac
 
 **Style guide:** 2.4, 2.11 (designed details stay: a detail that shows care is not noise), part 4.
 
+## 16. Motion shows what changed
+
+**Where it comes from:**
+- Research on animation in interfaces: Chang and Ungar (1993) on what cartoon animation teaches interfaces; Heer and Robertson (2007) on animated transitions, which help people keep track of what changed when the motion is short and simple.
+- Tversky, Morrison and Bétrancourt (2002), *Animation: can it facilitate?*: animation helps only when it shows a change people could not follow otherwise, and is slow and simple enough to be seen. Otherwise a still picture does as well.
+- Response times (Card, Moran and Newell; Jakob Nielsen's 0.1 s limit): an answer within about a tenth of a second feels like the reader's own action.
+- Apple's Human Interface Guidelines (Motion) and Google's Material Design (easing and duration): motion is brief, has a purpose, uses a few shared speeds and curves, leaves a little faster than it arrives, and can be turned off.
+
+**What it says:**
+- Motion is a picture of a change. It answers three questions: where did this come from, where did it go, and did my touch land?
+- Motion that answers none of them costs attention and time and gives nothing back.
+- The answer to a touch must come within a tenth of a second, or the reader feels the app lagging behind their finger.
+
+**Why it matters in HiLight:** the reader's eyes belong on the book. A place that rises from the bottom and sinks back there tells the reader, without words, that it is still there below the page. A press they can see tells them the app heard them, so they do not tap twice. Everything longer or busier than that pulls their eyes off the text.
+
+**Do:**
+- **Show a press at once.** The tint is there the moment a finger lands, and fades away over a short moment when it lifts, as on an iPhone. Every control, by its role, not by a list (style guide 2.13).
+- **Keep things in their place in space.** A thing leaves the way it came. Going deeper (a word's page from the list) and coming back use the same direction both ways.
+- **Use the shared speeds and curves** (the `--dur-*` and `--ease-*` tokens). Coming in settles softly; going is a little quicker and speeds away.
+- **Follow the finger.** A drag moves with it, and on letting go carries on at its speed.
+- **Let the frame step back while reading.** When the reader scrolls down into content, tab labels may fold away to their icons to give the content room, and come back when they scroll up.
+- **Turn it all off for reduced motion.** Then everything is at once, not a slower fade.
+
+**Don't:**
+- Make the reader wait for motion to finish before the next press (style guide 2.8). A mark moves on at once.
+- Move a control the reader just pressed (style guide 2.1). Folding tab labels never happens because of a press, only because of the reader's own scroll.
+- Loop or bounce for decoration. A moving thing on the page pulls the eye away from the text every time.
+- Give the same kind of change two different speeds or directions in two places.
+
+**Check:** for each movement on the screen, say in one sentence what it tells the reader. If you can't, or if a reader would have to wait for it, take it out.
+
+**Style guide:** 2.1, 2.8, 2.13.
+
 ---
 
 ## The clutter count
@@ -438,6 +472,7 @@ Many of HiLight's rules are these principles applied. When a rule is questioned,
 | One main button per screen (part 3) | 13 |
 | Inset grouped sections (part 4, part 7) | 12 (common region) |
 | The low word panel; tall panels pulled up only when wanted (part 3) | 14 (progressive disclosure) |
+| Motion says where a thing lives; a press shows at once (2.13) | 16 (motion shows what changed), 6 (space) |
 
 ## Further reading
 
@@ -467,3 +502,8 @@ Many of HiLight's rules are these principles applied. When a rule is questioned,
 - Cowan, N. (2001). The magical number 4 in short-term memory. *Behavioral and Brain Sciences*, 24(1).
 - Carroll, J. M. (1990). *The Nurnberg Funnel: Designing Minimalist Instruction for Practical Computer Skill*.
 - Rosenholtz, R., Li, Y. and Nakano, L. (2007). Measuring visual clutter. *Journal of Vision*, 7(2).
+- Chang, B.-W. and Ungar, D. (1993). Animation: from cartoons to the user interface. *UIST '93*.
+- Heer, J. and Robertson, G. (2007). Animated transitions in statistical data graphics. *IEEE Transactions on Visualization and Computer Graphics*, 13(6).
+- Tversky, B., Morrison, J. B. and Bétrancourt, M. (2002). Animation: can it facilitate? *International Journal of Human-Computer Studies*, 57(4).
+- Card, S. K., Moran, T. P. and Newell, A. (1983). *The Psychology of Human-Computer Interaction*. Nielsen, J. (1993). *Usability Engineering*, chapter 5 (response times).
+- Apple, *Human Interface Guidelines*: Motion. Google, *Material Design 3*: Motion, easing and duration.

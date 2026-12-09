@@ -113,9 +113,19 @@
   opacity: 0.8;
 }
 
-/* Press: the cell darkens a little under the finger. */
-.joined-row > :is(button, label):active:not(:disabled) {
-  background-image: linear-gradient(var(--fill), var(--fill));
+/* Press: the cell takes the same tint as every other control under the finger (native-touch.css). It was --fill, the
+   row's own colour, so no press showed; and a cell with a divider drew the divider instead (press audit, 9 Dec). */
+.joined-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
+  --hover-wash: var(--surface-hover-strong);
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
+  background-size: 100% 100%;
+  transition-duration: 0s;
+}
+.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):active:not(:disabled),
+.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):active:not(:disabled) {
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
   background-size: 100% 100%;
 }
 @media (hover: hover) {

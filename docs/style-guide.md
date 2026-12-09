@@ -237,12 +237,13 @@ Every mockup and build is checked for these on every screen, in all three themes
 - **A screen that replaces another** (the start page and the book) fades in. Nothing slides.
 - **What the reader asked for by touching the text appears at once, where it is** (the word card), and so does the next practice card: their buttons must not move under the finger that pressed them (2.1). A drag follows the finger and, on letting go, carries on at the finger's speed (drag-motion.ts).
 - **A message fades in where it appears.** It does not travel.
+- **A press shows at once and fades when the finger lifts** (`native-touch.css`, 9 Dec). Every control, found by its role (button, link, tab, menu item, a choice's label), takes the soft ink tint `--surface-hover-strong` the moment a finger lands, with no fade in, and lets it fade over `--dur-fast` when the finger lifts, as an iPhone's buttons do. A quick tap is still seen. A chosen option takes no press tint, as it takes no hover. Controls drawn as text alone dim instead. `tools/press-audit.mjs` holds every control on the key screens of a phone and lists those that show no press.
 - **With reduced motion everything is at once.**
 - Only transform, translate and opacity move, so the book is never laid out again during motion (drag-lag rules). A new piece of motion uses the tokens, not its own numbers.
 
 **Why:** before this rule, Contents and Vocabulary slid in while Settings, Help, Practice, Sort and the Diary popped in and vanished; the book moved aside at 0.3 s while the panel beside it took 0.25 s; three page turns used three speeds and distances; one style asked for a token that did not exist. Ane (8 Dec) asked for consistent and smooth transitions between screens.
 
-**From:** Ane, 8 Dec 15:47 UTC; thread "Make screen transitions smooth and consistent" (alternatives page in project folder `transitions/`).
+**From:** Ane, 8 Dec 15:47 UTC; thread "Make screen transitions smooth and consistent" (alternatives page in project folder `transitions/`). The press: thread "Make the app's motion feel designed" (9 Dec), where a press check found 10 of 75 controls showing no press (the cells of joined rows were pressed in the row's own colour) and secondary buttons fading their press in over 0.15 s. Design guidelines, principle 16.
 
 ---
 
