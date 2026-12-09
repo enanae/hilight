@@ -125,6 +125,11 @@ export interface Definition {
    * kept apart from `text`, which is only what the word means.
    */
   labels?: string[];
+  /**
+   * Set when the line carried a label, its words known (labels) or not: Wiktionary's definition endpoint keeps a
+   * label's place but drops its words ("(archaic)", "(equestrianism)"). Absent in entries cached before it was kept.
+   */
+  qualified?: true;
   /** Set when the line names a grammatical form of another word ("plural of casa") instead of a meaning. */
   formOf?: true;
   /** With formOf: the word it is a form of ("casa"), when the line links to it. Absent in entries cached before it was kept. */
