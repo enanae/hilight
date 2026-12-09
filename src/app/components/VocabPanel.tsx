@@ -64,7 +64,7 @@ import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
 import { LevelTotal, levelTotal } from './vocab/LevelTotal';
 import type { PickOneOption } from './PickOne';
-import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
+import { markedBy, markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookStart } from '../book-words';
 import { KnownTextShare } from './vocab/KnownTextShare';
@@ -423,13 +423,19 @@ export function VocabPanel(): JSX.Element {
   const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
   const wordBook = book ?? shelfRead?.book ?? null;
   const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
-  // Words marked all at once, for each day's stack (R21 B): the app's marks still kept (page turns, the rest of a
-  // chapter, a backup), and the diary's notes of Mark the rest known on that day.
+  // Words marked all at once on a day, for its stack (R21 B): the app's marks still kept (page turns, the rest of a
+  // chapter, a backup) made that day, and the diary's notes of Mark the rest known that day. A backup that kept the
+  // day a word was marked leaves it on that day, marked as it was then.
   const bulkByDay = useMemo(() => bulkWordsByDay(sittings.value, lang), [lang, shownVersion.current.sittings]);
   const atOnce = (group: WordGroup, day: string | null): boolean => {
+    if (day === null) return false;
     const names = [group.key, ...group.words.map((w) => w.word)];
-    const bulk = day === null ? undefined : bulkByDay.get(day);
-    return names.some((name) => MARKED_HOW.some((how) => marked[how].has(name)) || !!bulk?.has(name));
+    const bulk = bulkByDay.get(day);
+    return names.some((name) => {
+      if (bulk?.has(name)) return true;
+      const app = MARKED_HOW.some((how) => marked[how].has(name)) ? markedBy(vocabulary, lang, name) : null;
+      return app !== null && dayOf(app.at) === day;
+    });
   };
   const dayLine = (day: string): string => {
     if (!book || !chapterOf) return '';
