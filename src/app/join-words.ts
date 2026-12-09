@@ -8,7 +8,7 @@ import { notes } from '../notes/notes';
 import { joinNotes, type NoteRow } from '../notes/store';
 import { phraseStore, withKeyedWords, type SavedPhrase } from '../phrases/store';
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, restoreRecord } from '../practice/store';
-import type { PracticeRecord } from '../practice/schedule';
+import { HISTORY_LENGTH, type PracticeRecord } from '../practice/schedule';
 import { readStored, writeStored } from '../storage';
 import { hasTypographicApostrophe } from '../text/apostrophes';
 import { keyVersion, spellingKeyOf } from '../text/word-key';
@@ -62,13 +62,25 @@ interface RecordMove {
   first: string;
 }
 
-/** Move practice records (under `key`) to the keys' spellings: the first spelling's record, else any other's. */
+/**
+ * One practice record for spellings joined into one word: the kept spelling's schedule (`kept`), with the answers of
+ * the others before its own, so that the word's history of answers keeps them all (the last HISTORY_LENGTH).
+ */
+export function joinedRecord(kept: PracticeRecord, others: readonly PracticeRecord[]): PracticeRecord {
+  const answers = [...others.map((record) => record.answers ?? ''), kept.answers ?? ''].join('').slice(-HISTORY_LENGTH);
+  return answers ? { ...kept, answers } : kept;
+}
+
+/** Move practice records (under `key`) to the keys' spellings: the first spelling's record, else any other's, with every spelling's answers. */
 function moveRecords(language: string, moves: readonly RecordMove[], key: string): Undo {
   const current = records(language, key);
   const before: [string, PracticeRecord | undefined][] = [];
   for (const { to, from, first } of moves) {
-    const record = [first, to, ...from].map((word) => current[word]).find(Boolean);
-    if (!record) continue;
+    const spellings = [...new Set([first, to, ...from])];
+    const found = spellings.map((word) => current[word]).filter((record): record is PracticeRecord => record !== undefined);
+    const [kept, ...others] = found;
+    if (!kept) continue;
+    const record = joinedRecord(kept, others);
     for (const word of new Set([to, ...from])) before.push([word, current[word]]);
     restoreRecord(language, to, record, key);
     for (const word of from) if (word !== to) restoreRecord(language, word, undefined, key);
