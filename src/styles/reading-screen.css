@@ -461,7 +461,8 @@
   gap: var(--space-2);
   /* As the frame (V4, Text sheet): tall enough for 縦書き standing up, the words beside it. */
   min-height: 52px;
-  padding: var(--space-1) var(--space-2);
+  /* Room at the start for the chosen cell's tick (joined-row.css). */
+  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) + 0.8rem);
   font-size: var(--text-base);
   line-height: 1.2;
 }
@@ -1328,24 +1329,17 @@
   background-repeat: no-repeat;
 }
 
-/* The chosen cell: filled with ink. */
+/* The chosen cell: raised, as every pick-one row's (joined-row.css); the tick is drawn below, beside the sample. */
 .level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
-  background-color: var(--chosen-fill);
+  background-color: var(--chosen-cell);
   background-image: none;
-  box-shadow: none;
-  color: var(--on-chosen);
+  box-shadow: var(--chosen-cell-shadow);
+  color: var(--text);
   font-weight: 700;
 }
-/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
+/* A level's mark keeps its own look on the raised cell. */
 .level-band-row > :is(button[aria-pressed='true'], .current) .level-mark {
-  background-color: var(--bg);
-  color: var(--text);
   border-radius: var(--radius-sm);
-}
-/* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
-.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
-  color: var(--on-chosen);
-  opacity: 0.8;
 }
 
 /* Press: the same tint as every control under the finger (native-touch.css), over the divider too (joined-row.css). */
@@ -1379,10 +1373,7 @@
 .level-band-row > button:focus-visible {
   outline-offset: -3px;
 }
-/* On an ink cell the ring is drawn in the page colour, which stands out against the ink as its label does. */
-.level-band-row > :is(button[aria-pressed='true'], button.active, .current):focus-visible {
-  outline-color: var(--on-chosen);
-}
+
 
 /* --- The level row: colour only (Ane, 6 Dec, "Row 3") ---
    Each level is one cell showing its look on "Aa"; the line under the row names the chosen level; pressing or
@@ -1406,25 +1397,9 @@
   font-weight: 600;
   line-height: 1;
 }
-/* The chosen level in a colour-only level row (word panel focus group, 9 Dec, 102 simulated readers: average rank 1.96,
-   34 first places; the ink fill last at 4.43): a raised cell, as an iPhone's segmented control draws its chosen part,
-   with a tick before the sample. The ink fill looked like the button to press, was the loudest thing in the panel, and
-   hid the Unknown sample, which has no tint of its own, inside it. The sample keeps its own look on the raised cell, and
-   the tick stands to its left so that the sample stays in the middle of its cell. */
-.level-band-samples .level-band-row > button[aria-pressed='true'] {
-  background-color: var(--level-chosen-cell);
-  box-shadow: var(--level-chosen-shadow);
-  color: var(--text);
-}
-.level-band-samples .level-band-row > button[aria-pressed='true'] .level-mark {
-  background-color: transparent;
-  color: var(--text);
-}
-/* Its keyboard ring is the usual one: the page colour drawn for the ink cell would not show on the raised cell. */
-.level-band-samples .level-band-row > button[aria-pressed='true']:focus-visible {
-  outline-color: var(--focus-ring);
-}
-.level-band-samples .level-band-row > button[aria-pressed='true']::before {
+/* The chosen level's tick (word panel focus group, 9 Dec): to the left of the sample, so that the sample stays in the
+   middle of its cell. */
+.level-band-row > button[aria-pressed='true']::before {
   content: '✓';
   position: absolute;
   top: 50%;
@@ -2422,7 +2397,8 @@
 }
 .word-panel-low-forms > button {
   min-height: 34px;
-  padding: 0 var(--space-4);
+  /* Room at the start for the chosen cell's tick (joined-row.css). */
+  padding: 0 var(--space-4) 0 calc(var(--space-4) + 0.6rem);
   /* Large enough that the chosen cell's bold reads at a glance (iPhone check, 6 Dec). */
   font-size: var(--text-base);
 }

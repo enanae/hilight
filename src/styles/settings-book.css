@@ -1898,7 +1898,8 @@ p.help-card-text {
   vertical-align: bottom;
 }
 .level-practice > .joined-row > button {
-  padding-inline: var(--space-1);
+  /* Room at the start for the chosen cell's tick (joined-row.css). */
+  padding-inline: calc(var(--space-1) + 0.9rem) var(--space-1);
 }
 /* The circles take their cell's colour: the page's on the chosen (ink) cell. */
 .level-practice .step-ladder-circle {

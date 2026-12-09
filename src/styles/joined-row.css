@@ -7,8 +7,10 @@
    A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
 
    Drawn as an iPhone segmented control (round "iPhone-native", locked 6 Dec, IN4 and IN9): a soft grey track with
-   no outline; the chosen cell filled with ink (--chosen-fill) with its label in the page's colour, and no tick
-   (Ane, 6 Dec: "Ink 3"; a raised white thumb was "too iPhone gimmicky"). The cell sits --track-inset inside the
+   no outline. The chosen cell is a raised cell (--chosen-cell, --chosen-cell-shadow) with a tick, its label in ink
+   (word panel focus group, 9 Dec, 102 simulated readers: raised cell with a tick 1.96, outline with a tick 2.29, the
+   ink fill of 6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it;
+   without the tick a raised cell nearly disappears at night). The cell sits --track-inset inside the
    track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
    neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
 
@@ -42,7 +44,8 @@
   /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;
-  padding: var(--space-2) var(--space-4);
+  /* Room at each side for the chosen cell's tick (below), in every cell, so that choosing never moves a label. */
+  padding: var(--space-2) calc(var(--space-4) + 0.3rem);
   border: none;
   border-radius: calc(var(--radius-track) - var(--track-inset));
   background-color: transparent;
@@ -66,6 +69,8 @@
 .joined-row.joined-column > :is(button, label) {
   align-items: flex-start;
   padding: var(--space-5) var(--space-5);
+  /* Room at the end for the chosen row's tick. */
+  padding-inline-end: calc(var(--space-5) + 1rem);
   text-align: start;
 }
 
@@ -92,28 +97,38 @@
   cursor: pointer;
 }
 
-/* The chosen cell: filled with ink, above its neighbours. */
+/* The chosen cell: raised, above its neighbours, with a tick at its start. The tick stands in the cell's own padding,
+   out of the flow, so choosing never changes a cell's width and the row stays where it is under the finger. */
 .joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
   z-index: 1;
-  background-color: var(--chosen-fill);
+  background-color: var(--chosen-cell);
   background-image: none;
-  box-shadow: none;
-  color: var(--on-chosen);
+  box-shadow: var(--chosen-cell-shadow);
+  color: var(--text);
   font-weight: 700;
 }
-/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page, with a little page
-   either side of the word, as on the level band (reading-screen.css), so that it reads as a piece of page and not as
-   text the browser selected (R21 priya-14: "Keep [Seen before]" in dark theme). */
+.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)):not(:has(.practice-source-tick))::before {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 3px;
+  transform: translateY(-50%);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+/* In a column the tick stands at the end of the row, as an iPhone list marks its chosen row. */
+.joined-row.joined-column > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)):not(:has(.practice-source-tick))::before {
+  inset-inline-start: auto;
+  inset-inline-end: var(--space-5);
+}
+/* A level's mark keeps its own look on the raised cell. */
 .joined-row > :is(button[aria-pressed='true'], .current) .level-mark {
   padding-inline: 4px;
-  background-color: var(--bg);
-  color: var(--text);
   border-radius: var(--radius-sm);
-}
-/* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
-.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint'], [class*='detail']) {
-  color: var(--on-chosen);
-  opacity: 0.8;
 }
 
 /* Press: the cell takes the same tint as every other control under the finger (native-touch.css). It was --fill, the
@@ -161,14 +176,10 @@
 
 /* A cell that cannot be picked now takes the one greyed-out look (iphone-controls.css). */
 
-/* Focus is drawn inside the cell, inside the track. On an ink cell the ring takes the page colour, which stands
-   out against the ink as its label does. */
+/* Focus is drawn inside the cell, inside the track, in the usual ring colour on the raised cell too. */
 .joined-row > button:focus-visible,
 .joined-row > label:has(> input:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: -3px;
 }
-.joined-row > :is(button[aria-pressed='true'], button.active, .current):focus-visible,
-.joined-row > label:has(> input:checked:focus-visible) {
-  outline-color: var(--on-chosen);
-}
+
