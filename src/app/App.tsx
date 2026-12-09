@@ -4,7 +4,6 @@ import { openBookFiles, reader } from './actions';
 import { opening } from './opening';
 import { openFailure } from './open-failure';
 import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
-import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
@@ -22,6 +21,8 @@ import { BeforeYouStartPage } from './sort-first';
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
+// The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
+const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup));
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'History', onClose: closeFrame } });

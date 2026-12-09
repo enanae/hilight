@@ -18,10 +18,23 @@ const CACHE = '__CACHE_NAME__';
 const PREFIX = '__CACHE_PREFIX__';
 /** Paths relative to this file. */
 const FILES = [/* __FILES__ */];
+/**
+ * Of FILES, those only some readers need (another language's analyser and word lists, other scripts' fonts, the
+ * translation engine): stored the first time the page asks for one, not at install, so that a first visit does not
+ * spend a slow line on them while the reader starts reading (felt speed, 9 Dec). At an update, those the last
+ * version had stored are stored again at install, so a reader who used one keeps it offline.
+ */
+const LATER = [/* __LATER__ */];
 
 const SCOPE = new URL('./', self.location.href);
 const PAGE = new URL('index.html', SCOPE).href;
 const STORED = new Set(FILES.map((file) => new URL(file, SCOPE).href));
+const LATER_URLS = new Set(LATER.map((file) => new URL(file, SCOPE).href));
+
+/** A file's name without its content hash: "assets/hanzi-table.js" for "assets/hanzi-table-CYrkn6NR.js". */
+function baseName(path) {
+  return path.replace(/-[\w-]{8}(\.\w+)$/, '$1');
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(storeFiles());
@@ -29,16 +42,31 @@ self.addEventListener('install', (event) => {
 
 async function storeFiles() {
   const cache = await caches.open(CACHE);
-  await Promise.all(
-    FILES.map(async (file) => {
-      const url = new URL(file, SCOPE).href;
-      // Past the HTTP cache, so that a stale copy is not stored for good.
-      const response = await fetch(url, { cache: 'reload' });
-      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-      // A browser refuses a redirected response as the answer to a navigation.
-      await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
-    }),
-  );
+  const used = await usedBefore();
+  await Promise.all(FILES.filter((file) => !LATER.includes(file) || used.has(baseName(file))).map((file) => store(cache, new URL(file, SCOPE).href)));
+}
+
+/** The base names of the files of LATER that an earlier version of the app had stored, because the page used them. */
+async function usedBefore() {
+  const used = new Set();
+  const later = new Set(LATER.map(baseName));
+  for (const name of await caches.keys().catch(() => [])) {
+    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    const old = await caches.open(name);
+    for (const request of await old.keys()) {
+      const base = baseName(new URL(request.url).href.slice(SCOPE.href.length));
+      if (later.has(base)) used.add(base);
+    }
+  }
+  return used;
+}
+
+async function store(cache, url) {
+  // Past the HTTP cache, so that a stale copy is not stored for good.
+  const response = await fetch(url, { cache: 'reload' });
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  // A browser refuses a redirected response as the answer to a navigation.
+  await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
 }
 
 self.addEventListener('message', (event) => {
@@ -77,5 +105,15 @@ async function fromCache(key, request) {
     .open(CACHE)
     .then((cache) => cache.match(key))
     .catch(() => undefined);
-  return hit ?? fetch(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  // A file of LATER the page asks for: kept from now on, for offline use.
+  if (response.ok && LATER_URLS.has(key)) {
+    const copy = response.clone();
+    void caches
+      .open(CACHE)
+      .then((cache) => cache.put(key, copy))
+      .catch(() => undefined);
+  }
+  return response;
 }
