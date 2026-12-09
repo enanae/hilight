@@ -122,6 +122,28 @@ describe('learning a joined verb from the dictionary', () => {
     expect(keys('de', 'Morgen fängt sie wieder an.')).toContain('fängt:anfangen');
   });
 
+  it('learned ahead of reading, splits the text again once for a batch of verbs, not at each one', async () => {
+    vi.useFakeTimers();
+    try {
+      const { wordSplitting } = await import('../src/app/state');
+      const before = wordSplitting.value.count;
+      lookupExact.mockImplementation(async (_language, forms) => ({ ok: true, entry: { word: forms[0]!, phonetic: '', definitions: [{ partOfSpeech: 'Verb', text: 'x' }] } }));
+      const ahead = (sentence: string, word: string, lemma: string) => {
+        const tokens = tokenize(sentence, 'de');
+        return learnParticleVerb('de', tokens, tokens.findIndex((token) => token.text === word), verbEntry(word, lemma), undefined, true);
+      };
+      expect(await ahead('Sie fängt morgen an.', 'fängt', 'fangen')).toBe('anfangen');
+      expect(await ahead('Er ruft sie heute an.', 'ruft', 'rufen')).toBe('anrufen');
+      // Known to the tokenizer at once; the page is split again only after the batch.
+      expect(keys('de', 'Er ruft sie an.')).toContain('ruft:anrufen');
+      expect(wordSplitting.value.count).toBe(before);
+      vi.advanceTimersByTime(2000);
+      expect(wordSplitting.value.count).toBe(before + 1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the plain verb when the dictionary lacks the joined one, and does not ask again', async () => {
     lookupExact.mockResolvedValue({ ok: false, reason: 'not-found' });
     expect(await learn('de', 'Er sieht das Haus an.', 'sieht', verbEntry('sieht', 'sehen'))).toBeNull();

@@ -1295,7 +1295,7 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
  * (anfangen) is looked up, and when the dictionary has it the text is split again with the verb saved under it, and
  * its panel opens on it (see keepOpenWordThrough).
  */
-function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry, signal: AbortSignal): void {
+export function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry, signal: AbortSignal, background = false): void {
   const lang = language.value;
   if (!span || !hasParticleVerbs(lang) || span.dataset.joined !== undefined) return;
   const block = blockWordsAt(span.firstChild);
@@ -1308,8 +1308,9 @@ function joinParticleVerb(span: HTMLElement | undefined, entry: DictionaryEntry,
     position += token.text.length;
     return start === word.start;
   });
-  if (index >= 0) void learnParticleVerb(lang, tokens, index, entry, signal).catch(() => null);
+  if (index >= 0) void learnParticleVerb(lang, tokens, index, entry, signal, background).catch(() => null);
 }
+
 
 /** How long Mark known may take before a message says it is working. */
 const WORKING_NOTICE_MS = 60;

@@ -15,6 +15,7 @@ import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
+import { joinParticleVerbAhead } from '../particle-ahead';
 import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
@@ -923,6 +924,7 @@ export function DefinitionPopup() {
             void reader.sectionIndex?.value;
             untracked(listener);
           }),
+        onEntry: joinParticleVerbAhead,
       }),
     [],
   );
