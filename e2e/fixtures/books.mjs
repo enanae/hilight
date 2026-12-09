@@ -249,6 +249,28 @@ function arabicPlain() {
   });
 }
 
+/**
+ * Arabic as learners' books print it (R23, Youssef): the early sentences fully vowelled, the later ones bare, so that
+ * one word meets the reader both ways (كِتَابٌ and كتاب, الوَلَدُ and الولد). One word, one level, one count.
+ */
+const ARABIC_VOWELLED = [
+  'جَلَسَ الوَلَدُ فِي الحَدِيقَةِ وَفِي يَدِهِ كِتَابٌ قَدِيمٌ.',
+  'قرأ الولد الكتاب كل مساء، وكان كتاب الجد على الطاولة.',
+];
+
+function arabicVowelled() {
+  return epub({
+    id: 'e2e-ar-vowels',
+    title: 'كتاب الجد',
+    author: 'اختبار',
+    lang: 'ar',
+    dir: 'rtl',
+    spineDir: 'rtl',
+    sections: [{ file: 'c1.xhtml', title: 'الفصل الأول', body: `<h2>الفصل الأول</h2>\n${paragraphs(ARABIC_VOWELLED)}` }],
+    toc: [{ label: 'الفصل الأول', href: 'c1.xhtml' }],
+  });
+}
+
 // ─── Chinese ─────────────────────────────────────────────────────────
 
 const CHINESE = [
@@ -515,6 +537,7 @@ export function writeBooks(dir) {
     names: names(),
     arabic: arabic(),
     arabicPlain: arabicPlain(),
+    arabicVowelled: arabicVowelled(),
     japanese: japanese(),
     japaneseChapters: japaneseChapters(),
     chinese: chinese(),
