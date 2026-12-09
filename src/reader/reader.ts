@@ -37,7 +37,7 @@ import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
-import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
+import { canAnimate, motionEase, motionMs } from '../motion';
 import { notePageTurn } from './page-turns';
 
 export interface ReaderElements {
@@ -551,7 +551,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       shown = { section, arrival };
       sectionIndex.value = index;
       render();
-      if (before !== null && Math.abs(index - before) === 1) turnChapter(index > before ? 1 : -1);
+      if (before !== null && Math.abs(index - before) === 1) turnChapter();
       readAhead(b, index, token);
       return true;
     } finally {
@@ -560,20 +560,41 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /**
-   * The next or previous chapter turns in from the side it comes from, as a page does (the one motion rule, motion.css 3):
-   * the next from the end of the line (the right, or the left in a right-to-left book and in vertical text). Only the
-   * text's transform moves: it is not laid out again, and the chapter buttons around it, one of them just pressed, stay
-   * under the finger (2.1). A jump from Contents does not turn.
+   * The next or previous chapter's title arrives (motion round 3 done wide, 9 Dec: the film title card, first for 25 of
+   * 66 readers ranking from pictures and least wanted by none; Ane found the 24 px turn it replaces too quick to
+   * notice). The chapter is there at once and readable; only its heading, the first one on screen, comes in a fifth
+   * larger and faded, and settles to its place over --dur-notice, so the eye lands on where it now is. Only the
+   * heading's transform and opacity change: nothing is laid out again, and the chapter buttons, one just pressed, stay
+   * under the finger (2.1). A jump from Contents shows the chapter at once, as before.
    */
-  function turnChapter(by: 1 | -1): void {
+  function turnChapter(): void {
     const text = mounted?.view.content;
     if (!text || !canAnimate(text) || !laidOut()) return;
-    const endSide = vertical.value || rtl.value ? -1 : 1;
-    const shift = motionToken('--turn-shift', '24px');
-    text.animate([{ transform: `translateX(calc(${by * endSide} * ${shift}))`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
-      duration: motionMs('--dur-turn'),
+    const heading = chapterHeading(text);
+    if (!heading) return;
+    const style = getComputedStyle(heading);
+    const centred = style.textAlign === 'center';
+    const rightToLeft = style.direction === 'rtl';
+    const align = style.textAlign;
+    const startSide = align === 'right' || (align === 'end' && !rightToLeft) || (align !== 'left' && align !== 'end' && rightToLeft) ? 'right' : 'left';
+    heading.style.transformOrigin = vertical.value ? 'right top' : centred ? 'center top' : `${startSide} top`;
+    heading.animate([{ transform: 'scale(1.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
+      duration: motionMs('--dur-notice'),
       easing: motionEase('--ease-arrive'),
     });
+  }
+
+  /** The chapter's own heading: the first h1 to h4 that starts within the first screen of the text, if any. */
+  function chapterHeading(text: HTMLElement): HTMLElement | null {
+    const screen = mounted?.scroller.getBoundingClientRect();
+    if (!screen) return null;
+    for (const heading of text.querySelectorAll<HTMLElement>('h1, h2, h3, h4')) {
+      const box = heading.getBoundingClientRect();
+      if (box.width + box.height === 0) continue;
+      const within = vertical.value ? box.right > screen.left : box.top < screen.bottom;
+      return within ? heading : null;
+    }
+    return null;
   }
 
   /**
