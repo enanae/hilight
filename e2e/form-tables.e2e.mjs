@@ -111,16 +111,16 @@ export async function aReloadKeepsTheLevelsOfWordsThatAreTheirOwnForm(ctx) {
   }
 }
 
-/** On Settings › Data › What leaves this device, get a download that is not on the device, or remove one that is (answering its question). */
+/** On Settings › Data › What leaves this device, download a file that is not on the device, or remove one that is (answering its question). */
 async function flip(page, name) {
   await openSettingsAt(page, 'privacy');
   const action = await page.waitFor(
     (n) => {
-      const b = window.__e2e.button(`Get ${n}`, '.modal') ?? window.__e2e.button(`Remove ${n}`, '.modal');
+      const b = window.__e2e.button(`Download ${n}`, '.modal') ?? window.__e2e.button(`Remove ${n}`, '.modal');
       b?.scrollIntoView({ block: 'center' });
       return b?.getAttribute('aria-label') ?? null;
     },
-    { message: `Get or Remove for "${name}"` },
+    { message: `Download or Remove for "${name}"` },
     name,
   );
   await page.clickButton(action, { within: '.modal' });
@@ -176,8 +176,8 @@ export async function desktopTurningTheTableOffInSettings(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '0' && window.__e2e.levelsOf('preguntaba').join() === '0', {
     message: 'the forms back to their own levels',
   });
-  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .storage-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Get')?.textContent, {
-    message: 'the row offers to get the forms again',
+  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .storage-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Download')?.textContent, {
+    message: 'the row offers to download the forms again',
   });
   assert.match(row, /Not on this (device|computer|phone|tablet)/);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-form-tables')), '{"es":"off"}');
