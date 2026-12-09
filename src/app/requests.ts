@@ -1,7 +1,7 @@
 /**
  * Requests: what HiLight asks of the reader, with a button (round A, story MA6). None shows as the app or a book opens:
  * each waits for the next chapter end, the book's own pause, and shows there as a card above Go on to …, one per
- * chapter end, the most urgent first (the storage note, then the backup reminder, then the Home Screen invite).
+ * chapter end, the most urgent first (the storage note, then the backup reminder, then where the words are kept, then the Home Screen invite).
  *
  * A request about words at risk that has waited 30 minutes of reading with no chapter end reached shows above the
  * bottom bar instead, until it is answered or put away (overdueRequest).
@@ -9,7 +9,7 @@
 import { computed, signal } from '@preact/signals';
 import type { MessagePlace } from './state';
 
-export type RequestId = 'storage' | 'backup' | 'home-screen';
+export type RequestId = 'storage' | 'backup' | 'kept-here' | 'home-screen';
 
 export interface Request {
   id: RequestId;
@@ -33,7 +33,7 @@ export interface RequestAnswerAt {
 }
 
 /** Most urgent first. */
-const ORDER: readonly RequestId[] = ['storage', 'backup', 'home-screen'];
+const ORDER: readonly RequestId[] = ['storage', 'backup', 'kept-here', 'home-screen'];
 
 /** The requests waiting, most urgent first. */
 export const waitingRequests = signal<readonly Request[]>([]);
