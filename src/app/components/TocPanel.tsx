@@ -397,18 +397,21 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
                 disabled={!location}
                 onClick={() => location && choose(key, location, label)}
               >
-                <ChapterMark id={`${id}-read`} read={read} number={numbers.get(key)} />
-                {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
-                <span class="toc-text">
-                  <bdi id={`${id}-name`} class="toc-name">
-                    {label}
-                  </bdi>
-                  {/* The app's words, not the book's: the entry's description, while its name is the chapter's alone. */}
-                  {place && (
-                    <small id={`${id}-note`} class="toc-note" lang="en">
-                      {place}
-                    </small>
-                  )}
+                {/* The number and the name stay together; where the text is large, the pages and › go under them. */}
+                <span class="toc-head">
+                  <ChapterMark id={`${id}-read`} read={read} number={numbers.get(key)} />
+                  {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
+                  <span class="toc-text">
+                    <bdi id={`${id}-name`} class="toc-name">
+                      {label}
+                    </bdi>
+                    {/* The app's words, not the book's: the entry's description, while its name is the chapter's alone. */}
+                    {place && (
+                      <small id={`${id}-note`} class="toc-note" lang="en">
+                        {place}
+                      </small>
+                    )}
+                  </span>
                 </span>
                 {pages && (
                   <small id={`${id}-pages`} class="toc-pages" lang="en" dir="ltr">

@@ -27,6 +27,7 @@
  * --fit              beside the pictures, fit.json: every place where content does not fit its space (e2e/lib/fit.mjs),
  *                     for tools/fit-report.mjs
  * --text-size        the book's text size (12 to 32), stored before the app loads
+ * --text-zoom        the phone's own larger text or the browser's text zoom, as a percentage of the root font (150, 200)
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -81,6 +82,7 @@ function parseArgs(argv) {
     else if (arg === '--styles') options.styles = true;
     else if (arg === '--fit') options.fit = true;
     else if (arg === '--text-size') options.textSize = Number(value());
+    else if (arg === '--text-zoom') options.textZoom = Number(value());
     else if (arg === '--css') options.css = readFileSync(resolve(value()), 'utf8');
     else if (arg === '--theme') {
       options.theme = value();
@@ -1768,6 +1770,10 @@ async function main() {
       // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
       if (options.textSize) {
         const source = `try { localStorage.setItem('hilight-text-size', ${JSON.stringify(String(options.textSize))}); } catch (e) {}`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
+      if (options.textZoom) {
+        const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { font-size: ${options.textZoom}% !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
       if (options.theme) {

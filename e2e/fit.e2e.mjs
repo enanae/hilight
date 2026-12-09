@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict';
 import { fitProblems } from './lib/fit.mjs';
-import { closeAll } from './lib/full-reader.mjs';
+import { closeAll, openFullReader, openPlace } from './lib/full-reader.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level). */
@@ -21,6 +21,8 @@ export const timeouts = {
   smallPhoneFits: 240_000,
   phoneFits: 240_000,
   largestTextFits: 240_000,
+  largestTextWithPhoneTextAt200Fits: 120_000,
+  largestTextWithPhoneTextAt200ContentsOfABookWithParts: 120_000,
   laptopFits: 240_000,
 };
 
@@ -133,6 +135,106 @@ export async function phoneFits(ctx) {
 
 export async function largestTextFits(ctx) {
   assert.deepEqual(await checkEverything(ctx, { width: 375, height: 812 }, { textSize: 32 }), [], 'everything fits with the largest book text');
+}
+
+/** A new page with the largest book text and the phone's own text at 200 % (the root font doubled), before the app loads. */
+async function largestTextAt200(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try { localStorage.setItem('hilight-text-size', '32'); } catch {}
+      document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { font-size: 200% !important; }'; document.head.append(s); });`,
+  });
+  return page;
+}
+
+/** Each entry of the open Contents: how wide its name is, in its own letters' size, and whether its pages lie over it. */
+const contentsRows = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('#toc-panel .toc-link')].map((link) => {
+      const name = link.querySelector('.toc-name');
+      const pages = link.querySelector('.toc-pages')?.getBoundingClientRect();
+      const n = name.getBoundingClientRect();
+      const em = parseFloat(getComputedStyle(name).fontSize);
+      const over = pages && pages.left < n.right - 1 && pages.right > n.left + 1 && pages.top < n.bottom - 1 && pages.bottom > n.top + 1;
+      return { name: name.textContent.trim(), ems: Math.round((n.width / em) * 10) / 10, over: Boolean(over) };
+    }),
+  );
+
+/**
+ * The largest book text with the phone's own text at 200 % (iPhone's Larger Text, Android's font size, a browser's text
+ * zoom: the root font doubles). Where text grows, a control's height is its least and a row of controls wraps; text is
+ * never placed at a fixed offset under another (edge paths, readers 5 to 7). The places that broke here: Contents' rows,
+ * the low word panel's buttons, Vocabulary's "when you began" under its bar, the practice steps in Settings, and the
+ * last row of a place ("‹ Settings" and Close).
+ */
+export async function largestTextWithPhoneTextAt200Fits(ctx) {
+  const page = await largestTextAt200(ctx, { width: 375, height: 812 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await settle(page, 300);
+  const found = [];
+  const look = async (label, within) => {
+    await settle(page, 400);
+    for (const p of shown(await fitProblems(page, { within }))) found.push(describe(label, p));
+  };
+
+  // The low word panel: Listen, Translate the sentence and Fix all on the screen, each round its words.
+  const word = await page.wordRect('remitente', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => document.querySelector('.hl-popup .word-panel-low-actions'), { message: 'the low word panel', timeout: 8000 });
+  await look('the low word panel', '.word-panel-low-actions');
+  const fix = await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup').getBoundingClientRect().toJSON());
+  assert.ok(fix.right <= 375 + 1, `Fix is on the screen (its right edge at ${Math.round(fix.right)})`);
+  await closeAll(page);
+
+  // Contents: each chapter's name keeps room for a word or two, and its pages never lie over it.
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents', timeout: 10_000 });
+  await look('Contents', '#toc-panel');
+  const rows = await contentsRows(page);
+  assert.ok(rows.length > 0, 'Contents lists the chapters');
+  for (const row of rows) assert.ok(row.ems >= 4 && !row.over, `"${row.name}" has room and nothing over it (${JSON.stringify(row)})`);
+  await closeAll(page);
+
+  // Vocabulary: "when you began" under the bar, above the key, not on it.
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-share'), { message: 'Vocabulary', timeout: 10_000 });
+  await look('Vocabulary', '.vt-share');
+  const share = await page.evaluate(() => {
+    const label = document.querySelector('#vocab-panel .vt-share-began-label')?.getBoundingClientRect();
+    const key = document.querySelector('#vocab-panel .vt-share-key').getBoundingClientRect();
+    return label ? { label: Math.round(label.bottom), key: Math.round(key.top) } : null;
+  });
+  if (share) assert.ok(share.label <= share.key, `"when you began" ends above the key (${JSON.stringify(share)})`);
+  await closeAll(page);
+
+  // Settings, Study: the practice steps of each level, and the last row with "‹ Settings" and Close.
+  await openSettingsAt(page, 'reading');
+  await turnSettingsTo(page, 'study');
+  await look('Settings, study', '.level-practice');
+  await page.evaluate(() => document.querySelector('.modal .modal-body').scrollTo(0, 1e6));
+  await look('Settings, study, at its end', '.level-practice');
+  await look('Settings, study', '.frame-last');
+  await closeAll(page);
+  await page.close();
+  assert.deepEqual(found, [], 'everything checked fits with the largest book text and the phone text at 200 %');
+}
+
+/**
+ * The same in a book whose chapters are in parts, on a 320 px phone: a nested entry starts further in, so where the
+ * name would be squeezed the number goes above it, and the pages and › under it. Each name keeps room for a word.
+ */
+export async function largestTextWithPhoneTextAt200ContentsOfABookWithParts(ctx) {
+  const page = await largestTextAt200(ctx, { width: 320, height: 568 });
+  // The well-used reader's backup, restored into this page, whose text was made large before the app loaded.
+  await openFullReader({ ...ctx, newPage: async () => page }, {});
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-toggle[aria-expanded="false"]').forEach((b) => b.click()));
+  await settle(page, 400);
+  const rows = await contentsRows(page);
+  assert.ok(rows.length > 10, `Contents lists the parts' chapters (${rows.length})`);
+  for (const row of rows) assert.ok(row.ems >= 3.5 && !row.over, `"${row.name}" has room and nothing over it (${JSON.stringify(row)})`);
+  await page.close();
 }
 
 export async function laptopFits(ctx) {
