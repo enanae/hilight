@@ -14,7 +14,7 @@ import { formatCount } from '../format';
 import { closeBook, openShelfBook, reader } from '../actions';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
-import { shelf, shelfOfLanguages } from '../shelf';
+import { copyNote, openOnShelf, shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
@@ -173,7 +173,10 @@ function StarterTile({ book }: { book: StarterBook }) {
 /** A book on the shelf: its cover, how far through it the reader is (as the mockup: a percentage, no bar) and its author; a tap opens it where it was left. */
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
-  const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
+  // By the shelf id the open book is kept under: two copies of one book share a title and author (R22, graham-2).
+  const kept = openOnShelf.value;
+  const isCurrent = current !== null && (kept?.book === current ? kept.id === book.id : (bookKey(current) ?? '') === book.id);
+  const note = copyNote(book, shelf.value);
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
   // page and the bottom bar agree.
@@ -202,6 +205,7 @@ function ShelfTile({ book }: { book: ShelfBook }) {
         <small class="shelf-tile-text">
           {how}
           {book.author && (how ? ` · ${book.author}` : book.author)}
+          {note && <span class="shelf-tile-copy">{note}</span>}
         </small>
       </button>
     </li>

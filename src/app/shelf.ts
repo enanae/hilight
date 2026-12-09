@@ -87,3 +87,16 @@ export function shelfStrip(book: ShelfBook): Strip | null {
   const finished = shelfFinished(book);
   return { chapters: chapters.length, read: new Set(chapters.flatMap((key, i) => (finished || done.has(key) ? [i] : []))), lit: null };
 }
+
+/**
+ * What tells a shelf book apart from another copy with the same title and author (R22, graham-2: two editions of one
+ * novel were two identical rows): its file's name when the names differ, else the day it was added; null when no other
+ * copy shares its title.
+ */
+export function copyNote(book: ShelfBook, all: readonly ShelfBook[]): string | null {
+  const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+  const others = all.filter((other) => other.id !== book.id && same(other.title, book.title) && same(other.author, book.author));
+  if (others.length === 0) return null;
+  if (others.every((other) => other.name !== book.name)) return book.name.replace(/\.epub$/i, '');
+  return book.firstOpenedAt === undefined ? null : `Added ${new Date(book.firstOpenedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+}

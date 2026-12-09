@@ -844,3 +844,11 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 .start-welcome > * + * {
   margin-top: var(--space-5);
 }
+
+/* A copy of a book with the same title as another (R22, graham-2): its file's name, on its own line, cut if long. */
+.start-book-copy {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

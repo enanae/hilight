@@ -237,25 +237,32 @@ function mergeBookLanguages(value: unknown): void {
   writeStored(BOOK_LANGUAGES_KEY, JSON.stringify(merged.slice(0, BOOK_LANGUAGES_MAX)));
 }
 
-/** The entries isBookPosition accepts; the first entry for a book counts. */
+/** A place's book and edition: two editions of one book keep a place each (R22, graham-1). */
+const placeOf = (e: BookPosition): string => `${e.book}\u0000${e.edition ?? ''}`;
+
+/** The entries isBookPosition accepts; the first entry for a book's edition counts. */
 function cleanBookPositions(value: unknown): BookPosition[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const seen = new Set<string>();
   const entries = value
     .filter(isBookPosition)
-    .filter((e) => !seen.has(e.book) && seen.add(e.book))
-    .map((e) => ({ book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction }))
+    .filter((e) => !seen.has(placeOf(e)) && seen.add(placeOf(e)))
+    .map((e) => {
+      const entry: BookPosition = { book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction };
+      for (const field of ['textOffset', 'edition', 'sentence', 'chapter'] as const) if (e[field] !== undefined) Object.assign(entry, { [field]: e[field] });
+      return entry;
+    })
     .slice(0, BOOK_POSITIONS_MAX);
   return entries.length > 0 ? entries : undefined;
 }
 
-/** As mergeBookLanguages: a restored place replaces this device's for the same book, and other books keep theirs. */
+/** As mergeBookLanguages: a restored place replaces this device's for the same book and edition, and other books keep theirs. */
 function mergeBookPositions(value: unknown): void {
-  const restored = new Map((value as BookPosition[]).map((e) => [e.book, e]));
+  const restored = new Map((value as BookPosition[]).map((e) => [placeOf(e), e]));
   const stored = cleanBookPositions(readJson(BOOK_POSITIONS_KEY)) ?? [];
-  const merged = stored.map((e) => restored.get(e.book) ?? e);
-  const known = new Set(stored.map((e) => e.book));
-  for (const [book, e] of restored) if (!known.has(book)) merged.push(e);
+  const merged = stored.map((e) => restored.get(placeOf(e)) ?? e);
+  const known = new Set(stored.map(placeOf));
+  for (const [place, e] of restored) if (!known.has(place)) merged.push(e);
   writeStored(BOOK_POSITIONS_KEY, JSON.stringify(merged.slice(0, BOOK_POSITIONS_MAX)));
 }
 

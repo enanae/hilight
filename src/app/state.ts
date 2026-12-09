@@ -446,7 +446,19 @@ export interface ReadingPosition {
 
 export interface BookPosition extends ReadingPosition {
   book: string;
+  /**
+   * The edition the place is in (editions.ts, editionOf): two files of one book with the same title and author keep a
+   * place each (R22, graham-1). Absent for places kept before editions were told apart.
+   */
+  edition?: string;
+  /** The text at the place, from its first word on (editions.ts, placeText): it finds the place in another edition. */
+  sentence?: string;
+  /** The chapter the place is in, as Contents names it. */
+  chapter?: string;
 }
+
+/** What a place keeps besides where it is: its edition, its text and its chapter. */
+export type PlaceAnchor = Pick<BookPosition, 'edition' | 'sentence' | 'chapter'>;
 
 /** A book key, a whole section index of 0 or more and a fraction from 0 to 1 (and, when there is one, a whole text offset of 0 or more). */
 export function isBookPosition(value: unknown): value is BookPosition {
@@ -460,7 +472,10 @@ export function isBookPosition(value: unknown): value is BookPosition {
     typeof e.scrollFraction === 'number' &&
     e.scrollFraction >= 0 &&
     e.scrollFraction <= 1 &&
-    (e.textOffset === undefined || (Number.isSafeInteger(e.textOffset) && (e.textOffset as number) >= 0))
+    (e.textOffset === undefined || (Number.isSafeInteger(e.textOffset) && (e.textOffset as number) >= 0)) &&
+    (e.edition === undefined || typeof e.edition === 'string') &&
+    (e.sentence === undefined || typeof e.sentence === 'string') &&
+    (e.chapter === undefined || typeof e.chapter === 'string')
   );
 }
 
@@ -474,20 +489,41 @@ function storedBookPositions(): BookPosition[] {
   }
 }
 
-/** Where the reader left a book (see bookKey), or null. */
-export function rememberedPosition(key: string): ReadingPosition | null {
-  const entry = storedBookPositions().find((e) => e.book === key);
+/**
+ * Where the reader left a book (see bookKey), or null: in the edition given, or the place kept before editions were
+ * told apart when none is given.
+ */
+export function rememberedPosition(key: string, edition?: string): ReadingPosition | null {
+  const entry = storedBookPositions().find((e) => e.book === key && e.edition === edition);
   if (!entry) return null;
   const { sectionIndex, scrollFraction, textOffset } = entry;
   return textOffset === undefined ? { sectionIndex, scrollFraction } : { sectionIndex, scrollFraction, textOffset };
 }
 
-/** Remember where a book was left; the books read longest ago beyond 200 are dropped. */
-export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset }: ReadingPosition): void {
-  const rest = storedBookPositions().filter((e) => e.book !== key);
+/** Every place kept for a book's key, in every edition, most recently read first. */
+export function positionsOf(key: string): BookPosition[] {
+  return storedBookPositions().filter((e) => e.book === key);
+}
+
+/**
+ * Remember where a book was left, in its edition (anchor.edition; another edition's place stays as it is); the books
+ * read longest ago beyond 200 are dropped. A place given without its text keeps the text kept for it, when it is the
+ * same place (a look that left the place as it was, R21 graham-7).
+ */
+export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset }: ReadingPosition, anchor: PlaceAnchor = {}): void {
+  const stored = storedBookPositions();
+  const edition = anchor.edition;
+  const before = stored.find((e) => e.book === key && e.edition === edition);
+  const rest = stored.filter((e) => e !== before);
   // Clamped here, as a stored fraction outside 0 to 1 is dropped when read.
   const entry: BookPosition = { book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) };
   if (textOffset !== undefined) entry.textOffset = textOffset;
+  if (edition !== undefined) entry.edition = edition;
+  const samePlace = before !== undefined && before.sectionIndex === sectionIndex && before.textOffset === textOffset;
+  const sentence = anchor.sentence ?? (samePlace ? before.sentence : undefined);
+  const chapter = anchor.chapter ?? (samePlace ? before.chapter : undefined);
+  if (sentence) entry.sentence = sentence;
+  if (chapter) entry.chapter = chapter;
   const entries = [entry, ...rest].slice(0, BOOK_POSITIONS_MAX);
   // Not kept when there is no space: the book opens at its start next time.
   writeStored(BOOK_POSITIONS_KEY, JSON.stringify(entries));
