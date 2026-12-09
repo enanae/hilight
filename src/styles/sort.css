@@ -82,7 +82,7 @@
   color: var(--text);
 }
 .sort-sources {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
 }
 .sort-sources button {
   flex-direction: column;
@@ -92,6 +92,8 @@
   text-align: start;
 }
 .sort-source-detail {
+  margin: 0 0 14px;
+  padding-inline: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--text-muted);
@@ -586,6 +588,30 @@ button.sort-list-row:focus-visible {
 .sort-lap .sort-card.under,
 .sort-lap .sort-swipe-label {
   display: none;
+}
+/* The card's room (SortPass): every word of the sort laid out unseen in the card's place, so the stack is as tall as
+   the tallest word's card and the answers under it stay where they are from word to word. */
+.sort-room {
+  display: none;
+}
+.sort-lap .sort-pass .sort-stack {
+  display: grid;
+}
+.sort-lap .sort-pass .sort-stack > .sort-card,
+.sort-lap .sort-room {
+  grid-area: 1 / 1;
+}
+.sort-lap .sort-room {
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sort-lap .sort-room > .sort-card {
+  grid-area: 1 / 1;
+}
+/* The card itself fills the room, the white of the card as tall as the tallest one. */
+.sort-lap .sort-pass .sort-stack > .sort-card:not(.under) {
+  align-self: start;
 }
 .sort-lap .level-band,
 .sort-lap .sort-outside {

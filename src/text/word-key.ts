@@ -14,7 +14,11 @@
  * The search fold writes ß as ss, so typing either spelling finds both.
  *
  * The spelling key (spellingKeyOf) is the key without the lower case: for words that may be dictionary forms, which
- * keep their capital (German Haus), as when saved words are joined or a backup is read.
+ * keep their capital (a Spanish name's dictionary form), as when saved words are joined or a backup is read. Not so in
+ * the languages that write every noun with a capital (German, Luxembourgish): there the dictionary form of a noun
+ * differs from the word met only by its capital (Büffel for büffel, Löwe for Löwen's löwe), and a capital kept made
+ * two saved words of one (R21, daniel-3: "Büffel" and "büffel", both practised and counted). Their spelling key is
+ * the key, lower case, as every word met in the text is saved (src/dictionary/casing.ts: Haar is saved as haar).
  *
  * Russian: the stress marks of learners' texts (молоко́) are left out, as running text and Wiktionary's page names do.
  *
@@ -26,6 +30,7 @@
  * saved words are then joined once (src/app/join-words.ts).
  *   1: apostrophes (7 Dec 2026).
  *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
+ *   3: German and Luxembourgish dictionary forms in lower case (9 Dec 2026): Büffel and büffel are one word.
  */
 import { straightApostrophes } from './apostrophes';
 import { ARABIC_MARKS } from './arabic-marks';
@@ -54,8 +59,16 @@ const RULES: Readonly<Record<string, KeyRule>> = {
   ru: { marks: RUSSIAN_STRESS },
 };
 
-/** The version of each language's key rule (see above); every language has had both changes. */
+/** The version of each language's key rule (see above); every language has had the first two changes. */
 const KEY_VERSION = 2;
+
+/** Languages that write every noun with a capital: a noun's dictionary form is saved in lower case, as its key. */
+const CAPITALISED_NOUNS = new Set(['de', 'lb']);
+
+/** Whether the language writes every noun with a capital (German, Luxembourgish). */
+export function capitalisesNouns(language: string): boolean {
+  return CAPITALISED_NOUNS.has(primaryLanguage(language));
+}
 
 /**
  * Latin letters that have no accent to take off, being letters of their own in Unicode, written as a reader without
@@ -71,8 +84,8 @@ export function primaryLanguage(language: string): string {
 const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};
 
 /** The version of the language's key rule: saved words are joined again when it goes up. */
-export function keyVersion(_language: string): number {
-  return KEY_VERSION;
+export function keyVersion(language: string): number {
+  return capitalisesNouns(language) ? 3 : KEY_VERSION;
 }
 
 const letterPatterns = new Map<Readonly<Record<string, string>>, RegExp>();
@@ -99,6 +112,7 @@ function withoutKeyMarks(text: string, language: string): string {
 
 /** The word's spelling as its key writes it, case kept (see above): NFC, apostrophes, the language's marks. */
 export function spellingKeyOf(word: string, language: string): string {
+  if (capitalisesNouns(language)) return wordKeyOf(word, language);
   return withoutKeyMarks(straightApostrophes(word.normalize('NFC').trim()), language);
 }
 

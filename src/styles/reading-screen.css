@@ -374,15 +374,17 @@
 }
 
 @media (hover: hover) {
-  .desk-place:hover {
-    background: var(--surface-hover-strong);
-  }
   .shelf-tile:hover .book-cover {
     background: var(--surface-hover-strong);
   }
   .footline-row:hover .footline-end,
   .running-head-title:hover {
     color: var(--text);
+  }
+  /* Close, drawn as a small button at the bar's end, takes the wash as every button does (hover.css). */
+  .footline-row:hover .footline-close {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
 
@@ -1165,7 +1167,24 @@
 }
 /* A name or a grammar word has no level: its row keeps its room, empty. */
 .word-panel-levels-none {
+  position: relative;
   visibility: hidden;
+}
+/* A name or a grammar word takes no level: one line says so where the row would be, so the panel keeps its height
+   and shows no empty gap (word panel check, 8 Dec: を and の left a blank block). */
+.word-panel-no-level {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--panel-gutter, 16px);
+  visibility: visible;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted);
 }
 
 /* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
@@ -1235,6 +1254,12 @@
      "Ignore" touched both edges of its cell. */
   min-width: max-content;
   padding-inline: 6px;
+}
+/* Where its key shows (a mouse), "Ignore" starts after the I in its corner, not under it (R21 inspect-12). */
+@media (hover: hover) and (pointer: fine) {
+  .level-band-row > .level-band-ignore:has(> .level-band-key) {
+    padding-inline-start: 14px;
+  }
 }
 .level-band-row > .level-band-ignore:only-child {
   flex: 1 1 0;
@@ -1325,6 +1350,11 @@
   .level-band-row > :is(button, label):hover:not(:disabled) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-size: 100% 100%;
+  }  /* Under the pointer the wash takes the place of the cell's divider (joined-row.css). */
+  .level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
     background-size: 100% 100%;
   }
 }
@@ -1431,7 +1461,7 @@
   padding: 0;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  background: var(--control);
+  background-color: var(--control);
   color: var(--text);
   cursor: pointer;
 }
@@ -1801,6 +1831,20 @@
 .word-panel-low:has(rt) {
   padding-top: 8px;
 }
+/* One height for every word (word panel check, 8 Dec: the top edge jumped by up to 26 px between words). The line
+   always keeps room for a reading over the word and a definition on two lines, the tallest it can be, so a short
+   definition or a word with no reading leaves the panel where it was: a button's height and one more line of the
+   definition (44 px + 26 px at the usual text size), growing with the text size. */
+.word-panel-low-sheet .word-panel-low-line {
+  min-height: calc(var(--target-min) + 1.3 * var(--text-lg) + 4px);
+}
+.word-panel-low-sheet .word-panel-low:has(rt) {
+  padding-top: 0;
+}
+/* While Translate the sentence works, its progress is inside the button (LowLine.tsx): nothing is drawn above the row. */
+.word-panel-low-translation:not(:has(.phrase-translation > *)) {
+  display: none;
+}
 /* The definition takes up to two lines, then ends with three dots (WP5): the sheet grows upwards for it. */
 .word-panel-low-sheet .word-panel-low-row {
   flex-wrap: wrap;
@@ -1810,7 +1854,9 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  flex: 1 1 12rem;
+  /* Beside the word while the two leave the definition about 8rem; under it only for a long word. At 12rem a word of
+     ten letters ("Schwester") sent a one-word definition to a line of its own on a 375 px phone. */
+  flex: 1 1 8rem;
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1855,18 +1901,58 @@
   flex-wrap: wrap;
 }
 .word-panel-low-actions-wrap {
-  flex: 1 0 100%;
+  flex: 1 1 100%;
+  min-width: 0;
   cursor: auto;
 }
+/* The row never reaches past the panel's edge (word panel check, 8 Dec: at 320 px with a larger text size it was 5 px
+   too wide and the panel cut it off). Listen and Fix keep their size; the widest button's words go on two lines
+   instead, inside the same 36 px. */
 .word-panel-low-actions {
   display: flex;
   gap: 8px;
   padding: 6px 0 4px;
-  white-space: nowrap;
 }
 .word-panel-low-actions > .panel-button {
+  flex: 0 1 auto;
+  min-width: 0;
   min-height: 36px;
   padding: 0 14px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.word-panel-low-actions > .panel-button:not(.word-panel-low-listen):not(.word-panel-low-fix) {
+  white-space: normal;
+}
+.word-panel-low-actions > .word-panel-low-listen,
+.word-panel-low-actions > .word-panel-low-fix {
+  flex: none;
+}
+/* Translate the sentence while it works: the download fills it from its start (--done), and translating, which has no
+   measure, is a soft band that moves across it. Nothing else in the panel moves. */
+.word-panel-low-actions > .word-panel-low-working {
+  background-image: linear-gradient(90deg, color-mix(in srgb, currentColor 18%, transparent) 0 var(--done, 0%), transparent var(--done, 0%));
+}
+.word-panel-low-actions > .word-panel-low-working:not([style*='--done']) {
+  background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, currentColor 18%, transparent) 50%, transparent 100%);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: translate-working 1.2s linear infinite;
+}
+@keyframes translate-working {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-panel-low-actions > .word-panel-low-working:not([style*='--done']) {
+    animation: none;
+    background-size: 100% 100%;
+  }
 }
 .word-panel-low-actions > .word-panel-low-listen {
   width: 40px;
@@ -2579,8 +2665,10 @@ body:has(.message-line) .vertical-foot {
   padding: 6px;
   background: var(--paper);
 }
-.desk.tools-menu > .desk-place {
-  background: var(--layer-card);
+/* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
+   hover wash (hover.css), laid as a background image over it, does too. */
+:where(.desk.tools-menu) > .desk-place {
+  background-color: var(--layer-card);
 }
 .desk.tools-menu > .tools-menu-gap {
   height: 6px;

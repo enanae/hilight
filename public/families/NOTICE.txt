@@ -29,3 +29,15 @@ Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its ope
 (https://ordbokene.no/eng/about/open-data): for each compound, its first and last part were read from the
 article and the compound was added to the family of each part of at least three letters. The data is openly available for any
 use under the terms given there.
+
+Chinese (zh.json.gz) and Japanese (ja.json.gz) hold character families instead (story WF6): for each
+character, the words of two to four characters written with it, each with its first meaning cut short and
+its reading (Chinese pinyin from Wiktionary's Standard Mandarin pronunciation, Japanese kana from the entry's
+ruby), and the reading of each character in that word; and for each character the meaning from its
+Wiktionary entry that the most of its family's definitions share a word with, kept only when enough of them
+do. Chinese words are kept in both Traditional and Simplified spelling (the Simplified spelling from the
+entry, else character by character from the CC-CEDICT table the app already ships), each marked with its
+script where the two differ. Only common words were kept, in the order of how often they are used: for
+Chinese by the word counts in words/zh.txt.gz (see its own notice); for Japanese by the word list of
+wordfreq (Robyn Speer, https://github.com/rspeer/wordfreq, data CC BY-SA 4.0), of which only the order of
+the words was used; neither list is part of these files. Built by tools/build-character-families.mjs.

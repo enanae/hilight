@@ -15,6 +15,12 @@ export interface ListInput {
   levelOf(row: WordGroup): Level;
   /** Whether a row is found by the text typed (its words or forms, or its note); every row when nothing is typed. */
   matchesText(row: WordGroup): boolean;
+  /**
+   * How closely a row's own spelling matches the text typed: 0 the same word, 1 starts with it, 2 holds it; undefined
+   * when it does not (a row found by its note or a sentence) or nothing is typed. The rows found by their spelling
+   * come first, closest first (R21: a search for a word listed other words met in its sentences above the word itself).
+   */
+  spellingRank?(row: WordGroup): number | undefined;
   /** The words of the book's sentences that hold the text typed (story VT5); null when nothing is typed or no book is open. */
   sentenceWords: ReadonlySet<string> | null;
   /** The level picked in the level row, or all. */
@@ -41,9 +47,11 @@ export interface ListInput {
 }
 
 export interface ListView {
-  /** The rows listed, in order. */
+  /** The rows listed, in order: the ones found by their spelling (lead) first. */
   rows: WordGroup[];
-  /** With Recent, the rows by day; null otherwise. */
+  /** The rows found by their own spelling, closest first, then A to Z; listed before the others in any order. */
+  lead: WordGroup[];
+  /** With Recent, the rows after the lead, by day; null otherwise. */
   days: DayPart<WordGroup>[] | null;
   /** The rows each level would list (the search applied, the level picked not). */
   counts: Map<Level, number>;
@@ -77,13 +85,20 @@ export function listView(input: ListInput): ListView {
     unmarked = before - shown.length;
   }
   const collator = input.collator ?? new Intl.Collator();
-  if (input.order === 'recent') {
-    const byName = (a: WordGroup, b: WordGroup) => collator.compare(a.key, b.key);
-    const days = byDay(shown, input.dateOf).flatMap((part) => (part.day === null ? undatedParts(part, input, byName) : [part]));
-    return { rows: days.flatMap((part) => part.items), days, counts, bySentence, unmarked };
+  const byName = (a: WordGroup, b: WordGroup) => collator.compare(a.key, b.key);
+  const ranks = new Map<WordGroup, number>();
+  for (const row of shown) {
+    const rank = input.spellingRank?.(row);
+    if (rank !== undefined) ranks.set(row, rank);
   }
-  const rows = [...shown].sort(input.order === 'frequent' ? (a, b) => input.countFrom(b) - input.countFrom(a) || collator.compare(a.key, b.key) : (a, b) => collator.compare(a.key, b.key));
-  return { rows, days: null, counts, bySentence, unmarked };
+  const lead = shown.filter((row) => ranks.has(row)).sort((a, b) => ranks.get(a)! - ranks.get(b)! || byName(a, b));
+  const rest = ranks.size === 0 ? shown : shown.filter((row) => !ranks.has(row));
+  if (input.order === 'recent') {
+    const days = byDay(rest, input.dateOf).flatMap((part) => (part.day === null ? undatedParts(part, input, byName) : [part]));
+    return { rows: [...lead, ...days.flatMap((part) => part.items)], lead, days, counts, bySentence, unmarked };
+  }
+  const rows = [...rest].sort(input.order === 'frequent' ? (a, b) => input.countFrom(b) - input.countFrom(a) || byName(a, b) : byName);
+  return { rows: [...lead, ...rows], lead, days: null, counts, bySentence, unmarked };
 }
 
 /** A row never marked: Unknown, with no date its level was set. */

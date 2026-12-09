@@ -517,12 +517,17 @@ function storedTextLengths(): BookTextLengths[] {
   }
 }
 
+/** The kept section lengths of the book kept under this key (bookKey), or null; a list for another edition (another section count) is ignored. */
+export function textLengthsOf(key: string, sectionCount: number | undefined): number[] | null {
+  const entry = storedTextLengths().find((e) => e.book === key);
+  return entry && entry.lengths.length === sectionCount ? entry.lengths : null;
+}
+
 /** The reader's store for section lengths (see TextLengthStore): per book, up to 200 books. */
 export const textLengthStore: TextLengthStore = {
   load(book) {
     const key = bookKey(book);
-    const entry = key === null ? undefined : storedTextLengths().find((e) => e.book === key);
-    return entry && entry.lengths.length === book.sectionCount ? entry.lengths : null;
+    return key === null ? null : textLengthsOf(key, book.sectionCount);
   },
   save(book, lengths) {
     const key = bookKey(book);
@@ -641,6 +646,8 @@ export interface DefinitionPopup {
   word: string;
   /** Where this word's definition was opened the time before, when that was another sentence. */
   lastSeen?: Encounter;
+  /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
+  movedOn?: boolean;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -682,8 +689,10 @@ export const definition = signal<DefinitionPopup | null>(null);
  */
 export const lastLooked = signal<{ language: string; word: string } | null>(null);
 effect(() => {
-  const word = definition.value?.word;
-  if (word) lastLooked.value = { language: language.peek(), word };
+  const shown = definition.value;
+  // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
+  // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
+  if (shown?.word && !shown.movedOn) lastLooked.value = { language: language.peek(), word: shown.word };
 });
 
 /**

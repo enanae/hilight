@@ -887,10 +887,10 @@ Confirming a name in Settings, `Find names in this book` (`corrections.ts:371`, 
 - Known problems: none.
 
 #### `vocab.search`
-- Text: placeholder `Search words…`; screen-reader name `Search words`
-- Where: `VocabPanel.tsx:291-292`.
+- Text: placeholder `Search the book’s words` with a book open (it looks through every word of the book, the ones never marked too; no count, which read as the saved words and does not fit a phone), `Search 1,335 words` without one (the saved words), `Search Learning words` with one level shown; screen-reader name `Search words`
+- Where: `VocabPanel.tsx`, `searchHint`.
 - When: Panel open.
-- Job: Filters the list to words that contain what is typed.
+- Job: Filters the list to words that contain what is typed. A number is only what the search looks through, never read as the saved words (R21: "Search 7,745 words" beside 3,940 saved).
 - Limits: Placeholder in a full-width field.
 - Belongs with: `vocab.empty-query`.
 - Known problems: none.

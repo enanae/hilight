@@ -244,7 +244,9 @@ function noteSeenOpen(place: string): void {
 /** Whether the chapter end has anything to show under "See what you marked". */
 function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
   const book = reader.book.peek();
-  if (sittingNow() || unmarked > 0 || requestForChapterEnd.value) return true;
+  const sitting = sittingNow();
+  // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
+  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
   if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
   if (markedHere.value?.section === section) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_ITEMS;
@@ -309,7 +311,8 @@ function keepAt(element: HTMLElement, top: number): void {
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
-  const n = sitting.words.length;
+  const n = markedWords(sitting).length;
+  if (n === 0) return null;
   return (
     <p class="hl-end-sub">
       <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
@@ -337,8 +340,11 @@ function inFullHere(sitting: Sitting, section: number): boolean {
   return first === undefined || first === section;
 }
 
-/** Call `seen` once the element comes into view (a chapter end is drawn under the text before it is reached). */
-function useSeen(seen: () => void): { current: HTMLDivElement | null } {
+/**
+ * Call `seen` once the element comes into view (a chapter end is drawn under the text before it is reached). `shown`:
+ * whether the element is drawn now, for one that appears later (watched from then on).
+ */
+function useSeen(seen: () => void, shown = true): { current: HTMLDivElement | null } {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = element.current;
@@ -350,23 +356,25 @@ function useSeen(seen: () => void): { current: HTMLDivElement | null } {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [shown]);
   return element;
 }
 
 /**
  * "This reading session" (stories RD5 and MA10), on top of the chapter end, at the first chapter end of a reading
- * session: where it began, when, and the words looked up or marked in it, each answering as in the book; Open in the
- * diary, and Undo the marks from this reading session. Left out when the reading session has no words yet, and at its
+ * session: where it began, when, and the words marked in it, each answering as in the book; Open in the
+ * diary, and Undo the marks from this reading session. Left out when the reading session has no marked words yet, and at its
  * later chapter ends, which show ThisSittingLine.
  */
 function ThisSitting({ section }: { section: number }): JSX.Element | null {
   const sitting = sittingNow();
+  const n = sitting ? markedWords(sitting).length : 0;
   const seen = useSeen(() => {
     if (sitting && !shownInFull.has(sitting.id)) shownInFull.set(sitting.id, section);
-  });
+  }, n > 0);
   if (!sitting || !inFullHere(sitting, section)) return null;
-  const n = sitting.words.length;
+  // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
+  if (n === 0) return null;
   const { rows, known } = splitKnown(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
@@ -415,8 +423,19 @@ function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
   const config = levels.value;
   const rows: string[] = [];
   const known: string[] = [];
-  for (const { word } of sitting.words) (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  for (const word of markedWords(sitting)) {
+    (displayLevel(config, vocabulary.level(sitting.language, word)) === KNOWN ? known : rows).push(word);
+  }
   return { rows, known };
+}
+
+/**
+ * The words marked in the sitting, each once: those whose level it changed, not those only looked up. A word marked before its dictionary form was known (schwester, later
+ * Schwester) is one word, listed under the form that holds its level now (word panel check, 8 Dec: German nouns were
+ * listed and counted twice).
+ */
+function markedWords(sitting: Sitting): string[] {
+  return [...new Set(marksOf(sitting).map(({ word }) => vocabulary.levelWord(sitting.language, word)))];
 }
 
 /**

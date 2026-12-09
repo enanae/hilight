@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FAMILY_LANGUAGES, familyOf, forgetFamilies, lettersFamily, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
 import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
-import { ARABIC, KOREAN, SPANISH } from './family-fixtures';
+import { ARABIC, CHINESE, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
+import { setChineseScript } from '../src/text/chinese-script';
 
 describe('a word\'s family, built from a root', () => {
   it('is the root and the words built from it, around the word', () => {
@@ -100,7 +101,7 @@ describe('the family files', () => {
     expect(second).toBe(first);
     expect(fetchFile).toHaveBeenCalledTimes(1);
     expect(fetchFile.mock.calls[0]![0]).toMatch(/families\/es\.json\.gz$/);
-    expect(await loadFamilies('ja', fetchFile)).toBeNull();
+    expect(await loadFamilies('th', fetchFile)).toBeNull();
   });
 
   it('are fetched again after a failure', async () => {
@@ -175,5 +176,60 @@ describe("an Arabic word's family, the words of its root (WF4)", () => {
 
   it('is none for a word without a root', () => {
     expect(familyOf(ARABIC, 'في')).toBeNull();
+  });
+});
+
+describe('a Chinese or Japanese word\'s family, the words written with one of its characters (WF6)', () => {
+  it('is the words with its first character that has a family, or the one asked for', () => {
+    const family = familyOf(JAPANESE, '学校')!;
+    expect(family.kind).toBe('characters');
+    expect(family.key).toBe('学');
+    expect(family.relatives.map((r) => r.word)).toEqual(['大学', '学ぶ']);
+    expect(family.shared).toBe('学');
+    expect(family.about.meaning).toBe('learning');
+    expect(familyOf(JAPANESE, '学校', '校')!.relatives.map((r) => r.word)).toEqual(['高校']);
+    expect(syllablesOf(JAPANESE, '学校')).toEqual(['学', '校']);
+    expect(syllableFacts(JAPANESE, '校')).toEqual({ sound: '校', hanja: '校', meaning: undefined });
+  });
+
+  it('works for a word written with kana too, and for a word the file does not have', () => {
+    expect(familyOf(JAPANESE, '食べる')!.relatives.map((r) => r.word)).toEqual(['食事']);
+    // A single character is the family of the words written with it.
+    expect(familyOf(JAPANESE, '食')!.relatives.map((r) => r.word)).toEqual(['食べる', '食事']);
+    expect(familyOf(JAPANESE, 'すし')).toBeNull();
+  });
+
+  it("shows a Chinese family in the script the reader saves words in", () => {
+    setChineseScript('simplified');
+    expect(familyOf(CHINESE, '学校', '校')!.relatives.map((r) => r.word)).toEqual(['校长', '高校']);
+    setChineseScript('traditional');
+    expect(familyOf(CHINESE, '學校', '校')!.relatives.map((r) => r.word)).toEqual(['校長', '高校']);
+    expect(familyOf(CHINESE, '學校')!.relatives.map((r) => r.word)).toEqual(['大學', '學生']);
+  });
+
+  it('says how a word is built: each character with its reading in the word, and its meaning where one fits', () => {
+    expect(howBuilt(JAPANESE, '学校')).toEqual([
+      { part: '学', reading: 'がっ', meaning: 'learning' },
+      { part: '校', reading: 'こう', meaning: undefined },
+    ]);
+    expect(howBuilt(JAPANESE, '食べる')).toEqual([]);
+  });
+});
+
+describe('the Chinese and Japanese family files', () => {
+  it('give real words their families, readings and only fitting meanings', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+    const { gunzipSync } = await vi.importActual<{ gunzipSync(data: Uint8Array): { toString(encoding: string): string } }>('node:zlib');
+    const read = (language: string) => JSON.parse(gunzipSync(readFileSync(`public/families/${language}.json.gz`)).toString('utf8'));
+    const ja = read('ja');
+    expect(ja.kind).toBe('characters');
+    expect(ja.characters['校']).toContain('学校');
+    expect(ja.words['学校']).toMatchObject({ r: 'がっこう', c: ['がっ', 'こう'] });
+    // 館 is "hotel" first in the dictionary, but its words are library, museum and embassy.
+    expect(ja.meanings['館'] ?? '').not.toMatch(/hotel/);
+    const zh = read('zh');
+    expect(zh.words['學校']).toMatchObject({ r: 'xuéxiào', c: ['xué', 'xiào'], x: 't' });
+    expect(zh.words['学校']).toMatchObject({ x: 's' });
+    expect(zh.characters['學']).toContain('大學');
   });
 });

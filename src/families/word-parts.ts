@@ -14,7 +14,7 @@
  * A Sino-Korean word gets the syllable it shares with another word, with that word's definition (미술관: 관, as in
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
-import { familyOf, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { familyOf, hanCharacters, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -222,6 +222,7 @@ export interface PartChoice {
  * screen): a split word's parts, or a Sino-Korean word's syllables. Null for a word with fewer than two.
  */
 export function familyParts(data: FamilyData, word: string, showHanja: boolean, language = '', has: (other: string) => boolean = () => false): PartChoice[] | null {
+  if (data.kind === 'characters') return characterParts(data, word);
   if (data.kind === 'syllables') {
     const syllables = syllablesWithHanja(data, word);
     if (syllables.length < 2) return null;
@@ -240,5 +241,21 @@ export function familyParts(data: FamilyData, word: string, showHanja: boolean, 
     const family = /^-|-$/u.test(part.text) ? null : familyOf(data, bare);
     const others = family?.relatives.some((relative) => relative.word !== word && relative.word !== capitalised(word));
     return { text: part.text, under: part.meaning, family: family && others ? { key: family.key, word: family.centre.word } : null };
+  });
+}
+
+/**
+ * A Chinese or Japanese word's characters as the Family tab offers them (WF6): each with its reading in this word
+ * first (readers' rule: reading before meaning), then its meaning where the file has one that fits its family.
+ */
+function characterParts(data: CharactersData, word: string): PartChoice[] | null {
+  const characters = hanCharacters(word);
+  if (characters.length < 2) return null;
+  const readings = data.words[word]?.c ?? [];
+  const chars = [...word];
+  const syllables = new Set(syllablesOf(data, word));
+  return characters.map((char) => {
+    const under = [readings[chars.indexOf(char)], data.meanings[char]].filter(Boolean).join(' · ') || null;
+    return { text: char, under, family: syllables.has(char) ? { key: char, word, syllable: char } : null };
   });
 }

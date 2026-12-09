@@ -15,7 +15,7 @@ const CSP_LISTENER = `document.addEventListener('securitypolicyviolation', (e) =
   window.${CSP_BINDING}(e.effectiveDirective + ' ' + (e.blockedURI || '(inline)') + ' at ' + (e.sourceFile || '') + ':' + e.lineNumber + ':' + e.columnNumber);
 });`;
 
-const PAGE_HELPERS = `(() => {
+export const PAGE_HELPERS = `(() => {
   const h = {
     host: () => document.querySelector('.epub-scroller > div'),
     root: () => h.host()?.shadowRoot ?? null,

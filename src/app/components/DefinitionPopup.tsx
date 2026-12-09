@@ -58,6 +58,7 @@ import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
+import { FamilyPointer } from './word-panel/FamilyPointer';
 import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
 import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
@@ -1020,7 +1021,7 @@ export function DefinitionPopup() {
           head={null}
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="Context" low />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} firstTab="Context" low />}
         >
           <WordPanelBody
             popup={popup}
@@ -1065,6 +1066,7 @@ export function DefinitionPopup() {
             <PanelControls
               word={popup.word}
               marks={wordMarks(popup.word)}
+              noLevel={whyNoLevel(popup.word)}
               firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'}
               onBackToBook={placement?.sheet && lowFits ? () => settleSheet('low') : undefined}
               page={placement?.sheet && lowFits ? { family: extras.families !== null, history: extras.history !== null } : null}
@@ -1112,6 +1114,19 @@ function likeAround(span: HTMLElement | null) {
 function wordMarks(word: string): boolean {
   const span = pressedWordSpan();
   return span !== null && span.dataset.word === word && isVocabularySpan(span);
+}
+
+/**
+ * Why the word in focus takes no level, said in the level row's place so the row is not an empty gap: a name, or a
+ * grammar word such as Japanese を. Null when it takes one, or is no longer on the page.
+ */
+function whyNoLevel(word: string): string | null {
+  const span = pressedWordSpan();
+  if (span === null || span.dataset.word !== word) return null;
+  if (span.dataset.name !== undefined) return 'Names don’t get a level.';
+  if (span.dataset.grammar !== undefined) return 'Grammar words like this don’t get a level, so they never count as new words.';
+  if (span.dataset.skip !== undefined) return 'This doesn’t get a level, so it never counts as a new word.';
+  return null;
 }
 
 /**
@@ -1185,6 +1200,8 @@ function WordPanelBody(props: {
   const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
+  // On the page that grew from the low panel, the way to the same parts on its Family tab (root cause 5).
+  const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1264,6 +1281,7 @@ function WordPanelBody(props: {
         onResize={onResize}
       />
       {/* Not under a test card the reader uncovered: Translate the sentence stays where Show definition was (press in place). */}
+      {page && <FamilyPointer parts={pageParts} lang={lang} word={page.word} onOpen={() => (wordTab.value = 'family')} />}
       {page && !(covered && covered.word === popup.word && covered.anchor === popup.anchor) && <PageSentences word={popup.word} language={lang} />}
     </>
   );
@@ -1282,7 +1300,7 @@ function lineForms(popup: DefinitionPopupState, entry: DictionaryEntry | null): 
   if (!choices || choices.offered.length !== 2 || choices.offered.some((form) => Array.from(form).length > LINE_FORM_CHARS)) return null;
   const plain = normalizeWord(printed, lang);
   const at = [context.previous?.printed ?? '', context.next?.printed ?? ''] as const;
-  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: form === plain, at })) };
+  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: normalizeWord(form, lang) === plain, at })) };
 }
 
 

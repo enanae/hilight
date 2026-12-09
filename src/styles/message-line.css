@@ -163,9 +163,12 @@
     padding-inline: var(--space-4);
   }
 }
+/* Centred: when the name has gone onto the hidden line, "Undo" sits in the middle of the capsule rather than at its
+   left end with an empty stretch after it (word panel check, 8 Dec). */
 .undo-label {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   column-gap: 0.28em;
   height: 1lh;
   overflow: clip;

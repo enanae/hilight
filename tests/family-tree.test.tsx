@@ -1,10 +1,15 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
 import type { RootsData } from '../src/families/families';
-import { ARABIC, KOREAN, SPANISH } from './family-fixtures';
+import { ARABIC, JAPANESE, KOREAN, SPANISH } from './family-fixtures';
 import { showsHanja } from '../src/app/state';
 
+// The table of forms: "hicimos" is a form of hacer only (story CH8 data, here a stand-in).
+vi.mock('../src/forms/paradigms', async (actual) => ({
+  ...(await actual<typeof import('../src/forms/paradigms')>()),
+  loadParadigms: vi.fn(async () => ({ of: () => [], lemmasOf: (form: string) => (form === 'hicimos' ? ['hacer'] : []) })),
+}));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
 
 afterEach(() => {
@@ -39,6 +44,12 @@ function circle(word: string): HTMLElement {
 const panel = () => document.querySelector('.vb-tpanel')!;
 
 describe('a word\'s family tree', () => {
+  it("shows a word saved as printed the family of the one dictionary word whose table of forms holds it", async () => {
+    renderTree({ word: 'hicimos' });
+    await waitFor(() => expect(circle('hacer')?.classList.contains('vb-node-centre')).toBe(true));
+    expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toContain('deshacer');
+  });
+
   it('puts the word in the middle and its relatives around it, those met first, with the shared part in bold', () => {
     renderTree();
     const words = [...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent);
@@ -158,5 +169,43 @@ describe('an Arabic family tree (WF5)', () => {
     expect(panel().querySelector('.vb-tp-word')?.textContent).toBe('كَاتِب');
     expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('writer');
     expect(panel().textContent).not.toContain('Built from');
+  });
+});
+
+describe('a Chinese or Japanese family tree (WF6)', () => {
+  const parts = () => [...document.querySelectorAll<HTMLButtonElement>('.vb-parts > button')];
+  const relatives = () => [...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent);
+
+  it("offers the word's characters, each with its reading in the word and a meaning only where one fits", () => {
+    renderTree({ data: JAPANESE, word: '学校', language: 'ja', isMet: () => true });
+    expect(parts().map((part) => part.textContent)).toEqual(['学がっ · learning', '校こう']);
+    expect(parts()[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(relatives()).toEqual(['大学', '学ぶ']);
+    fireEvent.click(parts()[1]!);
+    expect(relatives()).toEqual(['高校']);
+  });
+
+  it('writes each word\'s reading in its circle, and says what the family shares', () => {
+    renderTree({ data: JAPANESE, word: '学校', language: 'ja', isMet: () => true });
+    expect(circle('大学').querySelector('.vb-node-reading')?.textContent).toBe('だいがく');
+    expect(circle('大学').querySelector('.vb-node-word b')?.textContent).toBe('学');
+    expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('学 がっ');
+    expect(panel().querySelector('.vb-tp-note')?.textContent).toBe('Every word here is written with 学, a character that means "learning".');
+  });
+
+  it("leads through a relative's other character to that family", () => {
+    renderTree({ data: JAPANESE, word: '大学', language: 'ja', isMet: () => true });
+    fireEvent.click(circle('学校'));
+    expect(panel().querySelector('.vb-tp-how')?.textContent).toContain('学 がっ "learning" + 校 こう');
+    fireEvent.click(screen.getByRole('button', { name: 'All 校 words' }));
+    expect(circle('学校').classList.contains('vb-node-centre')).toBe(true);
+    expect(relatives()).toEqual(['高校']);
+  });
+
+  it('gives a single character the family of the words written with it, and no parts row', () => {
+    renderTree({ data: JAPANESE, word: '食', language: 'ja', isMet: () => true });
+    expect(parts()).toEqual([]);
+    expect(relatives()).toEqual(['食べる', '食事']);
+    expect(panel().querySelector('.vb-tp-note')?.textContent).toBe('Every word here is written with 食.');
   });
 });

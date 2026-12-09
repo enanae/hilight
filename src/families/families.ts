@@ -12,13 +12,17 @@
  *   (구름: 먹구름, 비구름…);
  * - letters (Arabic, stories WF4-WF5): the words of one root, the three or
  *   four letters a family of words is built on (ك ت ب: كِتَاب book, كَاتِب
- *   writer, مَكْتَبَة library…), each word with its vowels written in.
+ *   writer, مَكْتَبَة library…), each word with its vowels written in;
+ * - characters (Chinese, Japanese, story WF6): the words written with one
+ *   character (学: 学校, 大学, 学生…), each with its reading, built by
+ *   tools/build-character-families.mjs.
  *
  * A file is fetched the first time an entry in its language opens, and kept
  * for the session (and by the browser's cache). A language without a file, or
  * a word the file says nothing about, has no family: nothing is made up.
  */
 import { gunzipText } from '../forms/download';
+import { chineseScript } from '../text/chinese-script';
 
 /** What the file says about one word: its short meaning, its etymology's first step, its parts, its Hanja. */
 export interface WordFacts {
@@ -28,6 +32,12 @@ export interface WordFacts {
   h?: string;
   /** An Arabic word written with its vowels (كِتَاب), where they differ from its key. */
   v?: string;
+  /** A Chinese or Japanese word's reading: pinyin (xuéxiào) or kana (がっこう). */
+  r?: string;
+  /** The reading of each of its characters in this word (学校: がっ, こう), empty for kana. */
+  c?: string[];
+  /** A Chinese spelling's script where the two scripts write the word differently: Traditional or Simplified. */
+  x?: 't' | 's';
 }
 
 export interface RootsData {
@@ -72,10 +82,21 @@ export interface LettersData {
   basics: Record<string, string>;
 }
 
-export type FamilyData = RootsData | SyllablesData | LettersData;
+export interface CharactersData {
+  format: 1;
+  kind: 'characters';
+  /** A word with its short meaning and readings, and for Chinese its script. */
+  words: Record<string, WordFacts>;
+  /** A character and the words written with it, most used first. */
+  characters: Record<string, string[]>;
+  /** A character's meaning, only where it fits the words of its family (a wrong one is worse than none). */
+  meanings: Record<string, string>;
+}
+
+export type FamilyData = RootsData | SyllablesData | LettersData | CharactersData;
 
 /** The languages that have a family file. */
-export const FAMILY_LANGUAGES: readonly string[] = ['ar', 'es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr'];
+export const FAMILY_LANGUAGES: readonly string[] = ['ar', 'es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'zh'];
 
 /** A word of a family, with what the file says about it. */
 export interface Relative extends WordFacts {
@@ -84,7 +105,7 @@ export interface Relative extends WordFacts {
 
 /** A word's family, ready to draw: the word in the middle, its relatives around it. */
 export interface Family {
-  kind: 'roots' | 'syllables' | 'letters';
+  kind: 'roots' | 'syllables' | 'letters' | 'characters';
   /** The word the tree is drawn around. */
   centre: Relative;
   /** Every other word of the family, in the file's order (most common first). */
@@ -96,7 +117,7 @@ export interface Family {
   shared: string | null;
   /** What the shared part is: the root word and its etymology, or the Hanja with its reading and meaning. */
   about: { root?: string; etymology?: string; hanja?: string; meaning?: string };
-  /** The family's key: a root word, a syllable with its Hanja ("학學"), or an Arabic root ("ك ت ب"). */
+  /** The family's key: a root word, a syllable with its Hanja ("학學"), an Arabic root ("ك ت ب"), or a character ("学"). */
   key: string;
 }
 
@@ -142,7 +163,45 @@ export function forgetFamilies(): void {
  */
 export function familyOf(data: FamilyData, word: string, syllable?: string): Family | null {
   if (data.kind === 'letters') return lettersFamily(data, word);
+  if (data.kind === 'characters') return characterFamily(data, word, syllable);
   return data.kind === 'roots' ? rootFamily(data, word) : syllableFamily(data, word, syllable);
+}
+
+/**
+ * A Chinese or Japanese word's family (WF6): the words written with one of its characters, `character` or else the
+ * first of its characters that has a family. A Chinese family shows the words in the script the reader saves words
+ * in (学校, or 學校 as written in Taiwan).
+ */
+function characterFamily(data: CharactersData, word: string, character?: string): Family | null {
+  for (const key of character ? [character] : charactersOf(data, word)) {
+    const members = characterRelatives(data, key, word);
+    if (members.length === 0) continue;
+    return {
+      kind: 'characters',
+      key,
+      centre: relative(data, word),
+      relatives: members.map((w) => relative(data, w)),
+      shared: key,
+      about: { hanja: key, meaning: data.meanings[key] },
+    };
+  }
+  return null;
+}
+
+/** The words written with `character`, other than `word`, in the reader's script. */
+function characterRelatives(data: CharactersData, character: string, word: string): string[] {
+  const hidden = chineseScript() === 'traditional' ? 's' : 't';
+  return (data.characters[character] ?? []).filter((other) => other !== word && data.words[other]?.x !== hidden);
+}
+
+/** The characters of a Chinese or Japanese word (学校: 学, 校), each once, in order; kana left out. */
+export function hanCharacters(word: string): string[] {
+  return [...new Set([...word].filter((char) => /\p{Script=Han}/u.test(char)))];
+}
+
+/** The characters of a word that have a family beyond the word itself. */
+function charactersOf(data: CharactersData, word: string): string[] {
+  return hanCharacters(word).filter((char) => characterRelatives(data, char, word).length > 0);
 }
 
 /**
@@ -240,8 +299,9 @@ function nativeFamily(data: SyllablesData, word: string): Family | null {
   };
 }
 
-/** The syllable keys of a Korean word ("학교" written 學校: "학學", "교校"), of those with a family. */
+/** The syllable keys of a Korean word ("학교" written 學校: "학學", "교校"), of those with a family; a Chinese or Japanese word's characters. */
 export function syllablesOf(data: FamilyData, word: string): string[] {
+  if (data.kind === 'characters') return charactersOf(data, word);
   if (data.kind !== 'syllables') return [];
   const base = data.words[word]?.h ? word : sinoKoreanStem(data, word);
   const hanja = base ? data.words[base]?.h : undefined;
@@ -263,8 +323,12 @@ function sinoKoreanStem(data: SyllablesData, word: string): string | undefined {
   return undefined;
 }
 
-/** A Korean syllable key's reading, character and meaning: "학學" → { sound: "학", hanja: "學", meaning: "to learn, to study" }. */
+/**
+ * A Korean syllable key's reading, character and meaning: "학學" → { sound: "학", hanja: "學", meaning: "to learn, to
+ * study" }. A Chinese or Japanese key is the character itself, as its sound and its character.
+ */
 export function syllableFacts(data: FamilyData, key: string): { sound: string; hanja: string; meaning: string | undefined } {
+  if (data.kind === 'characters') return { sound: key, hanja: key, meaning: data.meanings[key] };
   const [sound = '', hanja = ''] = [...key];
   return { sound, hanja, meaning: data.kind === 'syllables' ? data.hanja[hanja]?.[1] : undefined };
 }

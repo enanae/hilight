@@ -14,6 +14,7 @@ vi.mock('../src/app/actions', async () => {
   return {
     reader: {
       screenSpan: () => null,
+      marking: signal(false),
       book: signal(null),
       sectionIndex: signal(0),
       partLabel: signal(null),

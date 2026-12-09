@@ -118,26 +118,11 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-/* A word "Read there" in the vocabulary panel led to (reader.ts, revealWord): the same outline in ink, fading. */
+/* A word Open in book led to (reader.ts, revealWord): the same outline in ink, until the reader's next press on the page. */
 .hl-word.hl-found {
   outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
-  animation: hl-found-fade 2.4s ease-in forwards;
-}
-@keyframes hl-found-fade {
-  0%,
-  60% {
-    outline-color: var(--text);
-  }
-  100% {
-    outline-color: transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hl-word.hl-found {
-    animation: none;
-  }
 }
 /* Chinese, Japanese and Thai words have no space beside them: closer, so the box clears the next character. */
 .hl-word.hl-held:is(:lang(zh), :lang(ja), :lang(th)) {
@@ -442,7 +427,36 @@
   right: calc(100% - 2.5px);
 }
 
-/* STUDY: a long section's paragraphs off screen are not laid out until near the screen. */
-#hilight-book[data-hl-long] p { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
+/* A long section's paragraphs off screen are not laid out until near the screen; without scroll anchoring (Safari),
+   those before the reader's place are (data-hl-laid). See reader/late-layout.ts. */
+#hilight-book[data-hl-long] p:not([data-hl-laid]) { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }
+
+/* A word just marked while the word panel moves on (Ane, 8 Dec, word panel check): it pulses once, a soft ring that
+   grows and fades, so the reader sees the mark land on the word they left. With reduced motion the ring only fades. */
+.hl-word.hl-word-pulse {
+  border-radius: 4px;
+  animation: hl-word-pulse 900ms ease-out 1;
+}
+@keyframes hl-word-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--text) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-word-pulse {
+    animation: hl-word-pulse-still 900ms ease-out 1;
+  }
+  @keyframes hl-word-pulse-still {
+    0% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 0%, transparent);
+    }
+  }
+}

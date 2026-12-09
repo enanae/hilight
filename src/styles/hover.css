@@ -28,13 +28,25 @@
     transition-timing-function: ease-out;
   }
 
+  /* Every control with a fill of its own takes the wash over it, wherever it is. :where keeps this at no weight, so a
+     control that draws its own hover, or its own background image, keeps it. A chosen tab or option shows it is chosen
+     and takes none; a text field is not a control to press. The bars at the page's head and foot are whole-width
+     buttons: a wash would fill the bar, so they keep their own hover (their words darken, reading-screen.css). A tab's
+     hover is the pill behind its icon (place-tabs.css). Before this rule each screen listed its own controls, and
+     every control drawn since (the menu's places, the word panel's buttons, steppers, Close) had no hover at all
+     (hover audit, 8 Dec: 34 of 116 controls; tools/hover-audit.mjs). */
+  :where(button, [role='button'], summary, label:has(> input:is([type='radio'], [type='checkbox']))):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current], .footline-row, .running-head-title, .place-tab)):hover {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  }
+
   /* The controls that had no hover. */
   :is(.message-line-close, .hl-assumed-close, .hl-message-close):hover {
     background-color: var(--fill-strong);
   }
   /* Rows that open a page, and tabs other than the current one. By role and shape rather than one screen's
      classes, so they keep working when a screen is redrawn. */
-  :is(.contents-line, button.settings-row, [role='tab']:not([aria-selected='true'], .place-tab), .book-tab:not([aria-current='page'])):hover,
+  :is(.contents-line, .toc-link:enabled, button.settings-row, [role='tab']:not([aria-selected='true'], .place-tab), .book-tab:not([aria-current='page'])):hover,
   .hl-assumed-change.hl-assumed-change:hover {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));

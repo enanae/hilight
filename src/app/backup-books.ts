@@ -45,6 +45,7 @@ export async function backupBooks(): Promise<BackupBook[]> {
 
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+const isShare = (value: unknown): value is number => typeof value === 'number' && value >= 0 && value <= 1;
 
 /** The well-formed books of a file, in `isLanguage`; others are dropped. */
 export function cleanBackupBooks(value: unknown, isLanguage: (code: unknown) => boolean): BackupBook[] {
@@ -69,6 +70,10 @@ export function cleanBackupBooks(value: unknown, isLanguage: (code: unknown) => 
       data: b.data as string,
     };
     if (b.sectionCount !== undefined) book.sectionCount = b.sectionCount as number;
+    // How far through it the reader was, so that the start page says what it said before the restore and not a guess
+    // from the count of the book's files (R21: 55% read on the start page, 47% in the book).
+    if (isShare(b.progress)) book.progress = b.progress;
+    if (isShare(b.story)) book.story = b.story;
     return [book];
   });
 }

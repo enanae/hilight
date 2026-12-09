@@ -35,6 +35,7 @@ import { clearBook, loadBook, removeShelfBook,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { storyProgress } from './story-range';
+import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
@@ -870,8 +871,11 @@ export function saveReadingPosition(): void {
     });
     return;
   }
-  const position = reader.position();
-  saveBookPosition(position.sectionIndex, position.scrollFraction, reader.progress.value, storyProgress.peek(), position.textOffset).catch(() => {});
+  // After a jump the reader has not read on from (Open in book, Contents), the place left stays the saved one (R21, graham-7).
+  const kept = keptPlace.peek();
+  const position = kept?.place ?? reader.position();
+  const progress = kept ? (kept.progress ?? null) : reader.progress.value;
+  saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});
   const key = bookKey(book);
   if (key) rememberPosition(key, position);
 }
@@ -1106,7 +1110,7 @@ const MOVE_ON_MS = 1500;
 
 /**
  * The next word opened is the panel moving on after a mark (R18): it is not a lookup, so it does not go in the
- * reading diary as looked up, nor become the word's "last looked up" place.
+ * reading diary as looked up, nor become the word's "last looked up" place, nor the word Vocabulary opens on (R21).
  */
 export function nextOpenMovesOn(): void {
   movedOnUntil = performance.now() + MOVE_ON_MS;
@@ -1131,7 +1135,10 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
-  if (tookMoveOn()) return;
+  if (tookMoveOn()) {
+    popup.movedOn = true;
+    return;
+  }
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.

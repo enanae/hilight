@@ -597,8 +597,9 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
     void tx.store.put(
       shelf.map((b) => {
         if (b.id !== id) return b;
-        // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped.
-        const { textOffset: _, ...rest } = b;
+        // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
+        // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
+        const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
         return { ...rest, sectionIndex, scrollFraction, ...(textOffset === undefined ? {} : { textOffset }), ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) };
       }),
       SHELF,

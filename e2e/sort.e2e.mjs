@@ -4,6 +4,7 @@
  * puts every word back.
  */
 import assert from 'node:assert/strict';
+import { LAPTOP, openFullReader, openPlace } from './lib/full-reader.mjs';
 
 /** These tests were written for the settings that tests started with before 7 Dec 2026 (a tap changes the level; move-on and the bottom toolbar off), not a new reader's: see newPage in run.mjs. */
 export const startsWithOldSettings = true;
@@ -149,6 +150,64 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await shot(page, `sort-desktop-${theme}-check`);
     await page.close();
   }
+}
+
+/**
+ * Beside the list on a computer the answers follow the card, and stay where they are for every word of the sort, also
+ * when a later word's sentence takes more lines than the first's (R21, daniel-6: Not sure moved from 317 to 342 px).
+ */
+export async function desktopSortAnswersStayPutFromTheFirstWord(ctx) {
+  // The well-used reader in the full-size book, whose next pages' sentences differ in length (the R21 rig's).
+  const page = await openFullReader(ctx, LAPTOP);
+  await openPlace(page, 'Sort', '.sort-column[open]');
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('20');
+  await page.clickButton('Sort 20 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  assert.ok(await page.evaluate(() => document.querySelector('.sort-lap')), 'the list beside the card');
+  const where = await centre(page, 'Know it');
+  const lines = new Set();
+  for (let i = 0; i < 19; i++) {
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+    lines.add(await page.evaluate(() => {
+      const s = document.querySelector('.sort-card:not(.under) .sort-sentence');
+      return s ? Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)) : 0;
+    }));
+    assert.deepEqual(await centre(page, 'Know it'), where, `Know it in the same place for "${word}"`);
+    await page.clickButton('Know it');
+    await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+  }
+  assert.ok(lines.size > 1, `sentences of different lengths were shown (${[...lines]} lines)`);
+  await page.close();
+}
+
+/**
+ * On an iPad held upright (820 px) Sort's column has no room for the list beside the card: the card is alone, as wide
+ * as the column, and its answers stay at the column's foot from word to word (R21, stefan-1 and stefan-2: the card was
+ * a strip 70 px wide, one letter a line, and the answers moved with each word).
+ */
+export async function tabletUprightSortCardHasTheColumnsWidth(ctx) {
+  const page = await openSpanish(ctx, { width: 820, height: 1180, mobile: true });
+  await openSort(page);
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column beside the book');
+  // At the book's start a sort is 20 words, with no How many row.
+  await page.clickButton('Most common in this book', { partial: true });
+  await page.clickButton('Sort 20 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  assert.equal(await page.evaluate(() => document.querySelector('.sort-lap')), null, 'no list beside the card');
+  const sizes = await page.evaluate(() => ({
+    card: document.querySelector('.sort-card:not(.under)').getBoundingClientRect().width,
+    column: document.querySelector('#practice-column').getBoundingClientRect().width,
+  }));
+  assert.ok(sizes.card > sizes.column - 80, `the card takes the column's width (${Math.round(sizes.card)} of ${Math.round(sizes.column)} px)`);
+  const where = await centre(page, 'Know it');
+  for (let i = 0; i < 8; i++) {
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+    assert.deepEqual(await centre(page, 'Know it'), where, `Know it in the same place for "${word}"`);
+    await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
+    await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+  }
+  await page.close();
 }
 
 /** On a computer Sort opens 640 px wide, and its edge drags it narrower (to 480 px) or wider (to 960 px, the book keeping 360). */

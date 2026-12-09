@@ -1,0 +1,864 @@
+/**
+ * Other forms in French, Italian, Portuguese, German, Dutch, Swedish, Danish, English, Russian, Polish, Finnish and
+ * Hindi (story CH8): each language's table laid out as its grammar books print it, from the cells of its table file
+ * (tools/build-paradigms.py). Labels are the usual English grammar names (Present, Imperfect, nominative) and the
+ * language's own pronouns, so the tables read like the ones learners already know.
+ */
+import type { Paradigm } from './paradigms';
+import { gridCard, listCard, namedGrid, personRows, type CardSpec, type GroupSpec, type KindGrids, type KindLayouts, type Persons } from './layout-spec';
+
+/** "masculine" → "Masculine", for a button in a pick-one row. */
+const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+/**
+ * An adjective's cases for one gender, as rows of cells named <prefix><case>.<gender>; where the accusative of living
+ * beings differs (Russian and Polish masculine), two accusative rows.
+ */
+function caseRows(cases: readonly (readonly [key: string, label: string])[], gender: string, animate: boolean, prefix = ''): [cell: string, label: string][] {
+  return cases.flatMap(([key, label]): [string, string][] =>
+    key === 'acc' && animate
+      ? [
+          [`${prefix}acc.${gender}`, 'accusative (inanimate)'],
+          [`${prefix}acc.${gender}.anim`, 'accusative (animate)'],
+        ]
+      : [[`${prefix}${key}.${gender}`, label]],
+  );
+}
+
+// ---- French, Italian, Portuguese: the noun and the adjective as Spanish has them ---------------------------------------
+
+/** The singular and plural articles before a noun of each gender, or none where the word's first letters leave them open. */
+type Articles = (word: string, gender: 'm' | 'f') => string | null;
+
+/** A Romance adjective: masculine and feminine across the top, singular and plural down the side (one column when the
+ * adjective has one form for both genders, as French rapide). */
+function romanceAdjective(paradigm: Paradigm): CardSpec {
+  const cells = paradigm.cells;
+  const oneForm = ['sg', 'pl'].every((n) => !cells.has(`f.${n}`) || cells.get(`f.${n}`) === cells.get(`m.${n}`));
+  if (oneForm) return gridCard('Adjective', { columns: [''], rows: [['singular', ['m.sg']], ['plural', ['m.pl']]] });
+  return gridCard('Adjective', { columns: ['masculine', 'feminine'], rows: [['singular', ['m.sg', 'f.sg']], ['plural', ['m.pl', 'f.pl']]] });
+}
+
+/** A Romance noun: singular and plural across the top, a row per gender named by its articles ("le / les"). */
+function romanceNoun(articles: Articles) {
+  return (paradigm: Paradigm): CardSpec => {
+    const feminine = paradigm.cells.has('f.sg') || paradigm.cells.has('f.pl');
+    const label = (gender: 'm' | 'f', word: string) => articles(word, gender) ?? '';
+    const rows: [string, string[]][] = feminine
+      ? [
+          [label('m', paradigm.word), ['sg', 'pl']],
+          [label('f', paradigm.cells.get('f.sg') ?? paradigm.word), ['f.sg', 'f.pl']],
+        ]
+      : [[paradigm.gender === 'm' || paradigm.gender === 'f' ? label(paradigm.gender, paradigm.word) : '', ['sg', 'pl']]];
+    return gridCard('Noun', { columns: ['singular', 'plural'], rows });
+  };
+}
+
+const VOWEL_START = /^[aeiouàâäéèêëîïôöùûüœæ]/iu;
+
+/** French: le / les, la / les, and l' / les before a vowel; none before h, which takes either. */
+const frenchArticles: Articles = (word, gender) => {
+  if (/^h/iu.test(word)) return null;
+  if (VOWEL_START.test(word)) return "l' / les";
+  return gender === 'm' ? 'le / les' : 'la / les';
+};
+
+/** Italian: il / i, lo / gli (before s and a consonant, z, gn, ps, x, y), l' / gli or l' / le before a vowel, la / le. */
+const italianArticles: Articles = (word, gender) => {
+  if (gender === 'f') return VOWEL_START.test(word) ? "l' / le" : 'la / le';
+  if (VOWEL_START.test(word)) return "l' / gli";
+  if (/^(s[^aeiouàèéìòù]|z|gn|ps|x|y|pn)/iu.test(word)) return 'lo / gli';
+  return 'il / i';
+};
+
+/** Portuguese: o / os, a / as. */
+const portugueseArticles: Articles = (_word, gender) => (gender === 'm' ? 'o / os' : 'a / as');
+
+/** The three Romance languages' verbs: moods as groups, a card per tense with a row per person, the infinitive and
+ * participles in a group with no name, drawn above the moods. */
+function romanceVerb(persons: Persons, tenses: { indicative: [string, string][]; subjunctive: [string, string][] }, imperative: CardSpec, nonFinite: CardSpec): GroupSpec[] {
+  return [
+    { name: 'Indicative', cards: tenses.indicative.map(([cell, title]) => ({ title, rows: personRows(cell, persons) })) },
+    { name: 'Subjunctive', cards: tenses.subjunctive.map(([cell, title]) => ({ title, rows: personRows(cell, persons) })) },
+    { name: 'Imperative', cards: [imperative] },
+    { name: '', cards: [nonFinite] },
+  ];
+}
+
+const FRENCH_PERSONS: Persons = [
+  ['je', 'je'],
+  ['tu', 'tu'],
+  ['il, elle, on', 'il'],
+  ['nous', 'nous'],
+  ['vous', 'vous'],
+  ['ils, elles', 'ils'],
+];
+
+const FRENCH: KindLayouts = {
+  verb: romanceVerb(
+    FRENCH_PERSONS,
+    {
+      indicative: [
+        ['ind.pres', 'Present'],
+        ['ind.impf', 'Imperfect'],
+        ['ind.past', 'Simple past'],
+        ['ind.fut', 'Future'],
+        ['ind.cond', 'Conditional'],
+      ],
+      subjunctive: [
+        ['sub.pres', 'Present subjunctive'],
+        ['sub.impf', 'Imperfect subjunctive'],
+      ],
+    },
+    listCard('Imperative', [
+      ['imp.2s', 'tu'],
+      ['imp.1p', 'nous'],
+      ['imp.2p', 'vous'],
+    ]),
+    listCard('Infinitive and participles', [
+      ['inf', 'infinitive'],
+      ['ger', 'present participle'],
+      ['part', 'past participle'],
+    ]),
+  ),
+};
+
+const ITALIAN_PERSONS: Persons = [
+  ['io', 'io'],
+  ['tu', 'tu'],
+  ['lui, lei', 'lui'],
+  ['noi', 'noi'],
+  ['voi', 'voi'],
+  ['loro', 'loro'],
+];
+
+const ITALIAN: KindLayouts = {
+  verb: romanceVerb(
+    ITALIAN_PERSONS,
+    {
+      indicative: [
+        ['ind.pres', 'Present'],
+        ['ind.impf', 'Imperfect'],
+        ['ind.past', 'Simple past'],
+        ['ind.fut', 'Future'],
+        ['ind.cond', 'Conditional'],
+      ],
+      subjunctive: [
+        ['sub.pres', 'Present subjunctive'],
+        ['sub.impf', 'Imperfect subjunctive'],
+      ],
+    },
+    listCard('Imperative', [
+      ['imp.2s', 'tu'],
+      ['imp.3s', 'Lei'],
+      ['imp.1p', 'noi'],
+      ['imp.2p', 'voi'],
+      ['imp.3p', 'Loro'],
+    ]),
+    listCard('Infinitive, gerund and participle', [
+      ['inf', 'infinitive'],
+      ['ger', 'gerund'],
+      ['part', 'past participle'],
+    ]),
+  ),
+};
+
+const PORTUGUESE_PERSONS: Persons = [
+  ['eu', 'eu'],
+  ['tu', 'tu'],
+  ['ele, ela, você', 'ele'],
+  ['nós', 'nós'],
+  ['vós', 'vós'],
+  ['eles, elas, vocês', 'eles'],
+];
+
+const PORTUGUESE: KindLayouts = {
+  verb: romanceVerb(
+    PORTUGUESE_PERSONS,
+    {
+      indicative: [
+        ['ind.pres', 'Present'],
+        ['ind.pret', 'Preterite'],
+        ['ind.impf', 'Imperfect'],
+        ['ind.plup', 'Pluperfect'],
+        ['ind.fut', 'Future'],
+        ['ind.cond', 'Conditional'],
+      ],
+      subjunctive: [
+        ['sub.pres', 'Present subjunctive'],
+        ['sub.impf', 'Imperfect subjunctive'],
+        ['sub.fut', 'Future subjunctive'],
+      ],
+    },
+    listCard('Imperative', [
+      ['imp.2s', 'tu'],
+      ['imp.3s', 'você'],
+      ['imp.1p', 'nós'],
+      ['imp.2p', 'vós'],
+      ['imp.3p', 'vocês'],
+    ]),
+    listCard('Infinitive, gerund and participle', [
+      ['inf', 'infinitive'],
+      ['ger', 'gerund'],
+      ['part', 'past participle'],
+    ]),
+  ),
+};
+
+// ---- German -------------------------------------------------------------------------------------------------------------
+
+const GERMAN_PERSONS: Persons = [
+  ['ich', 'ich'],
+  ['du', 'du'],
+  ['er, sie, es', 'er'],
+  ['wir', 'wir'],
+  ['ihr', 'ihr'],
+  ['sie, Sie', 'sie'],
+];
+
+const GERMAN_CASES = [
+  ['nom', 'nominative'],
+  ['acc', 'accusative'],
+  ['dat', 'dative'],
+  ['gen', 'genitive'],
+] as const;
+
+const GERMAN_GENDERS = [
+  ['m', 'masculine'],
+  ['f', 'feminine'],
+  ['n', 'neuter'],
+  ['pl', 'plural'],
+] as const;
+
+/**
+ * The buttons of the German adjective's genders: the articles every learner pairs with them, which fit four to a
+ * 320 px phone where "Masculine, Feminine, Neuter, Plural" are cut off. The cards under them name the gender.
+ */
+const GERMAN_GENDER_BUTTONS: Record<(typeof GERMAN_GENDERS)[number][0], string> = { m: 'der', f: 'die', n: 'das', pl: 'Plural' };
+
+const GERMAN: KindLayouts = {
+  verb: [
+    {
+      name: 'Indicative',
+      cards: [
+        { title: 'Present', rows: personRows('ind.pres', GERMAN_PERSONS) },
+        { title: 'Simple past', rows: personRows('ind.pret', GERMAN_PERSONS) },
+      ],
+    },
+    {
+      name: 'Subjunctive',
+      cards: [
+        { title: 'Subjunctive I', rows: personRows('sub1', GERMAN_PERSONS) },
+        { title: 'Subjunctive II', rows: personRows('sub2', GERMAN_PERSONS) },
+      ],
+    },
+    {
+      name: 'Imperative',
+      cards: [
+        listCard('Imperative', [
+          ['imp.2s', 'du'],
+          ['imp.2p', 'ihr'],
+        ]),
+      ],
+    },
+    {
+      name: '',
+      cards: [
+        listCard('Infinitive and participles', [
+          ['inf', 'infinitive'],
+          ['part1', 'present participle'],
+          ['part2', 'past participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: [{ name: 'Forms', cards: [namedGrid('Noun', GERMAN_CASES, [['sg', 'singular'], ['pl', 'plural']])] }],
+  // A pick-one row of genders, and in each the three declensions as cards of one column: four gender columns don't
+  // fit a phone (fit check of story CH8).
+  adj: [
+    {
+      name: '',
+      cards: [
+        listCard('Comparison', [
+          ['pred', 'plain'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative (am …)'],
+        ]),
+      ],
+    },
+    ...GERMAN_GENDERS.map(([gender, name]) => ({
+      name: GERMAN_GENDER_BUTTONS[gender],
+      cards: [
+        ['strong', 'no article'],
+        ['weak', 'after der, die, das'],
+        ['mixed', 'after ein, kein, mein'],
+      ].map(([declension, after]) => listCard(`${capitalised(name)}, ${after}`, caseRows(GERMAN_CASES, gender, false, `${declension}.`))),
+    })),
+  ],
+};
+
+// ---- Dutch, Swedish, Danish, English -----------------------------------------------------------------------------------
+
+const DUTCH: KindLayouts = {
+  verb: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Present', [
+          ['pres.1s', 'ik'],
+          ['pres.2s', 'jij, u'],
+          ['pres.3s', 'hij, zij, het'],
+          ['pres.pl', 'wij, jullie, zij'],
+        ]),
+        listCard('Past', [
+          ['past.sg', 'ik, jij, hij'],
+          ['past.pl', 'wij, jullie, zij'],
+        ]),
+        listCard('Imperative', [['imp', 'imperative']]),
+      ],
+    },
+    {
+      name: '',
+      cards: [
+        listCard('Infinitive and participles', [
+          ['inf', 'infinitive'],
+          ['part.pres', 'present participle'],
+          ['part.past', 'past participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Noun', [
+          ['sg', 'singular'],
+          ['pl', 'plural'],
+          ['dim', 'diminutive'],
+        ]),
+      ],
+    },
+  ],
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Adjective', [
+          ['base', 'plain'],
+          ['infl', 'with -e (de, het)'],
+          ['part', 'with -s (iets)'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+        ]),
+      ],
+    },
+  ],
+};
+
+/** The Swedish and Danish noun: indefinite and definite down the side, singular and plural across the top. */
+const scandinavianNoun = (indefinite: string, definite: string): readonly GroupSpec[] => [
+  {
+    name: 'Forms',
+    cards: [
+      gridCard('Noun', {
+        columns: ['singular', 'plural'],
+        rows: [
+          [indefinite, ['indef.sg', 'indef.pl']],
+          [definite, ['def.sg', 'def.pl']],
+        ],
+      }),
+    ],
+  },
+];
+
+const SWEDISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Active', [
+          ['inf', 'infinitive'],
+          ['pres', 'present'],
+          ['past', 'past'],
+          ['sup', 'supine'],
+          ['imp', 'imperative'],
+        ]),
+        listCard('Passive', [
+          ['pass.inf', 'infinitive'],
+          ['pass.pres', 'present'],
+          ['pass.past', 'past'],
+          ['pass.sup', 'supine'],
+        ]),
+        listCard('Participles', [
+          ['part.pres', 'present participle'],
+          ['part.past', 'past participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: scandinavianNoun('indefinite (en, ett)', 'definite'),
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Adjective', [
+          ['base', 'with en'],
+          ['neut', 'with ett'],
+          ['pl', 'plural'],
+          ['def', 'definite (den, det, de)'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+          ['sup.def', 'superlative, definite'],
+        ]),
+      ],
+    },
+  ],
+};
+
+const DANISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Active', [
+          ['inf', 'infinitive'],
+          ['pres', 'present'],
+          ['past', 'past'],
+          ['imp', 'imperative'],
+        ]),
+        listCard('Passive', [
+          ['pass.inf', 'infinitive'],
+          ['pass.pres', 'present'],
+          ['pass.past', 'past'],
+        ]),
+        listCard('Participles', [
+          ['part.pres', 'present participle'],
+          ['part.past', 'past participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: scandinavianNoun('indefinite (en, et)', 'definite'),
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Adjective', [
+          ['base', 'with en'],
+          ['neut', 'with et'],
+          ['def', 'plural and definite'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+          ['sup.def', 'superlative, definite'],
+        ]),
+      ],
+    },
+  ],
+};
+
+const ENGLISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Verb', [
+          ['inf', 'base form'],
+          ['3s', 'he, she, it'],
+          ['ing', '-ing form'],
+          ['past', 'past'],
+          ['part', 'past participle'],
+        ]),
+      ],
+    },
+  ],
+  noun: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Noun', [
+          ['sg', 'singular'],
+          ['pl', 'plural'],
+        ]),
+      ],
+    },
+  ],
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        listCard('Adjective', [
+          ['base', 'plain'],
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+        ]),
+      ],
+    },
+  ],
+};
+
+// ---- Russian, Polish -----------------------------------------------------------------------------------------------------
+
+const RUSSIAN_PERSONS: Persons = [
+  ['я', 'я'],
+  ['ты', 'ты'],
+  ['он, она, оно', 'он'],
+  ['мы', 'мы'],
+  ['вы', 'вы'],
+  ['они', 'они'],
+];
+
+const RUSSIAN_CASES = [
+  ['nom', 'nominative'],
+  ['gen', 'genitive'],
+  ['dat', 'dative'],
+  ['acc', 'accusative'],
+  ['ins', 'instrumental'],
+  ['prep', 'prepositional'],
+] as const;
+
+const SINGULAR_PLURAL = [
+  ['sg', 'singular'],
+  ['pl', 'plural'],
+] as const;
+
+const RUSSIAN: KindLayouts = {
+  verb: [
+    {
+      name: 'Tenses',
+      cards: [
+        { title: 'Present', rows: personRows('pres', RUSSIAN_PERSONS) },
+        // A perfective verb has no present: its forms of the same shape are its future.
+        { title: 'Future', rows: personRows('fut', RUSSIAN_PERSONS) },
+        listCard('Past', [
+          ['past.m', 'он'],
+          ['past.f', 'она'],
+          ['past.n', 'оно'],
+          ['past.pl', 'они'],
+        ]),
+        listCard('Imperative', [
+          ['imp.sg', 'ты'],
+          ['imp.pl', 'вы'],
+        ]),
+      ],
+    },
+    {
+      name: 'Participles',
+      cards: [
+        listCard('Participles', [
+          ['part.act.pres', 'active present'],
+          ['part.act.past', 'active past'],
+          ['part.pass.pres', 'passive present'],
+          ['part.pass.past', 'passive past'],
+        ]),
+        listCard('Adverbial participles', [
+          ['adv.pres', 'present'],
+          ['adv.past', 'past'],
+        ]),
+      ],
+    },
+    { name: '', cards: [listCard('Infinitive', [['inf', 'infinitive']])] },
+  ],
+  noun: [{ name: 'Forms', cards: [namedGrid('Noun', RUSSIAN_CASES, SINGULAR_PLURAL)] }],
+  // A pick-one row of genders, each a column of cases: four gender columns don't fit a phone.
+  adj: [
+    ...(
+      [
+        // The buttons are the pronouns learners pair with the genders: "Masculine, Neuter, Feminine, Plural" are cut
+        // off on a 320 px phone. The card under each names the gender.
+        ['m', 'masculine', 'он'],
+        ['n', 'neuter', 'оно'],
+        ['f', 'feminine', 'она'],
+        ['pl', 'plural', 'они'],
+      ] as const
+    ).map(([gender, name, button]) => ({
+      name: button,
+      cards: [
+        listCard(capitalised(name), [...caseRows(RUSSIAN_CASES, gender, gender === 'm' || gender === 'pl'), [`short.${gender}`, 'short form']]),
+      ],
+    })),
+    { name: '', cards: [listCard('Comparison', [['comp', 'comparative']])] },
+  ],
+};
+
+const POLISH_PERSONS: Persons = [
+  ['ja', 'ja'],
+  ['ty', 'ty'],
+  ['on, ona, ono', 'on'],
+  ['my', 'my'],
+  ['wy', 'wy'],
+  ['oni, one', 'oni'],
+];
+
+const POLISH_CASES = [
+  ['nom', 'nominative'],
+  ['gen', 'genitive'],
+  ['dat', 'dative'],
+  ['acc', 'accusative'],
+  ['ins', 'instrumental'],
+  ['loc', 'locative'],
+  ['voc', 'vocative'],
+] as const;
+
+const POLISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Present',
+      cards: [
+        { title: 'Present', rows: personRows('pres', POLISH_PERSONS) },
+        // A perfective verb has no present: its forms of the same shape are its future.
+        { title: 'Future', rows: personRows('fut', POLISH_PERSONS) },
+        listCard('Imperative', [
+          ['imp.2s', 'ty'],
+          ['imp.1p', 'my'],
+          ['imp.2p', 'wy'],
+        ]),
+      ],
+    },
+    {
+      // One column per card: three gender columns don't fit a phone.
+      name: 'Past',
+      cards: [
+        listCard('Past, masculine', [
+          ['past.1m', 'ja'],
+          ['past.2m', 'ty'],
+          ['past.3m', 'on'],
+        ]),
+        listCard('Past, feminine', [
+          ['past.1f', 'ja'],
+          ['past.2f', 'ty'],
+          ['past.3f', 'ona'],
+        ]),
+        listCard('Past, neuter', [['past.3n', 'ono']]),
+        listCard('Past, virile plural', [
+          ['past.1v', 'my'],
+          ['past.2v', 'wy'],
+          ['past.3v', 'oni'],
+        ]),
+        listCard('Past, non-virile plural', [
+          ['past.1nv', 'my'],
+          ['past.2nv', 'wy'],
+          ['past.3nv', 'one'],
+        ]),
+      ],
+    },
+    {
+      name: 'Participles',
+      cards: [
+        listCard('Participles', [
+          ['part.act', 'active'],
+          ['part.pass', 'passive'],
+          ['adv.pres', 'adverbial, present'],
+          ['adv.past', 'adverbial, past'],
+          ['noun', 'verbal noun'],
+        ]),
+      ],
+    },
+    { name: '', cards: [listCard('Infinitive', [['inf', 'infinitive']])] },
+  ],
+  noun: [{ name: 'Forms', cards: [namedGrid('Noun', POLISH_CASES, SINGULAR_PLURAL)] }],
+  adj: [
+    ...(
+      [
+        // The pronouns learners pair with the genders, as Russian's buttons are.
+        ['m', 'masculine', 'on'],
+        ['f', 'feminine', 'ona'],
+        ['n', 'neuter', 'ono'],
+      ] as const
+    ).map(([gender, name, button]) => ({
+      name: button,
+      cards: [listCard(capitalised(name), caseRows(POLISH_CASES.slice(0, 6), gender, gender === 'm'))],
+    })),
+    { name: 'oni', cards: [namedGrid('Plural', POLISH_CASES.slice(0, 6), [['v', 'virile'], ['nv', 'non-virile']])] },
+    {
+      name: '',
+      cards: [
+        listCard('Comparison', [
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+        ]),
+      ],
+    },
+  ],
+};
+
+// ---- Finnish ----------------------------------------------------------------------------------------------------------
+
+const FINNISH_PERSONS: Persons = [
+  ['minä', 'minä'],
+  ['sinä', 'sinä'],
+  ['hän', 'hän'],
+  ['me', 'me'],
+  ['te', 'te'],
+  ['he', 'he'],
+];
+
+const FINNISH_CASES = [
+  ['nom', 'nominative'],
+  ['gen', 'genitive'],
+  ['part', 'partitive'],
+  ['ine', 'inessive (in)'],
+  ['ela', 'elative (out of)'],
+  ['ill', 'illative (into)'],
+  ['ade', 'adessive (on, at)'],
+  ['abl', 'ablative (off, from)'],
+  ['all', 'allative (onto, to)'],
+  ['ess', 'essive (as)'],
+  ['tra', 'translative (into being)'],
+] as const;
+
+const FINNISH_CASE_TABLE: readonly GroupSpec[] = [{ name: 'Forms', cards: [namedGrid('Cases', FINNISH_CASES, SINGULAR_PLURAL)] }];
+
+const FINNISH: KindLayouts = {
+  verb: [
+    {
+      name: 'Tenses',
+      cards: [
+        { title: 'Present', rows: [...personRows('pres', FINNISH_PERSONS), ['pres.pass', 'passive', 'passive'] as const] },
+        { title: 'Past', rows: [...personRows('past', FINNISH_PERSONS), ['past.pass', 'passive', 'passive'] as const] },
+        { title: 'Conditional', rows: personRows('cond', FINNISH_PERSONS) },
+        listCard('Imperative', [
+          ['imp.2s', 'sinä'],
+          ['imp.2p', 'te'],
+        ]),
+      ],
+    },
+    {
+      name: 'Participles',
+      cards: [
+        listCard('Participles', [
+          ['part.pres', 'active present'],
+          ['part.past', 'active past'],
+          ['part.pass.pres', 'passive present'],
+          ['part.pass.past', 'passive past'],
+        ]),
+      ],
+    },
+    { name: '', cards: [listCard('Infinitive', [['inf1', 'infinitive']])] },
+  ],
+  noun: FINNISH_CASE_TABLE,
+  adj: FINNISH_CASE_TABLE,
+};
+
+// ---- Hindi --------------------------------------------------------------------------------------------------------------
+
+const MASCULINE_FEMININE = [
+  ['m', 'masculine'],
+  ['f', 'feminine'],
+] as const;
+
+/** A Hindi participle by gender and number: masculine and feminine across the top, singular and plural down the side. */
+const hindiGenderGrid = (title: string, prefix: string): CardSpec =>
+  gridCard(title, {
+    columns: ['masculine', 'feminine'],
+    rows: [
+      ['singular', [`${prefix}.m.sg`, `${prefix}.f.sg`]],
+      ['plural', [`${prefix}.m.pl`, `${prefix}.f.pl`]],
+    ],
+  });
+
+const HINDI: KindLayouts = {
+  verb: [
+    {
+      name: 'Tenses',
+      cards: [
+        hindiGenderGrid('Habitual', 'hab'),
+        hindiGenderGrid('Perfective', 'perf'),
+        namedGrid(
+          'Future',
+          [
+            ['1s', 'मैं'],
+            ['3s', 'वह'],
+            ['2p', 'तुम'],
+            ['3p', 'वे, आप'],
+          ],
+          MASCULINE_FEMININE,
+          'fut.',
+        ),
+      ],
+    },
+    {
+      name: 'Requests',
+      cards: [
+        listCard('Subjunctive', [
+          ['sub.1s', 'मैं'],
+          ['sub.3s', 'वह'],
+          ['sub.2p', 'तुम'],
+          ['sub.3p', 'वे, आप'],
+        ]),
+        listCard('Imperative', [
+          ['imp.intimate', 'तू'],
+          ['imp.familiar', 'तुम'],
+          ['imp.polite', 'आप'],
+        ]),
+      ],
+    },
+    {
+      name: '',
+      cards: [
+        listCard('Infinitive and stem', [
+          ['inf', 'infinitive'],
+          ['inf.obl', 'infinitive, oblique'],
+          ['stem', 'stem'],
+          ['conj', 'having done (-kar)'],
+        ]),
+      ],
+    },
+  ],
+  noun: [
+    {
+      name: 'Forms',
+      cards: [
+        namedGrid(
+          'Noun',
+          [
+            ['dir', 'direct'],
+            ['obl', 'oblique'],
+            ['voc', 'vocative'],
+          ],
+          SINGULAR_PLURAL,
+        ),
+      ],
+    },
+  ],
+  adj: [
+    {
+      name: 'Forms',
+      cards: [
+        gridCard('Adjective', {
+          columns: ['masculine', 'feminine'],
+          rows: [
+            ['singular', ['dir.m.sg', 'dir.f.sg']],
+            ['plural', ['dir.m.pl', 'dir.f.pl']],
+            ['oblique singular', ['obl.m.sg', 'obl.f.sg']],
+            ['oblique plural', ['obl.m.pl', 'obl.f.pl']],
+          ],
+        }),
+      ],
+    },
+  ],
+};
+
+/** Per language, the groups of cards of each kind of word. */
+export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
+  fr: FRENCH,
+  it: ITALIAN,
+  pt: PORTUGUESE,
+  de: GERMAN,
+  nl: DUTCH,
+  sv: SWEDISH,
+  da: DANISH,
+  en: ENGLISH,
+  ru: RUSSIAN,
+  pl: POLISH,
+  fi: FINNISH,
+  hi: HINDI,
+};
+
+/** Per language, the nouns and adjectives drawn as one grid shaped by the word (its gender, its feminine). */
+export const MORE_GRIDS: Readonly<Record<string, KindGrids>> = {
+  fr: { adj: romanceAdjective, noun: romanceNoun(frenchArticles) },
+  it: { adj: romanceAdjective, noun: romanceNoun(italianArticles) },
+  pt: { adj: romanceAdjective, noun: romanceNoun(portugueseArticles) },
+};
+

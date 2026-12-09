@@ -22,7 +22,7 @@ import { closeAll, LAPTOP, openFullReader, openPlace, PHONE, READER_CHAPTER, set
 
 export const knownDefects = {};
 
-export const timeouts = { phoneScreensAgreeAboutTheBook: 240_000, laptopScreensAgreeAboutTheBook: 240_000 };
+export const timeouts = { phoneScreensAgreeAboutTheBook: 240_000, laptopScreensAgreeAboutTheBook: 240_000, laptopBookPercentAgreesAndNeverGoesDown: 180_000 };
 
 const CHAPTER_NAMES = FULL_CHAPTERS.map((c) => c.title);
 const NEXT_CHAPTER = CHAPTER_NAMES[READER_PLACE.chapter + 1];
@@ -237,10 +237,114 @@ async function screensAgree(ctx, size) {
   assert.deepEqual(problems, [], `the screens agree about the book at ${size.width} × ${size.height}`);
 }
 
+/** Each entry's "N pages" (or "N pages left"), by name. */
+const pagesByName = (contents) => Object.fromEntries(contents.map((e) => [e.name, e.pages]));
+
+/** Jump to a chapter from Contents, by its name, and wait for the bottom bar to name it. */
+async function jumpTo(page, name) {
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  const clicked = await page.evaluate((n) => {
+    const link = [...document.querySelectorAll('#toc-panel .toc-link')].find((b) => b.querySelector('.toc-name')?.textContent.replace(/\s+/g, ' ').trim() === n);
+    link?.click();
+    return Boolean(link);
+  }, name);
+  assert.ok(clicked, `${name} in Contents`);
+  await page.waitForBook({ timeout: 30_000 });
+  await closeAll(page);
+  await page.waitFor((n) => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent.trim() === n, { message: `the bottom bar in ${name}`, timeout: 30_000 }, name);
+  await settle(page, 1500);
+}
+
+/**
+ * Contents' page counts stay put between visits in one window (R21 graham-9, stefan-7, inspect-3): a jump to another
+ * chapter changed every chapter's count (308 then 345 pages in all, chapter X "36 pages" then "32 pages left" on its
+ * first page), as a page was measured on the chapter on screen, whose paragraphs off screen had only a guessed height.
+ * A chapter not visited keeps its count, also after the app is opened again (R21 hana-1), and a chapter's count agrees
+ * with the bottom bar once it has been shown: "35 pages", then "34 pages left" on its first page.
+ */
+async function pageCountsStay(ctx, size) {
+  const page = await openFullReader(ctx, size);
+  const problems = [];
+  const first = pagesByName(await readContents(page));
+  const target = CHAPTER_NAMES[READER_PLACE.chapter + 3];
+  await jumpTo(page, target);
+  const bar = await bottomBar(page);
+  const there = pagesByName(await readContents(page));
+  await jumpTo(page, CHAPTER_NAMES[READER_PLACE.chapter + 6]);
+  const after = pagesByName(await readContents(page));
+  // And after the app is opened again there (R21 hana-1).
+  const barAgain = await bottomBar(page);
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-how'), { message: 'the bottom bar', timeout: 30_000 });
+  await settle(page, 1500);
+  const reopened = await bottomBar(page);
+  const again = pagesByName(await readContents(page));
+  if (reopened.how !== barAgain.how) problems.push(`the bottom bar said "${barAgain.how}", then "${reopened.how}" at the same place after opening the app again`);
+  for (const name of CHAPTER_NAMES.slice(READER_PLACE.chapter + 7)) {
+    if (new Set([first[name], there[name], after[name], again[name]]).size > 1) problems.push(`${name}: ${first[name]}, then ${there[name]}, then ${after[name]}, then ${again[name]}`);
+  }
+  // Its count once shown, against the bottom bar's on its first page.
+  const left = number(bar.all.match(/([\d,]+) pages? left/)?.[1]);
+  const pages = number(after[target]?.match(/([\d,]+) pages?/)?.[1]);
+  if (left !== null && pages !== null && left !== pages - 1) problems.push(`${target}: "${after[target]}" in Contents, "${left} pages left" on its first page`);
+  assert.deepEqual(problems, [], `Contents' page counts stay put at ${size.width} × ${size.height}`);
+}
+
+export async function laptopPageCountsStayPut(ctx) {
+  await pageCountsStay(ctx, LAPTOP);
+}
+
+export async function phonePageCountsStayPut(ctx) {
+  await pageCountsStay(ctx, PHONE);
+}
+
 export async function phoneScreensAgreeAboutTheBook(ctx) {
   await screensAgree(ctx, PHONE);
 }
 
 export async function laptopScreensAgreeAboutTheBook(ctx) {
   await screensAgree(ctx, LAPTOP);
+}
+
+/**
+ * How far through the book, on the start page and in the book, from the backup on (R21 hana-1, priya-3, stefan-6,
+ * lucia-7, inspect-1): the start page said "51% read" (its files: chapter 9 of 17), the book 44% (its text), and after
+ * reading on both said 44%: the number went down. It now says one number, counted one way, and reading on never lowers it.
+ */
+export async function laptopBookPercentAgreesAndNeverGoesDown(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
+  await page.setInputFiles('.start-back .backup-open-input', [ctx.books.fullProfile]);
+  await page.clickButton('Add from this backup', { reveal: true, timeout: 15_000 });
+  await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 30_000, message: 'the backup added' });
+  await page.escapeOut({ message: 'Backups closed' });
+  await settle(page, 600);
+  const startText = () => page.evaluate(() => [...document.querySelectorAll('.start-book, .start-current')].map((e) => e.textContent).join(' '));
+  // Before the book is opened here its text was never measured: no guess from its files.
+  const before = (await startText()).match(/(\d+)% read/)?.[1] ?? null;
+  await page.clickButton('Continue reading', { timeout: 10_000 });
+  await page.waitForBook({ timeout: 30_000 });
+  await settle(page, 1500);
+
+  const shares = [];
+  const problems = [];
+  const bar = await bottomBarShowing(page, 'book');
+  shares.push(number(bar.all.match(/([\d,]+)% of the book/)?.[1]));
+  if (before !== null && Number(before) !== shares[0]) problems.push(`the start page said ${before}% before the book was opened, the book ${shares[0]}%`);
+  for (let step = 0; step < 4; step++) {
+    // Read on: a few screens with the space bar, then the bottom bar.
+    for (let i = 0; i < 4; i++) {
+      await page.key(' ');
+      await settle(page, 200);
+    }
+    await page.scrollSettled().catch(() => {});
+    await settle(page, 800);
+    shares.push(number((await bottomBar(page)).all.match(/([\d,]+)% of the book/)?.[1]));
+  }
+  for (let i = 1; i < shares.length; i++) if (!(shares[i] >= shares[i - 1])) problems.push(`the book's percent went down while reading on: ${shares.join(' → ')}`);
+  const start = await readStartPage(page);
+  if (number(start.read) !== shares.at(-1)) problems.push(`the start page said ${start.read}% read, the book ${shares.at(-1)}% (${start.text})`);
+  assert.deepEqual(problems, [], 'one percent for the book, never lower after reading on');
 }

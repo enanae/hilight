@@ -920,6 +920,17 @@
 .hl-end-open .hl-end-card.hl-end-card > p:first-child {
   margin-bottom: var(--space-3);
 }
+/* Each job of the open chapter end (what you marked, the words still unknown, a request) on its own paper card on the
+   desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
+.hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.hl-chapter-end:not(.hl-book-end) .hl-end-open {
+  padding-bottom: var(--space-1);
+}
 .hl-end-head {
   margin: 0 0 var(--space-3) !important;
   font: 600 15px / 1.3 var(--font-ui);
@@ -941,13 +952,15 @@
   min-height: 32px;
   border-radius: var(--radius-pill);
 }
-/* The list: Learning words as rows, then the Known words as plain words on one line, on the card layer (layer look
-   A, guidelines GB2: lines-compare-chapter-end, frame A keeps the lines between its rows). */
+/* The list: Learning words as rows, then the Known words as plain words on one line, with the lines between its rows
+   (guidelines GB2: lines-compare-chapter-end, frame A). It is a paper card on the desk (style guide 5: "#fffcf4
+   cards"): the marks' tints are made for the page, and on the card layer, a tone off the desk, a pale one such as
+   orange "Seen before" all but vanished in light (R21 inspect-7). */
 .hl-end-list {
   margin: 0 0 var(--space-3);
   padding: 0 var(--space-4);
   border-radius: var(--radius);
-  background: var(--layer-card, var(--paper, var(--bg)));
+  background: var(--paper, var(--bg));
 }
 .hl-end-list > .hl-end-rows {
   margin: 0;
@@ -981,7 +994,7 @@
   padding: 0 var(--space-4);
   list-style: none;
   border-radius: var(--radius);
-  background: var(--layer-card, var(--paper, var(--bg)));
+  background: var(--paper, var(--bg));
 }
 .hl-end-row {
   display: flex;

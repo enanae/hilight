@@ -968,13 +968,6 @@ input[type='range'] {
   background: var(--text);
 }
 
-@media (hover: hover) {
-  .toc-link:hover:enabled .toc-name {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
 /* === Modal === */
 /* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
 .modal {

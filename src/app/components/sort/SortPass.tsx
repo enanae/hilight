@@ -66,6 +66,17 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
         <div class="sort-stack">
           {next && <PassCard item={next} lang={sort.language} under />}
           <PassCard key={sort.at} item={item} lang={sort.language} cardRef={card} />
+          {/* Beside the list the answers follow the card: every word of the sort is laid out unseen in the card's
+              place, so the card's room is the tallest word's from the first, and the answers never move down under
+              the pointer when a longer sentence comes (R21, daniel-6: 317 to 342 px). Shown only there (sort.css). */}
+          <div class="sort-room" aria-hidden="true">
+            {sort.items.map((each) => (
+              <div key={each.word} class="sort-card sort-room-card">
+                <WordHead item={each} />
+                <CardSentence item={each} lang={sort.language} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <div class="sort-band">

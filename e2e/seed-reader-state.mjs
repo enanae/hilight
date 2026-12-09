@@ -37,29 +37,32 @@ const page = await ctx.newPage();
 const button = (name, within) => page.locator(within).getByRole('button', { name, exact: true }).first();
 
 await page.goto(opts.app, { waitUntil: 'load' });
-await page.setInputFiles('input[type="file"][accept*=".epub"]', [opts.book]);
-await page.waitForSelector('#footline', { timeout: 20_000 });
-await sleep(1500);
-// Whatever the first visit puts over the book (a question, a tip) is left alone: Menu is in the bottom bar.
-// Menu in today's bottom bar; Desk in builds before 4 Dec (the updater's older version).
-const menu = page.locator('#footline').getByRole('button', { name: /^(Menu|Desk)$/ }).first();
-await menu.click();
-await button('Settings', '#desk').click();
-await page.waitForSelector('.modal .book-tabs');
-await page.locator('.book-tabs').getByRole('tab', { name: /Data/ }).first().click().catch(async () => button('Data', '.book-tabs').click());
-// Today a button there opens Copies of your words, which shows what the copy would do first (KW3, KW5);
-// older builds have Open a backup on the Data page itself.
-const copies = page.locator('.modal').getByRole('button', { name: 'Backups' });
-if (await copies.count()) {
-  await copies.first().click();
-  await page.waitForSelector('.copies-place .backup-open-input', { state: 'attached' });
+// Today's start page restores a backup itself (Restore from backup); builds before 8 Dec need a book open first
+// and the backup opened from Settings > Data.
+const startRestore = page.locator('.start-back .backup-open-input');
+if (await startRestore.count().catch(() => 0)) {
+  await startRestore.setInputFiles([opts.backup]);
+} else {
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [opts.book]);
+  await page.waitForSelector('#footline', { timeout: 20_000 });
+  await sleep(1500);
+  const menu = page.locator('#footline').getByRole('button', { name: /^(Menu|Desk)$/ }).first();
+  await menu.click();
+  await button('Settings', '#desk').click();
+  await page.waitForSelector('.modal .book-tabs');
+  await page.locator('.book-tabs').getByRole('tab', { name: /Data/ }).first().click().catch(async () => button('Data', '.book-tabs').click());
+  const copies = page.locator('.modal').getByRole('button', { name: 'Backups' });
+  if (await copies.count()) {
+    await copies.first().click();
+    await page.waitForSelector('.copies-place .backup-open-input', { state: 'attached' });
+  }
+  await page.waitForSelector('.backup-open-input', { state: 'attached' });
+  await page.setInputFiles('.backup-open-input', [opts.backup]);
 }
-await page.waitForSelector('.backup-open-input', { state: 'attached' });
-await page.setInputFiles('.backup-open-input', [opts.backup]);
 const add = page.getByRole('button', { name: 'Add from this backup' });
-await add.waitFor({ timeout: 5_000 }).then(() => add.click()).catch(() => {});
+await add.waitFor({ timeout: 15_000 }).then(() => add.click()).catch(() => {});
 // Said under the buttons today; in a toast in older builds.
-const said = await page.waitForFunction(() => document.querySelector('.modal .data-row-message, .copies-place .data-row-message')?.textContent || document.body.innerText.match(/(Restored|Added from the copy|Imported)[^\n]*/)?.[0] || null, null, { timeout: 30_000 });
+const said = await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent || document.body.innerText.match(/(Restored|Added from the (copy|backup)|Imported)[^\n]*/)?.[0] || null, null, { timeout: 30_000 });
 console.log('restore said:', await said.jsonValue());
 await sleep(1000);
 await page.reload({ waitUntil: 'load' });

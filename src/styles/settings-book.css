@@ -203,6 +203,95 @@
   padding: 5px;
   background-image: none !important;
 }
+/* "After you pick a level" (Ane, 9 Dec): two small drawings side by side, each a line of a page with the word just
+   marked in its Learning highlight and the word panel under it. Going on: the panel holds the next word, and the
+   marked word wears the ring of its pulse. Staying: the panel holds the marked word. */
+.joined-row.after-mark-thumbs {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.after-mark-thumbs > .after-mark-thumb {
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px 5px 8px;
+  background-image: none !important;
+}
+.after-mark-drawing {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 7px;
+  overflow: hidden;
+  padding: 10px 0 0;
+  border-radius: 7px;
+  background: var(--paper, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--border-control);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.after-mark-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+}
+.after-mark-text {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fill-strong);
+}
+.after-mark-text-short {
+  flex: 0 0 14%;
+}
+.after-mark-word {
+  flex: none;
+  border-radius: 3px;
+  white-space: pre;
+}
+/* An unmarked word in the drawing: a short bar of text, as the lines around it. */
+.after-mark-word:not(.level-mark) {
+  height: 3px;
+  margin-inline: 2px;
+  background: var(--fill-strong);
+  overflow: hidden;
+}
+/* The word the panel is on: ringed in ink, as the book rings it. */
+.after-mark-drawing-next .after-mark-next,
+.after-mark-drawing:not(.after-mark-drawing-next) .after-mark-marked {
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+.after-mark-drawing-next .after-mark-next {
+  height: 9px;
+  background: none;
+}
+/* The pulse, drawn still: two soft rings round the word left behind. */
+.after-mark-drawing-next .after-mark-marked {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--text) 22%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--text) 9%, transparent);
+}
+.after-mark-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border-radius: 7px 7px 0 0;
+  background: var(--fill);
+}
+.after-mark-panel > .after-mark-word:not(.level-mark) {
+  width: 2em;
+  height: 9px;
+  background: var(--text);
+  opacity: 0.55;
+}
+.after-mark-text-gloss {
+  flex: 0 1 50%;
+}
+
 .bar-drawing {
   display: flex;
   flex-direction: column;
@@ -1526,6 +1615,16 @@ button.settings-row {
 }
 .settings-row-choice > .joined-row {
   flex: 1 0 196px;
+}
+
+/* A page row's name wraps beside a value that keeps its size (the levels' samples): on a phone "Levels and how they
+   look" ran on under its "Aa" samples (R21 hana-14, priya-15, inspect-12). */
+.settings-row-page > .settings-row-label {
+  padding-block: 8px;
+  white-space: normal;
+}
+.settings-row-page > .settings-row-value:has(> .settings-level-samples) {
+  flex: none;
 }
 
 /* The levels as the level row draws them: "Aa" in each level's mark. */
