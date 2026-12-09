@@ -10,7 +10,7 @@
  * then the stored phrases and the session's changes are merged.
  */
 import { signal } from '@preact/signals';
-import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
+import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../storage';
 import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
@@ -188,7 +188,7 @@ export function createPhraseStore(): PhraseStore {
       await Promise.all([putPhrases(rows), deletePhrases(language, forgotten)]);
     } catch (error) {
       console.error('[hilight] could not save phrases:', error);
-      reportStorageProblem('phrases-not-saved');
+      saveFailed('phrases', error);
       return;
     }
     // A phrase changed again during the write is left for the next one.

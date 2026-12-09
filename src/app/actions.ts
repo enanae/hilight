@@ -39,7 +39,7 @@ import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
-import { reportStorageProblem } from '../storage';
+import { onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -924,10 +924,35 @@ export function saveReadingPosition(): void {
   const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
   const position = kept?.place ?? reader.position();
   const progress = kept ? (kept.progress ?? null) : reader.progress.value;
-  saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset).catch(() => {});
+  placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, kept ? null : storyProgress.peek(), position.textOffset) };
+  void writePlace();
   const key = bookKey(book);
   if (key) rememberPosition(key, position);
 }
+
+/** The open book's place, until it is stored: a place that could not be stored is written again once there is room (R22 mats-1). */
+let placeWaiting: { book: Book; write: () => Promise<void> } | null = null;
+
+/** Store the waiting place; true when nothing waits any more. */
+async function writePlace(): Promise<boolean> {
+  const waiting = placeWaiting;
+  if (!waiting) return true;
+  // Another book is open now: its own place is written as it is read.
+  if (reader.book.peek() !== waiting.book) {
+    placeWaiting = null;
+    return true;
+  }
+  try {
+    await waiting.write();
+  } catch (error) {
+    saveFailed('place', error);
+    return false;
+  }
+  if (placeWaiting === waiting) placeWaiting = null;
+  storedOnce();
+  return true;
+}
+onRetrySaving(writePlace);
 
 // ─── Words ───────────────────────────────────────────────────────────
 

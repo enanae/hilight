@@ -30,7 +30,7 @@
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordLevel } from '../types';
-import { onRetrySaving, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
+import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
@@ -319,7 +319,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       else await Promise.all([putWords(rows), deleteWords(language, forgotten)]);
     } catch (error) {
       console.error('[hilight] could not save words:', error);
-      reportStorageProblem('words-not-saved');
+      saveFailed('words', error);
       return;
     }
     // A word changed again during the write is left for the next one.
@@ -600,7 +600,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
             tellOtherTabs(language, languageRows.map((row) => row.word));
           } catch (error) {
             console.error('[hilight] could not save imported words:', error);
-            reportStorageProblem('words-not-saved');
+            saveFailed('words', error);
             // Held in memory on top of the language's stored words, and written with its next change.
             apply(await wordsOf(language), entries);
             remember(language, entries);
