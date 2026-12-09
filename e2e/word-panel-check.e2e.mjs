@@ -77,26 +77,6 @@ export async function aWordJustMarkedSettlesIntoItsColourAsThePanelMovesOn(ctx) 
   assert.ok(pulsed.includes(opened.word), `the marked word settled into its colour: ${JSON.stringify(pulsed)}`);
 }
 
-/** Motion round 1 (9 Dec, study B): stepping to a word on screen, the fill glides there from the word left. */
-export async function theFillGlidesToTheNextWord(ctx) {
-  const page = await germanPhone(ctx);
-  // The tests start with reduced motion, where nothing glides.
-  await page.setReducedMotion(false);
-  await openWordAt(page, 12);
-  await page.evaluate(() => {
-    window.__glides = [];
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (frames, options) {
-      if (this.closest?.('.hl-word-fill')) window.__glides.push(JSON.stringify(frames[0]));
-      return animate.call(this, frames, options);
-    };
-  });
-  await page.clickButton('Next word', { within: '.hl-popup' });
-  await page.waitFor(() => window.__glides.length > 0, { message: 'the fill glided', timeout: 2000 });
-  const glide = await page.evaluate(() => window.__glides[0]);
-  assert.match(glide, /translate/, `it moved from the word left: ${glide}`);
-}
-
 export async function settingsDrawsGoingOnAndStaying(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);

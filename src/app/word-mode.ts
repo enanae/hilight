@@ -21,7 +21,6 @@ import { effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
 import { closePhrase, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { glideNextWordFill } from '../phrases/outline';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, forgetMoveOn, nextOpenMovesOn, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
@@ -253,7 +252,6 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
     if (dir === 1) rememberStep(from, found.span);
     tipDone('word-by-word');
     movedBy('step');
-    if (found.onScreen) glideNextWordFill();
     open(found.span, found.onScreen);
     return;
   }
