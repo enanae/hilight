@@ -91,11 +91,14 @@ export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): s
   return appLanguage(current.language);
 }
 
-/** For a reader with no books yet: what HiLight does in three steps, a first book, and their own file. */
+/** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
 function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
     <div class="start-welcome">
+      {/* First, above the headline: a reader whose words were wiped looks for the way back before anything else, and a
+          new reader passes one short line (R22 priya). */}
+      <BringWordsBack />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read epub books in the language you are learning
@@ -136,7 +139,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
-      <BringWordsBack />
       {/* The main button in the bottom band, always in sight while the page scrolls above it (story GS1). */}
       {starter && (
         <BottomBand>
@@ -157,8 +159,9 @@ function BottomBand({ children }: { children: ComponentChildren }) {
 
 /**
  * A way back from an empty start (story KW7): on a first visit, or after the browser's data was cleared, the reader who
- * saved a copy can bring their words back beside starting fresh. The last line answers the belief most new readers
- * held, that their words were kept in an account.
+ * saved a copy can bring their words back. It is one compact row at the top of the page, so the way back is in sight
+ * without scrolling on any phone, and the free book below it still is for a new reader (R22 priya). Its line answers
+ * the belief most new readers held, that their words were kept in an account.
  */
 function BringWordsBack() {
   const input = useRef<HTMLInputElement>(null);
@@ -168,21 +171,18 @@ function BringWordsBack() {
     if (file) await openCopyFile(file, changeLanguage);
   };
   return (
-    <section class="start-tile start-own start-back" aria-labelledby="start-back-title">
-      <div>
+    <section class="start-back" aria-labelledby="start-back-title">
+      <div class="start-back-text">
         <h2 id="start-back-title" class="start-tile-title">
           Used HiLight before?
         </h2>
-        <p class="start-tile-text">Your words are kept on each device separately. If you made a backup, restore it here.</p>
+        <p class="start-back-note">HiLight has no account. Your words stay on this device.</p>
       </div>
-      <button type="button" class="btn-secondary upload-browse" onClick={() => input.current?.click()}>
+      <button type="button" class="btn-secondary btn-small start-back-button" onClick={() => input.current?.click()}>
         Restore from backup
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup file" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
-      <p class="start-tile-text start-back-note">
-        Your words stay on this device only. HiLight has no account. Closing tabs does not clear them; clearing the browser’s website data does.
-      </p>
     </section>
   );
 }

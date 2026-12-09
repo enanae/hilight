@@ -198,3 +198,40 @@ export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-language')?.textContent?.includes('Italian'), { message: 'the start screen says Italian again' });
 }
+
+/**
+ * After the browser's data was wiped, HiLight opens on the welcome page, and the reader who lost their words looks for
+ * the way back first (R22 priya): Restore from backup is in sight without scrolling on a small phone, a phone and an
+ * iPad, above the bottom band. The free book's title is still in sight for a new reader where the screen has room.
+ */
+export async function restoreFromBackupIsInSightOnAFirstVisit(ctx) {
+  for (const [width, height, bookInSight] of [
+    [320, 568, false],
+    [375, 812, true],
+    [820, 1180, true],
+  ]) {
+    const page = await ctx.newPage({ width, height, firstVisit: true });
+    await page.goto(ctx.appUrl);
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-welcome .start-back button'), { message: `the welcome page at ${width}x${height}` });
+    await page.waitFor(() => document.querySelector('.start-book-name'), { message: 'the free book offered' });
+    const at = await page.evaluate(() => {
+      const box = (el) => el && el.getBoundingClientRect().toJSON();
+      const button = [...document.querySelectorAll('.start-back button')].find((b) => b.textContent.trim() === 'Restore from backup');
+      return {
+        scrollTop: document.querySelector('#upload-area').scrollTop,
+        button: box(button),
+        header: box(document.querySelector('.app-header')),
+        band: box(document.querySelector('.start-band')),
+        book: box(document.querySelector('.start-book-name')),
+        view: { width: innerWidth, height: innerHeight },
+      };
+    });
+    const where = `at ${width}x${height}`;
+    assert.equal(at.scrollTop, 0, `the page opens at its top ${where}`);
+    assert.ok(at.button, `Restore from backup is on the welcome page ${where}`);
+    assert.ok(at.button.left >= 0 && at.button.right <= at.view.width, `Restore from backup fits across the screen ${where}: ${JSON.stringify(at.button)}`);
+    assert.ok(at.button.top >= (at.header?.bottom ?? 0), `Restore from backup is under the header ${where}: ${JSON.stringify(at)}`);
+    assert.ok(at.button.bottom <= Math.min(at.view.height, at.band?.top ?? Infinity), `Restore from backup is above the bottom band, without scrolling, ${where}: ${JSON.stringify(at)}`);
+    if (bookInSight) assert.ok(at.book.bottom <= (at.band?.top ?? at.view.height), `the free book's title is in sight above the band ${where}: ${JSON.stringify(at)}`);
+  }
+}
