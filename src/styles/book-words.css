@@ -480,6 +480,8 @@
     box-shadow: none;
     outline: 2px solid CanvasText;
     outline-offset: -2px;
+  }
+}
 
 /* The word under a laptop's pointer wears the level a click will give it, faintly (reader.ts, previewNextLevel; R21
    design A): the next level's generated --next-* look in place of its own mark, over the pointer's wash, so a click,
