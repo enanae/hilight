@@ -101,8 +101,11 @@
   color: var(--on-chosen);
   font-weight: 700;
 }
-/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
+/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page, with a little page
+   either side of the word, as on the level band (reading-screen.css), so that it reads as a piece of page and not as
+   text the browser selected (R21 priya-14: "Keep [Seen before]" in dark theme). */
 .joined-row > :is(button[aria-pressed='true'], .current) .level-mark {
+  padding-inline: 4px;
   background-color: var(--bg);
   color: var(--text);
   border-radius: var(--radius-sm);
@@ -122,6 +125,13 @@
   .joined-row > :is(button, label):hover:not(:disabled) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-size: 100% 100%;
+  }  /* A cell with a divider draws the divider as its background image: under the pointer the wash takes its place,
+     else every cell after the first had no hover (hover audit, 8 Dec). */
+  .joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled),
+  .joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
     background-size: 100% 100%;
   }
 }

@@ -3,7 +3,10 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
-import { rememberShownForm } from '../vocab/shown-forms';
+import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
+import { capitalisesNouns } from '../text/word-key';
+import { opensSentence } from '../dictionary/casing';
+import { textBefore } from '../dictionary/fetch-ahead-page';
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
@@ -26,6 +29,8 @@ import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type Sli
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { layOutUpTo } from './late-layout';
+import { guessedText, paragraphText } from './guessed-text';
+import { readStored, writeStored } from '../storage';
 import { textBoxAt, textOffsetOf, textOffsets, textPointAt, type TextOffsets } from './text-place';
 import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs, motionToken } from '../motion';
@@ -210,7 +215,7 @@ export interface Reader {
   returnTo(place: ReadingPlace): Promise<void>;
   /**
    * Show one word of the book: its section, scrolled so that the word is in
-   * the middle of the screen and marked for a moment (book-words.css,
+   * the middle of the screen and marked until the next press on the page (book-words.css,
    * .hl-found). `nth`: which of the section's words with that key, counted
    * from 0 (vocab/occurrences.ts); the first when the section has fewer.
    */
@@ -235,6 +240,12 @@ export interface Reader {
    * in vertical text.
    */
   charsPerScreen(): number | null;
+  /**
+   * How many screens a section fills at the reader's own text size, once it has been shown at this size and screen
+   * (its paragraphs not drawn yet counted by their characters); null for one not shown, or in vertical text that
+   * scrolls. Contents counts the pages of a chapter shown by it, so they agree with the bottom bar.
+   */
+  sectionScreens(index: number): number | null;
   /**
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
@@ -320,13 +331,25 @@ const PAGED_SCREEN = '(max-width: 599px)'; // as PAGED_SCREEN in app/vertical-fo
 const END_SLACK_PX = 5;
 /** How long a restored place is kept while the page settles (see holdPlace). */
 const HOLD_PLACE_MS = 3000;
-/** Marks a word revealed from the vocabulary panel (revealWord) for FOUND_MS (book-words.css). */
+/**
+ * Marks a word revealed from a word's page (revealWord, book-words.css) until the reader's next step in the book: a
+ * press on the page, or another word revealed. A mark that faded on a timer was gone before readers found it (R21,
+ * graham-8), and a message lasts until the next step (style guide 2.7).
+ */
 const FOUND_CLASS = 'hl-found';
-const FOUND_MS = 2400;
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
+/**
+ * Once text this many screens long is measured at a layout, the measure of charsPerScreen stays while the layout
+ * does: a page is then the same length in every chapter, and Contents' counts do not change from one visit to the next.
+ */
+const SETTLED_SCREENS = 6;
+/** Where the settled measure of charsPerScreen is stored, for the book and layout it was taken at (see keepMeasure). */
+const PAGE_MEASURE_KEY = 'hilight-page-measure';
+/** A book, as told apart from others when stored. */
+const bookKey = (b: Book): string => `${b.title}\u0000${b.author}\u0000${b.sectionCount}`;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
 /** Characters of text put back into the layout each frame after the first screens of a long section are drawn (in browsers without content-visibility). */
@@ -433,8 +456,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
   let releasePlace: (() => void) | null = null;
-  /** The last measure of charsPerScreen. */
-  let measuredCharsPerScreen: number | null = null;
+  /** The measure of charsPerScreen kept (see keepMeasure): for a book, at a layout, over so many screens of text. */
+  let measure: { book: Book; layout: string; perScreen: number; screens: number } | null = null;
   /** Done when every block of the shown section is in the layout (see putBackHeld). */
   let puttingBack: Promise<void> = Promise.resolve();
 
@@ -636,6 +659,89 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       .then(() => {
         if (token === navigation && book.value === b) void b.section(index + 1).catch(() => {});
       });
+  }
+
+  /** What a page's length depends on, besides the book: the reader's screen, text size, line spacing and typeface. */
+  function layoutNow(): string {
+    if (!mounted) return '';
+    const style = getComputedStyle(mounted.view.content);
+    return [mounted.scroller.clientWidth, mounted.scroller.clientHeight, style.fontSize, style.lineHeight, style.fontFamily, vertical.value].join('|');
+  }
+
+  /**
+   * Keep a measure of charsPerScreen, over so many screens of text: the first at a layout, then a longer one until one
+   * is SETTLED_SCREENS long. Measured on each chapter shown, the pages of every chapter in Contents changed with the
+   * chapter on screen (R21 graham-9, stefan-7, inspect-3). A settled one is stored, so the pages stay when the app is
+   * opened again (R21 hana-1).
+   */
+  function keepMeasure(perScreen: number, screens: number): void {
+    const b = book.value;
+    if (!b) return;
+    const layout = layoutNow();
+    const kept = keptMeasure();
+    if (kept && kept.book === b && kept.layout === layout && (kept.screens >= SETTLED_SCREENS || screens <= kept.screens)) return;
+    measure = { book: b, layout, perScreen, screens };
+    if (screens >= SETTLED_SCREENS) writeStored(PAGE_MEASURE_KEY, JSON.stringify({ book: bookKey(b), layout, perScreen, screens }));
+  }
+
+  /** The measure kept for the book and layout on screen: the one stored when this one is for another; else the last. */
+  function keptMeasure(): typeof measure {
+    const b = book.value;
+    if (!b || !mounted) return measure;
+    const layout = layoutNow();
+    if (measure && measure.book === b && measure.layout === layout) return measure;
+    try {
+      const saved = JSON.parse(readStored(PAGE_MEASURE_KEY) ?? 'null') as { book?: unknown; layout?: unknown; perScreen?: unknown; screens?: unknown } | null;
+      if (saved && saved.book === bookKey(b) && saved.layout === layout && typeof saved.perScreen === 'number' && saved.perScreen > 0 && typeof saved.screens === 'number') {
+        measure = { book: b, layout, perScreen: saved.perScreen, screens: saved.screens };
+      }
+    } catch {
+      // Not a measure: one is taken again.
+    }
+    return measure;
+  }
+
+  /** Whether the measure kept is settled for the book and layout on screen: then nothing is measured again. */
+  function settled(): boolean {
+    const kept = keptMeasure();
+    return kept !== null && kept.book === book.value && kept.screens >= SETTLED_SCREENS && kept.layout === layoutNow();
+  }
+
+  /**
+   * The height the paragraphs not drawn yet between from and to (pixels from the top of the window) would gain, drawn:
+   * each counted by its characters at the measure kept (guessed-text.ts), less the height the browser guessed for it.
+   */
+  function guessedGain(from: number, to: number): number {
+    if (!mounted || mounted.view.content.dataset.hlLong === undefined) return 0;
+    const perScreen = reader.charsPerScreen();
+    const total = markedOffsets()?.total ?? 0;
+    const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
+    const screen = mounted.scroller.getBoundingClientRect().height;
+    if (!perScreen || total <= 0 || chars <= 0) return 0;
+    const guessed = guessedText(mounted.view.content, from, to);
+    return ((guessed.chars * chars) / total / perScreen) * screen - guessed.height;
+  }
+
+  /** The screens each section shown filled, for the book at a layout (see sectionScreens). */
+  let screensBySection: { book: Book; layout: string; screens: Map<number, number> } | null = null;
+
+  /** Note the screens the shown section fills, once its words are marked and its parts found. */
+  function measureSection(): void {
+    const b = book.value;
+    if (!b || !mounted || !shown || busy.value || marking.value || (vertical.value && !pages)) return;
+    const layout = layoutNow();
+    if (!screensBySection || screensBySection.book !== b || screensBySection.layout !== layout) screensBySection = { book: b, layout, screens: new Map() };
+    let screens: number;
+    if (pages) screens = pages.place().of;
+    else {
+      // From the top of what scrolls, as screensLeft counts from the screen: on the first, one screen fewer.
+      const { scroller } = mounted;
+      const box = scroller.getBoundingClientRect();
+      const content = mounted.view.content.getBoundingClientRect();
+      if (box.height <= 0) return;
+      screens = (content.bottom - (box.top - scroller.scrollTop) + guessedGain(content.top, content.bottom)) / box.height;
+    }
+    screensBySection.screens.set(sectionIndex.value, screens);
   }
 
   /** Whether a long section may leave its far paragraphs unlaid (content-visibility, book-words.css; see late-layout.ts). */
@@ -1390,6 +1496,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!word) return;
     // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
     if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
+    // A German noun is saved in lower case and shown with its capital, as printed inside a sentence (R21, daniel-4).
+    if (level !== 0 && span.textContent && capitalisesNouns(language) && !opensSentence(textBefore(span))) rememberNounCapital(language, word, span.textContent);
     await vocabulary.set(language, [{ word, level }]);
   }
 
@@ -1688,8 +1796,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       releasePlace?.();
       layOutBefore(span);
       span.scrollIntoView?.({ block: 'center' });
+      // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
+      // where it landed, and Back to my place would let the place left go (R21, graham-7).
+      updateProgress();
+      for (const old of mounted.view.content.querySelectorAll(`.${FOUND_CLASS}`)) old.classList.remove(FOUND_CLASS);
       span.classList.add(FOUND_CLASS);
-      setTimeout(() => span.classList.remove(FOUND_CLASS), FOUND_MS);
+      const scroller = mounted.scroller;
+      const unmark = () => {
+        span.classList.remove(FOUND_CLASS);
+        scroller.removeEventListener('pointerdown', unmark, true);
+      };
+      scroller.addEventListener('pointerdown', unmark, true);
     },
 
     nextSection() {
@@ -1757,17 +1874,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (pages && mounted && shown && !busy.value && !marking.value) {
         const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
         const { of } = pages.place();
-        if (chars > 0 && of >= MEASURED_SCREENS) measuredCharsPerScreen = chars / of;
-        return measuredCharsPerScreen;
+        if (chars > 0 && of >= MEASURED_SCREENS) keepMeasure(chars / of, of);
+        return keptMeasure()?.perScreen ?? null;
       }
       if (vertical.value) return null;
-      if (!mounted || !shown || busy.value || marking.value) return measuredCharsPerScreen;
+      if (!mounted || !shown || busy.value || marking.value || settled()) return keptMeasure()?.perScreen ?? null;
       const chars = sectionLengths.value?.[sectionIndex.value] ?? 0;
+      const total = markedOffsets()?.total ?? 0;
       const screen = mounted.scroller.getBoundingClientRect().height;
-      const screens = screen > 0 ? mounted.view.content.getBoundingClientRect().height / screen : 0;
+      if (chars <= 0 || total <= 0 || screen <= 0) return keptMeasure()?.perScreen ?? null;
+      // Measured on the paragraphs drawn (guessed-text.ts); on the whole text drawn in a book with its text in no paragraphs.
+      const { content } = mounted.view;
+      const text = paragraphText(content);
+      const inParagraphs = text.drawn.chars + text.guessed.chars >= total / 2;
+      const drawnChars = inParagraphs ? text.drawn.chars : total - text.guessed.chars;
+      const screens = (inParagraphs ? text.drawn.height : content.getBoundingClientRect().height - text.guessed.height) / screen;
       // A short section's headings and white space make too large a share of it to measure the text by.
-      if (chars > 0 && screens >= MEASURED_SCREENS) measuredCharsPerScreen = chars / screens;
-      return measuredCharsPerScreen;
+      if (drawnChars > 0 && screens >= MEASURED_SCREENS) keepMeasure((drawnChars * chars) / total / screens, screens);
+      return keptMeasure()?.perScreen ?? null;
     },
 
     screensLeft() {
@@ -1775,14 +1899,21 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         const { at, of } = pages.place();
         return of - at;
       }
-      if (!mounted || !shown || busy.value || vertical.value) return null;
+      // While the section is marked, its parts are not yet found and its later blocks may be held back.
+      if (!mounted || !shown || busy.value || marking.value || vertical.value) return null;
       const { scroller, view } = mounted;
       const box = scroller.getBoundingClientRect();
       if (box.height <= 0) return null;
       // The chapter ends where the next part of the file starts, else where the section's text ends.
       const next = words.parts[partOnScreen() + 1]?.start ?? null;
       const end = next ? next.getBoundingClientRect().top : view.content.getBoundingClientRect().bottom;
-      return Math.max(0, (end - box.bottom) / box.height);
+      return Math.max(0, (end - box.bottom + guessedGain(box.bottom, end)) / box.height);
+    },
+
+    sectionScreens(index) {
+      if (index === sectionIndex.value) measureSection();
+      const kept = screensBySection;
+      return kept && kept.book === book.value && kept.layout === layoutNow() ? (kept.screens.get(index) ?? null) : null;
     },
 
     async markSectionKnown(atEnd: boolean | number = false) {

@@ -4,7 +4,7 @@
  * in them. The tree has a fixed size, so that a family of three and a family
  * of twenty take the same room and nothing below it moves.
  */
-import type { FamilyData, Relative } from './families';
+import { hanCharacters, type FamilyData, type Relative } from './families';
 
 /** The tree's box, in CSS pixels at full size. */
 export const TREE_WIDTH = 328;
@@ -72,14 +72,17 @@ export interface BuildPart {
   part: string;
   /** For Korean, the Hanja of a syllable. */
   hanja?: string;
+  /** For Chinese and Japanese, the character's reading in this word. */
+  reading?: string;
   meaning?: string;
 }
 
 /**
  * How a word is built, from what the file says: its parts with the meanings
  * of its prefixes and suffixes ("des-" "undo", "hacer"), or for Korean each
- * syllable with its Hanja and that character's meaning. Empty when the file
- * does not say.
+ * syllable with its Hanja and that character's meaning; a Chinese or Japanese
+ * word, each character with its reading in the word and its meaning where one
+ * fits. Empty when the file does not say.
  */
 export function howBuilt(data: FamilyData, word: string): BuildPart[] {
   const facts = data.words[word];
@@ -90,5 +93,12 @@ export function howBuilt(data: FamilyData, word: string): BuildPart[] {
     return [...hanja].map((char, i) => ({ part: sounds[i] ?? '', hanja: char, meaning: data.hanja[char]?.[1] }));
   }
   if (data.kind === 'letters') return [];
+  if (data.kind === 'characters') {
+    const chars = [...word];
+    const readings = facts?.c ?? [];
+    const characters = hanCharacters(word);
+    if (characters.length < 2) return [];
+    return characters.map((char) => ({ part: char, reading: readings[chars.indexOf(char)] || undefined, meaning: data.meanings[char] }));
+  }
   return (facts?.p ?? []).map((part) => ({ part, meaning: data.affixes[part] }));
 }

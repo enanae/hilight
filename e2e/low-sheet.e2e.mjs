@@ -91,7 +91,9 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   // and phone text is one step larger (17 px body), plus the gap above the line naming the chosen level.
   // 30 px less since 7 Dec (Ane: the gaps around the line were too big): a 24 px top row, a 44 px line, 8 px to the levels.
   // 189 px, and since the word panel round (WP2) 47 px more for Listen, Translate the sentence and Fix.
-  assert.ok(Math.abs(low.height - low.key - 236) <= 6, `about 236 px high with three levels, and the key (${low.height}, key ${low.key})`);
+  // 26 px more since the word panel check (8 Dec): the line always has room for a two-line definition, so the panel
+  // keeps one height from word to word.
+  assert.ok(Math.abs(low.height - low.key - 262) <= 6, `about 262 px high with three levels, and the key (${low.height}, key ${low.key})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
@@ -487,6 +489,36 @@ export async function theFamilyTabStartsWithTheWordsParts(ctx) {
   await page.click(sa.x, sa.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts > button[aria-pressed="true"]')?.textContent.startsWith('sa'), { message: 'sa chosen' });
   assert.deepEqual((await relatives()).sort(), ['sal', 'salero'], 'the family of sa, without casa itself');
+}
+
+export async function contextPointsToTheWordsPartsOnFamily(ctx) {
+  // Root cause 5 of the parts walkthrough (Ane, 9 Dec: the page keeps opening on Context): Context starts with one
+  // button showing the parts, which opens the Family tab on them.
+  const page = await ctx.newPage();
+  page.answerWith('/hilight/families/es.json.gz', {
+    format: 1,
+    kind: 'roots',
+    words: { casa: { g: 'little house', p: ['ca', 'sa'] }, ca: { g: 'little' }, sa: { g: 'house' }, casar: { g: 'to marry' } },
+    families: { casa: ['casar'] },
+    roots: { casar: 'casa' },
+    stems: {},
+    affixes: {},
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.family-pointer') != null, { message: 'the parts button on Context' });
+  if (process.env.SHOT_DIR) await page.screenshot(`${process.env.SHOT_DIR}/family-pointer.png`);
+  const pointer = await page.evaluate(() => {
+    const button = window.__e2e.popup().querySelector('.family-pointer');
+    const box = button.getBoundingClientRect();
+    return { text: button.textContent, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
+  assert.equal(pointer.text, 'ca + sa');
+  await page.click(pointer.x, pointer.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.vb-parts') != null, { message: 'the Family tab with the parts' });
 }
 
 export async function theLinesEndOpensTheVocabularyWordPage(ctx) {

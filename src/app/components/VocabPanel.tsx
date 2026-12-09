@@ -42,7 +42,9 @@ import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
-import { reader } from '../actions';
+import { openShelfBook, reader } from '../actions';
+import { useShelfBook } from './vocab/use-shelf-book';
+import type { ShelfBook } from '../../vocab/db';
 import { correctionsOf, openCorrectionSettings, removeName } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { canSuggestNames, suggestsNames } from '../names';
@@ -277,6 +279,17 @@ export function VocabPanel(): JSX.Element {
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
   const matchesText = (group: WordGroup) =>
     (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
+  // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
+  const spellingRank = (group: WordGroup): number | undefined => {
+    if (query === '' || foldedQuery === '') return undefined;
+    let best: number | undefined;
+    for (const w of [group.key, ...group.words.map((x) => x.word)]) {
+      const folded = searchFold(w, lang);
+      const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
+      if (rank !== undefined && (best === undefined || rank < best)) best = rank;
+    }
+    return best;
+  };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
@@ -303,6 +316,7 @@ export function VocabPanel(): JSX.Element {
         ),
         levelOf: levelOfGroup,
         matchesText,
+        spellingRank,
         sentenceWords,
         filter,
         order,
@@ -360,6 +374,11 @@ export function VocabPanel(): JSX.Element {
   const lengths = reader.sectionLengths.value;
   const story = openStory.value;
   const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, lengths && story ? storyChapters(book.toc, lengths, story) : null) : null), [book, lengths, story]);
+  // With no book open (Vocabulary from the start page), a word's page finds its sentences in the book of this language
+  // opened last on this device (R21, hana-11, priya-17); Open in book opens it.
+  const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
+  const wordBook = book ?? shelfRead?.book ?? null;
+  const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
   const dayLine = (day: string): string => {
     if (!book || !chapterOf) return '';
     const read = dayReading(sittings.value, bookIdOf(book), day);
@@ -392,6 +411,12 @@ export function VocabPanel(): JSX.Element {
   // Opening on the word looked at last (story VT7): its row in view, a few rows below the top. The rows change while
   // the book is read and dictionary forms load, so it goes there again until then.
   const listScroll = useRef<HTMLDivElement>(null);
+  // The panel stays mounted while closed, and Words and Phrases share one scroller: each opening, and each switch
+  // between the two, starts the list at its top, title in view (R21: graham-19, stefan-12, rosa-15). The word looked
+  // at last, or a phrase pointed at, then brings its row into view from there.
+  useLayoutEffect(() => {
+    if (open && listScroll.current) listScroll.current.scrollTop = 0;
+  }, [open, book, lang, kind]);
   const settled = !bookMode || (index !== null && lemmasLoaded);
   useLayoutEffect(() => {
     if (!open || goingTo === null || showingPhrases) return;
@@ -564,6 +589,7 @@ export function VocabPanel(): JSX.Element {
 
   /** "Open in book": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
+    if (!book && shelfRead) return void readInShelfBook(shelfRead.entry, occurrence);
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
     // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
     const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
@@ -571,6 +597,15 @@ export function VocabPanel(): JSX.Element {
     void import('../back-to-place').then(({ goKeepingPlace }) =>
       goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), name),
     );
+  }
+
+  /** Open in book with no book open: the book of the sentences opens, at its own place, then goes to the sentence. */
+  async function readInShelfBook(entry: ShelfBook, occurrence: Occurrence): Promise<void> {
+    if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
+    await openShelfBook(entry);
+    if (!reader.book.peek()) return;
+    const { goKeepingPlace } = await import('../back-to-place');
+    await goKeepingPlace(() => reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth }), wordChapterOf?.(occurrence.sectionIndex)?.title ?? null);
   }
 
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
@@ -626,16 +661,22 @@ export function VocabPanel(): JSX.Element {
         );
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
   // level shown the field names the level instead, so it never disagrees with the list (GV2): "Search Learning words".
+  // With a book open the search looks through every word of the book, the ones never marked too, and the field says
+  // so, with no count: "Search 7,745 words" beside about 3,900 saved read as a count of the reader's words, and the
+  // book's count does not fit a phone's field beside its name (R21).
   const listed = [...(showingPhrases ? phrases.levelCounts : view.counts).values()].reduce((sum, n) => sum + n, 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
+  const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
   const searchHint =
     filter !== 'all'
       ? `Search ${levelNameOf(filter)} ${showingPhrases ? 'phrases' : 'words'}`
-      : listed > 0
-        ? `Search ${formatCount(listed)} ${noun}`
-        : showingPhrases
-          ? 'Search your phrases'
-          : 'Search your words';
+      : wholeBook
+        ? 'Search the book’s words'
+        : listed > 0
+          ? `Search ${formatCount(listed)} ${noun}`
+          : showingPhrases
+            ? 'Search your phrases'
+            : 'Search your words';
   /** The title row and the bar under it (search, share line, order); wherever they sit above the list they scroll with it. */
   const menuActions: MenuAction[] = [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
@@ -837,7 +878,7 @@ export function VocabPanel(): JSX.Element {
             <div class="vb-empty vt-none-marked">You have not marked any words in this book yet.</div>
           ) : groups.length === 0 ? (
             <div class="vb-empty">
-              {emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}
+              {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
               {/* A search typed under a level finds nothing there but may elsewhere (round finding): one press widens it. */}
               {query && filter !== 'all' && (
                 <button type="button" class="btn btn-secondary vb-search-all" onClick={() => refilter(() => setFilter('all'))}>
@@ -847,10 +888,22 @@ export function VocabPanel(): JSX.Element {
             </div>
           ) : (
             <>
-              {view.days ? (
-                <DayList days={view.days} limit={limit} rowProps={rowProps} dayLine={dayLine} />
+              {view.lead.length > 0 && view.lead.length < groups.length ? (
+                // Words spelled like the search, above those found in its sentences or by a note (R21).
+                <section class="vt-day vt-found" aria-label={`Words that match “${search.trim()}”`}>
+                  <h3 class="vt-day-head">
+                    <span class="vt-day-name">Words that match “{search.trim()}”</span>
+                    <span class="vt-day-count">{formatCount(view.lead.length)}</span>
+                  </h3>
+                  <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
+                </section>
               ) : (
-                <WordList groups={groups.slice(0, limit)} {...rowProps} />
+                view.lead.length > 0 && <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
+              )}
+              {view.days ? (
+                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} />
+              ) : (
+                <WordList groups={groups.slice(view.lead.length, limit)} {...rowProps} />
               )}
               {groups.length > limit && (
                 <button type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
@@ -915,10 +968,11 @@ export function VocabPanel(): JSX.Element {
             key={entries.length > 1 ? entryGroup.key : 'word'}
             group={entryGroup}
             language={lang}
-            book={book}
+            book={wordBook}
+            findingBook={!book && shelfRead?.reading === true}
             splitting={splitting}
             note={notes.get(lang, entryGroup.key)}
-            chapterOf={chapterOf}
+            chapterOf={wordChapterOf}
             onReadThere={readThere}
             family={
               // A language without family data has no Family tab at all (story Q7).
@@ -1166,7 +1220,7 @@ function EmptyPlace({ text, hasBook }: { text: string; hasBook: boolean }): JSX.
   );
 }
 
-function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true): JSX.Element | string {
+function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true, filtered = filter !== 'all'): JSX.Element | string {
   if (inBook && scan && !scan.index) return 'Reading through the book to list its words…';
   if (inBook && total === 0) {
     return (
@@ -1184,6 +1238,8 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       ? 'Unknown words are not saved in your vocabulary list.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
+  // With a book open the list holds that book's words: a word saved from another book is not among them (R21, graham-3).
+  if (query && !filtered) return inBook ? `No words in this book match “${query}”.` : `No words match “${query}”.`;
   if (query) return `No words match “${query}” with these filters.`;
   return 'No words match the current filters.';
 }

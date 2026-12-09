@@ -161,6 +161,33 @@ describe('choosing between dictionary forms', () => {
     expect(store.formOf('es', 'casa')).toBe('casa');
   });
 
+  it('(c) still follows a lookup that found the word as its own dictionary form after a reload (R21 kasia-3)', async () => {
+    const source: FormTables = { answer: (language, word) => lookUpForms(es, language, word), formsOf: (_language, lemma) => es.formsOf(lemma), subscribe: () => () => {} };
+    const cache = new Map<string, string | null>();
+    const device = () =>
+      createFormStore({
+        read: async () => new Map(cache),
+        write: async (_language, lemmas) => {
+          for (const [word, lemma] of lemmas) cache.set(word, lemma);
+        },
+        tables: source,
+      });
+    const before = device();
+    await before.load('es');
+    before.learn('es', 'fue', 'fue');
+    expect(before.formOf('es', 'fue')).toBe('fue');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const after = device();
+    await after.load('es');
+    expect(after.formOf('es', 'fue')).toBe('fue');
+    // A later lookup that gives a dictionary form replaces the kept answer.
+    after.learn('es', 'fue', 'ser');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const later = device();
+    await later.load('es');
+    expect(later.formOf('es', 'fue')).toBe('ser');
+  });
+
   it('(d) takes the table\'s first candidate: the word itself when it is a dictionary form in its own right', () => {
     const { store } = storeWith({ es, nb });
     expect(store.formOf('es', 'fue')).toBe('ir');

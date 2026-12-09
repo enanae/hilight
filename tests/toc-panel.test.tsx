@@ -12,6 +12,8 @@ vi.mock('../src/app/actions', async () => {
   return {
     reader: {
       screenSpan: () => null,
+      marking: signal(false),
+      sectionScreens: vi.fn(() => null),
       screensLeft: vi.fn(() => null),
       charsPerScreen: vi.fn(() => null),
       book: signal(null),
@@ -39,6 +41,7 @@ const reader = actions.reader as unknown as {
   returnTo: ReturnType<typeof vi.fn>;
   screensLeft: ReturnType<typeof vi.fn>;
   charsPerScreen: ReturnType<typeof vi.fn>;
+  sectionScreens: ReturnType<typeof vi.fn>;
 };
 
 const entry = (label: string, sectionIndex: number | null, children: TocItem[] = []): TocItem => ({
@@ -343,6 +346,19 @@ describe('a contents page (D2)', () => {
     expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['4 pages', '2 pages', '6 pages left', '2 pages']);
     reader.charsPerScreen.mockReturnValue(null);
     reader.screensLeft.mockReturnValue(null);
+  });
+
+  it('counts a chapter shown in the screens it filled, so its first page says one page fewer (R21 kasia-1, inspect-3)', () => {
+    reader.charsPerScreen.mockReturnValue(750);
+    // Cuatro was shown: 2.3 screens, with a picture its characters do not count. Dos was not.
+    reader.sectionScreens.mockImplementation((index: number) => (index === 3 ? 2.3 : null));
+    try {
+      render(<TocPanel />);
+      expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['4 pages', '2 pages', '4 pages left', '3 pages']);
+    } finally {
+      reader.charsPerScreen.mockReturnValue(null);
+      reader.sectionScreens.mockImplementation(() => null);
+    }
   });
 
   it('says "last page" near a chapter\'s end, as the bottom bar does', () => {

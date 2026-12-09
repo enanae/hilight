@@ -6,7 +6,7 @@
  * a click outside, Escape and a tap on a word.
  */
 import { percentOf } from '../percent';
-import { shelfFinished } from '../shelf';
+import { shelfFinished, shelfShare } from '../shelf';
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
@@ -16,7 +16,7 @@ import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
 import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
-import { shelfProgress, type ShelfBook } from '../../vocab/db';
+import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
 import { titleOf } from '../book-titles';
 import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
@@ -171,9 +171,11 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
-  const done = isCurrent ? (storyProgress.value ?? shelfProgress(book)) : shelfProgress(book);
+  // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
+  // page and the bottom bar agree.
+  const done = (isCurrent ? storyProgress.value : null) ?? shelfShare(book);
   // Placeholder text, for the writer.
-  const how = shelfFinished(book) ? 'Finished' : `${formatCount(percentOf(done))}%`;
+  const how = shelfFinished(book) ? 'Finished' : done === null ? null : `${formatCount(percentOf(done))}%`;
   return (
     <li>
       <button
@@ -195,7 +197,7 @@ function ShelfTile({ book }: { book: ShelfBook }) {
         />
         <small class="shelf-tile-text">
           {how}
-          {book.author && ` · ${book.author}`}
+          {book.author && (how ? ` · ${book.author}` : book.author)}
         </small>
       </button>
     </li>

@@ -102,6 +102,7 @@ export function PhraseTranslation({
   language: bookLanguage,
   noneLine,
   onNone,
+  onWorking,
 }: {
   text: string;
   noun: 'phrase' | 'sentence';
@@ -123,6 +124,12 @@ export function PhraseTranslation({
   noneLine?: string;
   /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed. */
   onNone?(): void;
+  /**
+   * The button that asked for the translation shows its progress (the low word panel, word panel check 8 Dec): then
+   * no line says "Translating..." or the download's progress, and the panel keeps its height. Hears 0 to 1 while
+   * downloading, -1 while translating, and null when that is over.
+   */
+  onWorking?(progress: number | null): void;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   /** Saved phrases waiting for a translation got one after the download made here (PD5). */
@@ -131,6 +138,13 @@ export function PhraseTranslation({
   const to = targetLanguage(from);
 
   useEffect(onResize, [state.kind]);
+  useEffect(() => {
+    if (!onWorking) return;
+    if (state.kind === 'idle') onWorking(-1);
+    else if (state.kind === 'working') onWorking(state.progress ?? -1);
+    else onWorking(null);
+  }, [state]);
+  useEffect(() => () => onWorking?.(null), []);
   useEffect(() => {
     if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.();
   }, [state.kind]);
@@ -229,8 +243,8 @@ export function PhraseTranslation({
   return (
     // The download question with its buttons is shown whole, past the sheet's usual grow share: the sheet grows for it (DefinitionPopup.tsx, SHEET_WHOLE_TO_ROOM).
     <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? 'to-room' : undefined}>
-      {(state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
-      {state.kind === 'working' && state.progress !== null && (
+      {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
+      {!onWorking && state.kind === 'working' && state.progress !== null && (
         <p class="hint">
           {/* Placeholder text, for the writer. */}
           {/* The low word panel's line is one line wide: the language is the book's, and the number is what matters. */}

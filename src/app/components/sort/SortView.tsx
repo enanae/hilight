@@ -79,8 +79,10 @@ function SortScreens(): JSX.Element | null {
   const [sorting, setSorting] = useState(false);
   const [sources, setSources] = useState<Sources | null>(null);
   const [chosen, setChosen] = useState<SourceId | null>(null);
-  // On a computer the batch is listed beside the card (SP12); chosen once, as the frame is.
-  const [wide] = useState(practiceInColumn);
+  // On a computer the batch is listed beside the card (SP12); chosen once, as the frame is. Only where the column
+  // has room for both: beside the list on an iPad held upright, the card was a strip 70 px wide, one letter a line,
+  // and its answers moved with every word (R21, stefan-1 and stefan-2). There it is the card alone, as on a phone.
+  const [wide] = useState(() => practiceInColumn() && roomForList());
   const refresh = () => void readPile().then((found) => setSources(found ?? []));
   // A pressed button the next screen does not have takes the focus with it: it comes back to the sort, for its keys.
   useEffect(() => {
@@ -282,6 +284,15 @@ async function sortLonger(current: Sort, longer: string): Promise<void> {
   const readTo = item.readTo ?? 0;
   const met = item.places.filter((p) => p <= readTo).length;
   sort.value = replaceItem(now, now.at, { ...item, met, ahead: item.places.length - met });
+}
+
+/**
+ * Whether Sort's column holds the list and a readable card side by side: the column is min(40rem, 100vw - 22.5rem)
+ * wide (panel-frame.css), the list 12.5rem (sort.css), and a card needs about 20rem for its word and sentence.
+ */
+const LIST_BESIDE_CARD = '(min-width: 55rem)';
+function roomForList(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(LIST_BESIDE_CARD).matches;
 }
 
 /** Where a word is now: Not for me, a name, or its level. */

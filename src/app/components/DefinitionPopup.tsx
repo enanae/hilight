@@ -58,6 +58,7 @@ import { springFrames } from '../drag-motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowForms, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
+import { FamilyPointer } from './word-panel/FamilyPointer';
 import { PageFamily, PageHistory, PageSentences, usePageExtras, type PageExtras } from './word-panel/PageExtras';
 import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { formChoices } from './word-panel/form-choices';
@@ -1199,6 +1200,8 @@ function WordPanelBody(props: {
   const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
+  // On the page that grew from the low panel, the way to the same parts on its Family tab (root cause 5).
+  const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
   if (low) {
     const sense = senses[here] ?? null;
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
@@ -1278,6 +1281,7 @@ function WordPanelBody(props: {
         onResize={onResize}
       />
       {/* Not under a test card the reader uncovered: Translate the sentence stays where Show definition was (press in place). */}
+      {page && <FamilyPointer parts={pageParts} lang={lang} word={page.word} onOpen={() => (wordTab.value = 'family')} />}
       {page && !(covered && covered.word === popup.word && covered.anchor === popup.anchor) && <PageSentences word={popup.word} language={lang} />}
     </>
   );

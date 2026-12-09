@@ -65,27 +65,47 @@ export function footerLift(area: HTMLElement, bottom: number): number {
  * when it is narrower than the window, as a laptop's column beside the book is. The line then sits over that column
  * only, just above its band, instead of running across the book (Ane, 7 Dec).
  */
-export function footerPlace(area: HTMLElement, bottom: number): { lift: number; span: { left: number; right: number } | null } {
+export function footerPlace(area: HTMLElement, bottom: number): { lift: number; span: { left: number; right: number } | null; footer: Element | null } {
   const toasts = [...area.children].map((child) => child.getBoundingClientRect()).filter((r) => r.width > 0);
-  if (toasts.length === 0) return { lift: 0, span: null };
+  if (toasts.length === 0) return { lift: 0, span: null, footer: null };
   const height = area.offsetHeight;
   const left = Math.min(...toasts.map((r) => r.left));
   const right = Math.max(...toasts.map((r) => r.right));
   const top = window.innerHeight - bottom - height;
   let lift = 0;
   let span: { left: number; right: number } | null = null;
+  let under: Element | null = null;
   for (const footer of pinnedFooters()) {
     const r = footer.getBoundingClientRect();
     const across = r.left < right && r.right > left;
     const down = r.bottom > top && r.top < window.innerHeight - bottom;
     if (r.height > 0 && across && down && window.innerHeight - r.top + FOOTER_GAP > lift) {
       lift = window.innerHeight - r.top + FOOTER_GAP;
+      under = footer;
       const column = footer.closest('.frame-column, .vocab-panel, .toc-panel') ?? footer;
       const c = column.getBoundingClientRect();
       span = c.width < window.innerWidth - 1 ? { left: c.left, right: c.right } : null;
     }
   }
-  return { lift, span };
+  return { lift, span, footer: under };
+}
+
+/**
+ * The footer the message line sits above keeps the line's height free above it (`data-message-above`, with
+ * `--message-room`), so the end of its page scrolls clear of the line instead of lying under it (style guide part 9:
+ * "over the end of the scrolling page, which keeps 44 px free at its end"; R21 priya-6: the last line of Practice's
+ * sentence was under the line). Changed only when it changes, so that placing the line again does no layout.
+ */
+function keepRoomAbove(footer: Element | null, height: number): void {
+  for (const other of document.querySelectorAll('[data-message-above]')) {
+    if (other === footer) continue;
+    other.removeAttribute('data-message-above');
+    (other as HTMLElement).style.removeProperty('--message-room');
+  }
+  if (!(footer instanceof HTMLElement)) return;
+  const room = `${Math.round(height)}px`;
+  if (footer.style.getPropertyValue('--message-room') !== room) footer.style.setProperty('--message-room', room);
+  if (!footer.hasAttribute('data-message-above')) footer.setAttribute('data-message-above', '');
 }
 
 /** A message with a button in the slip: the app's (actionToast), or a request about words at risk that waited too long. */
@@ -175,9 +195,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       el.style.removeProperty('left');
       el.style.removeProperty('right');
       // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
-      if (!el.firstElementChild || pinnedFooters().length === 0) return;
+      if (!el.firstElementChild || pinnedFooters().length === 0) return keepRoomAbove(null, 0);
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
-      const { lift, span } = footerPlace(el, bottom);
+      const { lift, span, footer } = footerPlace(el, bottom);
+      keepRoomAbove(lift > 0 ? footer : null, el.offsetHeight);
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
       if (lift > 0 && span) {
         el.style.left = `${Math.round(span.left)}px`;

@@ -23,6 +23,11 @@ export function charsPerPage(): number {
   return reader.charsPerScreen?.() ?? CHARS_PER_PAGE;
 }
 
+/** The pages a whole section fills, where it was shown at this text size and screen; null where not. */
+export function sectionPages(section: number): number | null {
+  return reader.sectionScreens?.(section) ?? null;
+}
+
 /**
  * The pages left in the chapter on screen, counted in the reader's screens below the screen (R19: a short chapter at
  * large text said "Last page" on its first screen); estimate, from the characters left, where they cannot be measured.
@@ -30,6 +35,15 @@ export function charsPerPage(): number {
 export function pagesLeftOnScreen(estimate: number | null): number | null {
   const screens = reader.screensLeft?.() ?? null;
   return screens === null ? estimate : Math.ceil(screens - 0.02);
+}
+
+/**
+ * The shown section's text on screen, to measure the chapters that share its file by; null while its words are
+ * marked, as its parts are found only then (R21 rosa-12: a book of tales in one file said "118 pages left" while it
+ * opened, its whole file counted as the first tale).
+ */
+export function shownSpan(): ReturnType<typeof reader.screenSpan> {
+  return reader.marking.value ? null : reader.screenSpan();
 }
 
 /** The story's chapters, keyed as Contents keys its entries: the one count of chapters (book-chapters.ts). */
@@ -54,11 +68,11 @@ export function chapterPlace(): ChapterPlace {
   const toc = book.toc;
   const path = pathTo(toc, reader.sectionIndex.value, null, reader.partFragment.value);
   const key = path?.join('/') ?? null;
-  const state = { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story, charsPerPage: charsPerPage() };
+  const state = { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story, charsPerPage: charsPerPage(), pagesOf: sectionPages };
   let facts = entryFacts(toc, lengths, state).get(key ?? '');
   // A chapter that shares its file with others is measured on screen.
   if (facts && facts.pagesLeft === null && lengths) {
-    const span = reader.screenSpan();
+    const span = shownSpan();
     if (span) facts = entryFacts(toc, lengths, { ...state, shown: span }).get(key ?? '');
   }
   if (facts) facts = { ...facts, pagesLeft: pagesLeftOnScreen(facts.pagesLeft) };

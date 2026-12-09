@@ -443,6 +443,18 @@ function german() {
   });
 }
 
+/** Russian and Polish, each with an adjective whose table is a wide grid (story CH8: four and three gender columns). */
+function slavic(lang, title, text) {
+  return epub({
+    id: `e2e-${lang}-0001`,
+    title,
+    author: 'Test E2E',
+    lang,
+    sections: [{ file: 'c1.xhtml', title, body: `<h2 id="k1">${title}</h2>\n${paragraphs([text])}` }],
+    toc: [{ label: title, href: 'c1.xhtml' }],
+  });
+}
+
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
@@ -460,6 +472,8 @@ export function writeBooks(dir) {
     locked: locked(),
     pictures: pictures(),
     german: german(),
+    russian: slavic('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
+    polish: slavic('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};

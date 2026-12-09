@@ -82,6 +82,12 @@ describe('a backup with books', () => {
     expect(cleanBackupBooks([good, { ...good, language: 'xx' }, { ...good, data: '' }, { ...good, scrollFraction: 2 }, null, 'a'], isLanguage)).toEqual([good]);
     expect(cleanBackupBooks(undefined, isLanguage)).toEqual([]);
   });
+
+  it('keeps how far through each book the reader was, so the start page says the same after a restore (R21: 55% then 47%)', () => {
+    const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])), progress: 0.5, story: 0.47 };
+    expect(cleanBackupBooks([good], isLanguage)).toEqual([good]);
+    expect(cleanBackupBooks([{ ...good, story: 2, progress: 'x' }], isLanguage)[0]).not.toHaveProperty('story');
+  });
 });
 
 describe('restoring a file where no book is open', () => {

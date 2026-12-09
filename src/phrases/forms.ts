@@ -9,7 +9,8 @@
  * known only from a dictionary entry: the lemma cache that the vocabulary
  * panel fills (`lemma-cache` in hilight-vocab), and every entry this session
  * reads or looks up (definition-memory.ts). Forms learned from an inflected
- * entry are added to the lemma cache, so that they are there after a reload.
+ * entry are added to the lemma cache, so that they are there after a reload,
+ * and so is a lookup's answer that a word is its own dictionary form.
  * A word whose form is not known stands for itself.
  *
  * A table of forms for the language (src/forms/, downloaded when a book in
@@ -272,7 +273,10 @@ export function createFormStore({
             const map = of(language);
             const changed: string[] = [];
             for (const [word, lemma] of lemmas) {
-              if (lemma === word) itselfOf(language).add(word);
+              if (lemma === word && !map.has(word)) {
+                itselfOf(language).add(word);
+                keptOf(language).add(word);
+              }
               // A form learned this session meanwhile is newer than the cache's.
               if (lemma && lemma !== word && !map.has(word)) {
                 link(language, word, lemma);
@@ -296,15 +300,24 @@ export function createFormStore({
         const before = formOf(language, word);
         own.add(word);
         if (map.has(word)) link(language, word, word);
+        // Kept like an inflected form's answer: otherwise the table's choice would come back after a reload, and the
+        // word's level would move to another word on its own (R21 kasia-3, "brenner" looked up as itself).
+        if (!keptOf(language).has(word)) {
+          keptOf(language).add(word);
+          Promise.resolve()
+            .then(() => write(language, new Map([[word, word]])))
+            .catch(() => keptOf(language).delete(word));
+        }
         // A table's choice for the word gives way to the lookup's answer that it is its own dictionary form.
         if (before !== word) notify(language, [word]);
         return;
       }
       if (map.get(word) === form) return;
-      itself.get(language)?.delete(word);
+      // A cached answer that the word is its own dictionary form is replaced, so that a reload gives this one.
+      const wasItself = itself.get(language)?.delete(word) === true && keptOf(language).has(word);
       link(language, word, form);
       keptOf(language).delete(word);
-      if (keep) {
+      if (keep || wasItself) {
         keptOf(language).add(word);
         Promise.resolve()
           .then(() => write(language, new Map([[word, form]])))

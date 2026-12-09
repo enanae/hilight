@@ -50,13 +50,12 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { ARABIC_MARKS } from '../src/text/arabic-marks.ts';
 import { fitsRoot } from '../src/families/root-letters.ts';
+import { shortGloss } from './family-gloss.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The most relatives kept per family, in rank order. A Korean syllable keeps more: the ranking there is weaker. */
 const MAX_RELATIVES = 24;
 const MAX_SYLLABLE_WORDS = 80;
-/** A gloss longer than this is cut at a comma or a space. */
-const GLOSS_MAX = 40;
 /** An etymology line longer than this is left out. */
 const ETYMOLOGY_MAX = 90;
 /** Families smaller than this are left out: one relative is not a tree. */
@@ -121,26 +120,6 @@ const isVerbWithPronoun = (word) => VERB_WITH_PRONOUN[language]?.test(word) ?? f
 
 /** Inflectional endings that Wiktionary sometimes lists as parts: German superlatives (freudigst, from freudig + -st). */
 const INFLECTION_PARTS = { de: new Set(['-st', '-ste']) };
-
-/** A gloss for a circle: the first sense's, without brackets, cut short. */
-export function shortGloss(text) {
-  const plain = String(text ?? '')
-    // The full stops of "e.g." and "i.e." do not end the gloss.
-    .replace(/\b(e\.g|i\.e|cf|etc|esp|usu)\./gi, (abbreviation) => abbreviation.replace(/\./g, '\u0000'))
-    .replace(/\([^)]*\)/g, '')
-    .split(/[;:.]/)[0]
-    .replace(/\u0000/g, '.')
-    .replace(/[()]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    // A gender letter left at the end ("warmth c").
-    .replace(/\s\p{Ll}$/u, '')
-    .replace(/[,\s]+$/, '');
-  if (plain.length <= GLOSS_MAX) return plain;
-  const cut = plain.slice(0, GLOSS_MAX);
-  const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));
-  return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
-}
 
 /** "From Latin facere": the etymology's first step back, when it says one in a few words. */
 export function etymologyLine(text) {

@@ -127,6 +127,8 @@ describe('VocabPanel with saved words', () => {
     expect([...screen.getByRole('group', { name: 'Show' }).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Words', 'Phrases']);
     expect(document.querySelector('.vt-share')).toBeNull();
     expect(orders()).toEqual({ labels: ['Recent', 'A to Z'], chosen: 'Recent' });
+    // Without a book the search looks through the saved words.
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search 2 words');
     // Both saved just now: under Today (VT3).
     expect(document.querySelector('.vt-day-name')?.textContent).toBe('Today');
     // ⋯ beside the search holds only Choose several and Export your words (SP4); Forget stays on Settings' Data page (VT11).
@@ -383,6 +385,16 @@ describe('VocabPanel with a book open', () => {
     expect(rowWord('grande').dataset.level).toBe('0');
   });
 
+  it('says in the search what it looks through: every word of the book, not only the saved ones (R21)', async () => {
+    await openPanel();
+    await scanned();
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    // One saved word of the book is listed, but the search finds its 9 words never marked too: no count of 10 to
+    // read as the saved words.
+    expect(listedWords()).toEqual(['casa']);
+    expect(screen.getByRole('searchbox', { name: 'Search words' }).getAttribute('placeholder')).toBe('Search the book’s words');
+  });
+
   it('keeps a word given a level where it was in Recent until the list is rebuilt (design rule 2)', async () => {
     await openPanel();
     await scanned();
@@ -480,6 +492,18 @@ describe('VocabPanel with a book open', () => {
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'come' } });
     await waitFor(() => expect(listedWords().sort()).toEqual(['come', 'perro']));
     expect(document.querySelector('.vt-info')?.textContent).toBe('1 of your words is in sentences with “come”');
+  });
+
+  it('lists the word typed first, then the words met in its sentences (R21, graham-3)', async () => {
+    await saveWords([{ word: 'el', level: 1 }]);
+    await openPanel();
+    await scanned();
+    fireEvent.click(within(screen.getByRole('group', { name: 'Order' })).getByRole('button', { name: 'A to Z' }));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Pérro' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro', 'el']));
+    expect(document.querySelector('.vt-found .vt-day-name')?.textContent).toBe('Words that match “Pérro”');
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'abandonar' } });
+    await waitFor(() => expect(document.querySelector('.vb-empty')?.textContent).toBe('No words in this book match “abandonar”.'));
   });
 
   it('starts with every level when another book is opened', async () => {

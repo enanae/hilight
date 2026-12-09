@@ -5,7 +5,9 @@
  * { word, level }, and an older backup, or a word saved before this was kept, shows its key.
  */
 import { readStored, writeStored } from '../storage';
-import { wordKeyOf, wordKeyWithMarks } from '../text/word-key';
+import { onRemembered } from '../dictionary/definition-memory';
+import { entryForm, forms } from '../phrases/forms';
+import { capitalisesNouns, wordKeyOf, wordKeyWithMarks } from '../text/word-key';
 
 /** localStorage: per language, each key's first shown spelling, { "ar": { "كتب": "كَتَبَ" } }. */
 export const SHOWN_FORMS_KEY = 'hilight-shown-forms';
@@ -63,9 +65,59 @@ export function rememberShownForm(language: string, key: string, printed: string
   write({ ...all, [language]: { ...forms, [key]: shown } });
 }
 
-/** The spelling a saved word is shown in: as first met (with its vowel marks), else its key. */
+/**
+ * Keep a noun's capital, in a language that writes every noun with one (German): `printed` is the word as printed
+ * inside a sentence, where a capital says it is a noun (src/dictionary/casing.ts), "Löwe" for the key löwe. The first
+ * spelling met stays, as for rememberShownForm.
+ */
+export function rememberNounCapital(language: string, key: string, printed: string): void {
+  if (!capitalisesNouns(language)) return;
+  const shown = printed.normalize('NFC').trim();
+  if (shown === key || shown === shown.toLocaleLowerCase(language) || wordKeyOf(shown, language) !== key) return;
+  const all = stored();
+  const kept = all[language] ?? {};
+  if (kept[key] !== undefined || Object.keys(kept).length >= MAX_PER_LANGUAGE) return;
+  write({ ...all, [language]: { ...kept, [key]: shown } });
+}
+
+/**
+ * Capitals the dictionary gave this session, per language and key, in a language that writes every noun with one:
+ * the word looked up and its dictionary form, as the entry spells them (Antilopen, Antilope). Kept in memory only, as
+ * fetch-ahead looks up many words never saved; shownForm keeps one for good once a saved word is shown in it.
+ */
+const capitals = new Map<string, string>();
+const capitalKey = (language: string, key: string) => `${language}\n${key}`;
+
+function noteCapital(language: string, spelling: string | undefined): void {
+  const shown = spelling?.normalize('NFC').trim();
+  if (!shown || shown === shown.toLocaleLowerCase(language)) return;
+  const key = wordKeyOf(shown, language);
+  if (!capitals.has(capitalKey(language, key))) capitals.set(capitalKey(language, key), shown);
+}
+
+onRemembered((language, word, entry) => {
+  if (!capitalisesNouns(language)) return;
+  noteCapital(language, entry.word);
+  noteCapital(language, entryForm(word, entry));
+});
+
+/**
+ * The spelling a saved word is shown in: as first met (with its vowel marks), else its key. In a language that writes
+ * every noun with a capital, a noun is saved in lower case (src/text/word-key.ts) and shown with the capital the
+ * dictionary gave it: Löwe, saved as löwe (R21, daniel-4). That capital is then kept, so that it stays after a reload.
+ */
 export function shownForm(language: string, key: string): string {
-  return stored()[language]?.[key] ?? key;
+  const kept = stored()[language]?.[key];
+  if (kept !== undefined) return kept;
+  if (capitalisesNouns(language)) {
+    const form = forms.formOf(language, key);
+    const capital = capitals.get(capitalKey(language, key)) ?? (form !== key && wordKeyOf(form, language) === key ? form : undefined);
+    if (capital !== undefined) {
+      rememberNounCapital(language, key, capital);
+      return capital;
+    }
+  }
+  return key;
 }
 
 /** Put a key's shown spelling back as it was (an undo): undefined forgets it. */
