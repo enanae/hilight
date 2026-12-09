@@ -34,15 +34,15 @@ const BRACKETED_CLASS = /^\[([a-z ]+)\]$/;
 /**
  * The definitions a Japanese "see" box gives for each spelling it lists, as sections: a kana page (つく) lists the
  * words it may be written as (付く "to be attached", 着く "to arrive", 突く "to poke"…) with their senses, and each
- * line is kept, prefixed with its spelling in the box's own brackets (【付く】). Reading only the first spelling's
+ * line is kept, prefixed with its spelling in the box's own brackets (【付く】), from every box of the page. Reading only the first spelling's
  * page gave the kana word the first spelling's senses, whatever word the book has (first-page check, 8 Dec: つい, つみ,
  * まいた, せい, とうとう). Lines that only name another spelling ("alternative form of 止まる") are left out. Empty for
  * a box with one spelling: its page is read instead, for the whole entry (seeTarget).
  */
 export function seeSections(data: unknown): Section[] {
-  const box = sectionRoot(data)?.querySelector('table.ja-see');
-  if (!box) return [];
-  const rows = [...box.querySelectorAll(':scope > tbody > tr > td > table')];
+  // A page with several histories ("Etymology 1", "Etymology 2": やむ) has a box under each, often of one spelling.
+  const boxes = [...(sectionRoot(data)?.querySelectorAll('table.ja-see') ?? [])];
+  const rows = boxes.flatMap((box) => [...box.querySelectorAll(':scope > tbody > tr > td > table')]);
   const spelled = rows.flatMap((row) => {
     const spelling = row.querySelector('a[title]:not(.new)')?.getAttribute('title');
     return spelling ? [{ spelling, row }] : [];

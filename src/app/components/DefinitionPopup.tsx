@@ -43,7 +43,7 @@ import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
 import { sentenceAround } from '../sentence';
 import { keepSheetSizeOnce, recall, showRecalled, wordTab } from '../panel-state';
@@ -930,7 +930,7 @@ export function DefinitionPopup() {
   // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
   // the page is open, so that a word looked up in passing costs no fetch.
   const pageWord = popup !== null && lowFits && placement?.sheet && isPage(sheetHeight) && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
-  const extras = usePageExtras(language.value, pageWord, null);
+  const extras = usePageExtras(language.value, pageWord, null, pageWord !== null ? lemmaOf(entryOf(result), pageWord) : null);
   const page = pageWord !== null ? { word: pageWord, extras } : null;
 
   if (!surface) return null;

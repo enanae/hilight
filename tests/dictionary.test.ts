@@ -625,6 +625,11 @@ describe('"see" pointers', () => {
     expect(entry?.definitions.map((d) => d.text)).toEqual(['【止まる】 to stop, to be stopped', '【止まる】 to perch', '【泊まる】 to stay overnight']);
   });
 
+  it('reads every box of a page with several histories, each box of one spelling (やむ)', () => {
+    const two = TOMARU_HTML.replace(row('泊まる', line('verb', 'to stay overnight')), '</tbody></table>' + heading(3, 'Etymology 2') + '<table class="wikitable ja-see"><tbody>' + row('泊まる', line('verb', 'to stay overnight')));
+    expect(seeSections(textAnswer(two)).map((s) => s.headword)).toEqual(['止まる', '泊まる']);
+  });
+
   it('keeps no lines of a box with one spelling: its page is read instead', () => {
     expect(seeSections(textAnswer(JA_SEE_HTML))).toEqual([]);
   });

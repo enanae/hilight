@@ -34,20 +34,38 @@ interface DrawnPart extends HistoryPart {
   settled?: boolean;
 }
 
-/** The history above the shown definition, or null while it is fetched and when there is none. */
-export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null): History | null {
-  const pick = (groups: ReturnType<typeof keptHistory>) => (groups ? historyFor(groups, headingOf(shownPartOfSpeech)) : null);
-  const [history, setHistory] = useState<History | null>(() => (word === null ? null : pick(keptHistory(language, word))));
+/** A history and the word it is the history of: the word itself, or its dictionary form. */
+export type ShownHistory = History & { of: string };
+
+/**
+ * The history above the shown definition, or null while it is fetched and when there is none. A form of another word
+ * (`lemma`: Arabic طيور, plural of طير; Spanish hicimos) whose own page tells no history of its own takes its
+ * dictionary form's: such pages say at most "See the etymology of the corresponding lemma form".
+ */
+export function useWordHistory(language: string, word: string | null, shownPartOfSpeech: string | null, lemma: string | null = null): ShownHistory | null {
+  const heading = headingOf(shownPartOfSpeech);
+  const pick = (of: string, groups: ReturnType<typeof keptHistory>): ShownHistory | null => {
+    const found = groups ? historyFor(groups, heading) : null;
+    return found ? { ...found, of } : null;
+  };
+  const known = () => (word === null ? null : (pick(word, keptHistory(language, word)) ?? (lemma ? pick(lemma, keptHistory(language, lemma)) : null)));
+  const [history, setHistory] = useState<ShownHistory | null>(known);
   useEffect(() => {
     // No word: nothing is asked for (the word panel asks only once its page is open).
     if (word === null) return setHistory(null);
     const controller = new AbortController();
-    setHistory(pick(keptHistory(language, word)));
-    void fetchWordHistory(language, word, controller.signal).then((answer) => {
-      if (!controller.signal.aborted) setHistory(answer.kind === 'found' ? historyFor(answer.groups, headingOf(shownPartOfSpeech)) : null);
-    });
+    setHistory(known());
+    const ask = async (of: string) => {
+      const answer = await fetchWordHistory(language, of, controller.signal);
+      return answer.kind === 'found' ? pick(of, answer.groups) : null;
+    };
+    void (async () => {
+      const own = await ask(word);
+      const shown = own ?? (lemma && lemma !== word && !controller.signal.aborted ? await ask(lemma) : null);
+      if (!controller.signal.aborted) setHistory(shown);
+    })();
     return () => controller.abort();
-  }, [language, word, shownPartOfSpeech]);
+  }, [language, word, shownPartOfSpeech, lemma]);
   return history;
 }
 

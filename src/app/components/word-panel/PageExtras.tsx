@@ -7,7 +7,6 @@
 import type { JSX } from 'preact';
 import { useMemo } from 'preact/hooks';
 import { hasFamilies, type FamilyData } from '../../../families/families';
-import type { WordHistory as History } from '../../../dictionary/wiktionary-history';
 import type { WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -20,21 +19,21 @@ import { openVocabularyAt, wordSplitting } from '../../state';
 import { openStory } from '../../story-range';
 import { FamilyTree, useFamilies } from '../vocab/FamilyTree';
 import { useOccurrences } from '../vocab/use-occurrences';
-import { useWordHistory, WordHistory } from '../vocab/WordHistory';
+import { useWordHistory, WordHistory, type ShownHistory } from '../vocab/WordHistory';
 import { ContextTab } from '../vocab/WordSheet';
 
 export interface PageExtras {
   families: FamilyData | null;
-  history: History | null;
+  history: ShownHistory | null;
 }
 
 /**
  * The family data and history of the word whose page is open; nothing is asked for while `word` is null (the low
  * word panel, or a card on a computer).
  */
-export function usePageExtras(language: string, word: string | null, partOfSpeech: string | null): PageExtras {
+export function usePageExtras(language: string, word: string | null, partOfSpeech: string | null, lemma: string | null = null): PageExtras {
   const families = useFamilies(word !== null && hasFamilies(language) ? language : '');
-  const history = useWordHistory(language, word, partOfSpeech);
+  const history = useWordHistory(language, word, partOfSpeech, lemma);
   return { families: word !== null && hasFamilies(language) ? families : null, history };
 }
 
@@ -95,8 +94,8 @@ export function PageFamily({ data, word, language }: { data: FamilyData; word: s
 }
 
 /** The History tab: Vocabulary's drawing; a part of the word opens its own Vocabulary word page. */
-export function PageHistory({ history, word, language }: { history: History; word: string; language: string }): JSX.Element {
-  return <WordHistory history={history} language={language} word={word} onOpenWord={openInVocabulary} />;
+export function PageHistory({ history, language }: { history: ShownHistory; word: string; language: string }): JSX.Element {
+  return <WordHistory history={history} language={language} word={history.of} onOpenWord={openInVocabulary} />;
 }
 
 function openInVocabulary(word: string): void {
