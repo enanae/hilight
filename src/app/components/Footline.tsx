@@ -25,7 +25,7 @@ import { formatCount } from '../format';
 import { percentText } from '../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
-import { opening } from '../opening';
+import { opening, type OpeningStep } from '../opening';
 import { pointsWithMouse } from '../input-modality';
 import { readingHand } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
@@ -197,6 +197,7 @@ export function Footline() {
         onClick={toggle}
       >
         <Position />
+        <WaitLine />
         {/* How much the reader knows only when they asked for it while reading (story PG1); not while another book opens. */}
         {bottomBarKnown.value === 'show' && opening.value === null && <KnownShare />}
         {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
@@ -276,6 +277,32 @@ function Position() {
         </span>
       )}
       {how && <span class="footline-how">{how}</span>}
+    </span>
+  );
+}
+
+/** Over a book already on screen, what is opening, in a few words. */
+const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
+  unpack: 'Opening the book…',
+  start: 'Finding where the story starts…',
+  mark: 'Marking the words you know…',
+};
+
+/**
+ * What the footline says while a chapter, or a book over the one on screen, opens (motion round 8, 1C): the page is no
+ * longer dimmed, and readers wanted the wait in words, at the foot of the screen where the thumb is. It lies over the
+ * place and "64% known", short of ⋯, and is drawn as soon as the wait starts, before the work fills the main thread;
+ * it shows only from 200 ms on (reading-screen.css), so a quick chapter turn changes nothing on screen.
+ */
+function WaitLine(): JSX.Element | null {
+  const open = opening.value;
+  // Optional: the tests' stand-in readers have no busy.
+  const busy = reader.busy?.value === true || open !== null;
+  if (!busy || open?.first === true) return null;
+  return (
+    <span class="footline-wait" role="status">
+      <span class="hl-loading-spinner" aria-hidden="true" />
+      {open ? OPENING_STEP_SHORT[open.step] : 'Opening the chapter…'}
     </span>
   );
 }

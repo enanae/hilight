@@ -21,6 +21,7 @@ import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
+import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
 interface Props {
   sort: Sort;
@@ -100,6 +101,8 @@ function Cover({ kind }: { kind: 'definition' | 'translation' }): JSX.Element {
 function Definition(props: { word: string; heading: string; lang: string; translations: SentenceTranslations | null; wordClass?: string }): JSX.Element {
   const { word, heading, lang, translations, wordClass } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
+  // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
+  const arrived = useArrivesAfterWait(result === null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
@@ -110,7 +113,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
     };
   }, [word, lang, tries]);
   return (
-    <div class="sort-definition" aria-live="polite">
+    <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (
         <CardPlaceholder />
       ) : result.ok ? (

@@ -95,6 +95,9 @@
   --dur-turn: 0.2s;
   --ease-arrive: cubic-bezier(0.2, 0, 0, 1);
   --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* How long a wait goes unshown (motion round 8): an answer that comes sooner shows no grey bars, words or circle, so
+     nothing flashes; one that comes later fades in, so the reader sees the wait end (WAIT_SHOWN_MS in motion.ts). */
+  --wait-shown: 0.4s;
   /* How far a turning page comes from: enough to show the direction, not so far that the eye has to follow it. */
   --turn-shift: 24px;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */

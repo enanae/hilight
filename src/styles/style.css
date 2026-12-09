@@ -1866,19 +1866,11 @@ kbd,
   transition: none;
 }
 
-.hl-loading-overlay > .hl-loading-spinner,
-.hl-loading-overlay > .hl-loading-step {
-  opacity: 0;
-}
-
-.hl-loading-overlay.visible > .hl-loading-spinner,
-.hl-loading-overlay.visible > .hl-loading-step {
-  opacity: 1;
-  transition: opacity 0s 200ms;
-}
-
-.hl-loading-overlay.first > .hl-loading-step {
-  transition: none;
+/* A chapter or a kept book opening over the page already shown (motion round 8, 1C): the page is not dimmed, which
+   glared in dark rooms and hid the page the reader was on. It only stops taking taps; the footline says what is
+   opening (.footline-wait). */
+.hl-loading-overlay:not(.first) {
+  background: none;
 }
 
 .hl-opening-title {
@@ -1950,12 +1942,6 @@ kbd,
   background: radial-gradient(var(--text) 35%, transparent 40%);
 }
 
-.hl-loading-step {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  text-align: center;
-}
-
 /* While a long section's words are marked after it is shown: a line along the top that fills, and
    a short label under its end, both from 200 ms on. Taps go through to the text. */
 .hl-marking {
@@ -1998,7 +1984,7 @@ kbd,
   border-radius: 50%;
 }
 /* Turning only while it can be seen: hidden, it would still be drawn again every frame. */
-.hl-loading-overlay.visible > .hl-loading-spinner {
+.footline-wait > .hl-loading-spinner {
   animation: spin 0.7s linear infinite;
 }
 
@@ -2323,9 +2309,9 @@ kbd,
   color: var(--text-muted);
   font-style: italic;
 }
-/* Sprint 23 (lookups): grey bars in the room an entry will take (EntryPlaceholder in DefinitionPopup.tsx,
-   the vocabulary detail and the practice card). They appear after 150 ms, so a cached entry that arrives
-   at once does not flash them, then pulse slowly and faintly; with reduced motion they stay still. */
+/* Grey bars in the room an entry will take (the word page, the practice card, a place whose code is still on its
+   way). They appear only after --wait-shown, so an answer that comes sooner flashes nothing, and they stay still: a
+   pulse glared in dark rooms and was ranked last by every group (motion round 8, 2B). */
 .hl-ph-list {
   list-style: none;
 }
@@ -2337,19 +2323,26 @@ kbd,
   border-radius: var(--radius-pill);
   background: var(--surface-hover-strong);
   opacity: 0;
-  animation: hl-ph-show 1ms linear 150ms forwards, hl-ph-pulse 1.6s ease-in-out 150ms infinite alternate;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
 }
 @keyframes hl-ph-show {
   to { opacity: 1; }
 }
-@keyframes hl-ph-pulse {
-  from { opacity: 1; }
-  to { opacity: 0.55; }
+/* Words that stand for a wait ("Looking up…") also come only after --wait-shown. */
+.hl-wait-words {
+  opacity: 0;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
 }
+/* Showing late is not motion: with reduced motion the wait still shows only after --wait-shown. */
 @media (prefers-reduced-motion: reduce) {
-  .hl-ph-line {
-    animation: hl-ph-show 1ms linear 150ms forwards !important;
+  .hl-ph-line,
+  .hl-wait-words {
+    animation: hl-ph-show 1ms linear var(--wait-shown) forwards !important;
   }
+}
+/* What a seen wait was for fades in, in its place (motion round 8, 3C; useArrivesAfterWait). */
+.hl-arrived {
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
 }
 /* A dialog's frame while its code is fetched (lazy.tsx): bars in the body, at the width of a small dialog. */
 .modal-frame .modal-body {

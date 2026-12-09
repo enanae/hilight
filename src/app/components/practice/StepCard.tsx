@@ -43,6 +43,7 @@ import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../se
 import { ReasonLine } from './ReasonLine';
 import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, useCardSentence, type FindSentence } from './card-parts';
+import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -282,6 +283,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
   const shownParts = useWordParts(lang, word);
   const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;
+  // Definitions the reader saw being waited for fade in where the grey bars stood (motion round 8, 3C).
+  const arrived = useArrivesAfterWait(result === null);
   if (result !== null && !result.ok && result.reason !== 'not-found') {
     return (
       <>
@@ -387,7 +390,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       )}
       answer={
         <>
-          {definitions}
+          {arrived ? <div class="hl-arrived">{definitions}</div> : definitions}
           {parts}
         </>
       }

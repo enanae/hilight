@@ -2762,3 +2762,38 @@ body:has(.message-line) .vertical-foot {
   font-size: calc(15px * var(--book-lang-scale, 1));
   color: var(--text);
 }
+
+/* A chapter, or a book over the one on screen, opening (motion round 8, 1C): the wait in words over the place and
+   "64% known", short of ⋯, with a small turning circle; the page above is not dimmed. Drawn when the wait starts and
+   shown from 200 ms on, so a quick turn shows nothing (the work to come may hold the main thread). */
+.footline-row {
+  position: relative;
+}
+.footline-wait {
+  position: absolute;
+  inset-block: 0 env(safe-area-inset-bottom, 0px);
+  inset-inline: 16px 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--bg);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: hl-ph-show 1ms linear 200ms forwards;
+}
+:root[data-book-end-in-view] .footline-wait {
+  background: var(--desk-deep);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footline-wait {
+    animation: hl-ph-show 1ms linear 200ms forwards !important;
+  }
+}
+.footline-wait > .hl-loading-spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+}

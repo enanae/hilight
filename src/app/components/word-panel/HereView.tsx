@@ -22,6 +22,7 @@ import { FromSentence } from '../FromSentence';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { meaningParts, type Sense } from './senses';
 import type { SentenceWindow } from './sentence-window';
+import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
 export interface Waiting {
   /** The lookup has run long: the reader may keep waiting or stop. */
@@ -90,10 +91,12 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
 
 /** The meaning, or what stands in its place while there is none. Placeholder text, for the writer. */
 function Meaning({ word, result, sense, waiting, machine }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; machine: string | null }) {
+  // A definition the reader saw being waited for fades in where the grey bar stood (motion round 8, 3C).
+  const arrived = useArrivesAfterWait(!sense && !result) ? ' hl-arrived' : '';
   if (sense) {
     const { gloss, explanation } = meaningParts(sense.text);
     return (
-      <div class="here-meaning here-sense">
+      <div class={`here-meaning here-sense${arrived}`}>
         {gloss}
         {explanation && <span class="here-explanation">{explanation}</span>}
       </div>
