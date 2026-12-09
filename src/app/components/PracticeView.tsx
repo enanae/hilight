@@ -22,7 +22,7 @@ import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { choosesIn } from '../../practice/choose';
-import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { answerAtStep, answerCard, answeredToday, counts, dueWords, isDue, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { WARM_UP_MOST, practicePhrases, sessionSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
@@ -83,6 +83,9 @@ interface Undo {
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
+
+/** How many more "Practise 5 more" takes at a session's end (R21 D): a short break's worth. */
+const MORE_SIZE = 5;
 
 /** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
 const FIT_WAIT_MS = 1500;
@@ -161,7 +164,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   /** A warm-up chosen here takes the pages' words, up to WARM_UP_MOST; any other session the size chosen (GP1). */
-  function start(chosen: Source = source, size: number = chosen === 'ahead' ? WARM_UP_MOST : sessionSize.value, from: 'book' | 'menu' = 'menu'): void {
+  function start(chosen: Source = source, size: number = chosen === 'ahead' ? WARM_UP_MOST : sessionSize.value, from: 'book' | 'menu' = 'menu', items: readonly string[] = itemsOf(chosen)): void {
     // A new session takes the place of one left halfway.
     forgetPaused(lang);
     setPaused(null);
@@ -172,7 +175,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.clear();
     forgetChooseCards();
     setUndos([]);
-    const session = startSession(itemsOf(chosen), size);
+    const session = startSession(items, size);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
     lookAll(session.queue);
@@ -594,6 +597,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     return [...done, ...ahead];
   }
 
+  /**
+   * What "Practise 5 more" would take after `current` (R21 D): the items of the same source that are due and were not
+   * answered today nor in this session, so that a word missed today waits for another day and "Nothing more due today"
+   * can come true. My phrases lists phrases not yet due too; those are left out here.
+   */
+  function moreAfter(current: Run): string[] {
+    const dueNotToday = (item: string) => {
+      const id = phraseIdOf(item);
+      const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, item)];
+      return isDue(record, now()) && !answeredToday(record, now());
+    };
+    return itemsOf(current.source).filter((item) => !current.session.answered.includes(item) && dueNotToday(item));
+  }
+
   function endOf(current: Run): JSX.Element {
     const rows: EndRow[] = current.session.answered.flatMap((target): EndRow[] => {
       const before = current.firstSteps.get(target);
@@ -614,20 +631,25 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const touchedAhead = there !== null && (current.source === 'ahead' || current.session.answered.some((target) => there.has(target)));
     const warmUp = current.before && ahead && touchedAhead ? { before: current.before, after: readinessOf(ahead, config, now()) } : null;
     const aheadDone = current.source === 'ahead' && ahead;
-    // Only a warm-up for the pages ahead has a main action; any other session ends with the frame's Close alone (CF9).
-    const doneLabel = !aheadDone ? null : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
+    // A warm-up for the pages ahead goes on into them. Any other session offers 5 more of the same while there are
+    // some (R21 D); when there are none, it says so and ends with the frame's Close alone (CF9).
+    const more = aheadDone ? [] : moreAfter(current);
+    const moreCount = Math.min(MORE_SIZE, more.length);
+    const doneLabel = aheadDone ? (current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on') : moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
+    const nothingDue = !aheadDone && moreCount === 0;
     return (
       <SessionEnd
         rows={rows}
         summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} right, ${formatCount(current.session.missed.length)} missed.`}
-        title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : 'Done for now'}
+        title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : nothingDue ? 'Nothing more due today' : 'Done for now'}
         scope={ahead ? `${scopeOf(ahead)}${current.source === 'ahead' ? '' : ` of ${ahead.book.title}`}` : ''}
         warmUp={warmUp}
         wordsIn={warmUp ? null : lang}
         doneLabel={doneLabel}
         onDone={() => {
+          if (!aheadDone) return start(current.source, moreCount, 'menu', more);
           close();
-          if (aheadDone && current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
+          if (current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
         }}
         onLevel={(row, level) => void setItemLevel(row, level)}
       />
