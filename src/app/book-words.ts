@@ -6,7 +6,7 @@
 import { effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
 import { UNKNOWN, type Book } from '../types';
-import { scanBookWords } from '../vocab/book-scan';
+import { indexOfRead, readBook } from '../vocab/book-scan';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { saveBookStart, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
@@ -55,8 +55,9 @@ function readOpenBook(): (() => void) | undefined {
   if (!book) return;
   let live = true;
   const timer = setTimeout(() => {
-    void scanBookWords(book, lang)
-      .catch(() => new Map<string, number>())
+    // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
+    void readBook(book, lang, splitting)
+      .then((sections) => indexOfRead(sections).words, () => new Map<string, number>())
       .then((words) => {
         if (live) scan.value = { book, language: lang, splitting, words };
       });

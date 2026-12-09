@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { OPENING_STEP_ORDER, frameTitle, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';

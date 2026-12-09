@@ -73,6 +73,7 @@ import { phraseStore, type SavedPhrase } from '../../phrases/store';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
+import { whenIdle } from '../../reader/slices';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
 
@@ -80,6 +81,8 @@ import { lastInput, pointsWithMouse } from '../input-modality';
 export const ALL_ROWS = '*all';
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
+/** How many rows' words are folded for the search in one idle moment (see foldOf). */
+const FOLD_STEP = 400;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 /** Below this window width the panel covers the book: "Open in book" closes it to show the place. */
@@ -95,6 +98,11 @@ export function VocabPanel(): JSX.Element {
   const lang = language.value;
   const book = reader.book.value;
   const version = vocabularyVersion.value;
+  // Closed, the panel keeps the list it showed last: a level given in the book does not build the list again behind
+  // the reader's back, which slowed every level press after Vocabulary had been opened once. It is built afresh on opening.
+  const shownVersion = useRef({ version, sittings: sittings.value });
+  if (open) shownVersion.current = { version, sittings: sittings.value };
+  const listVersion = shownVersion.current.version;
   const splitting = wordSplitting.value.count;
   const config = levels.value;
 
@@ -150,7 +158,7 @@ export function VocabPanel(): JSX.Element {
   // On opening, and when the book or language changes while open: clear the search, close any word, and go to the
   // word looked at last, with no word panel open (VT7).
   useEffect(() => {
-    setPinned(new Set());
+    setPinned((current) => (current.size === 0 ? current : new Set()));
     if (!open) return;
     setSearch('');
     setLimit(PAGE);
@@ -233,7 +241,9 @@ export function VocabPanel(): JSX.Element {
     if (open) void notes.load(lang).then(() => notesVersion.value++);
   }, [open, lang]);
   const noteQuery = search.trim().toLowerCase();
-  const noteMatches = (word: string) => noteQuery !== '' && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
+  // The notes that hold the text typed, found once per search; a row is looked up only when some note does.
+  const notesFound = useMemo(() => (noteQuery ? notes.list(lang).filter((row) => row.text.toLowerCase().includes(noteQuery)).length : 0), [noteQuery, lang, noteVer]);
+  const noteMatches = (word: string) => notesFound > 0 && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
 
   // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed.
   const names = correctionsOf(lang).names;
@@ -256,7 +266,7 @@ export function VocabPanel(): JSX.Element {
       return all.filter((w) => !nameSet.has(w.word));
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, version, pinned, names, noteVer]);
+  }, [bookMode, bookWords, lang, listVersion, pinned, names, noteVer]);
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
@@ -281,14 +291,42 @@ export function VocabPanel(): JSX.Element {
   }, [words, lemmas, lang]);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
+  // Each word by the search fold, worked out once and kept for the language (a row's forms change as dictionary forms
+  // arrive, its words do not), not again at each key typed: a few hundred at a time while the page is idle once the
+  // list is shown, so that the first key typed finds them ready.
+  const folds = useMemo(() => new Map<string, string>(), [lang]);
+  const foldOf = (word: string) => {
+    let folded = folds.get(word);
+    if (folded === undefined) folds.set(word, (folded = searchFold(word, lang)));
+    return folded;
+  };
+  const rowWords = (group: WordGroup) => [group.key, ...group.words.map((w) => w.word)];
+  const rowFolds = useMemo(() => new WeakMap<WordGroup, string[]>(), [folds]);
+  const foldsOfRow = (group: WordGroup) => {
+    let folded = rowFolds.get(group);
+    if (!folded) rowFolds.set(group, (folded = rowWords(group).map(foldOf)));
+    return folded;
+  };
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void (async () => {
+      for (let start = 0; live && start < allGroups.length; start += FOLD_STEP) {
+        await whenIdle();
+        if (live) allGroups.slice(start, start + FOLD_STEP).forEach(foldsOfRow);
+      }
+    })();
+    return () => void (live = false);
+  }, [open, allGroups, folds]);
   const matchesText = (group: WordGroup) =>
-    (!query && !noteQuery) || [group.key, ...group.words.map((w) => w.word)].some((w) => (query !== '' && searchFold(w, lang).includes(foldedQuery)) || noteMatches(w));
+    (!query && !noteQuery) ||
+    (query !== '' && foldsOfRow(group).some((folded) => folded.includes(foldedQuery))) ||
+    (noteQuery !== '' && rowWords(group).some(noteMatches));
   // The rows found by their own spelling come first, the same word, then those starting with it, then the rest (R21).
   const spellingRank = (group: WordGroup): number | undefined => {
     if (query === '' || foldedQuery === '') return undefined;
     let best: number | undefined;
-    for (const w of [group.key, ...group.words.map((x) => x.word)]) {
-      const folded = searchFold(w, lang);
+    for (const folded of foldsOfRow(group)) {
       const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
       if (rank !== undefined && (best === undefined || rank < best)) best = rank;
     }
@@ -301,9 +339,9 @@ export function VocabPanel(): JSX.Element {
   const { diaryDates } = shown;
   // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
   const markedVersion = markedByVersion.value;
-  const marked = useMemo(() => appMarked(lang), [lang, version, markedVersion]);
+  const marked = useMemo(() => appMarked(lang), [lang, listVersion, markedVersion]);
   const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
-  const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, version, sittings.value]);
+  const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, listVersion, shownVersion.current.sittings]);
   useEffect(() => {
     if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
   }, [anyMarked, markedFilter]);
@@ -332,10 +370,10 @@ export function VocabPanel(): JSX.Element {
         collator: new Intl.Collator(lang),
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [allGroups, config, version, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly],
+    [allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly],
   );
   const groups = view.rows;
-  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, version]);
+  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, listVersion]);
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -408,6 +446,9 @@ export function VocabPanel(): JSX.Element {
     setGoingTo(null);
     change();
     setLimit(PAGE);
+    // With nothing marked since the list was shown, its rows' dates and marks are as they were read: the same empty set
+    // and the dates kept, or each key typed in the search built the whole list again and read every row's date afresh.
+    if (pinned.size === 0) return;
     setPinned(new Set());
     shown.forget();
   }
@@ -459,6 +500,21 @@ export function VocabPanel(): JSX.Element {
     if (seeking.current === goingTo) setFocused(key);
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
+
+  // The list grows as the reader scrolls near its end (a long book's list took a dozen presses to reach it); "Show
+  // more" stays for keys and screen readers.
+  const showMore = useRef<HTMLButtonElement>(null);
+  const more = groups.length > limit;
+  useEffect(() => {
+    const button = showMore.current;
+    if (!open || !more || !button || typeof IntersectionObserver === 'undefined') return;
+    const near = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && setLimit((now) => now + PAGE), {
+      root: listScroll.current,
+      rootMargin: '0px 0px 600px 0px',
+    });
+    near.observe(button);
+    return () => near.disconnect();
+  }, [open, more, limit, showingPhrases]);
 
   /**
    * Start choosing words (VT8). Wherever the bars fold with the list, the title row and the choose bar then stay above the list, so
@@ -917,7 +973,7 @@ export function VocabPanel(): JSX.Element {
                 <WordList groups={groups.slice(view.lead.length, limit)} {...rowProps} />
               )}
               {groups.length > limit && (
-                <button type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
+                <button ref={showMore} type="button" class="btn btn-secondary vb-show-more" onClick={() => setLimit(limit + PAGE)}>
                   Show more ({formatCount(groups.length - limit)} remaining)
                 </button>
               )}

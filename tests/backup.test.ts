@@ -503,9 +503,11 @@ describe('phrases in a backup', () => {
   it('merge: other saved phrases stay, a restored one replaces the same phrase', async () => {
     await phraseStore.put({ ...PHRASE, level: 1 });
     await phraseStore.put({ ...PHRASE, id: 'casa blanca', text: 'casa blanca', words: ['casa', 'blanca'] });
-    await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], phrases: [{ ...PHRASE, level: 2 }], settings: {} });
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], phrases: [{ ...PHRASE, level: 2 }], settings: {} });
     expect(phraseStore.get('es', PHRASE.id)?.level).toBe(2);
     expect(phraseStore.get('es', 'casa blanca')).toBeDefined();
+    // The phrase was saved here already: the restore's message does not count it as added (edge paths, situations 6).
+    expect(summary.phrases).toBe(0);
   });
 
   it('are absent from a backup made before phrases existed, which still restores', async () => {

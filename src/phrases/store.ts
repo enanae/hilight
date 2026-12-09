@@ -107,7 +107,7 @@ export interface PhraseStore {
   put(row: SavedPhrase): Promise<SavedPhrase | null>;
   /** Forget a phrase. Returns what was removed, or null when it was not saved. */
   remove(language: string, id: string): Promise<SavedPhrase | null>;
-  /** Store rows from a backup: a row replaces the stored phrase with its id (its note joined to the stored one), others stay. Skips malformed rows. Returns the number stored. */
+  /** Store rows from a backup: a row replaces the stored phrase with its id (its note joined to the stored one), others stay. Skips malformed rows. Returns the number of phrases that were not saved here before. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): SavedPhrase[];
@@ -242,7 +242,7 @@ export function createPhraseStore(): PhraseStore {
         if (group) group.push(row);
         else byLanguage.set(row.language, [row]);
       }
-      let stored = 0;
+      let newHere = 0;
       for (const [language, group] of byLanguage) {
         // A note on a phrase that has one here is joined to it: both texts are kept when they differ.
         const here = await phrasesOf(language);
@@ -251,10 +251,10 @@ export function createPhraseStore(): PhraseStore {
           if (!note) return row;
           return { ...row, note: row.note ? joinNotes(note, row.note) : note };
         });
+        newHere += group.filter((row) => !here.has(row.id)).length;
         await change(language, merged.map((row) => [row.id, row]));
-        stored += group.length;
       }
-      return stored;
+      return newHere;
     },
 
     exportRows: (language) => [...(loaded.get(language)?.values() ?? [])],

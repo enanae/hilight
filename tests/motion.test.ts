@@ -44,11 +44,14 @@ describe('the one motion rule (motion.ts)', () => {
     });
 
     it('leaves from where it has got to when closed while still coming in', () => {
+      // The leave starts two frames on (after the page without the place is drawn): run frames at once here.
+      vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 0));
       const { box, animate } = place({ translate: '0px 300px' });
       leaveAfterRemoval(box, 'down', 'Help');
       box.remove();
       expect(document.querySelectorAll('.leaving')).toHaveLength(1);
       expect(animate.mock.calls[0]![0]).toEqual(leavingFrames('down', '0px 300px'));
+      vi.unstubAllGlobals();
     });
 
     it('is not copied back into place while a finger sends it off', () => {
