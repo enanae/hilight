@@ -261,28 +261,23 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
   }
 }
 
-/**
- * RT6: a long phrase wraps in the header. The level just set and its Undo sit in the message line above the panel (SP1):
- * the level name and Undo stay whole.
- */
+/** RT6: a long phrase wraps in the header, whole, once it has a level (no message comes after it, Ane 9 Dec). */
 export async function phoneLongPhraseKeepsItsLevelWhole(ctx) {
   const page = await openChapterThree(ctx, PHONE);
   await select(page, await wordsFrom(page, 'Sin', 7));
   await level(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the level in the message line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
+  await page.settled({ atLeast: 300 });
   const shape = await page.evaluate(() => {
-    const row = window.__e2e.popup().querySelector('.panel-message-line');
-    // The level's name is never cut; the phrase gives way first. No Undo after a level (Ane, 9 Dec).
-    const state = row.querySelector('.message-line-state').getBoundingClientRect();
     const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
-      textCut: state.right > row.getBoundingClientRect().right + 1 || state.width < 10,
+      line: document.querySelector('.panel-message-line') !== null,
       phraseCut: phrase.scrollWidth > phrase.clientWidth + 1,
       phraseLines: Math.round(phrase.getBoundingClientRect().height / parseFloat(getComputedStyle(phrase).lineHeight)),
     };
   });
   await shot(page, 'phrase-long-header');
-  assert.equal(shape.textCut, false, 'the level name whole');
+  assert.equal(shape.line, false, 'no message after the level');
   assert.equal(shape.phraseCut, false, 'the phrase not cut');
   assert.ok(shape.phraseLines >= 2, `the phrase wraps (${shape.phraseLines} lines)`);
   await page.close();

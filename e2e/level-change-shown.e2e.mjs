@@ -1,7 +1,7 @@
 /**
- * R21 design A, "the word shows it, the line names it": every level change draws itself on the word and gets the
- * one message line, named by the word, with Undo named by it too. A laptop click in the book included (graham-1,
- * daniel-1), and a click on a word in a Vocabulary row (graham-2).
+ * R21 design A, "the word shows it": every level change draws itself on the word, a laptop click in the book included
+ * (graham-1, daniel-1), and a click on a word in a Vocabulary row (graham-2). Since 9 Dec no message follows (Ane: "why
+ * do i still get notifs of the mark i put on a word"): the drawn mark is the sign.
  */
 import assert from 'node:assert/strict';
 
@@ -32,15 +32,10 @@ const unmarkedWord = (page) =>
     return { word: span.dataset.word, printed: span.textContent, ...h.rect(span) };
   });
 
-/** The message line shown on the page, as text, and its Undo's name. */
-const messageLine = (page) =>
-  page.evaluate(() => {
-    const line = [...document.querySelectorAll('.message-line')].find((el) => window.__e2e.visible(el));
-    if (!line) return null;
-    return { text: window.__e2e.text(line.querySelector('.message-line-text')).replace(/^Aa/, '').trim(), undo: line.querySelector('.undo-button')?.textContent.trim() ?? null };
-  });
+/** How many message lines show on the page. */
+const messageLines = (page) => page.evaluate(() => [...document.querySelectorAll('.message-line')].filter((el) => window.__e2e.visible(el)).length);
 
-export async function laptopClickInTheBookIsNamed(ctx) {
+export async function laptopClickInTheBookDrawsTheMarkWithNoMessage(ctx) {
   const page = await openBook(ctx, LAPTOP);
   const target = await unmarkedWord(page);
   await page.click(target.x, target.y, { pointer: 'mouse' });
@@ -48,25 +43,21 @@ export async function laptopClickInTheBookIsNamed(ctx) {
   // The new mark draws itself on the word.
   const drawn = await page.evaluate((w) => window.__e2e.words().filter((s) => s.dataset.word === w).some((s) => s.classList.contains('hl-word-drawn') || s.getAnimations().length > 0), target.word);
   assert.ok(drawn, 'the word draws its new mark');
-  await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((el) => window.__e2e.visible(el)), { message: 'the message line' });
-  const line = await messageLine(page);
-  assert.equal(line.text, `${target.printed}: Learning`, 'the line names the word and its level');
-  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
-  assert.equal(line.undo, null, 'no Undo: another click changes it');
-  await settle(page, 300);
+  await settle(page, 600);
+  assert.equal(await messageLines(page), 0, 'no message after the click');
   await shot(page, 'book-click');
 
-  // A third click takes the word back to Unknown: named too.
+  // More clicks go round the levels, back to Unknown, still with no message.
   for (const level of ['2', '0']) {
     await page.click(target.x, target.y, { pointer: 'mouse' });
     await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] === l, { message: `the click set level ${level}` }, target.word, level);
   }
-  await page.waitFor((p) => [...document.querySelectorAll('.message-line-text')].some((el) => el.textContent.replace(/^Aa/, '').trim() === `${p}: Unknown`), { message: 'the line names Unknown' }, target.printed);
-
+  await settle(page, 600);
+  assert.equal(await messageLines(page), 0, 'no message after Unknown');
   await page.close();
 }
 
-export async function laptopClickOnAVocabularyRowsWordIsNamedWithUndo(ctx) {
+export async function laptopClickOnAVocabularyRowsWordDrawsTheMarkWithNoMessage(ctx) {
   const page = await openBook(ctx, LAPTOP);
   const target = await unmarkedWord(page);
   await page.click(target.x, target.y, { pointer: 'mouse' });
@@ -84,11 +75,8 @@ export async function laptopClickOnAVocabularyRowsWordIsNamedWithUndo(ctx) {
     }, target.word),
     'the word in the row draws its new mark',
   );
-  await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((el) => window.__e2e.visible(el)), { message: 'the message line' });
-  await settle(page, 300);
+  await settle(page, 600);
   await shot(page, 'vocab-row-click');
-  const line = await messageLine(page);
-  assert.equal(line.text, `${target.word}: Known`, 'the line names the word and its level');
-  assert.equal(line.undo, `Undo ${target.word}`, 'Undo is named by the word');
+  assert.equal(await messageLines(page), 0, 'no message after the click');
   await page.close();
 }

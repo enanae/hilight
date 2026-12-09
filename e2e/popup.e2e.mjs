@@ -164,7 +164,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   assert.equal(sheet.limit, false, 'nothing says it was cut');
   // It can be saved like any phrase.
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'saved, said in the header' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed' });
 

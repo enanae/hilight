@@ -21,7 +21,10 @@ async function openTestBook(ctx, size = PHONE) {
   return page;
 }
 
-/** R16 S1: a word given a level while trying Taps in Settings is a real change, so it is said there, with Undo. */
+/**
+ * R16 S1: a word given a level while trying Taps in Settings is a real change. Its mark shows it; no message follows a
+ * level (Ane, 9 Dec), and a second tap changes it again.
+ */
 export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   const page = await openTestBook(ctx);
   await openSettingsAt(page, 'try', 'taps');
@@ -35,12 +38,9 @@ export async function phoneALevelSetWhileTryingTapsIsSaid(ctx) {
   });
   // Taps set to "Marks it": a tap on an unknown word makes it Learning.
   await page.click(target.x, target.y);
-  await page.waitFor(() => /: Learning/.test(document.querySelector('.book-card-said')?.textContent ?? ''), { message: 'the change said on the card' });
-  const level = (w) => page.evaluate((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level, w);
-  assert.equal(await level(target.word), '1', 'the word is Learning');
+  await page.waitFor((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level === '1', { message: 'the word is Learning' }, target.word);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.toast, .placed-message').length), 0, 'no message after a level');
   await shot(page, 'try-taps-said');
-  await page.clickButton('Undo', { within: '.book-card-said', partial: true });
-  await page.waitFor((word) => document.querySelector('.book-card-text > div').shadowRoot.querySelector(`[data-word="${word}"]`)?.dataset.level === '0', { message: 'Undo puts the word back' }, target.word);
   await page.close();
 }
 

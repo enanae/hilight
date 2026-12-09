@@ -508,7 +508,7 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         await select(page, await wordsFrom(page, 'Sin', 3));
         assertRoom(await sheetRoom(page), `${label}, new phrase`);
         await choose(page, 'Learning');
-        await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'saved' });
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
         await page.settled({ atLeast: 200 });
         assertRoom(await sheetRoom(page), `${label}, saved phrase`);
         await page.tapOutsidePopup();
@@ -549,7 +549,7 @@ export async function screenshotsForTheOwner(ctx) {
           await select(page, await wordsFrom(page, 'Sin', 3));
           await shot(page, `${tag}-03-phrase-new`);
           await choose(page, 'Learning');
-          await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'saved' });
+          await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
           await shot(page, `${tag}-06-phrase-saved`);
           await page.tapOutsidePopup();
           await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });

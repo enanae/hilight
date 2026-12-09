@@ -43,8 +43,8 @@ export async function aWordReachedByMovingOnIsNotLookedUp(ctx) {
   assert.ok(!looked.includes(next), `the word moved on to is not: ${next} in ${looked}`);
 }
 
-/** Every message can be closed (R18, Q6): the panel's "word: Learning" line with Undo has a × that puts it away. */
-export async function thePanelsMessageCanBeClosed(ctx) {
+/** R18 Q6 had a × on the panel's "word: Learning" line; since 9 Dec (Ane) a level shows no line at all. */
+export async function aLevelInThePanelShowsNoMessage(ctx) {
   const page = await ctx.newPage({});
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -52,10 +52,8 @@ export async function thePanelsMessageCanBeClosed(ctx) {
   await page.longPress(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
   await page.clickButton('Learning', { within: '.hl-popup' });
-  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
-  await page.waitFor(() => document.querySelector('.panel-message-line') !== null, { message: 'the message' });
-  await page.clickButton('Dismiss', { within: '.panel-message-line' });
-  await page.waitFor(() => document.querySelector('.panel-message-line') === null, { message: 'the message put away' });
+  await page.settled({ atLeast: 400 });
+  assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message after the level');
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the panel stays open');
 }
 
