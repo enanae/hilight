@@ -120,7 +120,7 @@ export async function phoneDictionaryEntryComesFirst(ctx) {
   const line = await lowLine(page);
   assert.equal(line, 'in silence, silentlyDictionary', 'the entry, labelled Dictionary');
   await pickLevel(page, 'Unknown');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.trim(), { message: 'saved' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Unknown', { message: 'saved' });
   await page.settled({ atLeast: 300 });
   const [row] = await stored(page);
   assert.deepEqual(row.definition, { text: 'in silence, silently', from: 'dictionary' });
@@ -149,7 +149,7 @@ export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
   const levelsAfter = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band')));
   assert.ok(Math.abs(levelsAfter.y - levelsBefore.y) < 1, 'the levels stay under the finger');
   await pickLevel(page, 'Known');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.trim(), { message: 'saved' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Known', { message: 'saved' });
   await page.settled({ atLeast: 300 });
   const [row] = await stored(page);
   assert.deepEqual(row.definition, { text: 'twice', from: 'yours' });

@@ -28,9 +28,8 @@ import { addName, addNameRun, joinWords, removeName, storedName } from './correc
 import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
-import { definition, language, levels, showNotice, showUndo } from './state';
-import { keepSheetSizeOnce, showHeaderNote, wordTab } from './panel-state';
-import { levelOf } from '../levels/config';
+import { definition, language, showNotice, showUndo } from './state';
+import { keepSheetSizeOnce, wordTab } from './panel-state';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -312,8 +311,8 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   const word = focusedWord();
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
-  const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
-  sayLevelInHeader(word, level, stored);
+  // No message follows (Ane, 9 Dec): the word's mark shows the level, and the page's live region says it (level-source.ts).
+  void setLevelBy(source, word, () => reader.setLevel(word, level));
   if (move) stepAfterMark(word, level);
 }
 
@@ -351,22 +350,6 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
     return found;
   });
 }
-
-/**
- * The message line above the panel says the level just set (stories Q11 and MA1), until the reader's next step. It has
- * no Undo (Ane, 9 Dec: "you can just go back to the last word"): ‹ goes back to the word, and a level pressed there
- * changes it. The message always names the
- * word ("hermano: Learning", story RT4), so a word moved on to does not look marked, and pressing the level a word
- * has already (Unknown on a word with no level) still says it took ("camina: Unknown").
- */
-function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>): void {
-  const word = span.dataset.word;
-  if (!word) return;
-  void stored.then(() => showHeaderNote({ text: `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}` }));
-}
-
-/** A word as the text shows it, its pieces joined (a word split by markup is one word). */
-const wordAsWritten = (span: HTMLElement): string => (span.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /**
  * Apply a correction to the word in focus (the Fix tab, "This is a

@@ -101,11 +101,13 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel opened over it');
 }
 
-export async function phoneASavedPhraseSaysItsLevelWithNoUndo(ctx) {
+export async function phoneASavedPhraseShowsNoMessage(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await selectThree(page);
   await choose(page, 'Learning');
-  // No Undo after a level (Ane, 9 Dec): the line says it, with × only.
-  await page.waitFor(() => /: Learning/.test(window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent ?? ''), { message: 'the line says the level' });
+  // No message after a level (Ane, 9 Dec): the level shows chosen, and nothing else is said.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message line');
   assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('button')].some((x) => x.textContent.trim().startsWith('Undo'))), false, 'no Undo');
 }

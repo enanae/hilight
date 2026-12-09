@@ -24,10 +24,10 @@ import { nextLevelOnPath, shownLevels } from '../../level-order';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
-import { undoSet, vocabulary } from '../../../vocab/vocabulary';
+import { vocabulary } from '../../../vocab/vocabulary';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { language, levels, openVocabularyAt, showError, showUndo } from '../../state';
+import { language, levels, openVocabularyAt, showError } from '../../state';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 
 /** A finger that moves further than this before the hold is scrolling, not holding. */
@@ -205,18 +205,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   function stepLevel(): void {
     const next = nextLevelOnPath(currentLevel());
     if (onLevel) return onLevel(next);
-    void storeWithUndo(next);
-  }
-
-  /** A click is easy to give by accident in a list (round finding): the change it makes can be undone. */
-  async function storeWithUndo(chosen: Level): Promise<void> {
-    const lang = language.value;
-    const previous = [word, ...alsoWords].map((w) => ({ word: w, level: vocabulary.level(lang, w) }));
-    if (!(await store(chosen))) return;
-    const name = levels.value.find((l) => l.id === chosen)?.name ?? '';
-    // Made after the change, so that only a later change of the word keeps it from being undone.
-    // The one message line, above the list's band, named by the word as everywhere else (R21 design A).
-    showUndo(`${word}: ${name}`, undoSet(vocabulary, lang, previous));
+    void store(next);
   }
 
   return (

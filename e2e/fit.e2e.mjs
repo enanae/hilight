@@ -122,8 +122,8 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
     }
     await page.key('2');
   }
-  await page.waitFor(() => document.querySelector('.message-line'), { message: 'the message line', timeout: 8000 }).catch(() => {});
-  await look('the message line');
+  await page.settled({ atLeast: 300 });
+  await look('the panel after a level');
   await closeAll(page);
   await page.close();
   return found;

@@ -24,15 +24,13 @@ import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { createSectionView } from '../../../reader/section-view';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
-import { undoSet, vocabulary } from '../../../vocab/vocabulary';
-import { levelName } from '../LevelMark';
-import { PlacedMessage } from '../PlacedMessage';
+import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { lastEncounter } from '../../encounters';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, showUndo, vocabularyVersion } from '../../state';
+import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { titleOf } from '../../book-titles';
 
@@ -51,7 +49,6 @@ const MOVE_TOLERANCE_PX = 10;
 const CARD_CSS = '.book-content{max-width:none;margin:0;padding:12px 16px 0}.book-content>*{margin-top:0!important;margin-bottom:0!important}';
 
 /** Where the card's own messages are said. */
-const CARD_KEY = 'book-card';
 
 export function BookCard(): JSX.Element {
   const frame = useRef<HTMLDivElement>(null);
@@ -87,8 +84,6 @@ export function BookCard(): JSX.Element {
       </div>
       <MiniFootline />
       {meaningOf !== null && <MeaningBubble key={meaningOf} word={meaningOf} lang={lang} onClose={() => setMeaningOf(null)} />}
-      {/* A level set here, said where the definition would show, so the tabs under the card never move (MA4). */}
-      {meaningOf === null && <PlacedMessage place="setting" itemKey={CARD_KEY} class="book-card-said" />}
     </div>
   );
 }
@@ -278,20 +273,18 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, sh
     }
 
     /**
-     * A level set while trying a setting is the word's real level (rule 1), so it is said, with Undo: a reader trying
-     * Taps should not change a word without knowing (R16 S1, snag audit RC13).
+     * A level set while trying a setting is the word's real level (rule 1). Its mark shows it, and the page's live
+     * region says it (level-source.ts); no message follows a level (Ane, 9 Dec).
      */
     async function store(span: HTMLElement, level: Level): Promise<void> {
       const word = span.dataset.word!;
-      const previous = [{ word, level: vocabulary.level(lang, word) }];
-      if (previous[0]!.level === level) return;
+      if (vocabulary.level(lang, word) === level) return;
       levelSetBy('tap', span);
       try {
         await vocabulary.set(lang, [{ word, level }]);
       } catch {
         return showError('Could not save that change. Please try again.');
       }
-      showUndo(`${span.textContent ?? word}: ${levelName(levels.value, level)}`, undoSet(vocabulary, lang, previous), { place: 'setting', key: CARD_KEY });
     }
 
     function pick(span: HTMLElement): (index: number) => void {

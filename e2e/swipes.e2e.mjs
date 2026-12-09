@@ -124,14 +124,16 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
 
 export async function theMessageLineSwipedAwayWithADriftHoldsThePageStill(ctx) {
   const page = await ctx.newPage();
-  // The word stays open after the mark, so that its message line shows over the panel.
+  // The word stays open after Ignore, so that its message line ("casa: Ignored", with Undo) shows over the panel. A
+  // level shows no message (Ane, 9 Dec), so Ignore gives the message here.
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('hilight-word-mode-move-on', 'off')` });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   const word = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
-  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  const ignore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band-ignore:not(:disabled)')));
+  await page.click(ignore.x, ignore.y);
   const line = await page.waitFor(() => {
     const el = document.querySelector('.message-line');
     return el && el.getBoundingClientRect().width > 0 ? window.__e2e.rect(el) : null;

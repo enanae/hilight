@@ -49,10 +49,10 @@ export async function topRowAfterAMark(ctx) {
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the panel' });
       await shot(page, `ma1-${label}-${theme}-before`);
       await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-      await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
-      const row = await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line').textContent);
-      // No Undo after a level (Ane, 9 Dec): the line says it, with × only.
-      assert.match(row, /^Aacasa: Learning$/);
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
+      await page.settled({ atLeast: 300 });
+      // No message after a level (Ane, 9 Dec).
+      assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message line');
       await shot(page, `ma1-${label}-${theme}-after`);
       await page.close();
     }

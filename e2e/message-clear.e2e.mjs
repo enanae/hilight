@@ -1,7 +1,8 @@
 /**
- * The message line after a mark ("fin: Known" with its Undo) stands on the word panel's top edge, over the page.
- * Ane, 7 Dec: pressing Learning gave a message that covered the word being read. The text now moves once, by the
- * least that shows it, so the open word is never under the message line.
+ * A mark shows no message (Ane, 9 Dec: "why do i still get notifs of the mark i put on a word"). Ane, 7 Dec: pressing
+ * Learning gave a message that covered the word being read; with no message after a mark, nothing stands between the
+ * open word and the panel. A message for something bigger (many words marked at once) still gives way as the reader
+ * reads on.
  */
 import assert from 'node:assert/strict';
 
@@ -53,10 +54,13 @@ async function bringTheWordDownToThePanel(page) {
   return before;
 }
 
+/** Press Learning; the word takes it, and no message line comes, over the panel or on the page. */
 async function markLearning(page) {
+  const word = await page.evaluate(() => window.__e2e.root()?.querySelector('.hl-pressed')?.dataset.word);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
-  await settle(page);
+  await page.waitFor((w) => window.__e2e.levelsOf(w).includes('1'), { message: 'the word is Learning' }, word);
+  await settle(page, 600);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.message-line')].filter((el) => window.__e2e.visible(el)).length), 0, 'no message after a mark');
 }
 
 /** Ane's screenshot: after a mark the panel moves on to the next word, and the message line covered it. */
@@ -67,7 +71,7 @@ export async function theNextWordIsNotUnderTheMessageLine(ctx) {
   const after = await boxes(page);
   assert.ok(after.word, 'a word is open after the mark');
   if (process.env.MESSAGE_SHOTS) await page.screenshot(`${process.env.MESSAGE_SHOTS}/phone-move-on.png`);
-  assert.ok(after.word.bottom <= after.line.top, `"${after.text}" (bottom ${after.word.bottom}) shows above the message line (top ${after.line.top})`);
+  assert.ok(after.word.bottom <= after.panel.top, `"${after.text}" (bottom ${after.word.bottom}) shows above the panel (top ${after.panel.top})`);
   assert.ok(after.word.top >= 0, 'and not above the screen');
   await page.close();
 }
@@ -80,9 +84,9 @@ export async function theMarkedWordIsNotUnderTheMessageLine(ctx) {
   const after = await boxes(page);
   if (process.env.MESSAGE_SHOTS) await page.screenshot(`${process.env.MESSAGE_SHOTS}/phone-stay.png`);
   assert.equal(after.text, before.text, 'the same word stays open');
-  assert.ok(after.word.bottom <= after.line.top, `"${after.text}" (bottom ${after.word.bottom}) shows above the message line (top ${after.line.top})`);
-  // The least move (design rule 1): the text goes up by about the message line's height, not more.
-  assert.ok(before.word.top - after.word.top <= after.line.height + 12, `the text moved by ${before.word.top - after.word.top} px, about the message line's height`);
+  assert.ok(after.word.bottom <= after.panel.top, `"${after.text}" (bottom ${after.word.bottom}) shows above the panel (top ${after.panel.top})`);
+  // With no message to make room for, the text does not move.
+  assert.ok(Math.abs(before.word.top - after.word.top) <= 2, `the text stayed put (moved ${before.word.top - after.word.top} px)`);
   await page.close();
 }
 
@@ -101,20 +105,19 @@ export async function onALaptopTheWordIsNotUnderTheMessageLine(ctx) {
   const after = await boxes(page);
   if (process.env.MESSAGE_SHOTS) await page.screenshot(`${process.env.MESSAGE_SHOTS}/laptop.png`);
   const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-  assert.ok(!overlaps(after.word, after.line), `"${after.text}" is not under the message line`);
+  assert.ok(!overlaps(after.word, after.panel), `"${after.text}" is not under the panel`);
   await page.close();
 }
 
 /**
- * A level set on one word is said on the panel's message line with × and no Undo (Ane, 9 Dec: "you can just go back
- * to the last word"): ‹ goes back, and another level changes it.
+ * A level set on one word shows no message (Ane, 9 Dec): the level button shows it chosen and the word wears its
+ * mark; another level changes it.
  */
-export async function phoneAMarkIsSaidWithNoUndo(ctx) {
+export async function phoneAMarkShowsNoMessage(ctx) {
   const page = await openAWord(ctx, { moveOn: false });
   await markLearning(page);
-  const line = await page.evaluate(() => window.__e2e.popup()?.querySelector('.panel-message-line')?.textContent.replace(/\s+/g, ' ').trim() ?? null);
-  assert.match(line, /^(Aa)?casa: Learning$/);
-  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.panel-message-line .undo-button')), null, 'no Undo');
+  const chosen = await page.evaluate(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label'));
+  assert.equal(chosen, 'Learning', 'the panel shows Learning chosen');
   await page.close();
 }
 

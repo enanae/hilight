@@ -370,7 +370,7 @@ export async function savePhraseByTouch(ctx) {
     }
     const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => b.getAttribute('aria-label') === 'Learning')));
     await page.click(learning.x, learning.y);
-    await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the header says so' });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved as Learning' });
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
@@ -397,9 +397,9 @@ export async function savePhraseWithNumberKeys(ctx) {
   assert.deepEqual(chips, ['1', '2', '3', 'I'], 'number chips on the phrase\'s levels, and I for Ignore at the end of the same row');
   await shot(page, 'desktop-05-phrase-sheet-keys');
   await page.key('3');
-  await page.waitFor(() => /Known/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: '3 saves it as Known' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Known', { message: '3 saves it as Known' });
   await page.key('2');
-  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: '2 makes it Learning' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: '2 makes it Learning' });
   await shot(page, 'desktop-05-phrase-saved-by-key');
   // The Note tab from the keyboard, as for a word.
   await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
@@ -481,38 +481,32 @@ export async function tipsComeOnlyAfterALongerWay(ctx) {
 
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
 
-export async function aTapGetsOnlyTheMessageLine(ctx) {
+export async function aTapShowsNoMessage(ctx) {
   const page = await open(ctx);
-  // The owner's first finding (6 Dec) was a tap raising a separate "casa: learning · Undo" notice box. Since R21
-  // design A (PR 515, 9 Dec) every level change, a tap included, is named on the one message line, with Undo named
-  // by the word. So a tap gets that line and nothing else: no second notice beside it.
+  // The owner's first finding (6 Dec) was a tap raising a separate "casa: learning · Undo" notice box; R21 design A
+  // made it one message line. Since 9 Dec (Ane: "why do i still get notifs of the mark i put on a word") a tap that
+  // marks shows no message at all: the word's mark is the sign.
   const notices = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('.app > .toast-area > *')].filter((el) => window.__e2e.visible(el)).map((el) => ({
-        line: el.matches('.message-line') || !!el.querySelector('.message-line'),
-        text: window.__e2e.text(el.querySelector('.message-line-text') ?? el).replace(/^Aa/, '').trim(),
-      })),
-    );
-  const onlyTheLine = async (w) => {
+    page.evaluate(() => [...document.querySelectorAll('.app > .toast-area > *')].filter((el) => window.__e2e.visible(el)).map((el) => window.__e2e.text(el)));
+  const nothingShown = async (w) => {
     const shown = await notices();
-    assert.equal(shown.length, 1, `one notice after the tap on ${w} (${JSON.stringify(shown)})`);
-    assert.ok(shown[0].line && shown[0].text.startsWith(`${w}:`), `it is the message line naming ${w} (${JSON.stringify(shown)})`);
+    assert.equal(shown.length, 0, `no message after the tap on ${w} (${JSON.stringify(shown)})`);
   };
   for (const w of ['casa', 'vivía', 'pequeña']) {
     const r = await page.wordRect(w, 0);
     await page.click(r.x, r.y);
     await page.waitFor((t) => window.__e2e.levelsOf(t).some((l) => l !== '0' && l !== undefined), { message: `${w} marked by the tap` }, w);
     await page.settled({ atLeast: 400 });
-    await onlyTheLine(w);
+    await nothingShown(w);
   }
-  await shot(page, 'phone-07-tap-message-line');
-  // With the sheet open, a tap on another word marks it and closes the sheet (QM3), and again gets only the line.
+  await shot(page, 'phone-07-tap-no-message');
+  // With the sheet open, a tap on another word marks it and closes the sheet (QM3), and again shows nothing.
   await press(page, 'agua');
   const rio = await page.wordRect('río', 1);
   await page.click(rio.x, rio.y);
   await page.waitFor(() => window.__e2e.popup() === null && window.__e2e.levelsOf('río').every((l) => l === '1'), { message: 'río marked, the sheet closed' });
   await page.settled({ atLeast: 400 });
-  await onlyTheLine('río');
+  await nothingShown('río');
 }
 
 // ─── 10. Right to left and vertical text ──────────────────────────────

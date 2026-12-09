@@ -143,10 +143,9 @@ export async function phoneHoldSlideSetsEachOfSixLevels(ctx) {
     await page.waitFor((w, l) => window.__e2e.levelsOf(w).every((x) => x === String(l)), { message: `casa set to level ${id} by sector ${i}` }, 'casa', id);
     assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'the ring closed');
     assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no definition opened');
-    // Every level change gets the one message line, named by the word (R21 design A): no other notice.
-    const name = LEVELS[6].find((l) => l.id === id).name;
-    await page.waitFor((n) => [...document.querySelectorAll('.message-line-text')].some((el) => el.textContent.replace(/^Aa/, '').trim() === `casa: ${n}`), { message: `the line names casa: ${name}` }, name);
-    assert.equal(await page.evaluate(() => document.querySelectorAll('.notice-toast').length), 0, 'no notice after the ring');
+    // A level change shows no message (Ane, 9 Dec): the word's mark is the sign.
+    await page.settled({ atLeast: 300 });
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.message-line, .notice-toast').length), 0, 'no message after the ring');
   }
 }
 

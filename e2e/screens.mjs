@@ -589,10 +589,14 @@ const SCENES = [
         await settle(page);
         await ctx.capture('panel-low', { note: `"${word}"` });
         await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
-        await page.waitFor(() => document.querySelector('.hl-popup .panel-message-line .undo-button'), { message: 'the level message on the top row' });
+        await page.waitFor((w) => window.__e2e.levelsOf(w).includes('1'), { message: 'the word marked Learning' }, word);
         await settle(page);
         await ctx.capture('panel-low-marked', { note: `"${word}" marked Learning, the panel moved on` });
-        await page.clickButton('Undo', { within: '.hl-popup', partial: true });
+        // Back to Unknown for the scenes after this one (a level has no Undo since 9 Dec).
+        await closePopup(page);
+        await openPopup(page, word, { low: true });
+        await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.getAttribute('aria-label') === 'Unknown')?.click());
+        await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '0'), { message: 'the word back to Unknown' }, word);
         await closePopup(page);
       } else ctx.skip('panel-low-marked', 'the low panel is on a phone only');
       await openPopup(page, word);
@@ -609,7 +613,7 @@ const SCENES = [
       }
       await page.clickButton('Context', { within: '.hl-popup' });
       await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes('Learning'))?.click());
-      await page.waitFor(() => document.querySelector('.hl-popup .panel-message-line .undo-button'), { message: 'the level message on the top row' });
+      await page.waitFor((w) => window.__e2e.levelsOf(w).includes('1'), { message: 'the word marked Learning' }, word);
       await settle(page);
       await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);

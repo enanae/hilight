@@ -159,10 +159,8 @@ export function PhraseSheet({
     if (before) levelSet(level);
     else phraseSaved();
     const name = levelName(level);
-    // Said by the page's live region, as a word's level is ("el gato: Learning").
+    // Said by the page's live region only: setting a level shows no message (Ane, 9 Dec), the phrase's mark shows it.
     say(`${next.text}: ${name}`);
-    // The line says the level, as for a word (story MA1), with no Undo (Ane, 9 Dec): another level, or Forget, changes it.
-    showHeaderNote({ text: `${next.text}: ${name}` });
   }
 
   async function forget(): Promise<void> {

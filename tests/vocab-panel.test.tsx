@@ -218,14 +218,8 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     // The click is the word's: the word is not opened.
     expect(document.querySelector('.vt-word')).toBeNull();
-    // A click is easily given by accident in a list: it can be undone.
-    // The one message line, named by the word (R21 design A).
-    await waitFor(() => expect(toasts.value.at(-1)?.message).toBe('casa: Known'));
-    const undo = toasts.value.at(-1);
-    await act(async () => {
-      await undo?.undo?.();
-    });
-    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(1));
+    // No message after a level (Ane, 9 Dec): the word's mark shows it, and another click changes it.
+    expect(toasts.value).toEqual([]);
     clickWithMouse(rowWord('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     // No longer saved, but listed as unknown until the list is rebuilt.
@@ -237,7 +231,7 @@ describe('VocabPanel with saved words', () => {
     await act(() => {
       panel.value = 'vocab';
     });
-    expect(listedWords()).toEqual(['casa']);
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
   });
 
   it('keeps a word that leaves the filter listed with its new level until the filter changes', async () => {

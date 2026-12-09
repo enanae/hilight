@@ -92,8 +92,9 @@ export async function aMarkInTheBookOffersNoUndoAndZLeavesIt(ctx) {
   }, { message: 'Tab opened the first word' });
   await page.key('3');
   await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: '3 made the word known' }, at.index);
-  // No Undo after one word's level (Ane, 9 Dec): the line names the word and its level, with × only.
-  await page.waitFor(() => document.querySelector('.panel-message-line'), { message: 'the line says the mark' });
+  // No message and no Undo after one word's level (Ane, 9 Dec).
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message after the mark');
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('button.undo-button')].some((b) => b.getClientRects().length > 0)), false, 'no Undo is offered');
   await page.key('z');
   await page.settled({ atLeast: 200 });

@@ -206,19 +206,17 @@ export async function whenITapCoversEveryDefinition(ctx) {
   assert.ok(shown.low, 'a tap on Show definition does not open the whole panel');
 }
 
-/** SP1: the message and Undo sit in the line just above the panel, so the panel keeps its height and every row its place. */
+/** SP1: a mark keeps the panel's height and every row its place; no message comes after it (Ane, 9 Dec). */
 export async function aMarkKeepsTheSheetsHeight(ctx) {
   const page = await openCasa(ctx);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
   await wait(page, 300);
   const after = await sheet(page);
-  assert.match(after.state, /casa: Learning/);
+  assert.equal(after.state, null, 'no message after the mark');
   samePlace(before.levels, after.levels, 'the levels');
   samePlace(before.close, after.close, 'Close');
-  const edges = await page.evaluate(() => ({ line: window.__e2e.popup().querySelector('.panel-message-line').getBoundingClientRect().bottom, panel: window.__e2e.popup().getBoundingClientRect().top }));
-  near(edges.line, edges.panel, 'the message line sits just above the panel, not inside it');
   samePlace(before.next, after.next, '›');
   near(before.bottom, after.bottom, 'the bottom edge');
   near(before.top, after.top, 'the top edge');
@@ -345,7 +343,7 @@ export async function aPhraseOpensLowToo(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-dragged')), false, 'the drag has ended');
 }
 
-export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
+export async function aPhraseMarkedLowStaysLow(ctx) {
   const page = await openCasa(ctx);
   const word = await sheet(page);
   await page.click(word.close.x, word.close.y);
@@ -353,11 +351,11 @@ export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
   await selectPhrase(page, 'Marta', 3);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.panel-message-line'), { message: 'the message line' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
   await wait(page, 300);
   const after = await sheet(page);
   assert.ok(after.low, 'still low');
-  assert.match(after.state, /Learning/);
+  assert.equal(after.state, null, 'no message after the mark');
   samePlace(before.levels, after.levels, 'the levels stay under the finger');
 }
 
