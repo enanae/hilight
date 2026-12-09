@@ -236,7 +236,11 @@ export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hide what you marked').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-sub'), { message: 'the count of new words' });
   const count = await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-sub').textContent);
-  assert.equal(count, '1 new word in this reading session');
+  const when = await page.evaluate(() => {
+    const hour = new Date().getHours();
+    return hour >= 5 && hour < 12 ? 'this morning' : hour >= 12 && hour < 17 ? 'this afternoon' : hour >= 17 && hour < 23 ? 'this evening' : 'tonight';
+  });
+  assert.equal(count, `1 new word ${when}`, 'named as History names it (R21 B)');
   await page.close();
 }
 

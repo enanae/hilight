@@ -61,7 +61,7 @@ import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead }
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
-import { marksOf, sittingsOf, type Sitting } from '../diary/sittings';
+import { marksOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
@@ -313,7 +313,11 @@ function keepAt(element: HTMLElement, top: number): void {
   scroller.scrollTop += element.getBoundingClientRect().top - top;
 }
 
-/** "3 new words this reading session", under the chapter end's title while its words are not shown (SP5, step 1). */
+/**
+ * "3 new words this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
+ * named as History names it, by the part of the day it began in (R21 B, kasia-14: "this reading session" ran on across
+ * a reopen, which did not match the reader's idea of one).
+ */
 function SittingCount(): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting) return null;
@@ -321,7 +325,7 @@ function SittingCount(): JSX.Element | null {
   if (n === 0) return null;
   return (
     <p class="hl-end-sub">
-      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} in this reading session
+      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} {whenSaid(sitting.start)}
     </p>
   );
 }
@@ -466,21 +470,34 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
   );
 }
 
-/** "This reading session: 23 words marked" with Open (story MA10), just above Go on to …, after the first chapter end. */
+/**
+ * "This evening" and its count of words marked, with Open (story MA10), just above Go on to …, after the first chapter
+ * end: the reading named as History names it (R21 B), the count a plain number beside it as in Vocabulary's days. A
+ * reading with words only looked up has no count: a look-up is not a mark (kasia-14).
+ */
 function ThisSittingLine({ section }: { section: number }): JSX.Element | null {
   const sitting = sittingNow();
   if (!sitting || inFullHere(sitting, section)) return null;
-  const marked = marksOf(sitting).length;
-  const said = marked > 0 ? `${formatCount(marked)} ${marked === 1 ? 'word' : 'words'} marked` : `${formatCount(sitting.words.length)} ${sitting.words.length === 1 ? 'word' : 'words'} looked up`;
+  const marked = markedWords(sitting).length;
+  const when = capitalised(whenSaid(sitting.start));
+  // Said in full to a screen reader, by the group: "This evening, 23 words marked".
+  const said = marked > 0 ? `${when}, ${formatCount(marked)} ${marked === 1 ? 'word' : 'words'} marked` : when;
   return (
-    <div class="hl-sitting-line" role="group" aria-label="This reading session">
-      <p class="hl-sitting-line-text">This reading session: {said}</p>
+    <div class="hl-sitting-line" role="group" aria-label={said}>
+      <p class="hl-sitting-line-text">{when}</p>
+      {marked > 0 && (
+        <span class="hl-sitting-line-count" aria-hidden="true">
+          {formatCount(marked)}
+        </span>
+      )}
       <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
         Open
       </button>
     </div>
   );
 }
+
+const capitalised = (text: string): string => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /**
  * The request waiting for a chapter end (story MA6): its message, its button and Not now. One per chapter end: the one
