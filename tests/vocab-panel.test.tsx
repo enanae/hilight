@@ -214,8 +214,9 @@ describe('VocabPanel with saved words', () => {
     // The click is the word's: the word is not opened.
     expect(document.querySelector('.vt-word')).toBeNull();
     // A click is easily given by accident in a list: it can be undone.
-    await waitFor(() => expect(placedMessage.value?.message).toBe('“casa” is now Known'));
-    const undo = placedMessage.value;
+    // The one message line, named by the word (R21 design A).
+    await waitFor(() => expect(toasts.value.at(-1)?.message).toBe('casa: Known'));
+    const undo = toasts.value.at(-1);
     await act(async () => {
       await undo?.undo?.();
     });

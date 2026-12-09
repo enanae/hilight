@@ -5,7 +5,6 @@
  * the row opens the word. Every marked word in it answers as in the book (PanelWord).
  */
 import { shownForm } from '../../../vocab/shown-forms';
-import { PlacedMessage } from '../PlacedMessage';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -68,7 +67,7 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
               {shownForm(language, group.key)}
             </LevelMark>
           ) : (
-            <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)} inRow>
+            <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onOpen(group.key)}>
               {shownForm(language, group.key)}
             </PanelWord>
           )}
@@ -82,7 +81,6 @@ function WordRow({ group, language, levelOf, focused, onOpen, hasNote, timesOf, 
           {times !== undefined && <span class="vb-row-times">{formatCount(times)} {times === 1 ? 'time' : 'times'}</span>}
         </span>
       </button>
-      <PlacedMessage place="vocab-row" itemKey={group.key} class="vb-row-message" />
     </li>
   );
 }
