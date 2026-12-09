@@ -339,11 +339,14 @@ const reminderBusy = () => modal.value !== null || defining.value;
 const backUpNow = (at?: RequestAnswerAt) => void import('./backup').then((m) => m.downloadBackup(undefined, at));
 // Every change to the words here counts toward "changed since your last copy", words taken from another copy too: the
 // last copy saved here lacks them (step 1 walk, Priya). Only levels moved to their dictionary form are not new words.
-vocabulary.subscribe(({ entries, moved, merged }) => {
-  if (!moved && !merged) countChanges(entries.length, reminderBusy, backUpNow);
+// A change another tab stored is counted there (the tallies are shared).
+vocabulary.subscribe(({ entries, moved, merged, elsewhere }) => {
+  if (!moved && !merged && !elsewhere) countChanges(entries.length, reminderBusy, backUpNow);
 });
 // The Home Screen invitation (story O5) counts the words saved.
-vocabulary.subscribe(({ entries }) => countSavedWords(entries.filter((entry) => entry.level !== 0).length));
+vocabulary.subscribe(({ entries, elsewhere }) => {
+  if (!elsewhere) countSavedWords(entries.filter((entry) => entry.level !== 0).length);
+});
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 

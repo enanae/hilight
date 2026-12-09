@@ -76,7 +76,7 @@ export function levelLabel(level: number): string {
 }
 
 vocabulary.subscribe((change) => {
-  if (change.merged || change.moved || change.all || change.entries.length === 0) return;
+  if (change.merged || change.moved || change.all || change.elsewhere || change.entries.length === 0) return;
   const told = pendingLevel;
   pendingLevel = null;
   if (!told || Date.now() - told.at >= SOURCE_MS) return;
