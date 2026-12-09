@@ -54,14 +54,14 @@ const GROUPS: Place[][] = [
     { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases', run: () => openVocabulary('all'), key: 'V' },
     { icon: 'practice', name: 'Practice', title: 'Practise your words, or the words of the pages ahead', run: () => openPractice(), key: 'L' },
     // Sort (story SP2): no count, no dot, no badge, ever (D6).
-    { icon: 'sort', name: 'Sort', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
+    { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort() },
   ],
   [
     { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
     { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'diary', name: 'History', title: 'Your reading log: where you read and the words you saw', run: () => openDiary() },
+    { icon: 'tab-history', name: 'History', title: 'Where you read and the words you saw', run: () => openDiary() },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
     { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },

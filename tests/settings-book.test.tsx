@@ -46,11 +46,11 @@ describe('the place Settings opens at', () => {
 });
 
 describe('the settings tabs (SP2, SP3)', () => {
-  it('opens on Reading, with four tabs: Reading, Study, Edits, Data', () => {
+  it('opens on Reading, with four tabs: Reading, Study, Language, Data', () => {
     render(<SettingsBook />);
     expect(openTab()).toBe('Reading');
     const tabs = [...dialog().querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Edits', 'Data']);
+    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
     expect(dialog().textContent).toContain('For all books');
   });
 
@@ -78,7 +78,7 @@ describe('the settings tabs (SP2, SP3)', () => {
     render(<SettingsBook />);
     const page = () => dialog().querySelector('.book-page')!;
     swipe(page(), [300, 400], [150, 410]);
-    expect(openTab()).toBe('Edits');
+    expect(openTab()).toBe('Language');
     expect(page().classList.contains('turn-from-end')).toBe(true);
     swipe(page(), [100, 400], [260, 395]);
     expect(openTab()).toBe('Study');
@@ -184,7 +184,7 @@ describe('what the pages show, as the mockups draw them', () => {
     expect(new Set(words).size).toBe(words.length);
   });
 
-  it('asks on Edits what books that don’t say their language are read as, and opens such books in it', () => {
+  it('asks on Language what books that don’t say their language are read as, and opens such books in it', () => {
     requestSettingsPlace({ page: 'edits' });
     render(<SettingsBook />);
     expect(dialog().textContent).toContain('Books that don\'t say their language are read as');

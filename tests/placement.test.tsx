@@ -146,16 +146,16 @@ describe('the Text sheet, from the desk', () => {
 });
 
 describe('the book language', () => {
-  /** Opens Settings and turns to the Edits tab. */
+  /** Opens Settings and turns to the Language tab. */
   async function fixPage() {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     const settings = await findDialog('Settings');
-    await act(() => void fireEvent.click(within(settings).getByRole('button', { name: 'Edits' })));
+    await act(() => void fireEvent.click(within(settings).getByRole('button', { name: 'Language' })));
     return findDialog('Settings');
   }
 
-  it('is the first choice on Edits while a book is open', async () => {
+  it('is the first choice on Language while a book is open', async () => {
     book.value = fakeBook;
     const dialog = await fixPage();
     const pills = dialog.querySelectorAll('.ink-pill');

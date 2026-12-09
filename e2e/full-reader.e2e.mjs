@@ -123,7 +123,7 @@ export async function phoneHelpScrolls(ctx) {
 }
 
 export async function phoneSortScrolls(ctx) {
-  await scrollsWell(ctx, PHONE, placeNamed('Sort'));
+  await scrollsWell(ctx, PHONE, placeNamed('Sort words'));
 }
 
 export async function phoneTextScrolls(ctx) {
@@ -155,7 +155,7 @@ export async function laptopHelpScrolls(ctx) {
 }
 
 export async function laptopSortScrolls(ctx) {
-  await scrollsWell(ctx, LAPTOP, placeNamed('Sort'));
+  await scrollsWell(ctx, LAPTOP, placeNamed('Sort words'));
 }
 
 export async function laptopTextScrolls(ctx) {

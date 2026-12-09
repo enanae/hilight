@@ -59,7 +59,7 @@ export async function contentsIsALowSheetWithNumbersAndPullsUp(ctx) {
 
 export async function sortIsALowSheetWithUndoAboveAndIgnoreBesideClose(ctx) {
   const page = await openSpanish(ctx);
-  await page.openPlace('Sort');
+  await page.openPlace('Sort words');
   await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Which words'), { message: 'the start screen' });
   await page.settled({ atLeast: 400 });
   assert.ok((await box(page, 'dialog.practice-content')).top > 250, 'the start lies low over the page');

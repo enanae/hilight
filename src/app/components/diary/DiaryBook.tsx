@@ -35,7 +35,7 @@ export function DiaryBook(): JSX.Element {
   const open = id ? all.find((s) => s.id === id) : undefined;
   return (
     <Modal
-      title="Reading log"
+      title="History"
       class="help-content diary-content"
       place="diary"
       onClose={close}
@@ -69,7 +69,7 @@ function DiaryList(): JSX.Element {
     <div class="diary">
       <PanelTapHint />
       <label class="diary-search">
-        <span class="visually-hidden">Find a word in the reading log</span>
+        <span class="visually-hidden">Find a word in your history</span>
         <Icon name="search" />
         <input type="search" placeholder="Find a word" lang={lang} value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
       </label>
@@ -160,7 +160,7 @@ function SortSitting({ sitting }: { sitting: Sitting }): JSX.Element | null {
   if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book) || words.size === 0) return null;
   return (
     <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words, `${dayName(sitting.start)}, ${timeOfDay(sitting.start).toLowerCase()}`)}>
-      Sort
+      Sort these words
     </button>
   );
 }
@@ -341,22 +341,22 @@ function ClearDiary(): JSX.Element {
       <p class="diary-ornament" aria-hidden="true">
         ❦
       </p>
-      <p>The reading log is kept on this device only, and goes into your backups with your words.</p>
+      <p>Your history is kept on this device only, and goes into your backups with your words.</p>
       {asking ? (
-        <div class="diary-undo-ask" role="group" aria-label="Clear the reading log">
-          <p>Clear the whole reading log? Your words and their levels stay.</p>
+        <div class="diary-undo-ask" role="group" aria-label="Clear your history">
+          <p>Clear your whole history? Your words and their levels stay.</p>
           <div class="diary-undo-answers">
             <button type="button" class="btn btn-secondary" onClick={() => setAsking(false)}>
               Keep it
             </button>
             <button type="button" class="btn btn-danger" onClick={() => (clearDiary(), setAsking(false))}>
-              Clear the reading log
+              Clear your history
             </button>
           </div>
         </div>
       ) : (
         <button type="button" class="btn btn-secondary" onClick={() => setAsking(true)}>
-          Clear the reading log
+          Clear your history
         </button>
       )}
     </div>

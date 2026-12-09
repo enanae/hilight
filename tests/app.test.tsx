@@ -134,7 +134,7 @@ describe('App', () => {
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
     const tabs = [...dialog.querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Edits', 'Data']);
+    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
     fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
@@ -146,11 +146,11 @@ describe('App', () => {
     });
   });
 
-  it('shows the default book language on Edits, its one home, and choosing another calls changeLanguage', async () => {
+  it('shows the default book language on Language, its one home, and choosing another calls changeLanguage', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Language' }));
     const pill = within(dialog).getByRole('button', { name: 'Default book language: English' });
     fireEvent.click(pill);
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Korean' }));
@@ -168,11 +168,11 @@ describe('App', () => {
     expect(document.getElementById('live-region')).toBe(region);
   });
 
-  /** Settings open at Edits, with "your own dictionary link" chosen. */
+  /** Settings open at Language, with "your own dictionary link" chosen. */
   async function chooseOwnDictionary(): Promise<HTMLElement> {
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Edits' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Language' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: Wiktionary' }));
     fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary link' }));
     return dialog;
@@ -209,7 +209,7 @@ describe('App', () => {
     fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
-    // Edits is a tab, not a step in: Escape closes Settings (round E, CF8).
+    // Language is a tab, not a step in: Escape closes Settings (round E, CF8).
     expect(modal.value).toBeNull();
 
     act(() => void (modal.value = 'settings'));
