@@ -182,11 +182,12 @@
   margin-bottom: calc(-1 * var(--space-2));
 }
 
-/* The dots: one per card, always on one line (story P3; R21 C). Each dot stands in a slot; the slots of the cards
-   answered are narrow, so those dots close up into a run (green where right, hollow in the Unknown line where missed,
-   FS5); the card shown now opens into its circle and its step's name; the cards to come are filled in quarters for
-   their step (CH5), dashed for a missed word coming back. With many to come their slots narrow and the dots overlap
-   rather than wrap, so the card under the row never moves. */
+/* The dots: one per card, always on one line (story P3; R21 C). The cards answered close up into a run (green where
+   right, hollow in the Unknown line where missed, FS5); the card shown now opens into its circle and its step's name;
+   the cards to come are filled in quarters for their step (CH5), dashed for a missed word coming back. Every dot is
+   drawn inside its own slot and shrinks with it, so no two dots ever overlap: with many cards the slots narrow and the
+   dots grow smaller rather than wrap, so the card under the row never moves. When even the smallest dots do not fit,
+   each run hides its far end: the oldest answers, and the last cards to come. */
 .practice-dots {
   display: flex;
   flex-wrap: nowrap;
@@ -233,7 +234,7 @@
 .practice-dots[dir='rtl'] .practice-dot.phrase::before {
   background: linear-gradient(to left, var(--dot-fill) 0 var(--dot-part), transparent 0);
 }
-/* Answered: a narrow slot, so that the answered cards close into one run. */
+/* Answered: a narrow slot, so that the answered cards close into one run (the word page's last answers, WordSheet). */
 .practice-dot.done,
 .practice-dot.missed {
   flex: none;
@@ -252,16 +253,90 @@
   border-color: var(--unknown-line, var(--unknown));
   border-style: dashed;
 }
+
+/* A session's row: two runs either side of the card shown now. A run that is short of room shrinks its dots together,
+   down to a smallest dot, and past that hides its far end (the answered run keeps the latest answers, beside the step's
+   name). */
+.practice-run {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+/* The answers given come first: their run keeps its room, up to a third of the row, and the cards to come give way. */
+.practice-run.answered {
+  flex-shrink: 0;
+  justify-content: flex-end;
+  max-width: 33%;
+}
+/* A run that does not fit fades out at its far end (SessionDots marks it). */
+.practice-run.ahead[data-cut],
+.practice-dots[dir='rtl'] .practice-run.answered[data-cut] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 16px);
+  mask-image: linear-gradient(to left, transparent, #000 16px);
+}
+.practice-run.answered[data-cut],
+.practice-dots[dir='rtl'] .practice-run.ahead[data-cut] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px);
+  mask-image: linear-gradient(to right, transparent, #000 16px);
+}
+/* Each dot fills its slot less a gap: 1 px in the answered run, so it reads as one run of beads, 3 px between the
+   cards to come. The dot's width follows the slot, and its height follows its width, so a shrunk dot stays round. */
+.practice-run > .practice-dot {
+  --dot-gap: 3px;
+  --dot-ratio: 1;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  width: calc(var(--dot-w) + var(--dot-gap));
+  min-width: 6px;
+}
+.practice-run > .practice-dot.phrase {
+  --dot-ratio: 17 / 9;
+}
+.practice-run.answered > .practice-dot {
+  --dot-gap: 1px;
+}
+.practice-run > .practice-dot::before,
+.practice-now > .practice-dot::before {
+  position: static;
+  flex: none;
+  width: min(var(--dot-w), 100% - var(--dot-gap, 0px));
+  height: auto;
+  aspect-ratio: var(--dot-ratio, 1);
+}
+/* A missed word coming back: its ring drawn as six even dashes. A dashed border on a circle this small is drawn
+   unevenly (on an iPhone, half the ring could go missing beside the quarter filled in). A phrase's bar keeps the
+   dashed border, whose straight sides draw well. */
+.practice-run > .practice-dot.again:not(.phrase)::before,
+.practice-now > .practice-dot.again:not(.phrase)::before {
+  border-color: transparent;
+}
+.practice-run > .practice-dot.again:not(.phrase)::after,
+.practice-now > .practice-dot.again:not(.phrase)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: min(var(--dot-w), 100% - var(--dot-gap, 0px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--unknown-line, var(--unknown)) 0 30deg, transparent 0 60deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  transform: translateY(-50%);
+}
 /* The card shown now: its circle, larger and in ink, and its step's name, in a pill outlined in ink. */
 .practice-now {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 6px;
-  /* Clear of the last answered dot, whose circle reaches 6 px past its narrow slot (R23 youssef-15: the run touched
-     the step's name). */
+  /* The same room on both sides: the answered run's last dot and the first card to come (R23 youssef-15: the run
+     touched the step's name). */
   margin-block: 0;
-  margin-inline: 12px 5px;
+  margin-inline: 5px;
   padding-block: 2px;
   padding-inline: 3px 9px;
   border: 1.5px solid var(--text);
@@ -276,12 +351,15 @@
   --dot-h: 15px;
   --dot-fill: var(--text);
   --dot-line: var(--text);
+  display: inline-flex;
   flex: none;
+  align-items: center;
   width: var(--dot-w);
 }
 .practice-now > .practice-dot.phrase {
   --dot-w: 20px;
   --dot-h: 10px;
+  --dot-ratio: 2;
 }
 .practice-step {
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
@@ -778,10 +856,12 @@
   white-space: nowrap;
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
-   tight block"): no line between them, Next and Close 8 px apart, and the home bar's room left to Close's row. The
-   one line stays where the paper ends, over the bar (Ane, 7 Dec: two lines around Next looked unfinished). */
+   tight block"): no line between them, and the home bar's room left to Close's row. Next and Close are 16 px apart, as
+   the word panel's Next word and Close: a thumb that drops a little on a button pressed again and again must not
+   close the session (ergonomics round, 9 Dec: 3 readers slipped onto Close). The answers' hit areas reach down into
+   that gap, so it is theirs. The one line stays where the paper ends, over the bar (Ane, 7 Dec). */
 .practice-content:has(> .frame-last) {
-  --practice-bar-foot: var(--space-2);
+  --practice-bar-foot: var(--space-5);
 }
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);

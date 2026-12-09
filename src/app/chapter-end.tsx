@@ -62,6 +62,7 @@ import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type
 import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
+import { reducedMotion } from '../motion';
 import { marksOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
@@ -133,9 +134,7 @@ function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number;
   const title = label ? `End of ${label}` : 'End of this part';
   return (
     <section class="hl-chapter-end hl-part-end" aria-label={title}>
-      <p class="hl-end-ornament" aria-hidden="true">
-        ❦
-      </p>
+      <EndOrnament />
       <p class="hl-end-title">
         {label ? (
           <>
@@ -187,9 +186,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   return (
     <OpenQuestions.Provider value={questions}>
       <section class="hl-chapter-end" aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
-        <p class="hl-end-ornament" aria-hidden="true">
-          ❦
-        </p>
+        <EndOrnament />
         <p class="hl-end-title">
           {here ? (
             <>
@@ -1069,9 +1066,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   return (
     <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
-      <p class="hl-end-ornament" aria-hidden="true">
-        ❦
-      </p>
+      <EndOrnament />
       <p class="hl-end-title">
         End of <bdi>{titleOf(book)}</bdi>
       </p>
@@ -1123,6 +1118,37 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
 }
 
 /** Marks the document while the book's darker end is on screen, so that the footline below takes its tone (GE1). */
+/**
+ * The ❦ at a chapter's, part's or book's end is set onto the page as it comes into view (motion round 10 done wide,
+ * 9 Dec: the printer's ornament; it was the one card no reader in either group put last, and it uses the same motion
+ * as a new chapter's title). It waits unseen until a tenth of the screen above its foot, then comes in larger, turned
+ * a little and faded, and settles over --dur-notice (book-theme.css, .hl-end-ornament-set). Everything else at the end
+ * is simply there. With reduced motion, or without IntersectionObserver, it is simply there too.
+ */
+function EndOrnament(): JSX.Element {
+  const ornament = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = ornament.current;
+    if (!el || reducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    el.classList.add('hl-end-ornament-unseen');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        el.classList.replace('hl-end-ornament-unseen', 'hl-end-ornament-set');
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <p ref={ornament} class="hl-end-ornament" aria-hidden="true">
+      ❦
+    </p>
+  );
+}
+
 function useEndInView(): { current: HTMLDivElement | null } {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {

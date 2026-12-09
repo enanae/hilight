@@ -737,3 +737,22 @@ export async function phoneBackUpAtTheChapterEndSaysWhatItSavedInPlace(ctx) {
 export async function phoneNotNowAtTheChapterEndKeepsTheCardsRoom(ctx) {
   await requestKeepsItsRoom(ctx, 'Not now');
 }
+
+/**
+ * Motion round 10 done wide: the chapter end's ❦ is set onto the page as it comes into view (larger, turned and faded,
+ * settling), and is plainly there once it has; nothing else at the end waits for it.
+ */
+export async function theEndOrnamentIsSetAsItComesIntoView(ctx) {
+  const page = await openSpanish(ctx, { motion: true });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-ornament.hl-end-ornament-unseen'), { message: 'the ornament waits, unseen, below the screen' });
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-ornament.hl-end-ornament-set'), { message: 'the ornament is set as it comes into view' });
+  const title = await page.evaluate(() => getComputedStyle(window.__e2e.root().querySelector('.hl-chapter-end .hl-end-title')).opacity);
+  assert.equal(title, '1', 'the rest of the end is there at once');
+  await page.settled({ atLeast: 1000 });
+  const after = await page.evaluate(() => getComputedStyle(window.__e2e.root().querySelector('.hl-chapter-end .hl-end-ornament')).opacity);
+  assert.equal(after, '1', 'the ornament is plainly there once set');
+}
