@@ -9,6 +9,7 @@
  * language that could not be read is not written to until a read works, and
  * then the stored phrases and the session's changes are merged.
  */
+import { onlyPointsToWords } from '../dictionary/meanings';
 import { signal } from '@preact/signals';
 import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../storage';
 import { isStoredLevel } from '../types';
@@ -81,6 +82,9 @@ function cleanDefinition(value: unknown): PhraseDefinition | null {
   if (typeof value !== 'object' || value === null) return null;
   const { text, from, head } = value as Record<string, unknown>;
   if (typeof text !== 'string' || !text.trim() || (from !== 'dictionary' && from !== 'yours')) return null;
+  // "Used other than figuratively or idiomatically: see ir, a.", kept from the dictionary before 10 Dec, is no definition:
+  // the phrase shows its translation instead, or is looked up again (fill-in.ts).
+  if (from === 'dictionary' && onlyPointsToWords(text)) return null;
   const clean: PhraseDefinition = { text: text.trim(), from };
   if (from === 'dictionary' && typeof head === 'string' && head.trim()) clean.head = head.trim();
   return clean;

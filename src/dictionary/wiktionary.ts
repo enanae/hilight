@@ -1,4 +1,5 @@
 import { lettersLast } from './letter-names';
+import { onlyPointsToWords } from './meanings';
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
 
@@ -436,6 +437,8 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
         // Only labels, no definition: a heading over the senses nested under it ("[with accusative]", then "onto, on"),
         // or a label with nothing after it ("Quebec, colloquial"). Neither is a definition (first-page check, 8 Dec).
         if (!/\p{L}/u.test(line.text)) continue;
+        // "Used other than figuratively or idiomatically: see ir, a." sends the reader to the words: not a definition.
+        if (onlyPointsToWords(line.text)) continue;
         const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
         if (line.gloss) {
           // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
