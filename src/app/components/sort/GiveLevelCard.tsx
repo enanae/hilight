@@ -59,22 +59,3 @@ function Gloss({ word, lang }: { word: string; lang: string }): JSX.Element {
   const text = result === null ? '' : result.ok ? shortGloss(result.entry) : 'No definition found';
   return <span class="give-gloss">{text}</span>;
 }
-
-/**
- * After the last word, in the place of the level just pressed: "All 5 have a level." (or how many did, when some were
- * left for later), and the way back to the chapter end (QM5).
- */
-export function GiveLevelsDone({ given, total, onBack }: { given: number; total: number; onBack(): void }): JSX.Element {
-  return (
-    <>
-      <div class="sort-body give-card" />
-      <div class="give-band give-done">
-        <p class="give-done-line">{given === total ? `All ${total} have a level.` : `${given} of ${total} have a level.`}</p>
-        {/* Where Not now was, under the finger. */}
-        <button type="button" class="btn-primary sort-wide give-done-back" data-key="Enter" aria-keyshortcuts="Enter" onClick={onBack}>
-          Back to the end of the chapter
-        </button>
-      </div>
-    </>
-  );
-}

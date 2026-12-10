@@ -5,11 +5,13 @@
  * moving by line at the top and bottom lines, and the window changing under
  * an open popup.
  *
- * Intended behaviour: the mode ends only when the reader ends it (Escape,
- * the close button, a click outside). At a chapter's edge the popup says so
- * and the same key again goes on into the next chapter that has a word to stop
- * at; at the book's edge it says there is no further word. A chapter without
- * words is passed over, as the Next chapter button passes it.
+ * Intended behaviour: the mode ends when the reader ends it (Escape, the close
+ * button, a click outside) or steps past a chapter's last word: the panel then
+ * closes and the chapter's end comes into view (Ane, 10 Dec). At a chapter's
+ * start the popup says so and Previous again goes back into the previous
+ * chapter that has a word to stop at; at the book's start it says there is no
+ * earlier word. A chapter without words is passed over, as the chapter buttons
+ * pass it.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -46,7 +48,7 @@ async function booksIn(ctx) {
 
 // ─── Edges of the chapter and the book ─────────────────────────────────
 
-/** A book of one word: Tab opens it; P and N say first "start / end of this chapter", then "no previous / next word in this book". */
+/** A book of one word: Tab opens it; P says first "start of this chapter", then "no previous word in this book"; N ends the mode at the book's end. */
 export async function theOnlyWordOfABookHasNoNeighbours(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { book: books['one-word.epub'] });
@@ -59,17 +61,12 @@ export async function theOnlyWordOfABookHasNoNeighbours(ctx) {
   await page.key('p');
   await page.waitFor(() => /first word in this book|no more words to mark before this one/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the book said' });
   assert.equal(await pressedText(page), 'Hola', 'the word stays in focus');
-  await page.key('n');
-  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'end of the chapter said' });
-  await page.key('n');
-  await page.waitFor(() => /last word in this book|no more words to mark after this one/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'end of the book said' });
-  assert.equal(await pressedText(page), 'Hola');
-  // Up and down with a single line: the same word stays.
+  // Up with a single line: the same word stays.
   await page.key('ArrowUp');
-  await page.key('ArrowDown');
   assert.equal(await pressedText(page), 'Hola');
-  await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape ended the mode' });
+  await page.key('n');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'N past the last word closed the panel' });
+  await page.waitFor(() => window.__e2e.inView(window.__e2e.root().querySelector('.hl-chapter-end'), true), { message: 'the end of the book in view' });
 }
 
 /** The first word of the first chapter: P says so; the mode stays on it. */
@@ -91,51 +88,81 @@ export async function previousAtTheFirstWordOfTheBook(ctx) {
   assert.equal(await pressedIndex(page), first, 'N then P is back on the first word');
 }
 
-/** A book with an empty chapter, a chapter of numbers, one of names and a picture chapter: the mode goes from the first chapter to the names, passing the empty and the numbers. */
-export async function modePassesEmptyAndNumberChapters(ctx) {
+/** Steps with N until the panel closes, at most `max` presses. */
+async function nextUntilClosed(page, max = 80) {
+  for (let i = 0; i < max; i++) {
+    if (!(await page.evaluate(() => window.__e2e.popup() !== null))) return;
+    await page.key('n');
+  }
+  throw new Error('N never passed the chapter\'s last word');
+}
+
+/**
+ * Past the chapter's last word the panel closes and the chapter's end comes into view, Go on to the next chapter in it
+ * (Ane, 10 Dec): the next chapter is not opened. Go on passes the empty and number chapters, and Tab there starts at
+ * the names chapter's first word.
+ */
+export async function nextPastTheLastWordShowsTheChapterEnd(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { book: books['odd-chapters.epub'] });
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on' });
-  for (let i = 0; i < 60; i++) {
-    if (await page.evaluate(() => /End of this chapter/.test(window.__e2e.popup()?.textContent ?? ''))) break;
-    await page.key('n');
-  }
-  await page.key('n');
-  await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo'), { message: 'the names chapter is shown' });
-  assert.ok(await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the mode is on in it' }));
+  await nextUntilClosed(page);
+  await page.settled({ atLeast: 800 });
+  const shown = await page.evaluate(() => ({ marta: window.__e2e.root().textContent.includes('Rodrigo'), goOn: window.__e2e.inView(window.__e2e.root().querySelector('.hl-end-banner'), true) }));
+  assert.ok(!shown.marta, 'still the first chapter');
+  assert.ok(shown.goOn, 'Go on to the next chapter is in view');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo') && !window.__e2e.busy(), { message: 'the names chapter is shown' });
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the mode is on in it' });
   assert.equal(await pressedText(page), 'Marta', 'at its first word');
   // A chapter of names: every one is a stop; I turns a name aside and moves on.
   await page.key('i');
   await page.waitFor(() => window.__e2e.popup() !== null && window.__e2e.root().querySelector('.hl-pressed')?.textContent !== 'Marta', { message: 'I moved on' });
 }
 
-/** From the last word before a pictures-only chapter: the mode goes on to the chapter after it. */
-export async function crossingIntoAChapterWithoutWordsGoesOn(ctx) {
+/** The same on a phone: Next word past the last word closes the low panel, and the chapter's end scrolls into view. */
+export async function phoneNextWordPastTheLastWordShowsTheChapterEnd(ctx) {
+  const page = await openApp(ctx, PHONE);
+  const words = await page.evaluate(() => window.__e2e.words().map((w) => w.textContent));
+  const last = words.at(-1);
+  await define(page, last, words.filter((w) => w === last).length - 1);
+  // The last word may not be a stop (a known word): step from the last stop instead, with the panel's own button.
+  for (let i = 0; i < 80 && (await page.evaluate(() => window.__e2e.popup() !== null)); i++) {
+    await page.evaluate(() => window.__e2e.popup().querySelector('.panel-nav-next')?.click() ?? document.querySelector('.panel-nav-next').click());
+    await page.settled({ atLeast: 100 });
+  }
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  await page.settled({ atLeast: 800 });
+  const end = await page.evaluate(() => {
+    const box = window.__e2e.root().querySelector('.hl-chapter-end').getBoundingClientRect();
+    return { top: box.top, inView: box.top < innerHeight };
+  });
+  assert.ok(end.inView, `the chapter's end is in view (its top at ${end.top})`);
+  assert.equal(await page.evaluate(() => window.__e2e.root().textContent.includes('Capítulo 2')), false, 'the next chapter is not opened');
+}
+
+/** From the first word after a pictures-only chapter, Previous twice goes back past it to the chapter before. */
+export async function crossingBackOverAChapterWithoutWordsGoesOn(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { book: books['odd-chapters.epub'] });
   await page.key('Tab');
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on' });
-  const until = async (re) => {
-    for (let i = 0; i < 80; i++) {
-      if (await page.evaluate((src) => new RegExp(src).test(window.__e2e.popup()?.textContent ?? ''), re.source)) return;
-      await page.key('n');
-    }
-    throw new Error(`never reached ${re}`);
-  };
-  await until(/End of this chapter/); // end of "Uno"
-  await page.key('n'); // into the names chapter
-  await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo'), { message: 'names chapter' });
-  await until(/End of this chapter/); // end of the names chapter
-  await page.key('n'); // into the picture chapter?
-  await page.settled({ atLeast: 800 });
-  // Wherever it went, the mode must still be on, or the book's end must have been said.
-  const shown = await page.evaluate(() => ({ words: window.__e2e.words().length, popup: window.__e2e.popup() !== null, text: window.__e2e.root().textContent.replace(/\s+/g, ' ').slice(-40) }));
-  assert.ok(shown.popup, `the mode is still on after crossing (the chapter now shown has ${shown.words} words)`);
+  await nextUntilClosed(page);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo') && !window.__e2e.busy(), { message: 'names chapter' });
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on in the names chapter' });
+  await page.key('p');
+  await page.waitFor(() => /Start of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the chapter said' });
+  await page.key('p');
+  await page.waitFor(() => !window.__e2e.root().textContent.includes('Rodrigo') && !window.__e2e.busy(), { message: 'back in the first chapter' });
+  await page.settled({ atLeast: 500 });
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the mode is still on after crossing back');
 }
 
-/** The same with a chapter whose words are all known (the mode skips known words). */
-export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
+/** The same with a chapter whose words are all known (the mode skips known words): Previous from chapter three goes to chapter one. */
+export async function crossingBackOverAChapterOfKnownWordsGoesOn(ctx) {
   const dir = ctx.tempDir();
   const paragraph = 'Marta vivía en una casa pequeña junto al río. Cada mañana abría la ventana.';
   const other = 'Tomás arreglaba relojes viejos mientras llovía sobre el pueblo.';
@@ -148,35 +175,30 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
     ],
   }));
   const page = await openApp(ctx, DESKTOP, { book: file });
+  const openChapter = async (n, text) => {
+    await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
+    await page.openPlace('Contents');
+    await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
+    await page.settled({ atLeast: 400 });
+    await page.evaluate((i) => [...document.querySelectorAll('#toc-panel .toc-link')][i].click(), n);
+    await page.waitFor((t) => window.__e2e.root().textContent.includes(t) && !window.__e2e.busy(), { message: `chapter ${n + 1}` }, text);
+    // On a computer the contents stay open in the column beside the book, with the focus in them: Escape puts them away.
+    await page.key('Escape');
+    await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'contents put away' });
+  };
   // Chapter two: everything known (K).
-  await page.openPlace('Contents');
-  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
-  await page.settled({ atLeast: 400 });
-  await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][1].click());
-  await page.waitFor(() => window.__e2e.root().textContent.includes('relojes') && !window.__e2e.busy(), { message: 'chapter two' });
-  // On a computer the contents stay open in the column beside the book, with the focus in them, where K is not
-  // the page's key: Escape puts the contents away first.
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'contents put away' });
+  await openChapter(1, 'relojes');
   await page.key('k');
   await page.waitFor(() => window.__e2e.counts().unknown === 0 && window.__e2e.counts().known > 0, { message: 'chapter two known' });
-  await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
-  await page.openPlace('Contents');
-  await page.settled({ atLeast: 500 });
-  await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][0].click());
-  await page.waitFor(() => window.__e2e.root().textContent.includes('Cada') && !window.__e2e.busy(), { message: 'chapter one' });
-  await page.key('Escape');
+  await openChapter(2, 'remitente');
   await page.key('Tab');
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on in chapter one' });
-  for (let i = 0; i < 40; i++) {
-    if (await page.evaluate(() => /End of this chapter/.test(window.__e2e.popup()?.textContent ?? ''))) break;
-    await page.key('n');
-  }
-  await page.key('n');
-  await page.settled({ atLeast: 1000 });
-  const s = await page.evaluate(() => ({ popup: window.__e2e.popup() !== null, text: window.__e2e.root().textContent.replace(/\s+/g, ' ') }));
-  assert.ok(s.popup, `the mode is still on after crossing a chapter of known words (shown now: ${s.text.slice(0, 50)})`);
-  assert.ok(s.text.includes('remitente'), 'it went on to chapter three');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on in chapter three' });
+  await page.key('p');
+  await page.waitFor(() => /Start of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start said' });
+  await page.key('p');
+  await page.waitFor(() => window.__e2e.root().textContent.includes('Cada') && !window.__e2e.busy(), { message: 'chapter one' });
+  await page.settled({ atLeast: 500 });
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the mode is still on after crossing back over a chapter of known words');
 }
 
 /** A book with no text at all is not opened: its own screen says so (story O4), and no book is shown. */
@@ -261,8 +283,8 @@ export async function arrowsAtTheTopAndBottomLines(ctx) {
   await page.key('ArrowDown');
   await page.settled({ atLeast: 300 });
   const down = await snap(page);
-  assert.ok(down.popup, 'the popup is still open on the bottom line');
-  assert.ok(down.pressed === end || /End of this chapter/.test((await step(page)) ?? ''), `ArrowDown on the bottom line stays or says the chapter ends (now ${down.pressedText}, "${await step(page)}")`);
+  // The chapter's last word on its bottom line: a step down is past the chapter's end, which closes the panel.
+  assert.ok(down.popup ? down.pressed === end : true, `ArrowDown on the bottom line stays or ends the mode (now ${down.pressedText})`);
 }
 
 // ─── The window changes under an open popup ────────────────────────────

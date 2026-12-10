@@ -4,10 +4,10 @@
  * two cards in this order, each left out when it has nothing to do:
  *
  * - Mark the rest: "14 words in this chapter are still unknown." with "Mark
- *   them Known". Pressed, the same card asks "Mark 14 words as Known?" with
- *   "Mark Known" and "Keep them", the buttons where the one pressed was. A line
- *   under it says a note of the words is kept (story SP9); once they are
- *   marked, the card says where to look them over: Sort's "Marked all at once".
+ *   them Known" and "Sort them now" under it. Mark them Known asks in the
+ *   same card, "Mark 14 words as Known?", with "Mark 14 Known" and "Leave them
+ *   unknown" where the two buttons were. Once they are marked, the card says
+ *   where to look them over: Sort's "Marked all at once".
  *   Nothing reminds the reader.
  * - The warm-up for the next chapter (story P5): how much of it the reader
  *   knows, the 5, 12 or 20 choice and "Warm up with 5 words" (fewer when fewer wait, story M8). Shown only when
@@ -49,9 +49,8 @@ import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, reader } from './actions';
 import { Icon } from './components/Icon';
 import { keptHere } from './kept-here';
-import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
-import { quickMarksVersion } from '../vocab/quick-marks';
-import { CHAPTER_OFFER_BELOW, fewWordsIn, firstBookIn } from './sort-first';
+import { sortBeforeReading, sortedIn } from './sort';
+import { CHAPTER_OFFER_BELOW, fewWordsIn } from './sort-first';
 import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
@@ -78,10 +77,9 @@ import { undoLabel } from './message-words';
 import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 import { bookText } from '../text/script';
 
-
 /**
  * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
- * does, and one back points right (R23 youssef-15: "Sort the most used first >" pointed right in an Arabic book).
+ * does, and one back points right (R23 youssef-15: an arrow on the way on pointed right in an Arabic book).
  */
 const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
 
@@ -110,7 +108,7 @@ export function createChapterEnd(doc: Document): ChapterEnd {
  */
 /**
  * The chapter end's one main button (round B, S1). A question a card asks (Mark them Known?, Undo the marks?) makes
- * its answer the main one; else Sort the most used first, where it is offered; else Warm up or Practise them. The
+ * its answer the main one; else Warm up or Practise them. The
  * cards count their open questions here, so that the others draw their buttons as ordinary ones meanwhile.
  */
 const OpenQuestions = createContext<Signal<number> | null>(null);
@@ -214,7 +212,6 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         >
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
-          <GiveLevelsCard section={sectionIndex} noun={noun} />
           <FormsApartCard section={sectionIndex} />
           {/* Go on to … under the chapter end is its main button (R18, Q4): Warm up is one of the others. */}
           <WarmUpCard ahead={ahead} main={false} />
@@ -251,11 +248,9 @@ function noteSeenOpen(place: string): void {
 
 /** Whether the chapter end has anything to show under "Your words and what’s next". */
 function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
-  const book = reader.book.peek();
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
   if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
-  if (book && tappedIn(language.value, bookIdOf(book), section).length > 0) return true;
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHereFor(section) !== null) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
@@ -269,18 +264,27 @@ function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean 
 function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
   const [open, setOpen] = useState(() => !seenOpenBefore(place));
   const toggle = useRef<HTMLButtonElement>(null);
+  const opened = useRef<HTMLDivElement>(null);
   const before = useRef<number | null>(null);
   const seen = useSeen(() => open && noteSeenOpen(place));
   useLayoutEffect(() => {
     const top = before.current;
     before.current = null;
-    if (top !== null && toggle.current) keepAt(toggle.current, top);
+    if (top === null || !toggle.current) return;
+    keepAt(toggle.current, top);
+    // What opened grows up from the button: taller than the room above it, its top went under the book's title
+    // (Ane, 10 Dec), so its top is brought into view, even though the button then moves down.
+    if (opened.current) showTopOf(opened.current);
   }, [open]);
   const shown = open && more;
   return (
     <>
       {!shown && <div class="hl-end-lead">{lead}</div>}
-      {shown && <div class="hl-end-open">{children}</div>}
+      {shown && (
+        <div ref={opened} class="hl-end-open">
+          {children}
+        </div>
+      )}
       <div ref={seen} class="hl-end-band">
         {more && (
           <button
@@ -312,6 +316,17 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
   if (end && getComputedStyle(end).overflowY === 'auto') return end;
   const root = element.getRootNode();
   return root instanceof ShadowRoot ? root.host.closest<HTMLElement>('.epub-scroller') : element.closest<HTMLElement>('.epub-scroller');
+}
+
+/** The room left above something brought into view at the top of the book's screen. */
+const TOP_ROOM = 16;
+
+/** Scroll the book, when the element's top is above the screen, so that its top is in view. */
+function showTopOf(element: HTMLElement): void {
+  const scroller = scrollerOf(element);
+  if (!scroller) return;
+  const above = scroller.getBoundingClientRect().top + TOP_ROOM - element.getBoundingClientRect().top;
+  if (above > 0) scroller.scrollTop -= above;
 }
 
 /** Scroll the book so that the element is back where its top was (press in place). */
@@ -749,7 +764,6 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
   const [lineHeight, setLineHeight] = useState<number | null>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const mark = useRef<HTMLButtonElement>(null);
-  const sortFirst = useSortFirst();
   useQuestion(asking);
   const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
   // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
@@ -779,23 +793,8 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       ) : (
         <p ref={line}>{count === null ? 'Counting the words still unknown…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unknown.`}</p>
       )}
-      {/* The order is shown by numbering the two buttons, not explained in a grey sentence (style guide 2.12). */}
-      {sortFirst && <p class="hl-sort-first-hint">Know most of them?</p>}
-      {sortFirst && (
-        <button
-          type="button"
-          // While a question is asked (Mark them Known, Undo the marks), its answer is the one main button.
-          class="hl-end-button hl-sort-first-btn"
-          tabIndex={-1}
-          disabled={count === null || busy}
-          onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
-        >
-          <StepNumber n={1} />
-          Sort the most used first <Icon name={runsLeft() ? 'chevron-left' : 'chevron-right'} size={18} />
-        </button>
-      )}
       {asking ? (
-        // The answer takes the pressed button's place and size; the way back comes under it (study C1).
+        // The answer takes the pressed button's place and size; the way back takes Sort them now's place under it (study C1).
         <div class="hl-end-stack">
           <button
             type="button"
@@ -824,49 +823,25 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           </button>
         </div>
       ) : (
-        // Like Go on, out of the Tab order: K and the vocabulary's menu do the same from the keyboard.
-        <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
-          {sortFirst && <StepNumber n={2} />}
-          Mark {count === 1 ? 'it' : 'them'} {known}
-        </button>
+        // Two ways on, one under the other (Ane, 10 Dec: "mark them known or sort them now", not "sort them later"): side
+        // by side, "Mark them Known" broke onto two lines on a phone. Like Go on, out of the Tab order: K and the
+        // vocabulary's menu do the same from the keyboard.
+        <div class="hl-end-stack">
+          <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
+            Mark {count === 1 ? 'it' : 'them'} {known}
+          </button>
+          <button type="button" class="hl-end-button hl-mark-rest-sort" tabIndex={-1} disabled={count === null} onClick={() => sortTheRest(part, where)}>
+            Sort {count === 1 ? 'it' : 'them'} now
+          </button>
+        </div>
       )}
-      <p class="hl-mark-rest-note">You can check these words later, in Sort</p>
     </div>
   );
 }
 
-/** A step's number in its ink circle, before a button's name; not read out (the buttons' names stay as they are). */
-function StepNumber({ n }: { n: number }): JSX.Element {
-  return (
-    <span class="hl-step-number" aria-hidden="true">
-      {n}
-    </span>
-  );
-}
-
-/**
- * "You marked 5 words New in this chapter." with Give them levels, and "Or later, from Sort." (story QM5, study 3A):
- * the words a tap gave the first level in this chapter, still waiting for their own. Only with more than three levels
- * (tappedIn gives none otherwise), and gone when none is left. No total across chapters.
- */
-function GiveLevelsCard({ section, noun }: { section: number; noun: string }): JSX.Element | null {
-  const book = reader.book.peek();
-  vocabularyVersion.value;
-  quickMarksVersion.value;
-  if (!book) return null;
-  const words = tappedIn(language.value, bookIdOf(book), section).map((mark) => mark.word);
-  if (words.length === 0) return null;
-  return (
-    <div class="hl-end-card hl-give-levels" role="group" aria-label="Words to give levels">
-      <p>
-        You marked {words.length === 1 ? '1 word' : `${formatCount(words.length)} words`} {firstLevelName()} in this {noun}.
-      </p>
-      <button type="button" class="hl-end-button hl-give-levels-btn" tabIndex={-1} onClick={() => giveLevelsFromEnd(words)}>
-        {words.length === 1 ? 'Give it a level' : 'Give them levels'}
-      </button>
-      <p class="hl-end-legend hl-give-levels-later">Or later, from Sort.</p>
-    </div>
-  );
+/** Sort, on the words of this chapter (or this part) still unknown. */
+function sortTheRest(part: number | undefined, where: string): void {
+  void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }));
 }
 
 /**
@@ -974,16 +949,6 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
       )}
     </div>
   );
-}
-
-/**
- * The first book in a language, while the reader has few words with a level there: Sort the chapter's most used
- * words before marking the rest (SF5).
- */
-function useSortFirst(): boolean {
-  const lang = language.value;
-  vocabularyVersion.value;
-  return firstBookIn(lang) && fewWordsIn(lang, CHAPTER_OFFER_BELOW) && !newHere(lang);
 }
 
 /**
@@ -1095,7 +1060,6 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
-          <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
           {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>

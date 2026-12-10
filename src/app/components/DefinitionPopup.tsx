@@ -1235,12 +1235,8 @@ function edgeText(note: WordModeNote): string {
   // A short label is a number ("II", "3"); a chapter's title is too long for the header's end.
   const which = label && label.length <= 6 ? `${noun} ${label}` : `this ${noun}`;
   switch (note) {
-    case 'last':
-      return `End of ${which}`;
     case 'first':
       return `Start of ${which}`;
-    case 'book-end':
-      return 'End of the book';
     case 'book-start':
       return 'Start of the book';
   }
@@ -1382,13 +1378,8 @@ function sameFields(a: object, b: object): boolean {
 function stepText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   switch (note) {
-    case 'last':
-      return `End of this ${noun}. Press Next again to go to the next ${noun}.`;
     case 'first':
       return `Start of this ${noun}. Press Previous again to go back to the previous ${noun}.`;
-    case 'book-end':
-      // Next passes over Known words unless the reader asked it to stop at them, so this is the last one it stops at.
-      return stopAtKnown.value ? 'This is the last word in this book.' : 'There are no more words to mark after this one in this book.';
     case 'book-start':
       return stopAtKnown.value ? 'This is the first word in this book.' : 'There are no more words to mark before this one in this book.';
   }

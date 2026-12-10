@@ -75,7 +75,6 @@ export const sortOnlyNote = signal<string | null>(null);
 
 function showSort(only: ReadonlySet<string> | null, sitting: string | null, note: string | null = null): void {
   sortStraight.value = false;
-  levelsFromEnd.value = null;
   sortOnly.value = only;
   sortSitting.value = only ? sitting : null;
   sortOnlyNote.value = only ? note : null;
@@ -118,7 +117,6 @@ export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd
 
 function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | null): void {
   if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
-  levelsFromEnd.value = null;
   sortOnly.value = only;
   roundAtEnd.value = atEnd;
   sortSitting.value = null;
@@ -137,7 +135,6 @@ export function closeSort(): void {
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;
   roundAtEnd.value = null;
-  levelsFromEnd.value = null;
 }
 
 /** Closed half way through the pass or the check: the answers given so far are saved, not lost (R18). */
@@ -216,27 +213,13 @@ export const LEVELS_TO_GIVE_ABOVE = 3;
 
 /**
  * The words of a book a tap marked, still at the level the tap gave, in the order they were met (QM4); none when
- * the reader has three levels or fewer. With `section`, only that chapter's.
+ * the reader has three levels or fewer.
  */
-export function tappedIn(lang: string, book: string, section?: number): QuickMark[] {
+export function tappedIn(lang: string, book: string): QuickMark[] {
   if (levels.peek().length <= LEVELS_TO_GIVE_ABOVE) return [];
   return waitingMarks(lang, (word) => vocabulary.level(lang, word))
-    .filter((mark) => mark.book === book && (section === undefined || mark.section === section))
+    .filter((mark) => mark.book === book)
     .sort((a, b) => a.section - b.section || a.at - b.at);
-}
-
-/** The words a "Give them levels" at a chapter's end gives levels to (QM5), while Sort is open for them. */
-export const levelsFromEnd = signal<readonly string[] | null>(null);
-
-/** Open Sort straight into a card per word a tap marked in this chapter (QM5): its end goes back to the chapter end. */
-export function giveLevelsFromEnd(words: readonly string[]): void {
-  if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
-  sortOnly.value = null;
-  roundAtEnd.value = null;
-  sortSitting.value = null;
-  sortStraight.value = false;
-  levelsFromEnd.value = words;
-  modal.value = 'sort';
 }
 
 /** What Sort's title says: "Give levels" while it gives levels to words a tap marked (QM5, QM6). */

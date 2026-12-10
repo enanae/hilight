@@ -6,10 +6,18 @@ export type DeviceKind = 'iPhone' | 'iPad' | 'Android phone' | 'Android tablet' 
 
 export const DEVICE_KINDS: readonly DeviceKind[] = ['iPhone', 'iPad', 'Android phone', 'Android tablet', 'Mac', 'Windows computer', 'Chromebook', 'computer'];
 
-/** From the browser's own description. An iPad asks for the desktop site and calls itself a Mac, but a Mac has no touch screen. */
-export function deviceKindOf(userAgent: string, maxTouchPoints = 0): DeviceKind {
+/** The shortest side, in CSS px, of the smallest iPad (iPad mini, 744): every iPhone's is under 450. */
+const IPAD_SHORT_SIDE = 600;
+
+/**
+ * From the browser's own description. A browser asking for the desktop site calls itself a Mac, but a Mac has no
+ * touch screen: an iPad does so by default, and an iPhone does too when the reader asked Safari for desktop sites
+ * (Ane's iPhone read "Kept on this iPad", 10 Dec). The screen's shortest side then tells the two apart.
+ */
+export function deviceKindOf(userAgent: string, maxTouchPoints = 0, shortSide?: number): DeviceKind {
   if (/iPhone|iPod/.test(userAgent)) return 'iPhone';
-  if (/iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'iPad';
+  if (/iPad/.test(userAgent)) return 'iPad';
+  if (/Macintosh/.test(userAgent) && maxTouchPoints > 1) return shortSide !== undefined && shortSide < IPAD_SHORT_SIDE ? 'iPhone' : 'iPad';
   if (/Android/.test(userAgent)) return /Mobile/.test(userAgent) ? 'Android phone' : 'Android tablet';
   if (/CrOS/.test(userAgent)) return 'Chromebook';
   if (/Macintosh|Mac OS X/.test(userAgent)) return 'Mac';
@@ -20,7 +28,7 @@ export function deviceKindOf(userAgent: string, maxTouchPoints = 0): DeviceKind 
 /** This device's kind. */
 export function thisDevice(): DeviceKind {
   try {
-    return deviceKindOf(navigator.userAgent, navigator.maxTouchPoints ?? 0);
+    return deviceKindOf(navigator.userAgent, navigator.maxTouchPoints ?? 0, Math.min(screen.width, screen.height));
   } catch {
     return 'computer';
   }
