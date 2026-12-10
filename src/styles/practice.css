@@ -83,6 +83,11 @@
   color: var(--text);
 }
 
+/* A gap or marked word with the punctuation touching it, on one line: no full stop alone on the next line. */
+.practice-kept {
+  white-space: nowrap;
+}
+
 /* The word in its sentence (a <mark>, without the browser's yellow) wears its level's mark (.level-mark) inside. */
 .practice-mark {
   background: none;
