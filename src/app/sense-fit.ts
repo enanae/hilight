@@ -12,6 +12,7 @@
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS } from './word-by-translation';
 import { isLetterName } from '../dictionary/letter-names';
+import type { Definition } from '../types';
 
 export { englishBase } from './english-forms';
 
@@ -206,6 +207,30 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
   // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
   return own === null ? senseFittingTranslation(meanings, whole, to) : -1;
+}
+
+/** Labels of a sense the language hardly uses now. */
+const RARE = /^(?:uncommon|rare|obsolete|archaic|dated|nonstandard)$/i;
+
+/** Whether every one of the meanings is marked as hardly used now: "(uncommon) bend, turn", all través has alone. */
+export function onlyRareSenses(definitions: readonly Definition[]): boolean {
+  const meanings = definitions.filter((d) => !d.formOf);
+  const rare = (d: Definition) => (d.labels ?? []).some((label) => RARE.test(label.trim())) || /^\((?:uncommon|rare|obsolete|archaic|dated)\b/i.test(d.text);
+  return meanings.length > 0 && meanings.every(rare);
+}
+
+/**
+ * Whether the word's own words in its sentence's translation fit none of its senses, where they say something: the
+ * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when).
+ */
+export function translationFitsNoSense(senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
+  if (!translations || senses.length === 0 || translations.emptyMark) return false;
+  const { own, clause, to } = translations;
+  const telling = own?.filter((w) => !SAYS_NOTHING.has(w.toLowerCase())) ?? [];
+  if (!own || telling.length === 0 || own.length > MOST_WORDS) return false;
+  const meanings = senses.map((sense) => sense.text);
+  if (senseFittingTranslation(meanings, own.join(' '), to) >= 0) return false;
+  return !(clause && clause.length <= MOST_WORDS && senseFittingTranslation(meanings, clause.join(' '), to) >= 0);
 }
 
 /**

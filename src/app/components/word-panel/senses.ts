@@ -22,6 +22,8 @@ export interface Sense {
   letterName?: true;
   /** The dictionary form whose meaning this is, where the word is a form of more than one (Definition.of). */
   of?: string;
+  /** The meaning of a fixed expression the word is read inside here ("a través de": through), named by `of`. */
+  expression?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */

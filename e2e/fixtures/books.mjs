@@ -557,6 +557,8 @@ export function writeBooks(dir) {
     spanishMata: oneChapterBook('es', 'Capítulo uno', 'Bajo una mata de pelo negro dormía el gato. No quería matar a nadie.'),
     // A form of two dictionary forms: baja is the adjective bajo here, and a form of bajar elsewhere (Ane, 10 Dec).
     spanishBaja: oneChapterBook('es', 'Capítulo uno', 'Una voz baja y sibilante decía algo. Quería bajar del tren.'),
+    // A word read inside a fixed expression (Ane, 10 Dec: "través" alone is "bend, turn").
+    spanishTraves: oneChapterBook('es', 'Capítulo uno', 'Lo sé, murmuró Harry a través del vidrio. La serpiente lo miraba.'),
     spanishUnder: oneChapterBook('es', 'Capítulo uno', 'El gato duerme debajo de la mesa.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),

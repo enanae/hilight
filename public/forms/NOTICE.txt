@@ -63,3 +63,12 @@ Word types of Spanish spellings (src/dictionary/word-types/es.txt)
    was counted in the same two treebanks, UD_Spanish-AnCora (CC BY 4.0) and UD_Spanish-GSD (CC BY-SA 4.0).
    Changes: only the counts of each spelling's word classes, and the words it is a form of, were used, to rank them
    (tools/build-word-types.ts). The list is shared under CC BY-SA 4.0.
+
+Fixed expressions (src/phrases/expressions/expressions-<lang>.txt, for es, fr, it, pt and de)
+   Expressions of two to four words, such as "a través de" or "sin embargo", with the first definition of each, are
+   taken from English Wiktionary (https://en.wiktionary.org; contributors are listed in each entry's page history),
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+   Structured Data", LREC 2022). Licence: Creative Commons Attribution-ShareAlike 4.0 International,
+   https://creativecommons.org/licenses/by-sa/4.0/. Changes: only expressions in lower case with a definition of their
+   own were kept, without those made of grammar words alone and compound nouns, verbs and adjectives without one; each
+   is shortened to its first definition (tools/build-expressions.mjs). The lists are shared under CC BY-SA 4.0.

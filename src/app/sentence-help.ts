@@ -25,6 +25,7 @@ import { normalizeWord, tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
 import { lookupWord } from '../dictionary/lookup';
+import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phrases/expressions';
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
@@ -110,8 +111,20 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
   if (!around) return entry;
-  const [translations, pronominal] = await Promise.all([translateAround(around, lang).catch(() => null), printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed))]);
+  const [translations, pronominal] = await Promise.all([
+    translateAround(around, lang).catch(() => null),
+    printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
+    loadExpressions(lang),
+  ]);
+  // Inside a fixed expression the word means the expression's meaning ("a través del vidrio": a través de, across).
+  const expression = sentence ? expressionInSentence(sentence, around.word, lang, matches) : null;
+  if (expression) return withExpressionFirst(entry, expression);
   return entryFittingSentence(entryWithPronominal(entry, pronominal, translations), translations, classAfterPronoun(around, lang, entry));
+}
+
+/** The entry with the expression's meaning first among the word's own, named with the expression: "a través de: across". */
+function withExpressionFirst(entry: DictionaryEntry, expression: ExpressionAt): DictionaryEntry {
+  return { ...entry, definitions: [{ partOfSpeech: '', text: `${expression.text}: ${expression.definition}` }, ...entry.definitions] };
 }
 
 /**
