@@ -72,7 +72,7 @@ export async function chooseOnAPhone(ctx) {
   await shot(page, 'phone-1a-front');
 
   // A wrong pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. The
-  // picked word is outlined in the missed purple at full strength; the right word is filled green and drops into the
+  // picked word is outlined in the Learning yellow at full strength; the right word is filled green and drops into the
   // sentence. The fill is not the Next button's.
   const wrong = options.find((o) => o !== 'hablaba');
   await page.clickButton(wrong, { within: '.practice-choices', partial: true });
@@ -83,12 +83,12 @@ export async function chooseOnAPhone(ctx) {
     const style = getComputedStyle(wrongButton);
     const colour = (name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
     return {
-      outline: style.borderTopColor, missed: colour('--unknown'), line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
+      outline: style.borderTopColor, missed: colour('--missed'), line: getComputedStyle(wrongButton.querySelector('.practice-choice-text')).textDecorationLine,
       fill: getComputedStyle(rightButton).backgroundColor, known: colour('--known'), next: getComputedStyle(document.querySelector('.practice-next')).backgroundColor,
       opacity: style.opacity, right: rightButton.textContent,
     };
   });
-  assert.equal(looks.outline, looks.missed, 'the wrong pick is outlined in the missed purple');
+  assert.equal(looks.outline, looks.missed, 'the wrong pick is outlined in the Learning yellow');
   assert.equal(looks.line, 'none', 'no line through the wrong pick');
   assert.equal(looks.fill, looks.known, 'the right answer is filled green');
   assert.notEqual(looks.fill, looks.next, 'the right answer does not look like Next');

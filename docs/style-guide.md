@@ -117,7 +117,8 @@ A new screen uses the shared part. It does not draw its own.
 
 ### 2.5 A colour means one thing
 **Rule:**
-- **Yellow** means Learning. It is never used for a chosen state, a button or decoration. The one exception is the "Hi" mark.
+- **Yellow** means Learning. It is never used for a chosen state, a button or decoration. The one exception is the "Hi" mark. In Practice a missed answer is yellow too, since a word got wrong is still being learned (Ane, 10 Dec).
+- **Green** means Known. In Practice it also marks the right answer.
 - **Lilac** means Unknown.
 - **Ink** (the text colour) is for the main action and the chosen option.
 - **Red** text means delete.
@@ -398,8 +399,8 @@ The values are in `theme-tokens.css`. These are the meanings.
 | Main button | `--primary-fill` | ink by day; muted paper (about `#CFC8B8`) at night | the one main action per screen | more than one button per screen |
 | Soft fill | `--fill` | a faint tint of ink | ordinary buttons, the track of a pick-one row | |
 | Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count (the number in `--unknown`) | controls |
-| Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark | chosen states, buttons, decoration |
-| Known | `--known` | green | its count only (the number in `--known`) | "correct", buttons, storage |
+| Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark; in Practice, a missed answer (the outline on a wrong pick, the missed dot) | chosen states, buttons, decoration |
+| Known | `--known` | green | its count; in Practice, the right answer (its fill, the right dot) | buttons, storage |
 | Danger | `--danger` | red | text of a delete action, after a question | fills |
 | Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
 
@@ -603,7 +604,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
   - a guessed name keeps a dashed outline
 
   **From:** selection Study 3, locked 7 Dec.
-- **Practice progress dots** fill in quarters, one for each of the four steps (Recognise, Remember, Choose, Produce), and grow when a word is missed. Ane agreed to four fills when Choose came (8 Dec); otherwise keep them as they are (Ane, 2, 3 and 7 Dec).
+- **Practice progress dots** fill in quarters, one for each of the four steps (Recognise, Remember, Choose, Produce), and grow when a word is missed. A right answer is a green dot and a missed one a solid yellow dot (Learning), the same colours as Practice's answer buttons: after a pick, an outline shows what the reader picked and a solid fill shows the right answer (green fill, yellow outline on a wrong pick; Ane, 10 Dec). Ane agreed to four fills when Choose came (8 Dec); otherwise keep them as they are (Ane, 2, 3 and 7 Dec).
 
 ---
 

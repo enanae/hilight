@@ -129,7 +129,7 @@ export async function laptopDotsNeverOverlap(ctx) {
 
 /**
  * A long session (Ane, 10 Dec: the row faded out at its edge and the dashed purple rings looked like glitches): the
- * answers given pass the room for dots and become one bar, whole inside the row; a missed answer is a solid purple dot.
+ * answers given pass the room for dots and become one bar, whole inside the row; a missed answer is a solid dot in the Learning yellow.
  */
 export async function longSessionRowStaysWhole(ctx) {
   const page = await openFullReader(ctx, PHONE);

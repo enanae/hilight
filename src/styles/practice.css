@@ -259,13 +259,14 @@
   --dot-fill: var(--known);
   --dot-line: var(--known);
 }
-/* Anything that means missed is one solid purple dot (Ane, 10 Dec: the dashed and hollow rings looked like glitches):
-   a card answered wrong, and a missed word that comes back later in the session. */
+/* Anything that means missed is one solid dot in the Learning yellow (Ane, 10 Dec: the dashed and hollow rings looked
+   like glitches; a word got wrong is still being learned, not unknown, so yellow, not purple): a card answered wrong,
+   and a missed word that comes back later in the session. The same yellow outlines a wrong pick (.practice-choices). */
 .practice-dot.missed,
 .practice-dot.again {
   --dot-part: 100%;
-  --dot-fill: var(--unknown);
-  --dot-line: var(--unknown);
+  --dot-fill: var(--missed);
+  --dot-line: var(--missed);
 }
 
 /* A session's row: two runs either side of the card shown now. A run that is short of room shrinks its dots together,
@@ -285,7 +286,7 @@
   max-width: 33%;
 }
 /* A run with more cards than its room holds as dots becomes one bar, a segment per card in the dot's colour (SessionDots
-   marks it): green and purple for the answers, grey and purple for the cards to come. Every card stays in the row, and
+   marks it): green and yellow for the answers, grey and yellow for the cards to come. Every card stays in the row, and
    its ends are rounded like a dot's, never cut off or faded (Ane, 10 Dec: the fade looked unfinished). */
 .practice-run[data-bar] {
   flex: 1 1 0;
@@ -483,10 +484,11 @@
 /* After a pick (Ane, 10 Dec): an outline shows what the reader picked, a solid fill shows the right answer. A wrong pick
    is outlined in the missed colour, at full strength; the right answer beside it is filled in the right colour. A right
    pick is both: filled, with the outline drawn just inside its edge. The colours are the session dots' own (green for
-   a right answer, purple for a missed one), so the buttons and the dots say the same thing. Colours and shadows only,
-   so nothing moves. See .practice-choice.right below. */
+   a right answer, the Learning yellow for a missed one: Ane, 10 Dec, a word got wrong is still being learned), so the
+   buttons and the dots say the same thing. They are fixed, whatever level colours the reader has picked. Colours and
+   shadows only, so nothing moves. See .practice-choice.right below. */
 .practice-choices {
-  --practice-missed: var(--unknown);
+  --practice-missed: var(--missed);
   --practice-right: var(--known);
   --on-practice-right: var(--on-known);
 }
