@@ -20,7 +20,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/eczar": "^5.3.1",
     "@fontsource/noto-sans-thai-looped": "^5.3.1",
     "@fontsource/noto-serif-kr": "^5.3.2",
@@ -29,27 +29,27 @@
     "@fontsource/scheherazade-new": "^5.3.1",
     "@fontsource/zen-old-mincho": "^5.3.2",
     "@preact/signals": "^2.11.4",
-    "dompurify": "^3.5.0",
-    "fflate": "^0.8.3",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.4",
     "idb": "^8.0.4",
     "kiwi-nlp": "0.25.0",
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
     "lindera-wasm-ko-dic-web": "^2.3.4",
-    "preact": "^11.2.0",
+    "preact": "^11.3.0",
     "sudachi-wasm333": "1.0.4"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.1",
     "lindera-wasm-cc-cedict-nodejs": "^2.3.4",
     "lindera-wasm-ipadic-nodejs": "^2.3.4",
     "lindera-wasm-ko-dic-nodejs": "^2.3.4",
     "opencc-js": "^1.4.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
