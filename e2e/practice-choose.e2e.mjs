@@ -59,15 +59,17 @@ export async function chooseOnAPhone(ctx) {
   assert.deepEqual([...options].sort(), ['hablaba', 'miraba', 'vivía'], `the reader's own verbs in the same form: ${options}`);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
   // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
-  // side by side.
+  // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
   assert.equal(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), 'to speak');
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
     meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
     tops: [...document.querySelectorAll('.practice-choice')].map((b) => Math.round(b.getBoundingClientRect().top)),
+    oneLine: [...document.querySelectorAll('.practice-choice-text')].every((t) => t.getClientRects().length === 1),
   }));
+  assert.ok(layout.oneLine, 'each word on one line');
   assert.ok(layout.meaningUnder, 'the meaning under the sentence');
-  assert.equal(new Set(layout.tops).size, 1, `the three words side by side: ${layout.tops}`);
+  assert.equal(new Set(layout.tops).size, 3, `the three words stacked, one row each: ${layout.tops}`);
   assert.equal(await page.evaluate(() => document.querySelector('.reason-line')?.textContent), 'Choose a word first');
   await shot(page, 'phone-1a-front');
 

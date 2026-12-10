@@ -510,19 +510,14 @@
 .practice-choice.book-lang {
   font-family: var(--book-lang-family, var(--font-book));
 }
-/* Choose (R21 C): the three words side by side, as rounded word buttons, so that a Choose card never looks like
-   Recognise's three meanings. Still in the band, in the thumb's reach. */
-.practice-choice-words {
-  flex-direction: row;
-}
+/* Choose: the three words always stacked, one full-width row each (Ane, 10 Dec: side by side, long words broke in the
+   middle, as in "cuchichean / do"; the band keeps one shape on every card). Centred, in the book's typeface, so a
+   Choose card still differs from Recognise's three definitions. A word never breaks inside itself: only a phrase
+   wraps, at its spaces. Still in the band, in the thumb's reach. */
 .practice-choice-words > .practice-choice {
-  flex: 1 1 0;
-  min-width: 0;
   justify-content: center;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 /* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
 .modal-body .practice-choose-meaning {
