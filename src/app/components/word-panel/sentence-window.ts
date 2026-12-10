@@ -7,6 +7,7 @@ import { findByKey, wordKeyOf } from '../../../text/word-key';
 import { wordPieces } from '../../actions';
 import { sentenceAround } from '../../sentence';
 import { classFromWordBefore } from '../../../text/degree-words';
+import { grammarWords } from '../../../phrases/grammar-words';
 
 /** How many words of the sentence the window shows, the word included. */
 export const WINDOW_WORDS = 13;
@@ -138,6 +139,6 @@ export function sentenceParts(span: HTMLElement, language: string): SentenceWind
   if (first < 0 || last < first) return null;
   const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
   const parts = windowOver(found.text, words, first, last, Number.MAX_SAFE_INTEGER);
-  const wordClass = pieces.find((piece) => piece.dataset.class)?.dataset.class ?? (parts ? classFromWordBefore(parts.before, language) : undefined);
+  const wordClass = pieces.find((piece) => piece.dataset.class)?.dataset.class ?? (parts ? classFromWordBefore(parts.before, language, grammarWords(language)(parts.word.toLowerCase())) : undefined);
   return parts && wordClass ? { ...parts, wordClass } : parts;
 }
