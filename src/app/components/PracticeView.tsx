@@ -616,7 +616,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
 
   /**
    * ‹ Practice, while a card is shown: back to Practice's start, to go on practising (Ane, 10 Dec: Close there took her
-   * out of Practice). The session is kept, as on closing, and the start offers to go on with it.
+   * out of Practice). The session is kept, as on closing, and the start offers to go on with it. Only for a session
+   * started there: a warm-up started from a chapter's end keeps Close, back to the book it came from (Ane, 10 Dec).
    */
   function toStart(): void {
     setRun(null);
@@ -950,7 +951,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   return (
-    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close} back={run && item !== undefined ? { label: 'Practice', onBack: toStart } : null}>
+    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close} back={run && run.from === 'menu' && item !== undefined ? { label: 'Practice', onBack: toStart } : null}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>
           <PreviousCardName.Provider value={previousName()}>

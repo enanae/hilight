@@ -227,6 +227,16 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));
   const warmUp = card.order.findIndex((c) => c.includes('hl-warmup'));
   assert.ok(markRest >= 0 && markRest < warmUp, `mark the rest, then the warm-up (${card.order})`);
+  // Warm up: the session's last row is Close, back to the chapter's end it came from, not "‹ Practice", which goes to
+  // a Practice start the reader never saw (Ane, 10 Dec).
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup button')].find((b) => b.textContent.startsWith('Warm up'))?.click());
+  await page.waitFor(() => document.querySelector('.practice-content[open] .practice-dots'), { message: 'the warm-up session' });
+  await page.settled({ atLeast: 400 });
+  await shot(page, 'warm-up-session-close');
+  const last = await page.evaluate(() => [...document.querySelectorAll('.practice-content[open] .frame-last button')].map((b) => b.textContent.trim()));
+  assert.deepEqual(last, ['Close'], `the warm-up's last row: ${JSON.stringify(last)}`);
+  await page.clickButton('Close', { within: '.practice-content[open] .frame-last' });
+  await page.waitFor(() => !document.querySelector('.practice-content[open]'), { message: 'Practice closed, back to the book' });
   await page.close();
 }
 
