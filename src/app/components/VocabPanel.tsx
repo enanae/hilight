@@ -24,17 +24,19 @@ import { groupWords, type WordGroup } from '../../vocab/groups';
 import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './vocab/search-folds';
 import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
-import { bookCoverage, knownShare, type Coverage } from '../../vocab/coverage';
+import { knownShare, type Coverage } from '../../vocab/coverage';
+import { useCoverageOf } from '../book-coverage';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
 import type { Occurrence } from '../../vocab/occurrences';
 import { dayName, dayOf } from '../../diary/sittings';
 import { bookIdOf, sittings } from '../diary';
 import { chapterNamer } from '../chapter-names';
-import { storyChapters } from '../chapter-place';
+import { bookReading } from '../book-reading';
+import { measuredChapters } from '../chapter-place';
 import { openStory } from '../story-range';
 import { formatCount } from '../format';
-import { offPath, shownLevels } from '../level-order';
+import { shownLevels } from '../level-order';
 import { useListKeys } from './vocab/use-list-keys';
 import { Icon, type IconName } from './Icon';
 import { ActionMenu, type MenuAction } from './ActionMenu';
@@ -373,7 +375,8 @@ export function VocabPanel(): JSX.Element {
     [allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping],
   );
   const groups = view.rows;
-  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, listVersion]);
+  // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
+  const coverage = useCoverageOf(bookMode ? bookWords : null, lang, listVersion);
   // A filter for a level that was removed falls back to All; so does Known in Most frequent, which leaves Known out.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -415,12 +418,14 @@ export function VocabPanel(): JSX.Element {
   // Each day's heading in Recent names the chapters read in the open book that day (VT3).
   const lengths = reader.sectionLengths.value;
   const story = openStory.value;
-  const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, lengths && story ? storyChapters(book.toc, lengths, story) : null) : null), [book, lengths, story]);
+  const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, measuredChapters(book.toc, lengths, story)) : null), [book, lengths, story]);
   // With no book open (Vocabulary from the start page), a word's page finds its sentences in the book of this language
   // opened last on this device (R21, hana-11, priya-17); Open in book opens it.
   const shelfRead = useShelfBook(open && !book && entryGroup !== null, lang);
   const wordBook = book ?? shelfRead?.book ?? null;
-  const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, null) : null), [book, chapterOf, wordBook]);
+  // A book not open is numbered by the chapters kept with its reading record when it was last open and measured.
+  const keptChapters = shelfRead ? (bookReading.value[shelfRead.entry.id]?.chapters ?? null) : null;
+  const wordChapterOf = useMemo(() => (book ? chapterOf : wordBook ? chapterNamer(wordBook.toc, keptChapters) : null), [book, chapterOf, wordBook, keptChapters]);
   // Words marked all at once on a day, for its stack, and the chapters read that day (vocab/use-day-stacks.ts).
   const { atOnce, dayLine } = useDayStacks(lang, book, chapterOf, shownVersion.current.sittings, (word) => MARKED_HOW.some((how) => marked[how].has(word)));
 

@@ -23,7 +23,7 @@ import type { WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { chapterText, titleWithoutNumber, type ChapterName } from '../../chapter-names';
+import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../actions';
@@ -60,7 +60,7 @@ interface Props {
   findingBook?: boolean;
   splitting: number;
   /** The chapter a section is in, for "14 · ¡Zama es genial!"; null without a book. */
-  chapterOf: ((section: number) => ChapterName | null) | null;
+  chapterOf: ChapterNamer | null;
   onReadThere(occurrence: Occurrence): void;
   /** The family tree, or null where the language has no family data (story Q7): then there is no Family tab. */
   family: ComponentChildren | null;
@@ -271,7 +271,7 @@ export function ContextTab(props: {
   occurrences: readonly Occurrence[] | null;
   onlyForm: string | null;
   onShowAll(): void;
-  chapterOf: ((section: number) => ChapterName | null) | null;
+  chapterOf: ChapterNamer | null;
   onReadThere(occurrence: Occurrence): void;
   /** Start with no sentence open: the word panel's page shows the sentence on screen above the list (WP7). */
   closed?: boolean;
@@ -317,7 +317,6 @@ export function ContextTab(props: {
         <ChapterBars
           shown={shown}
           at={firstOpen}
-          sectionCount={book.sectionCount}
           level={vocabulary.level(language, group.key)}
           chapterOf={props.chapterOf}
           onPick={showChapterOf}
@@ -366,37 +365,31 @@ function storyFirst(occurrences: readonly Occurrence[]): readonly Occurrence[] {
 function ChapterBars(props: {
   shown: readonly Occurrence[];
   at: number;
-  sectionCount: number;
   /** The word's level: the bars wear its colour. */
   level: Level;
-  chapterOf(section: number): ChapterName | null;
+  chapterOf: ChapterNamer;
   onPick(index: number): void;
 }): JSX.Element | null {
   const { shown, at, chapterOf } = props;
-  const chapters = useMemo(() => {
-    const byNumber = new Map<number, ChapterName>();
-    for (let section = 0; section < props.sectionCount; section++) {
-      const chapter = chapterOf(section);
-      if (chapter && !byNumber.has(chapter.number)) byNumber.set(chapter.number, chapter);
-    }
-    return [...byNumber.values()].sort((a, b) => a.number - b.number);
-  }, [props.sectionCount, chapterOf]);
+  // Every chapter of the book, those sharing a file too, numbered as Contents and the bottom bar number them.
+  const chapters = chapterOf.chapters;
   const firsts = useMemo(() => {
-    const counts = new Map<number, { count: number; first: number }>();
+    const counts = new Map<ChapterName, { count: number; first: number }>();
     shown.forEach((occurrence, index) => {
-      const number = chapterOf(occurrence.sectionIndex)?.number;
-      if (number === undefined) return;
-      const now = counts.get(number);
-      counts.set(number, now ? { count: now.count + 1, first: now.first } : { count: 1, first: index });
+      const chapter = chapterOf(occurrence.sectionIndex);
+      if (!chapter) return;
+      const now = counts.get(chapter);
+      counts.set(chapter, now ? { count: now.count + 1, first: now.first } : { count: 1, first: index });
     });
     return counts;
   }, [shown, chapterOf]);
-  if (chapters.length < 2) return null;
+  // Before the story's chapters are known they have no numbers to draw the bars by.
+  if (chapters.length < 2 || chapters.some((chapter) => chapter.number === null)) return null;
   const most = Math.max(1, ...[...firsts.values()].map((c) => c.count));
-  const current = chapterOf(shown[at]?.sectionIndex ?? -1)?.number;
-  const here = chapterOf(reader.sectionIndex.value)?.number;
-  const hereAt = here === undefined ? -1 : chapters.findIndex((c) => c.number === here);
-  const met = [...firsts.keys()].length;
+  const current = chapterOf(shown[at]?.sectionIndex ?? -1);
+  const here = chapterOf(reader.sectionIndex.value);
+  const hereAt = here === null ? -1 : chapters.indexOf(here);
+  const met = firsts.size;
   const rtl = reader.rtl?.value === true;
   return (
     <div class="vt-chapters">
@@ -406,22 +399,22 @@ function ChapterBars(props: {
       </p>
       {/* Chapter 1 where the book starts: on the right in a right-to-left book (R23 youssef-15). */}
       <div class="vt-chapter-bars" data-level={props.level} dir={rtl ? 'rtl' : undefined}>
-        {chapters.map((chapter) => {
-          const found = firsts.get(chapter.number);
+        {chapters.map((chapter, i) => {
+          const found = firsts.get(chapter);
           const name = chapterText(chapter);
           return found ? (
             <button
-              key={chapter.number}
+              key={i}
               type="button"
-              class={'vt-chapter-bar' + (chapter.number === current ? ' current' : '')}
+              class={'vt-chapter-bar' + (chapter === current ? ' current' : '')}
               style={{ '--share': String(found.count / most) }}
               aria-label={`${name}: ${formatCount(found.count)} ${found.count === 1 ? 'sentence' : 'sentences'}`}
               title={name}
-              aria-pressed={chapter.number === current}
+              aria-pressed={chapter === current}
               onClick={() => props.onPick(found.first)}
             />
           ) : (
-            <span key={chapter.number} class="vt-chapter-bar none" title={name} aria-hidden="true" />
+            <span key={i} class="vt-chapter-bar none" title={name} aria-hidden="true" />
           );
         })}
       </div>
@@ -431,7 +424,7 @@ function ChapterBars(props: {
       </div>
       {hereAt >= 0 && (
         <p class={rtl ? 'vt-chapter-here vt-chapter-here-rtl' : 'vt-chapter-here'} style={{ '--at': String((hereAt + 0.5) / chapters.length) }}>
-          <span dir="ltr">{rtl ? `you are in chapter ${here} ▲` : `▲ you are in chapter ${here}`}</span>
+          <span dir="ltr">{rtl ? `you are in chapter ${here!.number} ▲` : `▲ you are in chapter ${here!.number}`}</span>
         </p>
       )}
     </div>
@@ -449,7 +442,7 @@ function SentenceList(props: {
   inView: number | null;
   language: string;
   matches(key: string): boolean;
-  chapterOf: ((section: number) => ChapterName | null) | null;
+  chapterOf: ChapterNamer | null;
   onToggle(index: number): void;
   onReadThere(occurrence: Occurrence): void;
 }): JSX.Element {
@@ -513,20 +506,20 @@ function SentenceList(props: {
 /** Runs of sentences in the same chapter, each with the index of its first sentence. */
 function chapterGroups(
   rows: readonly Occurrence[],
-  chapterOf: ((section: number) => ChapterName | null) | null,
+  chapterOf: ChapterNamer | null,
 ): { chapter: ChapterName | null; first: number; rows: Occurrence[] }[] {
   const groups: { chapter: ChapterName | null; first: number; rows: Occurrence[] }[] = [];
   rows.forEach((occurrence, index) => {
     const chapter = chapterOf?.(occurrence.sectionIndex) ?? null;
     const last = groups[groups.length - 1];
-    if (last && (last.chapter?.number ?? null) === (chapter?.number ?? null)) last.rows.push(occurrence);
+    if (last && last.chapter === chapter) last.rows.push(occurrence);
     else groups.push({ chapter, first: index, rows: [occurrence] });
   });
   return groups;
 }
 
-function countIn(shown: readonly Occurrence[], chapter: ChapterName, chapterOf: ((section: number) => ChapterName | null) | null): number {
-  return shown.filter((o) => chapterOf?.(o.sectionIndex)?.number === chapter.number).length;
+function countIn(shown: readonly Occurrence[], chapter: ChapterName, chapterOf: ChapterNamer | null): number {
+  return shown.filter((o) => chapterOf?.(o.sectionIndex) === chapter).length;
 }
 
 /**
@@ -928,6 +921,7 @@ function PlainForms(props: {
  */
 function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
   const title = titleWithoutNumber(chapter);
+  if (chapter.number === null) return <bdi>{title}</bdi>;
   return (
     <>
       Chapter {chapter.number}

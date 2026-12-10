@@ -6,9 +6,11 @@ import { useComesInFirstTime } from '../comes-in';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
-import { charsPerPage, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
+import { entryAtKey } from '../book-chapters';
+import { charsPerPage, measuredChapters, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
+import { percentOf } from '../percent';
 import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
@@ -143,7 +145,9 @@ export function TocPanel() {
     done: currentFacts && currentFacts.pages !== null ? currentFacts.done : null,
   };
   const nested = toc.some((item) => item.children.length > 0);
-  const numbers = chapterNumbers(toc, facts);
+  const lengths = reader.sectionLengths.value;
+  const story = openStory.value;
+  const numbers = chapterNumbers(toc, measuredChapters(toc, lengths, story) ?? []);
   // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
   const rtl = book !== null && reader.rtl.value;
   return (
@@ -320,21 +324,15 @@ function entryPages(facts: EntryFacts | undefined, role: 'place' | 'looking' | n
 const NAME_NUMBERED = /^\s*(?:\d+|[IVXLC]+\b|(?:chapter|capítulo|kapitel|chapitre|capitolo|hoofdstuk|kapittel|rozdział|глава|第)\s*\S)/iu;
 
 /**
- * The chapters' numbers (GR1, style guide part 3), counted over the story's entries that have no entries under them,
- * in the book's order. None when most chapters' names already start with a number, so a number is never said twice.
+ * The chapters' numbers (GR1, style guide part 3): the story's chapters as bookChapters finds them (`chapters`, their
+ * keys), the one numbering the bottom bar's "Chapter 3 of 12" and Vocabulary's word page use too. None when most
+ * chapters' names already start with a number, so a number is never said twice; none before the book is measured.
  */
-export function chapterNumbers(toc: readonly TocItem[], facts: ReadonlyMap<string, EntryFacts>): Map<string, number> {
-  const chapters: { key: string; label: string }[] = [];
-  const visit = (items: readonly TocItem[], path: string) =>
-    items.forEach((item, i) => {
-      const key = path + i;
-      if (item.children.length > 0) return visit(item.children, `${key}/`);
-      if ((facts.get(key)?.kind ?? 'story') === 'story') chapters.push({ key, label: item.label });
-    });
-  visit(toc, '');
-  const numbered = chapters.filter(({ label }) => NAME_NUMBERED.test(label)).length;
+export function chapterNumbers(toc: readonly TocItem[], chapters: readonly string[]): Map<string, number> {
+  const labels = chapters.map((key) => entryAtKey(toc, key)?.label ?? '');
+  const numbered = labels.filter((label) => NAME_NUMBERED.test(label)).length;
   if (numbered * 2 > chapters.length) return new Map();
-  return new Map(chapters.map(({ key }, i) => [key, i + 1]));
+  return new Map(chapters.map((key, i) => [key, i + 1]));
 }
 
 /** Before the name: a tick for a chapter read to its end, else its number, else room kept so the names line up. */
@@ -443,7 +441,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
               </button>
               {done !== null && (
                 <span class="toc-progress" aria-hidden="true">
-                  <i style={{ width: `${Math.round(done * 100)}%` }} />
+                  <i style={{ width: `${percentOf(done)}%` }} />
                 </span>
               )}
             </div>

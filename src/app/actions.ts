@@ -36,6 +36,7 @@ import { clearBook, loadBook, removeShelfBook,
 import { carriedPlace, editionOfBook, ownPlace, type CarriedPlace } from './edition-places';
 import { placeText } from './editions';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
+import { charsPerPage } from './chapter-place';
 import { openStory, storyProgress, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
@@ -686,7 +687,7 @@ async function picturesIn(book: Book): Promise<number> {
  */
 function sayWhatWasAssumed(read: AsRead | null, sectionIndex: number, sayIt = true): void {
   asRead.value = read;
-  const slip = sayIt && read && assumedSlip(read);
+  const slip = sayIt && read && assumedSlip(read, charsPerPage());
   assumedLine.value = slip ? { ...slip, sectionIndex } : null;
 }
 

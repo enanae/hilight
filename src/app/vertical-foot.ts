@@ -30,12 +30,18 @@ export function notePageButtonUsed(): void {
 }
 
 /**
- * "Page 12 of 240" through the book's story (VR10): its length in the reader's pages, at their text size, and the
- * page the reader is on, from how far through the story they are (0..1). Null while either is unknown.
+ * "Page 12 of 240" through the book's story (VR10), in the pages Contents counts: the story's length is the sum of its
+ * chapters' pages (chapterPages in contents.ts), and the page on screen is `place`'s page of its chapter after the
+ * chapters before it. Outside a chapter Contents can measure, the page follows how far through the story the reader is
+ * (0..1). Null while neither is known.
  */
-export function bookPage(storyChars: number | null, share: number | null, charsPerPage: number): { at: number; of: number } | null {
-  if (storyChars === null || share === null || !(charsPerPage > 0) || storyChars <= 0) return null;
-  const of = Math.max(1, Math.round(storyChars / charsPerPage));
-  const at = Math.min(of, Math.max(1, Math.floor(share * of) + 1));
-  return { at, of };
+export function bookPage(chapterPages: readonly number[], place: { chapter: number; page: number } | null, share: number | null): { at: number; of: number } | null {
+  const of = chapterPages.reduce((sum, pages) => sum + pages, 0);
+  if (of <= 0) return null;
+  if (place && place.chapter >= 0 && place.chapter < chapterPages.length) {
+    const before = chapterPages.slice(0, place.chapter).reduce((sum, pages) => sum + pages, 0);
+    return { at: Math.min(of, before + Math.min(chapterPages[place.chapter]!, Math.max(1, place.page))), of };
+  }
+  if (share === null) return null;
+  return { at: Math.min(of, Math.max(1, Math.floor(share * of) + 1)), of };
 }

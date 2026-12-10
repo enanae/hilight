@@ -56,6 +56,7 @@ import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { firstLevelName, offPath } from './level-order';
+import { percentOf } from './percent';
 import { shelf } from './shelf';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
@@ -1172,23 +1173,22 @@ function useEndInView(): { current: HTMLDivElement | null } {
  * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
  */
 export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
-  const percent = (share: number) => Math.floor(share * 100);
   const known = levels.value.at(-1)!.name;
-  const began = start !== null && percent(start) !== percent(now) ? start : null;
+  const began = start !== null && percentOf(start) !== percentOf(now) ? start : null;
   return (
     <div class="hl-book-end-card hl-book-known" role="group" aria-label={knownSaid(start, now)}>
       <p class="hl-book-known-head" aria-hidden="true">
-        <span class="hl-book-known-percent">{percent(now)}%</span>
+        <span class="hl-book-known-percent">{percentOf(now)}%</span>
         <span class="hl-book-known-what">of this book’s text you marked {known}</span>
       </p>
       <div class="hl-book-known-bar" aria-hidden="true">
-        <i style={{ width: `${percent(now)}%` }} />
-        {began !== null && <b class="hl-book-known-began" style={{ insetInlineStart: `${percent(began)}%` }} />}
+        <i style={{ width: `${percentOf(now)}%` }} />
+        {began !== null && <b class="hl-book-known-began" style={{ insetInlineStart: `${percentOf(began)}%` }} />}
       </div>
       {began !== null && (
         <p class="hl-book-known-then" aria-hidden="true">
           {/* Dated, as Vocabulary says it (R21 B): "12% on 4 October". */}
-          {percent(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
+          {percentOf(began)}% {since === null ? 'when you began' : `on ${dateSaid(since)}`}
         </p>
       )}
       <p class="hl-book-known-key" aria-hidden="true">
@@ -1212,9 +1212,8 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
  * known or the same.
  */
 export function knownSaid(start: number | null, now: number): string {
-  const percent = (share: number) => Math.floor(share * 100);
-  if (start === null || percent(start) === percent(now)) return `You marked ${percent(now)}% of this book’s text Known.`;
-  return `When you began, ${percent(start)}% of this book’s text was marked Known. Today, ${percent(now)}%.`;
+  if (start === null || percentOf(start) === percentOf(now)) return `You marked ${percentOf(now)}% of this book’s text Known.`;
+  return `When you began, ${percentOf(start)}% of this book’s text was marked Known. Today, ${percentOf(now)}%.`;
 }
 
 /**
@@ -1366,5 +1365,5 @@ function learningWords(words: ReadonlyMap<string, number>, lang: string): number
 /** The whole book as pages to practise for: its words, and the phrases saved from it. */
 function wholeBook(book: Book, lang: string, sectionIndex: number, words: ReadonlyMap<string, number>): PagesAhead {
   const phrases = new Map(phraseStore.list(lang).filter((p) => p.book === book.title).map((p) => [p.id, 1]));
-  return { book, language: lang, sectionIndex, label: book.title, kind: 'next', scan: { words: new Map(words), phrases } };
+  return { book, language: lang, sectionIndex, label: book.title, kind: 'next', pages: null, scan: { words: new Map(words), phrases } };
 }

@@ -5,6 +5,7 @@
  */
 import { signal } from '@preact/signals';
 import type { FoundStart } from '../reader/story-start';
+import { wholePages } from './contents';
 import { formatCount } from './format';
 import { languageName, type LanguageSource } from './state';
 
@@ -50,9 +51,13 @@ export function saidLanguage(read: AsRead): string {
   return said ? `The book said ${said}.` : 'The book did not say its language.';
 }
 
-/** Placeholder text, for the writer: "Skipped 9 pages before it." */
-export function skippedPages(start: FoundStart): string {
-  return start.skippedPages === 1 ? 'Skipped 1 page before it.' : `Skipped ${formatCount(start.skippedPages)} pages before it.`;
+/**
+ * Placeholder text, for the writer: "Skipped 9 pages before it.", in the pages Contents counts (`charsPerPage`, the
+ * reader's screen where measured): each section passed over at least one, as Contents gives each entry.
+ */
+export function skippedPages(start: FoundStart, charsPerPage: number): string {
+  const pages = start.skippedChars.reduce((sum, chars) => sum + wholePages(chars / charsPerPage), 0);
+  return pages === 1 ? 'Skipped 1 page before it.' : `Skipped ${formatCount(pages)} pages before it.`;
 }
 
 /**
@@ -60,12 +65,12 @@ export function skippedPages(start: FoundStart): string {
  * chose it, the place when it passed pages over. Null when nothing differs (no slip shows). bookWords: the words of
  * the book in the message (the chapter's name), which keep their own direction in it.
  */
-export function assumedSlip(read: AsRead): { message: string; detail: string; bookWords?: string } | null {
+export function assumedSlip(read: AsRead, charsPerPage: number): { message: string; detail: string; bookWords?: string } | null {
   const language = languageAssumed(read);
   if (!language && !read.start) return null;
   const inLanguage = language ? ` in ${languageName(read.language)}` : '';
   const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
-  const detail = [read.start && skippedPages(read.start), language && saidLanguage(read)].filter(Boolean).join(' ');
+  const detail = [read.start && skippedPages(read.start, charsPerPage), language && saidLanguage(read)].filter(Boolean).join(' ');
   // A label that ends a sentence itself ("Jeg kan lide at læse!") takes no full stop after it.
   const end = /[.!?…。！？]$/.test(at) ? '' : '.';
   const message = `Opened${inLanguage}${at}${end}`;

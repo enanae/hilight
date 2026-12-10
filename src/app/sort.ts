@@ -14,6 +14,7 @@ import { standsFor } from '../vocab/stands-for';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
+import { charsPerPage } from './chapter-place';
 import { levelForms } from '../vocab/level-forms';
 import { reader } from './actions';
 import { blockOf, NOT_TEXT } from '../text/blocks';
@@ -168,9 +169,9 @@ export function draftHere(): Sort | null {
 
 // ─── What waits ──────────────────────────────────────────────────────
 
-/** Where the reader is in the open book. */
+/** Where the reader is in the open book, and the characters on one of their pages (for the next pages, as the warm-up's). */
 function readerPlace(): PilePlace {
-  return { sectionIndex: reader.sectionIndex.peek(), fraction: reader.position().scrollFraction };
+  return { sectionIndex: reader.sectionIndex.peek(), fraction: reader.position().scrollFraction, pageChars: charsPerPage() };
 }
 
 /** The open book's waiting words, by source; null without a book. */

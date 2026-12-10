@@ -64,16 +64,22 @@ describe('whole pages of vertical text (story VR7)', () => {
 
 import { bookPage } from '../src/app/vertical-foot';
 
-describe('the page through the book (story VR10)', () => {
-  it('counts the story in the reader’s pages', () => {
-    expect(bookPage(240 * 300, 0, 300)).toEqual({ at: 1, of: 240 });
-    expect(bookPage(240 * 300, 0.05, 300)).toEqual({ at: 13, of: 240 });
-    expect(bookPage(240 * 300, 1, 300)).toEqual({ at: 240, of: 240 });
+describe('the page through the book (story VR10): bookPage() adds up the pages Contents shows (chapterPages)', () => {
+  it('counts the story as the sum of its chapters’ pages, and the page on screen among them', () => {
+    const chapters = [11, 11, 11];
+    expect(bookPage(chapters, { chapter: 0, page: 1 }, 0)).toEqual({ at: 1, of: 33 });
+    expect(bookPage(chapters, { chapter: 1, page: 3 }, 0.4)).toEqual({ at: 14, of: 33 });
+    expect(bookPage(chapters, { chapter: 2, page: 11 }, 1)).toEqual({ at: 33, of: 33 });
+  });
+
+  it('follows how far through the story outside a chapter it can measure', () => {
+    expect(bookPage([100, 140], null, 0.05)).toEqual({ at: 13, of: 240 });
+    expect(bookPage([100, 140], null, 1)).toEqual({ at: 240, of: 240 });
   });
 
   it('says nothing while the book is not measured', () => {
-    expect(bookPage(null, 0.5, 300)).toBeNull();
-    expect(bookPage(1000, null, 300)).toBeNull();
+    expect(bookPage([], null, 0.5)).toBeNull();
+    expect(bookPage([10], null, null)).toBeNull();
   });
 });
 

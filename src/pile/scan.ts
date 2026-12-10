@@ -4,6 +4,7 @@
  * works for a book read before the reading record existed. Little words (de, la, och) are counted too, in every
  * language: met so often, they come first, and a reader can give them a level early on (Ane, 4 Dec).
  */
+import { chapterPages, nextPages, type Span } from '../practice/ahead';
 import type { Book } from '../types';
 import { readBook, readSection } from '../vocab/book-scan';
 
@@ -14,10 +15,11 @@ export interface SectionWords {
   length: number;
 }
 
-/** Where the reader is: a section, and how far through its text (0 to 1). */
+/** Where the reader is: a section, and how far through its text (0 to 1); and the characters on one of their pages. */
 export interface PilePlace {
   sectionIndex: number;
   fraction: number;
+  pageChars: number;
 }
 
 /** A word's counts around the reader's place. */
@@ -26,7 +28,7 @@ export interface Around {
   met: number;
   /** Times it comes after the place, to the book's end. */
   ahead: number;
-  /** Times it comes in the next pages: the rest of this section and the whole of the next. */
+  /** Times it comes in the next pages, as the warm-up takes them (nextPages and chapterPages, practice/ahead.ts). */
   soon: number;
 }
 
@@ -39,19 +41,32 @@ export function sectionWords(blocks: readonly string[], language: string): Secti
 export function countsAround(sections: readonly SectionWords[], place: PilePlace): Map<string, Around> {
   const counts = new Map<string, Around>();
   const get = (key: string) => counts.get(key) ?? counts.set(key, { met: 0, ahead: 0, soon: 0 }).get(key)!;
+  const soon = nextPagesOf(sections, place);
   sections.forEach((section, index) => {
     const cut = index === place.sectionIndex ? place.fraction * section.length : index < place.sectionIndex ? Infinity : -Infinity;
-    const next = index === place.sectionIndex + 1;
     section.keys.forEach((key, i) => {
       const counted = get(key);
-      if (section.ends[i]! <= cut) counted.met += 1;
+      const end = section.ends[i]!;
+      if (end <= cut) counted.met += 1;
       else {
         counted.ahead += 1;
-        if (index === place.sectionIndex || next) counted.soon += 1;
+        if (soon && index === soon.section && end > soon.from && end <= soon.to) counted.soon += 1;
       }
     });
   });
   return counts;
+}
+
+/**
+ * The next pages from the place, as the warm-up takes them: the rest of this section up to a few pages, or, with less
+ * than a page of it left, the next section with words (practice/ahead.ts). Null at the book's end.
+ */
+function nextPagesOf(sections: readonly SectionWords[], place: PilePlace): (Span & { section: number }) | null {
+  const here = sections[place.sectionIndex];
+  const rest = here ? nextPages(here.length, place.fraction * here.length, place.pageChars) : null;
+  if (rest) return { ...rest, section: place.sectionIndex };
+  const next = sections.findIndex((section, index) => index > place.sectionIndex && section.keys.length > 0);
+  return next < 0 ? null : { ...chapterPages(sections[next]!.length, place.pageChars), section: next };
 }
 
 /** The book's sections' words, from the one read of the book that Vocabulary and the footline share (see readBook). */

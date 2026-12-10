@@ -14,3 +14,11 @@ export function percentOf(share: number): number {
 export function percentText(share: number): string {
   return `${percentOf(share)}%`;
 }
+
+/**
+ * A share (0..1) as a percentage for drawing a bar or a fill, not rounded: a drawing may keep the fraction of the very
+ * share whose number percentOf says, so that 0.4% known is a sliver, not nothing.
+ */
+export function percentDrawn(share: number): number {
+  return Number.isFinite(share) ? Math.min(1, Math.max(0, share)) * 100 : 0;
+}

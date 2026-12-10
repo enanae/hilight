@@ -7,11 +7,10 @@ import { effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
 import { UNKNOWN, type Book } from '../types';
 import { indexOfRead, readBook } from '../vocab/book-scan';
-import { bookCoverage, knownShare } from '../vocab/coverage';
 import { saveBookStart, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
-import { offPath } from './level-order';
+import { bookKnownShare } from './known-share';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
 import { language, levels, wordSplitting } from './state';
 import { sittings } from './diary';
@@ -87,7 +86,7 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string, sinc
   const then = since === null ? null : levelsThen(sittings.peek(), lang, since, words.keys(), today);
   const levelOf = then ? (word: string) => then.get(word) ?? today(word) : today;
   const marked = [...words.keys()].filter((word) => displayLevel(config, levelOf(word)) !== UNKNOWN).length;
-  return { known: knownShare(bookCoverage(words, levelOf, config, offPath.peek())), marked };
+  return { known: bookKnownShare(words, lang, levelOf), marked };
 }
 
 /**

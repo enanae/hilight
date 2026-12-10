@@ -222,12 +222,17 @@ describe('one sort (SP4 to SP7)', () => {
 });
 
 describe('counting around the reader’s place', () => {
-  it('counts met before the place, ahead after it, and soon in the rest of this section and the next', () => {
+  it('counts met before the place, ahead after it, and soon in the next pages as the warm-up takes them', () => {
     const sections = [sectionWords(['ratón diente'], 'es'), sectionWords(['ratón cola ratón'], 'es'), sectionWords(['cola'], 'es'), sectionWords(['ratón'], 'es')];
-    const counts = countsAround(sections, { sectionIndex: 1, fraction: 0.5 });
+    // A page of 4 characters: the rest of this section is the next pages.
+    const counts = countsAround(sections, { sectionIndex: 1, fraction: 0.5, pageChars: 4 });
     expect(counts.get('ratón')).toEqual({ met: 2, ahead: 2, soon: 1 });
-    expect(counts.get('cola')).toEqual({ met: 0, ahead: 2, soon: 2 });
+    expect(counts.get('cola')).toEqual({ met: 0, ahead: 2, soon: 1 });
     expect(counts.get('diente')).toEqual({ met: 1, ahead: 0, soon: 0 });
+    // Less than a page of this section left: the next pages are the next section's.
+    const next = countsAround(sections, { sectionIndex: 1, fraction: 0.5, pageChars: 100 });
+    expect(next.get('cola')).toEqual({ met: 0, ahead: 2, soon: 1 });
+    expect(next.get('ratón')).toEqual({ met: 2, ahead: 2, soon: 0 });
   });
 
   it('counts little words too, in every language', () => {

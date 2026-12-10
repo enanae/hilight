@@ -21,7 +21,7 @@ vi.mock('../src/app/actions', async () => {
 });
 
 const { reader } = await import('../src/app/actions');
-const { nextChapter, pagesAheadNow, readinessOf } = await import('../src/app/warm-up');
+const { nextChapter, pagesAheadNow, readinessOf, scopeOf } = await import('../src/app/warm-up');
 const { DEFAULT_LEVELS } = await import('../src/levels/config');
 
 // A long chapter (2,000 words, so 60 are left at 97%) and the next one.
@@ -66,8 +66,14 @@ describe("Practice's pages ahead at a chapter's end", () => {
     place.fraction = 0.97;
   });
 
-  it('are the rest of the chapter while screens of it are left', async () => {
+  it('are the rest of the chapter while screens of it are left, and say the pages they take', async () => {
     place.screensLeft = 6;
-    expect((await pagesAheadNow('es'))?.kind).toBe('rest');
+    place.fraction = 0.5;
+    const rest = await pagesAheadNow('es');
+    expect(rest?.kind).toBe('rest');
+    // At most four of the reader's pages (here printed pages of 1,500 characters, the screen not measured).
+    expect(rest?.pages).toBe(4);
+    expect(scopeOf(rest!)).toBe('on the next 4 pages');
+    place.fraction = 0.97;
   });
 });

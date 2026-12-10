@@ -14,14 +14,18 @@ describe('chapter names (story VT3)', () => {
     expect(chapterText(name(5)!)).toBe('Chapter 3 · La decisión');
   });
 
-  it('counts every top-level entry before the story is known', () => {
-    expect(chapterNamer(TOC, null)(1)?.number).toBe(2);
+  it('gives no number before the story is known: the title alone, never "Chapter 2" for the first chapter after a title page', () => {
+    const name = chapterNamer(TOC, null);
+    expect(name(1)).toEqual({ number: null, title: '¡Me gusta leer!' });
+    expect(chapterText(name(1)!)).toBe('¡Me gusta leer!');
+    expect(dayChaptersText(name(1), name(2), name(2))).toBe('El fuego');
   });
 
-  it('names no chapter in a file where several begin (tales collected in one file)', () => {
-    const name = chapterNamer([entry('Peter Rabbit', 1), entry('Jemima Puddle-Duck', 1), entry('Tom Kitten', 2)], null);
+  it('names no chapter in a file where several begin (tales collected in one file), but counts it among the chapters', () => {
+    const name = chapterNamer([entry('Peter Rabbit', 1), entry('Jemima Puddle-Duck', 1), entry('Tom Kitten', 2)], ['0', '1', '2']);
     expect(name(1)).toBeNull();
     expect(name(2)).toEqual({ number: 3, title: 'Tom Kitten' });
+    expect(name.chapters).toHaveLength(3);
   });
 
   it("says a day's reading in one chapter or several", () => {

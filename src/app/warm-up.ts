@@ -9,7 +9,7 @@ import { displayLevel, type LevelConfig } from '../levels/config';
 import { offPathOf } from '../levels/path';
 import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
-import { PAGE_WORDS, chapterAhead, gotRightLast, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
+import { chapterPages, charCount, gotRightLast, knewLately, mostFirst, nextPages, readiness, scanAhead, sliceSpan, type AheadScan, type Readiness } from '../practice/ahead';
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
@@ -17,6 +17,9 @@ import { tokenizeBlock } from '../text/book-text';
 import type { Book, Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import { chunkSource, reader } from './actions';
+import { charsPerPage } from './chapter-place';
+import { roundPagesUp, wholePages } from './contents';
+import { formatCount } from './format';
 
 /** A card's item is a saved word, or a saved phrase as this prefix and its id (no word holds a line break). */
 const PHRASE_ITEM = 'phrase\n';
@@ -33,6 +36,8 @@ export interface PagesAhead {
   label: string | null;
   /** The next chapter (offered at a chapter's end), or the rest of the one being read. */
   kind: 'next' | 'rest';
+  /** For the rest of a chapter: the reader's pages the span fills (practice/ahead.ts, nextPages), "next 4 pages". */
+  pages: number | null;
   scan: AheadScan;
 }
 
@@ -61,20 +66,24 @@ export function nextChapter(book: Book, language: string, after: number): Promis
   const key = `${language}\n${after}`;
   const found = kept.get(key);
   if (found && found.patterns === patterns) return found.ahead;
-  const ahead = scanNextChapter(book, language, after, patterns);
-  kept.set(key, { patterns, ahead });
+  // Its pages are counted at the page's size when first asked for, also when the saved phrases change: the screen's
+  // measure may settle meanwhile, and the chapter end and Practice would then count different pages.
+  const pageChars = found?.pageChars ?? charsPerPage();
+  const ahead = scanNextChapter(book, language, after, patterns, pageChars);
+  kept.set(key, { patterns, pageChars, ahead });
   // A failed read is not kept, so that the next asks again.
   ahead.catch(() => kept.delete(key));
   return ahead;
 }
 
-const nextChapters = new WeakMap<Book, Map<string, { patterns: ReturnType<typeof chunkSource.patterns>; ahead: Promise<PagesAhead | null> }>>();
+const nextChapters = new WeakMap<Book, Map<string, { patterns: ReturnType<typeof chunkSource.patterns>; pageChars: number; ahead: Promise<PagesAhead | null> }>>();
 
-async function scanNextChapter(book: Book, language: string, after: number, patterns: ReturnType<typeof chunkSource.patterns>): Promise<PagesAhead | null> {
+async function scanNextChapter(book: Book, language: string, after: number, patterns: ReturnType<typeof chunkSource.patterns>, pageChars: number): Promise<PagesAhead | null> {
   const index = await sectionWithWords(book, language, after + 1);
   if (index === null) return null;
   const blocks = await book.textBlocks(index).catch(() => []);
-  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', scan: scanAhead(chapterAhead(blocks, language), language, patterns) };
+  const span = chapterPages(charCount(blocks), pageChars);
+  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', pages: null, scan: scanAhead(sliceSpan(blocks, span), language, patterns) };
 }
 
 /**
@@ -86,7 +95,7 @@ function atChapterEnd(): boolean {
   const box = end?.querySelector?.('.hl-chapter-end-row')?.getBoundingClientRect();
   if (box && box.width > 0 && box.top < window.innerHeight && box.bottom > 0 && box.left < window.innerWidth && box.right > 0) return true;
   const left = reader.screensLeft?.() ?? null;
-  return left !== null && left <= 0.02;
+  return left !== null && roundPagesUp(left) === 0;
 }
 
 /** The pages ahead of the place being read in the open book; null without a book, or at its end. */
@@ -96,16 +105,19 @@ export async function pagesAheadNow(language: string): Promise<PagesAhead | null
   const index = reader.sectionIndex.peek();
   if (atChapterEnd()) return nextChapter(book, language, index);
   const blocks = await book.textBlocks(index).catch(() => []);
+  const chars = charCount(blocks);
+  const pageChars = charsPerPage();
   // Counted by the text on screen, not the scroll, as the bottom bar and Contents count it (reader.ts, textFraction).
-  const from = Math.round((reader.placeInSection?.() ?? reader.position().scrollFraction) * wordCount(blocks, language));
+  const from = Math.round((reader.placeInSection?.() ?? reader.position().scrollFraction) * chars);
   // On a chapter's first page, before reading on, the pages ahead are that chapter as its chapter end before counted it.
-  if (from < PAGE_WORDS) {
+  if (from < pageChars) {
     const chapter = await nextChapter(book, language, index - 1);
     if (chapter?.sectionIndex === index) return chapter;
   }
-  const rest = restAhead(blocks, language, from);
-  if (rest === null) return nextChapter(book, language, index);
-  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'rest', scan: scanAhead(rest, language, chunkSource.patterns(language)) };
+  const span = nextPages(chars, from, pageChars);
+  if (span === null) return nextChapter(book, language, index);
+  const pages = wholePages((span.to - span.from) / pageChars);
+  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'rest', pages, scan: scanAhead(sliceSpan(blocks, span), language, chunkSource.patterns(language)) };
 }
 
 /** Whether a level's words and phrases are practised, and where they start. */
@@ -154,7 +166,8 @@ export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases:
 
 /** Where a figure about the pages ahead counts, for its label (FS7): "in Capítulo III", or "on the next pages". */
 export function scopeOf(ahead: PagesAhead): string {
-  return ahead.kind === 'next' ? `in ${ahead.label ?? 'the next chapter'}` : 'on the next pages';
+  if (ahead.kind === 'next') return `in ${ahead.label ?? 'the next chapter'}`;
+  return ahead.pages === 1 ? 'on the next page' : ahead.pages === null ? 'on the next pages' : `on the next ${formatCount(ahead.pages)} pages`;
 }
 
 /** Every saved word and phrase item found on the pages ahead, practised or not. */

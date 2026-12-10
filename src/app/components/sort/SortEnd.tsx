@@ -12,10 +12,10 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { HARDER, shownWord, skipName, type Outcome, type Sort } from '../../../pile/pile';
-import { levels, vocabularyVersion } from '../../state';
-import { bookCoverage, knownShare } from '../../../vocab/coverage';
+import { vocabularyVersion } from '../../state';
+import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
-import { offPath } from '../../level-order';
+import { bookCoverageNow, bookKnownShare } from '../../known-share';
 import { percentText } from '../../percent';
 import { KnownTextShare } from '../vocab/KnownTextShare';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -201,18 +201,15 @@ export function SortEnd({ sort, now, onChange, earlier, more, onMore, onBack, on
  * "how many words in this book do I know now"), counted as Vocabulary counts it, by how often each word comes up.
  */
 function RoundShare({ sort }: { sort: Sort }): JSX.Element | null {
-  const config = levels.value;
   void vocabularyVersion.value;
   const words = openBookWords();
   if (!words) return null;
   const lang = sort.language;
   const was = new Map(sort.items.flatMap(({ word }) => (sort.before[word] ? [[vocabulary.levelWord(lang, word), sort.before[word]!.level] as const] : [])));
-  const levelNow = (word: string) => vocabulary.level(lang, word);
-  const now = bookCoverage(words, levelNow, config, offPath.value);
+  const now = bookCoverageNow(words, lang);
   if (now.total === 0) return null;
-  const then = bookCoverage(words, (word) => was.get(vocabulary.levelWord(lang, word)) ?? levelNow(word), config, offPath.value);
   const known = knownShare(now);
-  const before = knownShare(then);
+  const before = bookKnownShare(words, lang, (word) => was.get(vocabulary.levelWord(lang, word)) ?? vocabulary.level(lang, word));
   return <KnownTextShare known={known} before={percentText(before) === percentText(known) ? null : { share: before, when: 'before this round' }} />;
 }
 

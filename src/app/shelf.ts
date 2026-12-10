@@ -6,7 +6,7 @@
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
 import { setShelfLanguages, shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
-import { bookReading, storyEdgesOf } from './book-reading';
+import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from './percent';
 import { rememberedLanguage, textLengthsOf } from './state';
@@ -61,20 +61,27 @@ function chosenLanguage(id: string): string | null {
 export const shelfOfLanguages = computed(() => new Set(shelf.value.map((book) => book.language)).size > 1);
 
 /**
- * Whether a shelf book is finished (story RK3): its story's last page came on screen by reading on. A book not read
- * since that was kept says what it said before, Finished at 100% of its place.
+ * Whether a book is finished (story RK3), the one rule every place uses (the start page, the Recent books tiles, the
+ * bottom bar): its story's last page came on screen by reading on, kept in its reading record, and it stays finished
+ * when the reader goes back. A book whose record is from before that (legacy) is finished at 100% of `share`, rounded
+ * down as every percentage is (percent.ts), so 99.5% is not finished.
  */
-export function shelfFinished(book: ShelfBook): boolean {
-  const record = bookReading.value[book.id];
+export function bookFinished(record: BookReading | undefined, share: number | null): boolean {
   if (record && !record.legacy) return record.finished === true;
-  return Math.round(shelfProgress(book) * 100) >= 100;
+  return share !== null && percentOf(share) >= 100;
+}
+
+/** Whether a shelf book is finished (bookFinished), from its record and the place kept. */
+export function shelfFinished(book: ShelfBook): boolean {
+  return bookFinished(bookReading.value[book.id], shelfShare(book) ?? shelfProgress(book));
 }
 
 /**
  * How far through a shelf book's story the reader is (0..1), counted as the open book's bottom bar counts it: from the
  * place kept, the book's measured text and its story's edges (story-share.ts). A book whose text was not measured on
- * this device says what was kept when it was last read; null when that is not known either. Never a guess from the
- * count of its files: that said 51% where the text said 44%, and the number then went down as the reader read on (R21).
+ * this device says what was kept of its story when it was last read; null when that is not known either: never its
+ * share of the whole file, front matter counted (12% on the start page, 10% in the book), nor a guess from the count of
+ * its files (that said 51% where the text said 44%, and the number then went down as the reader read on, R21).
  */
 export function shelfShare(book: ShelfBook): number | null {
   const lengths = textLengthsOf(book.id, book.sectionCount);
@@ -85,20 +92,33 @@ export function shelfShare(book: ShelfBook): number | null {
   if (lengths && book.progress !== undefined) return storyShare(Math.min(1, Math.max(0, book.progress)), lengths, storyChars(lengths, edges));
   const share = lengths ? placeShare(lengths, book.sectionIndex, book.scrollFraction, edges) : null;
   if (share !== null) return share;
-  // Kept at the last save; a book last read before the story's edges were kept has its share of the whole text.
-  const kept = book.story ?? book.progress;
-  return kept === undefined ? null : Math.min(1, Math.max(0, kept));
+  // Kept at the last save, counted over the story.
+  return book.story === undefined ? null : Math.min(1, Math.max(0, book.story));
 }
 
 /**
- * "15% read" or "Finished", as a shelf book's cover says it; null when how far is not known. A book begun but not yet
- * 1% in says "Under 1% read" (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done).
+ * How far through a book's story, as every place says it: "15%", or "Under 1%" for a book begun but not yet 1% in
+ * (R21 B, kasia-6: "0% read" after a whole first chapter of 29 read as nothing done). The start page adds "read", the
+ * bottom bar "of the book"; the Recent books tile says it alone.
  */
-export function shelfReadText(book: ShelfBook): string | null {
+export function readShareText(share: number): string {
+  const percent = percentOf(share);
+  return share > 0 && percent === 0 ? 'Under 1%' : `${formatCount(percent)}%`;
+}
+
+/**
+ * How far through a shelf book's story the reader is: `live`, the open book's place now (storyProgress), when the book
+ * is the one open, else the place kept (shelfShare). Both are counted by storyShare, so they agree.
+ */
+export function shelfReadShare(book: ShelfBook, live: number | null = null): number | null {
+  return live ?? shelfShare(book);
+}
+
+/** "15% read", "Under 1% read" or "Finished", as the start page says it; null when how far is not known. */
+export function shelfReadText(book: ShelfBook, live: number | null = null): string | null {
   if (shelfFinished(book)) return 'Finished';
-  const share = shelfShare(book);
-  if (share === null) return null;
-  return share > 0 && percentOf(share) === 0 ? 'Under 1% read' : `${formatCount(percentOf(share))}% read`;
+  const share = shelfReadShare(book, live);
+  return share === null ? null : `${readShareText(share)} read`;
 }
 
 /**
