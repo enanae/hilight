@@ -499,7 +499,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    * translations, the round's own last; only those of the item's own kind (a noun's beside a noun, a phrase's beside a
    * phrase), none nearly the same as the answer, and none naming a letter or a symbol (Ane, 10 Dec).
    */
-  function meaningsBesides(own: string, wanted: WordClass | null, answer: string): string[] {
+  function meaningsBesides(own: string, wanted: WordClass | null, answer: readonly string[]): string[] {
     const fromPhrases = allPhrases.flatMap((p): ClassedOption[] => {
       const definition = definitionText(p);
       return definition && phraseItem(p.id) !== own ? [{ text: definition, wordClass: PHRASE_CLASS }] : [];
@@ -552,7 +552,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
     if (step === RECOGNISE) {
       const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
-      const choices = meaning ? threeChoices(meaning, meaningsBesides(target, wanted, meaning), target, roundMeaningsBesides(target), shownBefore(target)) : null;
+      // Every sense of the word, not only the one shown: a wrong option must mean none of them.
+      const senses = result?.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
+      const choices = meaning ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
       if (choices) return { step, choices, right: meaning };
       // Too few wrong choices of its kind so far, while more are read from this device: the card waits for them.
       if (id === null && meaning && poolReading.current > 0) return { step, choices: null, right: null, waiting: true };

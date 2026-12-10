@@ -3,7 +3,8 @@
  * chosen definition for that context ... at least when the word is in focus"). A spelling's level belongs to one word
  * across the book, its usual dictionary form (src/forms/usual.ts); but where the panel's sentence or the reader's pick
  * shows the meanings of another dictionary form of it ("vino" read as "came", a form of venir), the word in focus wears
- * that form's level, and a level set on it goes to that form. The span says so with data-follows while the panel is on
+ * that form's level, and a level set on it goes to that form, but only while the spelling has no mark of its own: a
+ * spelling the reader has marked always shows and sets its own mark. The span says so with data-follows while the panel is on
  * it; when the panel leaves it, it shows its usual word's level again.
  */
 import { signal } from '@preact/signals';
@@ -56,7 +57,11 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
   const key = chosen === null ? undefined : spellingKeyOf(chosen, language);
   const word = key === undefined ? undefined : vocabulary.levelWord(language, key);
   const followable = key === spelling || word === key;
-  const follows = span && usual !== undefined && key !== undefined && key !== usual && followable ? key : undefined;
+  // A spelling that is a word of its own and that the reader has marked keeps that mark in focus too: the panel's
+  // sense never shows another word's level on it, nor sends a level there (Ane, 10 Dec: "fuera", marked, read as Known
+  // "ser" in the panel, looked Known until Next word moved on).
+  const marked = usual === spelling && spelling !== undefined && vocabulary.level(language, spelling) !== 0;
+  const follows = span && usual !== undefined && key !== undefined && key !== usual && followable && !marked ? key : undefined;
   if (earlier && (earlier.span !== span || follows === undefined)) {
     delete earlier.span.dataset.follows;
     paintFollowed(language, earlier.span);
