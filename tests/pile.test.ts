@@ -285,7 +285,7 @@ describe('ties in Sort go by the book, not the alphabet (Ane, 10 Dec)', () => {
       ['abeja', { met: 0, ahead: 1, soon: 1 }],
       ['mesa', { met: 2, ahead: 4, soon: 1 }],
     ]);
-    const facts = { counts, looked: () => 0, level: () => UNKNOWN, outside: () => false, marked: [] };
+    const facts = { counts, looked: () => 0, level: (): Level => UNKNOWN, outside: () => false, marked: [] };
     expect(wordsOf('coming-up', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
     expect(wordsOf('before', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
   });
