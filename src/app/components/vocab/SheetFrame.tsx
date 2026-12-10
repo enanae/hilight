@@ -26,6 +26,8 @@ export function SheetFrame<T extends string>(props: {
   onTab(tab: T): void;
   /** "About this word". */
   tabsLabel: string;
+  /** Tabs a choice on the page has just changed, and how many such choices there have been: each one fades a fill over them. */
+  changed?: { tabs: readonly T[]; count: number };
   /** The level row (LevelRow). */
   levels: ComponentChildren;
   /** "word" or "phrase". */
@@ -64,6 +66,7 @@ export function SheetFrame<T extends string>(props: {
               aria-controls="vt-word-page"
               onClick={() => props.onTab(value)}
             >
+              {props.changed?.tabs.includes(value) && <span key={props.changed.count} class="vt-changed" aria-hidden="true" />}
               <TabFace icon={TAB_ICONS[name] ?? 'tab-context'} label={name} />
             </button>
           ))}
