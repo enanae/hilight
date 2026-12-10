@@ -2054,9 +2054,22 @@
   height: 20px;
 }
 /* Without Fix (a phrase), Open in Vocabulary takes the room in front of it itself. */
-.word-panel-low-actions > .word-panel-low-translate + .word-panel-low-open,
+.word-panel-low-actions > :not(.word-panel-low-fix) + .word-panel-low-open,
 .word-panel-low-actions > .word-panel-low-open:first-child {
   margin-inline-start: auto;
+}
+/* A phrase's count in the book, in muted text as Vocabulary's list sets a word's ("43 times"); on two lines where the
+   row is short of room, rather than push Open in Vocabulary to a row of its own. */
+.word-panel-low-actions:has(> .word-panel-low-times) > .word-panel-low-translate {
+  flex: none;
+}
+.word-panel-low-times {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: center;
+  font-size: var(--text-base);
+  line-height: 1.2;
+  color: var(--text-muted);
 }
 /* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
 .word-panel-low-actions > .word-panel-low-open {
