@@ -523,6 +523,7 @@ function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; c
         {sentence}
       </div>
       <div class="practice-actions">
+        <PreviousCard />
         <button type="button" class="btn-primary practice-show" disabled>
           Show the word
         </button>
