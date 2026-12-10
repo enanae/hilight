@@ -876,6 +876,32 @@ describe('lookupWord', () => {
     });
   });
 
+  describe('a word whose dictionary form the table of forms knows (casas: casa; 10 Dec 2026)', () => {
+    afterEach(() => setFormTable('es', null));
+
+    it('asks for the dictionary form at once, beside the word, not after its answer', async () => {
+      setFormTable('es', { size: { pairs: 1, lemmas: 1 }, family: () => 0, formsOf: () => [], candidates: (key: string) => (key === 'casas' ? ['casa'] : null) });
+      const pages: Record<string, unknown> = {
+        casas: { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'plural of <span class="form-of-definition-link"><a href="#">casa</a></span>' }] }] },
+        casa: { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'house' }] }] },
+      };
+      const asked: string[] = [];
+      let answerCasas: () => void = () => {};
+      fetchMock.mockImplementation(async (url) => {
+        const word = decodeURIComponent(String(url).split('/').pop() ?? '');
+        asked.push(word);
+        if (word === 'casas') await new Promise<void>((resolve) => (answerCasas = resolve));
+        return jsonResponse(pages[word] ?? {});
+      });
+      const pending = lookupWord('es', 'casas');
+      await vi.waitFor(() => expect(asked).toEqual(expect.arrayContaining(['casas', 'casa'])));
+      answerCasas();
+      const result = await pending;
+      expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['house']);
+      expect(asked.filter((w) => w === 'casa')).toHaveLength(1);
+    });
+  });
+
   describe('a stored entry whose dictionary form could not be fetched (manzanas "blocks"; 10 Dec 2026)', () => {
     const pluralOf = (gloss: string) =>
       `plural of <span class="form-of-definition-link"><a href="#">manzana</a></span> (“${gloss}”)`;

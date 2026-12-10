@@ -212,7 +212,7 @@ describe('fetch-ahead', () => {
     expect(t.started).toHaveLength(20);
   });
 
-  it('stops at 300 requests in the session', async () => {
+  it('stops at 300 requests in an hour, and goes on once the hour has passed', async () => {
     const many = Array.from({ length: 400 }, (_, i) => `m${i}`);
     const t = setup(many, { perPage: 1000 }, { requestsPerLookup: 3 });
     t.fetchAhead.moved();
@@ -224,6 +224,10 @@ describe('fetch-ahead', () => {
     t.fetchAhead.moved();
     await t.clock.advance(60_000);
     expect(t.started.length).toBe(100);
+    // Before 10 Dec 2026 it stopped for the rest of the session: after an hour of reading, every word waited.
+    await t.clock.advance(3_600_000);
+    for (let i = 0; i < 5; i++) await t.answerAll();
+    expect(t.started.length).toBeGreaterThan(100);
   });
 
   it('pauses 60 s after a failed lookup (no connection, or too many requests)', async () => {
