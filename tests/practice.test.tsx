@@ -275,6 +275,16 @@ describe('practice: Choose (CH1-CH3)', () => {
     expect([...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith('Produce'))?.textContent).toContain('hablar');
   });
 
+  it('never offers a grammar word beside a noun, though "a" has a noun\'s table, for the letter (Ane, 10 Dec)', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    // The book's words: "a" first, so that it would be taken; their word classes are not known on this device.
+    await open({ sentenceFor: () => 'Marta vivía en una casa pequeña.', bookWordsFor: async () => ['a', 'carta', 'ventana'] });
+    await start();
+    await waitFor(() => expect(document.querySelectorAll('.practice-choice')).toHaveLength(3));
+    expect(choices().sort()).toEqual(['carta', 'casa', 'ventana']);
+  });
+
   it('skips Choose for a phrase: it goes from Remember straight to Produce', async () => {
     await phraseStore.put({ id: 'de nuevo', language: 'es', text: 'de nuevo', level: 1, sentence: 'Lo hizo de nuevo.', translation: 'again', created: NOW } as never);
     saveRecord('es', 'de nuevo', { box: 1, due: NOW, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);

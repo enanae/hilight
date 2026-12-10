@@ -2,6 +2,7 @@
 @verb ind.pres.1s ind.pres.2s ind.pres.3s ind.pres.1p ind.pres.2p ind.pres.3p ind.pret.1s ind.pret.2s ind.pret.3s ind.pret.1p ind.pret.2p ind.pret.3p ind.impf.1s ind.impf.2s ind.impf.3s ind.impf.1p ind.impf.2p ind.impf.3p ind.fut.1s ind.fut.2s ind.fut.3s ind.fut.1p ind.fut.2p ind.fut.3p ind.cond.1s ind.cond.2s ind.cond.3s ind.cond.1p ind.cond.2p ind.cond.3p sub.pres.1s sub.pres.2s sub.pres.3s sub.pres.1p sub.pres.2p sub.pres.3p sub.impf.1s sub.impf.2s sub.impf.3s sub.impf.1p sub.impf.2p sub.impf.3p imp.2s imp.3s imp.1p imp.2p imp.3p inf ger part
 @noun sg pl f.sg f.pl
 @adj m.sg f.sg m.pl f.pl
+a	noun	= 1s - -	f
 bonito	adj	= 5a 6s 5as
 bonito	noun	= 6s - -	m
 carta	noun	= 5s - -	f

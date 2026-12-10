@@ -7,6 +7,7 @@ import { cachedEntry, peekDefinition, sourceOf } from '../dictionary/definition-
 import { loadParadigms, type ParadigmTable } from '../forms/paradigms';
 import { shortMeaning } from '../practice/choices';
 import { FORM_TABLE_CHOOSE, formOptions, GENDERLESS, INFINITIVE_NOUNS, kindOfClass, unchangingOptions, type ChooseSources, type FormTables } from '../practice/choose';
+import { grammarWords } from '../phrases/grammar-words';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { DictionaryEntry } from '../types';
 import { levelForms } from '../vocab/level-forms';
@@ -44,9 +45,13 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   const base = language.toLowerCase().split('-')[0] ?? '';
   const [book, entries] = await Promise.all([needs.bookWords(language), savedEntries(language, needs.own)]);
   const entryOf = (w: string) => entries.get(w) ?? peekDefinition(language, w);
+  // Never a grammar word beside a word that isn't one (Ane, 10 Dec: "a" beside piel and cocina). A book word's class
+  // is often not known on this device, and then its tables speak for it: "a" has a noun's table, for the letter's name.
+  const grammar = grammarWords(language);
+  const fair = grammar(answer, word) ? () => true : (w: string) => !grammar(w);
   const sources: ChooseSources = {
-    own: needs.own,
-    book,
+    own: needs.own.filter(fair),
+    book: book.filter(fair),
     definitionOf: (w) => {
       const entry = entryOf(w);
       return entry && shortMeaning(entry);

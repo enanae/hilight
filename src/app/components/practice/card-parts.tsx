@@ -1,5 +1,5 @@
 /** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { missingSentence, type MissingSentence } from '../../card-sentence';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
@@ -72,40 +72,83 @@ export function MissingSentenceLine({ word, lang, level, blank }: { word: string
  */
 export function CardSentence({ text, word, lang, level, blank, printed, hint }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string; hint?: FormHintParts | undefined }) {
   const isAnswer = (token: ReturnType<typeof tokenize>[number]) => token.isWord && (printed !== undefined ? token.text === printed : standsFor(wordKey(token, lang), word, lang));
+  const pieces = tokenize(text, lang).map((token, i) =>
+    !isAnswer(token) ? (
+      token.text
+    ) : blank ? (
+      // The gap says which form it asks for, as a worksheet does (Produce, Ane 10 Dec): the persons as chips, so
+      // that "yo" "él" reads as either of them, then the tense in words (tense-hint round, 10 Dec).
+      <span key={i} class={'practice-blank' + (hint ? ' practice-blank-hinted' : '')} aria-label={hint ? `missing word, ${hintText(hint)}` : 'missing word'}>
+        {hint ? (
+          <span class="practice-blank-hint" aria-hidden="true">
+            {hint.persons.map((person) => (
+              <span key={person} class="practice-person">
+                {person}
+              </span>
+            ))}
+            {hint.text && <span class="practice-blank-form">{hint.text}</span>}
+          </span>
+        ) : (
+          '___'
+        )}
+      </span>
+    ) : (
+      <mark key={i} class="practice-mark">
+        <PanelWord word={word} level={level} lang={lang}>
+          {token.text}
+        </PanelWord>
+      </mark>
+    ),
+  );
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
-      {tokenize(text, lang).map((token, i) =>
-        isAnswer(token) ? (
-          blank ? (
-            // The gap says which form it asks for, as a worksheet does (Produce, Ane 10 Dec): the persons as chips, so
-            // that "yo" "él" reads as either of them, then the tense in words (tense-hint round, 10 Dec).
-            <span key={i} class={'practice-blank' + (hint ? ' practice-blank-hinted' : '')} aria-label={hint ? `missing word, ${hintText(hint)}` : 'missing word'}>
-              {hint ? (
-                <span class="practice-blank-hint" aria-hidden="true">
-                  {hint.persons.map((person) => (
-                    <span key={person} class="practice-person">
-                      {person}
-                    </span>
-                  ))}
-                  {hint.text && <span class="practice-blank-form">{hint.text}</span>}
-                </span>
-              ) : (
-                '___'
-              )}
-            </span>
-          ) : (
-            <mark key={i} class="practice-mark">
-              <PanelWord word={word} level={level} lang={lang}>
-                {token.text}
-              </PanelWord>
-            </mark>
-          )
-        ) : (
-          token.text
-        ),
-      )}
+      {withPunctuationKept(pieces)}
     </p>
   );
+}
+
+/**
+ * The pieces of a sentence with each gap or marked word held on one line with the punctuation touching it (Ane, 10
+ * Dec: a gap at a line's end left its full stop alone on the next line): "(", "¿" or a quote before it, and ".", ",",
+ * "?" or a quote after it, up to the nearest space. A gap is an inline box, after which a line may break.
+ */
+export function withPunctuationKept(given: readonly ComponentChildren[]): ComponentChildren[] {
+  // Text next to text is one run (the tokenizer gives "«" and "¿" apart).
+  const pieces: ComponentChildren[] = [];
+  for (const piece of given) {
+    if (typeof piece === 'string' && typeof pieces.at(-1) === 'string') pieces[pieces.length - 1] += piece;
+    else pieces.push(piece);
+  }
+  const out: ComponentChildren[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i];
+    if (typeof piece === 'string') {
+      out.push(piece);
+      continue;
+    }
+    // The text before it, up to its last space, stays where it is; what touches the gap goes with it.
+    const before = typeof out.at(-1) === 'string' ? (out.pop() as string) : '';
+    const lead = /\S*$/u.exec(before)![0];
+    const next = typeof pieces[i + 1] === 'string' ? (pieces[i + 1] as string) : '';
+    const trail = /^\S*/u.exec(next)![0];
+    if (before.length > lead.length) out.push(before.slice(0, before.length - lead.length));
+    out.push(
+      lead || trail ? (
+        <span key={`kept-${i}`} class="practice-kept">
+          {lead}
+          {piece}
+          {trail}
+        </span>
+      ) : (
+        piece
+      ),
+    );
+    if (trail) {
+      out.push(next.slice(trail.length));
+      i++;
+    }
+  }
+  return out;
 }
 
 /** The sentence a phrase came from, with the phrase under one mark, or blanked out while it is the answer. */
@@ -120,17 +163,19 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
   }
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
-      {text.slice(0, at)}
-      {blank ? (
-        <span class="practice-blank" aria-label="hidden phrase">
-          ___
-        </span>
-      ) : (
-        <mark class="practice-mark">
-          <LevelMark level={level}>{phrase}</LevelMark>
-        </mark>
-      )}
-      {text.slice(at + phrase.length)}
+      {withPunctuationKept([
+        text.slice(0, at),
+        blank ? (
+          <span key="gap" class="practice-blank" aria-label="hidden phrase">
+            ___
+          </span>
+        ) : (
+          <mark key="mark" class="practice-mark">
+            <LevelMark level={level}>{phrase}</LevelMark>
+          </mark>
+        ),
+        text.slice(at + phrase.length),
+      ])}
     </p>
   );
 }
@@ -147,13 +192,15 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   if (!parts.some((part, i) => i % 2 === 0 && /\p{L}/u.test(part))) return text;
   return (
     <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <span key={i} class="practice-blank" aria-label="missing word">
-            ___
-          </span>
-        ) : (
-          part
+      {withPunctuationKept(
+        parts.map((part, i) =>
+          i % 2 === 1 ? (
+            <span key={i} class="practice-blank" aria-label="missing word">
+              ___
+            </span>
+          ) : (
+            part
+          ),
         ),
       )}
     </>
