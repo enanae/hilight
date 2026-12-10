@@ -23,7 +23,7 @@ vi.mock('../src/dictionary/word-history', () => ({
 }));
 vi.mock('../src/app/components/vocab/meaning', () => ({
   useLookup: (_language: string, word: string) => (word === 'glauben' ? { ok: true, entry: { word, phonetic: '', definitions: [] } } : null),
-  shortGloss: () => 'to believe',
+  fittingGloss: () => 'to believe',
 }));
 
 const group = (first: string, extra: Partial<{ more: boolean; steps: { language: string; word: string }[]; parts: { word: string }[] }>, partsOfSpeech = ['Verb']) => ({

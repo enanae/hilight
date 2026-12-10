@@ -27,17 +27,63 @@ function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolea
   return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || LETTER_NAME.test(definition.text.trim());
 }
 
+/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
+function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  return (inflected && entry.lemmaDefinitions) || entry.definitions;
+}
+
+/** Those of them that are meanings a reader meets: no letter names, and no "form of" lines. */
+function usualDefinitions(entry: DictionaryEntry): DictionaryEntry['definitions'] {
+  return definitionsOf(entry).filter((definition) => !rarelyMeant(definition) && !definition.formOf);
+}
+
 /** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
 function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  const definitions = (inflected && entry.lemmaDefinitions) || entry.definitions;
+  const definitions = definitionsOf(entry);
   return definitions.find((definition) => !rarelyMeant(definition)) ?? definitions[0];
 }
 
 /** The main definition of the entry, cut short: "to do, to make". */
 export function shortGloss(entry: DictionaryEntry): string {
-  const first = mainDefinition(entry)?.text ?? '';
-  const plain = first.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
+  return cutShort(mainDefinition(entry)?.text ?? '');
+}
+
+/** The English words of a definition worth comparing: lower case, without small words like "of" or "the". */
+function contentWords(text: string): string[] {
+  return (text.toLowerCase().match(/\p{L}+/gu) ?? []).filter((word) => word.length >= 3 && !SMALL_WORDS.has(word));
+}
+const SMALL_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'something', 'someone', 'one', 'that', 'which', 'who', 'not', 'used', 'its', 'his', 'her', 'their']);
+
+/** Two English words share a stem: they are the same, or share a run of five letters (under, underneath; believe, unbelievable). */
+function shareStem(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  for (let start = 0; start + STEM_LETTERS <= short.length; start++) if (long.includes(short.slice(start, start + STEM_LETTERS))) return true;
+  return false;
+}
+const STEM_LETTERS = 5;
+
+/**
+ * A part's definition that fits the whole word it helps build (story: debajo is de + bajo "under", not bajo "short"):
+ * of the part's definitions, the one sharing most English stems with the whole word's definitions ("under" with
+ * "underneath"); where none shares one, the part's main definition, cut short as shortGloss cuts it.
+ */
+export function fittingGloss(part: DictionaryEntry, whole: DictionaryEntry | null): string {
+  const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].flatMap((definition) => contentWords(definition.text)) : [];
+  const shared = (text: string) => contentWords(text).filter((word) => wholeWords.some((other) => shareStem(word, other))).length;
+  let best = mainDefinition(part);
+  let bestShared = best ? shared(best.text) : 0;
+  for (const definition of usualDefinitions(part)) {
+    const count = shared(definition.text);
+    if (count > bestShared) [best, bestShared] = [definition, count];
+  }
+  return cutShort(best?.text ?? '');
+}
+
+/** A definition cut short for a row or a part: no brackets, up to its first semicolon, at most GLOSS_MAX letters. */
+function cutShort(text: string): string {
+  const plain = text.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
   const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));
