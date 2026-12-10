@@ -22,6 +22,8 @@ export async function aWordPageFindsItsSentencesWithNoBookOpen(ctx) {
     row.querySelector('.vb-row-btn').click();
     return row.dataset.key;
   });
+  // The word page opens on Define since 10 Dec (thread "Show all definitions on the word page"); the sentences are on Context.
+  await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-sentence-toggle, #vocab-panel .vt-word-empty') || null, { message: `the page of ${word}` });
   await page.waitFor(() => !/Finding the sentences/.test(document.querySelector('#vocab-panel .vt-word-empty')?.textContent ?? '') || null, { timeout: 20_000, message: 'the book read' });
   const empty = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-empty')?.textContent ?? null);

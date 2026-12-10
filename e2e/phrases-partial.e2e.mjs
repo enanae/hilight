@@ -157,3 +157,29 @@ export async function aPhrasesSimilarTabAsksAboutItsOtherForms(ctx) {
     await page.waitFor((sel) => document.querySelector(sel)?.textContent.includes('Not the same'), { message: 'asked again' }, row(other));
   }
 }
+
+// Ane, 10 Dec ("why when i press the sentences i don't get the translation?"): a phrase's sentences open on a tap, as
+// a word's do, and show the sentence's translation, or here, where this browser cannot translate, the way to one.
+export async function aPhrasesSentenceOpensOnATapWithItsTranslation(ctx) {
+  const page = await openChapterThree(ctx);
+  await saveTheExpression(page);
+  await page.tapOutsidePopup();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
+  await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
+  const rows = '#vocab-panel .vt-phrase-place';
+  await page.waitFor((sel) => document.querySelector(sel) || null, { message: 'the phrase’s places' }, rows);
+  await page.settled({ atLeast: 800 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/phrase-context.png`);
+  await page.waitFor((sel) => document.querySelector(`${sel} .vt-sentence-toggle`) || null, { message: 'the phrase’s sentences' }, rows);
+  const first = await page.evaluate((sel) => document.querySelector(sel).querySelector('.vt-sentence-toggle').getAttribute('aria-expanded'), rows);
+  assert.equal(first, 'true', 'the first sentence is open, as on a word’s page');
+  await page.evaluate((sel) => document.querySelector(sel).querySelector('.vt-sentence-toggle').click(), rows);
+  await page.waitFor((sel) => document.querySelector(sel).querySelector('.vt-sentence-toggle').getAttribute('aria-expanded') === 'false', { message: 'closed by a tap' }, rows);
+  await page.evaluate((sel) => document.querySelector(sel).querySelector('.vt-sentence-toggle').click(), rows);
+  const shown = await page.waitFor((sel) => document.querySelector(`${sel} .vt-sentence-translation`)?.textContent.trim() || null, { message: 'the translation, or the way to one' }, rows);
+  assert.ok(shown.length > 0, shown);
+  await page.settled({ atLeast: 600 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/phrase-sentence-opened.png`);
+}

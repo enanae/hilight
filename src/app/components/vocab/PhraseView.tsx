@@ -24,6 +24,7 @@ import { formatCount } from '../../format';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { ChapterHeadName } from './WordSheet';
 import { PhraseSimilar } from './PhraseSimilar';
+import { ContextSentence } from './ContextSentence';
 
 type PhraseTab = 'context' | 'similar' | 'words';
 
@@ -137,7 +138,13 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
 function PhraseContext({ row, book, chapterOf }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
   const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
-  useEffect(() => setLimit(SENTENCES_AT_ONCE), [row.id]);
+  // The sentences open, as on a word's Context: the first at first; a tap opens or closes one.
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set([0]));
+  useEffect(() => {
+    setLimit(SENTENCES_AT_ONCE);
+    setOpen(new Set([0]));
+  }, [row.id]);
+  const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));
   if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
   if (places && places.length > 0) {
     const groups = chapterGroups(places.slice(0, limit), chapterOf);
@@ -158,15 +165,21 @@ function PhraseContext({ row, book, chapterOf }: { row: SavedPhrase; book: Book 
               )}
               <ul class="vt-sentence-list">
                 {rows.map((place, i) => (
-                  <li key={first + i} class="vt-sentence-row vt-phrase-place">
-                    <span class="vt-sentence book-lang" lang={row.language} dir="auto">
-                      {place.sentence.slice(0, place.start)}
-                      <LevelMark level={row.level} class="vt-sentence-word">
-                        {place.sentence.slice(place.start, place.end)}
-                      </LevelMark>
-                      {place.sentence.slice(place.end)}
-                    </span>
-                  </li>
+                  <ContextSentence
+                    key={first + i}
+                    index={first + i}
+                    sentence={place.sentence}
+                    open={open.has(first + i)}
+                    language={row.language}
+                    onToggle={() => toggle(first + i)}
+                    class="vt-phrase-place"
+                  >
+                    {place.sentence.slice(0, place.start)}
+                    <LevelMark level={row.level} class="vt-sentence-word">
+                      {place.sentence.slice(place.start, place.end)}
+                    </LevelMark>
+                    {place.sentence.slice(place.end)}
+                  </ContextSentence>
                 ))}
               </ul>
             </section>
@@ -201,12 +214,16 @@ function chapterGroups(rows: readonly PhrasePlace[], chapterOf: ChapterNamer | n
 /** The sentence the phrase was saved from, the phrase in it marked, and the book; other wordings kept with it. */
 function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
   const variants = row.variants ?? [];
+  const [open, setOpen] = useState(true);
+  useEffect(() => setOpen(true), [row.id]);
   return (
     <div class="vt-context">
       {row.sentence ? (
-        <p class="vt-sentence book-lang" lang={row.language} dir="auto">
-          <MarkedSentence sentence={row.sentence} phrase={row.text} level={row.level} language={row.language} />
-        </p>
+        <ul class="vt-sentence-list">
+          <ContextSentence index={0} sentence={row.sentence} open={open} language={row.language} onToggle={() => setOpen(!open)}>
+            <MarkedSentence sentence={row.sentence} phrase={row.text} level={row.level} language={row.language} />
+          </ContextSentence>
+        </ul>
       ) : (
         <p class="vt-word-empty">No sentence was kept with this phrase.</p>
       )}
