@@ -6,23 +6,28 @@ const SENTENCE = '—Quita de en medio —dijo, golpeando a Harry en las costill
 const WHOLE = '“Get out of the way,” he said, hitting Harry on the ribs.';
 const LATER = 'Sin darse cuenta, Marta había dejado el mapa.';
 const LATER_WHOLE = 'Without realizing it, Marta had left the map.';
+// As the real es-en model gives it (Ane, 10 Dec): the mark stops short of "head".
+const HEAD = 'Miró alrededor, negó con la cabeza, volvió al coche.';
+const HEAD_WHOLE = 'He looked around, snagged his head, returned to the car.';
 
 vi.mock('../src/translate/translator', () => ({
   translate: vi.fn(async (text: string) =>
-    text === 'Quita de en medio' ? 'Remove from the middle' : text === SENTENCE ? WHOLE : text === 'Sin darse cuenta' ? 'Without realizing it' : text === LATER ? LATER_WHOLE : `[${text}]`,
+    text === 'Quita de en medio' ? 'Remove from the middle' : text === SENTENCE ? WHOLE : text === 'Sin darse cuenta' ? 'Without realizing it' : text === LATER ? LATER_WHOLE : text === HEAD ? HEAD_WHOLE : text === 'negó con la cabeza' ? 'He denied with his head' : `[${text}]`,
   ),
   translateWord: vi.fn(async (before: string, word: string, after: string) =>
     before === '—' && word === 'Quita de en medio' && after.startsWith(' —dijo')
       ? { words: ['Get', 'out', 'of', 'the', 'way'], sentence: '“ Get out of the way,” he said, hitting Harry on the ribs.' }
       : word === 'Sin darse cuenta'
         ? { words: ['Without', 'realizing'], sentence: LATER_WHOLE }
+      : word === 'negó con la cabeza'
+        ? { words: ['snagged', 'his'], sentence: HEAD_WHOLE }
       : word === 'cambia'
         ? { words: ['changes'], sentence: 'Something else entirely.' }
         : null,
   ),
 }));
 
-const { translatePhrase, phraseInSentence } = await import('../src/phrases/translate-phrase');
+const { translatePhrase, phraseInSentence, cutShort } = await import('../src/phrases/translate-phrase');
 
 describe('translatePhrase', () => {
   it('reads an idiom off its sentence: "Get out of the way", not "Remove from the middle"', async () => {
@@ -45,5 +50,12 @@ describe('translatePhrase', () => {
   it('finds nothing when the phrase is not in the sentence, or is the whole sentence', async () => {
     expect(await phraseInSentence('por supuesto', 'No lo sé.', 'es', 'en')).toBeNull();
     expect(await phraseInSentence('Quita de en medio', 'Quita de en medio', 'es', 'en')).toBeNull();
+  });
+
+  it('does not take a part cut short, ending on a word that needs another ("Snagged his")', async () => {
+    expect(await phraseInSentence('negó con la cabeza', HEAD, 'es', 'en')).toBeNull();
+    expect(await translatePhrase('negó con la cabeza', HEAD, 'es', 'en')).toBe('He denied with his head');
+    expect(cutShort('Get out of the way', 'en')).toBe(false);
+    expect(cutShort('snagged his', 'en')).toBe(true);
   });
 });

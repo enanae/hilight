@@ -13,6 +13,7 @@ import { lookUpPhrase } from '../../../phrases/dictionary';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
 import { nothingFoundLine, reasonText, type NoTranslation } from '../../../phrases/why-none';
 import { languageName } from '../../state';
+import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { DefinitionBox, SourceLabel, useNoTranslation } from '../word-panel/PhraseDefinition';
 
@@ -40,6 +41,7 @@ export function PhraseDefinitionLine({
   class: extra,
   onResize,
   plain = false,
+  editable = false,
 }: {
   row: SavedPhrase;
   /** Offer Add a definition beside Get it from the start (the list's No translation view, a Practice card's back). */
@@ -50,6 +52,8 @@ export function PhraseDefinitionLine({
   onResize?(): void;
   /** No label saying where the definition is from: the phrase's page, as the low panel (Ane, 10 Dec). */
   plain?: boolean;
+  /** A button after the definition puts the reader's own in its place: the phrase's page (Ane, 10 Dec: a translation cut short, "Snagged his", could not be fixed). */
+  editable?: boolean;
 }): JSX.Element {
   const shown = definitionOf(row);
   const reason = useNoTranslation(row.language, shown === null && !brief);
@@ -58,11 +62,30 @@ export function PhraseDefinitionLine({
   const [nothing, setNothing] = useState(false);
   const cls = extra ? `phrase-definition-line ${extra}` : 'phrase-definition-line';
 
+  if (shown && box && editable) {
+    return (
+      <DefinitionBox
+        buttonClass="panel-button"
+        initial={shown.text}
+        onDone={(text) => {
+          setBox(false);
+          const definition = ownDefinition(text);
+          if (definition) void keep(row, { definition, translation: null });
+        }}
+        onLeave={() => setBox(false)}
+      />
+    );
+  }
   if (shown) {
     return (
       <span class={cls}>
         <span class="phrase-definition-line-text">{shown.shown}</span>
         {!plain && <SourceLabel source={shown.source} />}
+        {editable && (
+          <button type="button" class="practice-check-button phrase-definition-fix" aria-label="Write your own definition" title="Write your own definition" onClick={(event) => (event.stopPropagation(), setBox(true))}>
+            <Icon name="tab-fix" size={20} />
+          </button>
+        )}
       </span>
     );
   }

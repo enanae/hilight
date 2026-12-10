@@ -52,6 +52,7 @@ import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
+import { openPhraseDefinitionCheck } from './PhraseDefinitionSheet';
 import { useAskedForm } from './use-asked-form';
 import { FormCard } from '../word-panel/FormCard';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -712,15 +713,20 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     </div>
   );
   const label = <p class="practice-kind">Phrase</p>;
+  /** The button that opens the phrase's definition sheet, to check or fix it, as for a word (PhraseDefinitionSheet). */
+  const checkButton = (later = false) => props.row && translation && <DefinitionCheckButton later={later} onOpen={() => props.row && openPhraseDefinitionCheck(props.row)} />;
   const inSentence = (blank: boolean) =>
     sentence && sentence !== text ? <PhraseSentence text={sentence} phrase={text} lang={lang} level={level} blank={blank} /> : null;
   if (step === RECOGNISE && props.choices && translation) {
     return (
       <PickCard kind={RECOGNISE_PICK} choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
-        {() => (
+        {(picked) => (
           <>
             {label}
-            {phrase(true)}
+            <div class="practice-meaning-row">
+              {phrase(true)}
+              {checkButton(!picked)}
+            </div>
             {inSentence(false)}
           </>
         )}
@@ -737,7 +743,10 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
         front={(shown) => (
           <>
             {label}
-            <p class="practice-meaning">{translation}</p>
+            <div class="practice-meaning-row">
+              <p class="practice-meaning">{translation}</p>
+              {checkButton(!shown)}
+            </div>
             {inSentence(!shown)}
           </>
         )}
@@ -805,10 +814,13 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       )}
       answer={
         translation ? (
-          <p class="practice-translation">
-            {translation}
-            {props.source && <SourceLabel source={props.source} />}
-          </p>
+          <div class="practice-meaning-row">
+            <p class="practice-translation">
+              {translation}
+              {props.source && <SourceLabel source={props.source} />}
+            </p>
+            {checkButton()}
+          </div>
         ) : (
           missingBack
         )

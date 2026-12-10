@@ -6,8 +6,8 @@
  * one. A phrase for which nothing at all was found is not tried again until the app starts again (or a download makes
  * a translation possible); one that could not reach the dictionary is tried when the device is back online.
  */
-import { targetLanguage } from '../translate/translator';
-import { phraseInSentence, translatePhrase } from './translate-phrase';
+import { targetLanguage, translate } from '../translate/translator';
+import { cutShort, phraseInSentence, translatePhrase } from './translate-phrase';
 import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
@@ -75,6 +75,14 @@ async function fillInNow(language: string): Promise<number> {
  */
 async function translateAgainInSentence(language: string): Promise<void> {
   const to = targetLanguage(language);
+  // A translation read off its sentence but cut short ("Snagged his" for "negó con la cabeza", Ane 10 Dec 2026) is
+  // translated alone again, as it was before.
+  for (const row of phraseStore.list(language).filter((r) => r.inSentence && r.translation && cutShort(r.translation, to))) {
+    const alone = await translate(row.text, language, to).catch(() => null);
+    const now = phraseStore.get(language, row.id);
+    if (!alone || !now || now.translation !== row.translation || cutShort(alone, to)) continue;
+    await phraseStore.put({ ...now, translation: alone });
+  }
   const waiting = phraseStore.list(language).filter((row) => row.translation && !row.inSentence && row.sentence);
   for (const row of waiting) {
     const read = await phraseInSentence(row.text, row.sentence, language, to).catch(() => null);

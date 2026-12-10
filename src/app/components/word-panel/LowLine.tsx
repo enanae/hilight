@@ -93,8 +93,12 @@ export function LowLine(props: {
   expression?: { text: string; onShow(): void } | null;
 }) {
   const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
-  // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
-  const run = name?.kind === 'run' ? name.text : null;
+  // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
+  // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
+  // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
+  // and Ane could not see that it means grounds (10 Dec 2026).
+  const ownDefinition = sense !== null || machine !== null || result?.ok === true;
+  const run = name?.kind === 'run' && !ownDefinition ? name.text : null;
   const looking = result === null && sense === null;
   const arrived = useArrivesAfterWait(looking);
   return (

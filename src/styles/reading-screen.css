@@ -730,6 +730,18 @@
   border-top: 1px solid var(--border);
 }
 
+/* The message about a change made for the reader (an Undo with it) is a row of its own: its text, then Undo and the
+   cross, not the picture-and-words grid of the rows below, which put the text in the 64 px picture column. */
+.what-changed-row.placed-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.what-changed-row.placed-message .placed-message-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .what-changed-picture {
   display: flex;
   align-items: center;

@@ -39,7 +39,24 @@ export async function phraseInSentence(text: string, sentence: string | null, fr
   if (wordsOf(whole).includes(wordsOf(await translate(text, from, to)))) return null;
   const phraseWords = phrase.split(/\s+/).filter(Boolean).length;
   if (marked.words.length > MOST_WORDS_EACH * phraseWords) return null;
-  return marked.words.join(' ');
+  const read = marked.words.join(' ');
+  return cutShort(read, to) ? null : read;
+}
+
+/**
+ * Words a phrase's translation cannot end on: they need a word after them. The engine's mark can stop short of the
+ * phrase's last word: "negó con la cabeza" inside its sentence came out "snagged his head", and the mark wrapped only
+ * "snagged his", which Practice then asked as the phrase's definition (Ane, 10 Dec 2026). English only: the target of
+ * every model the app uses.
+ */
+const NEEDS_A_WORD_AFTER: Record<string, ReadonlySet<string>> = {
+  en: new Set(['the', 'a', 'an', 'his', 'her', 'its', 'their', 'my', 'your', 'our', 'this', 'these', 'those', 'of', 'with', 'and', 'or', 'from', 'into', 'every', 'each']),
+};
+
+/** Whether a translation stops on a word that needs another after it ("Snagged his"): it was cut short. */
+export function cutShort(translation: string, to: string): boolean {
+  const last = translation.toLowerCase().match(/\p{L}+/gu)?.at(-1);
+  return last !== undefined && (NEEDS_A_WORD_AFTER[to.split('-')[0] ?? '']?.has(last) ?? false);
 }
 
 /** The same text, spaces aside: the engine's tags can leave a space after an opening quote ("“ Get out"). */

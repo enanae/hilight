@@ -43,6 +43,12 @@ export function lastEncounter(language: string, word: string): Encounter | null 
   return isEncounter(found) ? found : null;
 }
 
+/** Every word's last lookup in the language, by the word looked up. */
+export function allEncounters(language: string): Record<string, Encounter> {
+  const words = stored()[language] ?? {};
+  return Object.fromEntries(Object.entries(words).filter((e): e is [string, Encounter] => isEncounter(e[1])));
+}
+
 /** Remember this lookup as the word's last one; the oldest words beyond 1,000 are dropped. */
 export function recordEncounter(language: string, word: string, encounter: Encounter): void {
   const all = stored();

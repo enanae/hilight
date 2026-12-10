@@ -93,7 +93,7 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
           <LevelMark level={row.level}>{row.text}</LevelMark>
         </h3>
         <p class="vt-word-def">
-          <PhraseDefinitionLine row={row} plain />
+          <PhraseDefinitionLine row={row} plain editable />
         </p>
       </div>
     </div>

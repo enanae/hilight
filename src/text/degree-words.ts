@@ -47,6 +47,25 @@ const BEFORE_NOUN: Record<string, ReadonlySet<string>> = {
   pt: new Set(['grande', 'bom', 'boa', 'mau', 'má', 'pequeno', 'pequena', 'novo', 'nova', 'velho', 'velha', 'primeiro', 'primeira', 'outro', 'outra', 'mesmo', 'mesma']),
 };
 
+/**
+ * Articles that are also pronouns before a verb (see ARTICLES): the word after one is a noun unless it can be a verb
+ * ("los pedidos", the orders; "los pidió", he asked for them). The caller knows whether the word can be one.
+ */
+const ARTICLES_OR_PRONOUNS: Record<string, ReadonlySet<string>> = {
+  es: new Set(['la', 'las', 'los', 'al', 'del']),
+  fr: new Set(['le', 'la', 'les']),
+  it: new Set(['lo', 'la', 'le', 'gli']),
+  pt: new Set(['o', 'a', 'os', 'as']),
+  nl: new Set(['het']),
+};
+
+/** Whether the word right before (the sentence's text before the word) is an article that may also be a pronoun. */
+export function afterArticleOrPronoun(before: string, lang: string): boolean {
+  if (!/\p{L}\s+$/u.test(before)) return false;
+  const last = before.toLowerCase().match(/\p{L}+/gu)?.at(-1);
+  return last !== undefined && (ARTICLES_OR_PRONOUNS[lang.split('-')[0] ?? '']?.has(last) ?? false);
+}
+
 /** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_ARTICLE = 'noun';
 

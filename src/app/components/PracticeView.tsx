@@ -58,6 +58,7 @@ import { stripOf } from '../chapter-strip';
 import { StartChoice, type Source } from './practice/StartChoice';
 import { GivenAnswerContext, PhraseCard, WordCard, type GivenAnswer } from './practice/StepCard';
 import { DefinitionsSheet, type DefinitionPicked } from './practice/DefinitionsSheet';
+import { PhraseDefinitionSheet } from './practice/PhraseDefinitionSheet';
 import { NothingSaved } from './practice/NothingSaved';
 import { definitionOf, definitionText } from '../../phrases/definition';
 
@@ -962,6 +963,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         </PreviousCardAction.Provider>
       </div>
       <DefinitionsSheet />
+      <PhraseDefinitionSheet />
     </PracticeFrame>
   );
 }

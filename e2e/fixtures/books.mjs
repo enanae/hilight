@@ -558,6 +558,10 @@ export function writeBooks(dir) {
     // A form of two dictionary forms: baja is the adjective bajo here, and a form of bajar elsewhere (Ane, 10 Dec).
     // A plural noun whose page names a rare adjective first (Ane, 10 Dec: "las rocas" read as roco, "old").
     spanishRocas: oneChapterBook('es', 'Capítulo uno', '¿Por qué el mar chocaría con tanta fuerza contra las rocas? Nadie lo sabía.'),
+    // A plural noun that is also a verb's participle (Ane, 10 Dec: "los pedidos" practised as pedir).
+    spanishPedidos: oneChapterBook('es', 'Capítulo uno', 'No pensó más que en los pedidos de taladros. Luego se fue a casa.'),
+    // A common noun with a capital inside a title (Ane, 10 Dec: "Terrenos de Hogwarts" showed only "a name?").
+    spanishTerrenos: oneChapterBook('es', 'Capítulo uno', 'Soy Rubeus Hagrid, Guardián de las Llaves y Terrenos de Hogwarts. Me alegro de verte.'),
     spanishBaja: oneChapterBook('es', 'Capítulo uno', 'Una voz baja y sibilante decía algo. Quería bajar del tren.'),
     // A word read inside a fixed expression (Ane, 10 Dec: "través" alone is "bend, turn").
     spanishTraves: oneChapterBook('es', 'Capítulo uno', 'Lo sé, murmuró Harry a través del vidrio. La serpiente lo miraba.'),

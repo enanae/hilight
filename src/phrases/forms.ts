@@ -261,6 +261,11 @@ export function createFormStore({
     let current = word;
     const seen = [word];
     for (let step = 0; step < MAX_STEPS; step++) {
+      // A spelling the reader reads as a dictionary form is read as that word itself, not walked on to the word that
+      // form usually is: "los pedidos" marked as the noun pedido, "order", keeps its level on pedido, though the
+      // spelling pedido alone is usually the verb pedir's participle (Ane, 10 Dec 2026).
+      const read = readAsOf(language).get(current);
+      if (read !== undefined) return read;
       const next = choose(language, current);
       if (next === current || seen.includes(next)) break;
       seen.push(next);

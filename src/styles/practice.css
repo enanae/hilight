@@ -1196,6 +1196,15 @@
 .practice-sheet-close {
   width: 100%;
 }
+/* A phrase's definition in its sheet (PhraseDefinitionSheet.tsx): the one in use, then Write your own. */
+.practice-phrase-definition {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.practice-sheet-box {
+  width: 100%;
+}
 .practice-sheet-note textarea {
   width: 100%;
   box-sizing: border-box;
