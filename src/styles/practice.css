@@ -1015,7 +1015,8 @@
   font-size: var(--text-base);
 }
 
-/* "Move all 3 up a level" (R21 D): a small soft button under the words offered a new level, its arrow before the words. */
+/* "Move all 3 up a level" (R21 D): a small soft button above the words offered a new level (Ane, 10 Dec), its arrow
+   before the words. */
 .practice-end > .practice-move-all {
   align-self: flex-start;
   gap: var(--space-2);
