@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/app/sense-fit';
-import { entryFittingSentence, splitAtWord } from '../src/app/sentence-help';
+import { clauseAround, entryFittingSentence, splitAtWord, translationsFrom } from '../src/app/sentence-help';
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 import { koreanForms } from '../src/dictionary/korean-particles';
@@ -118,5 +118,50 @@ describe('when the word turned into no word of its own', () => {
     const zai = senses(['', 'to exist'], ['', 'to be alive'], ['', '(used before a verb to indicate an action in progress)']);
     expect(fittingSense(zai, { whole: 'What are you doing?', own: [], to: 'en' })).toBe(2);
     expect(fittingSense(senses(['Noun', 'house'], ['Noun', 'home']), { whole: 'What are you doing?', own: [], to: 'en' })).toBe(-1);
+  });
+});
+
+describe('readings that guard against the translation engine slipping (10 Dec 2026)', () => {
+  // Answers recorded from Mozilla's Bergamot esen model, 10 Dec 2026.
+  const pasar = senses(['Verb', 'to pass, to hand, to slip'], ['Verb', 'to happen'], ['Verb', 'to spend (time)']);
+  const ya = senses(['Adverb', 'already'], ['Conjunction', 'first (something) then (something else)']);
+
+  it('reads the word in its clause first: "Ni que iba a pasar las próximas semanas…" is "spend", though the sentence came back "happen"', () => {
+    const whole = 'Not that it was going to happen the next few weeks punctured and pinched by his cousin Dudley.';
+    expect(fittingSense(pasar, { whole, own: ['happen'], to: 'en' })).toBe(1);
+    expect(fittingSense(pasar, { whole, own: ['happen'], clause: ['spend'], to: 'en' })).toBe(2);
+  });
+
+  it('lets a clause that only gained a subject or helping verb say nothing ("passait sur la route": "was on")', () => {
+    const passer = senses(['Verb', 'to pass; to go past'], ['Verb', 'to be allowed, accepted']);
+    expect(fittingSense(passer, { whole: 'A man passed on the road.', own: ['passed'], clause: ['was', 'on'], to: 'en' })).toBe(0);
+  });
+
+  it('checks an empty mark against the translation without the word: ya in "¿ya conocías a Quirrell?" is "already"', () => {
+    const parts = { whole: '“Oh, you already knew Quirrell, then?”', to: 'en', without: '“Oh, you know Quirrell, then?”' };
+    const read = translationsFrom({ ...parts, word: { words: [], sentence: parts.whole } });
+    expect(read.own).toEqual(['already', 'knew']);
+    expect(fittingSense(ya, read)).toBe(0);
+  });
+
+  it('keeps a grammar word a grammar word when what it adds fits none of its senses (的 in 美味的野草)', () => {
+    const de = senses(['Adjective', 'bright; clear'], ['Particle', 'possessive particle']);
+    const whole = 'looking for delicious weeds to eat';
+    const read = translationsFrom({ whole, to: 'en', without: 'looking for tasty weeds to eat', word: { words: [], sentence: whole } });
+    expect(read.own).toEqual(['delicious']);
+    expect(fittingSense(de, read)).toBe(1);
+  });
+
+  it('takes the empty mark as it is when the translation without the word adds nothing', () => {
+    const whole = 'looking for delicious weeds to eat';
+    const read = translationsFrom({ whole, to: 'en', without: whole, word: { words: [], sentence: whole } });
+    expect(read).toEqual({ whole, own: [], to: 'en' });
+  });
+
+  it('cuts the word\'s clause at the punctuation around it, only when it has words enough', () => {
+    const around = splitAtWord('Hagrid se secó las lágrimas, se subió a la moto y le dio una patada.', 'es', (key) => key === 'moto')!;
+    expect(clauseAround(around, 'es')).toEqual({ before: 'se subió a la ', after: ' y le dio una patada' });
+    expect(clauseAround(splitAtWord('Elle fut placée, et tint ferme.', 'fr', (key) => key === 'tint')!, 'fr')).toBeNull();
+    expect(clauseAround(splitAtWord('Ella sabe que pagó su pasaje', 'es', (key) => key === 'pagó')!, 'es')).toBeNull();
   });
 });

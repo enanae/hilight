@@ -255,6 +255,9 @@ describe('wiktionary parsing', () => {
     // An inflection listed first still makes the word that one's form ("era": ser before the noun era).
     const era = { es: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('first/third-person singular imperfect indicative', 'ser') }] }, { partOfSpeech: 'Noun', definitions: [{ definition: 'era, age' }] }] };
     expect(parseWiktionary(era, 'es', 'era')?.lemma).toBe('ser');
+    // A pointer that gives the meaning keeps its place among the entry's meanings: moto is "motorcycle", then "milestone" (10 Dec).
+    const moto = { es: [{ partOfSpeech: 'Noun', definitions: [{ definition: `${formOf('clipping of', 'motocicleta')}; motorcycle` }, { definition: 'milestone' }] }] };
+    expect(parseWiktionary(moto, 'es', 'moto')?.definitions.filter((d) => !d.formOf).map((d) => d.text)).toEqual(['motorcycle', 'milestone']);
     // A word with nothing but a pointer is still that word's other spelling (いる: 居る).
     const iru = { ja: [{ partOfSpeech: 'Verb', definitions: [{ definition: formOf('alternative spelling of', '居る') }] }] };
     expect(entryFrom(sectionsFor(iru, 'ja'), 'いる', undefined, 'ja')?.lemma).toBe('居る');
