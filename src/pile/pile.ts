@@ -73,6 +73,8 @@ interface Family {
   shown: string;
   counts: Around;
   looked: number;
+  /** Where in the book any of its forms is first met: its place among the book's words in reading order. */
+  first: number;
 }
 
 /**
@@ -83,6 +85,7 @@ interface Family {
 function familiesOf(facts: PileFacts, open: (word: string) => boolean): Map<string, Family> {
   const familyOf = facts.family ?? ((word: string) => word);
   const members = new Map<string, string[]>();
+  const place = new Map([...facts.counts.keys()].map((word, i) => [word, i]));
   for (const word of facts.counts.keys()) {
     const key = familyOf(word);
     const known = members.get(key);
@@ -101,7 +104,7 @@ function familiesOf(facts: PileFacts, open: (word: string) => boolean): Map<stri
       counts.ahead += c.ahead;
       counts.soon += c.soon;
     }
-    families.set(shown, { shown, counts, looked: Math.max(...words.map((w) => facts.looked(w))) });
+    families.set(shown, { shown, counts, looked: Math.max(...words.map((w) => facts.looked(w))), first: Math.min(...words.map((w) => place.get(w)!)) });
   }
   return families;
 }
@@ -123,6 +126,10 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
   const unknown = (word: string) => open(word) && facts.level(word) === UNKNOWN;
   const all = [...families.keys()];
   const used = (w: string) => counts(w).met + counts(w).ahead;
+  // Ties go to the word used most in the whole book, then to the one met first (Ane, 10 Dec: "there is hardly any time
+  // we want to sort the cards by a-z"); the alphabet decides only between words that are the same on both.
+  const firstAt = (w: string) => families.get(w)?.first ?? Infinity;
+  const byBook = (a: string, b: string) => used(b) - used(a) || firstAt(a) - firstAt(b) || byWord(a, b);
   /** Words named one by one (tapped, marked at once): each dictionary form once, where it first comes. */
   const oncePerForm = (words: readonly string[]) => {
     const familyOf = facts.family ?? ((word: string) => word);
@@ -135,28 +142,28 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
     case 'before':
       // Most used first, round after round, until the reader stops (Ane, 7 Dec: the next page's words in reading order,
       // once the 20 most used were sorted, read as rare words under "Most common"). The next page has its own source.
-      return all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b)).map(candidate);
+      return all.filter(unknown).sort(byBook).map(candidate);
     case 'came-back':
       return all
         // One sitting's words (SP10) were all met in it: each counts, however few times, and its lookups come first.
         .filter((w) => unknown(w) && counts(w).met >= (facts.only ? 1 : CAME_BACK_MIN))
-        .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byWord(a, b))
+        .sort((a, b) => (facts.only ? looked(b) - looked(a) : 0) || counts(b).met - counts(a).met || byBook(a, b))
         .map(candidate);
     case 'looked-up':
       return all
         .filter((w) => unknown(w) && looked(w) >= LOOKED_UP_MIN)
-        .sort((a, b) => looked(b) - looked(a) || counts(b).met - counts(a).met || byWord(a, b))
+        .sort((a, b) => looked(b) - looked(a) || counts(b).met - counts(a).met || byBook(a, b))
         .map(candidate);
     case 'coming-up':
       return all
         .filter((w) => unknown(w) && counts(w).soon > 0)
-        .sort((a, b) => counts(b).soon - counts(a).soon || byWord(a, b))
+        .sort((a, b) => counts(b).soon - counts(a).soon || byBook(a, b))
         .map(candidate);
     case 'marked': {
       // Most met first, as Came back most: the words that matter most to check.
       return oncePerForm([...new Set(facts.marked)])
         .filter((w) => open(w) && facts.level(w) === KNOWN && !facts.sorted?.has(w))
-        .sort((a, b) => counts(b).met - counts(a).met)
+        .sort((a, b) => counts(b).met - counts(a).met || byBook(a, b))
         .map(candidate);
     }
   }

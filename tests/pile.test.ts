@@ -277,3 +277,16 @@ describe('Not a word and how a word is written', () => {
     expect(writtenAs('casa', ['Casa grande.'])).toBeUndefined();
   });
 });
+
+describe('ties in Sort go by the book, not the alphabet (Ane, 10 Dec)', () => {
+  it('the next pages: equal there, the word used most in the book first, then the one met first', () => {
+    const counts = new Map([
+      ['zorro', { met: 0, ahead: 1, soon: 1 }],
+      ['abeja', { met: 0, ahead: 1, soon: 1 }],
+      ['mesa', { met: 2, ahead: 4, soon: 1 }],
+    ]);
+    const facts = { counts, looked: () => 0, level: (): Level => UNKNOWN, outside: () => false, marked: [] };
+    expect(wordsOf('coming-up', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
+    expect(wordsOf('before', facts).map((c) => c.word)).toEqual(['mesa', 'zorro', 'abeja']);
+  });
+});
