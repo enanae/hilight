@@ -6,9 +6,11 @@
  * No count of the words waiting is shown anywhere (D6): only "Only 4 words fit this choice" when fewer fit.
  */
 import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { SESSION_SIZES } from '../../../practice/settings';
 import { roundSize, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
-import { sortOnlyNote, sortSitting, sortSize } from '../../sort';
+import { readAhead, sortOnlyNote, sortSitting, sortSize } from '../../sort';
+import { reader } from '../../actions';
 import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';
@@ -26,7 +28,8 @@ interface Props {
   onChoose(source: SourceId): void;
   draft: Sort | null;
   onCarryOn(): void;
-  onBegin(words: Candidate[]): void;
+  /** Start a round; the promise ends once it has started or failed to. */
+  onBegin(words: Candidate[]): Promise<void> | undefined;
   onBack(): void;
 }
 
@@ -36,6 +39,15 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
   // A round of "Before you read" is 20 words whatever the choice, which it leaves as it is (SF2).
   const size = roundSize(source?.id ?? 'came-back', sortSize.value);
   const take = source ? Math.min(size, source.words.length) : 0;
+  // The round offered is read while the reader looks at this screen, so that the press shows its first card at once.
+  useEffect(() => {
+    const book = reader.book.peek();
+    if (!book || !source || source.id === 'tapped') return;
+    const timer = setTimeout(() => readAhead(book, language.peek(), source.words.slice(0, size)), 0);
+    return () => clearTimeout(timer);
+  }, [source?.id, source?.words, size]);
+  // Pressed, the button keeps its pressed look until the first card shows (a long book takes a moment).
+  const [starting, setStarting] = useState(false);
   return (
     <>
       <div class="sort-body sort-start">
@@ -109,7 +121,12 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             class={`${draft ? 'btn-secondary' : 'btn-primary'} sort-wide sort-begin`}
             data-key="Enter"
             aria-keyshortcuts="Enter"
-            onClick={() => onBegin(source.words.slice(0, size))}
+            aria-busy={starting ? 'true' : undefined}
+            onClick={() => {
+              if (starting) return;
+              setStarting(true);
+              void Promise.resolve(onBegin(source.words.slice(0, size))).finally(() => setStarting(false));
+            }}
           >
             {take === 1 ? 'Sort 1 word' : `Sort ${take} words`}
             <Key>Enter</Key>

@@ -260,6 +260,40 @@ export function cardHeading(lang: string, word: string): string | undefined {
   return form !== word ? form : undefined;
 }
 
+/**
+ * The items of a round read ahead, while the start screen is shown (surprise probe, 10 Dec): reading the whole book
+ * for each word's sentences took 2 to 4 s on a slowed phone, with nothing on screen changing after "Sort 6 words" was
+ * pressed. The start screen asks for the round it offers (readAhead); the press takes it (itemsSoon), read by then or
+ * on its way. Only the last round asked for is kept, and only for its book, language and words.
+ */
+let ahead: { key: string; items: Promise<SortItem[]> } | null = null;
+
+const aheadKey = (book: Book, lang: string, words: readonly Candidate[]) => `${bookIdOf(book)}\n${lang}\n${words.map((w) => w.word).join('\n')}`;
+
+/** Start reading a round's items now, for a press to come. */
+export function readAhead(book: Book, lang: string, words: readonly Candidate[]): void {
+  if (words.length === 0) return;
+  const key = aheadKey(book, lang, words);
+  if (ahead?.key === key) return;
+  const items = itemsFor(book, lang, words);
+  // A read that fails is read again on the press.
+  items.catch(() => {
+    if (ahead?.items === items) ahead = null;
+  });
+  ahead = { key, items };
+}
+
+/** A round's items: the ones read ahead for exactly these words, else read now. Taken once. */
+export function itemsSoon(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
+  const key = aheadKey(book, lang, words);
+  if (ahead?.key === key) {
+    const { items } = ahead;
+    ahead = null;
+    return items;
+  }
+  return itemsFor(book, lang, words);
+}
+
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
 export async function itemsFor(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
   const wanted = new Set(words.map((w) => w.word));

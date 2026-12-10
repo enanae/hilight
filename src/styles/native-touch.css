@@ -31,6 +31,12 @@
 :where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):active {
   --hover-wash: var(--surface-hover-strong);
 }
+/* A button whose press starts something slow keeps its pressed look until what it started shows (aria-busy), so the
+   press is seen at once even when the next screen takes a moment (Sort's start, surprise probe, 10 Dec). */
+:where(button, [role='button'])[aria-busy='true'] {
+  --hover-wash: var(--surface-hover-strong);
+  transition-duration: 0s;
+}
 /* The press itself never fades in, whatever a control's own transition says (a secondary button's tint took 0.15 s to
    show, so a quick tap showed nothing). At a class's weight and a little more, so that it wins over those. */
 :is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):active {
