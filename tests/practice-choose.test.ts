@@ -1,6 +1,7 @@
 // Choose's options (stories CH3 and CH4): words in the same form as the answer, fair beside it and each other.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
+import { classKey, namesNoWord, nearlySame, ofClass } from '../src/practice/word-class';
 import { choosesIn, formOptions, lookAlike, pickFair, unchangingOptions, type ChooseSources, type FormTables } from '../src/practice/choose';
 
 let table: ParadigmTable;
@@ -105,6 +106,42 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
       return lemmas.length === 1 ? lemmas[0]! : printed;
     },
     gendered,
+  });
+
+  describe('only words of the answer\'s own kind (Ane, 10 Dec: "diez" beside "andar" and "poder")', () => {
+    const classes: Record<string, string> = { diez: 'Numeral', tres: 'Numeral', cinco: 'Numeral', andar: 'Verb', poder: 'Verb', mesa: 'Noun', silla: 'Noun', cama: 'Noun' };
+    const classed = (own: string[], book: string[] = []): ChooseSources => ({ ...sources(own, book), classOf: (w) => classes[w] ?? null });
+    const spanish = () => ({ ...tablesOf(read('es'), true), infinitiveNouns: true });
+
+    it('never takes a verb\'s or a numeral\'s noun table for a noun', () => {
+      // diez, andar and poder all have a masculine noun\'s table ("un diez", "el andar", "el poder").
+      expect(formOptions('diez', 'diez', spanish(), classed(['andar', 'poder']), 'x')).toBeNull();
+    });
+
+    it('offers a numeral beside numerals, as they are printed', () => {
+      expect(unchangingOptions('diez', 'es', classed(['andar', 'tres', 'poder', 'cinco']), 'x', (w) => classes[w] ?? null)?.sort()).toEqual(['cinco', 'tres']);
+    });
+
+    it('leaves out an infinitive whose class is not known, where infinitives double as nouns', () => {
+      const unknown = { ...sources(['andar', 'poder', 'silla', 'cama']), classOf: (w: string) => (w === 'mesa' ? 'Noun' : null) };
+      expect(formOptions('mesa', 'mesa', spanish(), unknown, 'x', 'noun')?.sort()).toEqual(['cama', 'silla']);
+    });
+
+    it('never offers a definition nearly the same as the answer, or a letter\'s name (Ane, 10 Dec: oír)', () => {
+      expect(nearlySame('to hear', 'I heard it')).toBe(true);
+      expect(nearlySame('cupboard', 'small cupboard')).toBe(true);
+      expect(nearlySame('a large house', 'a large dog')).toBe(false);
+      expect(nearlySame('to hear', 'to have')).toBe(false);
+      expect(namesNoWord('The name of the Latin script letter D/d.')).toBe(true);
+      expect(namesNoWord('to write a letter')).toBe(false);
+      const options = [{ text: 'I heard it', wordClass: 'verb' }, { text: 'The name of the Latin script letter D/d.', wordClass: 'verb' }, { text: 'to run', wordClass: 'verb' }];
+      expect(ofClass('verb', options, 'to hear')).toEqual(['to run']);
+    });
+
+    it('names a class the same way whatever the dictionary calls it', () => {
+      expect([classKey('Verb'), classKey('num'), classKey('Numeral'), classKey('Proper noun'), classKey('Adverb'), classKey('Past participle')]).toEqual(['verb', 'numeral', 'numeral', 'proper noun', 'adverb', 'adjective']);
+      expect(ofClass('noun', [{ text: 'cupboard', wordClass: 'noun' }, { text: 'I know that', wordClass: 'interjection' }, { text: 'maybe, perhaps', wordClass: 'adverb' }, { text: 'table', wordClass: null }])).toEqual(['cupboard']);
+    });
   });
 
   it('puts French verbs saved as printed into the answer\'s form', () => {

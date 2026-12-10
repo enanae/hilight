@@ -814,14 +814,19 @@ describe('phrases in practice (P9)', () => {
 
   it('come in turn with the words, labelled Phrase, as bars among the dots; answers go to their own records', async () => {
     await save(['casa', 'perro', 'gato']);
+    // Two more phrases with translations at a level not practised now: a phrase's wrong choices are other phrases'.
+    await phraseStore.put({ ...phrase(['a', 'menudo'], 'often', '2026-10-01T00:00:00Z'), level: 2 as const });
+    await phraseStore.put({ ...phrase(['sin', 'embargo'], 'however', '2026-10-02T00:00:00Z'), level: 2 as const });
     await open();
     await start();
-    expect(dots()).toEqual(['now:0', 'ahead phrase:0', 'ahead:0', 'ahead phrase:1', 'ahead:0']);
+    // With three other phrases saved, the one with no definition is picked from its gap at Recognise too (R21 D).
+    expect(dots()).toEqual(['now:0', 'ahead phrase:0', 'ahead:0', 'ahead phrase:0', 'ahead:0']);
     await answer(true);
     expect(cardText()).toContain('Phrase');
     expect(cardText()).toContain('no mostraba señales');
-    // Recognise among the translations and the words' meanings.
+    // Recognise among the other phrases' translations, never a word's meaning (Ane, 10 Dec: one kind beside another).
     expect(choices()).toContain('showed no signs');
+    expect(choices().filter((c) => c !== 'showed no signs').every((c) => ['often', 'however'].includes(c))).toBe(true);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /showed no signs/ })));
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
     expect(records('es', PHRASE_PRACTICE_KEY)['no mostraba señales']).toMatchObject({ box: 1, step: 1 });
