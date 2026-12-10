@@ -11,6 +11,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
+import { levelHere } from '../../context-word';
 import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
 import { TAB_ICONS, TabFace, tabKeyTarget } from '../PlaceTabs';
@@ -35,7 +36,7 @@ export function hasForms(lang: string): boolean {
 export function PanelControls({ word, marks, noLevel = null, firstTab, low = false, page = null, onBackToBook, step }: { word: string; marks: boolean; noLevel?: string | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  const level = vocabulary.level(language.value, word);
+  const level = levelHere(language.value, word);
   const pageTabs = page ? pageTabsOf(page, firstTab, hasForms(language.value)) : null;
   return (
     <PanelBand

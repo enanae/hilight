@@ -14,6 +14,7 @@ import { signal } from '@preact/signals';
 import { defaultStorage, filesFor, loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
 import { formTable, setFormTable, settleFormTable } from '../forms/registry';
 import { joinTables, parseFormTableInSlices, primary } from '../forms/table';
+import { loadUsualForms, withUsualFirst } from '../forms/usual';
 import { readStored, writeStored } from '../storage';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
@@ -106,7 +107,7 @@ async function loadFormTable(language: string): Promise<void> {
       setLoad(language, null);
       return;
     }
-    const table = joinTables(parts);
+    const table = withUsualFirst(joinTables(parts), await loadUsualForms(language));
     formTableTimes[language] = performance.now() - started;
     try {
       performance.measure(`hilight forms ${language}`, { start: started });

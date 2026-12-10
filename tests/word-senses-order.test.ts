@@ -71,4 +71,34 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     };
     expect(wordSenses(kus)[0]?.text).toBe('bird, fowl');
   });
+
+  describe('with the word its level follows (Ane, 10 Dec: the colour and the definition are about one word)', () => {
+    const vino: DictionaryEntry = {
+      word: 'vino',
+      phonetic: '',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to come' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'wine' },
+        { partOfSpeech: 'Verb', text: 'third-person singular preterite indicative of venir', formOf: true, lemma: 'venir' },
+      ],
+    };
+    const van: DictionaryEntry = {
+      word: 'van',
+      phonetic: '',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to go' }],
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'van (vehicle)' },
+        { partOfSpeech: 'Verb', text: 'third-person plural present indicative of ir', formOf: true, lemma: 'ir' },
+      ],
+    };
+
+    it('puts the followed dictionary form\'s meanings first, though the dictionary lists the word\'s own first', () => {
+      expect(wordSenses(van, undefined, [], 'ir').map((s) => s.text)).toEqual(['to go', 'van (vehicle)']);
+      expect(wordSenses(vino, undefined, [], 'venir').map((s) => s.text)).toEqual(['to come', 'wine']);
+    });
+
+    it("keeps the word's own meanings first when its level is its own", () => {
+      expect(wordSenses(vino, undefined, [], 'vino').map((s) => s.text)).toEqual(['wine', 'to come']);
+    });
+  });
 });

@@ -1380,7 +1380,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
-    const word = span.dataset.word;
+    // The word the panel chose for it here, while it is in focus (src/app/context-word.ts), else its own.
+    const word = span.dataset.follows ?? span.dataset.word;
     if (!word) return;
     // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
     if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
