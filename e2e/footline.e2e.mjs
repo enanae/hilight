@@ -41,7 +41,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Start page']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Home']);
   const open = await layout(page);
   const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
   assert.ok(desk.bottom <= foot && foot - desk.bottom < 12 && desk.top >= 0, `the menu rises from just above the footline (${JSON.stringify(desk)}, footline at ${foot})`);
@@ -144,7 +144,7 @@ export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
   };
   await openShelf();
   const first = await tiles();
-  assert.equal(first[0], 'Start page', `the way home first (R21 D) (${JSON.stringify(first)})`);
+  assert.equal(first[0], 'Home', `the way home first (R21 D) (${JSON.stringify(first)})`);
   assert.equal(first[2], 'Cuentos de Global Storybooks', `the starter book beside the one book (${JSON.stringify(first)})`);
   await page.clickButton('Cuentos de Global Storybooks', { within: '#shelf', partial: true });
   await page.waitFor(() => /Cuentos de Global Storybooks/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });

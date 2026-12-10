@@ -102,7 +102,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
                 <span class="shelf-open-epub shelf-home-mark">
                   <HiMark />
                 </span>
-                <small class="shelf-tile-text">Start page</small>
+                <small class="shelf-tile-text">Home</small>
               </button>
             </li>
             {inShelfOrder(shelf.value).map((book) => (

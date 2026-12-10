@@ -53,10 +53,10 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
       : { name: 'A marked word', demo: 'tap', text: <>Tap it for its definition. Long-press it and slide up for your levels, or slide along the line for a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
   return [
-    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. Start page, at the start of that list, takes you to the start page.` },
+    { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the book's name. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
     word,
     { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in and how many pages are left in it (Settings can show another number here). If you turn it on in Settings, under Reading, then Text, it also shows how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort words. Each of them has a Close button at the bottom. Start page, at the top, takes you to the start page, and this book keeps its place. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, History, Backup, Contents, Text, Settings, Help and Sort words. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and this book keeps its place. History keeps a log of each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }
 

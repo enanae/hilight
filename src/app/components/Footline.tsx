@@ -70,7 +70,7 @@ const GROUPS: Place[][] = [
     { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
     { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
-    { icon: 'hi', name: 'Start page', title: 'Go to the start page; this book keeps its place', run: () => closeBook(), key: 'H' },
+    { icon: 'hi', name: 'Home', title: 'Go to Home; this book keeps its place', run: () => closeBook(), key: 'H' },
   ],
 ];
 

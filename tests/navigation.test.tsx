@@ -161,7 +161,7 @@ describe('the desk (R3)', () => {
     expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Start page']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Sort words', 'Text', 'Contents', 'History', 'Backups', 'Settings', 'Help', 'Home']);
     expect(document.querySelectorAll('#desk .tools-menu-gap').length).toBe(2);
     expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
@@ -195,7 +195,7 @@ describe('the way home (R21 D)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
-    const home = screen.getByRole('button', { name: 'Start page' });
+    const home = screen.getByRole('button', { name: 'Home' });
     expect(home.querySelector('.hi-mark')?.getAttribute('data-mark')).toBe('Hi');
     expect(home.getAttribute('aria-keyshortcuts')).toBe('H');
     vi.mocked(actions.closeBook).mockClear();
@@ -211,12 +211,12 @@ describe('the shelf (DD7)', () => {
     render(<RunningHead onOpenBook={openFile} />);
     fireEvent.click(screen.getByRole('button', { name: /T/ }));
     const tiles = [...document.querySelectorAll('#shelf .shelf-tile')].map((tile) => tile.textContent);
-    expect(tiles[0]).toBe('Start page');
+    expect(tiles[0]).toBe('Home');
     expect(tiles.at(-1)).toBe('Open an epub');
     expect(tiles).not.toContain('More books');
     // The same Hi mark as the menu's Start page row.
     expect(document.querySelector('#shelf .shelf-tile .hi-mark')?.getAttribute('data-mark')).toBe('Hi');
-    fireEvent.click(screen.getByRole('button', { name: 'Start page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     expect(actions.closeBook).toHaveBeenCalled();
     expect(document.querySelector('#shelf')?.hasAttribute('hidden')).toBe(true);
   });

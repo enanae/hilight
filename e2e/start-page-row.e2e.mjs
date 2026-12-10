@@ -1,5 +1,5 @@
 /**
- * R21 D (M4): the way home. The reader's ⋯ menu ends, at its far end, with a "Start page" row wearing the Hi mark,
+ * R21 D (M4): the way home. The reader's ⋯ menu ends, at its far end, with a "Home" row wearing the Hi mark,
  * and the shelf under the book's name starts with a Start page tile with the same mark; on a computer, H. Each goes to
  * the start page, and the book keeps its place.
  */
@@ -19,9 +19,9 @@ export async function theMenuAndTheShelfLeadToTheStartPage(ctx) {
     const top = Math.min(...places.map((p) => p.getBoundingClientRect().top));
     return { name: home.textContent, mark: home.querySelector('.hi-mark')?.getAttribute('data-mark'), atTop: home.getBoundingClientRect().top === top };
   });
-  assert.deepEqual(row, { name: 'Start page', mark: 'Hi', atTop: true }, 'Start page with the Hi mark heads the far group');
+  assert.deepEqual(row, { name: 'Home', mark: 'Hi', atTop: true }, 'Start page with the Hi mark heads the far group');
   await shot(page, 'menu-start-page');
-  await page.clickButton('Start page', { within: '#desk' });
+  await page.clickButton('Home', { within: '#desk' });
   await atStart(page);
 
   // The shelf's first tile: the same mark and name.
@@ -34,7 +34,7 @@ export async function theMenuAndTheShelfLeadToTheStartPage(ctx) {
     const first = document.querySelector('#shelf .shelf-tile');
     return { name: first.textContent, mark: first.querySelector('.hi-mark')?.getAttribute('data-mark') };
   });
-  assert.deepEqual(tile, { name: 'Start page', mark: 'Hi' }, 'the shelf starts with Start page');
+  assert.deepEqual(tile, { name: 'Home', mark: 'Hi' }, 'the shelf starts with Start page');
   await shot(page, 'shelf-start-page');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#shelf[hidden]'), { message: 'the shelf folded' });
