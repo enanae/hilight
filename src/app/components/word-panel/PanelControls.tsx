@@ -4,7 +4,7 @@
  * buttons, and the four tabs. A name or a grammar word has no level: its
  * level row keeps its room, empty, so that nothing under the thumb moves.
  */
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -219,17 +219,7 @@ export function PanelNav({ onBackToBook, ignore, step: own }: { onBackToBook?: (
       )}
     </button>
   );
-  const next = (
-    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
-      {keys && (
-        <kbd class="key-chip panel-nav-key" aria-hidden="true">
-          N
-        </kbd>
-      )}
-      {vertical ? <StepWord dir={1} /> : <span class="panel-nav-next-label" aria-hidden="true">Next word</span>}
-      <Icon name={vertical ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
-    </button>
-  );
+  const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
   // The page a low word panel grew into (WP7, WP9) has Back to the book in Close's place: it shrinks back to the low
   // panel on the same word, and the thumb finds it without moving. Since the ergonomics round (9 Dec) the page keeps
   // ‹ and Next word above it too, so that the levels and that bottom button stand where they do in the low panel.
@@ -253,6 +243,31 @@ export function PanelNav({ onBackToBook, ignore, step: own }: { onBackToBook?: (
       {ignore && <IgnoreButton ignore={ignore} keys={false} disabled={ignore.disabled} class="panel-nav-ignore" />}
       {close}
     </div>
+  );
+}
+
+/**
+ * Next word, as the word panel draws it: on a phone's sheet a wide button named "Next word" with its arrow, in the
+ * middle of its row (.panel-nav-words); on a laptop's card the › arrow with its key, N. Give levels in Sort uses the
+ * same button for its next word (Ane, 10 Dec: "same as in the word panel"). `reaches`: in vertical text, the word it
+ * goes to, in place of the name, with the arrow pointing down; `dataKey`: the key a screen's own key handler presses it
+ * for.
+ */
+export function NextWordButton({ onNext, keys, rtl = false, reaches, dataKey }: { onNext(): void; keys: boolean; rtl?: boolean; reaches?: JSX.Element | undefined; dataKey?: string }) {
+  return (
+    <button type="button" class="hl-popup-move panel-nav-arrow panel-nav-next" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" data-key={dataKey} onClick={onNext}>
+      {keys && (
+        <kbd class="key-chip panel-nav-key" aria-hidden="true">
+          N
+        </kbd>
+      )}
+      {reaches ?? (
+        <span class="panel-nav-next-label" aria-hidden="true">
+          Next word
+        </span>
+      )}
+      <Icon name={reaches ? 'chevron-down' : rtl ? 'chevron-left' : 'chevron-right'} size={20} />
+    </button>
   );
 }
 

@@ -1,0 +1,97 @@
+/**
+ * What kind of word a definition belongs to, as Practice's wrong options need it (Ane, 10 Dec: Choose offered "andar"
+ * and "poder" beside the numeral "diez", and Recognise offered "I know that" and "maybe, perhaps" beside the noun
+ * "alacena"). Every wrong option, at Recognise and at Choose, is of the answer's own kind: one rule for both steps.
+ *
+ * Pure.
+ */
+import type { Definition, DictionaryEntry } from '../types';
+
+/** A class shared by every dictionary's way of naming it: "verb", "noun", "numeral"…; a phrase's translation is "phrase". */
+export type WordClass = string;
+
+/** The kind of a phrase's translation: only another phrase's stands beside it. */
+export const PHRASE_CLASS: WordClass = 'phrase';
+
+const SAME: readonly (readonly [test: RegExp, key: WordClass])[] = [
+  [/proper/u, 'proper noun'],
+  [/adverb/u, 'adverb'],
+  [/participle/u, 'adjective'],
+  [/verb/u, 'verb'],
+  [/pronoun/u, 'pronoun'],
+  [/noun/u, 'noun'],
+  [/adjective/u, 'adjective'],
+  [/num(eral|ber)?\b|cardinal|ordinal/u, 'numeral'],
+  [/prep|postp/u, 'preposition'],
+  [/conj/u, 'conjunction'],
+  [/interj|intj/u, 'interjection'],
+  [/det|article/u, 'determiner'],
+];
+
+/** The class a dictionary's word-class label names ("Verb", "Proper noun", "num"); null when it names none. */
+export function classKey(label: string | null | undefined): WordClass | null {
+  const name = (label ?? '').trim().toLowerCase();
+  if (!name) return null;
+  return SAME.find(([test]) => test.test(name))?.[1] ?? name;
+}
+
+/** The sense a card shows from an entry (as shortMeaning picks it): its own first, else its dictionary form's. */
+export function shownSense(entry: DictionaryEntry): Definition | null {
+  return entry.definitions.find((d) => !d.formOf) ?? entry.lemmaDefinitions?.find((d) => !d.formOf) ?? null;
+}
+
+/** The class of the sense a card shows from an entry; null when the dictionary names none. */
+export function entryClass(entry: DictionaryEntry | null | undefined): WordClass | null {
+  return entry ? classKey(shownSense(entry)?.partOfSpeech ?? entry.definitions[0]?.partOfSpeech) : null;
+}
+
+/** A wrong option and its class (null: not known). */
+export interface ClassedOption {
+  text: string;
+  wordClass: WordClass | null;
+}
+
+/**
+ * A gloss that names a letter, a symbol or an abbreviation rather than a meaning ("The name of the Latin script letter
+ * D/d."): never a wrong option, as it stands out from any real definition (Ane, 10 Dec).
+ */
+export function namesNoWord(gloss: string): boolean {
+  return (
+    /\bname of the\b.*\b(letter|character|symbol|digit)\b/iu.test(gloss) ||
+    /\b(abbreviation|initialism|acronym|symbol|contraction) (of|for)\b/iu.test(gloss) ||
+    /\bletter \p{Lu}\b/u.test(gloss)
+  );
+}
+
+/** Small words a definition shares with any other: they say nothing about whether two meanings are alike. */
+const FILLER = new Set(['to', 'a', 'an', 'of', 'in', 'on', 'at', 'by', 'or', 'as', 'is', 'be', 'it', 'up', 'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'onto', 'its', 'one', 'someone', 'something', 'someone\'s', 'oneself', 'used', 'very', 'not', 'out', 'off', 'about', 'other', 'being', 'have', 'has', 'had', 'make', 'get', 'take', 'give']);
+
+function meaningWords(gloss: string): string[] {
+  return (gloss.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length >= 2 && !FILLER.has(w));
+}
+
+/**
+ * Two definitions that mean nearly the same, so that both would be right: every meaning word of the shorter one is in
+ * the other, or starts the same way ("to hear" and "I heard it"; "cupboard" and "small cupboard"). "a large house" and
+ * "a large dog" share a word but not their meaning. Filler words (to, the, of…) are left out.
+ */
+export function nearlySame(a: string, b: string): boolean {
+  const [shorter, longer] = [meaningWords(a), meaningWords(b)].sort((x, y) => x.length - y.length) as [string[], string[]];
+  if (shorter.length === 0) return false;
+  const stem = (w: string) => w.slice(0, Math.max(4, Math.min(w.length, 5)));
+  const alike = (x: string, y: string) => x === y || (x.length >= 4 && y.length >= 4 && (stem(x) === stem(y) || x.startsWith(y) || y.startsWith(x)));
+  return shorter.every((x) => longer.some((y) => alike(x, y)));
+}
+
+/**
+ * The wrong options that may stand beside `answer`, a definition of class `wanted` (Recognise; Choose checks the words'
+ * definitions the same way): only those of the same class, none that means nearly the same as the answer, and none
+ * that names a letter, a symbol or an abbreviation. An option whose class is not known is left out when the answer's is
+ * known, as fewer options are better than a mixed one; when the answer's class is not known either, the options whose
+ * class is not known are all there is to go on, and they are kept.
+ */
+export function ofClass(wanted: WordClass | null, options: readonly ClassedOption[], answer?: string): string[] {
+  return options
+    .filter((o) => o.wordClass === wanted && !namesNoWord(o.text) && (answer === undefined || !nearlySame(answer, o.text)))
+    .map((o) => o.text);
+}
