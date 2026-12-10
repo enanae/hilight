@@ -50,7 +50,10 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
           <span class="forms-arrow" aria-label="becomes">
             →
           </span>
-          <span class="forms-this">{printed}</span>
+          {/* The form in the book wears its level, as everywhere, and an ink ring that picks it out (Ane, 10 Dec). */}
+          <PanelWord word={printed} level={vocabulary.level(lang, printed)} lang={lang} class="forms-chip forms-this">
+            {printed}
+          </PanelWord>
         </p>
       )}
       <p class="forms-what">

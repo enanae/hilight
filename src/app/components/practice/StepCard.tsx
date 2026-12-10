@@ -393,7 +393,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     );
   const inSentence = (blank: boolean) =>
     sentence ? (
-      <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />
+      <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? (askedForm?.hint ?? undefined) : undefined} />
     ) : (
       searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
     );
