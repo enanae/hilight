@@ -695,12 +695,18 @@ export function openVocabulary(filter: 'all' | Level = 'all'): void {
  * as the list keeps it, its dictionary form. Closes the dialog the word was tapped in (the diary, practice's end).
  * The panel opens before the seek is set; the seek, marked `page`, opens the word's page as well as finding its row.
  */
-export function openVocabularyAt(word: string, fromCard = false): void {
+export function openVocabularyAt(word: string, fromCard = false, cameFrom?: CameFrom): void {
   if (modal.value !== null) closeDialog();
   lastLooked.value = { language: language.value, word };
   vocabFilter.value = 'all';
   panel.value = 'vocab';
-  vocabularySeek.value = { language: language.value, word, page: true, ...(fromCard && { fromCard: true }) };
+  vocabularySeek.value = { language: language.value, word, page: true, ...(fromCard && { fromCard: true }), ...(cameFrom && { cameFrom }) };
+}
+
+/** The word being studied when a word linked from its family or history was tapped, and the tab it was on: Back goes there. */
+export interface CameFrom {
+  word: string;
+  tab: 'family' | 'history';
 }
 
 // ─── Definition popup ────────────────────────────────────────────────
@@ -764,7 +770,7 @@ effect(() => {
  * sentence. A new object each time, so that pointing at the same word again finds it again.
  */
 /** `fromCard`: opened from the word panel while reading (WP12): the word's page goes "Back to the book" (button and Escape), closing Vocabulary. */
-export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; page?: boolean; fromCard?: boolean } | null>(null);
+export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; page?: boolean; fromCard?: boolean; cameFrom?: CameFrom } | null>(null);
 
 /** A word next to the defined one in the same block of text. */
 export interface NeighbourWord {

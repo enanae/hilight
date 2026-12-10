@@ -2210,3 +2210,15 @@
   flex: 1 1 0;
   justify-content: center;
 }
+
+/* The tray under a word's or a phrase's page (Ane, 10 Dec: the controls ran straight into the scrolling page): the
+   tabs, the level row and the way back sit on the card layer, one tone off the paper, with a rounded top, as the word
+   panel's tray does in the book (reading-screen.css). The sheet behind them is paper, so the tray's top corners show
+   paper, not the desk. No line between them: the change of tone is the edge. */
+.vocab-panel .vt-word {
+  background: var(--paper);
+}
+.vocab-panel .vt-word > .vt-word-last {
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
+  background: var(--layer-card);
+}

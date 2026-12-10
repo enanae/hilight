@@ -69,11 +69,13 @@ interface Props {
   onBack(): void;
   /** Opens another word's page over this one: a part of the word or one of its characters, from its history. */
   onOpenWord(word: string): void;
+  /** The tab to show first: the one the reader left this word on, when they come back to it from a linked word. */
+  startTab?: WordTab | undefined;
 }
 
 export function WordSheet(props: Props): JSX.Element {
   const { group, language, book, splitting, family } = props;
-  const [tab, setTab] = useState<WordTab>('context');
+  const [tab, setTab] = useState<WordTab>(props.startTab ?? 'context');
   // The form picked in Other forms ("Tap one for its sentences"): In context shows only its sentences.
   const [onlyForm, setOnlyForm] = useState<string | null>(null);
   const found = useOccurrences(book, language, splitting, group);
@@ -90,9 +92,9 @@ export function WordSheet(props: Props): JSX.Element {
     ...(history ? [['history', 'History'] as [WordTab, string]] : []),
   ];
 
-  // Another word starts on In context, with all its sentences.
+  // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
   useEffect(() => {
-    setTab('context');
+    setTab(props.startTab ?? 'context');
     setOnlyForm(null);
   }, [group.key]);
 

@@ -15,7 +15,7 @@ import { reader } from '../../actions';
 import { chapterNamer } from '../../chapter-names';
 import { measuredChapters } from '../../chapter-place';
 import { closePopup } from '../../../phrases/selection';
-import { openVocabularyAt, wordSplitting } from '../../state';
+import { definition, openVocabularyAt, wordSplitting } from '../../state';
 import { openStory } from '../../story-range';
 import { FamilyTree, useFamilies } from '../vocab/FamilyTree';
 import { useOccurrences } from '../vocab/use-occurrences';
@@ -88,18 +88,19 @@ export function PageFamily({ data, word, language }: { data: FamilyData; word: s
       position={reader.book.value ? reader.position() : null}
       isMet={isMet}
       groupOf={(other) => groupOf(language, wordKeyOf(other, language))}
-      onOpenEntry={(other) => openInVocabulary(wordKeyOf(other, language))}
+      onOpenEntry={(other) => openInVocabulary(wordKeyOf(other, language), 'family')}
     />
   );
 }
 
 /** The History tab: Vocabulary's drawing; a part of the word opens its own Vocabulary word page. */
 export function PageHistory({ history, language }: { history: ShownHistory; word: string; language: string }): JSX.Element {
-  return <WordHistory history={history} language={language} word={history.of} onOpenWord={openInVocabulary} />;
+  return <WordHistory history={history} language={language} word={history.of} onOpenWord={(part) => openInVocabulary(part, 'history')} />;
 }
 
-function openInVocabulary(word: string): void {
+function openInVocabulary(word: string, tab: 'family' | 'history'): void {
+  // The word being studied in the panel: the linked word's page goes back to it, on the same tab, and from there to the book.
+  const studied = definition.peek()?.word;
   closePopup();
-  // Opened from the word panel while reading: its page goes back to the book.
-  openVocabularyAt(word, true);
+  openVocabularyAt(word, true, studied && studied !== word ? { word: studied, tab } : undefined);
 }
