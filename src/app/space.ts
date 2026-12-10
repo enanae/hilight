@@ -149,7 +149,7 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
   if (diary.length > 0) {
     parts.push({
       key: 'diary',
-      name: 'Reading diary',
+      name: 'Reading log',
       hint: old > 0 ? `${old === 1 ? '1 entry is' : `${old} entries are`} older than 6 months.` : 'Every entry is from the last 6 months.',
       bytes: jsonBytes(sittings.peek()),
       ...(old > 0 && { freeLabel: 'Remove older entries', free: () => void dropSittingsBefore(cutoff) }),

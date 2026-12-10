@@ -225,7 +225,7 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
       return card?.querySelector('.space-warning') && card.querySelector('.space-part') ? card.textContent : null;
     }, { message: 'the space card with its warning and parts' });
     assert.match(space, /This phone is nearly full\. Remove something below to make room/, space);
-    assert.match(space, /Reading diary/, space);
+    assert.match(space, /Reading log/, space);
     await closeSettings(page);
 
     // A backup, made now, holds every change: the way out the messages point to.
