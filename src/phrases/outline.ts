@@ -177,6 +177,11 @@ const wordOverlay = overlay('hl-word-fill', PAD_PX, RADIUS_PX);
 // Further out and rounder than the word's fill inside it, as the mockup draws it.
 const guessOverlay = overlay(`${OUTLINE_CLASS} hl-name-guess`, 6, 9);
 
+/** Draw every fill and outline on the page again where its words are now: the text was laid out anew without a resize. */
+export function redrawOutlines(): void {
+  for (const over of [phraseOverlay, wordOverlay, guessOverlay]) over.drawn?.redraw();
+}
+
 /** Remove the phrase's fill. */
 export function clearOutline(): void {
   clear(phraseOverlay);

@@ -148,6 +148,9 @@ export async function crossingBackOverAChapterWithoutWordsGoesOn(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { book: books['odd-chapters.epub'] });
   await page.key('Tab');
+  // The panel open before the steps: checked at once, it may still be on its way, and the steps would end before
+  // they began, leaving it open over the next chapter.
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'mode on' });
   await nextUntilClosed(page);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('Rodrigo') && !window.__e2e.busy(), { message: 'names chapter' });

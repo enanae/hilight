@@ -10,10 +10,10 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
-import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
-import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
+import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
 import { popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { FixTab, Row as FixRow } from './word-panel/FixTab';
@@ -501,6 +501,23 @@ export function DefinitionPopup() {
     keptCard.current = null;
     latestPlace.current();
   });
+
+  // The text laid out again (its size, line spacing or justification changed): the word moves without a scroll when
+  // the page stays at its chapter's start (reader holdPlace), so the card and the outline follow it here, once the
+  // new layout is drawn (edge-wordmode:changingTextSizeAndThemeWithAPopupOpen).
+  const textLayout = `${fontSize.value}|${lineSpacing.value}|${justify.value}`;
+  const laidOutAt = useRef(textLayout);
+  useEffect(() => {
+    if (laidOutAt.current === textLayout) return;
+    laidOutAt.current = textLayout;
+    if (surface === null) return;
+    const frame = requestAnimationFrame(() => {
+      redrawOutlines();
+      keptCard.current = null;
+      latestPlace.current();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [textLayout]);
 
   useTapOutside(surface !== null, {
     element,

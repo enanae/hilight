@@ -108,7 +108,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s5-card-${size.width}.png`);
     const shown = await page.evaluate((fn) => {
       const whole = new Function(`return (${fn})`)();
-      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .hl-popup-head') };
+      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .word-panel-low-word') };
     }, wholeShown.toString());
     assert.deepEqual(shown, { levels: true, close: true, word: true }, `${size.name}: the word, its levels and the close button show without scrolling`);
     await page.clickButton('Close');
@@ -276,6 +276,10 @@ export async function closeWithOneThumb(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await page.settled({ atLeast: 400 });
   const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('.modal[open] .modal-header')));
+  // Practice is a whole place too, closed only with its own Close (PR 754, Ane 10 Dec): a swipe down leaves it open.
   await swipe(page, { x: title.x, y: title.y }, { x: title.x, y: title.y + 200 });
-  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'practice closed by a swipe down' });
+  await page.settled({ atLeast: 400 });
+  assert.ok(await page.evaluate(() => document.querySelector('.modal[open]') !== null), 'a swipe down leaves Practice open');
+  await page.clickButton('Close', { within: '.modal[open]' });
+  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'practice closed by its Close' });
 }
