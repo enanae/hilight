@@ -5,7 +5,7 @@ import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflex
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLaterLabels, wiktionaryPageUrl, withoutEmptyNotes, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
@@ -1398,6 +1398,20 @@ describe('labels, headings and references are not definitions (first-page check,
     const heading =
       '<span about="#mwt1">[</span><i about="#mwt1">with</i><span about="#mwt1"> </span><span class="object-usage-tag" about="#mwt1"><a href="/wiki/Appendix:Glossary#accusative_case">accusative</a></span><span about="#mwt1">]</span> <ol><li><a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a></li></ol>';
     expect(read([heading, '<a href="/wiki/onto">onto</a>, <a href="/wiki/on">on</a>'])?.definitions.map((d) => d.text)).toEqual(['onto, on']);
+  });
+
+  it('takes out a whole "[with de (+ infinitive) …]" note whose tag has no template id of its own (tratar, Ane 10 Dec)', () => {
+    const tratar =
+      '<a href="/wiki/try">to try</a>, to seek, to attempt, to strive, to endeavor <span about="#mwt9"><span>[</span><i>with</i> <b>de</b> (+ <span class="object-usage-tag">infinitive</span>) <small>‘to do something’</small><span>]</span></span>';
+    const line = read([tratar], 'Verb')?.definitions[0];
+    expect(line?.text).toBe('to try, to seek, to attempt, to strive, to endeavor');
+    expect(line?.labels?.[0]).toContain('infinitive');
+  });
+
+  it('never shows the empty brackets a usage note leaves behind', () => {
+    expect(withoutEmptyNotes("to try, to endeavor [with de (+ ) 'to do something']")).toBe('to try, to endeavor');
+    expect(withoutEmptyNotes('to fall (+ ), to drop')).toBe('to fall, to drop');
+    expect(withoutEmptyNotes('at or to the (+ plural noun)')).toBe('at or to the (+ plural noun)');
   });
 
   it('keeps a label apart from the definition it stands before', () => {
