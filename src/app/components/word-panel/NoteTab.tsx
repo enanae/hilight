@@ -1,40 +1,13 @@
 /**
- * The panel's Note tab (story R8): an empty field, one tap and you type. It
- * saves as you type, under the word's dictionary form so every form of the
- * word shows it. Enter (Done on a phone's keyboard) closes the keyboard;
- * Shift+Enter starts a new line.
+ * A note's field (story R8), on a word's page in Vocabulary: an empty field, one tap and you type. It saves as you
+ * type, under the word's dictionary form so every form of the word shows it. Enter (Done on a phone's keyboard) closes
+ * the keyboard; Shift+Enter starts a new line.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { notes } from '../../../notes/notes';
-import { notesVersion } from '../../../notes/store';
-import { offerUndo } from '../../popup-undo';
 import { type DelayedSave, delayedSave } from '../../save-when-leaving';
-import { language } from '../../state';
 
 /** How long after the last key the note is saved (at once if the page is hidden or left before then). */
 const SAVE_AFTER_MS = 400;
-
-export function NoteTab({ word, printed }: { word: string; printed: string }) {
-  const lang = language.value;
-  notesVersion.value;
-  useEffect(() => {
-    void notes.load(lang).then(() => notesVersion.value++);
-  }, [lang]);
-  return (
-    <NoteBox
-      key={word}
-      stored={notes.get(lang, word) ?? ''}
-      printed={printed}
-      line="Saved with the word as you type."
-      save={(text, before) =>
-        void notes.set(lang, word, text).then(() => {
-          notesVersion.value++;
-          if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before).then(() => notesVersion.value++));
-        })
-      }
-    />
-  );
-}
 
 /**
  * The note's field, for a word or a phrase: `stored` is the note as kept, `save` keeps a new text (with the text it

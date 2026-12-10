@@ -1229,8 +1229,7 @@ input[type='range'] {
 .btn-danger,
 .vb-show-more,
 .toolbar-btn,
-.icon-btn,
-.hl-popup-close {
+.icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1259,8 +1258,7 @@ input[type='range'] {
   .btn-danger,
   .vb-show-more,
   .toolbar-btn,
-  .icon-btn,
-  .hl-popup-close {
+  .icon-btn {
     min-height: var(--target-min);
   }
 }
@@ -1293,15 +1291,14 @@ input[type='range'] {
 
 /* Quiet: no fill, no border, regular weight. */
 .toolbar-btn,
-.icon-btn,
-.hl-popup-close {
+.icon-btn {
   font-weight: 400;
 }
 
 /* Hover and press: a tint over the fill, whatever the fill is. */
 @media (hover: hover) {
   :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
-      .toolbar-btn, .icon-btn, .overflow-item, .hl-popup-close):hover:not(:disabled, .btn-primary) {
+      .toolbar-btn, .icon-btn, .overflow-item):hover:not(:disabled, .btn-primary) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
@@ -1320,7 +1317,7 @@ input[type='range'] {
 }
 
 :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
-    .toolbar-btn, .icon-btn, .overflow-item, .hl-popup-close):active:not(:disabled, .btn-primary) {
+    .toolbar-btn, .icon-btn, .overflow-item):active:not(:disabled, .btn-primary) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
@@ -1373,7 +1370,6 @@ input[type='range'] {
 
 /* Buttons that hold only an icon are square. */
 .icon-btn,
-.hl-popup-close,
 .modal-header .toolbar-btn,
 .toc-header .toolbar-btn,
 .btn-close-book {
@@ -1383,7 +1379,6 @@ input[type='range'] {
 
 @media (pointer: coarse), (max-width: 600px) {
   .icon-btn,
-  .hl-popup-close,
   .modal-header .toolbar-btn,
   .toc-header .toolbar-btn,
   .btn-close-book {
@@ -2071,16 +2066,6 @@ kbd,
 .hl-popup-icon[aria-expanded='true'] {
   background-color: var(--surface-hover-strong);
 }
-.hl-popup-close {
-  position: absolute;
-  z-index: 1;
-  top: var(--space-4);
-  right: var(--space-2);
-  min-width: var(--target-min);
-}
-.hl-popup-sheet .hl-popup-close {
-  top: var(--space-6);
-}
 /* The menu, below its button at the header's end (or above it where the screen ends first). */
 /* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
    runs along the popup's edge and covers nothing. */
@@ -2113,16 +2098,6 @@ kbd,
 }
 .hl-popup-body-more + .hl-popup-controls {
   box-shadow: 0 -1px 0 var(--border);
-}
-/* Writing a note on a phone: the sheet stands on the keyboard; its surface reaches on below it, so that no page shows between them. */
-.hl-popup-sheet.hl-popup-noting::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 50vh;
-  background: var(--surface-raised);
 }
 /* Too low for that part beside a little of the body (a wide window that is very low): the whole popup scrolls, as one. */
 .hl-popup-cramped {
@@ -2275,13 +2250,6 @@ kbd,
 .hl-note-add,
 .hl-note-edit {
   margin-top: var(--space-2);
-}
-/* The note view (NoteField.tsx): the word or phrase as a small title, the field, Save and Cancel. */
-.hl-note-title {
-  font-size: var(--text-base);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .hl-note-form .hl-note-label {
   margin-top: var(--space-1);

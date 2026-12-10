@@ -30,7 +30,6 @@ export interface SheetDragContext {
   surface: { anchor: DOMRect } | null;
   /** A word's popup is open (not a phrase's). */
   popup: boolean;
-  noting: boolean;
   sheetHeight: SheetHeight;
   lowFits: boolean;
   lowShown: boolean;
@@ -46,7 +45,7 @@ export interface SheetDragContext {
 }
 
 export function useSheetDrag(ctx: SheetDragContext) {
-  const { element, body, placement, surface, popup, noting, sheetHeight, lowFits, lowShown, lowHeight, restHeight, drawnPose, setPose, settleSheet, pressedControl, liveRect, liveScroller, reveal } = ctx;
+  const { element, body, placement, surface, popup, sheetHeight, lowFits, lowShown, lowHeight, restHeight, drawnPose, setPose, settleSheet, pressedControl, liveRect, liveScroller, reveal } = ctx;
   /** A drag of the handle or the heading, from pointerdown to its release. */
   const drag = useRef<{
     id: number;
@@ -185,7 +184,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
       const dx = x - d.startX;
       const dy = y - d.startY;
       const fromEdge = d.startX < SIDE_EDGE_PX || d.startX > window.innerWidth - SIDE_EDGE_PX;
-      if (!cancelled && (d.onHandle || d.onLine) && !fromEdge && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
+      if (!cancelled && (d.onHandle || d.onLine) && !fromEdge && (popup || onPhraseSheet()) && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
         const leftwards = dx < 0;
         stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);
       }
@@ -281,7 +280,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
   // a pull that starts there does: a scroll that runs into the top, or one that starts upwards, stays a scroll.
   useEffect(() => {
     const box = body.current;
-    if (!box || !placement?.sheet || noting || placement.overKeyboard) return;
+    if (!box || !placement?.sheet || placement.overKeyboard) return;
     let pending: { x: number; y: number } | null = null;
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];

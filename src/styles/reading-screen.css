@@ -2646,13 +2646,6 @@ body:has(.message-line) .vertical-foot {
   }
 }
 
-/* The note the Fix step opens is a slip of paper to write on, raised a little off the panel, not a boxed field. */
-.word-panel-fix-step .note-tab-field {
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  box-shadow: 0 1px 3px rgb(60 40 10 / 0.16);
-}
 .forms-this {
   font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-2xl);

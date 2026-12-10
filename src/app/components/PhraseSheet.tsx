@@ -10,7 +10,7 @@
 import type { Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
-import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
+import { phraseId, phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { phraseText, type Phrase, type PhraseLimit } from '../../phrases/selection';
 import { usePhrasePlaces } from './use-phrase-places';
 import { type Level } from '../../types';
@@ -177,26 +177,6 @@ export function PhraseSheet({
 /** A level's name as the reader wrote it, as on its button. */
 function levelName(level: Level): string {
   return levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
-}
-
-/**
- * The note of a phrase that is saved (a phrase not saved has none): its text,
- * and how to store a new one; a note removed offers its undo.
- * Null for a phrase not saved.
- */
-export function phraseNote(phrase: Phrase): { text: string | null; save(text: string): void } | null {
-  phrasesVersion.value;
-  const lang = phrase.saved?.language ?? language.value;
-  const id = statusId(phrase, lang);
-  const row = phraseStore.get(lang, id);
-  if (!row) return null;
-  return {
-    text: row.note ?? null,
-    save: (text) =>
-      void setPhraseNote(phraseStore, lang, id, text).then((before) => {
-        if (before && !text.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, lang, id, before));
-      }),
-  };
 }
 
 /**
