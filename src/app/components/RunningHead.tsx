@@ -5,16 +5,13 @@
  * opens the start page and keeps this book's place (DD7): the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
-import { percentOf } from '../percent';
-import { shelfFinished, shelfShare } from '../shelf';
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { formatCount } from '../format';
 import { closeBook, openShelfBook, reader } from '../actions';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
-import { copyNote, openOnShelf, shelf, shelfOfLanguages } from '../shelf';
+import { copyNote, openOnShelf, readShareText, shelf, shelfFinished, shelfOfLanguages, shelfReadShare } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
@@ -180,9 +177,9 @@ function ShelfTile({ book }: { book: ShelfBook }) {
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start
   // page and the bottom bar agree.
-  const done = (isCurrent ? storyProgress.value : null) ?? shelfShare(book);
+  const done = shelfReadShare(book, isCurrent ? storyProgress.value : null);
   // Placeholder text, for the writer.
-  const how = shelfFinished(book) ? 'Finished' : done === null ? null : `${formatCount(percentOf(done))}%`;
+  const how = shelfFinished(book) ? 'Finished' : done === null ? null : readShareText(done);
   return (
     <li>
       <button

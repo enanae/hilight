@@ -74,7 +74,7 @@ async function opensOnTheWordLookedAt(ctx, size, open, leave) {
   assert.equal(state.wordOpen, false, 'no word is open');
   assert.equal(state.listed, false, 'a word never marked is not in the list with no level picked');
   // How many are not marked yet is in the underlined "Aa" cell of the level row, which lists them (GV1).
-  assert.match(state.unmarked ?? '', /^Unknown, [1-9][\d,]*$/, 'the Unknown cell counts the words not marked yet');
+  assert.match(state.unmarked ?? '', /^Unknown, [1-9][\d,]* in this book$/, 'the Unknown cell counts the words not marked yet');
   assert.equal(state.scrollTop, 0, 'the list at its top');
   assert.ok(state.titleInView, 'the title in view');
   await page.close();

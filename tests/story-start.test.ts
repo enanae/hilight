@@ -108,7 +108,9 @@ describe('a book that is not from Gutenberg', () => {
     const copyright = '<p>© 2020 Editorial Ejemplo. Todos los derechos reservados. ISBN 978-0-00-000000-0.</p>';
     const contents = '<nav><ol><li>Capítulo I</li><li>Capítulo II</li></ol></nav>';
     const found = await findStoryStart(bookOf(title, copyright, contents, CHAPTER), 'es');
-    expect(found).toEqual({ sectionIndex: 3, textOffset: 0, share: 0, label: 'Capítulo I', skippedPages: 3 });
+    expect(found).toMatchObject({ sectionIndex: 3, textOffset: 0, share: 0, label: 'Capítulo I' });
+    // Three sections passed over, each said in pages by the slip (book-as-read.ts, skippedPages).
+    expect(found?.skippedChars).toHaveLength(3);
   });
 
   it('opens past front matter in the same section as the text, at the heading over the first sentence', async () => {

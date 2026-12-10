@@ -23,7 +23,7 @@ export interface EntryFacts {
   length: number | null;
   /** How much of the entry is before the reader's place, from 0 to 1 (Back to my place says it); 0 when not here. */
   done: number;
-  /** For the entry the reader is in: the pages after the place, as Contents counts pages (may be under 1); else null. */
+  /** For the entry the reader is in: the whole pages after the one on screen (pagesAfter), 0 on its last; else null. */
   pagesLeft: number | null;
 }
 
@@ -122,11 +122,28 @@ export interface ContentsState {
 }
 
 /**
+ * The one rounding of a count of pages (or screens) to a whole number: up, as a part of a page is a page to read, but
+ * the last 2% of one is the browser's rounding, not a page. Contents' lengths, the pages left in the bottom bar and in
+ * Contents, and the warm-up's pages all come here.
+ */
+export function roundPagesUp(pages: number): number {
+  return Math.max(0, Math.ceil(pages - 0.02));
+}
+
+/**
  * A length in pages as a whole number of them, as the bottom bar counts the pages left (chapter-place.ts): a chapter of
  * 20.3 screens is 21 pages, and its first says "20 pages left". At least 1.
  */
 export function wholePages(pages: number): number {
-  return Math.max(1, Math.ceil(pages - 0.02));
+  return Math.max(1, roundPagesUp(pages));
+}
+
+/**
+ * The whole pages left after the one on screen, from the text left counted from the top of the screen, in pages: so a
+ * chapter of 21 pages says "20 pages left" on its first, as Contents and the reader's screens count it.
+ */
+export function pagesAfter(pagesFromHere: number): number {
+  return Math.max(0, roundPagesUp(pagesFromHere) - 1);
 }
 
 /** An entry's pages: each whole section in it as measured on screen, where it was, and the rest by its characters. */
@@ -177,10 +194,36 @@ export function entryFacts(toc: readonly TocItem[], lengths: readonly number[] |
       pages: size > 0 ? wholePages(pagesIn(entry, lengths, before, charsPerPage, pagesOf)) : 0,
       length: size / (longest.get(entry.depth) || 1),
       done: here ? Math.min(1, Math.max(0, (at - entry.start) / size)) : 0,
-      pagesLeft: here ? Math.max(0, entry.end - Math.max(at, entry.start)) / charsPerPage : null,
+      pagesLeft: here ? pagesAfter(Math.max(0, entry.end - Math.max(at, entry.start)) / charsPerPage) : null,
     });
   }
   return facts;
+}
+
+/**
+ * The pages of each of the story's chapters (keys from bookChapters), as Contents counts them (entryFacts): so that
+ * the story's length in pages is the sum of the lengths Contents shows. Chapters that share a file, to which Contents
+ * gives no length, count their file's pages once, on the first of them; a heading with no place of its own, the pages
+ * of the entries under it.
+ */
+export function chapterPages(chapters: readonly string[], toc: readonly TocItem[], lengths: readonly number[], state: ContentsState): number[] {
+  const facts = entryFacts(toc, lengths, state);
+  const bounds = new Map(entryBounds(toc, lengths, state.shown ?? null).map((entry) => [entry.key, entry]));
+  const charsPerPage = state.charsPerPage ?? CHARS_PER_PAGE;
+  const counted = new Set<number>();
+  const pagesOf = (key: string): number => {
+    const own = facts.get(key)?.pages;
+    if (own !== null && own !== undefined) return own;
+    const entry = bounds.get(key);
+    if (entry) {
+      if (counted.has(entry.section)) return 0;
+      counted.add(entry.section);
+      return wholePages(state.pagesOf?.(entry.section) ?? (lengths[entry.section] ?? 0) / charsPerPage);
+    }
+    const children = [...bounds.keys(), ...facts.keys()].filter((other) => other.startsWith(`${key}/`) && !other.slice(key.length + 1).includes('/'));
+    return [...new Set(children)].reduce((sum, child) => sum + pagesOf(child), 0);
+  };
+  return chapters.map(pagesOf);
 }
 
 /**

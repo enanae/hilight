@@ -16,13 +16,15 @@ interface Props {
   /** What the list holds: "words" or "phrases". */
   what: 'words' | 'phrases';
   counts: ReadonlyMap<Level, number>;
+  /** A book is open and the counts are its words: said so, as the level totals are the language's (B-010). */
+  inBook?: boolean;
   filter: Level | 'all';
   onFilter: (filter: Level | 'all') => void;
   /** Known words are left out of the list (Most frequent). */
   knownLeftOut?: boolean;
 }
 
-export function LevelFilter({ config, what, counts, filter, onFilter, knownLeftOut = false }: Props): JSX.Element {
+export function LevelFilter({ config, what, counts, inBook = false, filter, onFilter, knownLeftOut = false }: Props): JSX.Element {
   return (
     <div class="vt-levels">
       <div class="joined-row icon-cells vt-level-row" role="group" aria-label={`Show ${what} at level`}>
@@ -41,7 +43,7 @@ export function LevelFilter({ config, what, counts, filter, onFilter, knownLeftO
               disabled={off}
               // Held or pointed at, a sample says its level's name.
               title={name}
-              aria-label={off ? `${name}, left out here` : `${name}, ${formatCount(count)}`}
+              aria-label={off ? `${name}, left out here` : `${name}, ${formatCount(count)}${inBook ? ' in this book' : ''}`}
               onClick={() => onFilter(filter === level.id ? 'all' : level.id)}
             >
               <LevelMark level={level.id} class="vt-level-sample">

@@ -19,13 +19,15 @@
  * Stored in IndexedDB (db.ts), one row per sitting, and held in memory so
  * that reads are synchronous; before R22 as JSON under one localStorage key,
  * which is moved there once (loadSittings). At most MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
- * MAX_PHRASES phrases and MAX_BULK notes of at most MAX_PASSED words each.
+ * MAX_PHRASES phrases and MAX_BULK notes of at most BULK_NOTE_WORDS words each. A bulk mark of more words is kept as
+ * several notes, so that every word of it can be sorted again. The words a bulk mark changed are kept in its notes
+ * only, not among the sitting's words, so that a big Mark the rest known does not fill MAX_WORDS.
  */
 import { searchFold } from '../text/word-key';
 import { TIME_AWAY_MS } from '../time-away';
 import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
 import { getSittings, writeSittingRows } from './db';
-import { isStoredLevel, type Level } from '../types';
+import { isStoredLevel, UNKNOWN, type Level } from '../types';
 
 export const DIARY_KEY = 'hilight-diary';
 /** A break longer than this ends a sitting: reading after it is a new one. */
@@ -39,6 +41,10 @@ export const MAX_WORDS = 300;
 export const MAX_PASSED = 400;
 export const MAX_PHRASES = 100;
 export const MAX_BULK = 20;
+/** The words one bulk note keeps: a bulk mark of more is kept as several notes (withBulk). */
+export const BULK_NOTE_WORDS = 400;
+/** How many of a sitting's words a list names before "and N more" (History, the chapter end, Last time). */
+export const LISTED_WORDS = 12;
 const MAX_LINE_CHARS = 300;
 
 /** A word met in a sitting: looked up, or its level changed (from the level it had before, to the one it ended at). */
@@ -140,20 +146,48 @@ export function withLevel(sitting: Sitting, word: string, from: Level, to: Level
   return { ...sitting, words };
 }
 
-/** The words whose level the sitting changed, and the level each goes back to. */
+/**
+ * The words a sitting gave a level, each once under the word whose level it shows (`keyOf`): those marked one by one,
+ * in the order marked, and those marked all at once by a bulk mark (its notes) and not also one by one. The one count
+ * of a sitting's marks: History's entry, its Undo question and what Undo did, and the chapter end's "3 words marked
+ * this evening" all read it. A sitting kept before bulk marks were left out of its words has them among its words too:
+ * they count once.
+ */
+export function sittingMarks(sitting: Sitting, keyOf: (word: string) => string = (word) => word): { oneByOne: string[]; allAtOnce: string[] } {
+  const oneByOne = [...new Set(marksOf(sitting).map(({ word }) => keyOf(word)))];
+  const byHand = new Set(oneByOne);
+  const allAtOnce = [...new Set((sitting.bulk ?? []).flatMap((mark) => mark.words.map(keyOf)))].filter((key) => !byHand.has(key));
+  return { oneByOne, allAtOnce };
+}
+
+/**
+ * The sitting with the level changes a bulk mark (or its undo) made taken off its words: the mark's words went from
+ * `from` to `to` all at once and are kept in its notes. A word also looked up keeps its look-up.
+ */
+export function withoutBulkLevels(sitting: Sitting, words: readonly string[], from: Level, to: Level): Sitting {
+  const marked = new Set(words);
+  const kept = sitting.words.flatMap((w): DiaryWord[] => {
+    if (!marked.has(w.word) || (w.from ?? UNKNOWN) !== from || w.to !== to) return [w];
+    return w.looked ? [{ word: w.word, looked: true }] : [];
+  });
+  return kept.length === sitting.words.length && kept.every((w, i) => w === sitting.words[i]) ? sitting : { ...sitting, words: kept };
+}
+
+/** The words whose level the sitting changed one by one, and the level each goes back to. */
 export function marksOf(sitting: Sitting): { word: string; from: Level; fromAt?: number; to: Level }[] {
   return sitting.words.flatMap((w) =>
     w.from !== undefined && w.to !== undefined ? [{ word: w.word, from: w.from, ...(w.fromAt !== undefined && { fromAt: w.fromAt }), to: w.to }] : [],
   );
 }
 
-/** The sitting after its marks were undone: each word keeps only its lookup. */
+/** The sitting after its marks were undone: each word keeps only its lookup, and its bulk marks' notes go. */
 export function withoutMarks(sitting: Sitting, undone: ReadonlySet<string>): Sitting {
   const words = sitting.words.flatMap((w) => {
     if (!undone.has(w.word)) return [w];
     return w.looked ? [{ word: w.word, looked: true as const }] : [];
   });
-  return { ...sitting, words };
+  const { bulk: _undone, ...rest } = sitting;
+  return { ...rest, words };
 }
 
 /** The sitting with each of `words` met once more without a level. Words beyond MAX_PASSED are not noted. */
@@ -179,20 +213,29 @@ export function withPhrase(sitting: Sitting, id: string, made = true): Sitting {
   return { ...sitting, phrases };
 }
 
-/** The sitting with a bulk mark noted; the oldest note goes beyond MAX_BULK. */
+/**
+ * The sitting with a bulk mark noted: every word of it, in notes of at most BULK_NOTE_WORDS words that share its time
+ * (so Sort offers all of them, and the number the chapter end says is the number Sort has); the oldest note goes
+ * beyond MAX_BULK.
+ */
 export function withBulk(sitting: Sitting, mark: BulkMark): Sitting {
   if (mark.words.length === 0) return sitting;
-  const note: BulkMark = { ...mark, words: mark.words.slice(0, MAX_PASSED) };
-  return { ...sitting, bulk: [...(sitting.bulk ?? []), note].slice(-MAX_BULK) };
+  const notes: BulkMark[] = [];
+  for (let at = 0; at < mark.words.length; at += BULK_NOTE_WORDS) notes.push({ ...mark, words: mark.words.slice(at, at + BULK_NOTE_WORDS) });
+  return { ...sitting, bulk: [...(sitting.bulk ?? []), ...notes].slice(-MAX_BULK) };
 }
 
-/** The sitting with a bulk mark's note taken back (its Undo was pressed): the newest note with the same words. */
+/**
+ * The sitting with a bulk mark's notes taken back (its Undo was pressed): the newest mark (its notes share a time)
+ * with the same words.
+ */
 export function withoutBulk(sitting: Sitting, words: readonly string[]): Sitting {
   const bulk = sitting.bulk ?? [];
   const key = [...words].sort().join('\n');
-  let at = bulk.length - 1;
-  while (at >= 0 && [...bulk[at]!.words].sort().join('\n') !== key) at--;
-  return at < 0 ? sitting : { ...sitting, bulk: bulk.filter((_, i) => i !== at) };
+  const times = [...new Set(bulk.map((mark) => mark.at))].reverse();
+  const wordsAt = (at: number) => bulk.filter((mark) => mark.at === at).flatMap((mark) => mark.words);
+  const at = times.find((time) => [...wordsAt(time)].sort().join('\n') === key);
+  return at === undefined ? sitting : { ...sitting, bulk: bulk.filter((mark) => mark.at !== at) };
 }
 
 /** The sitting with `count` more running words read. */
@@ -314,7 +357,7 @@ function cleanPassed(value: unknown): PassedWord | undefined {
 function cleanBulk(value: unknown): BulkMark | undefined {
   const b = value as Record<string, unknown> | null;
   if (typeof b !== 'object' || b === null || !Number.isFinite(b.at) || !isLevel(b.level)) return undefined;
-  const words = cleanList(b.words, (w) => (typeof w === 'string' && w !== '' ? w : undefined), MAX_PASSED);
+  const words = cleanList(b.words, (w) => (typeof w === 'string' && w !== '' ? w : undefined), BULK_NOTE_WORDS);
   if (words.length === 0) return undefined;
   const chapter = typeof b.chapter === 'string' && b.chapter !== '' ? b.chapter.slice(0, MAX_LINE_CHARS) : undefined;
   return { at: b.at as number, level: b.level, words, ...(chapter && { chapter }) };

@@ -36,3 +36,14 @@ export function placeShare(lengths: readonly number[], sectionIndex: number, fra
   const progress = textProgress(lengths, sectionIndex, fraction);
   return progress === null ? null : storyShare(progress, lengths, storyChars(lengths, edges));
 }
+
+/**
+ * How far into a book's story a place is (0..1), for a place given as a share of the whole book's text and each
+ * section's start as such a share, ending with 1 (findOccurrences' sectionStarts): the word page's "18% of the way into
+ * the book" then counts the story only, as "% read" and the bottom bar do (rule 2).
+ */
+export function storyShareAt(at: number, sectionStarts: readonly number[], edges: StoryEdges | null): number {
+  // In millionths of the book, as storyShare counts characters.
+  const lengths = sectionStarts.slice(1).map((end, i) => (end - sectionStarts[i]!) * 1_000_000);
+  return storyShare(at, lengths, storyChars(lengths, edges));
+}

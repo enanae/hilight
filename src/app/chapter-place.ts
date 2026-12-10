@@ -6,16 +6,19 @@
 import { reader } from './actions';
 import { readingOf } from './book-reading';
 import { bookChapters, chapterKeyOf } from './book-chapters';
-import { CHARS_PER_PAGE, entryFacts, pathTo, type EntryFacts, type StoryChars } from './contents';
+import { CHARS_PER_PAGE, chapterPages, entryFacts, pathTo, roundPagesUp, type ContentsState, type EntryFacts, type StoryChars } from './contents';
 import { formatCount } from './format';
-import { openStory } from './story-range';
+import { openStory, storyProgress } from './story-range';
+import { bookPage } from './vertical-foot';
 import type { TocItem } from '../types';
 
-/** "3 pages left", "1 page left", "Last page": pages from the reader's place, in the bottom bar and in Contents. */
+/**
+ * "3 pages left", "1 page left", "Last page": the whole pages left after the one on screen (pagesLeftOnScreen), in the
+ * bottom bar and in Contents. It only says the number: the counting is pagesLeftOnScreen's and entryFacts'.
+ */
 export function pagesLeftText(pages: number): string {
-  const whole = Math.round(pages);
-  if (whole < 1) return 'Last page';
-  return whole === 1 ? '1 page left' : `${formatCount(whole)} pages left`;
+  if (pages < 1) return 'Last page';
+  return pages === 1 ? '1 page left' : `${formatCount(pages)} pages left`;
 }
 
 /** The characters of text on a page: on one of the reader's screens once measured, else a printed page's. */
@@ -29,12 +32,14 @@ export function sectionPages(section: number): number | null {
 }
 
 /**
- * The pages left in the chapter on screen, counted in the reader's screens below the screen (R19: a short chapter at
- * large text said "Last page" on its first screen); estimate, from the characters left, where they cannot be measured.
+ * The pages left in the chapter on screen, the one count of them (the bottom bar, Contents' "You are here" and "Your
+ * place", the warm-up): the reader's whole screens below the screen (R19: a short chapter at large text said "Last
+ * page" on its first screen); where they cannot be measured, `estimate`, the whole pages after the place that
+ * entryFacts counts from the characters left. Both are rounded by roundPagesUp (contents.ts).
  */
 export function pagesLeftOnScreen(estimate: number | null): number | null {
   const screens = reader.screensLeft?.() ?? null;
-  return screens === null ? estimate : Math.ceil(screens - 0.02);
+  return screens === null ? estimate : roundPagesUp(screens);
 }
 
 /**
@@ -51,12 +56,25 @@ export function storyChapters(toc: readonly TocItem[], lengths: readonly number[
   return bookChapters(toc, lengths, story);
 }
 
+/** The story's chapters once the book's text and story are measured (storyChapters), else null: no numbers yet. */
+export function measuredChapters(toc: readonly TocItem[], lengths: readonly number[] | null, story: StoryChars | null): string[] | null {
+  return lengths && story ? storyChapters(toc, lengths, story) : null;
+}
+
 export interface ChapterPlace {
   /** The Contents entry the reader is in, keyed as TocPanel keys them. */
   key: string | null;
   facts: EntryFacts | undefined;
   /** The chapter's number among the story's chapters, and how many there are; null outside them. */
   number: { at: number; of: number } | null;
+}
+
+/** The entry the reader is in, keyed as Contents keys them, and what Contents is told to work out its facts. */
+function placeState(toc: readonly TocItem[], story: StoryChars | null): { key: string | null; state: ContentsState } {
+  const book = reader.book.value;
+  const path = pathTo(toc as TocItem[], reader.sectionIndex.value, null, reader.partFragment.value);
+  const key = path?.join('/') ?? null;
+  return { key, state: { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story, charsPerPage: charsPerPage(), pagesOf: sectionPages } };
 }
 
 /** Where the reader is now in the open book; read in a render, it follows the reader's place. */
@@ -66,9 +84,7 @@ export function chapterPlace(): ChapterPlace {
   const story = openStory.value;
   if (!book) return { key: null, facts: undefined, number: null };
   const toc = book.toc;
-  const path = pathTo(toc, reader.sectionIndex.value, null, reader.partFragment.value);
-  const key = path?.join('/') ?? null;
-  const state = { currentKey: key, progress: reader.progress.value, read: new Set(readingOf(book).read), story, charsPerPage: charsPerPage(), pagesOf: sectionPages };
+  const { key, state } = placeState(toc, story);
   let facts = entryFacts(toc, lengths, state).get(key ?? '');
   // A chapter that shares its file with others is measured on screen.
   if (facts && facts.pagesLeft === null && lengths) {
@@ -80,4 +96,23 @@ export function chapterPlace(): ChapterPlace {
   const chapter = chapterKeyOf(chapters, key);
   const at = chapter === null ? -1 : chapters.indexOf(chapter);
   return { key, facts, number: at < 0 ? null : { at: at + 1, of: chapters.length } };
+}
+
+/**
+ * "Page 12 of 240 in the book" (the vertical foot, VR10): the story's length as the sum of the pages Contents shows for
+ * its chapters (chapterPages), and the page on screen among them, from the pages left in its chapter. Null while the
+ * book's text or story is not measured.
+ */
+export function storyPage(): { at: number; of: number } | null {
+  const book = reader.book.value;
+  const lengths = reader.sectionLengths.value;
+  const story = openStory.value;
+  if (!book || !lengths || !story) return null;
+  const { key, state } = placeState(book.toc, story);
+  const chapters = storyChapters(book.toc, lengths, story);
+  const pages = chapterPages(chapters, book.toc, lengths, { ...state, shown: shownSpan() });
+  const at = key === null ? -1 : chapters.indexOf(key);
+  const facts = at < 0 ? undefined : chapterPlace().facts;
+  const left = facts?.pages ? facts.pagesLeft : null;
+  return bookPage(pages, left === null || !facts?.pages ? null : { chapter: at, page: facts.pages - left }, storyProgress.value);
 }

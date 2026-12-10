@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { comparisonSaid, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
 import { LONG_PRESS_MS } from '../../reader/long-press';
-import { percentText } from '../percent';
+import { percentDrawn, percentText } from '../percent';
 import { shelf } from '../shelf';
 import { language, vocabularyVersion } from '../state';
 
@@ -137,8 +137,8 @@ export function ComparedCover({ compared, shown, children }: { compared: Compare
       {children}
       {compared && bottoms && (
         <span class="start-compared-drawing" aria-hidden="true">
-          <span class="start-compared-fill" style={{ height: `${percentOf(compared.mine)}%` }} />
-          <span class="start-compared-mark" style={{ bottom: `${percentOf(compared.now)}%` }} />
+          <span class="start-compared-fill" style={{ height: `${percentDrawn(compared.mine)}%` }} />
+          <span class="start-compared-mark" style={{ bottom: `${percentDrawn(compared.now)}%` }} />
           {shown && (
             <>
               <span class={numberClass('mine', bottoms.mine, compared.mine)} style={{ bottom: `${bottoms.mine}px` }}>
@@ -159,11 +159,6 @@ export function ComparedCover({ compared, shown, children }: { compared: Compare
 function numberClass(which: 'mine' | 'now', bottom: number, mine: number): string {
   const onFill = bottom + LABEL_PX / 2 < Math.round(Math.min(1, Math.max(0, mine)) * COVER_PX);
   return `start-compared-number start-compared-${which}${onFill ? ' on-fill' : ''}`;
-}
-
-/** A share as a whole percentage for a CSS length, 0..100. */
-function percentOf(share: number): number {
-  return Math.round(Math.min(1, Math.max(0, share)) * 1000) / 10;
 }
 
 /** The line under a cover drawn with its comparison: the words to the eye, and the numbers too for a screen reader. */

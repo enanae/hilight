@@ -9,10 +9,10 @@ import type { JSX } from 'preact';
 import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { readStored, writeStored } from '../storage';
-import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
-import { readingStarted, sortBeforeReading } from './sort';
-import { appLanguage, languageName, modal, showsHanja, wordSplitting } from './state';
+import { beforeRoundTake, readingStarted, sortBeforeReading } from './sort';
+import { appLanguage, languageName, levels, modal, showsHanja, wordSplitting } from './state';
+import { savedWordCount } from '../vocab/word-count';
 import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
 import { openOnShelf, shelf } from './shelf';
@@ -20,7 +20,6 @@ import { Modal } from './components/Modal';
 import { PickOne } from './components/PickOne';
 import { Icon } from './components/Icon';
 import { ReasonLine } from './components/ReasonLine';
-import { BEFORE_ROUND } from '../pile/pile';
 import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch } from './input-modality';
 import { titleOf } from './book-titles';
@@ -30,6 +29,14 @@ import type { Book } from '../types';
 export const OFFER_BELOW = 100;
 /** Under this many, the chapter ends of the first book in a language offer "Sort the most used first" (SF5). */
 export const CHAPTER_OFFER_BELOW = 300;
+
+/**
+ * Whether the reader has fewer than `below` words in a loaded language, counted as every screen counts them
+ * (savedWordCount, rule 8): the one test OFFER_BELOW and CHAPTER_OFFER_BELOW are compared with.
+ */
+export function fewWordsIn(lang: string, below: number): boolean {
+  return savedWordCount(lang, levels.peek()).total < below;
+}
 
 /** The languages the block before page one was shown in: it never comes back there. */
 export const SORT_FIRST_KEY = 'hilight-sort-first-shown';
@@ -69,6 +76,8 @@ export interface BeforeYouStart {
   answer(knowsSome: boolean | null): void;
 }
 export const beforeYouStart = signal<BeforeYouStart | null>(null);
+/** How many words "I know some" sorts first in the open book (beforeRoundTake); null until counted. */
+const beforeRoundWords = signal<number | null>(null);
 
 /**
  * The pages before reading (story SP5). Readers with few words in a language are asked, once per language, on the
@@ -77,7 +86,7 @@ export const beforeYouStart = signal<BeforeYouStart | null>(null);
  * its title page, drawn for every book opened for the first time, with "Start reading" at the bottom.
  */
 export async function offerSortFirst(lang: string, firstOpen = false): Promise<void> {
-  const asks = !shownIn().includes(lang) && vocabulary.saved(lang).length < OFFER_BELOW;
+  const asks = !shownIn().includes(lang) && fewWordsIn(lang, OFFER_BELOW);
   // A reader who read Korean before the hanja question existed saw every word's hanja: they keep seeing them until they
   // say otherwise in Settings, instead of losing them without a word (word parts walkthrough, root cause 3).
   if (!asks && lang.split('-')[0] === 'ko' && showsHanja.peek() === null) showsHanja.value = true;
@@ -122,6 +131,11 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch() && !bookInAnotherLanguage(lang);
   if (asksTap) keepTapChoice();
   const asksHanja = lang.split('-')[0] === 'ko' && showsHanja.peek() === null;
+  // The button names the round Sort will start with, which can be fewer than 20 in a book with few unknown words.
+  beforeRoundWords.value = null;
+  void beforeRoundTake()
+    .then((n) => void (beforeRoundWords.value = n))
+    .catch(() => undefined);
   return new Promise((resolve) => {
     beforeYouStart.value = {
       lang,
@@ -141,6 +155,12 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
     };
     modal.value = 'before';
   });
+}
+
+/** "Sort 20 common words", "Sort 1 common word", or, before the words are counted or with none left, no number. */
+function sortRoundLabel(n: number | null): string {
+  if (!n) return 'Sort the most common words';
+  return n === 1 ? 'Sort 1 common word' : `Sort ${n} common words`;
 }
 
 /** A few words from the book's first lines on screen, not a chapter's heading, for the sample under each answer. */
@@ -193,7 +213,7 @@ export function BeforeYouStartPage(): JSX.Element | null {
           <button type="button" class="btn btn-primary before-open" disabled={knowsSome === null} onClick={() => asked.answer(knowsSome)}>
             {knowsSome ? (
               <>
-                Sort {BEFORE_ROUND} common words
+                {sortRoundLabel(beforeRoundWords.value)}
                 <Icon name="chevron-right" class="btn-arrow" />
               </>
             ) : (

@@ -6,7 +6,8 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { marksOf, type Sitting } from '../../../diary/sittings';
+import { sittingMarks, type Sitting } from '../../../diary/sittings';
+import { vocabulary } from '../../../vocab/vocabulary';
 import { undoSittingMarks } from '../../diary';
 import { formatCount } from '../../format';
 import { showError } from '../../state';
@@ -49,10 +50,13 @@ export function UndoMarks({
     if (drawn.current) (done !== null ? said : asking ? keep : button).current?.focus({ preventScroll: true });
     drawn.current = true;
   }, [asking, done]);
-  const marks = marksOf(sitting);
+  // Counted as the undo counts them (sittingMarks): each word once under the word whose level it shows, the words
+  // marked all at once said apart.
+  const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
+  const total = oneByOne.length + allAtOnce.length;
   // What was done shows until there are marks to undo again.
-  if (done !== null && marks.length === 0) return <p ref={said} class={c.said} role="status" tabIndex={-1}>{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
-  if (marks.length === 0) return null;
+  if (done !== null && total === 0) return <p ref={said} class={c.said} role="status" tabIndex={-1}>{done === 0 ? 'Nothing to undo: those words were changed again since.' : `${formatCount(done)} ${done === 1 ? 'word' : 'words'} set back to their earlier levels.`}</p>;
+  if (total === 0) return null;
   if (!asking) {
     return (
       <button ref={button} type="button" class={`${c.button} diary-undo`} onClick={() => setAsking(true)}>
@@ -60,8 +64,8 @@ export function UndoMarks({
       </button>
     );
   }
-  const words = marks.map((m) => m.word);
-  const named = words.length > NAMED ? [...words.slice(0, NAMED), `${words.length - NAMED} more`] : words;
+  const named = oneByOne.length > NAMED ? [...oneByOne.slice(0, NAMED), `${formatCount(oneByOne.length - NAMED)} more`] : [...oneByOne];
+  if (allAtOnce.length > 0) named.push(`the ${formatCount(allAtOnce.length)} ${allAtOnce.length === 1 ? 'word' : 'words'} marked all at once`);
   const undo = async () => {
     setBusy(true);
     try {
@@ -76,7 +80,7 @@ export function UndoMarks({
   return (
     <div class={c.ask} role="group" aria-label="Undo the marks from this session">
       <p lang={sitting.language}>
-        Set {listOf(named)} back to {words.length === 1 ? 'the level it had' : 'the levels they had'} before?
+        Set {listOf(named)} back to {total === 1 ? 'the level it had' : 'the levels they had'} before?
       </p>
       <div class={c.pair}>
         <button ref={keep} type="button" class={c.button} disabled={busy} onClick={() => setAsking(false)}>

@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { SESSION_SIZES } from '../../../practice/settings';
-import { roundSize, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
+import { roundSize, roundTake, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { readAhead, sortOnlyNote, sortSitting, sortSize } from '../../sort';
 import { reader } from '../../actions';
 import { firstLevelName } from '../../level-order';
@@ -38,7 +38,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
   const source = sources.find((s) => s.id === chosen) ?? sources[0];
   // A round of "Before you read" is 20 words whatever the choice, which it leaves as it is (SF2).
   const size = roundSize(source?.id ?? 'came-back', sortSize.value);
-  const take = source ? Math.min(size, source.words.length) : 0;
+  const take = source ? roundTake(source, sortSize.value) : 0;
   // The round offered is read while the reader looks at this screen, so that the press shows its first card at once.
   useEffect(() => {
     const book = reader.book.peek();
@@ -125,7 +125,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             onClick={() => {
               if (starting) return;
               setStarting(true);
-              void Promise.resolve(onBegin(source.words.slice(0, size))).finally(() => setStarting(false));
+              void Promise.resolve(onBegin(source.words.slice(0, take))).finally(() => setStarting(false));
             }}
           >
             {take === 1 ? 'Sort 1 word' : `Sort ${take} words`}

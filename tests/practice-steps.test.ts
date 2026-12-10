@@ -1,7 +1,7 @@
 // The step model of practice (P1, P8), the pages ahead (P4) and the choices at Recognise.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
-import { chapterAhead, gotRightLast, knewLately, knownThere, readiness, restAhead, scanAhead, sliceWords, wordCount, PAGE_WORDS, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
+import { chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, threeChoices } from '../src/practice/choices';
 import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
@@ -88,20 +88,24 @@ describe('steps', () => {
   });
 });
 
-describe('the pages ahead', () => {
-  const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
+describe('the next pages: nextPages and chapterPages are the one span the warm-up and Sort’s "In the next pages" take', () => {
+  const PAGE = 1000;
 
-  it('takes a chapter whole, or its first pages when it is long', () => {
-    expect(chapterAhead([words(100)], 'en')).toEqual([words(100)]);
-    const long = [words(LONG_CHAPTER_PAGES * PAGE_WORDS + 1)];
-    expect(wordCount(chapterAhead(long, 'en'), 'en')).toBe(AHEAD_PAGES * PAGE_WORDS);
+  it('takes a chapter whole, or its first pages when it is long, in the reader’s pages', () => {
+    expect(chapterPages(3000, PAGE)).toEqual({ from: 0, to: 3000 });
+    expect(chapterPages(LONG_CHAPTER_PAGES * PAGE + 1, PAGE)).toEqual({ from: 0, to: AHEAD_PAGES * PAGE });
   });
 
-  it('takes the rest of a chapter from a word on, or nothing when less than a page is left', () => {
+  it('takes the rest of a chapter from the place on, or nothing when less than a page is left', () => {
+    expect(nextPages(PAGE + 500, 600, PAGE)).toBeNull();
+    expect(nextPages(20_000, 100, PAGE)).toEqual({ from: 100, to: 100 + AHEAD_PAGES * PAGE });
+    expect(nextPages(2500, 0, PAGE)).toEqual({ from: 0, to: 2500 });
+  });
+
+  it('cuts the text at spaces, never inside a word', () => {
     const blocks = ['One two three.', 'Four five six.'];
-    expect(sliceWords(blocks, 'en', 2, 3)).toEqual(['three.', 'Four five']);
-    expect(restAhead([words(PAGE_WORDS + 10)], 'en', 20)).toBeNull();
-    expect(wordCount(restAhead([words(2000)], 'en', 100)!, 'en')).toBe(AHEAD_PAGES * PAGE_WORDS);
+    expect(sliceSpan(blocks, { from: 4, to: 17 })).toEqual(['two three.', 'Four']);
+    expect(sliceSpan(blocks, { from: 5, to: 20 })).toEqual(['three.', 'Four five']);
   });
 
   it('counts the words there, and what the reader knows of them', () => {

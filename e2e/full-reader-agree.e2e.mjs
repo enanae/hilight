@@ -7,7 +7,7 @@
  * - Contents: the chapters, which one "You are here" is, its pages left, and the pages of the next one.
  * - The bottom bar, in each of its settings: the chapter's name, pages left, "Chapter 9 of 17", "51% of the book",
  *   "77% known".
- * - Practice's warm-up for "the next 11 pages".
+ * - Practice's warm-up for "the next 4 pages" (the pages it takes, at most 4 of those left).
  * - Vocabulary: "77% of this book's text you marked Known", the chapter its list groups are headed with, and a word's
  *   page: "in 5 of the book's 17 chapters", its chapter bars, "you are in chapter 9", the chapter of each sentence.
  * - History: the chapters its sessions were read in.
@@ -181,7 +181,8 @@ async function screensAgree(ctx, size) {
   differ('pages left in the chapter: the bottom bar and Contents', barLeft, contentsLeft);
 
   const practice = await readPractice(page);
-  if (practice.nextPages !== null) differ('pages left in the chapter: the bottom bar and Practice\'s "next … pages"', barLeft, number(practice.nextPages));
+  // The warm-up says the pages it takes (practice/ahead.ts, nextPages): the page on screen and those after it, at most 4.
+  if (practice.nextPages !== null) differ('the pages Practice\'s "next … pages" takes, and the bottom bar\'s pages left', number(practice.nextPages), Math.min(4, barLeft + 1));
 
   const vocabulary = await readVocabulary(page);
   for (const group of vocabulary.groups) {

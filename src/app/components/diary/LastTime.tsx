@@ -8,21 +8,19 @@
  */
 import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
-import { dayName, placeOf } from '../../../diary/sittings';
+import { dayName, LISTED_WORDS, placeOf } from '../../../diary/sittings';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { lastTime, openDiary } from '../../diary';
 import { vocabularyVersion } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';
 import { PanelTapHint } from '../vocab/PanelTapHint';
 
-const SHOWN_WORDS = 12;
-
 export function LastTime(): JSX.Element | null {
   const sitting = lastTime.value;
   void vocabularyVersion.value;
   if (!sitting) return null;
   const place = sitting.endChapter ?? placeOf(sitting);
-  const words = sitting.words.slice(0, SHOWN_WORDS);
+  const words = sitting.words.slice(0, LISTED_WORDS);
   return (
     <section class="last-time" aria-labelledby="last-time-title">
       <p id="last-time-title" class="diary-kicker">

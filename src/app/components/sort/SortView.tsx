@@ -15,6 +15,7 @@ import {
   cutOut,
   gettingHarder,
   roundSize,
+  roundTake,
   saveCheck,
   startSort,
   startLevelCards,
@@ -123,7 +124,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
     if (!straight || !sources) return;
     const before = sources.find((s) => s.id === 'before');
     if (!before) return setStraight(false);
-    void begin('before', before.words.slice(0, roundSize('before', sortSize.peek()))).finally(() => setStraight(false));
+    void begin('before', before.words.slice(0, roundTake(before, sortSize.peek()))).finally(() => setStraight(false));
   }, [sources]);
   // At the end, the pile is read again, for "Sort 6 more".
   useEffect(() => {

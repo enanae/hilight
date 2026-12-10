@@ -87,7 +87,11 @@ describe('In context', () => {
     const book = { sectionCount: 2, toc: [], textBlocks: async (i: number) => (i === 0 ? ['Yo canto. Tú cantas.'] : ['Quiero cantar.']) } as unknown as Book;
     forms.learn('es', 'canto', 'cantar');
     forms.learn('es', 'cantas', 'cantar');
-    sheet({ book, chapterOf: (section) => ({ number: section + 1, title: section === 0 ? 'El coro' : 'La voz' }) });
+    const chapters = [
+      { number: 1, title: 'El coro' },
+      { number: 2, title: 'La voz' },
+    ];
+    sheet({ book, chapterOf: Object.assign((section: number) => chapters[section] ?? null, { chapters }) });
     await waitFor(() => expect(document.querySelectorAll('.vt-chapter-head')).toHaveLength(2));
     expect([...document.querySelectorAll('.vt-chapter-head')].map((h) => h.textContent)).toEqual(['Chapter 1 · El coro · 2 sentences', 'Chapter 2 · La voz · 1 sentence']);
   });

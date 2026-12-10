@@ -22,7 +22,7 @@ import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { choosesIn } from '../../practice/choose';
-import { answerAtStep, answerCard, answeredToday, counts, dueAgain, dueWords, isDue, neverPractised, isReturn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { answerAtStep, answerCard, answeredToday, counts, dueParts, dueWords, isReturn, recordIn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
@@ -152,14 +152,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, word));
   const wordRecords = useMemo(() => records(lang), [lang, answers, run === null]);
   const phraseRecords = useMemo(() => records(lang, PHRASE_PRACTICE_KEY), [lang, answers, run === null]);
-  // The due ones first, then those never practised (R22 lucia-1): "All due" takes the first `anyDue().length`.
+  /** An item's practice record: a phrase's by its id, a word's under the word its level belongs to, as answers keep it. */
+  const recordOf = (item: string): PracticeRecord | undefined => {
+    const id = phraseIdOf(item);
+    return id !== null ? recordIn(phraseRecords)(id) : recordIn(wordRecords)(vocabulary.levelWord(lang, item));
+  };
+  // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones. Each saved word
+  // once, under the word its level belongs to, as the reader's words are counted (rule 8): two saved forms of one word
+  // are one word due.
   const anyParts = (): { due: string[]; fresh: string[] } => {
-    const words = saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => s.word);
-    const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => p.id) : [];
-    return {
-      due: inTurn(dueAgain(words, wordRecords, now()), dueAgain(phrases, phraseRecords, now()).map(phraseItem)),
-      fresh: inTurn(neverPractised(words, wordRecords), neverPractised(phrases, phraseRecords).map(phraseItem)),
-    };
+    const words = [...new Map(saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => [vocabulary.levelWord(lang, s.word), s.word])).values()];
+    const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => phraseItem(p.id)) : [];
+    const wordParts = dueParts(words, recordOf, now());
+    const phraseParts = dueParts(phrases, recordOf, now());
+    return { due: inTurn(wordParts.due, phraseParts.due), fresh: inTurn(wordParts.fresh, phraseParts.fresh) };
   };
   const anyItems = (): string[] => {
     const { due, fresh } = anyParts();
@@ -193,24 +199,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    * A session of the chosen source, as many items as the size chosen (5, 12, 20 or all of them) takes (R21 D), the
    * warm-up too; `items`, when given, are the items to take ("Practise 5 more" passes the ones still due).
    */
-  /** How many of `items` (in the order of anyItems) are due: the rest were never practised. */
+  /** How many of `items` are due (rule 9, dueParts): the rest of Words due today were never practised. */
   function dueCountOf(items: readonly string[]): number {
-    const practised = (item: string) => {
-      const id = phraseIdOf(item);
-      return id !== null ? Object.hasOwn(phraseRecords, id) : Object.hasOwn(wordRecords, item);
-    };
-    let n = 0;
-    while (n < items.length && practised(items[n]!)) n++;
-    return n;
+    return dueParts(items, recordOf, now()).due.length;
   }
 
-  /** When the longest-waiting of the due items among `items` fell due (the due ones come first, as dueCountOf counts them). */
+  /** When the longest-waiting of the due items among `items` fell due. */
   function oldestDueOf(items: readonly string[]): number | null {
     let oldest: number | null = null;
-    for (const item of items.slice(0, dueCountOf(items))) {
-      const id = phraseIdOf(item);
-      const due = (id !== null ? phraseRecords[id] : wordRecords[item])?.due;
-      if (due !== undefined && (oldest === null || due < oldest)) oldest = due;
+    for (const item of dueParts(items, recordOf, now()).due) {
+      const due = recordOf(item)!.due;
+      if (oldest === null || due < oldest) oldest = due;
     }
     return oldest;
   }
@@ -278,7 +277,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   useEffect(() => {
     if (!request) return;
     warmUpRequest.value = null;
-    start('ahead', request.size, 'book');
+    start('ahead', request.size, 'book', request.items ?? itemsOf('ahead'));
   }, []);
 
   function levelOfItem(item: string): Level {
@@ -711,17 +710,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   /**
-   * What "Practise 5 more" would take after `current` (R21 D): the items of the same source that are due and were not
-   * answered today nor in this session, so that a word missed today waits for another day and "Nothing more due today"
-   * can come true. My phrases lists phrases not yet due too; those are left out here.
+   * What "Practise 5 more" would take after `current` (R21 D): the items of the same source that are due (rule 9,
+   * dueParts: never one not practised yet) and were not answered today nor in this session, so that a word missed today
+   * waits for another day and "Nothing more due today" can come true. My phrases lists phrases not yet due too; those
+   * are left out here.
    */
   function moreAfter(current: Run): string[] {
-    const dueNotToday = (item: string) => {
-      const id = phraseIdOf(item);
-      const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, item)];
-      return isDue(record, now()) && !answeredToday(record, now());
-    };
-    return itemsOf(current.source).filter((item) => !current.session.answered.includes(item) && dueNotToday(item));
+    const waiting = itemsOf(current.source).filter((item) => !current.session.answered.includes(item) && !answeredToday(recordOf(item), now()));
+    return dueParts(waiting, recordOf, now()).due;
   }
 
   function endOf(current: Run): JSX.Element {

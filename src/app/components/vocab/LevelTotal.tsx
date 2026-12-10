@@ -22,16 +22,20 @@ interface Props {
   level: Level;
   count: number;
   what: 'words' | 'phrases';
+  /** With a book open, how many of them the list under it holds: that book's (B-010). */
+  inBook?: number | null;
 }
 
-export function LevelTotal({ config, lang, level, count, what }: Props): JSX.Element {
+export function LevelTotal({ config, lang, level, count, what, inBook = null }: Props): JSX.Element {
   const noun = count === 1 ? what.slice(0, -1) : what;
   return (
     <span class="vt-level-total">
       <span class="vt-level-total-count">
         {formatCount(count)} <LevelMark level={level}>{levelName(config, level)}</LevelMark> {noun}
       </span>
-      <span class="vt-level-total-where">In all your {languageName(lang)} books</span>
+      <span class="vt-level-total-where">
+        In all your {languageName(lang)} books{inBook === null ? '' : `, ${formatCount(inBook)} of them in this book`}
+      </span>
     </span>
   );
 }

@@ -16,7 +16,8 @@ import { readStored, writeStored } from '../storage';
 import { SHELF_MAX, getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
-import { rowsWordCount } from '../vocab/word-count';
+import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
+import { wordsInLanguages } from './word-levels';
 import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
 import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
@@ -26,7 +27,7 @@ import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
-import { isStoredLevel, type Level, type VocabRow } from '../types';
+import { isStoredLevel, type Level, type VocabRow, type WordLevel } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
 import {
@@ -913,11 +914,9 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
   const counts = [...byLanguage].map(([language, rows]) => ({ language, n: rowsWordCount(language, rows) })).filter(({ n }) => n > 0);
-  const words = counts.reduce((sum, { n }) => sum + n, 0);
   // With words in more than one language, each is named with its count, the most first (R23 nina-5: a reader of three
   // languages added the counts up in her head to trust that the newest one was in it).
-  const each = counts.length > 1 ? ` (${joinAnd(counts.sort((a, b) => b.n - a.n).map(({ language, n }) => `${formatCount(n)} ${languageName(language)}`))})` : '';
-  const parts = [plural(words, 'word') + each, plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  const parts = [wordsInLanguages(counts.sort((a, b) => b.n - a.n)), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
@@ -1060,7 +1059,8 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
     const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
     byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
   }
-  const known = levels.peek().at(-1)!.id;
+  const config = levels.peek();
+  const known = config.at(-1)!.id;
   const languages: LanguagePreview[] = [];
   let lastChangeHere: number | undefined;
   for (const [language, languageRows] of byLanguage) {
@@ -1072,23 +1072,15 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
       const at = vocabulary.changedAt(language, word);
       if (at !== undefined && at > (lastChangeHere ?? 0)) lastChangeHere = at;
     }
-    const knownBefore = saved.filter((w) => w.level === known).length;
-    let knownAfter = knownBefore;
-    for (const row of plan.rows) {
-      const was = here.level(row.word);
-      if (was === known && row.level !== known) knownAfter--;
-      else if (was !== known && row.level === known) knownAfter++;
-    }
+    // Known words as every screen counts them (rule 8): each word once, names left out, before and after the plan.
+    const knownIn = (rows: readonly WordLevel[]) => rowsWordCounts(language, rows, config).byLevel.get(known) ?? 0;
+    const knownBefore = knownIn(saved);
+    const knownAfter = knownIn(rowsAfter(saved, plan.rows));
     const replace = planReplace(languageRows, here, saved, now);
-    let knownReplaced = knownBefore;
-    for (const entry of replace.entries) {
-      const was = here.level(entry.word);
-      if (was === known && entry.level !== known) knownReplaced--;
-      else if (was !== known && entry.level === known) knownReplaced++;
-    }
+    const knownReplaced = knownIn(rowsAfter(saved, replace.entries));
     languages.push({
       language,
-      inCopy: new Set(languageRows.map((r) => here.key(r.word))).size,
+      inCopy: rowsWordCount(language, languageRows),
       // Each word once, as Vocabulary counts them (R22 mats-5: "Words on this iPhone 19,574" beside 19,575 elsewhere).
       here: rowsWordCount(language, saved),
       added: plan.added,

@@ -13,7 +13,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { wordKeyOf } from '../../../text/word-key';
 import { reader } from '../../actions';
 import { chapterNamer } from '../../chapter-names';
-import { storyChapters } from '../../chapter-place';
+import { measuredChapters } from '../../chapter-place';
 import { closePopup } from '../../../phrases/selection';
 import { openVocabularyAt, wordSplitting } from '../../state';
 import { openStory } from '../../story-range';
@@ -57,7 +57,7 @@ export function PageSentences({ word, language }: { word: string; language: stri
   const story = openStory.value;
   const group = useMemo(() => groupOf(language, word), [language, word]);
   const found = useOccurrences(book, language, wordSplitting.value.count, group);
-  const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, lengths && story ? storyChapters(book.toc, lengths, story) : null) : null), [book, lengths, story]);
+  const chapterOf = useMemo(() => (book ? chapterNamer(book.toc, measuredChapters(book.toc, lengths, story)) : null), [book, lengths, story]);
   return (
     <section class="word-page-sentences" aria-label="Every sentence with this word">
       <ContextTab

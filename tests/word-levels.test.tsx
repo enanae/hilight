@@ -133,7 +133,7 @@ describe('removing a level that has words', () => {
     expect(toasts.value.find((t) => t.kind === 'undo')).toBeUndefined();
     const toast = placedMessage.value;
     expect(toast?.place).toBe('level-list');
-    expect(toast?.message).toBe('Removed level “Useful nouns” and moved 2 words');
+    expect(toast?.message).toBe('Removed level “Useful nouns” and moved 2 words (1 Spanish and 1 French)');
     placedMessage.value = null;
     await toast!.undo!();
     expect(levels.value).toEqual(FOUR);

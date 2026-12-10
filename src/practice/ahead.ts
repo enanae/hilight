@@ -3,10 +3,13 @@
  * which saved words and phrases come up in it and how often, and how much of
  * it the reader knows.
  *
- * "The pages ahead" is the next chapter, or its first AHEAD_PAGES pages when
- * it is longer than LONG_CHAPTER_PAGES; from the middle of a chapter, the rest
- * of it up to AHEAD_PAGES pages, or the next chapter when less than a page is
- * left. A page is PAGE_WORDS running words.
+ * "The next pages" are defined once, by nextPages and chapterPages here: from
+ * the middle of a chapter, the rest of it up to AHEAD_PAGES pages, or the next
+ * chapter when less than a page is left; a chapter about to start, all of it,
+ * or its first AHEAD_PAGES pages when it is longer than LONG_CHAPTER_PAGES. A
+ * page is one of the reader's screens (its characters passed in), as the
+ * bottom bar and Contents count pages, so "next 4 pages" says what is taken.
+ * The warm-up and Sort's "In the next pages" both take this span.
  *
  * A word on those pages counts as one the reader knows when it is Known, or
  * when it is being learned and the reader knew it the last time it was
@@ -20,48 +23,59 @@ import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { PracticeRecord } from './schedule';
 
-export const PAGE_WORDS = 300;
 export const AHEAD_PAGES = 4;
 export const LONG_CHAPTER_PAGES = 10;
 
-/** How many running words (every word token) a text has. */
-export function wordCount(blocks: readonly string[], language: string): number {
-  return blocks.reduce((n, block) => n + tokenize(block, language).filter((t) => t.isWord).length, 0);
+/** A stretch of a chapter's text, in characters from its start. */
+export interface Span {
+  from: number;
+  to: number;
 }
 
-/** The blocks from running word `from` on, at most `max` running words of them, cut inside a block where needed. */
-export function sliceWords(blocks: readonly string[], language: string, from: number, max: number): string[] {
+/**
+ * The next pages from character `from` of the chapter being read (`chars` long), with `pageChars` characters on a
+ * page; null when less than a page is left, so that the next chapter is taken instead (chapterPages).
+ */
+export function nextPages(chars: number, from: number, pageChars: number): Span | null {
+  if (chars - from < pageChars) return null;
+  return { from, to: Math.min(chars, from + AHEAD_PAGES * pageChars) };
+}
+
+/** The next pages in a chapter about to start (`chars` long): all of it, or its first pages when it is long. */
+export function chapterPages(chars: number, pageChars: number): Span {
+  return { from: 0, to: chars <= LONG_CHAPTER_PAGES * pageChars ? chars : Math.min(chars, AHEAD_PAGES * pageChars) };
+}
+
+/** How many characters a chapter's blocks hold. */
+export function charCount(blocks: readonly string[]): number {
+  return blocks.reduce((n, block) => n + block.length, 0);
+}
+
+/**
+ * The blocks' text within a span, cut inside a block where needed: at a space, so that no word is cut in two (a word
+ * across the span's start is left out, one across its end taken whole).
+ */
+export function sliceSpan(blocks: readonly string[], span: Span): string[] {
   const out: string[] = [];
-  const end = from + max;
-  let index = 0;
+  let at = 0;
   for (const block of blocks) {
-    if (index >= end) break;
-    let text = '';
-    for (const token of tokenize(block, language)) {
-      if (token.isWord) {
-        if (index >= end) break;
-        if (index++ < from) continue;
-      } else if (from > 0 && index <= from) continue;
-      text += token.text;
-    }
-    if (text.trim()) out.push(text.trim());
+    const start = at;
+    at += block.length;
+    if (at <= span.from) continue;
+    if (start >= span.to) break;
+    let from = Math.max(0, span.from - start);
+    let to = Math.min(block.length, span.to - start);
+    if (from > 0 && !/\s/u.test(block[from - 1]!)) from = nextSpace(block, from);
+    if (to < block.length) to = nextSpace(block, to);
+    const text = block.slice(from, to).trim();
+    if (text) out.push(text);
   }
   return out;
 }
 
-/** The pages ahead in a chapter about to start: all of it, or its first pages when it is long. */
-export function chapterAhead(blocks: readonly string[], language: string): string[] {
-  if (wordCount(blocks, language) <= LONG_CHAPTER_PAGES * PAGE_WORDS) return [...blocks];
-  return sliceWords(blocks, language, 0, AHEAD_PAGES * PAGE_WORDS);
-}
-
-/**
- * The pages ahead from running word `from` of the chapter being read; null when less than a page is
- * left, so that the next chapter is taken instead.
- */
-export function restAhead(blocks: readonly string[], language: string, from: number): string[] | null {
-  if (wordCount(blocks, language) - from < PAGE_WORDS) return null;
-  return sliceWords(blocks, language, from, AHEAD_PAGES * PAGE_WORDS);
+function nextSpace(text: string, from: number): number {
+  const found = text.slice(from).search(/\s/u);
+  return found < 0 ? text.length : from + found;
 }
 
 /** What the pages ahead hold: each word's running count by its key (names and grammar words left out), and each saved phrase's. */

@@ -7,12 +7,11 @@
  * low panel covers it.
  */
 import { reader } from '../actions';
-import { charsPerPage } from '../chapter-place';
+import { storyPage } from '../chapter-place';
 import { formatCount } from '../format';
 import { opening } from '../opening';
-import { openStory, storyProgress } from '../story-range';
 import { useMediaQuery } from '../use-media';
-import { bookPage, closeReadingOrder, PAGED_SCREEN, readingOrderSeen } from '../vertical-foot';
+import { closeReadingOrder, PAGED_SCREEN, readingOrderSeen } from '../vertical-foot';
 import { Icon } from './Icon';
 import { pointsWithMouse } from '../input-modality';
 
@@ -45,8 +44,7 @@ export function VerticalFoot() {
   const phone = useMediaQuery(PAGED_SCREEN);
   if (!reader.book.value || reader.vertical?.value !== true || opening.value !== null) return null;
   if (!phone) return <SpreadTurns />;
-  const story = openStory.value;
-  const page = bookPage(story ? story.end - story.start : null, storyProgress.value, charsPerPage());
+  const page = storyPage();
   // The reading order belongs at the start of the book: anywhere else (its end, a place reopened) the foot shows how
   // far through the book the reader is (readers finding 11).
   const order = !readingOrderSeen.value && page?.at === 1;

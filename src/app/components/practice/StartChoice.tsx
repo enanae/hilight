@@ -23,7 +23,6 @@ import { ReasonLine } from '../ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
 import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
-import { chapterPlace } from '../../chapter-place';
 
 export type Source = 'ahead' | 'any' | 'missed' | 'phrases';
 
@@ -285,10 +284,10 @@ function useEnterStarts(canStart: boolean, onStart: () => void): void {
 
 /**
  * Where the warm-up's pages are, after the book's title (story GT1): the next chapter's name ("Capítulo III"), or the
- * rest of the chapter being read as "next 3 pages", counted as Contents counts them.
+ * pages of the chapter being read that it takes, "next 3 pages" (scopeOf in warm-up.ts: the reader's pages the span
+ * fills, as Contents counts them).
  */
 function whereAhead(scope: string): string {
   if (scope.startsWith('in ')) return scope.slice(3);
-  const left = Math.round(chapterPlace().facts?.pagesLeft ?? 0);
-  return left > 1 ? `next ${formatCount(left)} pages` : left === 1 ? 'next page' : 'next pages';
+  return scope.replace(/^on the /u, '');
 }

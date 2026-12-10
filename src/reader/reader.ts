@@ -645,6 +645,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** The screens each section shown filled, for the book at a layout (see sectionScreens). */
   let screensBySection: { book: Book; layout: string; screens: Map<number, number> } | null = null;
 
+  /** The screens a section was measured to fill at this layout (measureSection), or null. */
+  function keptScreens(index: number): number | null {
+    const kept = screensBySection;
+    return kept && kept.book === book.value && kept.layout === layoutNow() ? (kept.screens.get(index) ?? null) : null;
+  }
+
   /** Note the screens the shown section fills, once its words are marked and its parts found. */
   function measureSection(): void {
     const b = book.value;
@@ -1736,14 +1742,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (box.height <= 0) return null;
       // The chapter ends where the next part of the file starts, else where the section's text ends.
       const next = words.parts[partOnScreen() + 1]?.start ?? null;
+      // A whole section already measured: its screens as Contents counts them, less those above the screen's foot, so
+      // that its first page says one page fewer than Contents, whatever the guessed heights below came to since (B2).
+      const kept = next ? null : keptScreens(sectionIndex.value);
+      if (kept !== null) return Math.max(0, kept - (scroller.scrollTop + box.height) / box.height);
       const end = next ? next.getBoundingClientRect().top : view.content.getBoundingClientRect().bottom;
       return Math.max(0, (end - box.bottom + guessedGain(box.bottom, end)) / box.height);
     },
 
     sectionScreens(index) {
       if (index === sectionIndex.value) measureSection();
-      const kept = screensBySection;
-      return kept && kept.book === book.value && kept.layout === layoutNow() ? (kept.screens.get(index) ?? null) : null;
+      return keptScreens(index);
     },
 
     async markSectionKnown(atEnd: boolean | number = false) {
