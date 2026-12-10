@@ -47,7 +47,7 @@ describe('unsavedMessage', () => {
     expect(state.unsavedMessage(['words'], true)).toEqual({ message: 'Your words are not saved.', detail: 'This device is full. Back up now, then make room in Settings.' });
     expect(state.unsavedMessage(['words', 'notes'], true).message).toBe('Your words and notes are not saved.');
     expect(state.unsavedMessage(['words', 'notes', 'place'], true).message).toBe('Your words, notes and other changes are not saved.');
-    expect(state.unsavedMessage(['diary'], false)).toEqual({ message: 'Your reading diary is not saved.', detail: 'Back up now to keep them. HiLight will try again.' });
+    expect(state.unsavedMessage(['diary'], false)).toEqual({ message: 'Your reading log is not saved.', detail: 'Back up now to keep them. HiLight will try again.' });
   });
 });
 
@@ -93,7 +93,7 @@ describe('saveFailed', () => {
     expect(storage.writeStored('hilight-diary', '[]')).toBe(false);
     // (The defaults written at start, none stored yet, are named as settings too.)
     expect(state.unsavedWarning.value?.things).toEqual(expect.arrayContaining(['practice', 'diary']));
-    expect(state.unsavedWarning.value?.message).toMatch(/^Your practice results, reading diary and other changes are not saved/);
+    expect(state.unsavedWarning.value?.message).toMatch(/^Your practice results, reading log and other changes are not saved/);
     // Read back from memory meanwhile, so a backup made now holds it.
     expect(storage.readStored('hilight-practice')).toBe('{"es":{}}');
 

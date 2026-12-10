@@ -1002,7 +1002,7 @@ const UNSAVED_NAMES: Record<SavedThing, string> = {
   phrases: 'phrases',
   notes: 'notes',
   practice: 'practice results',
-  diary: 'reading diary',
+  diary: 'reading log',
   place: 'place in the book',
   settings: 'settings',
 };

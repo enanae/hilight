@@ -112,7 +112,7 @@ function SpaceCard(): JSX.Element {
         {use && <p class="settings-row-hint space-summary">{`HiLight keeps ${sizeText(use.usage)} on this ${noun}. About ${sizeText(Math.max(0, use.quota - use.usage))} more fits.`}</p>}
         {nearlyFull(use) && <p class="space-warning">{`This ${noun} is nearly full. Remove something below to make room, or HiLight may soon be unable to save your changes.`}</p>}
         {parts === null ? null : parts.length === 0 ? (
-          <p class="settings-row-hint">No books, reading diary or notes are kept yet.</p>
+          <p class="settings-row-hint">No books, reading log or notes are kept yet.</p>
         ) : (
           <ul class="space-parts">
             {parts.map((part) => (
