@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { classFromWordBefore } from '../src/text/degree-words';
+import { fittingSense } from '../src/app/sense-fit';
+
+describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
+  it('after an article, or an article and a short adjective', () => {
+    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun');
+    expect(classFromWordBefore('había una ', 'es')).toBe('noun');
+    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun');
+    expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
+    expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
+  });
+
+  it('not after an article that is also a pronoun, nor after al/del, nor across a noun, nor for a grammar word', () => {
+    expect(classFromWordBefore('No la ', 'es')).toBeUndefined();
+    expect(classFromWordBefore('Lo hizo al ', 'es')).toBeUndefined();
+    expect(classFromWordBefore('Un homme ', 'fr')).toBeUndefined();
+    expect(classFromWordBefore('Uno dei ragazzi ', 'it')).toBeUndefined();
+    expect(classFromWordBefore('una ', 'es', true)).toBeUndefined();
+    expect(classFromWordBefore('una gran, ', 'es')).toBeUndefined();
+  });
+
+  it('keeps "a lot" in the translation from choosing the slang adverb over the noun', () => {
+    const senses = [
+      { text: 'amount', partOfSpeech: 'Noun' },
+      { text: 'quantity', partOfSpeech: 'Noun' },
+      { text: 'figure', partOfSpeech: 'Noun' },
+      { text: 'plenty; shedload', partOfSpeech: 'Noun' },
+      { text: 'like hell; a hell of a lot; shedloads', partOfSpeech: 'Adverb' },
+    ];
+    const translations = { whole: 'Ten years earlier, there were a lot of portraits of what looked like a big pink ball.', own: ['lot'], to: 'en' };
+    expect(fittingSense(senses, translations)).toBe(4);
+    expect(fittingSense(senses, translations, 'noun')).toBe(0);
+  });
+});
