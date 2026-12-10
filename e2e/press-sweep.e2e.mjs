@@ -125,6 +125,11 @@ export async function phoneWordPanelButtonsStay(ctx) {
     within: '.hl-popup[role="dialog"]',
     isOpen: () => page.evaluate(() => document.querySelector('.hl-popup[role="dialog"]') !== null),
     open: async () => {
+      // A button that went on to another place (Open in Vocabulary shows the word's page over the book): back first.
+      for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open, dialog[open]') !== null)); i++) {
+        await page.key('Escape');
+        await settle(page, 300);
+      }
       const rect = await page.wordRect('casa', 0, { scroll: true });
       await page.longPress(rect.x, rect.y);
       await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });

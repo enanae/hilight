@@ -35,7 +35,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, levelsFromEnd, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
+import { beforeOf, levelsFromEnd, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
 import { footersMoved } from '../Toasts';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
@@ -141,7 +141,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
       const items = await tappedItems(book, lang, words);
       sort.value = startLevelCards(lang, bookIdOf(book), items, Object.fromEntries(items.map(({ word }) => [word, beforeOf(lang, word)])));
     } else {
-      sort.value = startSort(lang, bookIdOf(book), source, await itemsFor(book, lang, words));
+      sort.value = startSort(lang, bookIdOf(book), source, await itemsSoon(book, lang, words));
     }
     setSorting(true);
     // "Sort 6 more" starts at the top, with the word and the first rows in view, not where the end page was scrolled.
@@ -159,7 +159,7 @@ function SortScreens({ sources, refresh }: PileProps): JSX.Element | null {
         onChoose={setChosen}
         draft={draftHere()}
         onCarryOn={() => setSorting(true)}
-        onBegin={(words) => source && void begin(source, words)}
+        onBegin={(words) => (source ? begin(source, words) : undefined)}
         onBack={closeSort}
       />
     );

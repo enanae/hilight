@@ -431,13 +431,17 @@ export async function sheetHandleDragsBetweenLowAndThePage(ctx) {
   await fingerDrag(page, low.handle.x, low.handle.y, -400);
   const large = await page.waitFor(async () => window.__e2e.popup()?.querySelector('[role="tablist"]'), { message: 'the page after a drag up' }).then(() => sheetState(page));
   assert.equal(large.expanded, 'true', 'dragged up, the page');
-  assert.ok(large.height > low.height + 300, `the page is taller: ${low.height} → ${large.height}`);
+  // The page is as tall as its tab holds (full word panel round 2, PR 640), so with this short entry it grows less
+  // than it once did: taller than low, and the tabs on it.
+  assert.ok(large.height > low.height + 100, `the page is taller: ${low.height} → ${large.height}`);
   assert.ok(large.top >= large.headBottom, `the page stays below the book's name (${large.top} ≥ ${large.headBottom})`);
   assert.ok(large.height >= 0.6 * 812 - 120, `the page takes most of the screen (${large.height})`);
   await expectPopupClear(page, 'the page');
 
-  // Down by 300 px: low again, with no height in between (WP9).
-  await fingerDrag(page, large.handle.x, large.handle.y, 300);
+  // Down to a little under the low height: low again, with no height in between (WP9). (A drag that carries the
+  // sheet a third of the low height under it closes it, as the finger asked: the page is as tall as its tab holds, so
+  // a fixed 300 px once landed above low and now lands under it.)
+  await fingerDrag(page, large.handle.x, large.handle.y, large.height - low.height + 40);
   const back = await sheetState(page);
   assert.equal(back?.expanded, 'false', 'a drag down from the page goes back low');
   assert.ok(Math.abs(back.height - low.height) < 2, `the low height again: ${low.height} → ${back.height}`);
@@ -451,7 +455,7 @@ export async function sheetHandleDragsBetweenLowAndThePage(ctx) {
   await page.click(again.handle.x, again.handle.y);
   const tapped = await sheetState(page);
   assert.equal(tapped?.expanded, 'true', 'a tap on the handle opens the page');
-  assert.ok(tapped.height > again.height + 300, `the page, not a height between (${again.height} → ${tapped.height})`);
+  assert.ok(Math.abs(tapped.height - large.height) < 2, `the page, not a height between (${again.height} → ${tapped.height}, the page ${large.height})`);
   await page.click(tapped.handle.x, tapped.handle.y);
   const after = await sheetState(page);
   assert.equal(after?.expanded, 'false', 'a second tap takes it low again');

@@ -565,3 +565,28 @@ export async function phoneSortBarReadsOtherPlaces(ctx) {
   await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, bar.word);
   await page.close();
 }
+
+/**
+ * Sort's start reads the round it offers while the reader looks at the start screen (surprise probe, 10 Dec): on a
+ * slowed phone with the full-size book, "Sort 6 words" showed nothing for 2 to 4 s while every word's sentences were
+ * read from the whole book. Pressed after a moment on the start screen, the first card is there within a second.
+ */
+export async function phoneSortStartShowsTheFirstCardSoonInALongBook(ctx) {
+  const page = await openFullReader(ctx, { width: 375, height: 812 });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await openPlace(page, 'Sort words', '.sort-column[open]');
+  // A reader reads the screen before pressing.
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 6000)));
+  const begin = await page.evaluate(() => {
+    const b = document.querySelector('.sort-begin').getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  });
+  const started = Date.now();
+  await page.click(begin.x, begin.y);
+  await page.waitFor(() => document.querySelector('.sort-card .sort-word'), { message: 'the first card', timeout: 10_000, interval: 20 });
+  const ms = Date.now() - started;
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  assert.ok(ms < 1000, `the first card within a second of the press (${ms} ms)`);
+}
+
+export const timeouts = { phoneSortStartShowsTheFirstCardSoonInALongBook: 180_000 };
