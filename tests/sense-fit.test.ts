@@ -54,3 +54,15 @@ describe("the header's class follows the meaning shown", () => {
     expect(wordClass(entry, 'era', { text: 'era, age', partOfSpeech: 'Noun' })).toBe('noun');
   });
 });
+
+describe('English irregular forms (check of 10 Dec 2026)', () => {
+  it('reads "spent", "wore" and "drew" as their verbs, so "Il passa trois jours" is "to spend (time)"', () => {
+    expect(['spent', 'wore', 'drew', 'held', 'caught', 'stood'].map(englishBase)).toEqual(['spend', 'wear', 'draw', 'hold', 'catch', 'stand']);
+    expect(senseFittingTranslation(['to pass; to go past', 'to cross (a border)', 'to spend (time)'], 'spent', 'en')).toBe(2);
+  });
+
+  it('keeps words that are far more often nouns themselves', () => {
+    expect(englishBase('ground')).toBe('ground');
+    expect(englishBase('was')).toBe('be');
+  });
+});

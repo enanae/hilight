@@ -9,45 +9,15 @@
  * for other languages the words are compared as they are, in lower case.
  */
 
+import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS } from './word-by-translation';
+
+export { englishBase } from './english-forms';
 
 /** English words that say nothing about which meaning fits. */
 const FILLER = new Set(
   'a an the to of in on at by for with from as or and but not no be is it its this that these those one someone something sb sth etc'.split(' '),
 );
-
-/** Irregular English forms and their base form. */
-const IRREGULAR: Record<string, string> = {
-  was: 'be', were: 'be', is: 'be', are: 'be', am: 'be', been: 'be', being: 'be', "'s": 'be', "'re": 'be', "'m": 'be',
-  had: 'have', has: 'have', having: 'have',
-  did: 'do', does: 'do', done: 'do',
-  went: 'go', gone: 'go', goes: 'go',
-  saw: 'see', seen: 'see', made: 'make', said: 'say', took: 'take', taken: 'take', came: 'come', gave: 'give', given: 'give',
-  knew: 'know', known: 'know', thought: 'think', told: 'tell', found: 'find', felt: 'feel', left: 'leave', kept: 'keep',
-  began: 'begin', begun: 'begin', brought: 'bring', held: 'hold', stood: 'stand', heard: 'hear', meant: 'mean', met: 'meet',
-  ran: 'run', sat: 'sit', spoke: 'speak', spoken: 'speak', wrote: 'write', written: 'write', got: 'get', gotten: 'get',
-  became: 'become', fell: 'fall', fallen: 'fall', lay: 'lie', lain: 'lie', slept: 'sleep', woke: 'wake', woken: 'wake',
-  could: 'can', would: 'will', should: 'shall', might: 'may', men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth',
-};
-
-/** The base form of an English word, as near as its spelling shows. */
-export function englishBase(word: string): string {
-  const w = word.toLowerCase();
-  if (IRREGULAR[w]) return IRREGULAR[w];
-  if (w.length > 4 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
-  if (w.length > 4 && w.endsWith('ied')) return `${w.slice(0, -3)}y`;
-  if (w.length > 5 && w.endsWith('ing')) return undouble(w.slice(0, -3));
-  if (w.length > 4 && w.endsWith('ed')) return undouble(w.slice(0, -2));
-  if (w.length > 4 && /(?:ch|sh|ss|x|z)es$/.test(w)) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
-  return w;
-}
-
-/** "stopp" → "stop"; "liv" stays (the -e taken off with -ed is matched by `same`). */
-const undouble = (stem: string) => (/([b-df-hj-np-tv-z])\1$/.test(stem) && !/(?:ll|ss|ff|zz)$/.test(stem) ? stem.slice(0, -1) : stem);
-
-/** Two base forms that are the same word: "liv" (from "lived") and "live". */
-const same = (a: string, b: string) => a === b || `${a}e` === b || `${b}e` === a;
 
 /** An English contraction's second part, a word of its own: "it's" is "it" and "'s" (is), "they're" "they" and "'re". */
 const CONTRACTED = /^(\p{L}+)('(?:s|re|m|ve|ll|d))$/u;
@@ -126,6 +96,17 @@ export interface SentenceTranslations {
   own: string[] | null;
   /** The language the translation is in. */
   to: string;
+  /**
+   * The word's own words in a translation of its clause alone (the words between the punctuation marks around it),
+   * when the clause is not the whole sentence: a second reading, which comes first (see fittingSense). Absent when
+   * there is no such clause, or it is not translated yet.
+   */
+  clause?: string[] | null;
+  /**
+   * Set when the engine's mark around the word came back empty but the word adds words to the translation, which
+   * are then `own`: the word is read by them first, and as a grammar word when they fit no sense.
+   */
+  emptyMark?: true;
 }
 
 /** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
@@ -136,6 +117,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   verb: ['verb'],
   adjective: ['adjective', 'adjectival noun'],
   adverb: ['adverb'],
+  // After a word such as muy or très (degree-words.ts).
+  'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
   particle: ['particle', 'postposition'],
   auxiliary: ['auxiliary', 'suffix', 'copula'],
@@ -159,9 +142,14 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
  * When the language's analyser gave the word's class in this sentence (`wordClass`, see Token.wordClass), only the
  * senses of that class are weighed, and the first of them is taken when the translation tells no more: Korean 이
  * before a noun is the determiner "this", not the noun "tooth". Then, read off the translation (when there is one):
- * 1. The word's own words in the translation choose: húmedo is "damp", era is "was" (ser, "to be").
+ * 1. The word's own words in the translation choose: húmedo is "damp", era is "was" (ser, "to be"). Its words in
+ *    the translation of its clause alone, when they say something, come before its words in the whole sentence's:
+ *    a small translation model reads a word in a long sentence wrongly more often than in its own clause ("Ni que iba
+ *    a pasar las próximas semanas…" came back "it was going to happen the next few weeks", its clause "he was going
+ *    to spend the next few weeks", check of 10 Dec 2026).
  * 2. A word that turned into no word of its own (or only into "the", "of") does a grammar job: its first grammar
- *    sense (的 in 美味的野草: the particle, not the adjective "bright; clear").
+ *    sense (的 in 美味的野草: the particle, not the adjective "bright; clear"). So does one whose empty mark was
+ *    checked against the translation without it, when the words it adds there fit no sense.
  * 3. Only when the word's own words are not known: the whole translation, the sense sharing most words with it (F1).
  */
 export function fittingSense(senses: readonly SenseLine[], translations: SentenceTranslations | null, wordClass?: string | null): number {
@@ -188,17 +176,30 @@ export function grammarWordSense(senses: readonly SenseLine[]): number {
   return at > 0 ? at : -1;
 }
 
+/**
+ * Words that, alone, say nothing about a word's sense: a clause translated alone often gains a subject or a helping
+ * verb ("tocó" alone is "he touched", "passait sur la route" "was on the road"), and those must not choose.
+ */
+const SAYS_NOTHING = new Set([
+  ...FILLER,
+  ...'i you he she we they me him her us them my your his our their was were are been have has had do did will would can could shall should may might must'.split(' '),
+]);
+
 /** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
 function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
   if (senses.length === 0) return -1;
-  const { whole, own, to } = translations;
+  const { whole, own, to, clause } = translations;
   const meanings = senses.map((sense) => sense.text);
+  if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
+    const fit = senseFittingTranslation(meanings, clause.join(' '), to);
+    if (fit >= 0) return fit;
+  }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
     const fit = senseFittingTranslation(meanings, own.join(' '), to);
     if (fit >= 0) return fit;
   }
-  if (telling && telling.length === 0) return senses.findIndex(grammarSense);
+  if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
   // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
   return own === null ? senseFittingTranslation(meanings, whole, to) : -1;
 }

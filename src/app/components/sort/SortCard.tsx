@@ -7,6 +7,7 @@
  * answers became levels (study N1). A choice is saved at once and the next card comes at once; Undo goes back one card, and from
  * the first card back to the check.
  */
+import { hasMeanings } from '../../../dictionary/meanings';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -119,9 +120,9 @@ function Definition(props: { word: string; heading: string; lang: string; transl
     <div class={`sort-definition${arrived ? ' hl-arrived' : ''}`} aria-live="polite">
       {result === null ? (
         <CardPlaceholder />
-      ) : result.ok ? (
+      ) : result.ok && hasMeanings(result.entry) ? (
         <CardDefinitions lang={lang} entry={entryFittingSentence(result.entry, translations, wordClass)} hide={[]} heading={heading} />
-      ) : result.reason === 'not-found' ? (
+      ) : result.ok || result.reason === 'not-found' || wordFromSentence(translations) ? (
         <NotFound fromSentence={wordFromSentence(translations)} />
       ) : (
         <>

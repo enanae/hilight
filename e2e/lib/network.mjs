@@ -32,6 +32,8 @@ export function wiktionaryAnswer(url, fixtures) {
   if (url.pathname.startsWith(DEFINITION_PATH)) {
     const word = decodeURIComponent(url.pathname.slice(DEFINITION_PATH.length));
     const entry = fixtures.definitions[word];
+    // A number stands for an error answer with that status ("too many requests", 429).
+    if (typeof entry === 'number') return [entry, fixtures.notFound];
     return entry ? [200, entry] : [404, fixtures.notFound];
   }
   // The page and search API (inflection tables, see wiktionary-page.ts): no page exists.

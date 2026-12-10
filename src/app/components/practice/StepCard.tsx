@@ -19,6 +19,7 @@
  * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
+import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
 import { practiceAnswerHidden } from '../../state';
@@ -323,7 +324,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // The sense that fits the sentence comes first already (PracticeView); the translation stands in when the dictionary has nothing.
   const translations = useSentenceTranslations(sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null, lang);
   const result = props.result;
-  const fromSentence = result !== null && !result.ok ? wordFromSentence(translations) : null;
+  const meant = result?.ok && hasMeanings(result.entry);
+  const fromSentence = result !== null && !meant ? wordFromSentence(translations) : null;
   const reading = readingOf(word, lang);
   // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
   const shownParts = useWordParts(lang, word);
@@ -350,7 +352,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
         onOpen={() => openDefinitionCheck({ lang, word, entry: result.entry, sentence, wordHidden, answersShown, onPick: props.onPickDefinition })}
       />
     );
-  if (result !== null && !result.ok && result.reason !== 'not-found') {
+  if (result !== null && !result.ok && result.reason !== 'not-found' && !fromSentence) {
     return (
       <>
         <div class="practice-card">
@@ -371,7 +373,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     );
   }
   const definitions =
-    result === null ? <CardPlaceholder /> : result.ok ? (
+    result === null ? <CardPlaceholder /> : meant ? (
       <>
         <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
         {note && (
