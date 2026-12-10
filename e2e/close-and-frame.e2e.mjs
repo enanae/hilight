@@ -210,7 +210,8 @@ export async function laptopEscapeGoesOneStepAtATime(ctx) {
 export async function phoneSwipeDownClosesEverySurface(ctx) {
   const page = await openBook(ctx, PHONE);
   const problems = [];
-  for (const [name, shown] of PLACES.filter(([n]) => n !== 'Sort words')) {
+  // Not Vocabulary: only its Close closes it (Ane, 10 Dec), see drag-motion:vocabularyStaysOpenOnAPullDown.
+  for (const [name, shown] of PLACES.filter(([n]) => n !== 'Sort words' && n !== 'Vocabulary')) {
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(sel), { message: `${name} open`, timeout: 10_000 }, shown);
     await settle(page, 600);

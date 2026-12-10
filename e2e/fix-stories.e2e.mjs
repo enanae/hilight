@@ -8,7 +8,7 @@
  * - After a mark the popup moves on at once (Ane, 3 Dec: the pause S12 had
  *   added read as lag), and a second tap marks the word it moved to.
  * - S13: on a laptop, Enter in the Practice dialog presses Start.
- * - S14: on a phone, Vocabulary has a Close at the bottom, and a swipe down closes it and Practice.
+ * - S14: on a phone, Vocabulary has a Close at the bottom (its only way to close, Ane 10 Dec), and a swipe down closes Practice.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -244,7 +244,7 @@ async function swipe(page, from, to, steps = 10) {
   await sleep(100);
 }
 
-/** S14: on a phone, Vocabulary has a Close within a thumb's reach (the footline's, DD2), and a swipe down closes it and Practice. */
+/** S14: on a phone, Vocabulary has a Close within a thumb's reach (the footline's, DD2), its only way to close; a swipe down closes Practice. */
 export async function closeWithOneThumb(ctx) {
   const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
   await page.openPlace('Vocabulary');
@@ -264,9 +264,13 @@ export async function closeWithOneThumb(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel again' });
   await page.settled({ atLeast: 400 });
+  // Only Close closes Vocabulary: a swipe down is taken for a scroll up (Ane, 10 Dec).
   const header = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-header')));
   await swipe(page, { x: header.x, y: header.y }, { x: header.x + 5, y: header.y + 200 });
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
+  await page.settled({ atLeast: 400 });
+  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'a swipe down leaves Vocabulary open');
+  await page.click(bottomClose.x, bottomClose.y);
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'closed by Close again' });
 
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
