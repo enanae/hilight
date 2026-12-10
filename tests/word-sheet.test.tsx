@@ -64,7 +64,7 @@ describe('In context', () => {
   it('lists every sentence once, the form met marked, the first open with Open in book; a tap opens or closes one', async () => {
     forms.learn('es', 'cantaba', 'cantar');
     const onReadThere = vi.fn();
-    sheet({ book: bookOf(['Ella cantaba sola. Nadie oía.', 'Quiero cantar contigo.']), onReadThere });
+    sheet({ book: bookOf(['Ella cantaba sola. Nadie oía.', 'Quiero cantar contigo.']), onReadThere, startTab: 'context' });
     await waitFor(() => expect(document.querySelectorAll('.vt-sentence')).toHaveLength(2));
     expect([...document.querySelectorAll('.vt-sentence')].map((s) => s.textContent)).toEqual(['Ella cantaba sola.', 'Quiero cantar contigo.']);
     expect(document.querySelector('.vt-sentence .vb-met')?.textContent).toBe('cantaba');
@@ -91,13 +91,13 @@ describe('In context', () => {
       { number: 1, title: 'El coro' },
       { number: 2, title: 'La voz' },
     ];
-    sheet({ book, chapterOf: Object.assign((section: number) => chapters[section] ?? null, { chapters }) });
+    sheet({ book, chapterOf: Object.assign((section: number) => chapters[section] ?? null, { chapters }), startTab: 'context' });
     await waitFor(() => expect(document.querySelectorAll('.vt-chapter-head')).toHaveLength(2));
     expect([...document.querySelectorAll('.vt-chapter-head')].map((h) => h.textContent)).toEqual(['Chapter 1 · El coro · 2 sentences', 'Chapter 2 · La voz · 1 sentence']);
   });
 
   it('says to open a book when none is open', () => {
-    sheet({ book: null });
+    sheet({ book: null, startTab: 'context' });
     expect(screen.getByText('Open a book to see this word in its sentences.')).toBeTruthy();
   });
 });
@@ -105,7 +105,7 @@ describe('In context', () => {
 describe('Forms', () => {
   it('lays the verb out as a table by mood and tense, forms met wearing their mark, and a tap shows their sentences', async () => {
     forms.learn('es', 'canto', 'cantar');
-    sheet({ book: bookOf(['Yo canto. Yo canto bien.', 'Quiero cantar.']) });
+    sheet({ book: bookOf(['Yo canto. Yo canto bien.', 'Quiero cantar.']), startTab: 'context' });
     await waitFor(() => expect(document.querySelectorAll('.vt-sentence')).toHaveLength(3));
     fireEvent.click(screen.getByRole('tab', { name: 'Forms' }));
     await screen.findByText('Present');
@@ -176,30 +176,36 @@ describe('the last row', () => {
   });
 
   it('has no Family tab where the language has no family data, and no History tab for a word without a history', () => {
-    sheet({ book: null });
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'Note']);
+    sheet({ book: null, startTab: 'context' });
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms']);
   });
 
   it('gives a word with a history a History tab, drawn as steps down the page, and keeps it out of the top', async () => {
     sheet({ book: null, group: { key: 'hacer', words: [{ word: 'hacer', level: 1 as const }] } });
-    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Context', 'Forms', 'Note', 'History']));
+    await waitFor(() => expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Define', 'Context', 'Forms', 'History']));
     expect(document.querySelector('.vt-word-top .vt-history')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'History' }));
     expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['facere', 'hacer']);
     expect(screen.getByRole('link', { name: 'Read more on Wiktionary' })).toBeTruthy();
   });
 
-  it('keeps the note in a Note tab, the field of the book\'s word panel (R21 D)', async () => {
+  it('keeps the note at the top of Define, the field of the book\'s word panel (R21 D; Define first, 10 Dec)', async () => {
     await notes.set('es', 'cantar', 'like a bird');
     sheet({ book: null });
+    expect(screen.getByRole('tab', { name: 'Define' }).getAttribute('aria-selected')).toBe('true');
     expect(document.querySelector('.vt-word-top .vt-word-note')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Note' }));
     await waitFor(() => expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note about cantar' }).value).toBe('like a bird'));
+  });
+
+  it('offers "Add a note" at the top of Define while the word has none, which opens the field', async () => {
+    sheet({ book: null, group: { key: 'bailar', words: [{ word: 'bailar', level: 1 as const }] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a note' }));
+    expect(screen.getByRole('textbox', { name: 'Note about bailar' })).toBeTruthy();
   });
 
   it('draws the word\'s last practice answers under its definition, a miss as a larger ring (R21 D)', () => {
     saveRecord('es', 'cantar', { box: 1, due: Date.now(), answers: 'rmrmrr' });
-    sheet({ book: null });
+    sheet({ book: null, startTab: 'context' });
     const dots = [...document.querySelectorAll('.vt-word-top .vt-word-dots .practice-dot')].map((d) => (d.classList.contains('missed') ? 'm' : 'r'));
     expect(dots.join('')).toBe('rmrmrr');
     expect(document.querySelector('.vt-word-dots')?.textContent).toBe('Last 6 practices: 4 right, 2 missed');
@@ -207,7 +213,7 @@ describe('the last row', () => {
   });
 
   it('draws no dots for a word never practised', () => {
-    sheet({ book: null });
+    sheet({ book: null, startTab: 'context' });
     expect(document.querySelector('.vt-word-dots')).toBeNull();
   });
 });

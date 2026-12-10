@@ -10,6 +10,7 @@ import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/defin
 import { lookupWord } from '../../../dictionary/lookup';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
+import { pickedSense } from '../../sense-picks';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
@@ -38,15 +39,21 @@ function usualDefinitions(entry: DictionaryEntry): DictionaryEntry['definitions'
   return definitionsOf(entry).filter((definition) => !rarelyMeant(definition) && !definition.formOf);
 }
 
-/** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
-function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
+/**
+ * The definition a row's gloss and part of speech come from: the one the reader picked (sense-picks.ts), wherever on
+ * the entry it is (Ane, 10 Dec: a pick shows everywhere); else the entry's first (its dictionary form's, for an
+ * inflected form) that is not a rarely meant kind, else its first.
+ */
+function mainDefinition(entry: DictionaryEntry, picked: string | null = null): DictionaryEntry['definitions'][number] | undefined {
+  const chosen = picked === null ? undefined : [...entry.definitions, ...(entry.lemmaDefinitions ?? [])].find((definition) => !definition.formOf && definition.text === picked);
+  if (chosen) return chosen;
   const definitions = definitionsOf(entry);
   return definitions.find((definition) => !rarelyMeant(definition)) ?? definitions[0];
 }
 
-/** The main definition of the entry, cut short: "to do, to make". */
-export function shortGloss(entry: DictionaryEntry): string {
-  return cutShort(mainDefinition(entry)?.text ?? '');
+/** The main definition of the entry (the reader's pick, when given and on it), cut short: "to do, to make". */
+export function shortGloss(entry: DictionaryEntry, picked: string | null = null): string {
+  return cutShort(mainDefinition(entry, picked)?.text ?? '');
 }
 
 /** The English words of a definition worth comparing: lower case, without small words like "of" or "the". */
@@ -70,19 +77,36 @@ const STEM_LETTERS = 5;
  * "underneath"); where none shares one, the part's main definition, cut short as shortGloss cuts it.
  */
 export function fittingGloss(part: DictionaryEntry, whole: DictionaryEntry | null): string {
-  const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].flatMap((definition) => contentWords(definition.text)) : [];
-  const shared = (text: string) => contentWords(text).filter((word) => wholeWords.some((other) => shareStem(word, other))).length;
-  let best = mainDefinition(part);
-  let bestShared = best ? shared(best.text) : 0;
-  for (const definition of usualDefinitions(part)) {
-    const count = shared(definition.text);
-    if (count > bestShared) [best, bestShared] = [definition, count];
+  return cutShort(fittingDefinition(part, whole)?.text ?? '');
+}
+
+/** The part's definition that fits the whole word, in full (see fittingGloss): a link to the part opens its page on it. */
+export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry | null): DictionaryEntry['definitions'][number] | undefined {
+  const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].map((definition) => definition.text) : [];
+  const best = closestText(usualDefinitions(part).map((definition) => definition.text), wholeWords.join(' '));
+  return best === null ? mainDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
+}
+
+/**
+ * Of `texts`, the one that says most what `hint` says: the same text, else the one sharing most English stems with it
+ * (the first of those that share as many); null when none shares one. A link between words names the definition it
+ * was drawn with ("under" for bajo in debajo); the linked word's page opens on its definition closest to it.
+ */
+export function closestText(texts: readonly string[], hint: string): string | null {
+  if (texts.includes(hint)) return hint;
+  const hintWords = contentWords(hint);
+  const shared = (text: string) => contentWords(text).filter((word) => hintWords.some((other) => shareStem(word, other))).length;
+  let best: string | null = null;
+  let bestShared = 0;
+  for (const text of texts) {
+    const count = shared(text);
+    if (count > bestShared) [best, bestShared] = [text, count];
   }
-  return cutShort(best?.text ?? '');
+  return best;
 }
 
 /** A definition cut short for a row or a part: no brackets, up to its first semicolon, at most GLOSS_MAX letters. */
-function cutShort(text: string): string {
+export function cutShort(text: string): string {
   const plain = text.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
@@ -90,9 +114,9 @@ function cutShort(text: string): string {
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
 }
 
-/** The part of speech of the entry's main definition, when it says something ("verb"); else ''. */
-export function partOfSpeech(entry: DictionaryEntry): string {
-  const first = mainDefinition(entry);
+/** The part of speech of the entry's main definition (the reader's pick, when given), when it says something ("verb"); else ''. */
+export function partOfSpeech(entry: DictionaryEntry, picked: string | null = null): string {
+  const first = mainDefinition(entry, picked);
   return first ? partOfSpeechLabel(first.partOfSpeech).toLowerCase() : '';
 }
 
@@ -124,9 +148,11 @@ function pumpRowLookups(): void {
  * there is none.
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
+  // The definition the reader picked shows here too (Ane, 10 Dec: a pick changes the word everywhere).
+  const picked = pickedSense(language, word);
   const [gloss, setGloss] = useState(() => {
     const entry = peekDefinition(language, word);
-    return entry ? shortGloss(entry) : '';
+    return entry ? shortGloss(entry, picked) : '';
   });
   useEffect(() => {
     let stale = false;
@@ -147,18 +173,18 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
         const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
         if (stale || !found) return;
         seen?.disconnect();
-        if (found.ok) setGloss(shortGloss(found.entry));
+        if (found.ok) setGloss(shortGloss(found.entry, picked));
       });
       pumpRowLookups();
     };
     const entry = peekDefinition(language, word);
     if (entry) {
-      setGloss(shortGloss(entry));
+      setGloss(shortGloss(entry, picked));
       return;
     }
     void cachedEntry(language, word, sourceOf(language).source).then((found) => {
       if (stale) return;
-      if (found) return setGloss(shortGloss(found));
+      if (found) return setGloss(shortGloss(found, picked));
       setGloss('');
       const element = row.current;
       if (!element || typeof IntersectionObserver === 'undefined') return;
@@ -175,7 +201,7 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       seen?.disconnect();
       controller.abort();
     };
-  }, [language, word]);
+  }, [language, word, picked]);
   return gloss;
 }
 

@@ -1291,22 +1291,67 @@
   overscroll-behavior: contain;
   background: var(--paper);
 }
-/* Note (Ane, 10 Dec): the field fills the page down to its foot, so a thumb can tap anywhere below the word to write;
-   the line under it sits at the foot. */
-.vt-word-page:has(> .note-tab) {
-  display: flex;
-  flex-direction: column;
-}
-.vt-word-page > .note-tab {
-  flex: 1 1 auto;
-}
-.vt-word-page .note-tab-field {
-  flex: 1 1 auto;
-  min-height: 7.5em;
-}
 .vt-word-empty {
   margin: 6px 0;
   color: var(--text-muted);
+}
+/* Define, the word page's first tab (Ane, 10 Dec, option A): the note at the top, then every definition as the word
+   panel's Define draws it (.meanings-list, reading-screen.css), one pick-one column per word type, the groups parted
+   by space alone (16 px inside a group's head, 24 px between groups: spacing scale). A group of the word it is a form
+   of is headed by that word in the book's typeface, with one plain line saying what form this is. */
+.vt-define-add-note {
+  margin-bottom: var(--space-8);
+}
+.vt-define-note {
+  margin-bottom: var(--space-8);
+}
+.vt-define-group + .vt-define-group {
+  margin-top: var(--space-8);
+}
+.vt-define-kind {
+  margin: 0 0 var(--space-4) var(--space-1);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vt-define-word {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-2) var(--space-1);
+}
+.vt-define-other {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.vt-define-kind-beside {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vt-define-line {
+  margin: 0 0 var(--space-4) var(--space-1);
+  font-size: var(--text-base);
+  color: var(--ink2, var(--text));
+}
+.vt-define-line .book-lang {
+  font-weight: 600;
+}
+.vt-define-source {
+  margin: var(--space-8) 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vt-define-source a {
+  color: inherit;
+}
+/* Forms for a definition of a word type that never changes (bajo "under"): said once, above the other kinds' tables. */
+.vt-forms-unchanging {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+.vt-forms-unchanging .book-lang {
+  font-weight: 600;
 }
 /* Context (option C, 8 Dec): the book's sentences once, as one list under their chapters. The chapter's name is a
    heading that stays in view while its sentences scroll under it; an open sentence shows its translation and Open in

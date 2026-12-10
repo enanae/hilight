@@ -1,6 +1,6 @@
 /**
  * R21 D (M3): a word's page in Vocabulary draws the word's last practice answers as dots under its definition, a miss
- * as a larger hollow ring, and keeps the reader's note in a Note tab, the same field as the book's word panel.
+ * as a larger hollow ring, and keeps the reader's note at the top of Define, the same field as the book's word panel.
  */
 import assert from 'node:assert/strict';
 import { PHONE, openFullReader, openPlace, settle } from './lib/full-reader.mjs';
@@ -32,9 +32,10 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
   assert.ok(dots[1].size > dots[0].size, `a miss is a larger ring (${JSON.stringify(dots)})`);
   await shot(page, 'word-page-dots');
 
-  // Note is a tab; what is typed there is kept with the word.
-  await page.clickButton('Note', { within: '#vocab-panel .vt-tabs' });
-  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field') || null, { message: 'the Note tab' });
+  // The note is at the top of Define, the page's first tab (10 Dec): "Add a note" opens the field; what is typed there
+  // is kept with the word.
+  await page.clickButton('Add a note', { within: '#vocab-panel .vt-define' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-define .note-tab-field') || null, { message: 'the note field' });
   await page.evaluate(() => {
     const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = 'Think of a clock.';
@@ -42,8 +43,8 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
   });
   await settle(page, 600);
   await page.clickButton('Context', { within: '#vocab-panel .vt-tabs' });
-  await page.clickButton('Note', { within: '#vocab-panel .vt-tabs' });
-  const kept = await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value || null, { message: 'the note kept' });
+  await page.clickButton('Define', { within: '#vocab-panel .vt-tabs' });
+  const kept = await page.waitFor(() => document.querySelector('#vocab-panel .vt-define .note-tab-field')?.value || null, { message: 'the note kept' });
   assert.equal(kept, 'Think of a clock.');
   await shot(page, 'word-page-note-tab');
   await page.close?.();

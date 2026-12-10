@@ -24,6 +24,7 @@ vi.mock('../src/dictionary/word-history', () => ({
 vi.mock('../src/app/components/vocab/meaning', () => ({
   useLookup: (_language: string, word: string) => (word === 'glauben' ? { ok: true, entry: { word, phonetic: '', definitions: [] } } : null),
   fittingGloss: () => 'to believe',
+  fittingDefinition: () => ({ partOfSpeech: 'Verb', text: 'to believe' }),
 }));
 
 const group = (first: string, extra: Partial<{ more: boolean; steps: { language: string; word: string }[]; parts: { word: string }[] }>, partsOfSpeech = ['Verb']) => ({
@@ -55,7 +56,8 @@ describe("a word's history in its History tab (WH3, Context tab option C)", () =
     const glauben = await screen.findByRole('button', { name: /glauben/ });
     expect(glauben.textContent).toBe('glaubento believe');
     fireEvent.click(glauben);
-    expect(onOpenWord).toHaveBeenCalledWith('glauben');
+    // Its page opens on the definition drawn under it.
+    expect(onOpenWord).toHaveBeenCalledWith('glauben', 'to believe');
     expect(screen.queryByRole('link', { name: 'Read more on Wiktionary' })).toBeNull();
   });
 
