@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partOfSpeech, shortGloss } from '../src/app/components/vocab/meaning';
+import { fittingGloss, partOfSpeech, shortGloss } from '../src/app/components/vocab/meaning';
 import type { DictionaryEntry } from '../src/types';
 
 function entry(definitions: DictionaryEntry['definitions']): DictionaryEntry {
@@ -31,5 +31,41 @@ describe('a row\'s short meaning', () => {
 
   it('keeps the letter where it is all the entry has', () => {
     expect(shortGloss(entry([{ partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' }]))).toBe('The name of the Latin-script…');
+  });
+});
+
+describe('a part\'s meaning in the word it helps build', () => {
+  const bajo = entry([
+    { partOfSpeech: 'Adjective', text: 'short (of little height)' },
+    { partOfSpeech: 'Adjective', text: 'low, ground (situated close to the ground)' },
+    { partOfSpeech: 'Adverb', text: 'low' },
+    { partOfSpeech: 'Preposition', text: 'under (in both literal and figurative senses)' },
+    { partOfSpeech: 'Verb', text: 'first-person singular present indicative of bajar', formOf: true },
+  ]);
+  const debajo = entry([
+    { partOfSpeech: 'Adverb', text: 'underneath' },
+    { partOfSpeech: 'Adverb', text: 'below' },
+  ]);
+
+  it('takes the definition that fits the whole word: debajo is de + bajo "under", not bajo "short"', () => {
+    expect(fittingGloss(bajo, debajo)).toBe('under');
+  });
+
+  it('keeps the part\'s main definition when none of its definitions shares a word with the whole', () => {
+    const de = entry([{ partOfSpeech: 'Preposition', text: 'of, from' }]);
+    expect(fittingGloss(de, debajo)).toBe('of, from');
+    expect(fittingGloss(bajo, entry([{ partOfSpeech: 'Noun', text: 'a basement' }]))).toBe('short');
+  });
+
+  it('keeps the main definition while the whole word is not found yet', () => {
+    expect(fittingGloss(bajo, null)).toBe('short');
+  });
+
+  it('matches a word inside a longer one: glauben "to believe" in unglaublich "unbelievable"', () => {
+    const glauben = entry([
+      { partOfSpeech: 'Verb', text: 'to think, to suppose' },
+      { partOfSpeech: 'Verb', text: 'to believe' },
+    ]);
+    expect(fittingGloss(glauben, entry([{ partOfSpeech: 'Adjective', text: 'unbelievable, incredible' }]))).toBe('to believe');
   });
 });
