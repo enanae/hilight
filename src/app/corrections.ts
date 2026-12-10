@@ -417,7 +417,7 @@ export function removeName(language: string, printed: string, key: string, { qui
  * Words printed one after the other (Tomás Ruiz, 山田太郎) kept as one name: one word, and a name with its capitals
  * (stories NM3 and NM4). A split of the same text or a shorter join inside it gives way, as in joinWords.
  */
-export function addNameRun(language: string, printed: string): void {
+export function addNameRun(language: string, printed: string, { quiet = false } = {}): void {
   const joined = normalizeWord(printed, language);
   const name = nameText(language, printed, joined);
   if (!joined || !name) return;
@@ -427,7 +427,7 @@ export function addNameRun(language: string, printed: string): void {
   if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
   if (!current.some((c) => c.kind === 'name' && c.text === name)) added.push({ kind: 'name', text: name });
   if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${shownName(language, printed, name)}: Ignored`);
+  change(language, { removed, added }, `${shownName(language, printed, name)}: Ignored`, quiet);
 }
 
 /**

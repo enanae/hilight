@@ -124,16 +124,12 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
 
 export async function theMessageLineSwipedAwayWithADriftHoldsThePageStill(ctx) {
   const page = await ctx.newPage();
-  // The word stays open after Ignore, so that its message line ("casa: Ignored", with Undo) shows over the panel. A
-  // level shows no message (Ane, 9 Dec), so Ignore gives the message here.
-  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('hilight-word-mode-move-on', 'off')` });
+  // Mark known (the K key) gives the reading page's message line, with Undo. A level and Ignore show no message (Ane,
+  // 9 and 10 Dec).
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  const word = await page.wordRect('casa', 0, { scroll: true });
-  await page.longPress(word.x, word.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
-  const ignore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band-ignore:not(:disabled)')));
-  await page.click(ignore.x, ignore.y);
+  if (await page.evaluate(() => document.querySelector('.slip-tip') !== null)) await page.clickButton('No more tips');
+  await page.key('k');
   const line = await page.waitFor(() => {
     const el = document.querySelector('.message-line');
     return el && el.getBoundingClientRect().width > 0 ? window.__e2e.rect(el) : null;
