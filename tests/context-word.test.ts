@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Levels: van and iba follow ir; vino is its own word, and venir a word of its own. mata follows matar, its usual word.
-const levels: Record<string, number> = { ir: 3, vino: 1, venir: 2, matar: 3 };
-const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar' };
+// Levels: van and iba follow ir; vino is its own word, not marked yet, and venir a word of its own. mata follows matar,
+// its usual word. fuera is its own word too, marked (3), and ser is Known.
+const levels: Record<string, number> = { ir: 3, venir: 2, matar: 3, fuera: 3, ser: 2 };
+const levelWords: Record<string, string> = { van: 'ir', iba: 'ir', ir: 'ir', vino: 'vino', venir: 'venir', mata: 'matar', matar: 'matar', fuera: 'fuera', ser: 'ser' };
 vi.mock('../src/vocab/vocabulary', () => ({
   vocabulary: {
     levelWord: (_: string, word: string) => levelWords[word] ?? word,
@@ -38,9 +39,9 @@ describe('the word in focus follows the definition the panel shows for it here',
     followHere('es', vino, 'venir');
     followHere('es', null, null);
     expect(vino.dataset.follows).toBeUndefined();
-    expect(vino.dataset.level).toBe('1');
+    expect(vino.dataset.level).toBe('0');
     expect(followedHere.value).toBeNull();
-    expect(levelHere('es', 'vino')).toBe(1);
+    expect(levelHere('es', 'vino')).toBe(0);
   });
 
   it('changes nothing when the panel shows its usual word ("van": ir)', () => {
@@ -76,6 +77,16 @@ describe('the word in focus follows the definition the panel shows for it here',
     followHere('es', vino, 'venir');
     followHere('es', iba, 'ir');
     expect(vino.dataset.follows).toBeUndefined();
-    expect(vino.dataset.level).toBe('1');
+    expect(vino.dataset.level).toBe('0');
+  });
+
+  it('keeps a marked spelling on its own mark, whatever the panel shows ("fuera", Almost, never wears Known "ser")', () => {
+    const fuera = span('fuera');
+    followHere('es', fuera, 'ser');
+    expect(fuera.dataset.follows).toBeUndefined();
+    expect(fuera.dataset.level).toBe('3');
+    expect(levelWordOf(fuera)).toBe('fuera');
+    expect(levelHere('es', 'fuera')).toBe(3);
+    expect(followedHere.value).toBeNull();
   });
 });
