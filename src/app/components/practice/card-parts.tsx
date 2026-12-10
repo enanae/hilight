@@ -129,6 +129,9 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   // Only the word standing whole (Ane, 10 Dec: "moto" was blanked inside "motorcycle", leaving "___rcycle"): letters
   // or digits on either side make it part of another word, which gives nothing away.
   const parts = text.split(new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu'));
+  // A definition that is only the word itself (rumor: "rumor", a word spelled alike in English) would be all gap, a
+  // card with nothing to go on (Ane, 10 Dec): it is shown whole.
+  if (!parts.some((part, i) => i % 2 === 0 && /\p{L}/u.test(part))) return text;
   return (
     <>
       {parts.map((part, i) =>

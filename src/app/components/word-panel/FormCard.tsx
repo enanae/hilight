@@ -162,17 +162,14 @@ function Grid({ card, printed, lang }: { card: LaidCard; printed: string; lang: 
   );
 }
 
-/** A form: the one in the book picked out in its highlight; the others wear their marks and answer a tap as in the book. */
+/**
+ * A form, wearing its level's mark and answering a tap as in the book; the one in the book is picked out with an ink
+ * ring around its mark, never a colour of its own (Ane, 10 Dec: rumor was green in the sentence and yellow here).
+ */
 function Form({ form, printed, lang }: { form: string; printed: string; lang: string }): JSX.Element {
-  if (normalizeWord(form, lang) === normalizeWord(printed, lang)) {
-    return (
-      <span class="forms-card-form forms-this book-lang" lang={lang}>
-        {form}
-      </span>
-    );
-  }
+  const here = normalizeWord(form, lang) === normalizeWord(printed, lang);
   return (
-    <span class="forms-card-form book-lang" lang={lang}>
+    <span class={'forms-card-form book-lang' + (here ? ' forms-this' : '')} lang={lang}>
       <PanelWord word={form} level={vocabulary.level(lang, form)} lang={lang} class="forms-chip">
         {form}
       </PanelWord>

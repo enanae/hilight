@@ -4,7 +4,7 @@
  * shows ("nosotros · present"). Found in the language's form tables, as the word panel's Forms tab finds it.
  */
 import { useMemo } from 'preact/hooks';
-import { tokenize, wordKey } from '../../../text/tokenizer';
+import { normalizeWord, tokenize, wordKey } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { useParadigms } from '../vocab/use-paradigms';
@@ -15,8 +15,8 @@ export interface AskedForm {
   printed: string;
   /** The tense or grid that holds it, shown with the answer. */
   found: FoundCard;
-  /** What the gap shows: "nosotros · present". */
-  hint: string;
+  /** What the gap shows: "nosotros · present"; null when the sentence has the dictionary form, which needs no hint. */
+  hint: string | null;
 }
 
 /**
@@ -32,7 +32,10 @@ export function useAskedForm(lang: string, word: string, sentence: string | null
     const tables = tablesFor(paradigms, entry?.lemma ?? word, token.text, lang);
     const described = entry?.definitions.map((definition) => definition.text).join('; ') ?? '';
     const found = tables && cardHolding(tables.tables, token.text, lang, described);
-    const hint = found && formHint(found, token.text, lang);
-    return found && hint ? { printed: token.text, found, hint } : null;
+    if (!tables || !found) return null;
+    // The dictionary form asks for nothing a reader must work out (Ane, 10 Dec: "singular" in the gap for rumor).
+    const plain = normalizeWord(token.text, lang) === normalizeWord(tables.word, lang);
+    const hint = plain ? null : formHint(found, token.text, lang);
+    return plain || hint ? { printed: token.text, found, hint } : null;
   }, [paradigms, sentence, lang, word, entry]);
 }
