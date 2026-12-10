@@ -163,3 +163,49 @@ export async function desktopWordModeStopsOnAChunkOnce(ctx) {
   await page.key('p');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the word before the chunk' });
 }
+
+/** A saved phrase is drawn where a word of it is joined with the next ("del" is de + el), in the same level (Ane, 10 Dec). */
+export async function phoneASavedPhraseIsFoundThroughAJoinedWord(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-phrases', 1);
+        open.onupgradeneeded = () => {
+          const store = open.result.createObjectStore('phrases', { keyPath: ['language', 'id'] });
+          store.createIndex('by_language', 'language');
+        };
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('phrases', 'readwrite');
+          const words = ['por', 'debajo', 'de'];
+          tx.objectStore('phrases').put({ language: 'es', id: words.join(' '), text: 'por debajo de', words, translation: 'below', sentence: null, book: null, level: 1, saved: '2026-12-01T10:00:00.000Z' });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve(true);
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  if (process.env.E2E_SHOTS) await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishDebajoDel);
+  const chunks = await page.waitFor(
+    () => {
+      const found = [...window.__e2e.root().querySelectorAll('.hl-chunk')].map((c) => [c.textContent.replace(/\s+/g, ' ').trim(), c.dataset.level]);
+      return found.length >= 2 ? found : null;
+    },
+    { message: 'both places of the phrase drawn' },
+  );
+  assert.deepEqual(chunks, [
+    ['por debajo de', '1'],
+    ['por debajo del', '1'],
+  ]);
+  if (process.env.E2E_SHOTS) {
+    await page.settled({ atLeast: 400 });
+    await page.screenshot(`${process.env.E2E_SHOTS}/debajo-del.png`);
+  }
+}

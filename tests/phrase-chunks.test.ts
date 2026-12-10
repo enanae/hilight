@@ -53,6 +53,28 @@ describe('findChunks', () => {
     expect(findChunks(keys('no mostró señales'), patterns)[0]!.pattern.id).toBe('no mostraba señales');
   });
 
+  it('reads a word joined from two ("del" is de + el) as its two words, in every language with such words', () => {
+    // Ane, 10 Dec: "Muy por debajo del metro" was not the saved "por debajo de".
+    const es = chunkPatterns([row(['por', 'debajo', 'de'])], lemma, 'es')!;
+    expect(findChunks(keys('muy por debajo del metro'), es).map((m) => [m.start, m.end])).toEqual([[1, 3]]);
+    expect(findChunks(keys('por debajo de londres'), es).map((m) => [m.start, m.end])).toEqual([[0, 2]]);
+    // Saved with the joined word: its article belongs to what follows, so "de la" is the same phrase.
+    const saved = chunkPatterns([row(['por', 'debajo', 'del'])], lemma, 'es')!;
+    expect(findChunks(keys('por debajo de la mesa'), saved).map((m) => [m.start, m.end])).toEqual([[0, 2]]);
+    expect(findChunks(keys('por debajo del metro'), saved).map((m) => [m.start, m.end])).toEqual([[0, 2]]);
+    // Inside the phrase the joined word stands for both: "al final" is "a el final", not "a la final".
+    const al = chunkPatterns([row(['al', 'final', 'de'])], lemma, 'es')!;
+    expect(findChunks(keys('y al final del día'), al).map((m) => [m.start, m.end])).toEqual([[1, 3]]);
+    expect(findChunks(keys('a la final de'), al)).toEqual([]);
+    // A phrase is never found starting in the middle of a joined word.
+    const el = chunkPatterns([row(['el', 'metro'])], lemma, 'es')!;
+    expect(findChunks(keys('debajo del metro'), el)).toEqual([]);
+    const fr = chunkPatterns([row(['au', 'lieu', 'de'])], lemma, 'fr')!;
+    expect(findChunks(keys('au lieu du pain'), fr).map((m) => [m.start, m.end])).toEqual([[0, 2]]);
+    const de = chunkPatterns([row(['in', 'dem', 'moment'])], lemma, 'de')!;
+    expect(findChunks(keys('im moment'), de).map((m) => [m.start, m.end])).toEqual([[0, 1]]);
+  });
+
   it('has no patterns without saved phrases', () => {
     expect(chunkPatterns([], lemma)).toBeNull();
   });
