@@ -52,11 +52,29 @@ async function arm(page, shows) {
   };
 }
 
+const METRICS = ['LayoutCount', 'RecalcStyleCount', 'LayoutDuration', 'RecalcStyleDuration', 'ScriptDuration', 'TaskDuration'];
+async function metrics(page) {
+  const { metrics } = await page.session.send('Performance.getMetrics');
+  return Object.fromEntries(metrics.filter((m) => METRICS.includes(m.name)).map((m) => [m.name, m.value]));
+}
+/** The work done in the 1.2 s after a press: layouts, style recalcs, and their time, in ms. */
+async function measured(page, act) {
+  await page.session.send('Performance.enable');
+  const before = await metrics(page);
+  const result = await act();
+  await sleep(Math.max(0, 1200 - 400));
+  const after = await metrics(page);
+  const d = (k) => after[k] - before[k];
+  return { ...result, layouts: d('LayoutCount'), styles: d('RecalcStyleCount'), layoutMs: Math.round(d('LayoutDuration') * 1000), styleMs: Math.round(d('RecalcStyleDuration') * 1000), scriptMs: Math.round(d('ScriptDuration') * 1000), taskMs: Math.round(d('TaskDuration') * 1000) };
+}
+
 async function timed(page, at, shows) {
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   const done = await arm(page, shows);
-  await page.click(at.x, at.y);
-  const result = await done();
+  const result = await measured(page, async () => {
+    await page.click(at.x, at.y);
+    return done();
+  });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   return result;
 }
@@ -65,7 +83,7 @@ const results = new Map();
 const note = (name, r) => {
   if (!results.has(name)) results.set(name, []);
   results.get(name).push(r);
-  console.log(`  ${name}: shown ${r.shown} ms, longest frame ${r.gap} ms, long tasks ${r.long} ms`);
+  console.log(`  ${name}: shown ${r.shown} ms, longest frame ${r.gap} ms, long tasks ${r.long} ms | layouts ${r.layouts} (${r.layoutMs} ms), style recalcs ${r.styles} (${r.styleMs} ms), script ${r.scriptMs} ms, all ${r.taskMs} ms`);
 };
 
 /** An unmarked-or-any word on screen in the reading area, away from the panel. */
@@ -127,13 +145,15 @@ export async function readingPresses(ctx) {
     const at = { x: 187, y: 500 };
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
     const done = await arm(page, () => true);
-    await page.touch('touchStart', [{ x: at.x, y: at.y }]);
-    for (let i = 1; i <= 10; i++) {
-      await page.touch('touchMove', [{ x: at.x, y: at.y - i * 30 }]);
-      await sleep(16);
-    }
-    await page.touch('touchEnd', []);
-    const scroll = await done();
+    const scroll = await measured(page, async () => {
+      await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+      for (let i = 1; i <= 10; i++) {
+        await page.touch('touchMove', [{ x: at.x, y: at.y - i * 30 }]);
+        await sleep(16);
+      }
+      await page.touch('touchEnd', []);
+      return done();
+    });
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     note('Scroll the book', scroll);
     await settle(page, 800);
@@ -145,7 +165,7 @@ export async function readingPresses(ctx) {
       const v = rs.map((r) => r[key]).sort((a, b) => a - b);
       return v[Math.floor(v.length / 2)];
     };
-    console.log(`MEDIAN ${name}: shown ${med('shown')} ms, longest frame ${med('gap')} ms, long tasks ${med('long')} ms (n=${rs.length})`);
+    console.log(`MEDIAN ${name}: shown ${med('shown')} ms, longest frame ${med('gap')} ms, long tasks ${med('long')} ms | layouts ${med('layouts')} (${med('layoutMs')} ms), styles ${med('styles')} (${med('styleMs')} ms), script ${med('scriptMs')} ms, all ${med('taskMs')} ms (n=${rs.length})`);
     ctx.measure?.(`${name}: shown`, med('shown'));
   }
 }
