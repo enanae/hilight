@@ -927,7 +927,8 @@ export function DefinitionPopup() {
         />
       ) : !popup ? (
         <PhraseSheet
-          corner={handle}
+          // Low, no handle, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel).
+          corner={lowShown ? null : handle}
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
