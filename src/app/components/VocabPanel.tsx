@@ -246,6 +246,8 @@ export function VocabPanel(): JSX.Element {
   const openedFromCard = useRef(false);
   /** The open phrase's page was opened from the book's phrase panel: Back goes back to the book. */
   const phraseFromBook = useRef(false);
+  /** A phrase not saved yet, opened on its page from the phrase panel: saved once a level is picked there. */
+  const [unsavedPhrase, setUnsavedPhrase] = useState<SavedPhrase | null>(null);
   const closePhrasePage = () => {
     if (phraseFromBook.current) {
       phraseFromBook.current = false;
@@ -282,6 +284,7 @@ export function VocabPanel(): JSX.Element {
       // The phrase panel's Open in Vocabulary opens the phrase's own page, as a word's does (Ane, 10 Dec); Back goes
       // back to the book.
       phraseFromBook.current = seek.page === true;
+      setUnsavedPhrase(seek.phraseRow ?? null);
       setOpenPhraseId(seek.page ? seek.phraseId : null);
       return;
     }
@@ -455,7 +458,9 @@ export function VocabPanel(): JSX.Element {
   }, [order, filter, showingPhrases]);
   const entryGroup = entry === null ? null : (allGroups.find((group) => group.key === entry) ?? { key: entry, words: [{ word: entry, level: vocabulary.level(lang, entry) }] });
   // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
-  const openPhrase = openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? null);
+  const openPhrase =
+    openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? (unsavedPhrase?.id === openPhraseId ? unsavedPhrase : null));
+  const openPhraseSaved = openPhrase !== null && savedPhrases.some((p) => p.id === openPhrase.id);
   /** Something is open over the list: the list and its bars are left alone until it closes. */
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
@@ -787,7 +792,8 @@ export function VocabPanel(): JSX.Element {
 
   /** A phrase's level, picked in its sheet: saved at once, with the sound and the spoken line a word's gets. */
   async function choosePhraseLevel(row: SavedPhrase, level: Level): Promise<void> {
-    await phraseStore.put({ ...row, level });
+    const saved = phraseStore.get(row.language, row.id) ? row.saved : new Date().toISOString();
+    await phraseStore.put({ ...row, level, saved });
     levelSet(level);
     say(`${row.text}: ${levelNameOf(level)}`);
   }
@@ -1113,7 +1119,7 @@ export function VocabPanel(): JSX.Element {
             form={phraseForm(openPhrase)}
             onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
             onOpenWord={(word) => setEntries([word])}
-            onForget={() => void forgetPhrase(openPhrase)}
+            onForget={openPhraseSaved ? () => void forgetPhrase(openPhrase) : null}
             onBack={closePhrasePage}
             book={wordBook}
             chapterOf={wordChapterOf}
