@@ -35,6 +35,15 @@ export const panelStepBack = signal<{ label: string; name: string; onBack(): voi
 export const fixStep = signal(false);
 
 /**
+ * The definitions were opened from Fix's Definition row: under them, "None fit? Look it up as another word" opens
+ * Fix's dictionary form tool (Ane, 10 Dec: one way in to correct a definition, not two). Cleared with the tab.
+ */
+export const definitionsFromFix = signal(false);
+
+/** The Fix tool to open on next, rather than the Fix list: set by "Look it up as another word" under the definitions. */
+export const fixOpensOn = signal<'form' | null>(null);
+
+/**
  * The message on the panel's top row (round A, story MA1): what was just done, "pescado: Learning", and the way back
  * when there is one. It stays until the reader's next step in the panel (story MA9): another mark replaces it, and
  * closing the panel or tapping another word on the page takes it away. The panel moving on by itself after a mark,
@@ -75,6 +84,7 @@ effect(() => {
   if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
   fixStep.value = false;
+  definitionsFromFix.value = false;
   clearHeaderNote();
 });
 
@@ -88,6 +98,7 @@ effect(() => {
   if (word === null || word === tabWord) return;
   tabWord = word;
   fixStep.value = false;
+  definitionsFromFix.value = false;
   if (wordTab.peek() !== 'here') wordTab.value = 'here';
 });
 
@@ -126,3 +137,8 @@ export function showRecalled(): void {
   const open = recall.peek();
   if (open) recall.value = { ...open, shown: true };
 }
+
+// Another tab picked: the definitions are no longer the ones Fix opened.
+effect(() => {
+  if (wordTab.value !== 'meanings' && definitionsFromFix.peek()) definitionsFromFix.value = false;
+});

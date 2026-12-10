@@ -3,6 +3,7 @@
  * panel tabs round, 9 Dec: 11 of 17 readers), the one this page uses outlined, as every chosen option is (no ✓ since 10 Dec).
  * Pressing another makes it the one shown for this word from then on.
  */
+import type { ComponentChildren } from 'preact';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
@@ -20,12 +21,19 @@ export function MeaningsView(props: {
   here: number;
   glossSource?: string;
   note?: string;
+  /** Under the list: Fix's way on when no definition fits (look it up as another word). */
+  after?: ComponentChildren;
 }) {
-  const { word, entry, result, senses, here, glossSource, note } = props;
+  const { word, entry, result, senses, here, glossSource, note, after } = props;
   const lang = language.value;
   if (senses.length === 0) {
     if (result && !result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
-    return <p class="panel-empty-line">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>;
+    return (
+      <>
+        <p class="panel-empty-line">{result ? 'No definitions to show for this word.' : 'Looking up…'}</p>
+        {result && after}
+      </>
+    );
   }
   // The heading already names the word class; each meaning names its own only when they differ.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
@@ -51,6 +59,7 @@ export function MeaningsView(props: {
           </a>
         </p>
       )}
+      {after}
     </div>
   );
 }

@@ -135,7 +135,7 @@ function OfferMessage() {
   );
 }
 
-/** The Fix step's head: the word, Listen and its word class. */
+/** The Fix step's head: the word, Listen and its word class. It names no level: the level row shows it (Ane, 10 Dec). */
 export function PanelHead({ heading, say, lang, wordClass }: { heading: ComponentChildren; say: string; lang: string; wordClass: string }) {
   return (
     <div class="hl-popup-head word-panel-head">

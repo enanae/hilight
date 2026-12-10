@@ -1117,7 +1117,7 @@ export function openPhraseInVocabulary(text: string, id: string): void {
   goesAtOnce(WORD_PANEL);
   closePhrase();
   panel.value = 'vocab';
-  vocabularySeek.value = { language: language.value, word: text, phraseId: id };
+  vocabularySeek.value = { language: language.value, word: text, phraseId: id, page: true };
 }
 
 /**

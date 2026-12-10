@@ -82,7 +82,10 @@ interface Props {
   isMet: (word: string) => boolean;
   /** A word with the forms the panel knows of it, for its sentences. */
   groupOf: (word: string) => WordGroup;
-  onOpenEntry: (word: string) => void;
+  /** Opens a relative's page, on its definition the family file gives (the one that fits this family). */
+  onOpenEntry: (word: string, definition?: string) => void;
+  /** The definition the word's page shows (chosen on Define): a printed word that is two dictionary words starts on its word. */
+  definition?: string | null;
 }
 
 /** A word the tree is centred on: the entry's word, or for Korean a relative reached through one of its syllables. */
@@ -99,11 +102,11 @@ interface Look {
 
 const NOTHING: Look = { word: null, more: false };
 
-export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
+export function FamilyTree({ data, word: shown, language, book, splitting, position, isMet, groupOf, onOpenEntry, definition = null }: Props): JSX.Element | null {
   const paradigms = useParadigms(language);
   const table = paradigms === 'loading' ? null : paradigms;
   const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
-  const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf);
+  const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf, definition);
   const [chosenWord, setChosenWord] = useState<string | null>(null);
   useEffect(() => setChosenWord(null), [shown, data]);
   // The dictionary's own dictionary form, for a form no table holds (Turkish babası: baba); the page has looked it up.
@@ -269,6 +272,7 @@ function useLikelyChoice(
   splitting: number,
   position: Props['position'],
   groupOf: Props['groupOf'],
+  definition: string | null,
 ): number {
   const choosing = choices.length > 1;
   const group = groupOf(shown);
@@ -279,7 +283,7 @@ function useLikelyChoice(
   const members = new Set(group.words.map((w) => w.word));
   const around = sentence ? splitAtWord(sentence, language, (key) => members.has(key) || standsFor(key, group.key, language)) : null;
   const translations = useSentenceTranslations(around, language);
-  return choosing ? likelyChoice(choices, pickedSense(language, shown), translations) : 0;
+  return choosing ? likelyChoice(choices, definition ?? pickedSense(language, shown), translations) : 0;
 }
 
 /**
@@ -675,7 +679,7 @@ interface RelativeLookProps {
   backToMore: number;
   onBackToMore: () => void;
   onRecentre: (syllable: string) => void;
-  onOpenEntry: (word: string) => void;
+  onOpenEntry: (word: string, definition?: string) => void;
 }
 
 /** One relative in the panel: its meaning, how it is built, a sentence it is in, and the way into its entry. */
@@ -736,7 +740,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
           <Icon name="chevron-right" size={20} />
         </button>
-        <button type="button" class="btn-secondary vb-tp-open" onClick={() => onOpenEntry(word)}>
+        <button type="button" class="btn-secondary vb-tp-open" onClick={() => onOpenEntry(word, data.words[word]?.g || undefined)}>
           Open entry
           <Icon name="chevron-right" class="btn-arrow" />
         </button>

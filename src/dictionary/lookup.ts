@@ -52,7 +52,19 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
 
 const cached = cachedEntry;
 
-/** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
+/** A sense the dictionary labels as the verb's reflexive or pronominal use ("(reflexive) to become, to get"). */
+const isReflexiveSense = (d: Definition) => d.labels?.some((label) => /\b(?:reflexive|pronominal)\b/u.test(label)) === true;
+
+/**
+ * The dictionary form's senses with its reflexive ones first, for a word whose joined pronoun makes the verb reflexive:
+ * poniéndose is ponerse, "to become, to get", before poner's "to put"; acordarse is "to remember" before acordar's "to
+ * agree" (Ane, 10 Dec 2026). The senses as they are for any other word.
+ */
+export function reflexiveFirst(language: string, word: string, senses: Definition[]): Definition[] {
+  if (!joinedPronouns(language, word)?.reflexive || !senses.some(isReflexiveSense)) return senses;
+  return [...senses.filter(isReflexiveSense), ...senses.filter((d) => !isReflexiveSense(d))];
+}
+
 /**
  * Adds the definitions of the entry's dictionary form. Returns why they could not be fetched (the dictionary was
  * unreachable, slow or busy), or null when they were, or when there is none to fetch or the dictionary has none.
@@ -62,11 +74,26 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
   const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? entry.seeAlso;
   if (!lemma || lemma === entry.word) return null;
-  const answer = await fetchWiktionary(language, lemma, { signal, limit });
+  // For a reflexive use the page itself is read: it keeps the labels ("reflexive") that the definition endpoint may drop.
+  const reflexive = joinedPronouns(language, entry.word)?.reflexive === true;
+  const answer = await fetchWiktionary(language, lemma, { signal, limit, ...(reflexive && { headwords: true }) });
   if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
   if (answer.kind !== 'found') return null;
   const lemmaEntry = entryFrom(answer.sections, lemma, commonWords(language), language);
-  if (lemmaEntry) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions);
+  if (!lemmaEntry) return null;
+  // A dictionary form that is itself only another word's form: rió, an older spelling, points to rio, which is a form
+  // of reír. The entry follows on to reír, so that the panel names it and shows its definitions.
+  const further = lemmaEntry.lemma;
+  if (further && further !== lemma && further !== entry.word && !lemmaEntry.definitions.some((d) => !d.formOf)) {
+    const next = await fetchWiktionary(language, further, { signal, limit });
+    const nextEntry = next.kind === 'found' ? entryFrom(next.sections, further, commonWords(language), language) : null;
+    if (nextEntry?.definitions.some((d) => !d.formOf)) {
+      entry.lemma = further;
+      entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, nextEntry.definitions));
+      return null;
+    }
+  }
+  entry.lemmaDefinitions = reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind(entry, lemmaEntry.definitions));
   return null;
 }
 

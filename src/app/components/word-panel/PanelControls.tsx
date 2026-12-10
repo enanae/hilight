@@ -20,7 +20,7 @@ import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
 
 /** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
-export function PanelControls({ word, marks, noLevel = null, step }: { word: string; marks: boolean; noLevel?: string | null; step?: PanelStep | null | undefined }) {
+export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = levelHere(language.value, word);
@@ -29,6 +29,7 @@ export function PanelControls({ word, marks, noLevel = null, step }: { word: str
       level={level}
       marks={marks}
       noLevel={noLevel}
+      onStopIgnoring={onStopIgnoring}
       label="Word level"
       ignore={WORD_IGNORE}
       // Unknown puts a word back as it was, a correction: the panel stays on it. Pressed on a word that is already
@@ -59,13 +60,15 @@ export function PanelBand(props: {
   marks: boolean;
   /** Said in the level row's place when the word takes no level (a name, a grammar word). */
   noLevel?: string | null;
+  /** For a word the reader ignored: Stop ignoring, beside the line that says so (it was on the Fix list until 10 Dec). */
+  onStopIgnoring?: (() => void) | null;
   label: string;
   onChoose(level: Level): void;
   ignore?: BandIgnore;
   /** A step of its own (Fix): no levels, and "‹ Back" with Close in the last row (Ane, 10 Dec). */
   step?: PanelStep | null | undefined;
 }) {
-  const { level, marks, noLevel, label, onChoose, ignore, step } = props;
+  const { level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, step } = props;
   const stepping = step !== null && step !== undefined;
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
   // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
@@ -75,9 +78,21 @@ export function PanelBand(props: {
     <div class={stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       <div class="word-panel-band">
         {!stepping && (
-          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-            <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
-            {!marks && noLevel && <p class="word-panel-no-level">{noLevel}</p>}
+          <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
+            {/* Out of reach while the word takes no level; the line in their place (and its Stop ignoring) is not. */}
+            <div inert={!marks}>
+              <LevelBand current={level} label={label} onChoose={onChoose} ignore={ignoreBeside ? undefined : ignore} />
+            </div>
+            {!marks && noLevel && (
+              <p class="word-panel-no-level">
+                {noLevel}
+                {onStopIgnoring && (
+                  <button type="button" class="panel-button word-panel-stop-ignoring" aria-keyshortcuts="I" onClick={onStopIgnoring}>
+                    Stop ignoring
+                  </button>
+                )}
+              </p>
+            )}
           </div>
         )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line

@@ -2,10 +2,11 @@
  * A word opened from Vocabulary's list (stories VT6, VT9, VT12, VT15, VT16; Context tab option C, picked 8 Dec): a sheet
  * over the list. Its top bar, on the desk tone, holds only the word in its mark, its definition and, under it, the
  * word's last practice answers as dots (R21 D: green for right, a larger hollow ring for missed, as a session draws
- * them), so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Context
- * (every sentence of the book with the word, once, as one list under its chapters), Forms (a conjugation table where
- * the language has one, seen forms wearing their highlight), Family (the tree), Note (the reader's note, the same
- * field as the book's word panel's Note tab, R21 D) and History (the word's history, only when it has one). The last
+ * them), so it stays short at every text size. The tabs at the bottom switch the page, which alone scrolls: Define
+ * (every definition, grouped by word type, with the reader's note at its top: Ane, 10 Dec; the definition chosen there
+ * sets the line under the word, Forms, Family and History), Context (every sentence of the book with the word, once,
+ * as one list under its chapters), Forms (a conjugation table where the language has one, seen forms wearing their
+ * highlight), Family (the tree) and History (the word's history, only when it has one). The last
  * row is Back to list.
  */
 import { hasMeanings } from '../../../dictionary/meanings';
@@ -16,7 +17,7 @@ import { markedLine } from '../../marked-line';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
-import { pickedSense } from '../../sense-picks';
+import { pickedSense, pickSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level } from '../../../types';
@@ -35,7 +36,9 @@ import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
-import { partOfSpeech, shortGloss, useLookup } from './meaning';
+import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
+import { chosenSense, defineGroups, flatSenses, type ChosenSense } from './define-groups';
+import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
 import { SentenceText } from './SentenceText';
@@ -44,14 +47,10 @@ import { useWordHistory, WordHistory } from './WordHistory';
 import { lemmaOf } from '../word-panel/senses';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { useWordParts } from '../word-panel/use-word-parts';
-import { NoteBox } from '../word-panel/NoteTab';
-import { notes } from '../../../notes/notes';
-import { notesVersion } from '../../../notes/store';
-import { offerUndo } from '../../popup-undo';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 
-export type WordTab = 'context' | 'forms' | 'family' | 'note' | 'history';
+export type WordTab = 'define' | 'context' | 'forms' | 'family' | 'history';
 
 interface Props {
   group: WordGroup;
@@ -63,39 +62,69 @@ interface Props {
   /** The chapter a section is in, for "14 · ¡Zama es genial!"; null without a book. */
   chapterOf: ChapterNamer | null;
   onReadThere(occurrence: Occurrence): void;
-  /** The family tree, or null where the language has no family data (story Q7): then there is no Family tab. */
-  family: ComponentChildren | null;
+  /**
+   * The family tree, for the definition the page shows (a printed word that is two dictionary words starts on the one
+   * it belongs to), or null where the language has no family data (story Q7): then there is no Family tab.
+   */
+  family: ((definition: string | null) => ComponentChildren) | null;
   /** "Back to list", or "Back to hacer" for a relative opened from a family. */
   backLabel: string;
   onBack(): void;
-  /** Opens another word's page over this one: a part of the word or one of its characters, from its history. */
-  onOpenWord(word: string): void;
+  /**
+   * Opens another word's page over this one: a part of the word or one of its characters, from its history, on the
+   * definition the link was drawn with (bajo "under" in debajo).
+   */
+  onOpenWord(word: string, definition?: string): void;
+  /**
+   * The definition a link opened this page on (bajo "under", from debajo's history): shown until the reader chooses
+   * one, and not saved as their pick. Its text is the link's, matched here to the closest of the word's definitions.
+   */
+  shownDefinition?: string | undefined;
   /** The tab to show first: the one the reader left this word on, when they come back to it from a linked word. */
   startTab?: WordTab | undefined;
 }
 
 export function WordSheet(props: Props): JSX.Element {
   const { group, language, book, splitting, family } = props;
-  const [tab, setTab] = useState<WordTab>(props.startTab ?? 'context');
+  const [tab, setTab] = useState<WordTab>(props.startTab ?? 'define');
   // The form picked in Other forms ("Tap one for its sentences"): In context shows only its sentences.
   const [onlyForm, setOnlyForm] = useState<string | null>(null);
   const found = useOccurrences(book, language, splitting, group);
   const occurrences = found?.occurrences ?? null;
   const lookup = useLookup(language, group.key, 0);
-  const history = useWordHistory(language, group.key, lookup?.ok ? partOfSpeech(lookup.entry) || null : null, lookup?.ok ? lemmaOf(lookup.entry, group.key) : null);
+  const entry = lookup?.ok ? lookup.entry : null;
+  // The definitions, grouped, and the one the page shows: it sets the line under the word, Forms, Family and History.
+  const groups = useMemo(() => defineGroups(entry, group.key, vocabulary.levelWord(language, group.key)), [entry, group.key, language]);
+  const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
+  useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
+  const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
+  const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
+  const choose = (text: string) => {
+    pickSense(language, group.key, text);
+    setLinkedTo(null);
+  };
+  // The chosen definition's own word: the page's word, or the word it is a form of (vino "to come": venir).
+  const chosenWord = chosen && !chosen.group.own ? chosen.group.word : null;
+  const history = useWordHistory(
+    language,
+    chosenWord ?? group.key,
+    chosen?.sense.partOfSpeech || (entry ? partOfSpeech(entry) || null : null),
+    chosenWord ? null : entry ? lemmaOf(entry, group.key) : null,
+  );
   // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
   const parts = useWordParts(language, family ? group.key : null);
+  // Define first (Ane, 10 Dec); the Note tab is at the top of Define, so the page keeps five tabs at 320 px.
   const tabs: [WordTab, string][] = [
+    ['define', 'Define'],
     ['context', 'Context'],
     ['forms', 'Forms'],
     ...(family ? [['family', 'Family'] as [WordTab, string]] : []),
-    ['note', 'Note'],
     ...(history ? [['history', 'History'] as [WordTab, string]] : []),
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
   useEffect(() => {
-    setTab(props.startTab ?? 'context');
+    setTab(props.startTab ?? 'define');
     setOnlyForm(null);
   }, [group.key]);
 
@@ -103,7 +132,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={<WordHead group={group} language={language} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
+      head={<WordHead group={group} language={language} chosen={chosen} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
       tab={tab}
@@ -113,6 +142,7 @@ export function WordSheet(props: Props): JSX.Element {
       backLabel={props.backLabel}
       onBack={props.onBack}
     >
+      {tab === 'define' && <DefineTab word={group.key} language={language} result={lookup} groups={groups} chosen={chosen} onChoose={choose} />}
       {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={group.key} onOpen={() => setTab('family')} />}
       {tab === 'context' && (
         <ContextTab
@@ -131,7 +161,8 @@ export function WordSheet(props: Props): JSX.Element {
         <FormsTab
           group={group}
           language={language}
-          likely={lookup?.ok ? lemmaOf(lookup.entry, group.key) : null}
+          likely={chosenWord ?? (chosen ? group.key : entry ? lemmaOf(entry, group.key) : null)}
+          chosenKind={chosen?.group.kind ?? null}
           seen={occurrences ? occurrences.map((o) => o.form) : null}
           onPickForm={(form) => {
             setOnlyForm(form);
@@ -139,16 +170,15 @@ export function WordSheet(props: Props): JSX.Element {
           }}
         />
       )}
-      {tab === 'family' && family}
-      {tab === 'note' && <WordNote key={group.key} word={group.key} language={language} />}
+      {tab === 'family' && family?.(chosen?.sense.text ?? null)}
       {tab === 'history' && history && <WordHistory history={history} language={language} word={history.of} onOpenWord={props.onOpenWord} />}
     </SheetFrame>
   );
 }
 
 /** The word in its mark, "to have · verb" on the line under it, and its practice dots. */
-function WordHead(props: { group: WordGroup; language: string; met: Occurrence | null }): JSX.Element {
-  const { group, language, met } = props;
+function WordHead(props: { group: WordGroup; language: string; chosen: ChosenSense | null; met: Occurrence | null }): JSX.Element {
+  const { group, language, chosen, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [attempt, setAttempt] = useState(0);
@@ -157,7 +187,13 @@ function WordHead(props: { group: WordGroup; language: string; met: Occurrence |
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
   const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
-  const definition = result?.ok && hasMeanings(result.entry) ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
+  // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
+  // for a definition of the word it is a form of, that word: "to come · verb · venir".
+  const definition = chosen
+    ? [cutShort(chosen.sense.text), [chosen.sense.partOfSpeech.toLowerCase(), chosen.group.own ? '' : chosen.group.word].filter(Boolean).join(' · ')]
+    : result?.ok && hasMeanings(result.entry)
+      ? [shortGloss(result.entry), partOfSpeech(result.entry)]
+      : null;
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
   const reading = readingOf(group.key, language);
@@ -224,27 +260,6 @@ export function PracticeDots({ word, language }: { word: string; language: strin
         Last {answers.length === 1 ? 'practice' : `${formatCount(answers.length)} practices`}: {formatCount(answers.length - missed)} right, {formatCount(missed)} missed
       </span>
     </p>
-  );
-}
-
-/** The Note tab (R21 D): the book's word panel's field, saved under the word as the reader types. */
-function WordNote({ word, language }: { word: string; language: string }): JSX.Element {
-  notesVersion.value;
-  useEffect(() => {
-    void notes.load(language).then(() => notesVersion.value++);
-  }, [language]);
-  return (
-    <NoteBox
-      stored={notes.get(language, word) ?? ''}
-      printed={word}
-      line="Saved with the word as you type."
-      save={(text, before) =>
-        void notes.set(language, word, text).then(() => {
-          notesVersion.value++;
-          if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(language, word, before).then(() => notesVersion.value++));
-        })
-      }
-    />
   );
 }
 
@@ -586,11 +601,14 @@ function formsWords(table: ParadigmTable | null, word: string): string[] {
   return words.filter((w) => table.of(w).length > 0);
 }
 
-/** The one to show first: the dictionary word the reader's picked meaning names, else the dictionary's, else the first. */
+/** The one to show first: the word of the definition chosen on Define, else the dictionary word the reader's picked meaning names, else the first. */
 function likelyWord(words: readonly string[], language: string, key: string, likely: string | null): string | null {
   const named = pickedSense(language, key)?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
-  return [named, likely].find((w): w is string => !!w && words.includes(w)) ?? words[0] ?? null;
+  return [likely, named].find((w): w is string => !!w && words.includes(w)) ?? words[0] ?? null;
 }
+
+/** Word types whose words never change form: a definition of one has no table of its own. */
+const UNCHANGING_KINDS = new Set(['preposition', 'adverb', 'conjunction', 'interjection', 'particle', 'postposition']);
 
 /** The kinds of word a word's tables are, as a reader says them: "verb", "noun and adjective". */
 function kindsOf(table: ParadigmTable, word: string): string {
@@ -604,13 +622,16 @@ function FormsTab({
   group,
   language,
   likely,
+  chosenKind,
   seen,
   onPickForm,
 }: {
   group: WordGroup;
   language: string;
-  /** The dictionary word the word's entry says it is a form of, if any. */
+  /** The dictionary word to show first: the one the definition chosen on Define belongs to, else the one the entry says it is a form of. */
   likely: string | null;
+  /** The word type of the definition chosen on Define ("preposition"), or null. */
+  chosenKind: string | null;
   seen: readonly string[] | null;
   onPickForm(form: string): void;
 }): JSX.Element {
@@ -658,8 +679,20 @@ function FormsTab({
     <NoBookLine />
   );
   if (tables.length === 0) return <PlainForms group={group} language={language} times={times} known={seen !== null} onPickForm={onPickForm} />;
+  // A definition of a kind of word that does not change (bajo "under", a preposition) says so above the tables of the
+  // kinds that do, so that the adjective's grid is not taken for the preposition's.
+  const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === group.key && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
   return (
     <div class="vt-forms">
+      {unchanging && (
+        <p class="vt-forms-unchanging">
+          As {/^[aeiou]/.test(chosenKind) ? 'an' : 'a'} {chosenKind},{' '}
+          <span class="book-lang" lang={language}>
+            {group.key}
+          </span>{' '}
+          doesn’t change form.
+        </p>
+      )}
       {choice}
       {key}
       {drawn.map((table, i) => (
@@ -922,7 +955,7 @@ function PlainForms(props: {
  * "Chapter 1 · الفصل الأول": the book's name for the chapter set apart, so that in a right-to-left book the count
  * after it stays after it ("· 9 sentences") instead of joining the Arabic run.
  */
-function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
+export function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
   const title = titleWithoutNumber(chapter);
   if (chapter.number === null) return <bdi>{title}</bdi>;
   return (

@@ -31,6 +31,8 @@ export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row[data-key="debajo"] .vb-row-btn') || null, { timeout: 15_000, message: 'debajo in the list' });
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-row[data-key="debajo"] .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-top') || null, { message: 'the page of debajo' });
+  await page.settled({ atLeast: 600 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/debajo-open.png`);
   await page.clickButton('History', { within: '#vocab-panel .vt-tabs' });
   const parts = await page.waitFor(
     () => {
@@ -45,4 +47,18 @@ export async function phoneDebajoIsBuiltFromBajoUnder(ctx) {
   assert.deepEqual(parts[1], ['bajo', 'under'], 'bajo as it is in debajo, not its first definition "short"');
   await page.settled({ atLeast: 400 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/debajo-history.png`);
+  // The part opens bajo's page on the definition drawn under it, "under", not bajo's first, "short" (Ane, 10 Dec).
+  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vt-history-part')].find((p) => p.textContent.startsWith('bajo')).click());
+  const head = await page.waitFor(
+    () => {
+      const line = document.querySelector('#vocab-panel .vt-word-def')?.textContent?.replace(/\s+/g, ' ').trim();
+      return line && document.querySelector('#vocab-panel .vt-word-word')?.textContent.includes('bajo') ? line : null;
+    },
+    { message: "bajo's page" },
+  );
+  assert.equal(head, 'under · preposition', 'bajo opens on "under"');
+  const chosen = await page.evaluate(() => document.querySelector('#vocab-panel .vt-define .meanings-pick[aria-pressed="true"]')?.textContent);
+  assert.equal(chosen, 'under (in both literal and figurative senses)', 'Define shows "under" chosen');
+  await page.settled({ atLeast: 400 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/bajo-from-debajo.png`);
 }

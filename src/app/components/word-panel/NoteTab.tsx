@@ -40,7 +40,7 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
  * The note's field, for a word or a phrase: `stored` is the note as kept, `save` keeps a new text (with the text it
  * replaces, for an undo). Key it by what the note is about: what was typed is kept when that changes.
  */
-export function NoteBox({ stored, printed, line, save: keep }: { stored: string; printed: string; line: string; save(text: string, before: string): void }) {
+export function NoteBox({ stored, printed, line, save: keep, autoFocus = false }: { stored: string; printed: string; line: string; save(text: string, before: string): void; autoFocus?: boolean }) {
   const [draft, setDraft] = useState(stored);
   const saved = useRef(stored);
   // The latest way to keep it: a phrase not saved yet is saved by its first note.
@@ -76,6 +76,8 @@ export function NoteBox({ stored, printed, line, save: keep }: { stored: string;
         enterkeyhint="done"
         dir="auto"
         aria-label={`Note about ${printed}`}
+        // Opened by "Add a note" on the word page: one tap and you type.
+        autoFocus={autoFocus}
         placeholder={`Write a note about ${printed}`}
         value={draft}
         onInput={(event) => {

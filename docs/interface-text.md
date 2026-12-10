@@ -698,15 +698,12 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Known problems: none.
 
 #### `fix.rows`
-- Text, each a title and a line under it:
-  - `The outline takes too much or too little` / `Cut the word, or take in the word next to it` (opens `fix.outline`)
-  - `It is looked up as the wrong word` / `Now looked up as {form}` or `Give the dictionary form` (opens `fix.form`)
-  - `The definition does not fit this sentence` / `Pick another definition` (to Definitions) or `Write your own in a note` (to Note, when there is one definition)
-  - `It is a name` / `Not counted, skipped when you step` (key I); for a name `Undo: {name} is a name` / `It goes back to being a word`
-  - `It is not {Language}` / `Not counted, skipped when you step`; once set, `Undo: {word} is Not for me` / `It goes back to the levels, unknown`
-- Where: `FixTab.tsx` (`FixList`).
-- Job: Names the trouble the way a reader sees it, so the reader finds the fix without knowing the words join, split or lemma.
-- Limits: Titles fit one line at 375 px. Matched by tests.
+- Text, each a title with an icon (Ane, 10 Dec: "fix - definition - word splits"):
+  - `Definition` (definitions icon): to Definitions, which then end with `None fit? Look it up as another word` / `Now looked up as {form}` (search icon, opens `fix.form`)
+  - `Word splits` (split icon): opens `fix.outline`
+- Where: `FixTab.tsx` (`FixList`, `Row`); the row under Definitions is `LookUpAnother` in `DefinitionPopup.tsx`.
+- Job: Two short ways in, named by what they change. Ignore is not here: it stands beside the levels, and an ignored word has `Stop ignoring` beside the line that says so, in the levels' place.
+- Limits: Titles fit one line at 320 px. Matched by tests.
 - Belongs with: `popup.fix`.
 - Known problems: none.
 
@@ -724,9 +721,9 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Known problems: none.
 
 #### `fix.form`
-- Text: `Where` with the pick-one row `Only here` | `Every “{printed}”`; `Look it up as` with the pick-one row of the dictionary forms the app knows; a field labelled `Or another word` (or `Look it up as` when no forms are known), placeholder `Type a word` / `Type the dictionary form`, and `Save`.
+- Text: `Change it for` with the pick-one row `This sentence` | `Every “{printed}”`; the pick-one row of the dictionary forms the app knows; a field labelled `Or another word` (or `Dictionary form` when no forms are known), placeholder `Type a word` / `Type the dictionary form`, and `Save`.
 - Where: `FixTab.tsx` (`FormTool`).
-- Job: Chooses the word it is looked up and counted as, only between these two words or every time it is printed (story FX4). Starts on Only here.
+- Job: Chooses the word it is looked up and counted as, only in this sentence or every time it is printed (story FX4). Starts on This sentence.
 - Limits: Matched by tests.
 - Belongs with: `undo.form`, `line.forms`.
 - Known problems: none.

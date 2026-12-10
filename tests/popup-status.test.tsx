@@ -84,7 +84,7 @@ describe("the popup's status control", () => {
   });
 
   it('keeps its room but cannot be used for a name and for a grammar word', () => {
-    const unusable = (popup: HTMLElement) => popup.querySelector('.word-panel-levels')?.hasAttribute('inert');
+    const unusable = (popup: HTMLElement) => popup.querySelector('.word-panel-levels .level-band')?.closest('[inert]') != null;
     expect(unusable(open())).toBe(false);
     cleanup();
     pressed!.dataset.name = '';

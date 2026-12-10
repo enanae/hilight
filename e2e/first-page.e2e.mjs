@@ -104,12 +104,12 @@ async function readPanel(page, dictionary) {
     }
     out[key] = await settledBody(page, dictionary);
   }
-  if (await clickFixRow(page, 'It is looked up as')) {
+  if ((await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'None fit?'))) {
     out.fixForm = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);
   }
-  if (await clickFixRow(page, 'The word is split')) {
+  if (await clickFixRow(page, 'Word splits')) {
     out.fixEdge = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);

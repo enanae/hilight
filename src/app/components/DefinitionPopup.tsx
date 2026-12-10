@@ -19,7 +19,7 @@ import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
-import { FixTab } from './word-panel/FixTab';
+import { FixTab, Row as FixRow } from './word-panel/FixTab';
 import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
@@ -45,7 +45,7 @@ import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
-import { fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
+import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense } from '../sense-fit';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -804,7 +804,7 @@ export function DefinitionPopup() {
           head={null}
           corner={null}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} />}
         >
           <WordPanelBody
             popup={popup}
@@ -833,7 +833,7 @@ export function DefinitionPopup() {
           }
           corner={null}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} step={panelStep} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} onStopIgnoring={ignoredHere(popup.word) ? toggleName : null} step={panelStep} />}
         >
           <WordPanelBody popup={popup} result={result} onResize={settle} />
         </PopupLayout>
@@ -872,14 +872,19 @@ function wordMarks(word: string): boolean {
 function whyNoLevel(word: string): string | null {
   const span = pressedWordSpan();
   if (span === null || span.dataset.word !== word) return null;
-  if (span.dataset.name !== undefined) {
-    // A word the reader ignored is kept as a name too (corrections.ts), so say which it is and how to take it back.
-    const ignored = storedName(language.value, span.textContent ?? word, word) !== null;
-    return ignored ? 'You ignored this word, so it has no level. Stop ignoring it under Fix.' : 'Names don’t get a level.';
-  }
+  // A word the reader ignored is kept as a name (corrections.ts) or set aside (not-for-me.ts): Stop ignoring stands beside this.
+  if (ignoredHere(word)) return 'You ignored this word, so it has no level.';
+  if (span.dataset.name !== undefined) return 'Names don’t get a level.';
   if (span.dataset.grammar !== undefined) return 'Grammar words like this don’t get a level, so they never count as new words.';
   if (span.dataset.skip !== undefined) return 'This doesn’t get a level, so it never counts as a new word.';
   return null;
+}
+
+/** Whether the reader ignored the word pressed (a name they set aside, or a word from another language). */
+function ignoredHere(word: string): boolean {
+  const span = pressedWordSpan();
+  if (span === null || span.dataset.word !== word) return false;
+  return storedName(language.value, span.textContent ?? word, word) !== null || isNotForMe(language.value, word);
 }
 
 /**
@@ -994,12 +999,13 @@ function WordPanelBody(props: {
           here={here}
           glossSource={popup.glossSource}
           note={!entry && popup.partEntries?.length ? `No dictionary entry for “${printed}” as a whole. Here are its parts:` : undefined}
+          after={definitionsFromFix.value ? <LookUpAnother lemma={entry?.lemma ?? popup.word} /> : undefined}
         />
       );
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
     default:
-      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
+      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} />;
   }
 }
 
@@ -1232,4 +1238,22 @@ function SinksWhenClosed({ element }: { element: { current: HTMLDivElement | nul
     };
   }, []);
   return null;
+}
+
+/**
+ * Under the definitions Fix opened: when none fits, the word may be looked up as the wrong dictionary word (contaba as
+ * something other than contar). One way in to correcting a definition (Ane, 10 Dec).
+ */
+function LookUpAnother({ lemma }: { lemma: string }) {
+  return (
+    <FixRow
+      icon="search"
+      title="None fit? Look it up as another word"
+      line={`Now looked up as ${lemma}`}
+      onClick={() => {
+        fixOpensOn.value = 'form';
+        wordTab.value = 'fix';
+      }}
+    />
+  );
 }
