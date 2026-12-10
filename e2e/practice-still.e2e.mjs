@@ -116,12 +116,34 @@ export async function laptopPracticeCardsStayStillWhenAnswered(ctx) {
   await cardsStayStill(page);
 }
 
-/** New words with canned definitions (as the screens scene), saved as Learning: the first card of a new one is Recognise. */
+/** Canned nouns besides "casa", so that a Recognise card has two wrong options of its own word class (src/practice/word-class.ts). */
+const MORE_NOUNS = {
+  perro: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'dog', examples: [] }] }] },
+  ventana: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'window', examples: [] }] }] },
+};
+
+/**
+ * New nouns with canned definitions, saved as Learning: the first card of a new one is Recognise. All three are nouns,
+ * since Recognise offers only definitions of the same word class as the answer (Ane, 10 Dec).
+ */
 export async function phoneRecogniseCardStaysStillWhenADefinitionIsPicked(ctx) {
+  const saved = Object.keys(MORE_NOUNS).map((w) => ctx.fixtures.definitions[w]);
+  Object.assign(ctx.fixtures.definitions, MORE_NOUNS);
+  try {
+    await recogniseCardStaysStill(ctx);
+  } finally {
+    Object.keys(MORE_NOUNS).forEach((w, i) => {
+      if (saved[i] === undefined) delete ctx.fixtures.definitions[w];
+      else ctx.fixtures.definitions[w] = saved[i];
+    });
+  }
+}
+
+async function recogniseCardStaysStill(ctx) {
   const page = await ctx.newPage({ newReaderDefaults: true, gestures: 'ring' });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  for (const word of ['casa', 'hablaba', 'era']) {
+  for (const word of ['casa', 'perro', 'ventana']) {
     const rect = await page.wordRect(word, 0, { scroll: true });
     await page.click(rect.x, rect.y);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
