@@ -11,7 +11,7 @@ import { normalizeWord } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { PanelWord } from '../vocab/PanelWord';
 
-interface FoundCard {
+export interface FoundCard {
   card: LaidCard;
   /** The card's group, when the table has several ("indicative"); '' otherwise. */
   group: string;
@@ -45,6 +45,26 @@ function placeOf(card: LaidCard, same: (form: string) => boolean): string {
     return [grid.columns[i] ?? '', rowName].filter(Boolean).join(' ');
   }
   return '';
+}
+
+/** Card titles that only name the kind of word ("Noun"): a hint says the place in them without the title. */
+const KIND_TITLES: ReadonlySet<string> = new Set(['noun', 'adjective', 'article', 'pronoun', 'cases', 'plural', 'with particles', 'other forms']);
+
+/**
+ * The form a gap asks for, in the table's own words (Practice's Produce, Ane 10 Dec: "tengo" also fit "No ___ nada"):
+ * the person or persons the form stands for and its tense ("nosotros · present", "yo, él · imperfect"), a grid's cell ("feminine
+ * plural"), or a form with a name of its own ("gerund"). Null where the table names no place.
+ */
+export function formHint(found: FoundCard, printed: string, lang: string): string | null {
+  const { card } = found;
+  const same = (form: string) => normalizeWord(form, lang) === normalizeWord(printed, lang);
+  // One person by its full row label ("él, ella, usted"); several, as a grid of tenses names them ("yo, él").
+  const cells = card.cells.filter((cell) => same(cell.form));
+  const place = card.grid ? found.place : cells.length === 1 ? cells[0]!.label : [...new Set(cells.map((cell) => cell.short))].join(', ');
+  if (!place) return null;
+  const title = card.title.toLowerCase();
+  if (card.grid || KIND_TITLES.has(title) || title.includes(place.toLowerCase())) return place;
+  return `${place} · ${title}`;
 }
 
 /**
