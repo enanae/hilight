@@ -4,11 +4,10 @@
  * or Produce (story CH5; a short bar for a phrase).
  *
  * Always one line (R21 C, the pick): the cards answered close up into a run,
- * green where right and solid yellow (Learning) where missed; the card shown now opens
+ * in ink, filled where right and an empty ring where missed (PracticeDot); the card shown now opens
  * into its step's circle and name, which the card no longer repeats under the
- * word; the cards to come follow, a missed word coming back solid yellow too
- * (Ane, 10 Dec: anything that means missed is one solid dot, in the Learning
- * yellow, since a word got wrong is still being learned). When many
+ * word; the cards to come follow, a missed word coming back as an empty ink ring too
+ * (Ane, 10 Dec: answered dots carry no colour, so a miss is never read as a level). When many
  * cards are to come they draw closer together rather than wrap, so the card
  * under the row never moves. A dot is drawn inside its own slot and shrinks
  * with it, so two dots never overlap; when even the smallest dots do not fit,
@@ -18,6 +17,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { STEP_NAMES, type Step } from '../../../practice/steps';
+import { PracticeDot } from './PracticeDot';
 
 export interface Dot {
   step: Step;
@@ -45,7 +45,7 @@ export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?:
     return () => watcher.disconnect();
   }, []);
   const dot = (d: Dot, i: number) => (
-    <i key={i} class={`practice-dot ${d.state}${d.phrase ? ' phrase' : ''}${d.again ? ' again' : ''}`} data-step={d.step} />
+    <PracticeDot key={i} state={d.state} step={d.step} phrase={d.phrase} again={d.again} />
   );
   return (
     <div class="practice-dots-area">
