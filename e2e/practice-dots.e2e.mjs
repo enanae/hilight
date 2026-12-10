@@ -11,7 +11,7 @@ import { LAPTOP, openFullReader, openPlace, PHONE, settle } from './lib/full-rea
 
 export const knownDefects = {};
 
-export const timeouts = { phoneDotsNeverOverlap: 240_000, laptopDotsNeverOverlap: 240_000 };
+export const timeouts = { phoneDotsNeverOverlap: 240_000, laptopDotsNeverOverlap: 240_000, longSessionRowStaysWhole: 300_000 };
 
 const PHONE_WIDTHS = [320, 375, 390, 430];
 const CARDS = 12;
@@ -25,7 +25,13 @@ function rowDrawing() {
   const rtl = getComputedStyle(row).direction === 'rtl';
   const clip = (r, box) => ({ left: Math.max(r.left, box.left), right: Math.min(r.right, box.right) });
   const shapes = [];
-  for (const dot of row.querySelectorAll('.practice-dot')) {
+  // A run drawn as one bar (too many cards for dots): its segments sit side by side by design; the bar is one shape.
+  const bars = [...row.querySelectorAll('.practice-run[data-bar]')].map((run) => {
+    const r = run.getBoundingClientRect();
+    return { what: `bar of ${run.className}`, left: r.left, right: r.right, full: true, width: r.width };
+  });
+  shapes.push(...bars);
+  for (const dot of row.querySelectorAll('.practice-run:not([data-bar]) > .practice-dot, .practice-now > .practice-dot')) {
     const slot = dot.getBoundingClientRect();
     const width = parseFloat(getComputedStyle(dot, '::before').width);
     const drawn = rtl ? { left: slot.right - width, right: slot.right } : { left: slot.left, right: slot.left + width };
@@ -36,7 +42,8 @@ function rowDrawing() {
   const now = row.querySelector('.practice-now');
   const rowBox = row.getBoundingClientRect();
   const pill = now?.getBoundingClientRect();
-  return { shapes, rowBox: { left: rowBox.left, right: rowBox.right }, pill: pill && { left: pill.left, right: pill.right }, nowDot: now?.querySelector('.practice-dot')?.className };
+  const faded = [...row.querySelectorAll('.practice-run')].some((run) => !['', 'none'].includes(getComputedStyle(run).maskImage || getComputedStyle(run).webkitMaskImage || ''));
+  return { faded, shapes, rowBox: { left: rowBox.left, right: rowBox.right }, pill: pill && { left: pill.left, right: pill.right }, nowDot: now?.querySelector('.practice-dot')?.className };
 }
 
 /** No two dots drawn over each other or over the step's name; the name whole in the row; every whole dot big enough to see. */
@@ -52,6 +59,9 @@ function checkRow(drawing, where) {
     assert.ok(b.left >= a.right - SLACK, `"${a.what}" and "${b.what}" overlap by ${(a.right - b.left).toFixed(1)} px (${where})`);
   }
   for (const s of outside) if (s.full) assert.ok(s.width >= 3, `"${s.what}" is drawn ${s.width.toFixed(1)} px wide (${where})`);
+  // Nothing faded or cut: every shape whole inside the row (Ane, 10 Dec).
+  for (const s of outside) assert.ok(s.left >= rowBox.left - SLACK && s.right <= rowBox.right + SLACK, `"${s.what}" whole in the row (${where})`);
+  assert.equal(drawing.faded, false, `no run fades out (${where})`);
 }
 
 async function setWidth(page, width, height) {
@@ -115,4 +125,32 @@ export async function laptopDotsNeverOverlap(ctx) {
     checkRow(await page.evaluate(rowDrawing), `laptop, card ${card + 1}`);
     if (!(await answer(page, card))) break;
   }
+}
+
+/**
+ * A long session (Ane, 10 Dec: the row faded out at its edge and the dashed purple rings looked like glitches): the
+ * answers given pass the room for dots and become one bar, whole inside the row; a missed answer is a solid purple dot.
+ */
+export async function longSessionRowStaysWhole(ctx) {
+  const page = await openFullReader(ctx, PHONE);
+  await openPlace(page, 'Practice', '.practice-content[open]');
+  await startAllDue(page);
+  const LONG = 40;
+  let bar = false;
+  for (let card = 0; card < LONG; card++) {
+    checkRow(await page.evaluate(rowDrawing), `375 px, card ${card + 1}`);
+    const look = await page.evaluate(() => {
+      const missed = document.querySelector('.practice-run:not([data-bar]) > .practice-dot.missed, .practice-run:not([data-bar]) > .practice-dot.again');
+      const style = missed && getComputedStyle(missed, '::before');
+      return { bar: document.querySelector('.practice-run.answered[data-bar]') !== null, solid: style ? style.backgroundImage.includes('conic') && style.borderStyle === 'solid' : null };
+    });
+    if (look.solid !== null) assert.equal(look.solid, true, `a missed dot is solid (card ${card + 1})`);
+    bar ||= look.bar;
+    if (process.env.E2E_SHOTS && [6, 20, 39].includes(card)) {
+      await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+      await page.screenshot(`${process.env.E2E_SHOTS}/practice-dots-long-${card + 1}.png`);
+    }
+    if (!(await answer(page, card))) break;
+  }
+  assert.ok(bar, 'the answers became a bar in a long session');
 }
