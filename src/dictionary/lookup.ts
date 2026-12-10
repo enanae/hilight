@@ -14,7 +14,7 @@ import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
-import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
+import { fetchBySearch, fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 
@@ -146,12 +146,35 @@ function definitionsOf(language: string, entry: DictionaryEntry, lemma: string, 
   return reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind({ ...entry, lemma }, marked));
 }
 
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<'offline' | 'timeout' | null> {
+/** Answers asked for before they were needed: a dictionary form fetched while the word itself is (startLemmaEarly). */
+type EarlyAnswers = Map<string, Promise<WiktionaryAnswer>>;
+
+/**
+ * Start fetching the word's dictionary form while the word itself is fetched, when the language's table of forms
+ * knows it (lese: lesen, casas: casa). A word and its dictionary form were fetched one after the other, each a round
+ * trip of its own, so an inflected word waited twice as long for its definition (thread "Find what made the app
+ * slower today", 10 Dec 2026). The answer waits in `early` for addLemmaDefinitions; unused, it costs one request.
+ */
+function startLemmaEarly(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): EarlyAnswers {
+  const early: EarlyAnswers = new Map();
+  const usual = tableForm(language, word);
+  if (!usual || usual === word || joinedPronouns(language, word)?.reflexive === true) return early;
+  const answer = fetchWiktionary(language, usual, { signal, limit });
+  answer.catch(() => {});
+  early.set(usual, answer);
+  return early;
+}
+
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined, early: EarlyAnswers = new Map()): Promise<'offline' | 'timeout' | null> {
   const [lemma, ...others] = lemmasToAdd(language, entry);
   if (!lemma) return null;
   // For a reflexive use the page itself is read: it keeps the labels ("reflexive") that the definition endpoint may drop.
   const reflexive = joinedPronouns(language, entry.word)?.reflexive === true;
-  const answer = await fetchWiktionary(language, lemma, { signal, limit, ...(reflexive && { headwords: true }) });
+  const fetchLemma = (form: string) => early.get(form) ?? fetchWiktionary(language, form, { signal, limit });
+  // The other dictionary forms are asked for at once too, not after the first has come.
+  const otherAnswers = others.map((other) => fetchLemma(other));
+  for (const answer of otherAnswers) answer.catch(() => {});
+  const answer = await (reflexive ? fetchWiktionary(language, lemma, { signal, limit, headwords: true }) : fetchLemma(lemma));
   if (answer.kind === 'failed') return answer.reason === 'offline' ? 'offline' : 'timeout';
   const lemmaEntry = answer.kind === 'found' ? entryFrom(answer.sections, lemma, commonWords(language), language) : null;
   // None to add: an empty list says that they were asked for, so that the entry is not taken for one that lacks them.
@@ -176,8 +199,8 @@ async function addLemmaDefinitions(language: string, entry: DictionaryEntry, lim
   entry.lemmaDefinitions = definitionsOf(language, entry, lemma, lemmaEntry.definitions);
   entry.lemmasAsked = [lemma];
   // The other dictionary form its lines name, after the first; when it cannot be fetched now, the entry goes without.
-  for (const other of others) {
-    const more = await fetchWiktionary(language, other, { signal, limit });
+  for (const [i, other] of others.entries()) {
+    const more = await otherAnswers[i]!;
     const otherEntry = more.kind === 'found' ? entryFrom(more.sections, other, commonWords(language), language) : null;
     if (more.kind === 'failed') continue;
     entry.lemmasAsked.push(other);
@@ -543,6 +566,7 @@ async function findAs(
   }
 
   const limit = counted(limiter(MAX_CONCURRENT), onRequest);
+  const early = exact || vowelled ? new Map() : startLemmaEarly(language, word, limit, signal);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   const firstForms = withStraightApostrophes(first ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
@@ -587,7 +611,7 @@ async function findAs(
   }
   if (signal?.aborted) return CANCELLED;
   if (!result.ok) return result;
-  const missed = await addLemmaDefinitions(language, result.entry, limit, signal);
+  const missed = await addLemmaDefinitions(language, result.entry, limit, signal, early);
   if (signal?.aborted) return CANCELLED;
   // Without its dictionary form's definitions the entry is not kept, so that the next look fetches them: kept, a form
   // such as acordarse ("verb form of acordar") said "No definition found" for good (Ane, 10 Dec 2026). With nothing

@@ -16,8 +16,11 @@
  *   running (and the running fetch-ahead lookups are cancelled, so the
  *   reader's goes first), the tab is hidden, the device is offline, data
  *   saver is on, or the setting does not allow it.
- * - At most `perPage` (12) lookups per still page and `perSession` (300)
- *   requests in the session; after a failed lookup (no connection, a slow
+ * - At most `perPage` (12) lookups per still page and `perHour` (300)
+ *   requests in any hour: once an hour has passed since the oldest of them,
+ *   there is room again (it was 300 in the whole session, so after an hour of
+ *   reading with nothing saved, every word waited for its definition: 10 Dec
+ *   2026); after a failed lookup (no connection, a slow
  *   answer, "too many requests") nothing starts for `pauseMs` (60 s).
  * - `chapterChanged()` cancels the running lookups.
  */
@@ -55,11 +58,14 @@ export interface FetchAheadOptions {
   inFlight: number;
   stillMs: number;
   perPage: number;
-  perSession: number;
+  /** The most requests in any hour (Wikimedia's budget for one reader, safety epic S16). */
+  perHour: number;
   pauseMs: number;
 }
 
-export const FETCH_AHEAD_DEFAULTS: FetchAheadOptions = { inFlight: 2, stillMs: 1500, perPage: 12, perSession: 300, pauseMs: 60_000 };
+const HOUR_MS = 3_600_000;
+
+export const FETCH_AHEAD_DEFAULTS: FetchAheadOptions = { inFlight: 2, stillMs: 1500, perPage: 12, perHour: 300, pauseMs: 60_000 };
 
 export interface FetchAheadStats {
   running: number;
@@ -93,6 +99,8 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
   let pausedUntil = 0;
   let startedOnPage = 0;
   let requests = 0;
+  /** When each request of the last hour was sent, oldest first. */
+  const sentAt: number[] = [];
   let lookups = 0;
   let peak = 0;
   /** Counts pages, so that a cache check that ends after a move does not start a lookup for the old page. */
@@ -137,7 +145,11 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     const now = clock.now();
     if (now < pausedUntil) return 'paused';
     if (now - lastMove < opts.stillMs) return 'moving';
-    if (requests >= opts.perSession) return 'session-cap';
+    while (sentAt.length > 0 && now - sentAt[0]! >= HOUR_MS) sentAt.shift();
+    if (sentAt.length >= opts.perHour) {
+      wake('pause', sentAt[0]! + HOUR_MS);
+      return 'hour-cap';
+    }
     return null;
   }
 
@@ -156,6 +168,7 @@ export function createFetchAhead(deps: FetchAheadDeps, options: Partial<FetchAhe
     peak = Math.max(peak, running.size);
     const onRequest = () => {
       requests++;
+      sentAt.push(clock.now());
     };
     deps.lookup(word, controller.signal, onRequest).then(
       (outcome) => finish(word, controller, outcome),
