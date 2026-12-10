@@ -572,12 +572,17 @@ export async function verticalBookOpensVerticalAndTheWordStaysClear(ctx) {
   const page = await open(ctx, { book: ctx.books.japanese, settings: { 'hilight-analysers': JSON.stringify({ ja: 'no' }) } });
   assert.equal(await page.evaluate(() => getComputedStyle(window.__e2e.words()[0]).writingMode), 'vertical-rl', 'vertical as the book was made');
   await usableVerticalFont(page);
+  // The columns are laid out as whole pages a moment after the text shows (PR 405): measure after that, as layout.e2e does.
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  await page.settled({ atLeast: 300 });
   await shot(page, 'phone-10-japanese-vertical');
-  // A word low in a column on screen.
+  // The lowest word of a column on screen. Since whole pages with a foot margin (PRs 400 and 405, 8 Dec) the columns
+  // end above the foot margin, a little above the screen's middle on the first page: the lowest word is the one a
+  // sheet from the bottom would come closest to.
   const low = await page.evaluate(() => {
     const h = window.__e2e;
     const words = h.words().filter((s) => h.inView(s) && s.dataset.word);
-    const r = words.map((s) => ({ s, r: s.getBoundingClientRect() })).filter(({ r }) => r.top > innerHeight * 0.62 && r.left > innerWidth * 0.3 && r.right < innerWidth * 0.7).sort((a, b) => b.r.bottom - a.r.bottom)[0];
+    const r = words.map((s) => ({ s, r: s.getBoundingClientRect() })).filter(({ r }) => r.top > innerHeight * 0.4 && r.height > 0 && r.left > innerWidth * 0.3 && r.right < innerWidth * 0.7).sort((a, b) => b.r.bottom - a.r.bottom)[0];
     if (!r) return null;
     r.s.setAttribute('data-e2e-low', '');
     return { x: r.r.left + r.r.width / 2, y: r.r.top + r.r.height / 2, text: r.s.textContent };
