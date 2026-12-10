@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, wholeMeaning, threeChoices } from '../src/practice/choices';
-import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
+import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, levelAfterAnswer, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
 
 const levels = (n: number): LevelConfig => [
@@ -160,5 +160,34 @@ describe('choices at Recognise', () => {
       const places = [0, 1, 2, 3].map((n) => threeChoices('house', ['dog', 'cat', 'sun', 'tree'], seed, new Set(), n)!.indexOf('house'));
       for (let n = 1; n < places.length; n++) expect(places[n]).not.toBe(places[n - 1]);
     }
+  });
+});
+
+describe('levelAfterAnswer: Practice moves words between levels (Ane, 10 Dec)', () => {
+  const config: LevelConfig = [
+    DEFAULT_LEVELS[0]!,
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 3, name: 'Familiar', color: 'teal', style: 'highlight' },
+    { id: 4, name: 'Names', color: 'grey', style: 'highlight' },
+    DEFAULT_LEVELS[2]!,
+  ];
+  // Learning starts at Recognise, Familiar at Choose; Names is left out of practice.
+  const starts = startSteps(config, { '3': CHOOSE, '4': 'off' });
+
+  it('moves up where the end screen would suggest, and to Known only when ready', () => {
+    expect(levelAfterAnswer(config, starts, 1, CHOOSE, true, false)).toBe(3);
+    expect(levelAfterAnswer(config, starts, 1, REMEMBER, true, false)).toBeNull();
+    expect(levelAfterAnswer(config, starts, 3, PRODUCE, true, false)).toBeNull();
+    expect(levelAfterAnswer(config, starts, 3, PRODUCE, true, true)).toBe(KNOWN);
+  });
+
+  it('moves one level down when a miss takes the step below where the level starts, never below the lowest', () => {
+    expect(levelAfterAnswer(config, starts, 3, REMEMBER, false, false)).toBe(1);
+    expect(levelAfterAnswer(config, starts, 3, CHOOSE, false, false)).toBeNull();
+    expect(levelAfterAnswer(config, starts, 1, RECOGNISE, false, false)).toBeNull();
+    // A Known word (practised only when Practice made it Known) goes back to the highest practised level.
+    expect(levelAfterAnswer(config, starts, KNOWN, CHOOSE, false, false)).toBe(3);
+    // A level left out of practice is never moved.
+    expect(levelAfterAnswer(config, starts, 4, RECOGNISE, false, false)).toBeNull();
   });
 });

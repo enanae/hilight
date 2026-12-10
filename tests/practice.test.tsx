@@ -11,7 +11,7 @@ import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
-import { chosenStartSteps, practicePhrases, sessionSize } from '../src/practice/settings';
+import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
@@ -88,6 +88,7 @@ beforeEach(async () => {
   sessionSize.value = 5;
   chosenStartSteps.value = {};
   practicePhrases.value = 'mixed';
+  practiceMovesLevels.value = true;
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
 });
 
@@ -577,6 +578,8 @@ describe('practice: the end screen', () => {
   });
 
   it('a word that passed Produce in three sessions gets Keep practising and Known; Known changes its level, and can be changed back', async () => {
+    // With "Let Practice move words between levels" off, the end screen only offers the move.
+    practiceMovesLevels.value = false;
     await save(['casa']);
     saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1, passes: 2 });
     await open();
@@ -650,6 +653,8 @@ describe('practice: levels set the starting step (P8)', () => {
   });
 
   it('suggests the next level once a word climbs into its step, saying why; Move to changes the level and keeps the step', async () => {
+    // With "Let Practice move words between levels" off, the end screen only offers the move.
+    practiceMovesLevels.value = false;
     levels.value = THREE_LEVELS;
     chosenStartSteps.value = { '3': 1 };
     await save(['casa', 'perro', 'gato']);
@@ -668,6 +673,8 @@ describe('practice: levels set the starting step (P8)', () => {
   });
 
   it('Move all up a level gives every word offered one its new level, and its named Undo puts them back (R21 D)', async () => {
+    // With "Let Practice move words between levels" off, the end screen only offers the move.
+    practiceMovesLevels.value = false;
     levels.value = THREE_LEVELS;
     chosenStartSteps.value = { '3': 1 };
     await save(['casa', 'perro', 'gato']);
@@ -1017,5 +1024,93 @@ describe('practice: checking and fixing a definition (PD1 to PD8)', () => {
     await open({ sentenceFor: (word) => `La ${word} es grande.` });
     await start();
     expect(document.querySelector('.practice-meaning')?.textContent).toBe('house, home');
+  });
+});
+
+describe('practice: moving words between levels (Ane, 10 Dec)', () => {
+  it('moves a word up once it climbs into the next level\'s step, and its row puts it back', async () => {
+    levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
+    await save(['casa']);
+    await open();
+    await start();
+    await answer(true);
+    // Moved at the answer, and the record keeps its step under the new level.
+    expect(vocabulary.level('es', 'casa')).toBe(3);
+    // Alone in its session, with no other meanings to pick from, it was asked at Remember and went on to Choose.
+    expect(records('es').casa).toMatchObject({ step: 2, level: 3 });
+    expect(document.querySelector('.practice-calm')?.textContent).toBe('One word moved up a level.');
+    expect(document.querySelector('.practice-end-change')?.textContent).toBe('moved up a level');
+    expect(screen.getByRole('button', { name: 'Seen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: /^Move all/ })).toBeNull();
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'New' })));
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(records('es').casa).toMatchObject({ step: 2, level: 1 });
+  });
+
+  it('moves a word down one level when a miss takes it below its level\'s starting step, never below the lowest', async () => {
+    levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
+    await save(['casa', 'perro'], 3);
+    await save(['gato'], 1);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 3 });
+    saveRecord('es', 'perro', { box: 1, due: NOW, step: 3, level: 3 });
+    saveRecord('es', 'gato', { box: 1, due: NOW, step: 0, level: 1 });
+    await open();
+    await start();
+    for (let i = 0; i < 12 && !document.querySelector('.practice-end'); i++) await answer(false);
+    // casa fell from Remember (where Seen starts) to Recognise: New. perro stays Seen at Choose. gato stays New.
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(vocabulary.level('es', 'perro')).toBe(3);
+    expect(vocabulary.level('es', 'gato')).toBe(1);
+    expect(records('es').casa).toMatchObject({ step: 0, level: 1 });
+    expect(document.querySelector('.practice-calm')?.textContent).toBe('One word moved down a level.');
+  });
+
+  it('makes a word Known after its third on-time pass of Produce; it comes back when due, and a miss takes it back down', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1, passes: 2 });
+    await open();
+    await start();
+    await answer(true);
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+    expect(records('es').casa).toMatchObject({ level: 2 });
+    expect(screen.getByRole('button', { name: 'Known' }).getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+    modal.value = null;
+    // Due again: the word Practice made Known comes back, at Produce, and a miss moves it to Learning.
+    saveRecord('es', 'casa', { ...records('es').casa!, due: NOW });
+    await open();
+    await start();
+    expect(document.querySelector('.practice-card')).toBeTruthy();
+    await answer(false);
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+  });
+
+  it('never brings a word the reader marked Known, and with the setting off leaves every level alone', async () => {
+    await save(['casa'], 2);
+    await save(['perro']);
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 3, level: 1 });
+    saveRecord('es', 'perro', { box: 3, due: NOW, step: 3, level: 1, passes: 2 });
+    practiceMovesLevels.value = false;
+    await open();
+    await start();
+    expect(currentWord()).not.toBe('casa');
+    await answer(true);
+    expect(vocabulary.level('es', 'perro')).toBe(1);
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+  });
+
+  it('Previous takes back a move with its answer', async () => {
+    levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '3': 1 };
+    await save(['casa']);
+    await open();
+    await start();
+    await answer(true);
+    expect(vocabulary.level('es', 'casa')).toBe(3);
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Previous card' })));
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(records('es').casa).toBeUndefined();
   });
 });

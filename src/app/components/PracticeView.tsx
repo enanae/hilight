@@ -8,8 +8,11 @@
  * Recognise, Remember, Choose or Produce) under a row of dots (SessionDots); only the
  * first answer in a session moves its step and its box (schedule.ts); a
  * missed one comes back three cards later, at most twice. The end screen
- * (SessionEnd) says what the session did and offers level changes, which only
- * the reader makes.
+ * (SessionEnd) says what the session did. With "Let Practice move words between
+ * levels" on (the default), a first answer moves the item's level when it
+ * crosses a level's starting step (steps.ts, levelAfterAnswer), and the end
+ * screen shows each move with a way to put it back; off, the end screen only
+ * offers the next level up, for the reader to take.
  *
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
@@ -25,13 +28,13 @@ import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, dueWords, isReturn, recordIn, knownToday, oftenMissed, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
-import { practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
-import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
+import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
+import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelAfterAnswer, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
-import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
+import { KNOWN, type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
 import { entryForSentence, entryWithPick } from '../sentence-help';
 import { forgetPick, pickedSense, pickSense } from '../sense-picks';
@@ -79,12 +82,16 @@ interface Run {
   firstSteps: Map<string, Step>;
   /** What the reader knew of the pages ahead when it started, when there are pages ahead. */
   before: Readiness | null;
+  /** The items whose level an answer moved (levelAfterAnswer), and the level it moved them to. */
+  moved: Map<string, Level>;
 }
 
 /** A step of the session that Previous takes back: the run before it, and the record its answer replaced. */
 interface Undo {
   run: Run;
   record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
+  /** The level the answer moved the item from, to put back. */
+  level?: Level;
 }
 
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
@@ -167,9 +174,24 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The due ones first, then those never practised (rule 9, dueParts): "All due" takes the due ones. Each saved word
   // once, under the word its level belongs to, as the reader's words are counted (rule 8): two saved forms of one word
   // are one word due.
+  // With "Let Practice move words between levels" on, a word Practice made Known keeps coming back when due, at its
+  // long gaps, so that a word forgotten can move down again; a word the reader marked Known never comes.
+  const movesLevels = practiceMovesLevels.value;
+  const madeKnown = (level: Level, record: PracticeRecord | undefined) => movesLevels && level === KNOWN && record?.level === KNOWN;
   const anyParts = (): { due: string[]; fresh: string[] } => {
-    const words = [...new Map(saved.filter((s) => isPractised(starts, displayLevel(config, s.level))).map((s) => [vocabulary.levelWord(lang, s.word), s.word])).values()];
-    const phrases = withPhrases ? [...allPhrases].reverse().filter((p) => isPractised(starts, displayLevel(config, p.level))).map((p) => phraseItem(p.id)) : [];
+    const words = [
+      ...new Map(
+        saved
+          .filter((s) => isPractised(starts, displayLevel(config, s.level)) || madeKnown(displayLevel(config, s.level), recordIn(wordRecords)(vocabulary.levelWord(lang, s.word))))
+          .map((s) => [vocabulary.levelWord(lang, s.word), s.word]),
+      ).values(),
+    ];
+    const phrases = withPhrases
+      ? [...allPhrases]
+          .reverse()
+          .filter((p) => isPractised(starts, displayLevel(config, p.level)) || madeKnown(displayLevel(config, p.level), recordIn(phraseRecords)(p.id)))
+          .map((p) => phraseItem(p.id))
+      : [];
     const wordParts = dueParts(words, recordOf, now());
     const phraseParts = dueParts(phrases, recordOf, now());
     return { due: inTurn(wordParts.due, phraseParts.due), fresh: inTurn(wordParts.fresh, phraseParts.fresh) };
@@ -237,7 +259,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     const due = chosen === 'any' ? dueCountOf(items) : items.length;
     const session = startSession(items, typeof size === 'number' ? sizeCount(size, items.length) : sizeCells(items.length, size, due).count);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
-    setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
+    setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null, moved: new Map() });
     lookAll(session.queue);
   }
 
@@ -261,6 +283,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       shownSteps: kept.shownSteps as Step[],
       firstSteps: new Map(kept.firstSteps as [string, Step][]),
       before: (kept.before as Readiness | null) ?? null,
+      moved: new Map((kept.moved ?? []) as [string, Level][]),
     });
     lookAll(session.queue);
   }
@@ -278,6 +301,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       shownSteps: run.shownSteps,
       firstSteps: [...run.firstSteps],
       before: run.before,
+      moved: [...run.moved],
       at: now(),
     });
   }, [run]);
@@ -469,7 +493,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (!run || !session || item === undefined) return;
     const shownStep = card?.step ?? RECOGNISE;
     const firstSteps = new Map(run.firstSteps);
+    const moved = new Map(run.moved);
     let record: Undo['record'] = null;
+    let levelBefore: Level | undefined;
     if (counts(session)) {
       const id = phraseIdOf(item);
       const level = levelOfItem(item);
@@ -479,13 +505,21 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       const target = id ?? vocabulary.levelWord(lang, item);
       const key = id !== null ? PHRASE_PRACTICE_KEY : undefined;
       const before = records(lang, key)[target];
-      saveRecord(lang, target, answerAtStep(before, correct, now(), next, level, passed), key);
+      const after = answerAtStep(before, correct, now(), next, level, passed);
+      // The answer moves the level (Ane, 10 Dec), and the record keeps the step under the new level.
+      const to = practiceMovesLevels.peek() ? levelAfterAnswer(config, starts, level, next, correct, passed && readyForKnown(after)) : null;
+      saveRecord(lang, target, to === null ? after : { ...after, level: to }, key);
       record = { item: target, key, before };
+      if (to !== null) {
+        levelBefore = level;
+        moved.set(item, to);
+        void storeLevel(item, to);
+      }
       firstSteps.set(item, shownStep);
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record });
+    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps, moved }, { run, record, ...(levelBefore !== undefined && { level: levelBefore }) });
   }
 
   function skip(): void {
@@ -501,6 +535,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       restoreRecord(lang, last.record.item, last.record.before, last.record.key);
       setAnswers((n) => n + 1);
     }
+    const item = last.run.session.queue[0];
+    if (last.level !== undefined && item !== undefined) void storeLevel(item, last.level);
     setUndos(undos.slice(0, -1));
     setRun(last.run);
   }
@@ -735,10 +771,12 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
       const { step, passed } = stepAfter(before, correct, pathOf(target));
       // Known is offered once the word has passed Produce in a few sessions, so spaced repetition runs its course.
       const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
-      const offer = correct ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
+      // Moved by the answer (levelAfterAnswer), or else offered for the reader to take.
+      const moved = current.moved.get(target) ?? null;
+      const offer = correct && moved === null && !movesLevels ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
       // A form kept apart from its dictionary form is named as it is: its level is its own (R22 hana-5).
       const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : apartForms.has(target) ? target : vocabulary.levelWord(lang, target);
-      return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, correct, offer }];
+      return [{ item: target, phrase: id !== null, text, lang, level, before, after: step, passed, correct, offer, moved }];
     });
     // The pages ahead before and after: for a warm-up, and for any session that practised words found there (FS7).
     // A session that did not start from the pages ahead names the book, as the reader did not choose those pages.
@@ -784,15 +822,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   /** The reader's choice on the end screen: the item's level, and its record's level, so that its step stays. */
   async function setItemLevel(row: EndRow, level: Level): Promise<void> {
     const id = phraseIdOf(row.item);
+    if (id !== null) keepStep(lang, id, level, PHRASE_PRACTICE_KEY);
+    else keepStep(lang, vocabulary.levelWord(lang, row.item), level);
+    await storeLevel(row.item, level);
+  }
+
+  /** The item's level in the book: a phrase's, or a word's under the word its level belongs to. */
+  async function storeLevel(item: string, level: Level): Promise<void> {
+    const id = phraseIdOf(item);
     if (id !== null) {
-      keepStep(lang, id, level, PHRASE_PRACTICE_KEY);
       const phrase = phraseStore.get(lang, id);
       if (phrase) await phraseStore.put({ ...phrase, level: level as SavedPhrase['level'] });
       return;
     }
-    const word = vocabulary.levelWord(lang, row.item);
-    keepStep(lang, word, level);
-    await vocabulary.set(lang, [{ word, level }]);
+    await vocabulary.set(lang, [{ word: vocabulary.levelWord(lang, item), level }]);
   }
 
   return (

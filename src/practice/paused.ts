@@ -24,6 +24,8 @@ export interface PausedRun {
   shownSteps: number[];
   firstSteps: [string, number][];
   before: unknown;
+  /** The items whose level an answer moved, and the level it moved them to; absent in runs kept before. */
+  moved?: [string, number][];
   /** When it was last answered. */
   at: number;
 }
