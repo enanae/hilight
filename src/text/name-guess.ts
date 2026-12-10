@@ -2,7 +2,9 @@
  * Whether a word in the text looks like a name, and how much of the text around it is the same name (stories NM2 and
  * NM3). Only the text is read here: the caller says which words are ordinary words of the language.
  *
- * A word looks like a name when it starts with a capital letter and is not only the first word of a sentence. A run of
+ * A word looks like a name when it starts with a capital letter and is not only the first word of a sentence. A word
+ * written all in capitals (a shout, a sign, a heading: "¡VENGAN A VER A LA SERPIENTE!") looks like a name only when it
+ * is not an ordinary word of the language (DUDLEY). A run of
  * such words, with the language's linking words inside it (Villanueva del Río), is one name. Linking words never start
  * or end a run, and a run never crosses punctuation: only spaces may stand between its words. The caller gives the
  * words of one block, so a run never crosses a paragraph either.
@@ -44,6 +46,11 @@ export function startsWithCapital(word: string): boolean {
   return /^\p{Lu}/u.test(word.trim());
 }
 
+/** Whether a word has letters and none of them is lower case: "SERPIENTE", "A". */
+export function allCapitals(word: string): boolean {
+  return /\p{Lu}/u.test(word) && !/\p{Ll}/u.test(word);
+}
+
 /** Whether only spaces stand between two neighbouring words (a line break counts as a space). */
 function spaced(between: string): boolean {
   return /^\s+$/u.test(between);
@@ -58,7 +65,8 @@ export function startsSentence(words: readonly TextWord[], index: number): boole
 /**
  * The run of words that look like one name, around the word at `index`: the first and last word's index, or null when
  * that word does not look like a name by its capital. `isWord(i)` says whether word i is an ordinary word of the
- * language (in the dictionary or among its common words); it decides only for words that start a sentence.
+ * language (in the dictionary or among its common words); it decides only for words that start a sentence or are
+ * written in capitals throughout.
  */
 export function nameRun(words: readonly TextWord[], index: number, language: string, isWord: (index: number) => boolean): { start: number; end: number } | null {
   if (!capitalsShowNames(language)) return null;
@@ -66,7 +74,10 @@ export function nameRun(words: readonly TextWord[], index: number, language: str
   const isLinking = (i: number) => linking.has(words[i]?.printed.toLowerCase() ?? '');
   const looks = (i: number) => {
     const word = words[i];
-    return word !== undefined && startsWithCapital(word.printed) && !isLinking(i) && !(startsSentence(words, i) && isWord(i));
+    if (word === undefined || !startsWithCapital(word.printed) || isLinking(i)) return false;
+    // At a sentence's start, or in capitals throughout, the capital is not a sign of a name: only a word the language
+    // doesn't have is one there.
+    return !((startsSentence(words, i) || allCapitals(word.printed)) && isWord(i));
   };
   const linked = (a: number, b: number) => a >= 0 && b < words.length && spaced(words[a]!.after);
   if (!looks(index)) return null;

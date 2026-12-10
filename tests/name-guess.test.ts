@@ -16,6 +16,21 @@ const run = (text: string, word: string, language = 'es', isWord: (i: number) =>
 };
 
 describe('nameRun (NM3)', () => {
+  it('reads words in capitals throughout as a name only when the language does not have them (Ane, 10 Dec)', () => {
+    const text = '—¡DUDLEY! ¡SEÑOR DURSLEY! ¡VENGAN A VER A LA SERPIENTE! ¡NO VAN A CREER LO QUE ESTÁ HACIENDO!';
+    const words = wordsOf(text);
+    const ordinary = new Set(['señor', 'vengan', 'a', 'ver', 'la', 'serpiente', 'no', 'van', 'creer', 'lo', 'que', 'está', 'haciendo']);
+    const isWord = (i: number) => ordinary.has(words[i]!.printed.toLowerCase());
+    const at = (word: string) => {
+      const found = nameRun(words, index(words, word), 'es', isWord);
+      return found ? runText(words, found.start, found.end) : null;
+    };
+    expect(at('SERPIENTE')).toBeNull();
+    expect(at('VER')).toBeNull();
+    expect(at('DURSLEY')).toBe('DURSLEY');
+    expect(at('DUDLEY')).toBe('DUDLEY');
+  });
+
   it('takes a name of two words from either of them', () => {
     expect(run('Su hermano Tomás Ruiz hablaba poco.', 'Tomás')).toBe('Tomás Ruiz');
     expect(run('Su hermano Tomás Ruiz hablaba poco.', 'Ruiz')).toBe('Tomás Ruiz');
