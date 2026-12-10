@@ -107,7 +107,11 @@ async function noteShown(page) {
 /** Back from the word's page in Vocabulary to the book. */
 async function closeWordPage(page) {
   await page.clickButton('Back to the book', { within: '#vocab-panel' });
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open') && window.__e2e.popup() === null, { message: 'back in the book' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'back in the book' });
+  if (await page.evaluate(() => window.__e2e.popup() !== null)) {
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+  }
 }
 
 export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvivesAReload(ctx) {

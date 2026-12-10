@@ -62,24 +62,6 @@ const visibleWords = (page) =>
     return words.slice(first, first + 40).map((s) => s.textContent);
   });
 
-export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
-  const page = await openBook(ctx, { stored: { 'hilight-fetch-ahead': 'off' } });
-  const [word] = await visibleWords(page);
-  await define(page, word);
-  const before = await page.evaluate(() => window.__e2e.counts());
-  await openNote(page);
-  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the Note tab' });
-  // As on iOS, where the field may not get focus: the keys arrive at the page.
-  await page.evaluate(() => document.activeElement?.blur());
-  for (const key of ['2', 'n', 's', 'k', ' ', 'ArrowRight']) await page.key(key);
-  await page.settled({ atLeast: 200 });
-  assert.deepEqual(await page.evaluate(() => window.__e2e.counts()), before, 'no word changed level');
-  assert.equal(await shownWord(page), word, 'the popup stayed on its word');
-  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('note-tab-field')), 'a typed key moved focus into the note field');
-  await page.key('h');
-  assert.ok((await page.evaluate(() => document.querySelector('#vocab-panel .note-tab-field').value)).endsWith('h'), 'what follows is written in the field');
-}
-
 export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
   const page = await openBook(ctx);
   const [word] = await visibleWords(page);

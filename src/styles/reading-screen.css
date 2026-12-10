@@ -1985,6 +1985,11 @@
 .word-panel-low-phrase .word-panel-low-word {
   flex: 0 1 auto;
   min-width: 0;
+  /* Two lines, not the guessed name's one: the low panel is the only place the panel shows the phrase (10 Dec). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }
 /* A tip over the low sheet's levels (a phrase's "Drag either end…") keeps the sheet's gutter (walk of 6 Dec: its drawing
    stood at the screen's edge). */

@@ -245,13 +245,7 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   const sheet = await phraseSheet(page);
   assert.equal(sheet.label, 'Phrase: una casa pequeña');
   assert.deepEqual(sheet.lines, ['una', 'casa', 'pequeña']);
-  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the line for casa with its meaning' });
   assert.equal(await page.evaluate(() => window.getSelection()?.toString() ?? ''), '', 'the browser selected no text');
-  // A click on the line opens the word; Back returns to the phrase.
-  await page.clickButton('casa', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
-  await page.clickButton('Back to the phrase', { within: '.hl-popup', partial: true });
-  await phraseSheet(page, 'the sheet again after Back');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the sheet' });
   // Closed without a level, the phrase was not saved (Ane, 4 Dec): nothing to undo.

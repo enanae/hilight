@@ -56,6 +56,8 @@ export interface LowActions {
   /** Fix, for a word; a phrase has none (its words are fixed one by one). */
   onFix?: (() => void) | undefined;
   onResize(): void;
+  /** Just before the translation opens: a laptop card keeps its box, so that it grows upwards and the button stays under the pointer. */
+  onHold?: (() => void) | undefined;
 }
 
 /**
@@ -242,7 +244,7 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
-  const { say, sentence, onFix, onResize } = actions;
+  const { say, sentence, onFix, onResize, onHold } = actions;
   useEffect(() => {
     setTranslating(false);
     setWorking(null);
@@ -266,7 +268,10 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
             aria-busy={busy}
             aria-label="Translate the sentence"
             style={busy && working > 0 ? { '--done': `${Math.round(working * 100)}%` } : undefined}
-            onClick={() => setTranslating(!translating)}
+            onClick={() => {
+              if (!translating) onHold?.();
+              setTranslating(!translating);
+            }}
           >
             {/* Its progress fills the button from its start, so that no line comes and goes above it and the button keeps its
                 width (word panel check, 8 Dec). While it works it says so in the words the large panel's line uses,
@@ -379,10 +384,12 @@ export function PhraseLowLine(props: {
   /** Opens a saved phrase in Vocabulary's Phrases; null while the phrase is not saved. */
   onVocabulary: (() => void) | null;
   onResize(): void;
+  /** Just before the sentence's translation opens (see LowActions). */
+  onHold?: () => void;
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, times = null } = props;
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -477,7 +484,7 @@ export function PhraseLowLine(props: {
       {/* What a missing definition needs comes first, right under the line; then the row every word has. */}
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
       {((sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
-        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize }} onVocabulary={onVocabulary} times={times} />
+        <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} />
       )}
     </>
   );

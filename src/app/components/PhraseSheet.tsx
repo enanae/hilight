@@ -40,10 +40,13 @@ export function limitText(limit: PhraseLimit): string {
 export function PhraseSheet({
   phrase,
   onResize,
+  onHold,
   bodyRef,
 }: {
   phrase: Phrase;
   onResize(): void;
+  /** Just before the sentence's translation opens (see LowActions). */
+  onHold?: () => void;
   bodyRef: Ref<HTMLDivElement>;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
@@ -179,6 +182,7 @@ export function PhraseSheet({
         }
         times={times}
         onResize={onResize}
+        onHold={onHold}
       />
     </PopupLayout>
   );

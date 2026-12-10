@@ -132,7 +132,9 @@ export async function fixIsAStepThatGoesBackToTheLowPanel(ctx) {
   const fix = await sheet(page);
   assert.equal(fix.low, false, 'the Fix step in the low line\'s place');
   assert.equal(fix.levels, null, 'no levels in the Fix step');
-  samePlace(low.close, fix.close, 'Close');
+  // Close makes room for ‹ Back at its start, on the same row, and still covers where it was.
+  near(fix.close.y, low.close.y, 'Close down');
+  assert.ok(Math.abs(fix.close.x - low.close.x) <= fix.close.width / 2, `Close still under where it was (${JSON.stringify(fix.close)}, ${low.close.x})`);
   await page.clickButton('Back to the word', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') != null, { message: 'back low' });
   await wait(page, 500);

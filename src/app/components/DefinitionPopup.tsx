@@ -419,6 +419,16 @@ export function DefinitionPopup() {
     const next = { anchor: surface.anchor, box: pressed.box, cramped: pressed.cramped };
     if (clearOfCard(next.box)) keptCard.current = next;
   };
+  /**
+   * Translate the sentence pressed on a laptop card: the card keeps its box, as after Next, so that it grows upwards
+   * for the translation (the book scrolling the word up when the card is under it) and the button stays under the
+   * pointer (press in place).
+   */
+  const holdCard = () => {
+    const el = element.current;
+    if (!surface || !el || asSheet() || surface.vertical || !placement || placement.sheet) return;
+    keptCard.current = { anchor: surface.anchor, box: el.getBoundingClientRect(), cramped: placement.cramped ?? false };
+  };
   /** Whether the word or the phrase is in the room between the bars, and clear of a card in this box. */
   const clearOfCard = (box: DOMRect): boolean => {
     const word = liveRect();
@@ -753,7 +763,7 @@ export function DefinitionPopup() {
       <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
       {!popup ? (
         // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
-        <PhraseSheet phrase={phrase!} onResize={settle} bodyRef={body} />
+        <PhraseSheet phrase={phrase!} onResize={settle} onHold={holdCard} bodyRef={body} />
       ) : lowView ? (
         // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
         // page, which holds everything else (Ane, 10 Dec).
@@ -767,6 +777,7 @@ export function DefinitionPopup() {
             popup={popup}
             result={result}
             onResize={settle}
+            onHold={holdCard}
             low={{
               covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionShown.value === 'tap' && tappedFor !== popup.anchor),
               onShow: () => {
@@ -884,10 +895,12 @@ function WordPanelBody(props: {
   popup: DefinitionPopupState;
   result: LookupResult | null;
   onResize(): void;
+  /** Just before the sentence's translation opens (see LowActions). */
+  onHold?: () => void;
   /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
   low?: { covered: boolean; onShow(): void; onFix(): void };
 }) {
-  const { popup, result, onResize, low } = props;
+  const { popup, result, onResize, onHold, low } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -934,7 +947,7 @@ function WordPanelBody(props: {
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
         name={name}
-        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
+        actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold }}
         parts={parts}
       />
     );

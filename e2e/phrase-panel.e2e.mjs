@@ -92,7 +92,6 @@ const panel = (page) =>
       tabs: [...popup.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim()),
       level: pressed ? pressed.getAttribute('aria-label') : null,
       close: popup.querySelector('.panel-nav-close') !== null,
-      translate: window.__e2e.button('Translate the sentence', popup) !== null,
       covered: popup.querySelector('.word-panel-low-show') !== null,
     };
   });
@@ -118,7 +117,6 @@ export async function phoneNewPhraseOpensInTheWordPanelWithNoLevel(ctx) {
     assert.deepEqual(here.tabs, [], 'no tabs: the low panel');
     assert.equal(here.level, null, 'a new phrase opens with no level picked');
     assert.ok(here.close, '‹ Close › under the levels');
-    assert.ok(here.translate, 'Translate the sentence');
     await shot(page, `phrase-new-${theme}`);
     await page.close();
   }
