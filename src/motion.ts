@@ -19,10 +19,10 @@ export function canAnimate(element: Element): boolean {
   return typeof (element as HTMLElement).animate === 'function' && !reducedMotion();
 }
 
-type Duration = '--dur-fast' | '--dur-panel' | '--dur-leave' | '--dur-turn' | '--dur-notice' | '--dur-scroll';
+type Duration = '--dur-fast' | '--dur-panel' | '--dur-leave' | '--dur-turn' | '--dur-notice' | '--dur-knock' | '--dur-scroll';
 type Easing = '--ease-arrive' | '--ease-leave';
 
-const FALLBACK_MS: Record<Duration, number> = { '--dur-fast': 150, '--dur-panel': 250, '--dur-leave': 200, '--dur-turn': 200, '--dur-notice': 800, '--dur-scroll': 450 };
+const FALLBACK_MS: Record<Duration, number> = { '--dur-fast': 150, '--dur-panel': 250, '--dur-leave': 200, '--dur-turn': 200, '--dur-notice': 800, '--dur-knock': 200, '--dur-scroll': 450 };
 const FALLBACK_EASE: Record<Easing, string> = { '--ease-arrive': 'cubic-bezier(0.2, 0, 0, 1)', '--ease-leave': 'cubic-bezier(0.4, 0, 1, 1)' };
 
 function token(name: string): string {

@@ -1,9 +1,10 @@
-import type { DictionaryEntry, LookupResult } from '../types';
+import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { tableForm, tableHeadForm } from '../forms/registry';
 import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
+import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
 import { printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing } from './casing';
@@ -236,6 +237,52 @@ async function searchLookup(language: string, word: string, limit: Limit, signal
   return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
 }
 
+/** Whether a line of the entry is a verb's: its own meaning or a form of one. */
+const isVerbLine = (d: Definition) => /^verb$/iu.test(d.partOfSpeech.trim());
+
+/** Whether the entry has meanings of its own as a verb, not only lines naming other words' forms. */
+const hasOwnVerbMeanings = (entry: DictionaryEntry) => entry.definitions.some((d) => isVerbLine(d) && !d.formOf);
+
+/**
+ * The dictionary form of the verb found for a joined word: the verb itself for an infinitive with meanings of its own,
+ * else the infinitive its verb lines name a form of. Null when the entry is not a verb's: a word that only looks like
+ * a verb with pronouns is never given a pronoun's or a noun's entry.
+ */
+function joinedLemma(language: string, entry: DictionaryEntry, infinitive: boolean): string | null {
+  if (infinitive && hasOwnVerbMeanings(entry)) return entry.word;
+  const named = entry.definitions.find((d) => d.formOf && d.lemma && isVerbLine(d))?.lemma;
+  return named && isInfinitive(language, named) ? named : null;
+}
+
+/**
+ * A Spanish or Italian verb with pronouns joined to its end that Wiktionary has no page for (domínate, sentirsi):
+ * the verb is looked up without them, and the entry says what the word is ("imperative of dominar combined with te",
+ * see joined-pronouns.ts) and carries the dictionary form's definitions. When the pronoun makes the verb reflexive and
+ * the reflexive dictionary form has meanings of its own (sedersi "to sit down", quejarse "to complain"), those are
+ * the meaning. Not found when the word does not read as a verb with pronouns, or its verb is not found.
+ */
+async function joinedLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
+  const joined = joinedPronouns(language, word);
+  if (!joined) return { ok: false, reason: 'not-found' };
+  const found = await firstSettled(joined.verbs.map((verb) => formLookup(language, verb, null, limit)), signal);
+  if (!found.ok) return found;
+  const lemma = joinedLemma(language, found.entry, joined.form === 'infinitive');
+  if (!lemma) return { ok: false, reason: 'not-found' };
+  const reflexive = joined.reflexive ? reflexiveOf(language, lemma) : null;
+  const own = reflexive && reflexive !== lemma ? await firstSettled([formLookup(language, reflexive, null, limit)], signal) : null;
+  const reflexiveEntry = own?.ok && hasOwnVerbMeanings(own.entry) ? own.entry : null;
+  const shownLemma = reflexiveEntry ? reflexive! : lemma;
+  const entry: DictionaryEntry = {
+    word,
+    phonetic: '',
+    definitions: [{ partOfSpeech: 'Verb', text: joinedLine(joined, shownLemma, reflexiveEntry !== null), formOf: true, lemma: shownLemma }],
+    lemma: shownLemma,
+  };
+  const lemmaDefinitions = reflexiveEntry?.definitions ?? (found.entry.word === lemma ? found.entry.definitions : null);
+  if (lemmaDefinitions) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaDefinitions);
+  return { ok: true, entry };
+}
+
 /** Forget the compounds looked into, for tests. */
 export function forgetCompounds(): void {
   compounds.clear();
@@ -376,6 +423,9 @@ async function findAs(
     // still its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ
     // "he loved"). A word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true)], signal);
+  }
+  if (notFound(result) && !template && !exact) {
+    result = await joinedLookup(language, word, limit, signal);
   }
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);

@@ -20,10 +20,20 @@ export function sourceOf(language: string): { source: string; template: string |
   return { source: custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
 }
 
+/**
+ * Whether an entry was cached with a word of an "only used in" phrase as its dictionary form: before 10 Dec 2026,
+ * escabullía ("only used in me escabullía, … of escabullirse") was saved as a form of the pronoun me. Such an entry
+ * is looked up again rather than shown.
+ */
+function namesPhraseAsLemma(entry: DictionaryEntry): boolean {
+  return entry.definitions.some((d) => d.formOf && d.lemma && /^only used in /u.test(d.text) && !d.text.includes(` of ${d.lemma}`));
+}
+
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
     const entry = await getDefinition(language, word, source);
+    if (entry && namesPhraseAsLemma(entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here.
     return entry && withLemmaDefinitionsOfItsKind(entry);
   } catch {

@@ -36,6 +36,7 @@ import { tipDone } from './tips';
 import { placeOf, spanAt } from './word-place';
 import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
+import { canAnimate, motionMs } from '../motion';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -316,23 +317,46 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (move) stepAfterMark(word, level);
 }
 
-/** How long a marked word's knock lasts (book-words.css, .hl-word-knock: --dur-knock), with a little to spare. */
-const KNOCK_MS = 250;
+/**
+ * The strike of a word just marked (style guide 2.13): down 5 px in the first quarter of --dur-knock, then back, each
+ * part easing out, as a typebar strikes the paper and springs back. Moved with `top`: a transform does not move an
+ * inline word, and inline-block would change where the line breaks.
+ */
+const KNOCK_FRAMES: Keyframe[] = [
+  { top: '0px', easing: 'ease-out' },
+  { top: '5px', offset: 0.25, easing: 'ease-out' },
+  { top: '0px' },
+];
+/** --dur-knock, read once: reading a token lays out the page's style, which a press must not wait on. */
+let knockMs: number | null = null;
+/** The strike under way on each word, so that a word marked again starts its strike over. */
+const strikes = new WeakMap<HTMLElement, Animation>();
 
 /**
  * The word just marked is struck down and springs back as the panel moves on, and the fill of the word in focus leaves a fading
  * copy on it (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and afterimage", where today's settling wash
- * came seventh of eight), so the reader feels the mark land and sees which word took it. Neither is waited on. Started
- * again in the next frame if the same word is marked twice in a row: never by reading the book's layout to restart it,
- * which lays out the whole chapter.
+ * came seventh of eight), so the reader feels the mark land and sees which word took it. Neither is waited on.
+ *
+ * Started from code, beside the mark's own stroke (book-words.css, .hl-word-drawn), so that the two run together from
+ * the same frame: as two CSS animations on one word, the stroke took the knock's place, and the knock only started
+ * once the stroke ended and was then cut off half-way by a timer (thread "Smooth the word-marking animation", 10 Dec).
+ * It ends on its own; nothing restarts it by reading the book's layout, which lays out the whole chapter.
  */
 function knock(span: HTMLElement): void {
   leaveWordFillTrail();
-  span.classList.remove('hl-word-knock');
-  requestAnimationFrame(() => {
-    span.classList.add('hl-word-knock');
-    window.setTimeout(() => span.classList.remove('hl-word-knock'), KNOCK_MS);
-  });
+  if (!canAnimate(span)) return;
+  strikes.get(span)?.cancel();
+  knockMs ??= motionMs('--dur-knock');
+  // Lets the word move (book-words.css): an inline word moves only when positioned.
+  span.classList.add('hl-word-knock');
+  const strike = span.animate(KNOCK_FRAMES, { duration: knockMs });
+  strikes.set(span, strike);
+  const ended = () => {
+    if (strikes.get(span) !== strike) return;
+    strikes.delete(span);
+    span.classList.remove('hl-word-knock');
+  };
+  strike.finished.then(ended, ended);
 }
 
 /**
