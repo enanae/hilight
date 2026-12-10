@@ -204,3 +204,42 @@ export async function aReopenedBookMarksItsPlaceWithARibbonUntilTheReaderScrolls
   await page.mouse('mouseWheel', at.x, at.y, { deltaX: 0, deltaY: 200 });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-place-mark') === null, { message: 'the ribbon goes once the reader scrolls on' });
 }
+
+/**
+ * A page at a chapter's start stays at its start when the text size changes, and opens there next time with the
+ * chapter's title and the row above the text (surprise probe, 10 Dec): holding the first word let the rewrap move the
+ * page by a pixel, the place was saved as that word, and the reopened book showed it at the top, the title gone.
+ */
+async function aChapterStartStaysAtItsStart(ctx, anchoring) {
+  const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
+  if (!anchoring) {
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.epub-scroller { overflow-anchor: none !important }'; document.head.append(s); });`,
+    });
+  }
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.large);
+  await page.goToChapter('La parte larga');
+  await page.settled({ atLeast: 800 });
+  const top = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  assert.equal(await top(), 0, 'the chapter opens at its start');
+  await page.openPlace('Text');
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  for (const name of ['Larger text', 'Larger text', 'Smaller text', 'Smaller text']) {
+    await page.clickButton(name);
+    await page.settled({ atLeast: 400 });
+    assert.equal(await top(), 0, `after ${name}, the page is at the chapter's start`);
+  }
+  await page.settled({ atLeast: 1500 });
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.settled({ atLeast: 800 });
+  assert.equal(await top(), 0, "reopened, the page is at the chapter's start, title and all");
+}
+
+export async function aChapterStartStaysAtItsStartAfterTextSizeAndReopening(ctx) {
+  await aChapterStartStaysAtItsStart(ctx, true);
+}
+export async function aChapterStartStaysAtItsStartAfterTextSizeAndReopeningWithoutScrollAnchoring(ctx) {
+  await aChapterStartStaysAtItsStart(ctx, false);
+}

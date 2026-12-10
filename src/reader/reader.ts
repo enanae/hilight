@@ -493,8 +493,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // A place given by its text before that text is laid out: brought to the top once it is.
     const waiting = textOffset !== undefined && !restored;
     const atEnd = !restored && !waiting && atSectionEnd();
-    const word = atEnd || waiting ? null : firstVisibleWord();
-    if (!atEnd && !word && !restored && !waiting) return;
+    // A page at the section's start, with the row above the text, stays at its start: holding its first word let a
+    // rewrap (a larger text size) move the page by a pixel, the place was then saved as that word, and the next
+    // visit opened with the chapter's title scrolled away (surprise probe, laptop, 10 Dec).
+    const atStart = !restored && !waiting && !atEnd && atSectionStart();
+    const word = atEnd || atStart || waiting ? null : firstVisibleWord();
+    if (!atEnd && !atStart && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
@@ -508,6 +512,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (waiting) return;
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
+        return;
+      }
+      if (atStart) {
+        if (a.offset(scroller) !== 0) a.setOffset(scroller, 0);
         return;
       }
       if (placeBox() === null && !word?.isConnected) return stop();
