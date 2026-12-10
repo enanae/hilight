@@ -33,10 +33,12 @@ export function labelName(tag: string | null): string | null {
   if (!tag || tag === 'und') return null;
   const known = languageName(tag);
   if (known !== tag) return known;
+  // A label no language name is known for ("undefined", "xx") names none: it is never printed as it is.
   try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(tag) ?? tag;
+    const name = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(tag);
+    return name && name.toLowerCase() !== tag.toLowerCase() ? name : null;
   } catch {
-    return tag;
+    return null;
   }
 }
 
