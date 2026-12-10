@@ -154,7 +154,9 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   const left = Math.max(0, Math.min(box.width - menu.offsetWidth, at.left - box.left));
   menu.style.left = `${left}px`;
   menu.style.maxHeight = '';
-  const view = seenArea(pill);
+  // Only boxes from the menu's own containing block out can cut it: a clipping box between the pill and that block
+  // (Vocabulary's bottom bars round the search row) leaves the menu whole, and is no reason to squeeze it (B1).
+  const view = seenArea(frame);
   const below = view.bottom - at.bottom - GAP_PX;
   const above = at.top - view.top - GAP_PX;
   const natural = menu.offsetHeight;
@@ -165,11 +167,11 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   menu.style.top = `${(upward ? at.top - GAP_PX - height : at.bottom + GAP_PX) - box.top}px`;
 }
 
-/** The part of the screen where `element` can be seen: the window, cut by every box around it that clips. */
-function seenArea(element: HTMLElement): { top: number; bottom: number } {
+/** The part of the screen where what `block` holds can be seen: the window, cut by the block and every box around it that clips. */
+function seenArea(block: HTMLElement): { top: number; bottom: number } {
   let top = 0;
   let bottom = window.visualViewport?.height ?? window.innerHeight;
-  for (let box = element.parentElement; box; box = box.parentElement) {
+  for (let box: HTMLElement | null = block; box; box = box.parentElement) {
     if (getComputedStyle(box).overflowY === 'visible') continue;
     const r = box.getBoundingClientRect();
     top = Math.max(top, r.top);
