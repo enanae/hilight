@@ -83,14 +83,12 @@ export function LowLine(props: {
    *  history, every sentence and note, which the low panel has no room for (Ane, 10 Dec). */
   onVocabulary(): void;
   name: LowName | null;
-  /** "Another form of your phrase …?" (LikePhrase), when the word is in a near match of a saved phrase. */
-  like?: JSX.Element | null;
   /** The row of small buttons under the line (WP2). */
   actions?: LowActions | null;
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, like = null, actions = null, parts = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   const line = useKeptHeight(word, result !== null);
@@ -182,13 +180,11 @@ export function LowLine(props: {
             definition (Ane, 10 Dec). */}
         {!actions && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
-      {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
-      {name && name.kind !== 'word' && <NameButton name={name} />}
-      {/* One row under the line at most: the name comes first, then a saved phrase these words may be another form of, as
-          their choices are asked of the reader. The word's other dictionary form is chosen on the Fix screen only
-          ("Looked up as", Ane, 10 Dec). */}
-      {!name && like}
-      {parts && !name && !like && <WordPartsLine parts={parts} lang={lang} />}
+      {/* A single word's Ignore and Stop ignoring are beside the levels (R18 Q7); the line keeps the whole name's Ignore. */}
+      {name?.kind === 'run' && <NameButton name={name} />}
+      {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
+          dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
+      {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );

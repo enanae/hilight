@@ -1631,16 +1631,6 @@ kbd,
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
-.level-mark.help-look-partial {
-  background: none;
-  color: inherit;
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--level-text, var(--text-muted));
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.42em;
-  text-decoration-skip-ink: none;
-}
 
 /* Help's two rows of buttons (writing to the maker): paper buttons, 8 px apart. */
 .help-buttons .contact-buttons {
@@ -2579,44 +2569,6 @@ kbd,
   .phrase-word {
     transition: none;
   }
-}
-/* Words that are part of a saved phrase in another shape (LikePhrase.tsx): the phrase, then the two answers. */
-.hl-popup-like {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-buttons) var(--space-4);
-  width: 100%;
-}
-.hl-popup-like-text {
-  flex: 1 1 12em;
-  min-width: 0;
-}
-/* The saved phrase on one line, cut with an ellipsis, so that the state line takes two lines at most. */
-.hl-popup-like-text {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-}
-.hl-popup-like-text .btn-small {
-  display: block;
-  min-width: 0;
-  margin-inline: var(--space-2) var(--space-1);
-  line-height: 30px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-/* The question mark right after the phrase's button. */
-.hl-popup-like-mark {
-  flex: none;
-}
-.hl-popup-like-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */

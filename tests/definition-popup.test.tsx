@@ -233,39 +233,17 @@ describe('DefinitionPopup', () => {
     return screen.getByRole('dialog');
   }
 
-  it("shows an Arabic verb form's dictionary meaning on Here, and on Forms one line for each verb it belongs to", () => {
+  it("shows an Arabic verb form's dictionary meaning on the low line", () => {
     const sections = sectionsFor(JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8')), 'ar');
     const entry = entryFrom(sections, 'يفخر');
     if (!entry) throw new Error('no entry');
     entry.lemmaDefinitions = [{ partOfSpeech: 'Verb', text: 'to boast, to brag' }];
     const popup = show(entry);
 
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('to boast, to brag');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
-    const what = popup.querySelector('.forms-what')?.textContent ?? '';
-    expect(what).toContain('inflection of فَخَرَ (faḵara)');
-    expect(what).toContain('inflection of فَخِرَ (faḵira)');
-    expect(what).not.toContain('third-person');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toContain('to boast, to brag');
   });
 
-  it('has real tabs: one Tab stop, and the arrow keys move between them (story CS22)', () => {
-    const popup = show({ word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] });
-    const tabs = within(popup).getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1]);
-    fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Fix');
-    expect(document.activeElement?.textContent).toBe('Fix');
-    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Context');
-  });
 
-  it('shows every form line on Forms', () => {
-    const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
-    const popup = show({ word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')], lemma: 'عمل' });
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
-    expect(popup.querySelector('.forms-what')?.textContent).toBe('يعمل: inflection of عَمِلَ; inflection of عَمَّلَ; inflection of أَعْمَلَ');
-  });
 
   it('does not show "Definitions" as a part of speech, also in an entry cached with it', () => {
     const popup = show({ word: '学', phonetic: '', definitions: [{ partOfSpeech: 'Definitions', text: 'to learn' }] });
@@ -281,12 +259,14 @@ describe('DefinitionPopup', () => {
         gloss: 'this city; our city',
         glossSource: 'CC-CEDICT',
         anchor: new DOMRect(20, 100, 40, 20),
-        result: { ok: true, entry: { word: '本市', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'This city; our city.' }] } },
+        context: { printed: '本市', before: '', after: '' },
+        result: { ok: true, entry: { word: '本市', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'This city; our city.' }, { partOfSpeech: 'Noun', text: 'the municipal government' }] } },
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)']);
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^Definition/ }));
+    expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)', 'Noun the municipal government']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
 
@@ -300,7 +280,9 @@ describe('DefinitionPopup', () => {
         result: { ok: false, reason: 'not-found' },
       };
     });
-    expect(screen.getByRole('dialog').textContent).toContain('No definition found for “Dursley”');
+    const popup = screen.getByRole('dialog');
+    expect(popup.querySelector('.word-panel-low-word')?.textContent).toBe('Dursley');
+    expect(popup.textContent).toContain('No definition found');
   });
 
   it('says what to do before "Split" can be pressed', () => {
@@ -314,7 +296,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
     fireEvent.click(within(popup).getByRole('button', { name: /^Word splits/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);

@@ -21,9 +21,9 @@ function page(html: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
-/** Turn the panel to its Fix tab, where the corrections are; returns it. */
+/** Press the low panel's Fix button, which opens the Fix step where the corrections are; returns it. */
 function menu(popup: HTMLElement) {
-  fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
+  fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
   return within(popup);
 }
 
@@ -210,7 +210,7 @@ describe('The Fix tab', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(albus!));
     const popup = within(await screen.findByRole('dialog'));
-    await popup.findByText(/No definition found for/);
+    await popup.findByText('No definition found');
     expect(popup.getAllByRole('button', { name: 'Ignore' })).toHaveLength(1);
     expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));
@@ -230,7 +230,8 @@ describe('The Fix tab', () => {
     expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
     // The Fix tab has Definition and Word splits only: Ignore beside the levels is enough (Ane, 10 Dec).
     const rows = menu(dialog);
-    expect(rows.queryAllByRole('button', { name: /^Ignore/ }).filter((button) => !button.closest('.level-band'))).toEqual([]);
+    expect(rows.queryAllByRole('button', { name: /^Ignore/ })).toEqual([]);
+    fireEvent.click(rows.getByRole('button', { name: /Back/ }));
     fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Hope']);
     expect(definition.value).not.toBeNull();

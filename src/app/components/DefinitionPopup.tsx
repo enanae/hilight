@@ -27,8 +27,6 @@ import { LevelMark } from './LevelMark';
 import { limitText, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
-import { LikePhrase } from './LikePhrase';
-import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
 import { lookupFailedText } from './word-panel/LookupFailed';
@@ -637,7 +635,10 @@ export function DefinitionPopup() {
     if (to === 'low' && fixStep.peek()) {
       fixStep.value = false;
       wordTab.value = 'here';
-    } else if (to === 'large') fixStep.value = true;
+    } else if (to === 'large') {
+      fixStep.value = true;
+      if (wordTab.peek() === 'here') wordTab.value = 'fix';
+    }
   };
 
   const { onPointerDown, onClickCapture } = useSheetDrag({
@@ -816,7 +817,8 @@ export function DefinitionPopup() {
                 setTappedFor(popup.anchor);
                 if (recall.value?.anchor === popup.anchor) showRecalled();
               },
-              onFix: () => settleSheet('large'),
+              // Fix picked: the effect on fixPicked opens the Fix step.
+              onFix: () => (wordTab.value = 'fix'),
             }}
           />
         </PopupLayout>
@@ -851,12 +853,6 @@ function headClass(popup: DefinitionPopupState, result: LookupResult | null): st
   const { senses, here } = panelSenses(popup, result, span ? sentenceParts(span, language.value) : null);
   const shown = wordClass(entryOf(result), popup.lookup ?? popup.word, senses[here] ?? null);
   return popup.printed === undefined ? shown : shown.split(' · ')[0]!;
-}
-
-/** "Another form of your phrase …?" for a word in a near match of a saved phrase, else nothing. */
-function likeAround(span: HTMLElement | null) {
-  const match = span ? partialAround(span) : null;
-  return match ? <LikePhrase match={match} /> : null;
 }
 
 /** Whether the word in focus takes a level: not a name or a grammar word, and still on the page. */
@@ -982,7 +978,6 @@ function WordPanelBody(props: {
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}
         name={name}
-        like={likeAround(span)}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
         parts={parts}
       />

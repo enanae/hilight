@@ -1,17 +1,11 @@
 /**
- * A phrase's panel (story R12), the word panel's layout (DefinitionPopup.tsx draws the sheet or card around it):
- * the phrase with ▶ and "phrase" in the header, the view of the tab picked, and the bottom band with the four tabs
- * (Here or Recall, Words, Also seen, Note), the level buttons and ‹ Close ›.
+ * A phrase's panel (story R12): the low panel's layout, as a word's (DefinitionPopup.tsx draws the sheet or card around
+ * it). The phrase, Listen and its definition on one line, the row of buttons under it, then the level buttons and the
+ * moves. Its words, other shapes, note and history are on its page in Vocabulary (Ane, 10 Dec).
  *
  * - A new phrase opens with no level picked; picking any level saves it, Unknown included. Closed, or left with Next,
  *   without a level, it is not saved (Ane, 4 Dec, in place of story M4): only a level the reader picks saves it.
- * - Here shows the phrase's translation as its definition, the few words of its sentence with the phrase marked, and
- *   "Translate the sentence" just above the tabs. A Learning phrase opens on Recall, its translation covered.
- * - Words lists its words, each with its own mark and first definition; tapping one opens it. A saved phrase can be
- *   forgotten at the foot of this tab.
- * - Also seen lists other shapes of the phrase met in the book, each with "Same expression?"; pressed, the shape
- *   counts as this phrase wherever it is met.
- * - Note is the phrase's note; a phrase not saved yet is saved by its first note, as Unknown.
+ * - A Learning phrase opens with its translation covered when the test on Learning words is on.
  */
 import type { Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -267,12 +261,12 @@ export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promis
   });
 }
 
-/** The row a phrase of the page would be saved as, for looking for its shapes before it is saved. */
 /** How many times the phrase is in the open book (Ane, 10 Dec): the number of its places; null until found. */
 function useTimesInBook(source: SavedPhrase | null, lang: string, wanted: boolean): number | null {
   return usePhrasePlaces(reader.book.value, lang, source, wanted)?.length ?? null;
 }
 
+/** The row a phrase of the page would be saved as, for counting its places before it is saved. */
 function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
