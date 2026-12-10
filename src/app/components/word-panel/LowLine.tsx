@@ -1,7 +1,7 @@
 /**
  * The low sheet's one line (stories LP2, LP4 and LP6): the word in the book's face, the language's fact about it in
  * muted text (its reading, its dictionary form), then the definition Here shows, cut with an ellipsis on one line.
- * A covered definition (Recall, or "Show the definition: When I tap") is a Show definition button in its place.
+ * A covered definition (Recall, or "Show the definition: After I tap Show definition") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
 import { isRightToLeft } from '../../../text/script';

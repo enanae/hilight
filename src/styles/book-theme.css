@@ -896,8 +896,8 @@
 
 /* === The chapter end in two steps (story SP5) ===
    Step 1, calm: ornament, "End of …", "3 new words this sitting" and Previous chapter set apart in the page; then the
-   band: "See what you marked" (soft, full width) 16 px above the ink "Go on to …". Step 2 opens in place on a desk-toned
-   sheet above the same button, which now reads "Hide what you marked" and stays under the finger (chapter-end.tsx). */
+   band: "Your words and what’s next" (soft, full width) 16 px above the ink "Go on to …". Step 2 opens in place on a desk-toned
+   sheet above the same button, which now reads "Hide your words and what’s next" and stays under the finger (chapter-end.tsx). */
 .hl-end-lead {
   display: flex;
   flex-direction: column;
@@ -1195,7 +1195,7 @@
   overflow: hidden;
   font-size: var(--text-lg);
 }
-/* What "See what you marked" opens, on the same darker tone. */
+/* What "Your words and what’s next" opens, on the same darker tone. */
 .hl-book-end .hl-end-open {
   margin: 0;
   padding: var(--space-2) 0 0;

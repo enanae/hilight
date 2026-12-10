@@ -29,11 +29,12 @@ import { startSteps } from '../../../practice/steps';
 import { BookChoice, BookSection, TickRow } from './parts';
 import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
 import { readPastKnown } from '../../read-past';
+import { hasTouch } from '../../input-modality';
 
 /** Stories LP6 and LP7: whether a phone's low sheet shows the definition at once, and which end › and ‹ take. */
 const DEFINITION_OPTIONS: { value: DefinitionShown; label: string }[] = [
-  { value: 'always', label: 'Always' },
-  { value: 'tap', label: 'When I tap' },
+  { value: 'always', label: 'At once' },
+  { value: 'tap', label: 'After I tap Show definition' },
 ];
 const HAND_OPTIONS: { value: ReadingHand; label: string }[] = [
   { value: 'right', label: 'Right hand' },
@@ -51,7 +52,8 @@ export function StudyPage(): JSX.Element {
       <BookSection title="Next and previous word">
         <TickRow label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
         <AfterMarkChoice />
-        <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
+        {/* Only the phone's low panel covers the definition, so the choice is offered on touch screens only (B1, F-030). */}
+        {hasTouch() && <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />}
         <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
       </BookSection>

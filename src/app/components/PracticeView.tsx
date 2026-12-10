@@ -609,6 +609,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           onSource={setSource}
           ahead={warmUpOffered && ahead ? aheadSummary(ahead, config, now()) : null}
           missed={missedOffered}
+          mixesPhrases={withPhrases && allPhrases.length > 0}
           phrases={{ saved: allPhrases.length, knewToday: practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           due={dueShown}

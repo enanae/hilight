@@ -5,7 +5,7 @@
  * - A free book from the start page opens with no "Opened at … Skipped 1 page before it." line: HiLight chose its
  *   first page itself, so nothing differs from what the reader picked.
  * - A beginner's first chapter end has nothing to look over before anything is marked (Mark the rest is not offered
- *   to a reader new to the language), so it shows no empty sheet and no "Hide what you marked".
+ *   to a reader new to the language), so it shows no empty sheet and no "Hide your words and what’s next".
  * - "Open the book" waits for an answer and says why on the line above it, as every greyed-out main button does.
  * - The start page's pinned band fades the page out above it, as every pinned band does, instead of cutting it off.
  * - Practice opens on the warm-up for the next pages only when it has at least 3 words; after three first marks the

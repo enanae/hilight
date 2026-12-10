@@ -13,8 +13,7 @@ import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-schem
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
 import type { SettingsPage } from '../../settings-book';
-import { readerLevels } from '../../../levels/config';
-import { fontSize, language, levels, samplePage, sampleWords, showLastSeen, showsWordParts, theme } from '../../state';
+import { fontSize, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
 import { LevelMark } from '../LevelMark';
 import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
@@ -31,7 +30,6 @@ export function ReadingPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.E
         {hasMouse() && <ClicksRow />}
         <TickRow label="Sound" beside={<PlaySound />} checked={soundsOn.value} onChange={(on) => (on ? turnSoundsOn() : (soundsOn.value = false))} />
         {canVibrate() && <TickRow label="Vibration" checked={vibrationOn.value} onChange={(on) => (vibrationOn.value = on)} />}
-        <TickRow label="Show the sentence where I last looked it up" sample={<LastSeenSample />} checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
         <TickRow label="Show the parts of long words" checked={showsWordParts.value} onChange={(on) => (showsWordParts.value = on)} />
       </CardSection>
     </div>
@@ -89,60 +87,4 @@ function PlaySound(): JSX.Element {
       <Icon name="play" size={16} />
     </button>
   );
-}
-
-/**
- * What the setting adds under a definition: a Learning word and its definition, then the sentence it was last met in.
- * In the open book's language, with the start page's sample sentence and its word being learned (the dog); English
- * where the language has none. It was always Spanish ("casa … una casa pequeña"), which a reader of Norwegian, German
- * or French took for a slip (R21 daniel-13, kasia-13, rosa-14).
- */
-function LastSeenSample(): JSX.Element {
-  const learning = readerLevels(levels.value)[0]?.id ?? 1;
-  const sample = lastSeenSample(language.value);
-  const { lang, dir } = sample;
-  return (
-    <span class="last-seen-sample" aria-label={`For example: ${sample.word}, ${sample.meaning}, and under it the sentence ${sample.sentence}`}>
-      <span class="last-seen-sample-head" aria-hidden="true">
-        <LevelMark level={learning} lang={lang}>
-          {sample.word}
-        </LevelMark>{' '}
-        {sample.meaning}
-      </span>
-      <span class="last-seen-sample-sentence book-lang" lang={lang} dir={dir} aria-hidden="true">
-        {sample.before}
-        <LevelMark level={learning}>{sample.inSentence}</LevelMark>
-        {sample.after}
-      </span>
-    </span>
-  );
-}
-
-/**
- * The sample's word, its meaning and its sentence in a language: the dog of the start page's sample sentence
- * (state.ts samplePage), as the dictionary lists it, with its meaning in English; for English, a meaning in words.
- */
-export function lastSeenSample(code: string): {
-  word: string;
-  meaning: string;
-  before: string;
-  inSentence: string;
-  after: string;
-  sentence: string;
-  lang: string;
-  dir: 'ltr' | 'rtl';
-} {
-  const page = samplePage(code) ?? samplePage('en')!;
-  const { words } = sampleWords(page.lang);
-  const before = page.before + page.fox + page.between;
-  return {
-    word: words[1],
-    meaning: page.lang === 'en' ? 'an animal kept as a pet' : 'dog',
-    before,
-    inSentence: page.dog,
-    after: page.after,
-    sentence: before + page.dog + page.after,
-    lang: page.lang,
-    dir: page.dir,
-  };
 }

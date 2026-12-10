@@ -228,9 +228,9 @@ export async function theLeftHandSwapsTheArrows(ctx) {
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'study');
   await page.clickButton('Left hand', { within: '.modal' });
-  await page.clickButton('When I tap', { within: '.modal' });
+  await page.clickButton('After I tap Show definition', { within: '.modal' });
   const pressed = await page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
-  assert.ok(pressed.includes('Left hand') && pressed.includes('When I tap'), `both choices picked (${pressed.join(', ')})`);
+  assert.ok(pressed.includes('Left hand') && pressed.includes('After I tap Show definition'), `both choices picked (${pressed.join(', ')})`);
   await closeSettings(page);
   await tapWord(page, 'casa', 0);
   const s = await sheet(page);

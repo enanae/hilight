@@ -26,11 +26,10 @@ import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
-import { lastEncounter } from '../../encounters';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, vocabularyVersion } from '../../state';
+import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { titleOf } from '../../book-titles';
 
@@ -111,11 +110,10 @@ function MiniFootline(): JSX.Element {
   );
 }
 
-/** The word's short meaning and, when the reader asked for it, where they last looked it up. */
+/** The word's short definition. */
 function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; onClose(): void }): JSX.Element {
   const result = useLookup(lang, word, 0);
   const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : 'No definition found';
-  const seen = showLastSeen.value ? lastEncounter(lang, word) : null;
   return (
     <div class="book-card-bubble" role="status">
       <button type="button" class="book-card-bubble-close" aria-label="Close the definition" onClick={onClose}>
@@ -125,9 +123,6 @@ function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; on
         {word}
       </span>{' '}
       <span class="book-card-bubble-gloss">· {gloss}</span>
-      {showLastSeen.value && (
-        <span class="book-card-bubble-seen">{seen ? `Last looked up${seen.book ? ` in ${seen.book}` : ''}, ${new Date(seen.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'Not looked up before'}</span>
-      )}
     </div>
   );
 }

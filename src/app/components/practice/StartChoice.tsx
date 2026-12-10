@@ -40,6 +40,8 @@ interface Props {
    * why My phrases has nothing to practise, when chosen and empty.
    */
   phrases: { saved: number; knewToday?: number; reason: string | null };
+  /** Whether the first choice mixes saved phrases in with the words (phrases practised, and some saved). */
+  mixesPhrases?: boolean;
   /** How many items the chosen source has now. */
   available: number;
   /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
@@ -54,7 +56,7 @@ interface Props {
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, available, due = available, languageName = '', oldestDue = null, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, languageName = '', oldestDue = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -145,7 +147,8 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, availabl
           onChange={onSource}
           // Plain names under "Words due today", not a second name for the vocabulary (R18 Q8).
           options={[
-            { value: 'any', label: 'Words' },
+            // Named for what it holds: with phrases practised, the words due bring the phrases due too (B1, C-034).
+            { value: 'any', label: mixesPhrases ? 'Words and phrases' : 'Words' },
             { value: 'phrases', label: 'Phrases' },
           ]}
         />

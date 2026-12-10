@@ -66,7 +66,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
   }));
-  assert.equal(list.title, 'History');
+  assert.equal(list.title, 'Reading log');
   assert.equal(list.days, 1);
   assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
   assert.ok(list.words >= 1, 'the entry shows its words');
@@ -80,7 +80,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   await shot(page, 'diary-sitting');
 
   // "‹ Diary" in the last row goes back one step, to the list (round E, CF3); search finds the sitting by its word.
-  await page.clickButton('History', { within: '.diary-content .frame-last' });
+  await page.clickButton('Reading log', { within: '.diary-content .frame-last' });
   await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
   const looked = sitting.words.find((w) => w.looked).word;
   await page.evaluate((q) => {
@@ -246,7 +246,7 @@ export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
   assert.equal(words.length, 1, `only the word marked is listed (${words.join(', ')})`);
   assert.equal(words[0]?.toLowerCase(), marked.toLowerCase());
   // The count, under the title once the words are put away.
-  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hide what you marked').click());
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hide your words and what’s next').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-sub'), { message: 'the count of new words' });
   const count = await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-sub').textContent);
   const when = await page.evaluate(() => {

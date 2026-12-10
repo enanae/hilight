@@ -361,7 +361,7 @@ async function chapterEndAndPracticeAgree(ctx, size) {
   await settle(page, 1500);
   await toEnd();
   await settle(page, 800);
-  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => /See what you marked/.test(b.textContent))?.click());
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => /Your words and what’s next/.test(b.textContent))?.click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-warmup .known-share-key'), { timeout: 15_000, message: 'the warm-up card' });
   // The reader stops where the chapter's end title is at the top of the screen, its cards below.
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-title').scrollIntoView({ block: 'start' }));

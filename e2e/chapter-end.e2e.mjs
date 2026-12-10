@@ -102,7 +102,7 @@ async function chapterEndInOrder(ctx, size) {
   // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
   // The first chapter end opens its words without a press; the button under them closes them again (SP5).
   // The two are numbered 1 and 2 for their order (grey-text rule 2.12); the numbers are not read out.
-  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['1Sort the most used first', '2Mark them Known', 'Hide what you marked']);
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['1Sort the most used first', '2Mark them Known', 'Hide your words and what’s next']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
@@ -292,9 +292,9 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.match(calm.then, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/, 'dated, as Vocabulary says it (R21 B)');
   assert.equal(calm.key, 'Aa KnownAa Unknown');
   assert.deepEqual(calm.heads, ['When you began', 'Today']);
-  assert.equal(calm.days, null, 'the days wait behind See what you marked');
-  assert.equal(calm.open, false, 'the words wait behind See what you marked: the first chapter end showed them already');
-  assert.deepEqual(calm.band, ['See what you marked', 'Choose your next book']);
+  assert.equal(calm.days, null, 'the days wait behind Your words and what’s next');
+  assert.equal(calm.open, false, 'the words wait behind Your words and what’s next: the first chapter end showed them already');
+  assert.deepEqual(calm.band, ['Your words and what’s next', 'Choose your next book']);
   assert.ok(calm.bandAtFoot, 'the buttons sit at the foot of the screen');
   assert.equal(calm.covers, 0, 'no cover tiles');
   assert.equal(calm.goOn, false, 'no Go on at the end of the book');
@@ -304,7 +304,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-open'), { message: 'step 2 open' });
   await page.settled({ atLeast: 300 });
   const pressed = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(pressed.y - toggleTop) <= 2, `Hide what you marked stays under the finger (${toggleTop} -> ${pressed.y})`);
+  assert.ok(Math.abs(pressed.y - toggleTop) <= 2, `Hide your words and what’s next stays under the finger (${toggleTop} -> ${pressed.y})`);
   const top = await page.evaluate(() => {
     const e = window.__e2e.root().querySelector('.hl-book-end .hl-end-open');
     return {
@@ -313,7 +313,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
       practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
     };
   });
-  assert.equal(top.toggle, 'Hide what you marked');
+  assert.equal(top.toggle, 'Hide your words and what’s next');
   const at = (name) => top.order.findIndex((c) => c.includes(name));
   assert.ok(at('hl-end-days') === 0 && at('hl-first-page-again') === 1 && at('hl-how-marked') === 2, `days, first page again, how marked (${top.order})`);
   assert.match(top.practise, /^3 words from this book are Learning\.Practise them$/);
@@ -360,8 +360,8 @@ export async function desktopBookEndSaysWhatIsKnownAndHasNoEmptyBox(ctx) {
 }
 
 /**
- * SP5: the first chapter end opens with its words; later ones start calm, with "See what you marked" above Go on. Pressed,
- * the words and offers open in place above it, and the button, now "Hide what you marked", stays under the finger.
+ * SP5: the first chapter end opens with its words; later ones start calm, with "Your words and what’s next" above Go on. Pressed,
+ * the words and offers open in place above it, and the button, now "Hide your words and what’s next", stays under the finger.
  */
 export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   const page = await openSpanish(ctx, PHONE);
@@ -388,25 +388,25 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   assert.equal(calm.open, false, 'a later chapter end starts calm');
   assert.equal(calm.sub, `1 new word ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
-  assert.deepEqual(calm.buttons, ['See what you marked']);
+  assert.deepEqual(calm.buttons, ['Your words and what’s next']);
   const before = await rectOf(page, '.hl-end-toggle');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2' });
   await page.settled({ atLeast: 300 });
   const after = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(after.y - before.y) <= 2, `Hide what you marked is where See what you marked was (${before.y} -> ${after.y})`);
+  assert.ok(Math.abs(after.y - before.y) <= 2, `Hide your words and what’s next is where Your words and what’s next was (${before.y} -> ${after.y})`);
   const open = await page.evaluate(() => ({
     toggle: window.__e2e.root().querySelector('.hl-end-toggle').textContent,
     rows: [...window.__e2e.root().querySelectorAll('.hl-end-row .panel-word')].map((w) => w.textContent),
   }));
   await shot(page, 'chapter-end-open');
-  assert.equal(open.toggle, 'Hide what you marked');
+  assert.equal(open.toggle, 'Hide your words and what’s next');
   assert.deepEqual(open.rows, ['casa']);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-toggle').click());
   await page.waitFor(() => !window.__e2e.root().querySelector('.hl-end-open'), { message: 'step 2 closed' });
   await page.settled({ atLeast: 300 });
   const closed = await rectOf(page, '.hl-end-toggle');
-  assert.ok(Math.abs(closed.y - before.y) <= 2, `See what you marked stays under the finger (${before.y} -> ${closed.y})`);
+  assert.ok(Math.abs(closed.y - before.y) <= 2, `Your words and what’s next stays under the finger (${before.y} -> ${closed.y})`);
   await page.close();
 }
 
@@ -535,7 +535,7 @@ export async function phoneLaterChapterEndNamesTheReadingAsHistoryDoes(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle, .hl-chapter-end .hl-sitting-line'), { message: "El puente's end" });
   await page.evaluate(() => {
     const toggle = window.__e2e.root().querySelector('.hl-chapter-end .hl-end-toggle');
-    if (toggle && toggle.textContent.trim() === 'See what you marked') toggle.click();
+    if (toggle && toggle.textContent.trim() === 'Your words and what’s next') toggle.click();
   });
   const line = await page.waitFor(
     () => {

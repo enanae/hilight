@@ -710,31 +710,6 @@ const SCENES = [
       await t.cap('saved', 'Whole sentence: saved', 'The sentence saved as a phrase at Learning: the state line with Undo.');
     },
   },
-  // ── Last looked up
-  {
-    id: 'last-seen-on', group: 'Last looked up',
-    async run(page, t) {
-      await define(page, 'casa', 1);
-      await waitForLookup(page);
-      await closePopup(page);
-      await define(page, 'casa', 2);
-      await waitForLookup(page);
-      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-last-seen'), { message: 'the last looked up part' });
-      await t.cap('', '"Last looked up" shown (the default)', 'The word was opened before in another sentence: the sentence, book and day are shown.');
-    },
-  },
-  {
-    id: 'last-seen-off', group: 'Last looked up', settings: { 'hilight-last-seen': 'off' },
-    async run(page, t) {
-      await define(page, 'casa', 1);
-      await waitForLookup(page);
-      await closePopup(page);
-      await define(page, 'casa', 2);
-      await waitForLookup(page);
-      await pause(page, 300);
-      await t.cap('', '"Last looked up" switched off', 'The setting "Show last lookup" off: the same second opening of "casa" without the part.');
-    },
-  },
   // ── Phrases
   {
     id: 'phrase', group: 'Phrases',
