@@ -17,10 +17,12 @@ const line = (page) =>
   page.evaluate(() => {
     const popup = window.__e2e.popup();
     if (!popup) return null;
-    const button = popup.querySelector('.word-panel-low-name-button, .word-panel-name-line-button');
+    // A whole name's Ignore is on the line; a single ignored word's Stop ignoring is in the level row's place (PR 748).
+    const button = popup.querySelector('.word-panel-low-name-button, .word-panel-name-line-button, .word-panel-stop-ignoring');
     return {
       label: window.__e2e.labelOf(popup),
       text: popup.querySelector('.word-panel-low, .word-panel-name-line')?.textContent ?? null,
+      noLevel: popup.querySelector('.word-panel-no-level')?.textContent ?? null,
       button: button?.textContent.replace(/I$/, '').trim() ?? null,
       box: button ? window.__e2e.rect(button) : null,
       // Ignore beside the levels (R18 Q7), there for every word.
@@ -111,7 +113,7 @@ export async function aNameOffersNotANameWhichGivesItBack(ctx) {
   await press(page, marta.ignore);
   const named = await openWord(page, 'Marta');
   assert.equal(named.button, 'Stop ignoring');
-  assert.match(named.text, /ignored/);
+  assert.match(named.noLevel ?? '', /ignored/, `the level row's place says it is ignored (${named.noLevel})`);
   await press(page, named.box);
   const back = await line(page);
   assert.equal(back.label, 'Definition of Marta', 'the word stays open');
@@ -201,7 +203,27 @@ export async function theSortingPileShowsNamesWithTheirCapital(ctx) {
   const shown = () => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
   await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
   const seen = [];
-  for (let word = await shown(); word !== null && seen.length < 40; word = await shown()) {
+  // Ties go by the book since PR 765, so the names, met once near the end, come in a later round: Sort more takes it on.
+  // A round ends on its review: Save, then Sort N more.
+  const next = async () => {
+    if ((await shown()) !== null) return shown();
+    const save = await page.evaluate(() => {
+      const button = [...document.querySelectorAll('.sort-wide')].find((b) => /^Save/.test(b.textContent));
+      button?.click();
+      return button !== undefined;
+    });
+    if (!save) return null;
+    await page.waitFor(() => document.querySelector('.sort-more, .sort-start-reading'), { message: 'the round end' });
+    const more = await page.evaluate(() => {
+      const button = document.querySelector('.sort-more');
+      button?.click();
+      return button !== null;
+    });
+    if (!more) return null;
+    await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the next round' });
+    return shown();
+  };
+  for (let word = await shown(); word !== null && seen.length < 60; word = await next()) {
     seen.push(word);
     await page.key('x');
     await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: `the card after ${word}` }, word);
