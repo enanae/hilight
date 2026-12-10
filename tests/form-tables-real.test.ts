@@ -147,8 +147,8 @@ describe('the real tables', { timeout: 20_000 }, () => {
     await vocab.load('es');
     const rows = Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]));
     console.log('es rows after the first move', rows);
-    // casa and casas disagree: they keep their own levels until the reader matches them (R21 design A).
-    expect(rows).toEqual({ casa: 2, casas: 1, como: 1, vino: 1, para: 2, ir: 1, poder: 1 });
+    // casa and casas disagree: they join at once, at the one further along (Ane, 10 Dec).
+    expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ir: 1, poder: 1 });
   });
 
   it('keep a headword of its own as itself whatever level another candidate has; other forms follow the candidate with a level', () => {

@@ -22,16 +22,20 @@
  * dictionary form is not known keeps a row of its own, as before. When a
  * printed form that has a row of its own gets a known dictionary form, its
  * level moves to the dictionary form (consolidate). When the forms of one word
- * have different levels, nothing moves on its own (R21 design A): each form
- * keeps and shows its own level (`apart`) until the reader is asked, at a
- * chapter's end, and matches them (`matchForms`): then the level the reader
- * set last wins (else the one further along in the reader's order), and the
- * change says so (`merged`), so that the app can offer one undo.
+ * have different levels, the level the reader set last wins (else the one
+ * further along in the reader's order), and the change says so (`merged`), so
+ * that the app can offer one undo (Ane, 10 Dec: forms that HiLight finds to be
+ * one word join at once). Rows just brought in from a backup or another device
+ * are the exception: there each form keeps and shows its own level (`apart`)
+ * until the reader is asked, at a chapter's end, and matches them
+ * (`matchForms`, R21 design A), or leaves them as they are (`left`), which
+ * keeps them apart from then on.
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordLevel } from '../types';
 import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
+import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 import { putBack } from './put-back';
@@ -129,6 +133,8 @@ export interface VocabularyOptions {
   rank?: (level: Level) => number;
   /** The name of the BroadcastChannel on which the app's tabs tell each other the rows they stored; none when absent. */
   tabs?: string;
+  /** Dictionary forms whose forms the reader chose to leave at their own levels: never joined on their own. */
+  left?: (language: string) => ReadonlySet<string>;
 }
 
 /** What a tab tells the others after storing rows or deleting them: the words. */
@@ -146,7 +152,7 @@ function isStoredElsewhere(data: unknown): data is StoredElsewhere {
 /** localStorage key prefix (one per language) of the rows kept before levels moved to dictionary forms. */
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
-export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs }: VocabularyOptions = {}): Vocabulary {
+export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
   /** Per language, when each saved word's level was last set, where that is known (story VT3). */
   const dates = new Map<string, Map<string, number>>();
@@ -355,14 +361,16 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * Move the levels of the given words that are printed forms with a known
    * dictionary form, and a row of their own, to that dictionary form, in
    * memory, noted for the next write. Where the dictionary form and its forms
-   * have different levels, nothing moves and the forms are kept apart, unless
-   * the dictionary form is one to `match`: then the one the reader set last
-   * wins (one with a date); where none has a date, the one further along.
+   * have different levels, the one the reader set last wins (one with a
+   * date); where none has a date, the one further along. With a set to
+   * `match` (an import, or the chapter end's question), only those dictionary
+   * forms join; the others' forms are kept apart.
    * Returns the change to announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match?: ReadonlySet<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported' | 'joined'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match: ReadonlySet<string> | 'all' = 'all'): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported' | 'joined'>> | null {
     if (!forms || forms.settled?.(language) === false) return null;
     const apart = heldOf(language);
+    const leftAlone = match === 'all' ? left(language) : new Set<string>();
     const groups = new Map<string, string[]>();
     for (const word of candidates) {
       if (!words.has(word)) {
@@ -386,8 +394,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       const own = words.get(key);
       const known = datesOf(language);
       const levels = [...(own === undefined ? [] : [own]), ...members.map((word) => words.get(word)!)];
-      // Forms at different levels wait for the reader (R21 design A): nothing changes on opening a book.
-      if (levels.some((level) => level !== levels[0]) && !match?.has(key)) {
+      // Forms at different levels that HiLight found to be one word (a table, a lookup or a rule of forms that came
+      // later) are joined at once, to the level set last (Ane, 10 Dec). Rows brought in from a backup or another device
+      // wait for the reader (R21 design A): the chapter's end asks about them. Forms the reader left as they are stay so.
+      if (levels.some((level) => level !== levels[0]) && (match === 'all' ? leftAlone.has(key) : !match.has(key))) {
         for (const word of members) apart.set(word, key);
         continue;
       }
@@ -632,7 +642,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         notify(before ? { language, entries, before, imported: true } : { language, entries, imported: true });
         // Imported rows of printed forms whose dictionary form is known move to it, as at loading.
         const words = loaded.get(language);
-        const tidied = words && !unread.has(language) ? consolidate(language, words, entries.map((e) => e.word)) : null;
+        const tidied = words && !unread.has(language) ? consolidate(language, words, entries.map((e) => e.word), new Set()) : null;
         if (tidied) {
           await flush(language);
           notify({ language, ...tidied });
@@ -707,4 +717,4 @@ export function levelOrder(level: Level): number {
   return order(level);
 }
 
-export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level), tabs: 'hilight-words' });
+export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level), tabs: 'hilight-words', left: formsLeft });
