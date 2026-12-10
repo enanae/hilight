@@ -9,6 +9,7 @@ import './styles/known-share.css';
 import './styles/reading-screen.css';
 import './styles/start-screen.css';
 import './styles/pinned-band.css';
+import './styles/edge-fade.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sort.css';

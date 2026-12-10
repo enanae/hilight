@@ -618,8 +618,12 @@ export class Page {
           watch(window.__e2e?.root?.());
           const scroller = window.__e2e?.scroller?.();
           let top = scroller?.scrollTop;
+          // An animation tied to a scroll position (edge-fade.css) runs for as long as its scroller is there: it moves
+          // only when the scroller does, which `top` watches.
           const moving = () =>
-            document.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+            document
+              .getAnimations({ subtree: true })
+              .some((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity);
           const check = (now) => {
             if (scroller && scroller.scrollTop !== top) {
               top = scroller.scrollTop;

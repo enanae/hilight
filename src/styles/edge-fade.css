@@ -1,0 +1,103 @@
+/* === Soft edges where a page scrolls inside a card (Ane, 10 Dec: "why is the bottom and top rounding edges but the
+   content cuts off like a line?", "goes for all the edges inside cards really") ===
+   A card or sheet has rounded corners, and what scrolls inside it used to stop on a straight line at the scroller's
+   edge: a row cut in half, flat, inside a rounded shape. Now what scrolls fades out over the last 24 px before an edge
+   it goes on past, and only then: at the top of the list nothing fades at the top, at its end nothing fades at the
+   bottom, so a page at rest looks exactly as before.
+
+   One rule for every scroller on paper: a mask on the scroller itself (its box stays put while its content moves), its
+   two fades grown by the scroller's own scroll position (a scroll-driven animation, no script). A browser without
+   scroll-driven animations keeps the straight edge it had.
+
+   The shorthand `animation` resets the timeline and range, so they always come after it. The duration is the scroll's
+   own length (`auto`), kept with reduced motion too (style.css sets every animation to 0s there, which sat each fade at
+   its end, faded at rest): following a scroll is not motion.
+
+   A scroller joins by being listed below. One with a pinned part at an edge leaves that edge out, since the mask would
+   fade the pinned part too: Vocabulary's list (its title row and the days' heads are pinned at the top), Settings' try
+   card, a word page's moods band, and the bands pinned at the foot (pinned-band.css draws their own fade). The book's
+   pages turned whole (data-pages) have a mask of their own. Practice's and Sort's page body does not scroll (their
+   cards and lists do) and holds the Definitions sheet, fixed over the whole screen, which a mask would cut to the body. */
+@property --edge-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --edge-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes edge-top-grows {
+  from {
+    --edge-top: 0px;
+  }
+  to {
+    --edge-top: 24px;
+  }
+}
+@keyframes edge-bottom-shrinks {
+  from {
+    --edge-bottom: 24px;
+  }
+  to {
+    --edge-bottom: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  :is(
+      .modal-body,
+      .toc-list,
+      .vocab-scroll,
+      .vt-word-page,
+      .vocab-aside-list,
+      .practice-card,
+      .practice-end,
+      .practice-definitions-sheet,
+      .sort-list,
+      .sort-lap-card,
+      .hl-popup-body,
+      .ink-menu,
+      .last-time,
+      .epub-scroller:not([data-pages], [data-writing='vertical-rl'])
+    ) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top), #000 calc(100% - var(--edge-bottom)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top), #000 calc(100% - var(--edge-bottom)), transparent);
+    animation:
+      edge-top-grows linear both,
+      edge-bottom-shrinks linear both;
+    animation-duration: auto !important;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0px 24px,
+      calc(100% - 24px) 100%;
+  }
+  /* A pinned part at the top: no fade there. */
+  :is(.vocab-scroll, .vt-word-page:has(.vt-moods-band), .modal-body:has(.try-pinned)) {
+    animation:
+      none,
+      edge-bottom-shrinks linear both;
+    animation-duration: auto !important;
+    animation-timeline: none, scroll(self);
+    animation-range:
+      normal,
+      calc(100% - 24px) 100%;
+  }
+  /* A pinned band at the foot, which fades what goes under it itself (pinned-band.css): no fade there. */
+  :is(.modal-body:has(.start-band, .give-band), .hl-popup-cramped) {
+    animation:
+      edge-top-grows linear both,
+      none;
+    animation-duration: auto !important;
+    animation-timeline: scroll(self), none;
+    animation-range:
+      0px 24px,
+      normal;
+  }
+  .practice-content > .modal-body {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
+}

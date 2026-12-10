@@ -1274,10 +1274,18 @@
 
 /* On a phone, Practice's buttons sit apart from the page they answer (Ane, 10 Dec: the page ran on under the band and
    was cut off there). The page is a paper card on the desk, as under the title: the band and the Close row are on the
-   desk, and the paper ends above them in rounded corners, as it starts under the title (panel-frame.css). No fade:
-   the paper's edge says the page goes on above it. */
+   desk, and the paper ends above them in rounded corners, as it starts under the title (panel-frame.css). What scrolls
+   on the page fades out before its edge (edge-fade.css). */
 .practice-content.frame-page:not(.frame-low) .practice-actions {
   --band-bg: var(--desk);
+  /* The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped
+     short of its negative margin and a strip of paper showed between it and "‹ Practice" (Ane, 10 Dec: "what's the
+     ugly line at the bottom"). */
+  --band-bottom: 0px;
+  margin-bottom: 0;
+}
+.practice-content.frame-page:not(.frame-low) > .modal-body {
+  padding-bottom: 0;
 }
 .practice-content.frame-page:not(.frame-low) > .frame-last {
   background: var(--desk);

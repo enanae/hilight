@@ -63,7 +63,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   // first word moves down by the shelf's height and keeps its line, and no book lies over the page.
   await page.click(before.head.left + (before.head.right - before.head.left) / 2, (before.head.top + before.head.bottom) / 2);
   await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile.current'), { message: 'the shelf with this book' });
-  await page.waitFor(() => document.getAnimations().length === 0, { message: 'the page moved down' });
+  await page.waitFor(() => document.getAnimations().every((a) => a.timeline !== document.timeline), { message: 'the page moved down' });
   const pushed = await page.evaluate(() => ({
     shelf: document.querySelector('#shelf').getBoundingClientRect().toJSON(),
     page: document.querySelector('#reader-content-area').getBoundingClientRect().toJSON(),
@@ -74,7 +74,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.equal(under.left, before.first.left, 'and keeps its line');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('#shelf[hidden]'), { message: 'the shelf folded' });
-  await page.waitFor(() => document.getAnimations().length === 0, { message: 'the page moved back' });
+  await page.waitFor(() => document.getAnimations().every((a) => a.timeline !== document.timeline), { message: 'the page moved back' });
   assert.deepEqual((await layout(page)).first, before.first, 'the text goes back where it was');
 
   // A long press opens the definition sheet at the foot of the screen, over the footline.
