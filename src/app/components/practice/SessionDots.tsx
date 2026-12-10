@@ -4,15 +4,15 @@
  * or Produce (story CH5; a short bar for a phrase).
  *
  * Always one line (R21 C, the pick): the cards answered close up into a run,
- * green where right and hollow in the Unknown line where missed (fix story
- * FS5); the card shown now opens into its step's circle and name, which the
- * card no longer repeats under the word; the cards to come follow, a missed
- * word coming back dashed. When many cards are to come they draw closer
- * together rather than wrap, so the card under the row never moves. A dot is
- * drawn inside its own slot and shrinks with it, so two dots never overlap;
- * when even the smallest dots do not fit, the run hides its far end (the
- * oldest answers, the last cards to come), fading out there so that the cut
- * reads as "more this way". No count is shown. A screen reader hears the card's place and step instead.
+ * green where right and solid purple where missed; the card shown now opens
+ * into its step's circle and name, which the card no longer repeats under the
+ * word; the cards to come follow, a missed word coming back solid purple too
+ * (Ane, 10 Dec: anything that means missed is one solid purple dot). When many
+ * cards are to come they draw closer together rather than wrap, so the card
+ * under the row never moves. A dot is drawn inside its own slot and shrinks
+ * with it, so two dots never overlap; when even the smallest dots do not fit,
+ * the run becomes one rounded bar, a segment per card in its dot's colour, so
+ * that every card stays in the row and nothing is cut off. No count is shown. A screen reader hears the card's place and step instead.
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
@@ -65,9 +65,19 @@ export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?:
   );
 }
 
-/** Marks each run of dots that does not fit its room (data-cut), so that its far end fades out instead of stopping short. */
+/** The narrowest slot a dot shrinks to (practice.css, .practice-run > .practice-dot min-width). */
+const SMALLEST_DOT = 6;
+
+/**
+ * Marks each run of dots that does not fit its room even with its smallest dots (data-bar), so that it is drawn as one
+ * bar instead, a segment per card. A bar takes all its room, so it goes back to dots once its cards' smallest dots fit
+ * that room; the mark changes only when it must, so that the row does not keep redrawing itself. Before, a run that did
+ * not fit faded out at its far end, and the answered run, cut at its start, was never even marked.
+ */
 function markCutRuns(row: HTMLElement | null): void {
   for (const run of row?.querySelectorAll<HTMLElement>('.practice-run') ?? []) {
-    run.toggleAttribute('data-cut', run.scrollWidth > run.clientWidth + 1);
+    // Counted, not measured from the overflow: the answered run overflows at its start, which scrollWidth leaves out.
+    const bar = run.childElementCount * SMALLEST_DOT > run.clientWidth + 1;
+    if (bar !== run.hasAttribute('data-bar')) run.toggleAttribute('data-bar', bar);
   }
 }
