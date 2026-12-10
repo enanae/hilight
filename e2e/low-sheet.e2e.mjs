@@ -667,9 +667,13 @@ export async function aPhraseSaysHowOftenItIsInTheBookBeforeItIsSaved(ctx) {
   await selectPhrase(page, 'La', 2);
   const label = await page.evaluate(() => window.__e2e.popupLabel());
   assert.equal(label, 'Phrase: La casa');
-  const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.textContent ?? null, { message: 'the count' });
-  // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
+  // The book's icon and a number (Ane, 10 Dec: words beside Translate the sentence read as "translate it once"), named
+  // in words for a screen reader.
+  const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
+  const shown = await page.evaluate(() => { const t = window.__e2e.popup().querySelector('.word-panel-low-times'); return { text: t.textContent, icon: t.querySelector('svg') !== null }; });
   const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
+  assert.deepEqual(shown, { text: String(n), icon: true }, 'an icon and the number');
+  // Every "la casa" of the book, whatever its capitals, counts: more than the one chosen.
   const inBook = await page.evaluate(() => {
     const w = window.__e2e.words();
     return w.filter((s, i) => s.textContent.toLowerCase() === 'la' && w[i + 1]?.textContent.toLowerCase() === 'casa').length;

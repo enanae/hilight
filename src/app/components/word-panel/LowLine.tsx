@@ -268,11 +268,13 @@ function ActionRow({ actions, onVocabulary, times = null }: { actions: LowAction
             </span>
           </button>
         )}
-        {/* A phrase's count in the book, worded as Vocabulary's list words a word's (Ane, 10 Dec). It fades in once
-            counted, in the room the row has free, so nothing moves under the finger. */}
+        {/* A phrase's count in the book: the book's icon and a number, at the row's end beside Open in Vocabulary (Ane,
+            10 Dec: words beside Translate the sentence read as "translate it once"). On the line, not raised: no
+            superscript counts. It fades in once counted, in room the row keeps free, so nothing moves under the finger. */}
         {times !== null && (
-          <span class="word-panel-low-times hl-arrived">
-            {times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}
+          <span class="word-panel-low-times hl-arrived" role="img" aria-label={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`} title={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}>
+            <Icon name="open-book" />
+            <span aria-hidden="true">{formatCount(times)}</span>
           </span>
         )}
         {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}

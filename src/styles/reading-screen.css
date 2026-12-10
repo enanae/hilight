@@ -2058,18 +2058,26 @@
 .word-panel-low-actions > .word-panel-low-open:first-child {
   margin-inline-start: auto;
 }
-/* A phrase's count in the book, in muted text as Vocabulary's list sets a word's ("43 times"); on two lines where the
-   row is short of room, rather than push Open in Vocabulary to a row of its own. */
-.word-panel-low-actions:has(> .word-panel-low-times) > .word-panel-low-translate {
-  flex: none;
-}
+/* A phrase's count in the book: the book's icon and the number, in muted text, at the row's end. */
 .word-panel-low-times {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
   align-self: center;
   font-size: var(--text-base);
-  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+.word-panel-low-times svg {
+  width: 18px;
+  height: 18px;
+}
+/* Open in Vocabulary follows the count, 8 px after it: the count already took the room in front. */
+.word-panel-low-actions > .word-panel-low-times + .word-panel-low-open {
+  margin-inline-start: 0;
 }
 /* Open in Vocabulary ends the row (Ane, 10 Dec): out of the word's line, which keeps its width for the definition. */
 .word-panel-low-actions > .word-panel-low-open {
