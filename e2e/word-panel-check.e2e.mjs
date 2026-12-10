@@ -95,23 +95,9 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
     });
   const before = await read();
   assert.ok(before.listenBeside, 'Listen beside the word');
-<<<<<<< HEAD
-  assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix']);
-  assert.equal(before.named, false, 'no words name the chosen level');
-=======
   // Open in Vocabulary ends the row since 10 Dec (Ane), out of the word's line.
   assert.deepEqual(before.buttons, ['Translate the sentence', 'Fix', 'Open in Vocabulary']);
-  assert.equal(before.name, 'Unknown');
-  assert.equal(before.purpose, 'New to you', 'what the level is for shows under its name');
-  assert.ok(before.nameAbove && before.nameWhole, `the level's name, whole, right above the levels: ${JSON.stringify(before)}`);
-  assert.equal(before.bandLine, false, 'no second line naming the level under the levels');
-  // Marked, the panel moves on to the next word (the setting's default); back on the word, its row names the new level.
-  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await settle(page, 800);
-  await page.clickButton('Previous word', { within: '.hl-popup' });
-  await settle(page, 800);
-  assert.equal((await read()).name, 'Learning', 'the name follows the mark');
->>>>>>> origin/main
+  assert.equal(before.named, false, 'no words name the chosen level');
 }
 
 export async function translateShowsItsProgressInsideItsButton(ctx) {
