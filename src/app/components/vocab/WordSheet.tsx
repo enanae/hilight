@@ -257,7 +257,7 @@ function WordLevelRow({ word, language, level }: { word: string; language: strin
       showError('Could not save that change. Please try again.');
     }
   };
-  return <LevelRow label={`Level of ${word}`} level={level} caption="your level for this word" onChoose={(chosen) => void choose(chosen)} keys />;
+  return <LevelRow label={`Level of ${word}`} level={level} onChoose={(chosen) => void choose(chosen)} keys />;
 }
 
 /**

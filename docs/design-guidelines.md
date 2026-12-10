@@ -430,7 +430,7 @@ Use these names in studies, stories, pages, code comments and replies to Ane, so
 | Word panel | What opens when you tap a word in the book. On a laptop it sits beside the word. Its tabs are Context (Test on a Learning word), Define, Forms, Note and Fix, above the level row and ‹ Close ›. |
 | Low word panel | How the word panel opens on a phone: one line with the word and its definition, the level row and ‹ Close ›. Pull it up for the full word panel. |
 | Phrase panel | The word panel for a phrase you selected by sliding across words. Its tabs are Context, Words, Forms and Note. It also opens low on a phone. |
-| Level row | The row of "Aa" level buttons, with the chosen level named under it. |
+| Level row | The row of "Aa" level buttons; the chosen one is outlined. |
 | Message line | The line just above a panel that says what was just done, with Undo. |
 | Title page, chapter end, book end | The book pages before the first chapter, after each chapter and after the last one. |
 
