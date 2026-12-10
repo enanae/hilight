@@ -685,6 +685,15 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Belongs with: `fix.*`, `corrections.hint`.
 - Known problems: On a desktop card placed above a word near the top, the list scrolls inside the card.
 
+#### `popup.whole-phrase`
+- Text: `Show the whole phrase`
+- Where: `src/app/components/word-panel/LowLine.tsx`, a button under the low line, at the start of the row.
+- When: The word is read inside a fixed expression that Wiktionary has an entry for (`src/phrases/expressions.ts`), and the line shows that expression's definition: `través` in "a través del vidrio" shows `a través de` in the dictionary form's place, then `across`. The expression's words wear a dashed outline on the page.
+- Job: Opens the expression's phrase sheet, as selecting its words would. There a level saves it as a phrase.
+- Limits: Matched by tests.
+- Belongs with: the phrase sheet (Phrases, several words selected at once).
+- Known problems: none.
+
 ### 2.10 The Fix tab
 
 #### `fix.undo`

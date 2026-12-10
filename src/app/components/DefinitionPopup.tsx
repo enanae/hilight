@@ -40,11 +40,13 @@ import { followHere, levelHere } from '../context-word';
 import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
 import { definitionsFromFix, fixOpensOn, fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
-import { fittingSense, grammarWordSense } from '../sense-fit';
+import { fittingSense, grammarWordSense, onlyRareSenses, translationFitsNoSense } from '../sense-fit';
+import { expressionHere } from '../expression-here';
+import type { ExpressionAt } from '../../phrases/expressions';
 import { grammarWords } from '../../phrases/grammar-words';
 import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, type WordInSentence } from '../sentence-help';
 import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../pronominal-senses';
-import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
+import { closePopup, openPhrase, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
 import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
@@ -875,14 +877,18 @@ function ignoredHere(word: string): boolean {
  * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
  * (sense-fit.ts); else the dictionary's first.
  */
-function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { senses: Sense[]; here: number } {
+function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null, expression: ExpressionAt | null = null): { senses: Sense[]; here: number } {
   const lang = language.value;
   const found = entryOf(result);
   const translations = knownSentenceTranslations(around, lang);
   // A pronoun of the verb's own person before it offers the pronominal verb's senses first ("me acuerdo": to remember).
   const entry = found && entryWithPronominal(found, knownPronominal(around, lang, found), translations);
-  const senses = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  // A word read inside a fixed expression means the expression's meaning there, first ("a través de": through).
+  const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
+  const senses = [...phrase, ...own];
   const picked = pickedSense(lang, popup.word);
+  if (phrase.length > 0 && (picked === null || picked === phrase[0]!.text)) return { senses, here: 0 };
   const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
   if (fitted >= 0) return { senses, here: fitted };
   const grammar = picked === null && grammarWords(lang)(popup.word) ? grammarWordSense(senses) : -1;
@@ -932,11 +938,20 @@ function WordPanelBody(props: {
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
   usePronominalLookup(around, lang, entry);
-  const { senses, here } = panelSenses(popup, result, around);
+  const expression = popup.printed === undefined ? expressionHere(span, lang) : null;
+  const { senses, here } = panelSenses(popup, result, around, expression);
   // The word in focus wears the level of the word whose meaning the panel shows here (context-word.ts): its dictionary
-  // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar).
+  // form's, or its own when the meaning is its own ("una mata", a shrub, not a form of matar). An expression's meaning
+  // leaves it its usual word's: an expression's level is a phrase's, kept when it is saved as one.
   const shown = senses[here] ?? null;
-  const chosen = popup.printed === undefined ? (shownLemma(entry, popup.lookup ?? popup.word, shown) ?? (isOwnMeaning(entry, shown) ? popup.word : null)) : null;
+  const inExpression = shown?.expression === true && expression !== null;
+  const chosen = popup.printed === undefined && !inExpression ? (shownLemma(entry, popup.lookup ?? popup.word, shown) ?? (isOwnMeaning(entry, shown) ? popup.word : null)) : null;
+  // The expression's words wear a dashed outline on the page while its meaning shows, as a guessed name's do.
+  useEffect(() => {
+    if (!inExpression || !low) return;
+    drawGuessOutline(expression.firstSpan, expression.lastSpan);
+    return clearGuessOutline;
+  }, [inExpression, expression?.firstSpan, expression?.lastSpan, low !== undefined]);
   const vocabularyNow = vocabularyVersion.value;
   useEffect(() => {
     void vocabularyNow;
@@ -944,7 +959,10 @@ function WordPanelBody(props: {
   }, [lang, span, chosen, vocabularyNow]);
   useEffect(() => () => followHere(lang, null, null), [lang]);
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
-  const machine = result !== null && senses.length === 0 ? wordFromSentence(translations) : null;
+  // So does it where every definition is one hardly used now and the translation's word for it fits none (través
+  // outside "a través de": "(uncommon) bend, turn").
+  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])]) && translationFitsNoSense(senses, translations);
+  const machine = result !== null && (senses.length === 0 || fitsNone) ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low ? result : null, senses.length > 0);
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
@@ -969,8 +987,9 @@ function WordPanelBody(props: {
         lang={lang}
         facts={{ ...facts, ...head, hanja: head.hanja ?? fileHanja }}
         result={result}
-        sense={sense}
+        sense={machine ? null : sense}
         machine={machine}
+        expression={inExpression ? { text: expression.text, onShow: () => openPhrase(expression.firstSpan, expression.lastSpan) } : null}
         covered={low.covered}
         onShow={low.onShow}
         onVocabulary={openCardInVocabulary}

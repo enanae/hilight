@@ -72,3 +72,17 @@ describe("a definition's possessive 's (quedarse, 10 Dec 2026)", () => {
     expect(senseFittingTranslation(["to kid, to pull someone's leg", 'to be (as a result of something), to end up'], 'Tinggi was', 'en')).toBe(1);
   });
 });
+
+describe('a translation that fits none of a word\'s rare meanings (través outside "a través de"; 10 Dec 2026)', () => {
+  it('stands in when every meaning is marked as hardly used and the word\'s own words fit none', async () => {
+    const { onlyRareSenses, translationFitsNoSense } = await import('../src/app/sense-fit');
+    const traves = [{ partOfSpeech: 'Noun', text: 'bend, turn', labels: ['uncommon'] }];
+    expect(onlyRareSenses(traves)).toBe(true);
+    expect(onlyRareSenses([...traves, { partOfSpeech: 'Noun', text: 'crossbeam' }])).toBe(false);
+    const through = { whole: 'Harry murmured through the glass.', own: ['through'], to: 'en' };
+    expect(translationFitsNoSense(traves, through)).toBe(true);
+    expect(translationFitsNoSense(traves, { ...through, own: ['turn'] })).toBe(false);
+    expect(translationFitsNoSense(traves, { ...through, own: ['the'] })).toBe(false);
+    expect(translationFitsNoSense(traves, null)).toBe(false);
+  });
+});

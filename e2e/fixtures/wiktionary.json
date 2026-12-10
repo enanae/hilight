@@ -561,6 +561,20 @@
           ]
         }
       ]
+    },
+    "través": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"usage-label-sense\"><span class=\"ib-content\">uncommon</span></span> bend, turn",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {

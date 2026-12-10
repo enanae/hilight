@@ -1969,6 +1969,11 @@
   flex: none;
   margin-inline-start: 10px;
 }
+/* The fixed expression's phrase, offered under the line at the row's start, as the buttons under it are. */
+.word-panel-low-phrase-button {
+  flex: none;
+  align-self: flex-start;
+}
 /* A word that is a name wears the dotted line it has on the page. */
 .word-panel-low-name {
   text-decoration-line: underline;
