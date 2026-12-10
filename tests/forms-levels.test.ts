@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 /** A forms store reading the given cached forms, and the vocabulary that follows it. */
-function setUp(cached: Record<string, Record<string, string>> = {}, rank?: (level: Level) => number) {
+function setUp(cached: Record<string, Record<string, string>> = {}, rank?: (level: Level) => number, left?: (language: string) => ReadonlySet<string>) {
   const written: [string, string, string | null][] = [];
   const store = createFormStore({
     read: async (language) => new Map(Object.entries(cached[language] ?? {})),
@@ -23,7 +23,7 @@ function setUp(cached: Record<string, Record<string, string>> = {}, rank?: (leve
       for (const [word, lemma] of lemmas) written.push([language, word, lemma]);
     },
   });
-  const vocab = createVocabulary({ forms: store, ...(rank && { rank }) });
+  const vocab = createVocabulary({ forms: store, ...(rank && { rank }), ...(left && { left }) });
   const changes: VocabChange[] = [];
   vocab.subscribe((change) => changes.push(change));
   return { store, vocab, changes, written };
@@ -120,7 +120,7 @@ describe('words saved before levels followed dictionary forms', () => {
     expect(vocab.saved('es')).toEqual([{ word: 'casas', level: 2 }]);
   });
 
-  it('move to the dictionary form on loading; forms at different levels keep their own until matched (R21 design A)', async () => {
+  it('move to the dictionary form on loading; forms at different levels join at once, with one undo (Ane, 10 Dec)', async () => {
     await putWords([
       { language: 'es', word: 'casa', level: 1 },
       { language: 'es', word: 'casas', level: 2 },
@@ -128,15 +128,7 @@ describe('words saved before levels followed dictionary forms', () => {
     ]);
     const { vocab, changes } = setUp({ es: { casas: 'casa', mostraba: 'mostrar' } });
     await vocab.load('es');
-    // mostraba moved without a conflict; casa and casas disagree: nothing changes on opening.
-    expect(vocab.level('es', 'mostrar')).toBe(1);
-    expect(vocab.level('es', 'casa')).toBe(1);
-    expect(vocab.level('es', 'casas')).toBe(2);
-    expect(await storedRows('es')).toEqual({ casa: 1, casas: 2, mostrar: 1 });
-    expect(vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
-    expect(changes.some((change) => change.merged && change.merged.length > 0)).toBe(false);
-    // Matched at the reader's word: of two levels the one further along wins, with one undo.
-    await vocab.matchForms('es', ['casa']);
+    // HiLight found casas to be a form of casa: of two levels with no date, the one further along wins.
     expect(vocab.apart('es')).toEqual([]);
     expect(vocab.level('es', 'casa')).toBe(2);
     expect(vocab.level('es', 'casas')).toBe(2);
@@ -147,7 +139,6 @@ describe('words saved before levels followed dictionary forms', () => {
     await undoSet(vocab, 'es', merge.merged!.map(({ word, earlier }) => ({ word, level: earlier })))();
     expect(vocab.level('es', 'casa')).toBe(1);
     expect(vocab.level('es', 'casas')).toBe(1);
-    expect(vocab.saved('es')).toHaveLength(2);
   });
 
   it('keep the level the reader set last, also when it is further back (story KW2, R20 L2)', async () => {
@@ -260,14 +251,14 @@ describe('practice records', () => {
   });
 });
 
-describe('forms kept apart at different levels (R21 design A)', () => {
+describe('imported forms kept apart at different levels (R21 design A)', () => {
   it('show their own levels until the reader sets one on any of them, which gives them all that level', async () => {
-    await putWords([
+    const { vocab } = setUp({ es: { vivía: 'vivir', vivían: 'vivir', vive: 'vivir' } });
+    await vocab.load('es');
+    await vocab.importRows([
       { language: 'es', word: 'vivía', level: 1 },
       { language: 'es', word: 'vivían', level: 2 },
     ]);
-    const { vocab } = setUp({ es: { vivía: 'vivir', vivían: 'vivir', vive: 'vivir' } });
-    await vocab.load('es');
     expect(vocab.level('es', 'vivía')).toBe(1);
     expect(vocab.level('es', 'vivían')).toBe(2);
     // A form with no level of its own shows its dictionary form's, as before.
@@ -279,20 +270,43 @@ describe('forms kept apart at different levels (R21 design A)', () => {
     expect(await storedRows('es')).toEqual({ vivir: 3 });
   });
 
-  it('stay apart over a reload, and a match keeps the level set last', async () => {
+  it('match to the level set last', async () => {
+    const { vocab } = setUp({ es: { casas: 'casa' } });
+    await vocab.load('es');
+    await vocab.importRows([
+      { language: 'es', word: 'casa', level: 2, changed: 1000 },
+      { language: 'es', word: 'casas', level: 1, changed: 3000 },
+    ]);
+    expect(vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
+    await vocab.matchForms('es', ['casa']);
+    expect(vocab.level('es', 'casa')).toBe(1);
+    expect(vocab.changedAt('es', 'casa')).toBe(3000);
+  });
+});
+
+describe('forms that HiLight finds to be one word', () => {
+  it('join at loading to the level set last', async () => {
     await putWords([
       { language: 'es', word: 'casa', level: 2, changed: 1000 },
       { language: 'es', word: 'casas', level: 1, changed: 3000 },
     ]);
-    const first = setUp({ es: { casas: 'casa' } });
-    await first.vocab.load('es');
+    const { vocab } = setUp({ es: { casas: 'casa' } });
+    await vocab.load('es');
+    expect(vocab.apart('es')).toEqual([]);
+    expect(await storedRows('es')).toEqual({ casa: 1 });
+    expect(vocab.changedAt('es', 'casa')).toBe(3000);
+  });
+
+  it('stay apart where the reader left them as they are', async () => {
+    await putWords([
+      { language: 'es', word: 'casa', level: 2 },
+      { language: 'es', word: 'casas', level: 1 },
+    ]);
+    const { vocab } = setUp({ es: { casas: 'casa' } }, undefined, () => new Set(['casa']));
+    await vocab.load('es');
+    expect(vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
+    expect(vocab.level('es', 'casas')).toBe(1);
     expect(await storedRows('es')).toEqual({ casa: 2, casas: 1 });
-    const second = setUp({ es: { casas: 'casa' } });
-    await second.vocab.load('es');
-    expect(second.vocab.apart('es')).toEqual([{ word: 'casa', forms: ['casas'] }]);
-    await second.vocab.matchForms('es', ['casa']);
-    expect(second.vocab.level('es', 'casa')).toBe(1);
-    expect(second.vocab.changedAt('es', 'casa')).toBe(3000);
   });
 });
 

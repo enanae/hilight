@@ -80,6 +80,8 @@ export interface FormStore {
    * on this device.
    */
   readAs(language: string, word: string, form: string): void;
+  /** The word the reader reads this spelling as (readAs), if any. */
+  readingOf(language: string, word: string): string | undefined;
 }
 
 /** The table answers kept per language before the memo is emptied: the words of the books read, not the table. */
@@ -367,6 +369,8 @@ export function createFormStore({
       notify(language, [word]);
     },
 
+    readingOf: (language, word) => readAsOf(language).get(word),
+
     readAs(language, word, form) {
       const map = readAsOf(language);
       if (form === word || map.get(word) === form) return;
@@ -410,26 +414,59 @@ export interface Readings {
   write(language: string, readings: Map<string, string>): void;
 }
 
-const readingsKey = (language: string) => `hilight-read-as-${language}`;
+/** Where the readings of every language are kept, as { language: { spelling: word } }; backed up as `readAs` (backup.ts). */
+export const READ_AS_KEY = 'hilight-read-as';
 
-/** Kept in the browser's storage, a small list per language. */
+/** A stored map of readings, cleaned of anything else; undefined when nothing is left. */
+export function cleanReadings(value: unknown): Record<string, Record<string, string>> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const result: Record<string, Record<string, string>> = {};
+  for (const [language, words] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof words !== 'object' || words === null || Array.isArray(words)) continue;
+    const kept = Object.entries(words as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '' && e[1] !== e[0]);
+    if (kept.length > 0) result[language] = Object.fromEntries(kept);
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function readAllReadings(): Record<string, Record<string, string>> {
+  try {
+    return (typeof window === 'undefined' ? undefined : cleanReadings(JSON.parse(readStored(READ_AS_KEY) ?? 'null'))) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Kept in the browser's storage under one key, for every language. */
 const storedReadings: Readings = {
   read(language) {
+    const kept = readAllReadings()[language];
+    if (kept) return new Map(Object.entries(kept));
+    // Kept under a key per language for a few hours on 10 Dec (PR 741): read once from there.
     try {
-      const raw = typeof window === 'undefined' ? null : readStored(readingsKey(language));
-      const parsed: unknown = raw ? JSON.parse(raw) : null;
-      if (!parsed || typeof parsed !== 'object') return new Map();
-      return new Map(Object.entries(parsed as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
+      const old = typeof window === 'undefined' ? null : cleanReadings({ [language]: JSON.parse(readStored(`${READ_AS_KEY}-${language}`) ?? 'null') });
+      return new Map(Object.entries(old?.[language] ?? {}));
     } catch {
       return new Map();
     }
   },
   write(language, readings) {
-    if (typeof window !== 'undefined') writeStored(readingsKey(language), JSON.stringify(Object.fromEntries(readings)));
+    if (typeof window === 'undefined') return;
+    const all = readAllReadings();
+    if (readings.size > 0) all[language] = Object.fromEntries(readings);
+    else delete all[language];
+    writeStored(READ_AS_KEY, JSON.stringify(all));
   },
 };
 
 export const forms: FormStore = createFormStore({ tables: registryTables });
+
+/** Readings from a backup: a spelling read here already keeps its reading on this device. */
+export function mergeReadings(restored: Record<string, Record<string, string>>): void {
+  for (const [language, words] of Object.entries(restored)) {
+    for (const [word, form] of Object.entries(words)) if (forms.readingOf(language, word) === undefined) forms.readAs(language, word, form);
+  }
+}
 
 onRemembered((language, word, entry) => {
   // An inflected form's lemma is kept (the lemma cache holds the same answer, see lemmaOf in wiktionary.ts).
