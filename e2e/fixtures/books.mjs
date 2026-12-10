@@ -558,6 +558,8 @@ export function writeBooks(dir) {
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).
     spanishPiel: oneChapterBook('es', 'Capítulo uno', 'Dudley permaneció con la nariz apretada contra el vidrio, contemplando el brillo de su piel. Luego se fue a la cocina.'),
+    // Four verbs, one of whose definitions lists another's meaning (Ane, 10 Dec: deslizar and "to pass, to hand, to slip").
+    spanishDeslizar: oneChapterBook('es', 'Capítulo uno', 'La serpiente se deslizaba ante él sin hacer ruido. Luego Tomás pasaba el pan a su hermana. Después subía la escalera despacio. Por la noche comía sopa caliente.'),
     // A word the book prints only with a capital, in mid-sentence (Ane, 10 Dec: el Apagador).
     spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),

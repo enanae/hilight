@@ -1,7 +1,7 @@
 // Choose's options (stories CH3 and CH4): words in the same form as the answer, fair beside it and each other.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { parseParadigms, type ParadigmTable } from '../src/forms/paradigms';
-import { classKey, namesNoWord, nearlySame, ofClass } from '../src/practice/word-class';
+import { classKey, meaningsIn, namesNoWord, nearlySame, ofClass, sharesMeaning } from '../src/practice/word-class';
 import { choosesIn, formOptions, lookAlike, pickFair, unchangingOptions, type ChooseSources, type FormTables } from '../src/practice/choose';
 
 let table: ParadigmTable;
@@ -136,6 +136,17 @@ describe('Choose options from the form tables of story CH8', { timeout: 20_000 }
       expect(namesNoWord('to write a letter')).toBe(false);
       const options = [{ text: 'I heard it', wordClass: 'verb' }, { text: 'The name of the Latin script letter D/d.', wordClass: 'verb' }, { text: 'to run', wordClass: 'verb' }];
       expect(ofClass('verb', options, 'to hear')).toEqual(['to run']);
+    });
+
+    it('never offers a definition that lists one of the answer\'s meanings, or of the word\'s other senses (Ane, 10 Dec: deslizar)', () => {
+      expect(meaningsIn('to slip (to give discreetly)')).toEqual(['to slip', 'to give discreetly']);
+      expect(sharesMeaning('to slip (to give discreetly)', 'to pass, to hand, to slip')).toBe(true);
+      expect(sharesMeaning('to slip (to give discreetly)', 'to go up or come up')).toBe(false);
+      expect(sharesMeaning('a large house', 'a large dog; a hound')).toBe(false);
+      const options = [{ text: 'to pass, to hand, to slip', wordClass: 'verb' }, { text: 'to go up or come up', wordClass: 'verb' }, { text: 'to glide; to skate', wordClass: 'verb' }, { text: 'to eat', wordClass: 'verb' }];
+      expect(ofClass('verb', options, 'to slip (to give discreetly)')).toEqual(['to go up or come up', 'to glide; to skate', 'to eat']);
+      // The word's other senses count too: deslizar is also "to glide".
+      expect(ofClass('verb', options, ['to slip (to give discreetly)', 'to slide, glide'])).toEqual(['to go up or come up', 'to eat']);
     });
 
     it('names a class the same way whatever the dictionary calls it', () => {

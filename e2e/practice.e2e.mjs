@@ -163,8 +163,12 @@ export async function warmUpOnADesktop(ctx) {
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   await shot(page, 'desktop-02-card');
+  // The card's keys are listened for once it is in place: under load it can come a moment after the session's dots.
+  await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { message: 'the card in place' });
+  await page.settled({ atLeast: 100 });
   const first = (await cardState(page)).buttons.at(-1);
   await page.key(' ');
+  await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the answer shown' });
   await page.key('2');
   await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelectorAll('.practice-dots .done').length === 1, { message: 'the next card' });
   const second = (await cardState(page)).buttons.at(-1);
