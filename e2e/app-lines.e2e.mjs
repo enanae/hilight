@@ -121,3 +121,41 @@ export async function justifiedChineseDoesNotSpreadTheAppLine(ctx) {
   assert.ok(line.english, "the app's line is in English");
   assert.ok(line.stopFromLineEnd < 1, `its full stop ends its line (${line.stopFromLineEnd.toFixed(1)} px)`);
 }
+
+/**
+ * A book whose language field names no language (the tool that made it wrote "undefined") and that starts with a
+ * dedication: the line says where it opened and that the book did not say its language, never "The book said
+ * undefined." (found 10 Dec).
+ */
+export async function aBookWithNoLanguageNeverSaysUndefined(ctx) {
+  const { epub, paragraphs, SPANISH_CHAPTER_ONE } = await import('./fixtures/books.mjs');
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const file = join(mkdtempSync(join(tmpdir(), 'no-language-')), 'sin-idioma.epub');
+  writeFileSync(
+    file,
+    epub({
+      id: 'e2e-no-language',
+      title: 'Un libro sin idioma',
+      author: 'Prueba E2E',
+      lang: 'undefined',
+      sections: [
+        { file: 'd.xhtml', title: 'Dedicatoria', body: '<p>Para mi hermana, que me enseñó a leer.</p>' },
+        { file: 'c1.xhtml', title: 'Capítulo uno', body: `<h2 id="cap1">Capítulo uno</h2>\n${paragraphs(SPANISH_CHAPTER_ONE)}` },
+      ],
+      toc: [
+        { label: 'Dedicatoria', href: 'd.xhtml' },
+        { label: 'Capítulo uno', href: 'c1.xhtml' },
+      ],
+    }),
+  );
+  const page = await ctx.newPage({ width: 390, height: 844, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(file);
+  const line = await page.waitFor(openedLine, { message: 'the line "Opened …" in the book' });
+  if (process.env.APP_LINES_SHOT) await page.screenshot(process.env.APP_LINES_SHOT.replace(/\.png$/, '-no-language.png'), { clip: { x: 0, y: 0, width: 390, height: 360 } });
+  assert.doesNotMatch(line.text, /undefined|null/i, `no missing value in the line (${line.text})`);
+  assert.match(line.text, /The book did not say its language\.$/, `the line says the book named no language (${line.text})`);
+  await page.close();
+}

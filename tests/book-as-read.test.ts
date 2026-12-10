@@ -24,6 +24,14 @@ describe('the slip after a first opening', () => {
     expect(assumedSlip(read({ start: { ...START, label: null, skippedChars: [200] } }), 1500)).toEqual({ message: 'Opened where the story starts.', detail: 'Skipped 1 page before it.' });
   });
 
+  it('never prints a label that names no language (a book whose field read "undefined")', () => {
+    for (const tag of ['undefined', 'xx', 'zzz', 'und']) {
+      const slip = assumedSlip(read({ source: 'words', tag, start: { ...START, label: null, skippedChars: [200] } }), 1500);
+      expect(slip?.detail).toBe('Skipped 1 page before it. The book did not say its language.');
+    }
+    expect(assumedSlip(read({ source: 'words', tag: 'gd' }), 1500)?.detail).toBe('The book said Scottish Gaelic.');
+  });
+
   it('counts the pages passed over in the reader’s pages, as Contents does: skippedPages(), each section at least one', () => {
     expect(assumedSlip(read({ start: START }), 600)?.detail).toBe('Skipped 27 pages before it.');
     expect(assumedSlip(read({ start: { ...START, skippedChars: [40, 40] } }), 600)?.detail).toBe('Skipped 2 pages before it.');
