@@ -4,7 +4,7 @@ import type { Book } from '../src/types';
 import { clipAround, clipAroundWord, isGoodExample } from '../src/text/examples';
 import { isListLike, splitSentences } from '../src/text/tokenizer';
 import { findOccurrences } from '../src/vocab/occurrences';
-import { firstExamples, readSection, wordsInSentencesWith } from '../src/vocab/book-scan';
+import { examplesBySection, readSection, wordsInSentencesWith } from '../src/vocab/book-scan';
 
 const GLOSSARY =
   'Dieu, God. différent,-e, different. difficile, hard, difficult. digérer, to digest. digue, f., dike. dimanche, m., Sunday. ' +
@@ -45,8 +45,8 @@ describe('a glossary or index, as list-like text', () => {
   });
 
   it('is not where a word\'s first example comes from, though the story comes after it', async () => {
-    const examples = await firstExamples(bookOf([[GLOSSARY], [STORY]]), 'fr');
-    expect(examples.get('ramassa')).toBe(STORY);
+    const examples = await examplesBySection(bookOf([[GLOSSARY], [STORY]]), 'fr');
+    expect(examples.get('ramassa')).toEqual([{ section: 1, sentence: STORY }]);
     expect(examples.has('dimanche')).toBe(false);
   });
 

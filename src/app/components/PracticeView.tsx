@@ -115,6 +115,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
   const lookups = useRef(new Map<string, LookupResult | null>());
+  // A warm-up's section: its cards' sentences may come from the pages it is for when the pages read have none (card-sentence.ts).
+  const warmUpTo = useRef<number | undefined>(undefined);
+  /** A card's sentence: from the pages read, or a warm-up's pages, never from further on (Ane, 10 Dec). */
+  const findSentence: FindSentence = (word, language, signal) => sentenceFor(word, language, signal, warmUpTo.current);
   /** Words whose picked definition waits for their card to move on (pickDefinition). */
   const heldPicks = useRef(new Set<string>());
   const pool = useRef<string[]>([]);
@@ -227,6 +231,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.clear();
     forgetChooseCards();
     setUndos([]);
+    warmUpTo.current = chosen === 'ahead' && ahead ? ahead.sectionIndex : undefined;
     // "All due" takes the items due, never those not practised yet (R22 lucia-1); a number takes that many.
     const due = chosen === 'any' ? dueCountOf(items) : items.length;
     const session = startSession(items, typeof size === 'number' ? sizeCount(size, items.length) : sizeCells(items.length, size, due).count);
@@ -246,6 +251,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     lookups.current.clear();
     forgetChooseCards();
     setUndos([]);
+    warmUpTo.current = kept.source === 'ahead' && ahead ? ahead.sectionIndex : undefined;
     setRun({
       session,
       source: kept.source as Source,
@@ -322,7 +328,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     if (known !== undefined) return known;
     chooseCards.current.set(word, 'looking');
     const signal = chooseSearch.current.signal;
-    const needs = { own: saved.map((s) => s.word), bookWords: bookWordsFor, findSentence: sentenceFor, entry: entry?.ok ? entry.entry : null, signal };
+    const needs = { own: saved.map((s) => s.word), bookWords: bookWordsFor, findSentence, entry: entry?.ok ? entry.entry : null, signal };
     void findChooseCard(word, lang, needs)
       .catch(() => null)
       .then((found) => {
@@ -353,7 +359,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
    * Recognise's right answer, Choose, Produce and the definitions shown (的 in its sentence is the particle).
    */
   async function fittedToCardSentence(word: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
-    const sentence = await Promise.resolve(sentenceFor(word, lang, chooseSearch.current.signal)).catch(() => null);
+    const sentence = await Promise.resolve(findSentence(word, lang, chooseSearch.current.signal)).catch(() => null);
     if (!sentence) return entry;
     const fitted = entryForSentence(entry, sentence, lang, (key) => standsFor(key, word, lang));
     // The card does not wait long for it: the translation goes on in the background, for this word's next card.
@@ -662,7 +668,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
         choices={shown.choices}
         right={shown.right}
         choose={shown.choose ?? null}
-        findSentence={sentenceFor}
+        findSentence={findSentence}
         languageName={languageName(lang)}
         labelled={withPhraseCards(current)}
         onAnswer={grade}

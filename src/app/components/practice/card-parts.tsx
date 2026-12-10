@@ -9,7 +9,8 @@ import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 
 /** Finds a card's example sentence, at once or later; null when there is none. */
-export type FindSentence = (word: string, lang: string, signal: AbortSignal) => string | null | Promise<string | null>;
+/** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
+export type FindSentence = (word: string, lang: string, signal: AbortSignal, warmUpTo?: number) => string | null | Promise<string | null>;
 
 /** The example sentence for the card's word, once found; null while looking, or when none is found. */
 export function useCardSentence(word: string, lang: string, find: FindSentence): string | null {

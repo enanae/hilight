@@ -343,14 +343,14 @@ export async function keyboardReachesTheChapterAndBookEnd(ctx) {
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup(), { message: 'with words on screen, Tab opened the first of them' });
   // Past the definition, the end's buttons in order, then the footline.
-  await tabTo('Sort the most used first');
+  await tabTo('Mark them Known');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'the definition closed on the way');
   const footline = await page.evaluate(() => {
     const b = document.querySelector('#btn-desk');
     return (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim();
   });
   const along = await tabTo(footline);
-  assert.deepEqual(along, ['Mark them Known', 'Hide your words and what’s next', 'Go on to El puente', footline]);
+  assert.deepEqual(along, ['Sort them now', 'Hide your words and what’s next', 'Go on to El puente', footline]);
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-desk', 'after the end, Tab goes on to the footline');
   // Shift+Tab goes back along the end.
   await page.evaluate(() => document.activeElement?.blur());

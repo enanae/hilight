@@ -259,13 +259,13 @@
   --dot-fill: var(--known);
   --dot-line: var(--known);
 }
-.practice-dot.missed {
-  --dot-fill: transparent;
-  --dot-line: var(--unknown-line, var(--unknown));
-}
-.practice-dot.again::before {
-  border-color: var(--unknown-line, var(--unknown));
-  border-style: dashed;
+/* Anything that means missed is one solid purple dot (Ane, 10 Dec: the dashed and hollow rings looked like glitches):
+   a card answered wrong, and a missed word that comes back later in the session. */
+.practice-dot.missed,
+.practice-dot.again {
+  --dot-part: 100%;
+  --dot-fill: var(--unknown);
+  --dot-line: var(--unknown);
 }
 
 /* A session's row: two runs either side of the card shown now. A run that is short of room shrinks its dots together,
@@ -284,16 +284,33 @@
   justify-content: flex-end;
   max-width: 33%;
 }
-/* A run that does not fit fades out at its far end (SessionDots marks it). */
-.practice-run.ahead[data-cut],
-.practice-dots[dir='rtl'] .practice-run.answered[data-cut] {
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 16px);
-  mask-image: linear-gradient(to left, transparent, #000 16px);
+/* A run with more cards than its room holds as dots becomes one bar, a segment per card in the dot's colour (SessionDots
+   marks it): green and purple for the answers, grey and purple for the cards to come. Every card stays in the row, and
+   its ends are rounded like a dot's, never cut off or faded (Ane, 10 Dec: the fade looked unfinished). */
+.practice-run[data-bar] {
+  flex: 1 1 0;
+  height: 8px;
+  border-radius: var(--radius-pill);
 }
-.practice-run.answered[data-cut],
-.practice-dots[dir='rtl'] .practice-run.ahead[data-cut] {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px);
-  mask-image: linear-gradient(to right, transparent, #000 16px);
+.practice-run.answered[data-bar] {
+  flex: 0 0 33%;
+}
+.practice-run[data-bar] > .practice-dot {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+}
+.practice-run[data-bar] > .practice-dot::before {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background: var(--dot-fill);
+}
+.practice-run.ahead[data-bar] > .practice-dot:not(.again)::before {
+  background: var(--border-control);
 }
 /* Each dot fills its slot less a gap: 1 px in the answered run, so it reads as one run of beads, 3 px between the
    cards to come. The dot's width follows the slot, and its height follows its width, so a shrunk dot stays round. */
@@ -319,27 +336,6 @@
   width: min(var(--dot-w), 100% - var(--dot-gap, 0px));
   height: auto;
   aspect-ratio: var(--dot-ratio, 1);
-}
-/* A missed word coming back: its ring drawn as six even dashes. A dashed border on a circle this small is drawn
-   unevenly (on an iPhone, half the ring could go missing beside the quarter filled in). A phrase's bar keeps the
-   dashed border, whose straight sides draw well. */
-.practice-run > .practice-dot.again:not(.phrase)::before,
-.practice-now > .practice-dot.again:not(.phrase)::before {
-  border-color: transparent;
-}
-.practice-run > .practice-dot.again:not(.phrase)::after,
-.practice-now > .practice-dot.again:not(.phrase)::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0;
-  width: min(var(--dot-w), 100% - var(--dot-gap, 0px));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-conic-gradient(var(--unknown-line, var(--unknown)) 0 30deg, transparent 0 60deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
-  transform: translateY(-50%);
 }
 /* The card shown now: its circle, larger and in ink, and its step's name, in a pill outlined in ink. */
 .practice-now {
@@ -490,6 +486,15 @@
   text-decoration: line-through;
   text-decoration-color: var(--unknown-line, var(--unknown));
   text-decoration-thickness: 2px;
+}
+/* Recognise: a definition is shown whole (Ane, 10 Dec); only one longer than three lines is shortened, so the three
+   choices stay in the band. */
+.practice-choices:not(.practice-choice-words) .practice-choice-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 /* Choose: the three words in the language being learned, in the book's typeface (CH2). */
 .practice-choice.book-lang {
@@ -1010,7 +1015,8 @@
   font-size: var(--text-base);
 }
 
-/* "Move all 3 up a level" (R21 D): a small soft button under the words offered a new level, its arrow before the words. */
+/* "Move all 3 up a level" (R21 D): a small soft button above the words offered a new level (Ane, 10 Dec), its arrow
+   before the words. */
 .practice-end > .practice-move-all {
   align-self: flex-start;
   gap: var(--space-2);
@@ -1039,6 +1045,10 @@
 }
 .practice-meaning-row > :first-child {
   min-width: 0;
+}
+/* Not offered yet, its room kept (DefinitionCheckButton's later). */
+.practice-check-button.practice-check-later {
+  visibility: hidden;
 }
 .practice-check-button {
   display: inline-grid;
