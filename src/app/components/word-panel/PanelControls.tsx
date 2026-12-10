@@ -1,47 +1,31 @@
 /**
  * The word panel's bottom band (story R5), the same height and place for every
- * word: from the bottom up, the arrows with Close between them, the level
- * buttons, and the four tabs. A name or a grammar word has no level: its
- * level row keeps its room, empty, so that nothing under the thumb moves.
+ * word: from the bottom up, the arrows with Close between them and the level
+ * buttons. A name or a grammar word has no level: its level row keeps its room,
+ * empty, so that nothing under the thumb moves.
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
-import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
+import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
 import { levelHere } from '../../context-word';
 import { markWith, moveAfterMark, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
-import { TAB_ICONS, TabFace, tabKeyTarget } from '../PlaceTabs';
 import { reader } from '../../actions';
 import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
 import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
 
-/** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
-const WORD_TABS = ['Define', 'Forms', 'Note', 'Fix'] as const;
-const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
-
-/**
- * Whether a word's panel has a Forms tab: not in Chinese, whose words do not change form (vertical round, 8 Dec:
- * readers of Chinese had no use for it).
- */
-export function hasForms(lang: string): boolean {
-  return !/^zh\b/.test(lang);
-}
-
-/** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
-export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, firstTab, low = false, page = null, onBackToBook, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; firstTab: string; low?: boolean; page?: PageTabs | null; onBackToBook?: (() => void) | undefined; step?: PanelStep | null | undefined }) {
+/** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
+export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = levelHere(language.value, word);
-  const pageTabs = page ? pageTabsOf(page, firstTab, hasForms(language.value)) : null;
   return (
     <PanelBand
-      tabs={low ? null : pageTabs ? pageTabs.map(([, name]) => name) : hasForms(language.value) ? [firstTab, ...WORD_TABS] : [firstTab, ...WORD_TABS.filter((name) => name !== 'Forms')]}
-      slots={pageTabs ? pageTabs.map(([slot]) => slot) : hasForms(language.value) ? undefined : SLOTS.filter((slot) => slot !== 'forms')}
       level={level}
       marks={marks}
       noLevel={noLevel}
@@ -52,7 +36,6 @@ export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = nu
       // Unknown it changes nothing, so it moves on as every other level does: the level a word has, pressed again, keeps
       // it and goes to the next word (ergonomics round, 9 Dec: the level row is where the thumb already is).
       onChoose={(chosen) => markWith(chosen, moveAfterMark.value && (chosen !== UNKNOWN || level === UNKNOWN), 'button')}
-      onBackToBook={onBackToBook}
       step={step}
     />
   );
@@ -65,32 +48,14 @@ export interface PanelStep {
   onBack(): void;
 }
 
-/** Which tabs the Vocabulary word page that grew from the low word panel has besides its own (WP7). */
-export interface PageTabs {
-  family: boolean;
-  history: boolean;
-}
-
-/**
- * The tabs of the page that grew from the low word panel (WP7): Context, Define and Forms (Forms not in Chinese), what
- * a reader uses while reading (word panel tabs round, 9 Dec: of 17 readers, 17 wanted Context and Define as tabs, 13
- * Forms, 6 Family, 3 Note, 2 History). Fix and Note are not tabs there: the low panel's Fix button and Context's "Add a
- * note" open them, and a word's parts open its family (FamilyPointer); History is on the word's Vocabulary page.
- */
-function pageTabsOf(_page: PageTabs, firstTab: string, forms: boolean): [WordTab, string][] {
-  return [['here', firstTab], ['meanings', 'Define'], ...(forms ? [['forms', 'Forms'] as [WordTab, string]] : [])];
-}
-
 /** A word's Ignore, beside its levels (R18 Q7): the I key does the same. */
 const WORD_IGNORE: BandIgnore = { onIgnore: toggleName };
 
 /**
- * The bottom band of a word's or a phrase's panel (stories R5 and R12): the four tabs, the level buttons (none
- * pressed for a phrase not saved yet), and ‹ Close ›. `before` stands above the tabs (a phrase's tip).
+ * The bottom band of a word's or a phrase's panel (stories R5 and R12): the level buttons (none pressed for a phrase
+ * not saved yet), and ‹ Close ›.
  */
 export function PanelBand(props: {
-  /** Null for none (the low sheet). */
-  tabs: readonly string[] | null;
   level: Level | null;
   marks: boolean;
   /** Said in the level row's place when the word takes no level (a name, a grammar word). */
@@ -99,29 +64,18 @@ export function PanelBand(props: {
   onStopIgnoring?: (() => void) | null;
   label: string;
   onChoose(level: Level): void;
-  before?: ComponentChildren;
   ignore?: BandIgnore;
-  /** The slot of each tab, where it is not the usual order (a Chinese word has no Forms). */
-  slots?: readonly WordTab[] | undefined;
-  /** On the page a phone's low word panel grew into (WP7): Back to the book in Close's place. */
-  onBackToBook?: (() => void) | undefined;
-  /**
-   * A step of its own (Fix opened from the low word panel): no tabs and no levels, which belong to the word's page,
-   * and "‹ Back" with Close in the last row (Ane, 10 Dec).
-   */
+  /** A step of its own (Fix): no levels, and "‹ Back" with Close in the last row (Ane, 10 Dec). */
   step?: PanelStep | null | undefined;
 }) {
-  const { level, marks, noLevel, onStopIgnoring, label, onChoose, before, ignore, slots, onBackToBook, step } = props;
+  const { level, marks, noLevel, onStopIgnoring, label, onChoose, ignore, step } = props;
   const stepping = step !== null && step !== undefined;
-  const tabs = stepping ? null : props.tabs;
   // On a phone's sheet Ignore stands beside Next word, in the place the row keeps free across from ‹ (Ane, 9 Dec): the
   // level row then holds the levels only. Not one step in (Fix), whose row has no room for it, nor in vertical text,
   // whose step buttons name their words.
   const ignoreBeside = ignore !== undefined && asSheet() && !panelStepBack.value && !stepping && reader.vertical?.value !== true;
   return (
-    <div class={tabs || stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
-      {before}
-      {tabs && <PanelTabs names={tabs} slots={slots} />}
+    <div class={stepping ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       <div class="word-panel-band">
         {!stepping && (
           <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'}>
@@ -143,55 +97,10 @@ export function PanelBand(props: {
         )}
         {/* The level row names the chosen level on its own line (LevelBand), which took the place of the key line
             (Unknown: new · Learning: practising · ...) when the row became colour samples (Ane, 6 Dec, Row 3). */}
-        <PanelNav onBackToBook={onBackToBook} ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} step={step} />
+        <PanelNav ignore={ignoreBeside ? { ...ignore, disabled: !marks } : undefined} step={step} />
       </div>
     </div>
   );
-}
-
-/**
- * The tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen). A
- * phrase has no Fix slot: with Fix picked, its Here is shown and pressed.
- * Real tabs (story CS22): one Tab stop, the arrow keys move between them, Home and End go to the ends.
- */
-function PanelTabs({ names, slots: given }: { names: readonly string[]; slots?: readonly WordTab[] | undefined }) {
-  const slots = given ?? SLOTS.slice(0, names.length);
-  // Fix opened from the low word panel's row is not a tab of the page (WP7): then no tab is pressed.
-  // Fix, a note or a family opened from the page, which has no tab for them: then no tab is pressed.
-  const current = slots.includes(wordTab.value) ? wordTab.value : ['fix', 'note', 'family'].includes(wordTab.value) ? null : 'here';
-  const onKeyDown = (event: KeyboardEvent) => {
-    // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).
-    if (current === 'note' && ((event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter') && focusNoteField(event.currentTarget as HTMLElement)) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    const at = current === null ? 0 : slots.indexOf(current);
-    const next = tabKeyTarget(event.key, at, slots.length);
-    if (next === null) return;
-    // The panel's own keys (arrows step through words) do not see it.
-    event.preventDefault();
-    event.stopPropagation();
-    wordTab.value = slots[next] ?? current ?? 'here';
-    const list = event.currentTarget as HTMLElement;
-    list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
-  };
-  return (
-    <div class="place-tabs word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
-      {slots.map((slot, i) => (
-        <button key={slot} type="button" role="tab" class="place-tab" aria-selected={slot === current} tabIndex={slot === (current ?? slots[0]) ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
-          <TabFace icon={TAB_ICONS[names[i] ?? ''] ?? 'tab-context'} label={names[i] ?? ''} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Focus the note box of the panel the tabs are in; false when it has none. */
-function focusNoteField(tabs: HTMLElement): boolean {
-  const field = tabs.closest('.hl-popup')?.querySelector<HTMLTextAreaElement>('.note-tab-field');
-  field?.focus({ preventScroll: true });
-  return field !== null && field !== undefined;
 }
 
 /**
@@ -199,7 +108,7 @@ function focusNoteField(tabs: HTMLElement): boolean {
  * Next word in one row, Close under them; ergonomics round, 9 Dec). In vertical text the next
  * word is down the column (story VR3): "˄ 朝 | Close | 毎日 ˅", each button naming the word it goes to.
  */
-export function PanelNav({ onBackToBook, ignore, step: own }: { onBackToBook?: (() => void) | undefined; ignore?: (BandIgnore & { disabled: boolean }) | undefined; step?: PanelStep | null | undefined } = {}) {
+export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disabled: boolean }) | undefined; step?: PanelStep | null | undefined } = {}) {
   const vertical = reader.vertical?.value === true;
   // A Fix tool's step, inside the panel's own step (Fix from the low panel): the tool's way back comes first.
   const step = panelStepBack.value ?? own ?? null;
@@ -236,14 +145,7 @@ export function PanelNav({ onBackToBook, ignore, step: own }: { onBackToBook?: (
     </button>
   );
   const next = <NextWordButton onNext={() => stepWord(1)} keys={keys} rtl={rtl} reaches={vertical ? <StepWord dir={1} /> : undefined} />;
-  // The page a low word panel grew into (WP7, WP9) has Back to the book in Close's place: it shrinks back to the low
-  // panel on the same word, and the thumb finds it without moving. Since the ergonomics round (9 Dec) the page keeps
-  // ‹ and Next word above it too, so that the levels and that bottom button stand where they do in the low panel.
-  const close = onBackToBook ? (
-    <button type="button" class="panel-nav-close panel-nav-to-book" onClick={onBackToBook}>
-      Back to the book
-    </button>
-  ) : (
+  const close = (
     <button type="button" class="panel-nav-close" onClick={closePopup}>
       Close
     </button>

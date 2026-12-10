@@ -8,6 +8,7 @@ import type { Definition, DictionaryEntry, Level } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
+import { hintText, type FormHintParts } from '../word-panel/FormCard';
 
 /** Finds a card's example sentence, at once or later; null when there is none. */
 /** A card's sentence for the word; `warmUpTo`, for a warm-up: the section of the pages it is for (card-sentence.ts). */
@@ -69,16 +70,28 @@ export function MissingSentenceLine({ word, lang, level, blank }: { word: string
  * tap and hold as there (design rule 8); or blanked out while it is the answer. `printed`: the one form that is the
  * answer, as printed (Choose), in place of every form of the word. `hint`: the form the gap asks for, shown in it.
  */
-export function CardSentence({ text, word, lang, level, blank, printed, hint }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string; hint?: string | undefined }) {
+export function CardSentence({ text, word, lang, level, blank, printed, hint }: { text: string; word: string; lang: string; level: Level; blank: boolean; printed?: string; hint?: FormHintParts | undefined }) {
   const isAnswer = (token: ReturnType<typeof tokenize>[number]) => token.isWord && (printed !== undefined ? token.text === printed : standsFor(wordKey(token, lang), word, lang));
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {tokenize(text, lang).map((token, i) =>
         isAnswer(token) ? (
           blank ? (
-            // The gap says which form it asks for, as a worksheet does (Produce, Ane 10 Dec): "nosotros · present".
-            <span key={i} class={'practice-blank' + (hint ? ' practice-blank-hinted' : '')} aria-label={hint ? `missing word, ${hint}` : 'missing word'}>
-              {hint ? <span class="practice-blank-hint" aria-hidden="true">{hint}</span> : '___'}
+            // The gap says which form it asks for, as a worksheet does (Produce, Ane 10 Dec): the persons as chips, so
+            // that "yo" "él" reads as either of them, then the tense in words (tense-hint round, 10 Dec).
+            <span key={i} class={'practice-blank' + (hint ? ' practice-blank-hinted' : '')} aria-label={hint ? `missing word, ${hintText(hint)}` : 'missing word'}>
+              {hint ? (
+                <span class="practice-blank-hint" aria-hidden="true">
+                  {hint.persons.map((person) => (
+                    <span key={person} class="practice-person">
+                      {person}
+                    </span>
+                  ))}
+                  {hint.text && <span class="practice-blank-form">{hint.text}</span>}
+                </span>
+              ) : (
+                '___'
+              )}
             </span>
           ) : (
             <mark key={i} class="practice-mark">

@@ -51,8 +51,6 @@ async function define(page, text) {
   await page.longPress(again.x, again.y);
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading') && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: `the definition of ${text}`, timeout: 10_000 });
   await page.settled({ atLeast: 300 });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 async function openSettings(page, at = 'contents', tab = null) {
@@ -121,14 +119,8 @@ export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
   assert.deepEqual(before, { live: 'polite', text: '' });
   // A popup button.
   await define(page, 'casa');
-  const headingLevel = () => page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-word .level-mark')?.dataset.level);
-  const headingBefore = await headingLevel();
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__region.textContent.trim() === 'casa: Learning', { message: 'said casa: Learning' });
-  // The heading wears the new level at once, as the page does.
-  const bandLevel = await page.evaluate(() => document.querySelector('.hl-popup .level-band [aria-pressed="true"] .level-mark')?.dataset.level);
-  assert.notEqual(await headingLevel(), headingBefore, 'the heading changed level');
-  assert.equal(await headingLevel(), bandLevel, 'the heading wears the level just set');
   // A key, a moment later (two things said within 100 ms are said together).
   await page.settled({ atLeast: 200 });
   await page.key('3');
@@ -216,9 +208,9 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   const page = await withBook(ctx);
   await define(page, 'casa');
   await openNote(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
-    const field = document.querySelector('.hl-popup .note-tab-field');
+    const field = document.querySelector('#vocab-panel .note-tab-field');
     field.value = 'Feminine. Also "home", where one lives; compare hogar for the warmer word, and casero.';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
@@ -227,18 +219,15 @@ export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   await page.settled({ atLeast: 400 });
   await define(page, 'casa');
   await openNote(page);
-  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
   await page.settled({ atLeast: 300 });
   const seen = await page.evaluate(() => {
-    const body = window.__e2e.popup().querySelector('.hl-popup-body');
-    const field = body.querySelector('.note-tab-field');
-    const b = body.getBoundingClientRect(); const f = field.getBoundingClientRect();
-    return { scrollTop: body.scrollTop, fieldInView: f.top >= b.top - 0.5 && f.bottom <= b.bottom + 0.5, fieldScrolls: field.scrollHeight > field.clientHeight + 1, top: window.__e2e.popup().getBoundingClientRect().top, word: window.__e2e.words('casa')[0].getBoundingClientRect().bottom };
+    const field = document.querySelector('#vocab-panel .note-tab-field');
+    const f = field.getBoundingClientRect();
+    return { fieldInView: f.top >= 0 && f.bottom <= innerHeight, fieldScrolls: field.scrollHeight > field.clientHeight + 1 };
   });
-  assert.equal(seen.scrollTop, 0);
+  // The note sits at the top of the word page's Define tab (10 Dec): its whole text in view, without scrolling.
   assert.ok(seen.fieldInView && !seen.fieldScrolls, `the note's text is in view without scrolling (${JSON.stringify(seen)})`);
-  // The Vocabulary word page stops under the word's line (WP8), however tall that makes it.
-  assert.ok(seen.top >= seen.word, `the page stops under casa (${seen.top} under ${seen.word})`);
   await page.close();
 }
 

@@ -5,7 +5,6 @@
  * Undo, or the chapter's edge ("End of chapter II"), beside the grab handle.
  * The row is 40 px tall whatever it says, so the panel never changes height.
  */
-import { Icon } from '../Icon';
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
 import { MessageLine } from '../MessageLine';
@@ -136,9 +135,8 @@ function OfferMessage() {
   );
 }
 
-/** `onOpenVocabulary`: a computer's word card (WP12) ends its head with Open in Vocabulary, as the low word panel's line does. */
-/* The head names no level: the level row's chosen button already shows it (Ane, 10 Dec, the Fix screen). */
-export function PanelHead({ heading, say, lang, wordClass, onOpenVocabulary }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; onOpenVocabulary?: (() => void) | undefined }) {
+/** The Fix step's head: the word, Listen and its word class. It names no level: the level row shows it (Ane, 10 Dec). */
+export function PanelHead({ heading, say, lang, wordClass }: { heading: ComponentChildren; say: string; lang: string; wordClass: string }) {
   return (
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
@@ -148,11 +146,6 @@ export function PanelHead({ heading, say, lang, wordClass, onOpenVocabulary }: {
         </button>
       )}
       {wordClass && <span class="word-panel-class">{wordClass}</span>}
-      {onOpenVocabulary && (
-        <button type="button" class="panel-button word-panel-open" aria-label="Open in Vocabulary" title="Open in Vocabulary" onClick={onOpenVocabulary}>
-          <Icon name="vocabulary" />
-        </button>
-      )}
     </div>
   );
 }

@@ -37,6 +37,12 @@ export interface PracticeRecord {
    * Drawn as dots on its word page, and how "Words you often miss" finds it. Absent in records kept before.
    */
   answers?: string;
+  /**
+   * Produce's last answers per form of the word asked for ("hablaba": "rm"), at most four each, and the form asked
+   * last (form-rotation.ts). Absent before a Produce card asked for a form.
+   */
+  forms?: Record<string, string>;
+  lastForm?: string;
 }
 
 /** How many of a word's last answers its record keeps. */
@@ -63,7 +69,10 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.step === undefined || isStep(r.step)) &&
     (r.level === undefined || Number.isInteger(r.level)) &&
     (r.passes === undefined || (Number.isInteger(r.passes) && (r.passes as number) > 0)) &&
-    (r.answers === undefined || (typeof r.answers === 'string' && /^[rm]{1,8}$/u.test(r.answers)))
+    (r.answers === undefined || (typeof r.answers === 'string' && /^[rm]{1,8}$/u.test(r.answers))) &&
+    (r.forms === undefined ||
+      (typeof r.forms === 'object' && r.forms !== null && !Array.isArray(r.forms) && Object.values(r.forms).every((a) => typeof a === 'string' && /^[rm]{1,4}$/u.test(a)))) &&
+    (r.lastForm === undefined || typeof r.lastForm === 'string')
   );
 }
 
@@ -88,7 +97,9 @@ export function isEarly(record: PracticeRecord | undefined, now: number): boolea
 export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
   const answers = `${record?.answers ?? ''}${correct ? 'r' : 'm'}`.slice(-HISTORY_LENGTH);
   if (correct && isEarly(record, now)) return { ...record!, step: next, level, answers };
-  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers };
+  // Produce's forms (form-rotation.ts) outlast a miss, which starts the rest of the record afresh.
+  const forms = record?.forms ? { forms: record.forms, ...(record.lastForm !== undefined && { lastForm: record.lastForm }) } : {};
+  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level, answers, ...forms };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
 }
 

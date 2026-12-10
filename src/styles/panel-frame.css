@@ -395,9 +395,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.hl-popup-noting > .hl-popup-controls {
-  padding-top: var(--space-4);
-}
 
 /* The column's left edge, which a drag moves (PanelResizer.tsx): over the border, as Vocabulary's. */
 .modal.frame-column {

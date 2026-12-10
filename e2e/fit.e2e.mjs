@@ -103,25 +103,16 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => document.querySelector('.hl-popup'), { message: 'the word panel', timeout: 8000 });
   await look('the word panel');
-  const phone = size.mobile !== false;
-  if (phone) {
-    await page.wholeSheet();
-    // The full panel's tabs since the word panel tabs round (9 Dec), then the note Context opens.
-    for (const tab of ['Context', 'Define', 'Forms']) {
-      await page.clickButton(tab, { within: '.hl-popup' });
-      await look(`the word page, ${tab}`);
-    }
-    await page.clickButton('Context', { within: '.hl-popup' });
-    await page.clickButton('Add a note', { within: '.hl-popup', reveal: true });
-    await look('the word page, its note');
-    await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  } else {
-    for (const tab of ['Context', 'Define', 'Forms', 'Note']) {
-      await page.clickButton(tab, { within: '.hl-popup' });
-      await look(`the word card, ${tab}`);
-    }
-    await page.key('2');
-  }
+  // The low panel is the only word panel (Ane, 10 Dec), on a phone and a laptop: its one step is Fix, and Fix's
+  // Definition list.
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await look('the Fix step');
+  await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+  await look('the Fix step, Definition');
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await page.clickButton('Back to the word', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'back to the low panel' });
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.settled({ atLeast: 300 });
   await look('the panel after a level');
   await closeAll(page);

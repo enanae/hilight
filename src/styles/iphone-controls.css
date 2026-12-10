@@ -69,8 +69,7 @@ textarea {
   .btn-secondary,
   .btn-danger,
   .vb-show-more,
-  .icon-btn,
-  .hl-popup-close {
+  .icon-btn {
     border-radius: var(--radius-pill);
   }
 }

@@ -49,9 +49,8 @@ export async function updateWhileAWordPanelIsOpen(ctx) {
   const page = await openApp(ctx, PHONE);
   await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'worker controls the page' });
   await define(page, 'casa');
-  await page.wholeSheet();
   await openNote(page);
-  const f = await page.waitFor(() => { const el = window.__e2e.popup()?.querySelector('.note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
+  const f = await page.waitFor(() => { const el = document.querySelector('#vocab-panel .note-tab-field'); return el && window.__e2e.rect(el); }, { message: 'note field' });
   await page.click(f.x, f.y);
   await page.session.send('Input.insertText', { text: 'nota antes de actualizar' });
   const worker = join(ctx.buildDir, 'sw.js');
@@ -82,8 +81,7 @@ export async function updateWhileAWordPanelIsOpen(ctx) {
     await page.waitFor(() => document.readyState === 'complete' && window.__e2e?.words().length > 0 && !window.__e2e.busy(), { timeout: 20_000, message: 'reloaded' });
     await sleep(800);
     await define(page, 'casa');
-    await page.wholeSheet();
     await openNote(page);
-    log('note after update', JSON.stringify(await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field')?.value ?? null).catch(() => null)));
+    log('note after update', JSON.stringify(await page.waitFor(() => document.querySelector('#vocab-panel .note-tab-field')?.value ?? null).catch(() => null)));
   }
 }

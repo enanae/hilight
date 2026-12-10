@@ -31,7 +31,7 @@ let holding = false;
 /** What identifies the popup on screen: the word's box, or the phrase's; null when none is open. */
 function surface(): object | null {
   const p = phrase.value;
-  return definition.value?.anchor ?? (p && !p.viewing ? p.anchorRect : null);
+  return definition.value?.anchor ?? p?.anchorRect ?? null;
 }
 
 /** Offer an undo in the popup open now; `quiet`: not said again (see PopupUndo). */

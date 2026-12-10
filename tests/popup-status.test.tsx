@@ -106,33 +106,28 @@ describe("the sheet's handle", () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 
-  it('is not on a word\'s low sheet, whose line opens the page it grows into; the page has it, with the arrow keys (WP7)', () => {
+  it("is not there: a word's sheet stays low, a tap on its line keeps it low, and Fix is a step of its own (Ane, 10 Dec)", () => {
     const popup = open();
-    // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1), with no handle (Ane, 10 Dec).
+    // A word's sheet on a phone opens low, as tall as its line and its band (story LP1), with no handle.
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
-    expect(within(popup).queryByRole('button', { name: 'Expand definition' })).toBeNull();
+    expect(popup.querySelector('.hl-popup-handle')).toBeNull();
     expect(popup.style.height).toBe('');
-
+    // The tall panel with tabs is gone: a tap on the line opens nothing.
     act(() => void fireEvent.click(popup.querySelector('.word-panel-low-word')!));
-    expect(popup.querySelector('.word-panel-low')).toBeNull();
-    // The page stops 8 px under the word's line: the test's word ends 120 px down a 768 px window.
-    const page = popup.style.height;
-    expect(page).toBe('640px');
-    const handle = within(popup).getByRole('button', { name: 'Expand definition' });
-    expect(handle.getAttribute('aria-expanded')).toBe('true');
-
-    act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
-    act(() => void fireEvent.click(popup.querySelector('.word-panel-low-word')!));
-    expect(popup.style.height).toBe(page);
-    // Back to the book shrinks it back to the low panel on the same word.
-    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Back to the book' })));
+    expect(within(popup).queryByRole('tab')).toBeNull();
+    // Fix opens its own step, with Back to the word and no levels.
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Fix' })));
+    expect(popup.querySelector('.word-panel-low')).toBeNull();
+    expect(popup.classList.contains('word-panel-fix-step')).toBe(true);
+    expect(popup.querySelector('.word-panel-levels')).toBeNull();
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'Back to the word' })));
     expect(popup.querySelector('.word-panel-low')).not.toBeNull();
     // Escape still closes it.
     expect(definition.value).not.toBeNull();
     act(() => void fireEvent.keyDown(popup, { key: 'Escape' }));
     expect(definition.value).toBeNull();
-  });
+  });;
 
   it('is not on the card of a wider screen', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });

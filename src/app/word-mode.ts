@@ -29,7 +29,7 @@ import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import { definition, language, showNotice, showUndo } from './state';
-import { keepSheetSizeOnce, wordTab } from './panel-state';
+import { wordTab } from './panel-state';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -236,10 +236,9 @@ export function stepLine(dir: 1 | -1): void {
   step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value));
 }
 
-/** Open the stop a step reached: the sheet keeps the height the reader gave it (keepSheetSizeOnce). */
+/** Open the stop a step reached. */
 function stepTo(span: HTMLElement, onScreen: boolean): void {
   movedBy('step');
-  keepSheetSizeOnce.next = true;
   open(span, onScreen);
 }
 
@@ -419,7 +418,6 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   if (found) {
     rememberStep(span, found.span);
     nextOpenMovesOn();
-    keepSheetSizeOnce.next = true;
     open(found.span, found.onScreen);
   }
   // The last word of the chapter was a name: the chapter is over.
@@ -525,7 +523,6 @@ export function joinPhrase(): void {
       joinWords(language.value, shown.text);
       reader.finishMarking();
       const span = place ? spanAt(place) : null;
-      keepSheetSizeOnce.next = span !== null;
       if (span) open(span, isOnScreen(span));
     },
     (undo) => async () => keepWordAfter(() => void undo()),

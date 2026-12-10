@@ -24,8 +24,7 @@ export function handleEnds(): { first: HTMLElement; last: HTMLElement } | null {
     const last = open.words.at(-1);
     return !open.saved && first && last && open.words.length >= 2 && first.isConnected ? { first, last } : null;
   }
-  // A word opened from a phrase's sheet belongs to that phrase: it has the way back, not handles.
-  if (!definition.value || phrase.value?.viewing) return null;
+  if (!definition.value) return null;
   const word = pressedWordSpan();
   return word ? { first: word, last: word } : null;
 }

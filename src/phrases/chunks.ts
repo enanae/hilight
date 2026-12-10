@@ -23,10 +23,11 @@
  * - a partial match: a phrase's content words (not grammar words), all of
  *   them up to three and all but one from four (enoughOf), with its
  *   dictionary forms, in its order, with only grammar words
- *   between them (at most MAX_GAP in a row), is drawn more weakly, as
- *   <span class="hl-partial">, around the words, which keep their own marks.
- *   None when every word matched is among the commonest words, nor for a
- *   pair the reader said is "Not the same". A chunk always wins over it.
+ *   between them (at most MAX_GAP in a row), is found (findMarks) but not
+ *   drawn in the book, which has no room to ask whether it is the phrase
+ *   (Ane, 10 Dec). None when every word matched is among the commonest
+ *   words, nor for a pair the reader said is "Not the same". A chunk always
+ *   wins over it.
  */
 import type { SavedPhrase } from './db';
 import { expressionOf } from './aside';
@@ -182,8 +183,10 @@ function matchFrom(pattern: PhrasePattern, start: number, words: readonly string
  * order: no two overlap (see the file's comment for which one wins).
  * `grammar`: which of the words are grammar words (none when absent).
  */
-export function findChunks(words: readonly string[], patterns: ChunkPatterns, grammar?: readonly boolean[]): ChunkMatch[] {
-  return findMarks(words, patterns, grammar).chunks;
+export function findChunks(words: readonly string[], patterns: ChunkPatterns, grammarGiven?: readonly boolean[], formsGiven?: readonly string[]): ChunkMatch[] {
+  const forms = formsGiven ?? words.map((word) => patterns.formOf(word));
+  const grammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, forms[i]!));
+  return chunksAmong(words, forms, grammar, patterns).chunks;
 }
 
 /** The chunks and the partial matches of one block's words; a partial match never overlaps a chunk. */
@@ -195,6 +198,12 @@ export function findMarks(
 ): { chunks: ChunkMatch[]; partials: PartialMatch[] } {
   const forms = formsGiven ?? words.map((word) => patterns.formOf(word));
   const grammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, forms[i]!));
+  const { chunks, taken } = chunksAmong(words, forms, grammar, patterns);
+  return { chunks, partials: patterns.partial.size > 0 ? findPartials(forms, grammar, taken, patterns) : [] };
+}
+
+/** The chunks among a block's words, and which words they take. */
+function chunksAmong(words: readonly string[], forms: readonly string[], grammar: readonly boolean[], patterns: ChunkPatterns): { chunks: ChunkMatch[]; taken: Uint8Array } {
   const found: (ChunkMatch & { exact: boolean })[] = [];
   for (let start = 0; start < forms.length; start++) {
     const candidates = patterns.byFirst.get(forms[start]!);
@@ -220,7 +229,7 @@ export function findMarks(
     }
     chunks.sort((a, b) => a.start - b.start);
   }
-  return { chunks, partials: patterns.partial.size > 0 ? findPartials(forms, grammar, taken, patterns) : [] };
+  return { chunks, taken };
 }
 
 /** Partial matches among words not taken by a chunk (see the file's comment). */
@@ -349,11 +358,10 @@ export function wrapChunk(first: HTMLElement, last: HTMLElement, pattern: Phrase
   return wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id });
 }
 
-export const PARTIAL_CLASS = 'hl-partial';
-/** Every element drawn for saved phrases: chunks and partial matches. */
-export const DRAWN_SELECTOR = `.${CHUNK_CLASS}, .${PARTIAL_CLASS}`;
+/** Every element drawn for saved phrases. */
+export const DRAWN_SELECTOR = `.${CHUNK_CLASS}`;
 
-/** Remove every chunk and partial match under root, keeping what they held. */
+/** Remove every chunk under root, keeping what they held. */
 export function unwrapChunks(root: ParentNode): void {
   const chunks = [...root.querySelectorAll<HTMLElement>(DRAWN_SELECTOR)];
   const parents = new Set<Node>();
@@ -367,8 +375,10 @@ export function unwrapChunks(root: ParentNode): void {
 
 /**
  * Find and draw the saved phrases among the word pieces of one block, in
- * document order (every piece, those that continue a word included): chunks,
- * and partial matches where no chunk is. Returns the number drawn.
+ * document order (every piece, those that continue a word included). Partial
+ * matches are not drawn: the page has no room to ask whether they are the
+ * phrase, so that question belongs to the phrase's Vocabulary page (Ane, 10 Dec).
+ * Returns the number drawn.
  */
 export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatterns): number {
   const firsts: number[] = [];
@@ -379,19 +389,10 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
   const words = firsts.map((i) => pieces[i]!.dataset.word ?? '');
   const forms = words.map((word) => patterns.formOf(word));
   const grammar = firsts.map((i, k) => pieces[i]!.dataset.grammar !== undefined || patterns.isGrammar(words[k]!, forms[k]!));
-  const { chunks, partials } = findMarks(words, patterns, grammar, forms);
+  const chunks = findChunks(words, patterns, grammar, forms);
   const lastPieceOf = (end: number) => pieces[(firsts[end + 1] ?? pieces.length) - 1]!;
   for (const { start, end, pattern } of chunks) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
-  for (const { start, end, matched, source, key } of partials) {
-    wrapRun(pieces[firsts[start]!]!, lastPieceOf(end), PARTIAL_CLASS, {
-      level: String(source.level),
-      phrase: source.id,
-      forms: key,
-      // The words matched, by their place in the run (grammar words between them are not).
-      matched: matched.map((m) => m - start).join(' '),
-    });
-  }
-  return chunks.length + partials.length;
+  return chunks.length;
 }
 
 /** The first pieces of the words of the drawn element (all its pieces) a span is in, in order. */
@@ -418,11 +419,3 @@ export interface PartialOnPage {
   key: string;
 }
 
-/** The partial match a word span is in, or null when it is in none. */
-export function partialAround(span: HTMLElement): PartialOnPage | null {
-  const drawn = drawnWords(span, PARTIAL_CLASS);
-  if (!drawn) return null;
-  const { element, words } = drawn;
-  const matched = (element.dataset.matched ?? '').split(' ').flatMap((at) => (words[Number(at)] ? [words[Number(at)]!] : []));
-  return { id: element.dataset.phrase ?? '', words, matched, key: element.dataset.forms ?? '' };
-}

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/PlaceTabs';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, handleTap, heightBeside, fullPageHeight, GAP } from '../src/app/components/popup-place';
+import { largeSheetHeight, placeCard, placeSheet, revealScroll, sheetRelease, GAP } from '../src/app/components/popup-place';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -114,78 +114,30 @@ describe('the sheet at its two heights', () => {
   });
 });
 
-describe("a word's sheet on a phone, low or the page it grows into (stories LP3, WP7)", () => {
-  const release = (from: 'low' | 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 700, page: true });
+describe("a word's sheet on a phone, low or its Fix step (stories LP3, Ane 10 Dec)", () => {
+  const release = (from: 'low' | 'large', shown: number, velocity = 0, began?: number) => sheetRelease({ from, shown, velocity, began, low: 200, rest: 430, large: 700 });
 
-  it('goes to the nearer of its two heights when released slowly', () => {
-    expect(release('low', 300)).toBe('low');
-    expect(release('low', 460)).toBe('large');
-    expect(release('large', 430)).toBe('low');
-    expect(release('large', 580)).toBe('large');
+  it('stays low when pulled up or flicked up: there is no taller panel', () => {
+    expect(release('low', 460)).toBe('low');
+    expect(release('low', 210, -0.8)).toBe('low');
+    expect(release('low', 700, -0.8, 200)).toBe('low');
   });
 
-  it('closes only when less than two thirds of the low height is left', () => {
-    expect(release('large', 140)).toBe('low');
+  it('closes from low when less than two thirds of it is left, or on a flick down', () => {
     expect(release('low', 130)).toBe('closed');
-  });
-
-  it('goes one height on a flick: down from the page to low, and from low it closes', () => {
-    expect(release('low', 210, -0.8)).toBe('large');
-    expect(release('large', 650, 0.8)).toBe('low');
     expect(release('low', 190, 0.8)).toBe('closed');
   });
 
-  it('has a handle that switches between low and the page, and arrow keys that step between them', () => {
-    expect(handleTap('low', true, true)).toBe('large');
-    expect(handleTap('large', true, true)).toBe('low');
-    expect(handleTap('default', true, true)).toBe('low');
-    expect(handleTap('default', false)).toBe('large');
-    expect(heightBeside('low', 1, true, true)).toBe('large');
-    expect(heightBeside('low', -1, true, true)).toBe('low');
-    // A phrase's low sheet keeps its three heights.
-    expect(handleTap('low', true)).toBe('default');
-    expect(heightBeside('low', 1, true)).toBe('default');
-    expect(heightBeside('default', -1, false)).toBe('default');
-    expect(heightBeside('default', 1, false)).toBe('large');
+  it('goes from the Fix step back to low when pulled or flicked down, and never closes on the way', () => {
+    expect(release('large', 430)).toBe('low');
+    expect(release('large', 580)).toBe('large');
+    expect(release('large', 140)).toBe('low');
+    expect(release('large', 650, 0.8)).toBe('low');
   });
 
-  it('goes on up to the whole page when pulled past the stop under the word, and comes back one stop at a time', () => {
-    const pull = (from: 'low' | 'large' | 'full', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 520, full: 760, page: true });
-    expect(pull('large', 700)).toBe('full');
-    expect(pull('large', 600)).toBe('large');
-    expect(pull('large', 560, -0.8)).toBe('full');
-    expect(pull('full', 700, 0.8)).toBe('large');
-    expect(pull('low', 210, -0.8)).toBe('large');
-    expect(handleTap('full', true, true)).toBe('large');
-    expect(heightBeside('large', 1, true, true, true)).toBe('full');
-    expect(heightBeside('large', 1, true, true)).toBe('large');
-    expect(fullPageHeight({ left: 0, right: 390, top: 60, bottom: 800 }, 520)).toBe(800 - 60 - GAP);
-    // A word near the top already gives a page as tall as the room: no second stop.
-    expect(fullPageHeight({ left: 0, right: 390, top: 60, bottom: 800 }, 720)).toBeUndefined();
-  });
-});
-
-describe('a pull and a flick, firm and one stop at a time (motion round 2, 3B)', () => {
-  const pull = (from: 'low' | 'large' | 'full', shown: number, velocity: number, began: number) => sheetRelease({ from, shown, velocity, began, low: 200, rest: 430, large: 520, full: 760, page: true });
-
-  it('goes back where it began after a pull shorter than 40 px, even a flick', () => {
-    expect(pull('low', 230, -0.8, 200)).toBe('low');
-    expect(pull('low', 170, 0.8, 200)).toBe('low');
-    expect(pull('large', 490, 0.8, 520)).toBe('large');
-    expect(pull('low', 245, -0.8, 200)).toBe('large');
-  });
-
-  it('never throws the low panel to the whole screen with one flick', () => {
-    expect(pull('low', 600, -0.8, 200)).toBe('large');
-    // Carried by the finger most of the way there, it ends there.
-    expect(pull('low', 700, -0.8, 200)).toBe('full');
-    expect(pull('large', 560, -0.8, 520)).toBe('full');
-  });
-
-  it('comes down one stop on a flick, and closes only from the lowest', () => {
-    expect(pull('full', 700, 0.8, 760)).toBe('large');
-    expect(pull('large', 450, 0.8, 520)).toBe('low');
-    expect(pull('low', 150, 0.8, 200)).toBe('closed');
+  it('goes back where it began after a pull shorter than 40 px, even a flick (motion round 2, 3B)', () => {
+    expect(release('low', 170, 0.8, 200)).toBe('low');
+    expect(release('large', 670, 0.8, 700)).toBe('large');
   });
 });
 
@@ -281,39 +233,17 @@ describe('DefinitionPopup', () => {
     return screen.getByRole('dialog');
   }
 
-  it("shows an Arabic verb form's dictionary meaning on Here, and on Forms one line for each verb it belongs to", () => {
+  it("shows an Arabic verb form's dictionary meaning on the low line", () => {
     const sections = sectionsFor(JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8')), 'ar');
     const entry = entryFrom(sections, 'يفخر');
     if (!entry) throw new Error('no entry');
     entry.lemmaDefinitions = [{ partOfSpeech: 'Verb', text: 'to boast, to brag' }];
     const popup = show(entry);
 
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('to boast, to brag');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
-    const what = popup.querySelector('.forms-what')?.textContent ?? '';
-    expect(what).toContain('inflection of فَخَرَ (faḵara)');
-    expect(what).toContain('inflection of فَخِرَ (faḵira)');
-    expect(what).not.toContain('third-person');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toContain('to boast, to brag');
   });
 
-  it('has real tabs: one Tab stop, and the arrow keys move between them (story CS22)', () => {
-    const popup = show({ word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] });
-    const tabs = within(popup).getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1]);
-    fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Fix');
-    expect(document.activeElement?.textContent).toBe('Fix');
-    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Context');
-  });
 
-  it('shows every form line on Forms', () => {
-    const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
-    const popup = show({ word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')], lemma: 'عمل' });
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
-    expect(popup.querySelector('.forms-what')?.textContent).toBe('يعمل: inflection of عَمِلَ; inflection of عَمَّلَ; inflection of أَعْمَلَ');
-  });
 
   it('does not show "Definitions" as a part of speech, also in an entry cached with it', () => {
     const popup = show({ word: '学', phonetic: '', definitions: [{ partOfSpeech: 'Definitions', text: 'to learn' }] });
@@ -329,12 +259,14 @@ describe('DefinitionPopup', () => {
         gloss: 'this city; our city',
         glossSource: 'CC-CEDICT',
         anchor: new DOMRect(20, 100, 40, 20),
-        result: { ok: true, entry: { word: '本市', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'This city; our city.' }] } },
+        context: { printed: '本市', before: '', after: '' },
+        result: { ok: true, entry: { word: '本市', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'This city; our city.' }, { partOfSpeech: 'Noun', text: 'the municipal government' }] } },
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)']);
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^Definition/ }));
+    expect([...popup.querySelectorAll('.meanings-list > .meanings-pick')].map((li) => li.textContent)).toEqual(['this city; our city (on this page)', 'Noun the municipal government']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
 
@@ -348,7 +280,9 @@ describe('DefinitionPopup', () => {
         result: { ok: false, reason: 'not-found' },
       };
     });
-    expect(screen.getByRole('dialog').textContent).toContain('No definition found for “Dursley”');
+    const popup = screen.getByRole('dialog');
+    expect(popup.querySelector('.word-panel-low-word')?.textContent).toBe('Dursley');
+    expect(popup.textContent).toContain('No definition found');
   });
 
   it('says what to do before "Split" can be pressed', () => {
@@ -362,7 +296,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix' }));
     fireEvent.click(within(popup).getByRole('button', { name: /^Word splits/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);

@@ -112,6 +112,8 @@
 
 .message-line-state {
   flex: none;
+  /* Keeps the space after the word ("casa del is now one word"): a flex item drops the spaces at its edges. */
+  white-space: pre;
 }
 
 /* "homme and 3 more: Known" (R21 design A): the count stays whole, and beside "See 4" the words give way, the first
