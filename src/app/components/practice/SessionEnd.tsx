@@ -187,6 +187,13 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
         <StepLadder climbs={rows} />
         {offers && <p class="practice-calm">{offers}</p>}
         <PanelTapHint />
+        {/* Above the words it moves, so it is seen before the list (Ane, 10 Dec). */}
+        {offered.length > 1 && (
+          <button ref={moveAllButton} type="button" class="btn-secondary practice-move-all" disabled={notMoved.length === 0} onClick={moveAll}>
+            <Icon name="arrow-up" size={16} />
+            Move all {formatCount(offered.length)} up a level
+          </button>
+        )}
         <ul class="practice-end-rows">
           {/* A word that went up is drawn on the ladder, so it gets a row only to offer it a new level (GP5); a missed
               word keeps its row, which says where it went back to. */}
@@ -246,12 +253,6 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
             );
           })}
         </ul>
-        {offered.length > 1 && (
-          <button ref={moveAllButton} type="button" class="btn-secondary practice-move-all" disabled={notMoved.length === 0} onClick={moveAll}>
-            <Icon name="arrow-up" size={16} />
-            Move all {formatCount(offered.length)} up a level
-          </button>
-        )}
       </div>
       {/* The main action ("Read on", "Start chapter III") above the Close row, and Previous back to the last card, where
           the finger last pressed an answer; with neither, no band and no second Close (CF9). */}

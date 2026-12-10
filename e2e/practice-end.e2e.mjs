@@ -60,6 +60,8 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   // Move all up a level: one press, and the message line's Undo names how many words it puts back.
   assert.match(first.moveAll ?? '', /^Move all \d+ up a level$/, `the end offers to move all (${JSON.stringify(first)})`);
   const offered = Number(first.moveAll.replace(/\D/g, ''));
+  // Above the words it moves (Ane, 10 Dec).
+  assert.ok(await page.evaluate(() => document.querySelector('.practice-move-all').getBoundingClientRect().bottom <= document.querySelector('.practice-end-rows > li').getBoundingClientRect().top), 'Move all is above the list');
   await page.evaluate(() => document.querySelector('.practice-move-all').scrollIntoView({ block: 'center' }));
   await page.clickButton(first.moveAll, { within: '.practice' });
   const undo = await page.waitFor(
