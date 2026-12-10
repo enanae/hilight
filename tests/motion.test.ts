@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { leaveAfterRemoval, leavingFrames, motionMs, stopLeaving } from '../src/motion';
+import { easingCurve, leaveAfterRemoval, leavingFrames, motionMs, scrollBySmoothly, stopLeaving } from '../src/motion';
 
 describe('the one motion rule (motion.ts)', () => {
   afterEach(() => document.documentElement.style.removeProperty('--dur-leave'));
@@ -68,5 +68,34 @@ describe('the one motion rule (motion.ts)', () => {
       stopLeaving('Help');
       expect(document.querySelectorAll('.leaving')).toHaveLength(1);
     });
+  });
+});
+
+describe('the book scrolling by itself (Ane, 10 Dec)', () => {
+  it('follows a CSS curve from 0 to 1, most of the way early on --ease-arrive', () => {
+    const arrive = easingCurve('cubic-bezier(0.2, 0, 0, 1)');
+    expect(arrive(0)).toBe(0);
+    expect(arrive(1)).toBe(1);
+    expect(arrive(0.3)).toBeGreaterThan(0.6);
+    for (let t = 0.1; t < 1; t += 0.1) expect(arrive(t)).toBeGreaterThanOrEqual(arrive(t - 0.1));
+    expect(easingCurve('ease')(0.4)).toBeCloseTo(0.4, 6);
+  });
+
+  it('scrolls at once with reduced motion, and says it is done after the next frame', async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query })) as typeof window.matchMedia;
+    try {
+      const by: number[] = [];
+      const scroller = { scrollTop: 0, scrollBy: ({ top }: { top: number }) => by.push(top) } as unknown as Element;
+      let done = 0;
+      scrollBySmoothly(scroller, 120, () => done++);
+      expect(by).toEqual([120]);
+      expect(done).toBe(0);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(done).toBe(1);
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 });
