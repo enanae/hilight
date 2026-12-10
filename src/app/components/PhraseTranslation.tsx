@@ -257,10 +257,6 @@ export function PhraseTranslation({
           <p class="question-main">
             To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
           </p>
-          <p class="question-detail">
-            Download size: {state.downloadMb} MB (stays on your device and works offline afterwards). It uses about {state.memoryMb} MB of memory while
-            translating.
-          </p>
           <div class="phrase-translation-actions">
             <button type="button" class="btn-secondary" onClick={() => void go(true)}>
               Download and translate
@@ -274,6 +270,12 @@ export function PhraseTranslation({
             </button>
             {extra?.('ask')}
           </div>
+          {/* The size after the buttons: on a short phone the question and its buttons stay whole above the levels and
+              Close (the ergonomics round, PR 636, made that band taller); the size sits just under them. */}
+          <p class="question-detail">
+            Download size: {state.downloadMb} MB (stays on your device and works offline afterwards). It uses about {state.memoryMb} MB of memory while
+            translating.
+          </p>
         </>
       )}
       {state.kind === 'done' && (
