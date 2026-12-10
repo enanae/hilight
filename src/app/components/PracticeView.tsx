@@ -23,7 +23,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
 import { displayLevel, type LevelConfig } from '../../levels/config';
-import type { Readiness } from '../../practice/ahead';
+import { bookOrder, type Readiness } from '../../practice/ahead';
+import { openBookWords } from '../book-words';
 import { placeRight, shortMeaning, threeChoices } from '../../practice/choices';
 import { entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../practice/word-class';
 import { choosesIn } from '../../practice/choose';
@@ -231,8 +232,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
           .map((p) => phraseItem(p.id))
       : [];
     const wordParts = dueParts(words, recordOf, now());
+    // Words never practised come in the order the open book gives them: the most frequent first (Ane, 10 Dec).
+    wordParts.fresh = bookOrder(bookCounts(), wordParts.fresh, (word) => vocabulary.levelWord(lang, word));
     const phraseParts = dueParts(phrases, recordOf, now());
     return { due: inTurn(wordParts.due, phraseParts.due), fresh: inTurn(wordParts.fresh, phraseParts.fresh) };
+  };
+  /** How often each saved word (under the word its level belongs to) comes up in the open book, in the order first met; empty with no book open. */
+  const bookWordsNow = openBookWords();
+  const bookCounts = (): Map<string, number> => {
+    const counts = new Map<string, number>();
+    for (const [key, n] of bookWordsNow ?? []) {
+      const word = vocabulary.levelWord(lang, key);
+      counts.set(word, (counts.get(word) ?? 0) + n);
+    }
+    return counts;
   };
   const anyItems = (): string[] => {
     const { due, fresh } = anyParts();
