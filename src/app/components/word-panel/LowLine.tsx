@@ -89,8 +89,10 @@ export function LowLine(props: {
   actions?: LowActions | null;
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
+  /** The fixed expression the word is read inside here, whose meaning the line shows, and the way to its phrase sheet. */
+  expression?: { text: string; onShow(): void } | null;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   const looking = result === null && sense === null;
@@ -186,9 +188,22 @@ export function LowLine(props: {
       </div>
       {/* A single word's Ignore and Stop ignoring are beside the levels (R18 Q7); the line keeps the whole name's Ignore. */}
       {name?.kind === 'run' && <NameButton name={name} />}
+      {/* The expression is offered as a phrase is when its words are selected: its sheet, where a level saves it. */}
+      {!name && expression && (
+        <button
+          type="button"
+          class="panel-button word-panel-low-phrase-button"
+          onClick={(event) => {
+            event.stopPropagation();
+            expression.onShow();
+          }}
+        >
+          Show the whole phrase
+        </button>
+      )}
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
-      {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
+      {parts && !name && !expression && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
