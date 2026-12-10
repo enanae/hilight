@@ -136,7 +136,7 @@ function Meaning({ word, result, sense, waiting, machine }: { word: string; resu
       </div>
     );
   }
-  if (!result.ok && result.reason !== 'not-found') return <LookupFailed reason={result.reason} />;
+  if (!result.ok && result.reason !== 'not-found' && !machine) return <LookupFailed reason={result.reason} />;
   return (
     <div class="here-meaning here-failed">
       {machine ? (

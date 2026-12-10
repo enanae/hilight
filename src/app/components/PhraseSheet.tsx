@@ -728,7 +728,7 @@ function lineDefinition(line: Line | null, translations: SentenceTranslations | 
     (line?.entry ? firstDefinition(entryFittingSentence(line.entry, translations, wordClass)) : null);
   if (shown) return shown;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
-  const fromSentence = line.missing ? wordFromSentence(translations) : null;
+  const fromSentence = wordFromSentence(translations);
   if (fromSentence) return <FromSentence text={fromSentence} short />;
   return line.missing ? 'No definition found' : 'Could not look up this word';
 }

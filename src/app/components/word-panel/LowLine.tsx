@@ -320,10 +320,11 @@ function NameButton({ name }: { name: LowName }) {
 function lineText(result: LookupResult | null, sense: Sense | null, machine: string | null): string | JSX.Element {
   if (sense) return meaningParts(sense.text).gloss;
   if (!result) return 'Looking up…';
+  // Read off the sentence translation: one line has room for its icon only, which says where it came from.
+  if (machine) return <FromSentence text={machine} short />;
   if (!result.ok && result.reason === 'offline') return 'Could not reach the dictionary';
   if (!result.ok && result.reason === 'timeout') return 'The dictionary took too long';
-  // Read off the sentence translation: one line has room for its icon only, which says where it came from.
-  return machine ? <FromSentence text={machine} short /> : 'No definition found';
+  return 'No definition found';
 }
 
 /**

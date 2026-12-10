@@ -4,6 +4,7 @@ import { clauseAround, entryFittingSentence, splitAtWord, translationsFrom } fro
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 import { koreanForms } from '../src/dictionary/korean-particles';
+import { hasMeanings } from '../src/dictionary/meanings';
 import type { DictionaryEntry } from '../src/types';
 
 const senses = (...lines: [string, string][]): SenseLine[] => lines.map(([partOfSpeech, text]) => ({ partOfSpeech, text }));
@@ -163,5 +164,30 @@ describe('readings that guard against the translation engine slipping (10 Dec 20
     expect(clauseAround(around, 'es')).toEqual({ before: 'se subió a la ', after: ' y le dio una patada' });
     expect(clauseAround(splitAtWord('Elle fut placée, et tint ferme.', 'fr', (key) => key === 'tint')!, 'fr')).toBeNull();
     expect(clauseAround(splitAtWord('Ella sabe que pagó su pasaje', 'es', (key) => key === 'pagó')!, 'es')).toBeNull();
+  });
+});
+
+describe('a word after "muy", "très" or "sehr" (10 Dec 2026)', () => {
+  const bajo = senses(['', 'under'], ['Adjective', 'short (of little height)'], ['Adjective', 'low'], ['Preposition', 'under']);
+
+  it('is read as an adjective or adverb: "muy bajo para su edad" is "short", not "under"', () => {
+    const around = splitAtWord('Harry había sido siempre flaco y muy bajo para su edad.', 'es', (key) => key === 'bajo')!;
+    expect(around.wordClass).toBe('adjective or adverb');
+    expect(fittingSense(bajo, null, around.wordClass)).toBe(1);
+    // The translation's "too" says nothing of bajo's senses; its class still chooses.
+    expect(fittingSense(bajo, { whole: 'Harry had always been skinny and too low for his age.', own: ['too'], to: 'en' }, around.wordClass)).toBe(1);
+  });
+
+  it('leaves a word after other words alone, and a word after "más", which also comes before nouns', () => {
+    expect(splitAtWord('Lo puso bajo la mesa.', 'es', (key) => key === 'bajo')!.wordClass).toBeUndefined();
+    expect(splitAtWord('Quiero más agua.', 'es', (key) => key === 'agua')!.wordClass).toBeUndefined();
+  });
+});
+
+describe('an entry that only says whose form the word is', () => {
+  it('counts as no definition, so the sentence translation stands in (acordarse: "verb form of acordar")', () => {
+    const form = { partOfSpeech: 'Verb', text: 'infinitive of acordar combined with se', formOf: true as const, lemma: 'acordar' };
+    expect(hasMeanings({ word: 'acordarse', phonetic: '', definitions: [form] })).toBe(false);
+    expect(hasMeanings({ word: 'acordarse', phonetic: '', definitions: [form], lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to remember, recall' }] })).toBe(true);
   });
 });

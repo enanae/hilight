@@ -1096,7 +1096,8 @@ function WordPanelBody(props: {
   const around = span ? sentenceParts(span, lang) : null;
   const translations = useSentenceTranslations(around, lang);
   const { senses, here } = panelSenses(popup, result, around);
-  const machine = result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? wordFromSentence(translations) : null;
+  // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
+  const machine = result !== null && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep

@@ -19,6 +19,7 @@
  * reader anything or sends the text anywhere.
  */
 import { useEffect } from 'preact/hooks';
+import { classFromWordBefore } from '../text/degree-words';
 import { tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
@@ -45,8 +46,10 @@ export function splitAtWord(sentence: string, lang: string, matches: (key: strin
       .slice(from, to)
       .map((token) => token.text)
       .join('');
-  const { text: word, wordClass } = tokens[at]!;
-  return { sentence, before: text(0, at), word, after: text(at + 1), ...(wordClass && { wordClass }) };
+  const { text: word } = tokens[at]!;
+  const before = text(0, at);
+  const wordClass = tokens[at]!.wordClass ?? classFromWordBefore(before, lang);
+  return { sentence, before, word, after: text(at + 1), ...(wordClass && { wordClass }) };
 }
 
 /** Punctuation that ends a clause, in the scripts of the app's languages. */

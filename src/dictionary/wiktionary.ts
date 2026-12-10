@@ -344,15 +344,6 @@ function isInflection(text: string, lemma: string | null): boolean {
  */
 const ANALYSED = new Set(['ja', 'zh', 'ko']);
 
-/** Whether a section has a meaning line besides its line `at`: one that names no other word. */
-function entryHasOtherMeanings(definitions: readonly string[], at: number): boolean {
-  return definitions.some((html, i) => {
-    if (i === at) return false;
-    const line = readDefinition(html);
-    return !line.formOf && /\p{L}/u.test(line.text);
-  });
-}
-
 /**
  * The entry made of a language's sections: every definition, as text, up to
  * MAX_TOTAL. Null when there are none. Sets `lemma` when
@@ -364,9 +355,9 @@ function entryHasOtherMeanings(definitions: readonly string[], at: number): bool
  * inflection ("short for 日曜日", "alternative form of einmal", "clipping of
  * Jahrgangsstufe"), in an entry that has meanings of its own, is one more
  * meaning, after them: it no longer makes the word that other word's form
- * because Wiktionary happened to list it first (first-page check of 8 Dec). A pointer that also gives the meaning,
- * in an entry of the dictionary with other meanings, keeps its place among them: moto is "clipping of motocicleta;
- * motorcycle", then "milestone", and "motorcycle" stays first (Ane's Practice card of 10 Dec 2026).
+ * because Wiktionary happened to list it first (first-page check of 8 Dec). A pointer that also gives the meaning
+ * keeps its place, except in Japanese, Chinese and Korean (ANALYSED): moto is "clipping of motocicleta; motorcycle",
+ * then "milestone", and "motorcycle" stays first (Ane's Practice card of 10 Dec 2026); 日 stays "the sun" first.
  */
 export function entryFrom(sections: Section[], word: string, prefer: (lemma: string) => boolean = () => false, language = ''): DictionaryEntry | null {
   const definitions: (Definition & { pointer?: true })[] = [];
@@ -385,8 +376,10 @@ export function entryFrom(sections: Section[], word: string, prefer: (lemma: str
       const pointer = line.formOf && (ANALYSED.has(language) || !isInflection(line.text, line.lemma));
       if (line.gloss) {
         // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
-        const among = pointer && entryHasOtherMeanings(section.definitions, i);
-        definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(pointer && !among && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
+        // Moved after the other meanings only where an analyser gives the word: there a short word that is also short
+        // for a longer one (日, 日曜日) is far more often itself. Elsewhere a clipping is the everyday word (moto, foto).
+        const after = pointer && ANALYSED.has(language);
+        definitions.push({ partOfSpeech, text: line.gloss, group, ...read, ...(after && { pointer: true as const }), ...(line.qualified && { qualified: true as const }) });
         formsSaid.push({ partOfSpeech, text: line.text, formOf: true, group, ...read });
       } else if (line.formOf) {
         definitions.push({ partOfSpeech, text: line.text, formOf: true, group, ...read, ...(line.lemma && { lemma: line.lemma }), ...(pointer && { pointer: true as const }) });

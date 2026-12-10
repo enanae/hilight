@@ -117,6 +117,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   verb: ['verb'],
   adjective: ['adjective', 'adjectival noun'],
   adverb: ['adverb'],
+  // After a word such as muy or très (degree-words.ts).
+  'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
   particle: ['particle', 'postposition'],
   auxiliary: ['auxiliary', 'suffix', 'copula'],
