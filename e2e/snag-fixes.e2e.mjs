@@ -216,6 +216,11 @@ async function answerOneCard(page) {
 }
 
 async function closePractice(page) {
+  // Mid-session the row where Close was steps back to Practice's start first (Ane, 10 Dec).
+  if (await page.evaluate(() => document.querySelector('.practice-content .frame-last-back-only') !== null)) {
+    await page.clickButton('Practice', { within: '.practice-content .frame-last' });
+    await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: "Practice's start" });
+  }
   await page.clickButton('Close', { within: '.practice-content' });
   await page.waitFor(() => !document.querySelector('.practice-content[open], .practice-column'), { message: 'practice closed' });
 }

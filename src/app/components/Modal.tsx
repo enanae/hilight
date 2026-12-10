@@ -30,6 +30,13 @@ interface ModalProps {
   bodyRef?: Ref<HTMLDivElement>;
   /** One step inside the place (a Settings page, a sitting of the Diary): the way back to where it was opened from. */
   back?: FrameBack | null;
+  /** The step back takes Close's row (FrameLastRow backOnly): a running Practice session. */
+  backOnly?: boolean;
+  /**
+   * A handle, and a swipe down that closes. False for a place that is a whole page, closed with its own buttons
+   * (Practice, Ane 10 Dec), as Vocabulary is.
+   */
+  swipeCloses?: boolean;
   /** In the column on a computer: its id, for the places the tests and the toasts look for (Practice, Sort). */
   columnId?: string;
   /** The place's name, under which a width dragged in the column is kept (Frame A); none: no edge to drag. */
@@ -61,7 +68,7 @@ let standInLeftAt = -Infinity;
  * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
  * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, columnId, place, slots = false, moves = true }: ModalProps) {
+export function Modal({ title, subtitle, class: extraClass, openedByApp = false, onClose, onBackOut, children, footer, bodyRef, back = null, backOnly = false, swipeCloses = true, columnId, place, slots = false, moves = true }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -69,7 +76,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
   // Comes in as a place does (motion.css), unless it takes over from the frame that stood in while it loaded.
   const [arrives] = useState(() => moves && performance.now() - standInLeftAt > 100);
   // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
-  useSwipeDownToClose(dialog, onClose);
+  useSwipeDownToClose(dialog, onClose, swipeCloses);
   // A low sheet (Sort) can be pulled up to the full height, for focus.
   usePullUp(dialog, slots);
   // The phone's back: one history entry for the place, one more for a step inside it (CF8). Out of the place it goes
@@ -161,7 +168,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
         event.preventDefault();
       }}
     >
-      {!column && <FrameHandle />}
+      {!column && swipeCloses && <FrameHandle />}
       <div class="modal-header frame-head">
         {column && back && <FrameBackButton back={back} class="frame-head-back" />}
         <div class="frame-titles">
@@ -176,7 +183,7 @@ export function Modal({ title, subtitle, class: extraClass, openedByApp = false,
         {children}
       </div>
       {footer}
-      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} />}
+      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} closeIsMain={frameCloseIsMain.value} withSlot={slots} backOnly={backOnly} />}
       {!column && <Toasts place="dialog" />}
       {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
       {column && place && <PanelResizer panel={dialog} place={place} />}

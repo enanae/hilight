@@ -1256,3 +1256,20 @@
   gap: var(--space-2);
   padding: 0 var(--space-5) 0 var(--space-4);
 }
+
+/* On a phone, Practice's buttons sit apart from the page they answer (Ane, 10 Dec: the page ran on under the band and
+   was cut off there). The page is a paper card on the desk, as under the title: the band and the Close row are on the
+   desk, and the paper ends above them in rounded corners, as it starts under the title (panel-frame.css). No fade:
+   the paper's edge says the page goes on above it. */
+.practice-content.frame-page:not(.frame-low) .practice-actions {
+  --band-bg: var(--desk);
+}
+.practice-content.frame-page:not(.frame-low) > .frame-last {
+  background: var(--desk);
+}
+.practice-content.frame-page:not(.frame-low) .practice-actions::before {
+  height: var(--layer-radius, 20px);
+  background:
+    radial-gradient(circle at 100% 0, transparent calc(var(--layer-radius, 20px) - 0.5px), var(--desk) var(--layer-radius, 20px)) left bottom / var(--layer-radius, 20px) var(--layer-radius, 20px) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--layer-radius, 20px) - 0.5px), var(--desk) var(--layer-radius, 20px)) right bottom / var(--layer-radius, 20px) var(--layer-radius, 20px) no-repeat;
+}

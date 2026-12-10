@@ -47,10 +47,22 @@ interface LastRowProps {
   closeIsMain?: boolean;
   /** Room before Close for the place's own small action (Sort's Ignore, GR3), filled by a FrameSlot. */
   withSlot?: boolean;
+  /**
+   * The step back takes Close's whole row: inside a place whose start is where the reader goes on from (a running
+   * Practice session, whose ‹ Practice goes back to its start; Ane, 10 Dec). The handle's swipe still closes.
+   */
+  backOnly?: boolean;
 }
 
 /** The last row: one full-width Close, or "‹ <place>" and Close side by side one step inside (CF2, CF3). */
-export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false }: LastRowProps): JSX.Element {
+export function FrameLastRow({ onClose, back, closeRef, closeName, onCloseBlur, closeIsMain = false, withSlot = false, backOnly = false }: LastRowProps): JSX.Element {
+  if (back && backOnly) {
+    return (
+      <div class="frame-last frame-last-back-only">
+        <FrameBackButton back={back} />
+      </div>
+    );
+  }
   return (
     <div class={back ? 'frame-last frame-last-split' : 'frame-last'}>
       {back && <FrameBackButton back={back} />}

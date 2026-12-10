@@ -561,6 +561,16 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     moveOn({ ...run, session: skipCard(session) }, { run, record: null });
   }
 
+  /**
+   * ‹ Practice, while a card is shown: back to Practice's start, to go on practising (Ane, 10 Dec: Close there took her
+   * out of Practice). The session is kept, as on closing, and the start offers to go on with it.
+   */
+  function toStart(): void {
+    setRun(null);
+    setUndos([]);
+    setPaused(pausedRun(lang, now()));
+  }
+
   /** The word or phrase of the card Previous goes back to, as the reader sees it; null on the first card. */
   function previousName(): string | null {
     const item = undos.at(-1)?.run.session.queue[0];
@@ -881,7 +891,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   }
 
   return (
-    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
+    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close} back={run && item !== undefined ? { label: 'Practice', onBack: toStart } : null}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PreviousCardAction.Provider value={canGoBack ? back : null}>
           <PreviousCardName.Provider value={previousName()}>{body}</PreviousCardName.Provider>
