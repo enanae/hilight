@@ -12,6 +12,8 @@ export interface HeadFacts {
   /** The heading the headword line stands under: "Noun", "Verb". */
   partOfSpeech: string;
   genders: Gender[];
+  /** The headword is itself a plural ("f pl": manzanas, a page of its own). Missing in facts kept before it was read. */
+  pluralNoun?: boolean;
   plural: string | null;
   hanja: string | null;
   /** A Polish verb's aspect partner: "perfective zrobić" for robić. Missing in facts kept before it was read. */
@@ -62,12 +64,14 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
     }
     const line = element.querySelector('.headword-line') ?? (element.querySelector('.headword') ? element : null);
     if (!line) continue;
-    const genders = [...line.querySelectorAll('.gender abbr')].map((abbr) => genderOf(abbr.getAttribute('title'))).filter((g): g is Gender => g !== undefined);
+    const abbrs = [...line.querySelectorAll('.gender abbr')];
+    const genders = abbrs.map((abbr) => genderOf(abbr.getAttribute('title'))).filter((g): g is Gender => g !== undefined);
+    const pluralNoun = abbrs.some((abbr) => abbr.getAttribute('title') === 'plural number');
     const plural = line.querySelector('b.p-form-of')?.textContent?.trim() || labelledForm(line, 'plural');
     const perfective = labelledForm(line, 'perfective');
     const imperfective = perfective ? null : labelledForm(line, 'imperfective');
     const partner = perfective ? { aspect: 'perfective' as const, word: perfective } : imperfective ? { aspect: 'imperfective' as const, word: imperfective } : null;
-    facts.push({ partOfSpeech: heading, genders, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters });
+    facts.push({ partOfSpeech: heading, genders, pluralNoun, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters });
   }
   return facts;
 }
@@ -82,11 +86,38 @@ const VOWEL_START = /^[aeiouàâäéèêëîïôöùûüœæhAEIOUÀÂÄÉÈÊË
 
 /**
  * The article a dictionary or a textbook prints before a noun of this gender, as the reader would learn it; null where
- * the language has none, the gender is not one, or the noun has two (el/la mar).
+ * the language has none, the gender is not one, or the noun has two (el/la mar). `plural`: the noun as printed is a
+ * plural, which takes the plural article: "las manzanas", not "la manzanas" (Ane, 10 Dec 2026); null where the
+ * language's plural takes none (Norwegian, Swedish, Danish).
  */
-export function articleFor(language: string, word: string, genders: readonly Gender[]): string | null {
+export function articleFor(language: string, word: string, genders: readonly Gender[], plural = false): string | null {
   if (genders.length !== 1) return null;
   const g = genders[0]!;
+  return plural ? pluralArticle(language, word, g) : singularArticle(language, word, g);
+}
+
+function pluralArticle(language: string, word: string, g: Gender): string | null {
+  switch (language.split('-')[0]) {
+    case 'es':
+      return g === 'm' ? 'los' : g === 'f' ? 'las' : null;
+    case 'pt':
+      return g === 'm' ? 'os' : g === 'f' ? 'as' : null;
+    case 'fr':
+      return g === 'm' || g === 'f' ? 'les' : null;
+    case 'it':
+      if (g === 'f') return 'le';
+      if (g !== 'm') return null;
+      return /^([aeiou]|s[^aeiou]|z|gn|ps|x|y)/i.test(word) ? 'gli' : 'i';
+    case 'de':
+      return g === 'm' || g === 'f' || g === 'n' ? 'die' : null;
+    case 'nl':
+      return g === 'm' || g === 'f' || g === 'n' || g === 'c' ? 'de' : null;
+    default:
+      return null;
+  }
+}
+
+function singularArticle(language: string, word: string, g: Gender): string | null {
   switch (language.split('-')[0]) {
     case 'es':
       return g === 'm' ? 'el' : g === 'f' ? 'la' : null;
