@@ -40,6 +40,37 @@ describe('a spelling read as another word', () => {
   });
 });
 
+describe('a spelling read as its own word', () => {
+  /** A table that makes "mata" a form of matar only. */
+  const matar = {
+    answer: (_language: string, word: string): TableAnswer | null => (word === 'mata' ? ({ self: 'mata', candidates: ['matar'] } as TableAnswer) : null),
+    formsOf: (_language: string, form: string) => (form === 'matar' ? ['mata'] : []),
+    subscribe: () => () => {},
+    settled: () => true,
+  } as unknown as FormTables;
+
+  it('is itself, not the word the table makes it a form of ("una mata", a shrub, not matar)', () => {
+    const writes: Map<string, string>[] = [];
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map(), write: (_l, map) => writes.push(new Map(map)) } });
+    expect(store.formOf('es', 'mata')).toBe('matar');
+    store.readAs('es', 'mata', 'mata');
+    expect(store.formOf('es', 'mata')).toBe('mata');
+    expect(store.relatedForms('es', 'mata')).toEqual([]);
+    expect(writes.at(-1)).toEqual(new Map([['mata', 'mata']]));
+  });
+
+  it('can change its mind: read as matar before, as its own word now', () => {
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map([['mata', 'matar']]), write: () => {} } });
+    store.readAs('es', 'mata', 'mata');
+    expect(store.formOf('es', 'mata')).toBe('mata');
+  });
+
+  it('is kept where readings are kept', async () => {
+    const { cleanReadings } = await import('../src/phrases/forms');
+    expect(cleanReadings({ es: { mata: 'mata', aguanta: 'aguantar', x: '' } })).toEqual({ es: { mata: 'mata', aguanta: 'aguantar' } });
+  });
+});
+
 describe('readings in a backup', () => {
   it('are saved in it, and restored on a device without them, where a spelling read here keeps its own', async () => {
     const { makeBackup, restoreBackup } = await import('../src/app/backup');

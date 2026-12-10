@@ -109,3 +109,40 @@ export async function phoneAMarkSetWhileAWordFollowsAnotherStaysOnItAfterThePane
   await page.waitForBook();
   await page.waitFor(() => window.__e2e.levelsOf('aguanta')[0] === '1', { message: 'and after a reload', timeout: 10_000 });
 }
+
+/**
+ * Ane, 10 Dec: "una mata" (a shrub; here a mop of hair) was marked, the level went to the verb matar, and Practice
+ * asked the word as "to kill". The spelling read as matar (as a table's usual word does too); where the panel shows a
+ * meaning of mata's own, the word in focus now follows mata itself, and a level set there makes it a word of its own.
+ */
+export async function phoneANounWhoseUsualWordIsAVerbKeepsItsOwnLevel(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+    // Ane's device: a level given to mata while the panel showed matar's "to kill" made the spelling read as matar.
+    localStorage.setItem('hilight-read-as', JSON.stringify({ es: { mata: 'matar' } }));
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishMata);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  const rect = await page.wordRect('mata', 0, { scroll: true });
+  assert.ok(rect, '"mata" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /shrub/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows the noun', timeout: 10_000 });
+  await page.waitFor(() => window.__e2e.words('mata')[0]?.dataset.follows === 'mata', { message: 'mata follows its own word while in focus' });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/mata-panel.png`);
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.waitFor(() => window.__e2e.words('mata')[0]?.dataset.follows === undefined, { message: 'the panel left mata' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('mata')[0]), '1', 'mata keeps the Learning just given');
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('matar')[0]), '0', 'the verb matar is not marked');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/mata-marked.png`);
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => window.__e2e.levelsOf('mata')[0] === '1', { message: 'and after a reload', timeout: 10_000 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('matar')[0]), '0');
+}
