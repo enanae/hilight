@@ -109,3 +109,57 @@ export async function phoneAMarkSetWhileAWordFollowsAnotherStaysOnItAfterThePane
   await page.waitForBook();
   await page.waitFor(() => window.__e2e.levelsOf('aguanta')[0] === '1', { message: 'and after a reload', timeout: 10_000 });
 }
+
+/**
+ * Ane, 10 Dec ("what happened to the mark? and why stopping on the word if it's known?"): "fuera", which she had marked,
+ * showed the Known of "ser" while the panel was on it, because the panel read it as a form of ser there; Next word had
+ * stopped on it as the marked word it is, and moving on it showed its own mark again. A spelling the reader has marked
+ * keeps its own mark in focus too, and a level set there stays on it.
+ */
+export async function phoneAMarkedWordKeepsItsOwnMarkWhileThePanelShowsAnotherWord(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishAguanta);
+  await page.waitForBook();
+  // aguanta is marked with a level of its own (3); aguantar, whose meaning the panel shows for it, is Known.
+  await page.evaluate(
+    (rows) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('words', 'readwrite');
+          for (const row of rows) tx.objectStore('words').put(row);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [
+      { language: 'es', word: 'aguanta', level: 3 },
+      { language: 'es', word: 'aguantar', level: 2 },
+    ],
+  );
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  await page.waitFor(() => window.__e2e.levelsOf('aguanta')[0] === '3', { message: 'aguanta wears its own mark' });
+  const rect = await page.wordRect('aguanta', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /tolerate/.test(window.__e2e.popup()?.textContent ?? ''), { message: "the panel shows aguantar's meaning", timeout: 10_000 });
+  await page.settled({ atLeast: 300 });
+  const inFocus = await page.evaluate(() => ({ follows: window.__e2e.words('aguanta')[0].dataset.follows ?? null, level: window.__e2e.levelsOf('aguanta')[0] }));
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/marked-word-in-focus.png`);
+  assert.deepEqual(inFocus, { follows: null, level: '3' }, 'in focus, aguanta keeps its own mark, not Known');
+  await page.clickButton('Next word', { within: '.hl-popup' });
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('aguanta')[0]), '3', 'and after Next word');
+}

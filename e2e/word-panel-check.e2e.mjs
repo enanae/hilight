@@ -19,6 +19,11 @@ async function germanPhone(ctx, size = { width: 375, height: 812 }) {
   const page = await ctx.newPage({ ...size, formTables: 'real' });
   page.answerOutside(new RecordedDictionary(DICT).answerer());
   await page.goto(ctx.appUrl);
+  // Pictures for Ane are taken in dark mode (10 Dec).
+  if (process.env.E2E_SHOTS) {
+    await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+    await page.reload();
+  }
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(GERMAN, { timeout: 60_000 });
   await settle(page, 800);
@@ -56,29 +61,30 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
   }
 }
 
-export async function steppingWordToWordKeepsTheTopEdge(ctx) {
-  // Focus group follow-up (9 Dec): the panel grows for gerne's longer definition and keeps that height for the words
-  // after it, so the top edge never jumps while the reader steps with ›; it is as tall as its content when opened again.
+export async function steppingWordToWordKeepsTheButtonsAndHoldsNoEmptyBand(ctx) {
+  // Stepping with ›, the panel is as tall as each word's own content: no empty band is kept from gerne's longer
+  // definition (Ane, 10 Dec, a band above the level buttons after "fuera"). It stands on the screen's bottom, so
+  // Next word stays under the finger.
   for (const size of [{ width: 375, height: 812 }, { width: 320, height: 568 }]) {
     const page = await germanPhone(ctx, size);
-    const first = await openWordAt(page, 6);
-    const tops = [first.top];
-    // The word stays where it was too: the room kept from a longer definition goes under it (Ane, 10 Dec, "el chico").
-    const wordTop = () => page.evaluate(() => Math.round(window.__e2e.popup().querySelector('.word-panel-low-word').getBoundingClientRect().top));
-    const words = [await wordTop()];
+    await openWordAt(page, 6);
+    const read = () =>
+      page.evaluate(() => {
+        const p = window.__e2e.popup();
+        const line = p.querySelector('.word-panel-low-line').getBoundingClientRect();
+        const row = p.querySelector('.word-panel-low-row').getBoundingClientRect();
+        const next = window.__e2e.rect(window.__e2e.button('Next word', '.hl-popup'));
+        return { band: Math.round(line.bottom - row.bottom), next: `${Math.round(next.x)},${Math.round(next.y)}` };
+      });
+    const seen = [await read()];
     for (let i = 0; i < 4; i++) {
       await page.clickButton('Next word', { within: '.hl-popup' });
       await settle(page, 700);
-      tops.push(await page.evaluate(() => Math.round(window.__e2e.popup().getBoundingClientRect().top)));
-      words.push(await wordTop());
+      seen.push(await read());
       if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
-    assert.equal(new Set(tops).size, 1, `one top edge while stepping at ${size.width} px: ${JSON.stringify(tops)}`);
-    assert.ok(Math.max(...words) - Math.min(...words) <= 2, `the word stays in its place while stepping at ${size.width} px: ${JSON.stringify(words)}`);
-    await page.key('Escape');
-    await settle(page);
-    const again = await openWordAt(page, 3);
-    assert.ok(again.top > first.top, `opened again on a short definition, the panel is lower (${first.top}, ${again.top})`);
+    assert.equal(new Set(seen.map((s) => s.next)).size, 1, `Next word stays put at ${size.width} px: ${JSON.stringify(seen)}`);
+    assert.ok(seen.every((s) => s.band <= 2), `no empty band under the word's line at ${size.width} px: ${JSON.stringify(seen)}`);
   }
 }
 

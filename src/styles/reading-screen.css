@@ -1626,9 +1626,8 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
-/* Its one child, the word's row, stands at the top: when the line keeps the height a longer definition gave it
-   (LowLine.tsx, useKeptHeight), the room left over goes under the definition, and the word stays where the reader
-   saw it on the word before, not dropped into the middle of the room (Ane, 10 Dec, "el chico" after "aguanta"). */
+/* Its one child, the word's row, stands at the top of the line. The line is only as tall as what it holds: no room is
+   kept from a longer definition while stepping, so no empty band sits under a short one (Ane, 10 Dec, "fuera"). */
 .word-panel-low-line {
   display: flex;
   flex: 1 1 100%;
