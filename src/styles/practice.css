@@ -828,6 +828,10 @@
 .practice-end-actions > .btn-primary {
   flex: 1 1 0;
 }
+/* After a warm-up, another round: a whole row of its own over the main button (the band wraps; Ane, 10 Dec). */
+.practice-end-actions > .practice-more {
+  flex: 1 1 100%;
+}
 
 /* The buttons at the bottom sit in a band of their own under a line, across the dialog's width. */
 .practice-content .modal-body {

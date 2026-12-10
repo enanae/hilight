@@ -59,9 +59,11 @@ interface Props {
   warmUp: { before: Readiness; after: Readiness } | null;
   /** For any other session: the language whose saved words are counted by level ("Your words in Spanish"). */
   wordsIn: string | null;
-  /** The main button: "Start chapter III", "Read on" or "Close". */
+  /** The main button: "Start the chapter", "Read on" or "Practise 5 more". */
   doneLabel: string | null;
   onDone(): void;
+  /** After a warm-up: back to the start screen for another round (Ane, 10 Dec), a second button over the main one. */
+  onMore?: (() => void) | undefined;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
 }
@@ -109,7 +111,7 @@ function offersText(count: number): string | null {
   return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
 }
 
-export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onLevel }: Props): JSX.Element {
+export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onMore, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   const canGoBack = useContext(PreviousCardAction) !== null;
@@ -254,10 +256,16 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
           })}
         </ul>
       </div>
-      {/* The main action ("Read on", "Start chapter III") above the Close row, and Previous back to the last card, where
+      {/* The main action ("Read on", "Start the chapter") above the Close row, and Previous back to the last card, where
           the finger last pressed an answer; with neither, no band and no second Close (CF9). */}
       {(doneLabel !== null || canGoBack) && (
         <div class="practice-actions practice-end-actions">
+          {/* Practise more on a row of its own over the main button, which stays where the finger last pressed Next. */}
+          {onMore && (
+            <button type="button" class="btn-secondary practice-more" onClick={onMore}>
+              Practise more
+            </button>
+          )}
           {doneLabel !== null && (
             <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
               {doneLabel}
