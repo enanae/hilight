@@ -22,7 +22,8 @@ import { lookupWord } from '../../dictionary/lookup';
 import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
 import { backToPhrase, phrase as phraseSignal, phraseText, piecesOf, viewPhraseWord, type Phrase, type PhraseLimit } from '../../phrases/selection';
 import { forms } from '../../phrases/forms';
-import { countedBefore, isKept, shapesInBook, timesInBook, type SeenShape } from '../../phrases/also-seen';
+import { isKept, shapesInBook, type SeenShape } from '../../phrases/also-seen';
+import { usePhrasePlaces } from './use-phrase-places';
 import { withVariant, withoutVariant } from '../../phrases/variants';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
@@ -666,28 +667,9 @@ function AlsoSeen({ phrase, row, lang, onResize, saveFirst }: { phrase: Phrase; 
 }
 
 /** The row a phrase of the page would be saved as, for looking for its shapes before it is saved. */
-/**
- * How many times the phrase is in the open book (Ane, 10 Dec), counted after the panel has drawn and in slices, so
- * that it never holds the panel up; null until counted. A phrase counted before shows its count at once.
- */
+/** How many times the phrase is in the open book (Ane, 10 Dec): the number of its places; null until found. */
 function useTimesInBook(source: SavedPhrase | null, lang: string, wanted: boolean): number | null {
-  const book = reader.book.value;
-  const key = source ? `${source.language}|${source.id}|${source.variants?.length ?? 0}` : '';
-  const known = wanted && book && source ? countedBefore(book, lang, source) : null;
-  const [times, setTimes] = useState<{ key: string; n: number } | null>(null);
-  useEffect(() => {
-    if (!wanted || !book || !source || known !== null) return;
-    const controller = new AbortController();
-    void forms
-      .load(lang)
-      .then(() => timesInBook(book, lang, source, (word) => forms.formOf(lang, word), controller.signal))
-      .then((n) => {
-        if (n !== null && !controller.signal.aborted) setTimes({ key, n });
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [book, key, wanted]);
-  return known ?? (times?.key === key ? times.n : null);
+  return usePhrasePlaces(reader.book.value, lang, source, wanted)?.length ?? null;
 }
 
 function pageRow(phrase: Phrase, lang: string): SavedPhrase | null {

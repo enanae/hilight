@@ -718,3 +718,30 @@ export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
     await page.close();
   }
 }
+
+// Ane, 10 Dec ("i want to open directly on the phrase im looking at, and see all 44 instances of it"): the phrase
+// panel's Open in Vocabulary opens the phrase's own page, its Context lists as many sentences as the panel counted,
+// with no source label by the definition, and Back goes back to the book.
+export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'La', 2);
+  const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });
+  const n = Number(/^(\d+) times in this book$/.exec(counted)?.[1]);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-open'), { message: 'Open in Vocabulary' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-open').click());
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: "the phrase's own page" });
+  const places = await page.waitFor(() => {
+    const rows = document.querySelectorAll('#vocab-panel .vt-sheet-phrase .vt-phrase-place');
+    return rows.length > 0 ? [...rows].map((r) => r.querySelector('.level-mark, mark, [class*="hl-level"]')?.textContent ?? r.textContent) : null;
+  }, { message: 'the sentences' });
+  assert.equal(places.length, n, `as many sentences as the panel counted (${counted})`);
+  const head = await page.evaluate(() => document.querySelector('#vocab-panel .vt-sheet-phrase .vt-word-top').textContent);
+  assert.doesNotMatch(head, /Dictionary|Translation/, 'no source label by the definition');
+  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').textContent.trim());
+  assert.equal(back, 'Back to the book');
+  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open') === null, { message: 'Vocabulary closed, the book again' });
+}

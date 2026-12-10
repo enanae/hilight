@@ -922,7 +922,7 @@ function PlainForms(props: {
  * "Chapter 1 · الفصل الأول": the book's name for the chapter set apart, so that in a right-to-left book the count
  * after it stays after it ("· 9 sentences") instead of joining the Arabic run.
  */
-function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
+export function ChapterHeadName({ chapter }: { chapter: ChapterName }): JSX.Element {
   const title = titleWithoutNumber(chapter);
   if (chapter.number === null) return <bdi>{title}</bdi>;
   return (

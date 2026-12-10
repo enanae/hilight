@@ -5,7 +5,7 @@
  * listed too, so that it can be let go again. The phrase's own words, in its own order, are not another shape.
  */
 import { tokenizeBlock } from '../text/book-text';
-import { wordKey, type Token } from '../text/tokenizer';
+import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
 import type { Book } from '../types';
 import { chunkPatterns, findMarks, formsKey } from './chunks';
 import type { SavedPhrase } from './db';
@@ -97,38 +97,59 @@ export function isKept(row: SavedPhrase | null, shape: Pick<SeenShape, 'key'>): 
   return row?.variants?.some((variant) => formsKey(variant.forms) === shape.key) ?? false;
 }
 
-/** How long a count runs before it lets the page draw a frame (as findOccurrences does). */
+/** How long a search runs before it lets the page draw a frame (as findOccurrences does). */
 const SLICE_MS = 8;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** Counts already made, per book: a phrase opened again shows its count at once. */
-const counted = new WeakMap<Book, Map<string, number>>();
+/** One place the phrase is in the book: its sentence, with where the phrase starts and ends in it. */
+export interface PhrasePlace {
+  sectionIndex: number;
+  /** The sentence, trimmed. */
+  sentence: string;
+  /** Where the phrase is in the sentence, from its first word to its last, as printed. */
+  start: number;
+  end: number;
+}
 
-/** The key a count is kept under: the phrase, and the variants kept with it, which it counts too. */
-function countKey(language: string, row: SavedPhrase): string {
+/** Places already found, per book: a phrase opened again shows its count and its sentences at once. */
+const found = new WeakMap<Book, Map<string, PhrasePlace[]>>();
+
+/** The key the places are kept under: the phrase, and the variants kept with it, which are looked for too. */
+function placesKey(language: string, row: SavedPhrase): string {
   return `${language}|${row.id}|${(row.variants ?? []).map((v) => formsKey(v.forms)).join(',')}`;
+}
+
+/** The places found before for this phrase in this book, or null. */
+export function placesBefore(book: Book, language: string, row: SavedPhrase): readonly PhrasePlace[] | null {
+  return found.get(book)?.get(placesKey(language, row)) ?? null;
 }
 
 /** A count made before for this phrase in this book, or null. */
 export function countedBefore(book: Book, language: string, row: SavedPhrase): number | null {
-  return counted.get(book)?.get(countKey(language, row)) ?? null;
+  return placesBefore(book, language, row)?.length ?? null;
 }
 
 /**
- * How many times the phrase is in the book (Ane, 10 Dec: "how many other places in the book that phrase exists"):
- * every place it is marked on the page, in any of its forms ("llena de" counts "lleno de", by the dictionary forms the
- * page's phrases are found with) and its kept variants. Not its partial matches, which the page only suggests. Lets
- * the page draw every 8 ms, so that the panel opening is never held up. Null when aborted.
+ * Every place the phrase is in the book (Ane, 10 Dec: "see all 44 instances of it"): every place it is marked on the
+ * page, in any of its forms ("llena de" finds "lleno de", by the dictionary forms the page's phrases are found with)
+ * and its kept variants. Not its partial matches, which the page only suggests. The phrase panel's count and the
+ * phrase page's Context are both this list, so the two always agree. Lets the page draw every 8 ms, so that opening
+ * the panel is never held up. Null when aborted.
  */
-export async function timesInBook(book: Book, language: string, row: SavedPhrase, formOf: (word: string) => string, signal?: AbortSignal): Promise<number | null> {
-  const before = countedBefore(book, language, row);
+export async function placesInBook(
+  book: Book,
+  language: string,
+  row: SavedPhrase,
+  formOf: (word: string) => string,
+  signal?: AbortSignal,
+): Promise<readonly PhrasePlace[] | null> {
+  const before = placesBefore(book, language, row);
   if (before !== null) return before;
   const patterns = chunkPatterns([row], formOf, language);
-  if (!patterns) return 0;
-  let count = 0;
+  const places: PhrasePlace[] = [];
   let slice = now();
-  for (let i = 0; i < book.sectionCount; i++) {
+  for (let i = 0; patterns && i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
     for (const block of blocks) {
       if (now() - slice > SLICE_MS) {
@@ -136,16 +157,21 @@ export async function timesInBook(book: Book, language: string, row: SavedPhrase
         slice = now();
       }
       if (signal?.aborted) return null;
-      count += chunksInBlock(block, language, patterns);
+      places.push(...placesInBlock(block, language, patterns, i));
     }
   }
-  if (!counted.has(book)) counted.set(book, new Map());
-  counted.get(book)!.set(countKey(language, row), count);
-  return count;
+  if (!found.has(book)) found.set(book, new Map());
+  found.get(book)!.set(placesKey(language, row), places);
+  return places;
 }
 
-/** How many times the patterns' phrase is found whole in one block of text. */
-function chunksInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>): number {
+/** How many times the phrase is in the book: the number of its places (placesInBook). Null when aborted. */
+export async function timesInBook(book: Book, language: string, row: SavedPhrase, formOf: (word: string) => string, signal?: AbortSignal): Promise<number | null> {
+  return (await placesInBook(book, language, row, formOf, signal))?.length ?? null;
+}
+
+/** The places the patterns' phrase is found whole in one block of text. */
+function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number): PhrasePlace[] {
   const tokens = tokenizeBlock(block, language);
   const wordAt: number[] = [];
   tokens.forEach((token, i) => {
@@ -154,7 +180,24 @@ function chunksInBlock(block: string, language: string, patterns: NonNullable<Re
   const words = wordAt.map((i) => wordKey(tokens[i]!, language));
   // Most blocks hold none of the phrase's forms: they are passed over without looking for marks.
   const forms = words.map((word) => patterns.formOf(word));
-  if (!forms.some((form) => patterns.byFirst.has(form))) return 0;
+  if (!forms.some((form) => patterns.byFirst.has(form))) return [];
   const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
-  return findMarks(words, patterns, grammar, forms).chunks.length;
+  const { chunks } = findMarks(words, patterns, grammar, forms);
+  if (chunks.length === 0) return [];
+  // Where each token starts in the block: the tokens cover the text exactly.
+  const starts: number[] = [];
+  let at = 0;
+  for (const token of tokens) {
+    starts.push(at);
+    at += token.text.length;
+  }
+  const sentences = sentenceBounds(block, language);
+  return chunks.map(({ start, end }) => {
+    const from = starts[wordAt[start]!]!;
+    const to = starts[wordAt[end]!]! + tokens[wordAt[end]!]!.text.length;
+    const bound = sentences.find((b) => b.start <= from && to <= b.end) ?? { start: 0, end: block.length };
+    const whole = block.slice(bound.start, bound.end);
+    const lead = whole.length - whole.trimStart().length;
+    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead };
+  });
 }

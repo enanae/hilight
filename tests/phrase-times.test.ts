@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedBefore, timesInBook } from '../src/phrases/also-seen';
+import { countedBefore, placesInBook, timesInBook } from '../src/phrases/also-seen';
 import type { SavedPhrase } from '../src/phrases/db';
 import type { Book } from '../src/types';
 
@@ -36,5 +36,18 @@ describe('how many times a phrase is in the book (Ane, 10 Dec)', () => {
     const controller = new AbortController();
     controller.abort();
     expect(await timesInBook(bookOf([['sin embargo']]), 'es', row(['sin', 'embargo']), (w) => w, controller.signal)).toBeNull();
+  });
+});
+
+describe("every place of a phrase, for its page's Context (Ane, 10 Dec)", () => {
+  it('lists each place with its sentence and the phrase as printed, as many as the count', async () => {
+    const book = bookOf([['La casa estaba llena de flores. Un vaso lleno de agua.'], ['Nada.']]);
+    const phrase = row(['llena', 'de']);
+    const places = (await placesInBook(book, 'es', phrase, formOf))!;
+    expect(places.map((p) => [p.sentence, p.sentence.slice(p.start, p.end), p.sectionIndex])).toEqual([
+      ['La casa estaba llena de flores.', 'llena de', 0],
+      ['Un vaso lleno de agua.', 'lleno de', 0],
+    ]);
+    expect(await timesInBook(book, 'es', phrase, formOf)).toBe(places.length);
   });
 });

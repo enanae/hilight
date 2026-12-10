@@ -2,18 +2,23 @@
  * A saved phrase opened from Vocabulary's list (stories VT9, VT16): the same sheet as a word, over the list, so a
  * phrase never opens a second sheet on top of the first. The top bar, on the desk tone, holds the phrase in its mark,
  * its definition (or why it has none, with Get it), the reader's note and "Your level for this phrase". Two file tabs
- * join it to the paper page: In context (the sentence it was saved from, the phrase marked, and the book) and Words
+ * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { SavedPhrase } from '../../../phrases/store';
-import type { Level } from '../../../types';
+import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
 import { PhraseDefinitionLine } from './PhraseDefinitionLine';
 import { LevelRow, SheetFrame } from './SheetFrame';
+import type { PhrasePlace } from '../../../phrases/also-seen';
+import { chapterText, type ChapterName, type ChapterNamer } from '../../chapter-names';
+import { formatCount } from '../../format';
+import { usePhrasePlaces } from '../use-phrase-places';
+import { ChapterHeadName } from './WordSheet';
 
 type PhraseTab = 'context' | 'words';
 
@@ -28,6 +33,11 @@ export function PhraseView(props: {
   onOpenWord(word: string): void;
   onForget(): void;
   onBack(): void;
+  /** The book whose sentences Context lists: the open one, or the one read from the shelf. */
+  book: Book | null;
+  chapterOf: ChapterNamer | null;
+  /** The last row's label: Back to the book when the phrase was opened from the book (Ane, 10 Dec). */
+  backLabel?: string;
 }): JSX.Element {
   const { row } = props;
   const [tab, setTab] = useState<PhraseTab>('context');
@@ -43,10 +53,10 @@ export function PhraseView(props: {
       onTab={(next) => setTab(next)}
       tabsLabel="About this phrase"
       noun="phrase"
-      backLabel="Back to list"
+      backLabel={props.backLabel ?? 'Back to list'}
       onBack={props.onBack}
     >
-      {tab === 'context' ? <PhraseContext row={row} /> : <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />}
+      {tab === 'context' ? <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} /> : <PhraseWords row={row} onOpenWord={props.onOpenWord} onForget={props.onForget} />}
     </SheetFrame>
   );
 }
@@ -60,7 +70,7 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
           <LevelMark level={row.level}>{row.text}</LevelMark>
         </h3>
         <p class="vt-word-def">
-          <PhraseDefinitionLine row={row} />
+          <PhraseDefinitionLine row={row} plain />
         </p>
       </div>
       {row.note && (
@@ -73,8 +83,77 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
   );
 }
 
+/**
+ * Every place the phrase is in the open book, under its chapters' headings, the phrase marked in each (Ane, 10 Dec:
+ * "see all 44 instances of it"): the same places the phrase panel counts, so the count and this list agree. Without
+ * the book, or while it is read, the sentence the phrase was saved from.
+ */
+function PhraseContext({ row, book, chapterOf }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null }): JSX.Element {
+  const places = usePhrasePlaces(book, row.language, row);
+  const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
+  useEffect(() => setLimit(SENTENCES_AT_ONCE), [row.id]);
+  if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
+  if (places && places.length > 0) {
+    const groups = chapterGroups(places.slice(0, limit), chapterOf);
+    const countIn = (chapter: ChapterName) => places.filter((place) => chapterOf?.(place.sectionIndex) === chapter).length;
+    return (
+      <div class="vt-context">
+        <div class="vt-sentences">
+          {groups.map(({ chapter, first, rows }) => (
+            <section key={first} class="vt-chapter-group" aria-label={chapter ? chapterText(chapter) : undefined}>
+              {chapter && (
+                <h4 class="vt-chapter-head">
+                  <ChapterHeadName chapter={chapter} />
+                  <span class="vt-chapter-count">
+                    {' · '}
+                    {formatCount(countIn(chapter))} {countIn(chapter) === 1 ? 'sentence' : 'sentences'}
+                  </span>
+                </h4>
+              )}
+              <ul class="vt-sentence-list">
+                {rows.map((place, i) => (
+                  <li key={first + i} class="vt-sentence-row vt-phrase-place">
+                    <span class="vt-sentence book-lang" lang={row.language} dir="auto">
+                      {place.sentence.slice(0, place.start)}
+                      <LevelMark level={row.level} class="vt-sentence-word">
+                        {place.sentence.slice(place.start, place.end)}
+                      </LevelMark>
+                      {place.sentence.slice(place.end)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {places.length > limit && (
+            <button type="button" class="btn btn-secondary vt-sentences-more" onClick={() => setLimit(limit + SENTENCES_AT_ONCE)}>
+              Show more ({formatCount(places.length - limit)} left)
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+  return <SavedSentence row={row} />;
+}
+
+/** How many sentences are listed before Show more, as on a word's Context. */
+const SENTENCES_AT_ONCE = 40;
+
+/** Runs of places in the same chapter, each with the index of its first place. */
+function chapterGroups(rows: readonly PhrasePlace[], chapterOf: ChapterNamer | null): { chapter: ChapterName | null; first: number; rows: PhrasePlace[] }[] {
+  const groups: { chapter: ChapterName | null; first: number; rows: PhrasePlace[] }[] = [];
+  rows.forEach((place, index) => {
+    const chapter = chapterOf?.(place.sectionIndex) ?? null;
+    const last = groups[groups.length - 1];
+    if (last && last.chapter === chapter) last.rows.push(place);
+    else groups.push({ chapter, first: index, rows: [place] });
+  });
+  return groups;
+}
+
 /** The sentence the phrase was saved from, the phrase in it marked, and the book; other wordings kept with it. */
-function PhraseContext({ row }: { row: SavedPhrase }): JSX.Element {
+function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
   const variants = row.variants ?? [];
   return (
     <div class="vt-context">
