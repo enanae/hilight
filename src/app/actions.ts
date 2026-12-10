@@ -22,7 +22,7 @@ import { isVocabularySpan } from '../reader/highlighter';
 import { findStoryStart } from '../reader/story-start';
 import { closePhrase, closePopup, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { clearWordFill, clearWordRing, drawWordFill, drawWordRing } from '../phrases/outline';
+import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
@@ -1155,26 +1155,6 @@ effect(() => {
   else defineWord(span);
 });
 
-/**
- * Close the word panel and leave a thin ring on its word until the next tap or key (word panel story WP9): the
- * first page turn after the word's Vocabulary word page went back low does this.
- */
-export function closeLeavingRing(): void {
-  const pieces = pressed?.pieces.filter((piece) => piece.isConnected) ?? [];
-  closePopup();
-  const first = pieces[0];
-  const last = pieces.at(-1);
-  if (!first || !last) return;
-  drawWordRing(first, last);
-  const done = () => {
-    clearWordRing();
-    window.removeEventListener('pointerdown', done, true);
-    window.removeEventListener('keydown', done, true);
-  };
-  window.addEventListener('pointerdown', done, true);
-  window.addEventListener('keydown', done, true);
-}
-
 /** The span of the open popup's word, or null when it is not on the page any more. */
 export function pressedWordSpan(): HTMLElement | null {
   return pressed?.span.isConnected ? pressed.span : null;
@@ -1244,13 +1224,12 @@ export function defineWord(span: HTMLElement): void {
   if (!word) return;
   // Moving word to word in an open popup (Next, Previous) is no new opening.
   if (definition.peek() === null) meaningOpened();
-  // A phrase stays only while one of its own words is open from its sheet ("Back to the phrase"): any other word
-  // (Next or Previous from the phrase, a long press, a step out of it) closes it, and its outline with it.
+  // A word opened closes the phrase that was open, and its outline with it.
   // Read before anything on the page changes, while its layout is still the one drawn: read after, it would
   // lay the whole chapter out again in the middle of opening the panel.
   const anchor = span.getBoundingClientRect();
   const shown = phrase.peek();
-  if (shown && !(shown.viewing && shown.words.includes(firstPiece(span)))) closePhrase();
+  if (shown) closePhrase();
   const pieces = wordPieces(span);
   markPressed({ span, pieces });
   const printed = pieces.map((piece) => piece.textContent ?? '').join('');

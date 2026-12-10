@@ -1,4 +1,3 @@
-import { pageTurns } from '../../reader/page-turns';
 import { shownForm } from '../../vocab/shown-forms';
 import { cardBeside } from '../side-panel';
 import { lowPanelDrawn } from '../foot-margin';
@@ -12,7 +11,7 @@ import { KNOWN } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { closeLeavingRing, openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
+import { openCardInVocabulary, pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
@@ -25,17 +24,15 @@ import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { LevelMark } from './LevelMark';
-import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
+import { limitText, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
-import { hasForms, PanelControls } from './word-panel/PanelControls';
+import { PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { HereView, lookupFailedText, type Waiting } from './word-panel/HereView';
-import { markedLine } from '../marked-line';
+import { lookupFailedText } from './word-panel/LookupFailed';
 import { MeaningsView } from './word-panel/MeaningsView';
-import { RecallView } from './word-panel/RecallView';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { useNoteView } from './word-panel/use-note-view';
 import { useTapOutside } from './word-panel/use-tap-outside';
@@ -44,13 +41,11 @@ import { useViewportChange } from './word-panel/use-viewport-change';
 import { focusedElement, usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { useMoreBelow } from './word-panel/use-more-below';
-import { FormsView } from './word-panel/FormsView';
-import { NoteButton, NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, lemmaOf, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
+import { NoteTab } from './word-panel/NoteTab';
+import { entryOf, hereIndex, partSenses, shownLemma, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { followHere, levelHere } from '../context-word';
-import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
-import { sentenceAround } from '../sentence';
-import { fixStep, keepSheetSizeOnce, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
+import { sentenceParts, sentenceWindow } from './word-panel/sentence-window';
+import { fixStep, recall, showRecalled, wordTab, type WordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { fittingSense, grammarWordSense } from '../sense-fit';
 import { grammarWords } from '../../phrases/grammar-words';
@@ -58,43 +53,22 @@ import { knownSentenceTranslations, useSentenceTranslations, wordFromSentence, t
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
-import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
+import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
 import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
-import { FamilyPointer } from './word-panel/FamilyPointer';
-import { PageFamily, PageHistory, usePageExtras, type PageExtras } from './word-panel/PageExtras';
 import { useFamilyHanja, useWordParts } from './word-panel/use-word-parts';
 import { storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag } from './use-sheet-drag';
-import { contentHeight, CONTEXT_MOST_SHARE, CARD_LEAST_WIDTH, CLICK_AFTER_DRAG_MS, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, handleTap, heightBeside, largeSheetHeight, layoutHeight, pageSheetHeight, fullPageHeight, isPage, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, fixGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
-
-/** What tells a word or a phrase opened again from another one: see spotOf and phraseSpot. */
-type Spot = string | { start: Element; end: Element };
-
-/**
- * Where a word stands in its text, the same when the word is opened again (its box moves with the page's scroll):
- * the text before it in its block, or for a block's first word the text after it. Null when that is not known.
- */
-const spotOf = ({ context }: { context?: { before: string; after: string } }): string | null => (!context ? null : context.before || `\n${context.after}`);
-
-/** A phrase's two ends on the page: with one end moved, it is the same phrase. */
-const phraseSpot = (phrase: Phrase): Spot => ({ start: phrase.anchor, end: phrase.focus });
-
-function sameSpot(a: Spot | null, b: Spot | null): boolean {
-  if (a === null || b === null) return false;
-  if (typeof a === 'string' || typeof b === 'string') return a === b;
-  return a.start === b.start || a.end === b.end;
-}
-
 
 /**
  * The dictionary entry of a word, next to the word, placed again when the
@@ -130,47 +104,18 @@ export function DefinitionPopup() {
   const [placement, setPlacementState] = useState<SheetPlacement | null>(null);
   /** Placed again (place runs after every change of size): a placement like the one drawn draws nothing again. */
   const setPlacement = (next: NonNullable<typeof placement>) => setPlacementState((drawn) => (drawn && sameFields(drawn, next) ? drawn : next));
-  /** The sheet's height, for the word it was chosen for: back to the default for another word. */
-  const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   /** The note view (NoteField.tsx), open for the word or phrase in place of the body. */
   const { noting, openNote, discardNote } = useNoteView(surface?.anchor ?? null);
   /**
-   * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each word or
-   * phrase tapped opens low; a size the reader picks goes on with the steps from it (Previous, Next, a level that
-   * moves on: keepSheetSizeOnce), so that a sheet taken back low stays low (Ane, 4 Dec: Next should not leave the panel
-   * covering half the screen) and one pulled up for focus stays up; in vertical text too, where the page's foot margin
-   * holds it (VR1). Not while writing its note.
+   * A word's or a phrase's sheet on a phone is low (stories LP1 to LP3), and so is the card at the word on a laptop: the
+   * word's line, its buttons, the levels and the moves. The tall panel with its tabs is gone (Ane, 10 Dec): the word's page
+   * in Vocabulary holds the rest, a press of the line's Vocabulary button away. Not while writing a note.
    */
   const lowFits = surface !== null && asSheet() && !noting;
-  // The same word or phrase opened again keeps its size: a word after following its dictionary form, an undo, or a
-  // join or split made on the Fix tab (which comes back at the whole panel); a phrase
-  // with an end moved, or back from one of its words. So does a word stepped to (keepSheetSizeOnce). Another word or
-  // phrase opens low.
-  const lastSurface = useRef<{ anchor: DOMRect; spot: Spot | null; height: SheetHeight | null } | null>(null);
-  const keptFor = useRef<{ anchor: DOMRect; height: SheetHeight } | null>(null);
-  /** The phrase open while one of its words is looked at, and its size, for "Back to the phrase". */
-  const phraseLeft = useRef<{ spot: Spot; height: SheetHeight } | null>(null);
-  if (phraseSignal.value === null) phraseLeft.current = null;
-  const last = lastSurface.current;
-  const spot = popup ? spotOf(popup) : phrase ? phraseSpot(phrase) : null;
-  if (!surface) keepSheetSizeOnce.next = false;
-  if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
-    // Told for this word only: a phrase opened in its place takes the flag away too.
-    const stepped = keepSheetSizeOnce.next && popup !== null;
-    keepSheetSizeOnce.next = false;
-    const back = phrase && phraseLeft.current && sameSpot(phraseLeft.current.spot, spot) ? phraseLeft.current.height : null;
-    keptFor.current =
-      last.height && (stepped || sameSpot(last.spot, spot))
-        ? { anchor: surface.anchor, height: last.height }
-        : back
-          ? { anchor: surface.anchor, height: back }
-          : null;
-  }
-  const chosenHere = !surface ? null : sized?.anchor === surface.anchor ? sized.height : keptFor.current?.anchor === surface.anchor ? keptFor.current.height : null;
-  if (phrase && spot) phraseLeft.current = chosenHere ? { spot, height: chosenHere } : null;
-  lastSurface.current = surface ? { anchor: surface.anchor, spot, height: chosenHere } : null;
-  // A word's sheet on a phone is low or the page it grows into (WP7): a size kept from before as the whole panel is the page.
-  const sheetHeight: SheetHeight = chosenHere === 'full' && popup ? 'full' : chosenHere === 'large' ? 'large' : !lowFits ? 'default' : chosenHere === 'default' && popup ? 'large' : (chosenHere ?? 'low');
+  /** Fix, opened from the low panel's Fix button or the F key: a step of its own, the one view besides the low one. */
+  const fixing = popup !== null && fixStep.value && !noting;
+  // A word's sheet on a phone is low, or as tall as the Fix step it opened needs.
+  const sheetHeight: SheetHeight = !lowFits ? 'default' : fixing ? 'large' : 'low';
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   /**
    * `keepLow`: the drag began on the low line, which stays drawn until the finger lifts (see moveDrag).
@@ -184,10 +129,12 @@ export function DefinitionPopup() {
   /** The low sheet's height, measured when last drawn there (0 until then). */
   const lowHeight = useRef(0);
   /**
-   * The low sheet's one line shows (LP1): at the low height, and under the finger at it or below it. Pulled above it,
-   * the whole panel shows, its bottom band in place and its top uncovered as the sheet grows (style.css).
+   * The low sheet's one line shows (LP1): at the low height, and under the finger at it or below it (the Fix step pulled
+   * down on its way back to the word).
    */
   const lowShown = lowFits && (pose ? pose.keepLow === true || (lowHeight.current > 0 && pose.height <= lowHeight.current + 0.5) : sheetHeight === 'low');
+  /** The low view, in a phone's sheet or a laptop's card: everything but the Fix step and the note view. */
+  const lowView = lowFits ? lowShown : surface !== null && !noting && !fixing;
   /** The word whose definition the reader uncovered in the low line, with "Show the definition: When I tap" (LP6). */
   const [tappedFor, setTappedFor] = useState<DOMRect | null>(null);
   /** The pose as last rendered; the moves after it are written to the sheet's style directly (see onPointerMove). */
@@ -232,7 +179,7 @@ export function DefinitionPopup() {
   const stopScrolling = useRef<() => void>(() => {});
 
   /**
-   * The page's height (WP8), kept for the word while it is open there; worked out again when the sheet went low.
+   * The Fix step's height, kept for the word while it is open there; worked out again when the sheet went low.
    * `need`: the page's parts that do not scroll and LEAST_BODY_LINES of its body, known once the page is drawn. On a
    * small phone the stop under the word's line left one line of definition (fit check, 8 Dec: 47 px at 320 × 568): the
    * page then grows to give the body its lines, and the book scrolls the word up above it once more.
@@ -245,21 +192,20 @@ export function DefinitionPopup() {
   const keptPage = (room: Parameters<typeof pageSheetHeight>[0], area: Parameters<typeof pageSheetHeight>[1], word: Parameters<typeof pageSheetHeight>[2], need = 0, content?: number) => {
     const most = room.bottom - room.top - GAP;
     const kept = pageFor.current;
-    if (kept && surface && kept.anchor === surface.anchor && isPage(sheetHeight)) {
+    if (kept && surface && kept.anchor === surface.anchor && sheetHeight === 'large') {
       const least = Math.min(most, need);
       let height = Math.max(kept.height, least);
       let tab = kept.tab;
       if (content !== undefined) {
         const shown = wordTab.peek();
         // Fix works on the word in the text and its list can be long: it stays under the word's line and scrolls.
-        // Context keeps room for the word's line above it (CONTEXT_MOST_SHARE).
-        const cap = shown === 'fix' ? Math.max(kept.stop, least) : shown === 'here' ? Math.max(kept.stop, least, Math.min(most, CONTEXT_MOST_SHARE * (area.bottom - area.top))) : most;
+        const cap = shown === 'fix' ? Math.max(kept.stop, least) : most;
         const fit = Math.max(least, Math.min(content, cap));
         height = tab === shown ? Math.max(height, fit) : fit;
         tab = shown;
       }
-      // Context and Fix work on the word in the text: grown past the stop, the book scrolls the word up above them again.
-      const keepsWord = tab === 'here' || tab === 'fix';
+      // Fix works on the word in the text: grown past the stop, the book scrolls the word up above it again.
+      const keepsWord = tab === 'fix';
       if (Math.abs(height - kept.height) > 0.5 || tab !== kept.tab) pageFor.current = { ...kept, height, tab, revealed: height > kept.height + 0.5 && (keepsWord || height <= kept.stop) ? false : kept.revealed };
       return pageFor.current!.height;
     }
@@ -329,7 +275,7 @@ export function DefinitionPopup() {
       // state line coming makes it grow upwards only (LP5).
       const maxHeight = Math.max(0, room.bottom - room.top - GAP);
       const large = keptPage(room, area, word);
-      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet, cramped: false, large, full: popup ? fullPageHeight(room, large) : undefined, ...(restFloor.current > 0 && { rest: restFloor.current }) });
+      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight, sheet, cramped: false, large, ...(restFloor.current > 0 && { rest: restFloor.current }) });
     }
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
@@ -364,11 +310,9 @@ export function DefinitionPopup() {
       }
       const rest = asPanel ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
-      // A word's sheet on a phone grows into the page that stops under the word's line (WP8).
-      // As tall as what it holds once drawn there (the page, not the low line, is in the sheet then).
+      // The Fix step a word's low sheet opened stops under the word's line, as tall as what it holds once drawn there.
       const large = surface.vertical ? maxHeight : lowFits && popup ? keptPage(room, area, word, least, sheetHeight === 'large' && !pose && fixed > 0 ? contentHeight(inner, fixed) : undefined) : largeSheetHeight(room, area, maxHeight);
-      const full = !surface.vertical && lowFits && popup ? fullPageHeight(room, large) : undefined;
-      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, full, ...(rest !== undefined && { rest }) });
+      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large, ...(rest !== undefined && { rest }) });
     } else {
       // A word's card asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
       // a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
@@ -420,10 +364,10 @@ export function DefinitionPopup() {
     const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
     if (!drawn && guess <= 0) return;
     // The message line just above the sheet ("fin: Known", Undo) covers the page too: the word is kept clear of it.
-    // On the page (WP8) its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
-    // A tab grown past the stop under the word's line covers the word on purpose: the word is kept clear of the stop only.
+    // In the Fix step its own height counts, which the sheet may not be drawn at yet (it grows for its body's lines).
+    // A view grown past the stop under the word's line covers the word on purpose: the word is kept clear of the stop only.
     const kept = pageFor.current;
-    const page = isPage(sheetHeight) && kept?.anchor === surface.anchor ? room.bottom - (kept.tab === 'here' || kept.tab === 'fix' || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
+    const page = sheetHeight === 'large' && kept?.anchor === surface.anchor ? room.bottom - (kept.tab === 'fix' || kept.tab === null ? kept.height : Math.min(kept.height, kept.stop)) : Infinity;
     const sheetTop = Math.min(page, drawn ? drawn.top : room.bottom - guess) - messageLineHeight();
     // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
     const wanted = revealScroll(word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
@@ -573,8 +517,6 @@ export function DefinitionPopup() {
     ownScroll: (event) => ownScroll.current !== null && event.target === ownScroll.current,
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     onPageScroll: () => {
-      // Back from the page (WP9): reading on past the word closes the panel, as a page turn does.
-      if (cameBack.current !== null && wordOutOfSight()) return closeLeavingRing();
       if (asSheet()) return;
       // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
       if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
@@ -591,13 +533,13 @@ export function DefinitionPopup() {
   const measureDrawn = () => {
     const el = element.current;
     if (!el || !placement?.sheet || 'settling' in el.dataset) return;
-    // The page a word's low panel grew into (WP8): a word lower than its top is scrolled up once, by the least.
+    // The Fix step a word's low panel opened: a word lower than its top is scrolled up once, by the least.
     const page = pageFor.current;
     if (sheetHeight === 'large' && lowFits && popup && !pose && !noting && drawnFor.current === surface?.anchor && page?.anchor === surface?.anchor && !page.revealed) {
       page.revealed = true;
       reveal();
     }
-    if (isPage(sheetHeight) || pose || noting || placement.overKeyboard) return;
+    if (sheetHeight === 'large' || pose || noting || placement.overKeyboard) return;
     const height = el.getBoundingClientRect().height;
     const changed = drawnFor.current !== surface?.anchor || Math.abs(height - shownHeight.current) > 0.5;
     shownHeight.current = height;
@@ -617,7 +559,7 @@ export function DefinitionPopup() {
   /** The sheet at rest, drawn for this word, grew by itself: the word is kept clear of it as drawn now. */
   const keepWordClear = () => {
     const el = element.current;
-    if (!el || !placement?.sheet || 'settling' in el.dataset || isPage(sheetHeight) || pose || noting || placement.overKeyboard) return;
+    if (!el || !placement?.sheet || 'settling' in el.dataset || sheetHeight === 'large' || pose || noting || placement.overKeyboard) return;
     if (drawnFor.current !== surface?.anchor) return;
     reveal();
   };
@@ -691,10 +633,14 @@ export function DefinitionPopup() {
       return;
     }
     settleFrom.current = start;
-    setSized({ anchor: surface.anchor, height: to });
+    // Low ends the Fix step (Back, the back gesture, a pull down); large opens it.
+    if (to === 'low' && fixStep.peek()) {
+      fixStep.value = false;
+      wordTab.value = 'here';
+    } else if (to === 'large') fixStep.value = true;
   };
 
-  const { onPointerDown, onClickCapture, handlePressed, dragged } = useSheetDrag({
+  const { onPointerDown, onClickCapture } = useSheetDrag({
     element,
     body,
     placement,
@@ -723,43 +669,13 @@ export function DefinitionPopup() {
     sheetOverSlip.value = overSlip;
   }, [overSlip]);
   useEffect(() => () => void (sheetOverSlip.value = false), []);
-  // On the page a word's low panel grew into, the back gesture shrinks it back to the low panel first (WP9).
-  useBackCloses(lowFits && popup !== null && isPage(sheetHeight), () => settleSheet('low'));
-  // From the whole page, a step back first brings it to the stop under the word's line, where the book shows again.
-  useBackCloses(lowFits && popup !== null && sheetHeight === 'full', () => settleSheet('large'));
-
-  /** The word is above the screen's top or under the sheet's top. */
-  const wordOutOfSight = () => {
-    const word = liveRect();
-    const top = element.current?.getBoundingClientRect().top ?? visibleArea().bottom;
-    return word !== null && (word.bottom < roomBetweenBars(visibleArea()).top || word.top > top);
-  };
-
-  // Back from the page to the low panel (WP9): the first page turn after that closes the panel and leaves a thin ring
-  // on the word, as does a scroll that takes the word out of sight.
-  const wasHeight = useRef<{ anchor: unknown; height: SheetHeight } | null>(null);
-  const cameBack = useRef<unknown>(null);
-  useEffect(() => {
-    const anchor = surface?.anchor ?? null;
-    const before = wasHeight.current;
-    if (!anchor || !popup || !lowFits) cameBack.current = null;
-    else if (before?.anchor !== anchor) cameBack.current = null;
-    else if (isPage(before.height) && sheetHeight === 'low') cameBack.current = anchor;
-    wasHeight.current = anchor ? { anchor, height: sheetHeight } : null;
-  }, [surface?.anchor, sheetHeight, popup !== null, lowFits]);
-  useEffect(() => {
-    let turns = pageTurns.peek();
-    return pageTurns.subscribe((now) => {
-      if (now === turns) return;
-      turns = now;
-      if (cameBack.current !== null) closeLeavingRing();
-    });
-  }, [surface?.anchor]);
+  // In the Fix step, the back gesture goes back to the word's low panel first.
+  useBackCloses(fixing, () => settleSheet('low'));
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
 
-  const { slow, keepWaiting } = useSlowLookup(popup, result);
+  const slow = useSlowLookup(popup, result);
 
   // Leaving the note view: focus goes back to the note's link (a word's) or the menu's button (a phrase's).
   const wasNoting = useRef(false);
@@ -769,30 +685,21 @@ export function DefinitionPopup() {
     settle();
     if (left && focusInside.current) element.current?.querySelector<HTMLElement>('.hl-note-edit, .hl-note-add, .hl-popup-menu-btn')?.focus({ preventScroll: true });
   }, [noting]);
-  // Fix picked (its tab, or F; story FX1): a phone's low sheet opens to the whole panel, which fits the Fix rows (up to
-  // the grow share, then they scroll). Not to the large height: that left an empty band above the tabs (Ane, 6 Dec).
+  // Fix picked (the F key, story FX1): the panel opens the Fix step, on a phone as tall as its rows need.
   const fixPicked = wordTab.value === 'fix';
   useEffect(() => {
-    if (!fixPicked || !popup || !placement?.sheet || sheetHeight !== 'low') return;
-    fixStep.value = true;
+    if (!fixPicked || !popup || fixStep.peek()) return;
     settleSheet('large');
   }, [fixPicked]);
-  // Fix from the low panel is a step of its own (Ane, 10 Dec): no tabs or levels, "‹ Back" to the word's low panel,
-  // and from the definitions its "does not fit" row opens, "‹ Fix" back to the list. The sheet back at its low
-  // height (Back, the back gesture, a pull down) ends the step: the panel shows the word again.
-  const fixStepShown = fixStep.value && placement?.sheet === true && (wordTab.value === 'fix' || wordTab.value === 'meanings' || wordTab.value === 'note');
-  useEffect(() => {
-    if (sheetHeight !== 'low' || !fixStep.peek()) return;
-    fixStep.value = false;
-    wordTab.value = 'here';
-  }, [sheetHeight]);
-  const panelStep = !fixStepShown
+  // Fix is a step of its own (Ane, 10 Dec): no levels, "‹ Back" to the word's low panel, and from the definitions its
+  // "does not fit" row opens, "‹ Fix" back to the list. Back, the back gesture or a pull down ends the step.
+  const panelStep = !fixing
     ? null
     : wordTab.value === 'fix'
       ? { label: 'Back', name: 'Back to the word', onBack: () => settleSheet('low') }
       : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
   // From the definitions or the note Fix opened, the back gesture goes back to the Fix list first.
-  useBackCloses(fixStepShown && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
+  useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
   // Each tab's sheet fits its own content (Ane, 6 Dec: a height grown on one tab stayed on the others). The tabs, the
   // levels and Close sit at the sheet's foot on the bottom of the screen, so they stay under the finger either way.
   const floorTab = useRef(wordTab.value);
@@ -808,7 +715,7 @@ export function DefinitionPopup() {
   // placeholder, and when the note view closes; staying on the word (marking it) keeps its place.
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0;
-  }, [surface?.anchor, result === null, noting, phrase?.viewing]);
+  }, [surface?.anchor, result === null, noting]);
   // The parts that do not scroll change size (a state line comes, "Save as" goes, the header wraps): placed again,
   // so that the sheet grows for them and the scrolling part keeps its three lines.
   useLayoutEffect(() => {
@@ -830,18 +737,12 @@ export function DefinitionPopup() {
   // And the low panel, grown by what came into its line (a sentence's translation) with no render here: the word and its
   // line are kept in view above it (Ane, 10 Dec).
   useMoreBelow(body, () => {
-    if (asSheet() ? lowFits && isPage(sheetHeight) && !lowShown : (wordTab.peek() === 'fix' || wordTab.peek() === 'forms')) latestPlace.current();
+    if (asSheet() ? lowFits && sheetHeight === 'large' && !lowShown : fixing) latestPlace.current();
     else if (asSheet() && lowShown) latestKeepClear.current();
   });
 
   useOfflineNotice();
   useFetchAhead();
-
-  // The Vocabulary word page that grew from the low word panel (WP7): its Family and History tabs, asked for only once
-  // the page is open, so that a word looked up in passing costs no fetch.
-  const pageWord = popup !== null && lowFits && placement?.sheet && isPage(sheetHeight) && result !== null ? (entryOf(result)?.word ?? popup.word) : null;
-  const extras = usePageExtras(language.value, pageWord, null, pageWord !== null ? lemmaOf(entryOf(result), pageWord) : null);
-  const page = pageWord !== null ? { word: pageWord, extras } : null;
 
   if (!surface) return null;
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
@@ -856,51 +757,19 @@ export function DefinitionPopup() {
         ...sheetStyle(placement, sheetHeight, pose),
       };
 
-  // The handle and the close button sit in the corner (style.css places them); in the accessibility tree and
-  // the Tab order they follow the header, so that the word or the phrase is the first thing read.
-  const handle = (
-    <>
-      {placement?.sheet && placement.large !== undefined && (
-        // A tap, Enter or Space switches between the two heights; the arrow keys choose one.
-        <button
-          type="button"
-          class="hl-popup-handle"
-          aria-label={popup ? 'Expand definition' : 'Expand phrase'}
-          aria-expanded={lowFits ? sheetHeight !== 'low' : sheetHeight === 'large'}
-          onPointerDown={() => (handlePressed.current = true)}
-          onClick={(event) => {
-            // A finger lifted over the handle after a long press that opened the sheet under it is no tap on the handle:
-            // only a press that began on it (or Enter or Space, a click with no pointer) switches the height.
-            const pressedHere = handlePressed.current || event.detail === 0;
-            handlePressed.current = false;
-            if (pressedHere && performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet(handleTap(sheetHeight, lowFits, popup !== null));
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-            // Not passed on to the shortcuts, which close the popup on any other key.
-            event.preventDefault();
-            event.stopPropagation();
-            const to = heightBeside(sheetHeight, event.key === 'ArrowUp' ? 1 : -1, lowFits, popup !== null, placement.full !== undefined);
-            if (to !== sheetHeight) settleSheet(to);
-          }}
-        />
-      )}
-    </>
-  );
+  // The note view's close button sits in its corner (style.css places it); in the accessibility tree and the Tab order
+  // it follows the header, so that the word or the phrase is the first thing read. No handle: the sheet has one height
+  // for each view (Apple gives a sheet a grabber only when it can be resized), and a pull down still closes it.
   const corner = (
-    <>
-      {handle}
-      <button type="button" class="hl-popup-icon hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
-        <Icon name="close" />
-      </button>
-    </>
+    <button type="button" class="hl-popup-icon hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
+      <Icon name="close" />
+    </button>
   );
-  // A word's panel has Close in its bottom band (story R5): only the handle stays in the corner.
   // The dialog is named by the word or the phrase as shown (in the book's language), after a fixed part in English.
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && isPage(sheetHeight) && 'hl-popup-sheet-large', placement?.sheet && sheetHeight === 'full' && 'hl-popup-sheet-full', popup && lowFits && placement?.sheet && isPage(sheetHeight) && !lowShown && 'word-panel-page', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', fixing && !lowView && 'word-panel-fix-step', placement?.cramped && 'hl-popup-cramped', messageBelow && 'word-panel-message-below', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', lowView && !placement?.sheet && 'word-panel-low-card', fixPicked && 'word-panel-fixing', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
@@ -926,27 +795,20 @@ export function DefinitionPopup() {
           onDone={() => openNote(false)}
         />
       ) : !popup ? (
-        <PhraseSheet
-          // Low, no handle, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel).
-          corner={lowShown ? null : handle}
-          phrase={phrase!}
-          onResize={settle}
-          bodyRef={body}
-          low={lowShown ? { onOpen: () => performance.now() - dragged.current > CLICK_AFTER_DRAG_MS && settleSheet('default') } : null}
-        />
-      ) : lowShown ? (
-        // The low sheet (LP1): the one line, the state line, the levels and ‹ Close ›; the whole panel is a pull away or
-        // a tap on the line. No handle: Open in Vocabulary and Close say where the panel goes (Ane, 10 Dec).
+        // Low, as a word's low panel (Ane, 10 Dec: the phrase's looked like another panel), in a sheet or a card.
+        <PhraseSheet phrase={phrase!} onResize={settle} bodyRef={body} />
+      ) : lowView ? (
+        // The low panel (LP1): the one line, its buttons, the levels and the moves. Its Vocabulary button opens the word's
+        // page, which holds everything else (Ane, 10 Dec).
         <PopupLayout
           head={null}
           corner={null}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} firstTab="Context" low />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} />}
         >
           <WordPanelBody
             popup={popup}
             result={result}
-            waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }}
             onResize={settle}
             low={{
               covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionShown.value === 'tap' && tappedFor !== popup.anchor),
@@ -954,51 +816,26 @@ export function DefinitionPopup() {
                 setTappedFor(popup.anchor);
                 if (recall.value?.anchor === popup.anchor) showRecalled();
               },
-              onOpen: () => {
-                if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet('large');
-              },
-              onFix: () => {
-                fixStep.value = true;
-                wordTab.value = 'fix';
-                settleSheet('large');
-              },
+              onFix: () => settleSheet('large'),
             }}
           />
         </PopupLayout>
       ) : (
+        // The Fix step: the word, the Fix list (or the definitions or the note it opened), "‹ Back" and Close.
         <PopupLayout
           head={
             <PanelHead
-              heading={
-                <>
-                  <PhraseBack />
-                  <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
-                </>
-              }
+              heading={<Heading popup={popup} phonetic={headPhonetic(popup, result)} />}
               say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
               lang={language.value}
               wordClass={headClass(popup, result)}
-              level={popup && lowFits && placement?.sheet && isPage(sheetHeight) && wordMarks(popup.word) ? { word: popup.word, lang: language.value } : undefined}
-              // The card's, and the phone's full panel's (word panel tabs round, 9 Dec): the family, the history, every
-              // sentence and the note are on the word's page in Vocabulary, a press away.
-              onOpenVocabulary={placement ? openCardInVocabulary : undefined}
             />
           }
-          corner={handle}
+          corner={null}
           bodyRef={body}
-          controls={
-            <PanelControls
-              word={popup.word}
-              marks={wordMarks(popup.word)}
-              noLevel={whyNoLevel(popup.word)}
-              firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Test' : 'Context'}
-              onBackToBook={placement?.sheet && lowFits ? () => settleSheet('low') : undefined}
-              step={panelStep}
-              page={placement?.sheet && lowFits ? { family: extras.families !== null, history: extras.history !== null } : null}
-            />
-          }
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} noLevel={whyNoLevel(popup.word)} step={panelStep} />}
         >
-          <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} page={page} />
+          <WordPanelBody popup={popup} result={result} onResize={settle} />
         </PopupLayout>
       )}
       {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
@@ -1014,19 +851,6 @@ function headClass(popup: DefinitionPopupState, result: LookupResult | null): st
   const { senses, here } = panelSenses(popup, result, span ? sentenceParts(span, language.value) : null);
   const shown = wordClass(entryOf(result), popup.lookup ?? popup.word, senses[here] ?? null);
   return popup.printed === undefined ? shown : shown.split(' · ')[0]!;
-}
-
-/**
- * Another sentence on the page with the same word, for Recall when the word was not met before elsewhere: the
- * nearest one before it, else the nearest after; null when the word is only in its own sentence.
- */
-function otherSentenceOnPage(span: HTMLElement, lang: string): SentenceWindow | null {
-  const root = span.getRootNode() as ParentNode;
-  const own = new Set(sentenceAround(span, lang)?.spans ?? [span]);
-  const same = [...root.querySelectorAll<HTMLElement>('.hl-word')].filter((s) => s.dataset.word === span.dataset.word && !own.has(s));
-  const before = same.filter((s) => s.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const other = before.at(-1) ?? same[0];
-  return other ? sentenceWindow(other, lang) : null;
 }
 
 /** "Another form of your phrase …?" for a word in a near match of a saved phrase, else nothing. */
@@ -1096,20 +920,17 @@ function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, resu
   return guess ? { kind: 'word', onName: toggleName } : null;
 }
 
-/** The panel's body: the view of the tab picked (stories R6 and R8). */
+/**
+ * The panel's body: the low line (LP2), or in the Fix step the Fix list and the definitions or the note it opened.
+ */
 function WordPanelBody(props: {
   popup: DefinitionPopupState;
   result: LookupResult | null;
-  waiting: Waiting;
   onResize(): void;
-  /** The low sheet's one line in place of a tab (LP2): whether its definition is covered, and what its taps do. */
-  low?: { covered: boolean; onShow(): void; onOpen(): void; onFix(): void };
-  /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
-  card?: boolean;
-  /** The Vocabulary word page that grew from the low word panel (WP7): its word and what its extra tabs show. */
-  page?: { word: string; extras: PageExtras } | null;
+  /** The low line: whether its definition is covered, and what its buttons do. Not given in the Fix step. */
+  low?: { covered: boolean; onShow(): void; onFix(): void };
 }) {
-  const { popup, result, waiting, onResize, low, card = false, page = null } = props;
+  const { popup, result, onResize, low } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -1129,7 +950,7 @@ function WordPanelBody(props: {
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   const machine = result !== null && senses.length === 0 ? wordFromSentence(translations) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
-  const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
+  const name = useLineName(popup, span, low ? result : null, senses.length > 0);
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
   const lowSense = low ? (senses[here] ?? null) : null;
@@ -1140,13 +961,6 @@ function WordPanelBody(props: {
   const parts = useWordParts(lang, low && vocabulary.level(lang, popup.word) !== KNOWN ? (lowBase ?? entry?.word ?? popup.word) : null);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
-  // On the page that grew from the low panel, the way to the same parts on its Family tab (root cause 5).
-  const pageParts = useWordParts(lang, page?.extras.families ? page.word : null);
-  // The parts button comes once the family file has answered, after the page took its height: the page grows for it,
-  // as for anything else that arrives late (its body's height does not change, only what it holds).
-  useEffect(() => {
-    if (pageParts) onResize();
-  }, [pageParts]);
   if (low) {
     const sense = senses[here] ?? null;
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
@@ -1161,16 +975,15 @@ function WordPanelBody(props: {
         machine={machine}
         covered={low.covered}
         onShow={low.onShow}
-        onOpen={low.onOpen}
         onVocabulary={openCardInVocabulary}
         name={name}
+        like={likeAround(span)}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize }}
         parts={parts}
       />
     );
   }
-  // A Chinese word has no Forms tab (hasForms): Forms picked for another book's word shows Here.
-  switch (wordTab.value === 'forms' && !hasForms(language.value) ? 'here' : wordTab.value) {
+  switch (wordTab.value) {
     case 'meanings':
       return (
         <MeaningsView
@@ -1183,70 +996,11 @@ function WordPanelBody(props: {
           note={!entry && popup.partEntries?.length ? `No dictionary entry for “${printed}” as a whole. Here are its parts:` : undefined}
         />
       );
-    case 'forms':
-      return (
-        <FormsView word={popup.word} printed={printed} entry={entry} shown={senses[here] ?? null} />
-      );
-    case 'fix':
-      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
-    case 'family':
-      if (page?.extras.families) return <PageFamily data={page.extras.families} word={page.word} language={lang} />;
-      break;
-    case 'history':
-      if (page?.extras.history) return <PageHistory history={page.extras.history} word={page.word} language={lang} />;
-      break;
+    default:
+      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
   }
-  // Context, and a Family or History tab picked for a word that has none.
-  const covered = recall.value;
-  if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
-    return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
-  }
-  // The card's name line (NM6), for a whole name of several words: a single word's Ignore is beside the levels.
-  const offer = card && name?.kind === 'run' ? name : null;
-  return (
-    <>
-      {offer && <CardNameLine name={offer} lang={lang} />}
-      <HereView
-        key={`${popup.anchor.left},${popup.anchor.top}`}
-        word={printed}
-        result={result}
-        sense={senses[here] ?? null}
-        index={here}
-        window={shownWindow}
-        waiting={waiting}
-        like={likeAround(span)}
-        machine={machine}
-        marked={markedLine(lang, popup.word)}
-        after={page ? <NoteButton word={popup.word} onOpen={() => (wordTab.value = 'note')} /> : undefined}
-        onResize={onResize}
-      />
-      {/* Not under a test card the reader uncovered: Translate the sentence stays where Show definition was (press in place). */}
-      {page && <FamilyPointer parts={pageParts} lang={lang} word={page.word} onOpen={() => (wordTab.value = 'family')} />}
-    </>
-  );
-}
-
-/** The card's line about a word that looks like a name (NM6): the whole name when it has several words, and its button with key I. */
-function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>; lang: string }) {
-  return (
-    <div class="word-panel-name-line">
-      {name.kind === 'run' && (
-        <span class="word-panel-name-line-run book-lang" lang={lang} dir="auto">
-          {name.text}
-        </span>
-      )}
-      {/* Worded as the phone's line says it. */}
-      <span class="word-panel-name-line-says">a name?</span>
-      <button type="button" class="panel-button word-panel-name-line-button" aria-keyshortcuts="I" onClick={name.onName}>
-        {name.kind === 'run' ? 'Ignore all of it' : 'Ignore'}
-        <kbd class="key-chip" aria-hidden="true">
-          I
-        </kbd>
-      </button>
-    </div>
-  );
 }
 
 /**
@@ -1370,11 +1124,6 @@ function NoteView({
 function peekedResult(popup: DefinitionPopupState): LookupResult | null {
   const entry = peekLookup(language.value, popup.lookup ?? popup.word, printedForLookup(popup));
   return entry ? { ok: true, entry } : null;
-}
-
-/** Stop waiting for a slow lookup: the popup says it took too long and offers Try again; a late answer is still cached. */
-function stopWaiting(popup: DefinitionPopupState): void {
-  if (definition.value === popup) definition.value = { ...popup, result: { ok: false, reason: 'timeout' } };
 }
 
 /**

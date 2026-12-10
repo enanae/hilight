@@ -37,24 +37,6 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
 }
 
 /**
- * The page's way to the word's note (word panel tabs round, 9 Dec: 14 of 17 readers wanted no Note tab, and a button
- * beside Translate the sentence instead): "Add a note", or "Your note" once there is one. It opens the note in the
- * panel, with no tab pressed.
- */
-export function NoteButton({ word, onOpen }: { word: string; onOpen(): void }) {
-  const lang = language.value;
-  notesVersion.value;
-  useEffect(() => {
-    void notes.load(lang).then(() => notesVersion.value++);
-  }, [lang]);
-  return (
-    <button type="button" class="here-translate here-note-open" onClick={onOpen}>
-      {notes.get(lang, word)?.trim() ? 'Your note' : 'Add a note'}
-    </button>
-  );
-}
-
-/**
  * The note's field, for a word or a phrase: `stored` is the note as kept, `save` keeps a new text (with the text it
  * replaces, for an undo). Key it by what the note is about: what was typed is kept when that changes.
  */

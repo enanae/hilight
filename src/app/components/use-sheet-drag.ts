@@ -1,8 +1,9 @@
 /**
- * The phone's sheet under the finger (DefinitionPopup.tsx): dragged by its handle, its heading or its low line, or
- * pulled down from the top of the definition, it follows the finger and settles at a height, or closes, when let go.
- * A sideways swipe along the handle steps to the next or previous word. Also tells a click that ends a press begun
- * outside the popup (the long press that opened it) from a real one.
+ * The phone's sheet under the finger (DefinitionPopup.tsx): pulled down by its top edge, its low line or its heading
+ * (the Fix step), or from the top of the definition, it follows the finger and settles at a height, or closes, when let
+ * go. The low sheet has no height above it: pulled up, it stays where it is (Ane, 10 Dec: the tall panel is gone). A
+ * sideways swipe along its top edge or its line steps to the next or previous word. Also tells a click that ends a
+ * press begun outside the popup (the long press that opened it) from a real one.
  */
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -52,7 +53,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     from: SheetHeight;
     startX: number;
     startY: number;
-    /** Whether the press began on the handle itself, where a sideways swipe steps to another word. */
+    /** Whether the press began on the sheet's top edge, where a sideways swipe steps to another word. */
     onHandle: boolean;
     /** The sheet's height when the drag started, and the height below which it moves down instead of shrinking. */
     start: number;
@@ -68,10 +69,6 @@ export function useSheetDrag(ctx: SheetDragContext) {
     /** The pose last set (the state may not be drawn yet). */
     pose: { height: number; shift: number; keepLow?: boolean } | null;
   } | null>(null);
-  /** When the last drag ended, so that the click that follows a drag on the handle does not change the height again. */
-  /** Whether the pointer of the coming click on the handle went down on the handle itself. */
-  const handlePressed = useRef(false);
-  const dragged = useRef(-Infinity);
 
   /**
    * Whether the press that ends in a click began inside the popup. The finger of a long press that opened the
@@ -92,7 +89,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     event.stopPropagation();
   };
 
-  /** Start a drag of the sheet at (x, y): from the handle, the header, or (by a finger) the definition at its top. */
+  /** Start a drag of the sheet at (x, y): from its top edge, the header, the low line, or (by a finger) the definition at its top. */
   const beginDrag = (id: number, x: number, y: number, t: number, onHandle: boolean, onLine = false): boolean => {
     const el = element.current;
     if (!el || !placement?.sheet || placement.large === undefined) return false;
@@ -112,12 +109,12 @@ export function useSheetDrag(ctx: SheetDragContext) {
     if (drag.current && drag.current.id !== BODY_PULL && drag.current.id !== event.pointerId) endDrag(true, event.clientX, event.clientY, event.timeStamp);
     const target = event.target instanceof Element ? event.target : null;
     if (!event.isPrimary || event.button !== 0) return;
-    // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header. A word's
-    // low sheet has no handle (Ane, 10 Dec): its top edge, where the handle was, takes the finger as its line does.
-    const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low') ?? (target?.matches('.word-panel-low-sheet') ? target : null);
-    if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
-    // The top edge stands in for the handle it replaced: a pull there, or a sideways swipe to another word.
-    const onHandle = handle.matches('.hl-popup-handle, .word-panel-low-sheet');
+    // The header above the body, or the low line, but not the buttons in them; and the low sheet's top edge, where a
+    // handle used to be.
+    const handle = target?.closest('.hl-popup-head, .word-panel-low') ?? (target?.matches('.word-panel-low-sheet') ? target : null);
+    if (!handle || target?.closest('button, a')) return;
+    // The top edge: a pull there, or a sideways swipe to another word.
+    const onHandle = handle.matches('.word-panel-low-sheet');
     if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, onHandle, handle.classList.contains('word-panel-low'))) return;
     followPointer(event.pointerId, event.target);
     try {
@@ -147,20 +144,18 @@ export function useSheetDrag(ctx: SheetDragContext) {
     d.moved = true;
     d.speed.add(y, t);
     // Up to its highest stop it grows, and there it stops, firm, with no give past it (motion round 2, 3B); below the
-    // default height it moves down, keeping its size.
+    // default height it moves down, keeping its size. The low sheet's highest stop is its own height.
     const wanted = d.start - dy;
-    // The page a word's low panel grew into goes on up to the whole page, where there is one.
-    const top = popup && placement.full !== undefined ? placement.full : placement.large;
+    const top = d.from === 'low' ? d.start : placement.large;
     const height = Math.min(wanted, top);
     const placed = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
-    // Pulled up from the low line, the line stays until the finger lifts, and the whole panel shows then. Safari on an
-    // iPhone sends the rest of a touch to the part it went down on, even once that part has left the page: the line
-    // taken away mid-drag lost the lift, and the sheet stayed stuck (Ane, 4 Dec: a short quick flick). A drag of the
-    // handle, which stays, uncovers the whole panel as it grows (LP3).
+    // Pulled from the low line, the line stays until the finger lifts. Safari on an iPhone sends the rest of a touch to
+    // the part it went down on, even once that part has left the page: the line taken away mid-drag lost the lift, and
+    // the sheet stayed stuck (Ane, 4 Dec: a short quick flick).
     d.pose = d.onLine ? { ...placed, keepLow: true } : placed;
     // Drawn once by Preact, which marks the sheet as under the finger; after that each move is written straight
     // to the sheet's style, so that a move costs a style change and not a render of the whole panel. Drawn again
-    // when the pose crosses the low height, where the one line gives way to the whole panel or comes back (LP3).
+    // when the pose crosses the low height, where the Fix step pulled down gives way to the low line.
     const low = d.low !== undefined && (d.onLine || d.pose.height <= d.low + 0.5);
     if (!drawnPose.current || low !== d.lowDrawn) {
       d.lowDrawn = low;
@@ -184,29 +179,26 @@ export function useSheetDrag(ctx: SheetDragContext) {
     if (!d) return;
     drag.current = null;
     if (!d.moved) {
-      // A swipe along the handle or the low line, not up or down: to the next word (leftwards) or the previous one,
+      // A swipe along the top edge or the low line, not up or down: to the next word (leftwards) or the previous one,
       // mirrored in right-to-left text. The low line is where the thumb rests (ergonomics round, 9 Dec); a swipe that
       // starts at the screen's side edge is left to the phone (Android's Back).
       const dx = x - d.startX;
       const dy = y - d.startY;
       const fromEdge = d.startX < SIDE_EDGE_PX || d.startX > window.innerWidth - SIDE_EDGE_PX;
       if (!cancelled && (d.onHandle || d.onLine) && !fromEdge && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
-        dragged.current = performance.now();
         const leftwards = dx < 0;
         stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);
       }
       return;
     }
-    dragged.current = performance.now();
     restoreDrawnPose();
     revealAfterDrag();
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (cancelled || placement?.large === undefined) return settleSheet(d.from, shownPose);
     const velocity = d.speed.at(y, t);
-    // The whole panel's height as last placed, or measured; when neither is known yet (pulled from the low line, the
-    // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
+    // The default height as last placed, or measured; when neither is known yet, the share of the screen a sheet keeps to (placeSheet).
     const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, began: d.start, velocity, low: d.low, rest, large: placement.large, full: popup ? placement.full : undefined, page: popup }), shownPose, velocity);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, began: d.start, velocity, low: d.low, rest, large: placement.large }), shownPose, velocity);
   };
 
   /**
@@ -332,7 +324,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
     };
   });
 
-  // While a finger drags the sheet by its handle or header, its moves are the sheet's alone. With the keyboard up,
+  // While a finger drags the sheet by its top edge or header, its moves are the sheet's alone. With the keyboard up,
   // Safari would otherwise also pan the page under the keyboard, and the book moved with the sheet (4 Dec).
   useEffect(() => {
     const el = element.current;
@@ -345,7 +337,7 @@ export function useSheetDrag(ctx: SheetDragContext) {
   }, [placement?.sheet === true, surface !== null]);
 
 
-  return { onPointerDown, onClickCapture, handlePressed, dragged };
+  return { onPointerDown, onClickCapture };
 }
 
 /** Write a style object as sheetStyle gives it (camel-case properties) onto an element. */

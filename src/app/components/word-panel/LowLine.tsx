@@ -17,6 +17,7 @@ import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
+import { retryDefinition } from '../../actions';
 import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
 import { PhraseTranslation } from '../PhraseTranslation';
@@ -78,18 +79,18 @@ export function LowLine(props: {
   machine: string | null;
   covered: boolean;
   onShow(): void;
-  /** A tap on the line opens the full panel (LP2); the handle does the same from the keyboard. */
-  onOpen(): void;
-  /** The line's Open in Vocabulary button: the word's page in Vocabulary, with its family, history, every sentence
-   *  and note (word panel tabs round, 9 Dec), which the full panel no longer holds. The full panel when not given. */
-  onVocabulary?: (() => void) | undefined;
+  /** The line's Open in Vocabulary button: the word's page in Vocabulary, with its definitions, forms, family,
+   *  history, every sentence and note, which the low panel has no room for (Ane, 10 Dec). */
+  onVocabulary(): void;
   name: LowName | null;
+  /** "Another form of your phrase …?" (LikePhrase), when the word is in a near match of a saved phrase. */
+  like?: JSX.Element | null;
   /** The row of small buttons under the line (WP2). */
   actions?: LowActions | null;
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, onVocabulary, name, actions = null, parts = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onVocabulary, name, like = null, actions = null, parts = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   const line = useKeptHeight(word, result !== null);
@@ -97,7 +98,7 @@ export function LowLine(props: {
   const arrived = useArrivesAfterWait(looking);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
-    <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
+    <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }}>
       <div class="word-panel-low-line" ref={line}>
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
         <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
@@ -151,7 +152,6 @@ export function LowLine(props: {
               type="button"
               class="panel-button word-panel-low-show"
               onClick={(event) => {
-                // The line under the button opens the full panel; the button only uncovers the definition.
                 event.stopPropagation();
                 onShow();
               }}
@@ -164,17 +164,32 @@ export function LowLine(props: {
               {lineText(result, sense, machine)}
             </span>
           )}
+          {/* The dictionary could not be reached or was too slow: the way to ask again, on the line that says so. */}
+          {run === null && !covered && !sense && !machine && result !== null && !result.ok && result.reason !== 'not-found' && (
+            <button
+              type="button"
+              class="panel-button word-panel-low-retry"
+              onClick={(event) => {
+                event.stopPropagation();
+                retryDefinition();
+              }}
+            >
+              Try again
+            </button>
+          )}
         </div>
         {/* With a row of buttons under the line, Open in Vocabulary ends that row and the line keeps its whole width for the
             definition (Ane, 10 Dec). */}
-        {!actions && <OpenInVocabulary onPress={onVocabulary ?? onOpen} />}
+        {!actions && <OpenInVocabulary onPress={onVocabulary} />}
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
       {name && name.kind !== 'word' && <NameButton name={name} />}
-      {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
-          dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
-      {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
-      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary ?? onOpen} />}
+      {/* One row under the line at most: the name comes first, then a saved phrase these words may be another form of, as
+          their choices are asked of the reader. The word's other dictionary form is chosen on the Fix screen only
+          ("Looked up as", Ane, 10 Dec). */}
+      {!name && like}
+      {parts && !name && !like && <WordPartsLine parts={parts} lang={lang} />}
+      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
 }
@@ -359,7 +374,6 @@ export function PhraseLowLine(props: {
   onShow(): void;
   /** Hears a translation made here, which the sheet keeps with the phrase. */
   onTranslated(text: string): void;
-  onOpen(): void;
   /** Keeps the reader's own definition (an empty box keeps nothing). */
   onOwn(text: string): void;
   /** The sentence around the phrase, for Translate the sentence; null when there is none. */
@@ -370,7 +384,7 @@ export function PhraseLowLine(props: {
   /** How many times the phrase is in the book; null until counted, or for none. */
   times?: number | null;
 }) {
-  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOpen, onOwn, sentence, onVocabulary, onResize, times = null } = props;
+  const { text, lang, definition, looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, times = null } = props;
   const made = useLineTranslation(definition?.source === 'Translation' ? null : text, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -378,7 +392,12 @@ export function PhraseLowLine(props: {
   const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : null);
   const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
   const [box, setBox] = useState<string | null>(null);
-  useEffect(() => setBox(null), [text]);
+  // Download pressed: the translation, with its one-time download asked about first, in the panel itself.
+  const [fetching, setFetching] = useState(false);
+  useEffect(() => {
+    setBox(null);
+    setFetching(false);
+  }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
   // Placeholder text, for the writer.
   const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang)) : '';
@@ -390,7 +409,7 @@ export function PhraseLowLine(props: {
       {/* The word's line and button row (Ane, 10 Dec: the phrase's panel looked like another app's): the phrase, Listen and
           its definition on one line, Translate the sentence and Open in Vocabulary under it. Only what a phrase lacks
           differs: no Fix, and Open in Vocabulary once it is saved. */}
-      <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
+      <div class="word-panel-low word-panel-low-phrase" style={{ '--panel-book-size': `${fontSize.value}px` }}>
         <div class="word-panel-low-line">
         <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
           <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
@@ -421,7 +440,11 @@ export function PhraseLowLine(props: {
         </div>
         </div>
       </div>
-      {!covered && box !== null ? (
+      {!covered && fetching && missing ? (
+        <div class="word-panel-low-translation phrase-low-download">
+          <PhraseTranslation text={text} noun="phrase" saved={saved} language={lang} compact onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
+        </div>
+      ) : !covered && box !== null ? (
         <DefinitionBox
           class="phrase-low-box"
           buttonClass="panel-button"
@@ -437,7 +460,7 @@ export function PhraseLowLine(props: {
         missing && (
           <div class="phrase-low-actions">
             {reason.kind === 'download' && (
-              <button type="button" class="panel-button" onClick={onOpen}>
+              <button type="button" class="panel-button" onClick={() => setFetching(true)}>
                 Download
               </button>
             )}

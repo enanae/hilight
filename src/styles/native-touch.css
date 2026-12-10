@@ -45,7 +45,7 @@
 
 /* Boxes, rows, tabs and pills: the same tint as the buttons (style.css), over whatever fill they have. */
 :is(
-    .desk-place, .here-translate, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
+    .desk-place, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
     .place-tab, .vb-row-btn, .toc-link, .vb-phrase-row, .level-card-open, .footline-row, .panel-nav-arrow,
     .panel-nav-close, .vb-form, .contents-line, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
     .hl-end-cover, button.settings-row, .settings-play, .action-menu-button, .panel-button
@@ -66,7 +66,7 @@
 
 /* Controls drawn as text or an icon alone, with no box to tint: they dim while pressed, as an iPhone's text buttons do. */
 /* Links too, which the phone's grey flash marked until now. */
-:is(a[href], .upload-link, .running-head-title, .help-pin, .slip-close, .level-handle, .level-bin, .try-tab-button, .hl-popup-handle):active:not(:disabled) {
+:is(a[href], .upload-link, .running-head-title, .help-pin, .slip-close, .level-handle, .level-bin, .try-tab-button):active:not(:disabled) {
   opacity: 0.55;
 }
 

@@ -29,12 +29,3 @@ export function withVariant(row: SavedPhrase, variant: PhraseVariant): SavedPhra
 export function withDeclined(row: SavedPhrase, key: string): SavedPhrase {
   return (row.notSame ?? []).includes(key) ? row : { ...row, notSame: [...(row.notSame ?? []), key] };
 }
-
-/** The row without one of its variants. */
-export function withoutVariant(row: SavedPhrase, variant: PhraseVariant): SavedPhrase {
-  const key = formsKey(variant.forms);
-  const variants = (row.variants ?? []).filter((v) => formsKey(v.forms) !== key);
-  const next: SavedPhrase = { ...row, variants };
-  if (variants.length === 0) delete next.variants;
-  return next;
-}

@@ -174,23 +174,8 @@ function overlay(className: string, pad: number, radius: number): Overlay {
 const phraseOverlay = overlay(OUTLINE_CLASS, PAD_PX, RADIUS_PX);
 // Its own class, not the phrase's: tests and the reader's helpers count the phrase's.
 const wordOverlay = overlay('hl-word-fill', PAD_PX, RADIUS_PX);
-// The thin ring left on a word whose panel closed at a page turn (word panel story WP9), so the eye finds it again.
-const ringOverlay = overlay('hl-word-ring', PAD_PX, RADIUS_PX);
 // Further out and rounder than the word's fill inside it, as the mockup draws it.
 const guessOverlay = overlay(`${OUTLINE_CLASS} hl-name-guess`, 6, 9);
-
-/** Whether the phrase's fill is at half strength, one of its words being open (SL4). */
-let halfStrength = false;
-
-/**
- * Draw the phrase's fill at half strength while one of the phrase's words is
- * the thing in focus, so that the word's own fill stands out (SL4).
- */
-export function quietOutline(next: boolean): void {
-  halfStrength = next;
-  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', halfStrength);
-  showWordFillIfAlone();
-}
 
 /** Remove the phrase's fill. */
 export function clearOutline(): void {
@@ -198,28 +183,15 @@ export function clearOutline(): void {
   showWordFillIfAlone();
 }
 
-/**
- * The word in focus has no fill of its own while a phrase is being chosen
- * (SL4): the phrase's fill shows it. It has while the phrase steps back for it.
- */
+/** The word in focus has no fill of its own while a phrase is being chosen (SL4): the phrase's fill shows it. */
 function showWordFillIfAlone(): void {
-  wordOverlay.drawn?.element.toggleAttribute('hidden', phraseOverlay.drawn !== null && !halfStrength);
+  wordOverlay.drawn?.element.toggleAttribute('hidden', phraseOverlay.drawn !== null);
 }
 
 /** Draw the fill around the one word in focus, from its first piece to its last (SL3), replacing the one before. */
 export function drawWordFill(first: HTMLElement, last: HTMLElement): void {
   draw(wordOverlay, first, last);
   showWordFillIfAlone();
-}
-
-/** Draw the thin ring around a word whose panel just closed at a page turn (WP9), replacing the one before. */
-export function drawWordRing(first: HTMLElement, last: HTMLElement): void {
-  draw(ringOverlay, first, last);
-}
-
-/** Remove the ring a page turn left on a word. */
-export function clearWordRing(): void {
-  clear(ringOverlay);
 }
 
 /** How long the copy left by leaveWordFillTrail stays (book-words.css, .hl-word-trail: --dur-trail), with a little to spare. */
@@ -255,7 +227,6 @@ export function padAlongFor(word: HTMLElement): number {
  */
 export function drawOutline(first: HTMLElement, last: HTMLElement): void {
   draw(phraseOverlay, first, last);
-  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', halfStrength);
   showWordFillIfAlone();
 }
 

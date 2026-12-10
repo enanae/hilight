@@ -14,8 +14,8 @@ import { phrase } from '../phrases/selection';
 import { clearPopupUndo, popupUndo } from './popup-undo';
 
 /**
- * The tab slots of a word's panel: Here (or Recall, for a Learning word), Definitions, Forms, Note and Fix (story FX1).
- * A phrase's panel has the first four, named Here (or Recall), Words, Also seen and Note; with Fix picked it shows Here.
+ * What the word panel shows: its low line ('here'), or in the Fix step the Fix list ('fix') and the definitions
+ * ('meanings') or the note ('note') it opens. The Vocabulary word page names its own tabs with the rest.
  */
 export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix' | 'family' | 'history';
 
@@ -28,20 +28,11 @@ export const wordTab = signal<WordTab>('here');
 export const panelStepBack = signal<{ label: string; name: string; onBack(): void } | null>(null);
 
 /**
- * Fix pressed in a phone's low word panel (Ane, 10 Dec: it opened inside the old page, with its tabs and levels): Fix
- * is then a step of its own, with "‹ Back" and Close, and so is the definition list its "does not fit" row opens. Set
- * while that step (or a view it opened) shows; cleared when the panel closes, a new word opens or the sheet goes low.
+ * Fix pressed in the low word panel, or the F key (Ane, 10 Dec): Fix is a step of its own, with "‹ Back" and Close,
+ * and so are the definition list and the note it opens. Set while that step (or a view it opened) shows; cleared when
+ * the panel closes, a new word opens or Back takes the panel back to the word.
  */
 export const fixStep = signal(false);
-
-/**
- * Set for the next word the panel opens: it keeps the size the sheet had, as the same word opened again does. For a
- * step to another word (Previous, Next, a line up or down, a level that moves on): a sheet the reader pulled up for
- * focus stays up while they step, and the buttons just pressed stay under the finger (edge paths, motion finding 5:
- * it dropped 371 px to low in one frame). For a phrase made one word (story FX6), which comes back where the phrase
- * was (iPhone check, 6 Dec: it dropped to low). A tap on a word on the page still opens it low.
- */
-export const keepSheetSizeOnce = { next: false };
 
 /**
  * The message on the panel's top row (round A, story MA1): what was just done, "pescado: Learning", and the way back
