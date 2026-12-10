@@ -599,9 +599,11 @@ const OPEN_FIRST = {
       return { name: 'Settings', within: '#desk' };
     },
     frame: fn(() => document.querySelector('dialog[open]') !== null),
+    // Its tabs and the first tab's rows shown (no length of text: the Reading tab's text shrank under 150 characters
+    // with the plainer wording of PR 662, and the open never "finished").
     done: fn(() => {
       const d = document.querySelector('dialog[open]');
-      return d !== null && d.textContent.length > 150;
+      return d !== null && d.querySelectorAll('[role="tab"]').length > 1 && d.textContent.trim().length > 100;
     }),
     tracked: [{ name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) }],
     book: true,
