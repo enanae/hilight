@@ -111,9 +111,9 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
 }
 
-export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
-  // Word panel focus group (9 Dec): every pick-one row's chosen cell is an outline with a tick, as the level row's; no
-  // raised white cell (Ane, 6 Dec: "too iPhone gimmicky").
+export async function phoneChosenOptionsAreAnOutlineWithNoTick(ctx) {
+  // Word panel focus group (9 Dec): every pick-one row's chosen cell is an outline, as the level row's; no raised white
+  // cell (Ane, 6 Dec: "too iPhone gimmicky"), and no tick beside the outline (Ane, 10 Dec: "a bit redundant").
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
@@ -133,7 +133,7 @@ export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
       };
     }),
   );
-  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, outlined: true, otherOutlined: false }, `the chosen cell of ${m.row} is an outline, with a tick`);
+  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: false, otherTick: false, outlined: true, otherOutlined: false }, `the chosen cell of ${m.row} is an outline, with no tick`);
   await page.key('Escape');
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content'), { message: 'practice open' });
@@ -144,8 +144,8 @@ export async function phoneChosenOptionsAreAnOutlineWithATick(ctx) {
     const label = chosen.querySelector('.cell-label');
     return { own, label: label ? getComputedStyle(label, '::before').content.includes('✓') : false };
   });
-  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries one tick.
-  if (ticks !== null) assert.deepEqual(ticks, { own: true, label: false }, 'a chosen cell carries one tick');
+  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries no tick.
+  if (ticks !== null) assert.deepEqual(ticks, { own: false, label: false }, 'a chosen cell carries no tick');
 }
 
 export async function strongerMarksAreOnForJapaneseUntilTheReaderChooses(ctx) {

@@ -566,23 +566,17 @@
 }
 
 /* The start (R21 D, mix M1): what to practise as a short list of rows on one card, the chosen row in the soft strong
-   fill with a round tick at its end (not the ink fill: the start button stays the one light shape), then how many. */
-.practice-sources.joined-column {
-  padding: 0;
-  overflow: hidden;
-}
+   fill and the chosen outline, with no tick (Ane, 10 Dec), then how many.
+   The card is a joined column like any other: its rows sit inside the track with the track's corner less the inset,
+   so the chosen row's fill and outline follow the card's rounded corners (Ane, 10 Dec: a square frame clipped by a
+   round card looked unfinished). */
 .practice-sources > .practice-source {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-4);
   row-gap: 2px;
   min-height: 56px;
   padding: var(--space-4) var(--space-5);
-  border-radius: 0;
-}
-.practice-sources > .practice-source > :not(.practice-source-tick) {
-  grid-column: 1;
 }
 .practice-sources > .practice-source[aria-pressed='true'] {
   background-color: var(--fill-strong);
@@ -604,25 +598,6 @@
 .practice-sources > .practice-source[aria-pressed='true'] .practice-source-detail {
   color: var(--ink2, var(--text));
   opacity: 1;
-}
-/* The tick: a round ink badge at the row's end, on the chosen row only. It is laid out on every row and only shown on
-   the chosen one: added to the grid on choosing, it spanned a third row and the chosen row grew 2 px, moving the rows
-   under it (press sweep, 10 Dec). Choosing a row changes its look, never its size. */
-.practice-source-tick {
-  display: inline-flex;
-  visibility: hidden;
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--chosen-fill);
-  color: var(--on-chosen);
-}
-.practice-source[aria-pressed='true'] > .practice-source-tick {
-  visibility: visible;
 }
 /* Words you often miss: three missed dots, a little larger than a session's (the grown dot), in place of a sentence. */
 .practice-source-dots {
@@ -1149,9 +1124,6 @@
 .practice-sense-text {
   flex: 1;
   min-width: 0;
-}
-.practice-sense-tick {
-  flex: none;
 }
 .practice-sense[aria-current='true'] {
   background: var(--selected);

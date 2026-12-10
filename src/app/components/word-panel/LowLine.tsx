@@ -14,14 +14,12 @@ import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { fontSize, languageName } from '../../state';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
-import { PickOne } from '../PickOne';
 import { DefinitionBox, SourceLabel, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
 import { speak } from './PanelHead';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';
-import { LowLevelName } from './LevelBand';
 import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 
@@ -45,14 +43,12 @@ export interface LowFacts {
 }
 
 /**
- * Listen beside the word, and the row of buttons under the line (WP2): Translate the sentence and Fix, with the chosen
- * level's name at its end (word panel focus group, 9 Dec).
+ * Listen beside the word, and the row of buttons under the line (WP2): Translate the sentence and Fix. The chosen
+ * level's name no longer ends the row: the level row shows it (Ane, 10 Dec).
  */
 export interface LowActions {
   /** What Listen says: the word as printed. */
   say: string;
-  /** The word whose level the row names; null when the word takes no level (a name, a grammar word). */
-  levelOf: string | null;
   /** The sentence around the word, for Translate the sentence; null when there is none. */
   sentence: string | null;
   onFix(): void;
@@ -67,16 +63,6 @@ export type LowName =
   | { kind: 'word'; onName(): void }
   | { kind: 'run'; text: string; onName(): void }
   | { kind: 'name'; onTakeBack(): void };
-
-/**
- * The line's offer of the word's other dictionary form (story FX5): the two forms the app knows, as a pick-one row,
- * the one in use pressed. Picking the other applies it here only.
- */
-export interface LowForms {
-  offered: readonly string[];
-  current: string;
-  onPick(form: string): void;
-}
 
 export function LowLine(props: {
   /** The word as printed, in the book's language `lang`. */
@@ -96,24 +82,20 @@ export function LowLine(props: {
    *  and note (word panel tabs round, 9 Dec), which the full panel no longer holds. The full panel when not given. */
   onVocabulary?: (() => void) | undefined;
   name: LowName | null;
-  /** The choice of dictionary form, when the word has two and the line offers no name. */
-  forms?: LowForms | null;
   /** The row of small buttons under the line (WP2). */
   actions?: LowActions | null;
   /** The word's parts, for the parts row above the buttons (word parts round, WP1). */
   parts?: ShownParts;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, onVocabulary, name, forms = null, actions = null, parts = null } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, onVocabulary, name, actions = null, parts = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
-  // The forms get a row of their own under the line, so that the definition keeps the whole line (Ane, 7 Dec).
-  const formsShown = !(name && name.kind !== 'word') && forms !== null;
   const line = useKeptHeight(word, result !== null);
   const looking = result === null && sense === null;
   const arrived = useArrivesAfterWait(looking);
   return (
     // The book's size, which the word and its definition follow at the larger text sizes (focus group, 9 Dec).
-    <div class={`word-panel-low${formsShown ? ' word-panel-low-with-forms' : ''}`} style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
+    <div class="word-panel-low" style={{ '--panel-book-size': `${fontSize.value}px` }} onClick={onOpen}>
       <div class="word-panel-low-line" ref={line}>
         {/* A right-to-left language's line runs right to left as a whole, as the mockup sets it (WP4): the word at the right. */}
         <div class="word-panel-low-row" dir={isRightToLeft(lang) ? 'rtl' : undefined}>
@@ -186,10 +168,11 @@ export function LowLine(props: {
         {!actions && <OpenInVocabulary onPress={onVocabulary ?? onOpen} />}
       </div>
       {/* A single word's Ignore is beside the levels (R18 Q7); the line keeps the whole name's and Stop ignoring. */}
-      {name && name.kind !== 'word' ? <NameButton name={name} /> : formsShown && <FormsChoice forms={forms} lang={lang} />}
-      {/* One row under the line at most: the name or the forms come first, as their choice is asked of the reader. */}
+      {name && name.kind !== 'word' && <NameButton name={name} />}
+      {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
+          dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {parts && !name && <WordPartsLine parts={parts} lang={lang} />}
-      {actions && <ActionRow actions={actions} lang={lang} onVocabulary={onVocabulary ?? onOpen} />}
+      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary ?? onOpen} />}
     </div>
   );
 }
@@ -239,16 +222,14 @@ function ListenButton({ say, lang }: { say: string; lang: string }) {
 }
 
 /**
- * Translate the sentence and Fix under the line (WP2), the chosen level's name at the row's end, right above the levels:
- * the row's spare room holds the line that had a row of its own under the levels (word panel focus group, 9 Dec). Each
- * button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
+ * Translate the sentence and Fix under the line (WP2), right above the levels. Each button is its own press, which does not open the page. Translate the sentence shows the translation above the row,
  * which stays put; pressed again, it hides it.
  */
-function ActionRow({ actions, lang, onVocabulary }: { actions: LowActions; lang: string; onVocabulary: () => void }) {
+function ActionRow({ actions, onVocabulary }: { actions: LowActions; onVocabulary: () => void }) {
   const [translating, setTranslating] = useState(false);
   // The translation's progress, drawn inside its button: -1 translating, 0 to 1 downloading, null not working.
   const [working, setWorking] = useState<number | null>(null);
-  const { say, sentence, levelOf, onFix, onResize } = actions;
+  const { say, sentence, onFix, onResize } = actions;
   useEffect(() => {
     setTranslating(false);
     setWorking(null);
@@ -289,7 +270,6 @@ function ActionRow({ actions, lang, onVocabulary }: { actions: LowActions; lang:
         <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title="Fix" onClick={onFix}>
           <Icon name="tab-fix" />
         </button>
-        {levelOf !== null && <LowLevelName word={levelOf} lang={lang} />}
         <OpenInVocabulary onPress={onVocabulary} />
       </div>
     </div>
@@ -314,30 +294,6 @@ function OpenInVocabulary({ onPress }: { onPress: () => void }) {
     >
       <Icon name="vocabulary" />
     </button>
-  );
-}
-
-/**
- * The two dictionary forms on a row under the line (FX5), named by "Looked up as" where the phone has room for it: their
- * own presses, which do not open the full panel. The row comes first, so that on a narrow phone the label is the one
- * that wraps out of sight (reading-screen.css).
- */
-function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
-  return (
-    <div class="word-panel-low-forms-line" onClick={(event) => event.stopPropagation()}>
-      {/* Placeholder text, for the writer. */}
-      <PickOne
-        label="Looked up as"
-        class="word-panel-low-forms"
-        lang={lang}
-        value={forms.current}
-        onChange={(form) => form !== forms.current && forms.onPick(form)}
-        options={forms.offered.map((form) => ({ value: form, label: form }))}
-      />
-      <span class="word-panel-low-forms-label" aria-hidden="true">
-        Looked up as
-      </span>
-    </div>
   );
 }
 

@@ -7,8 +7,8 @@
    A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input; PickOne.tsx builds one.
 
    Drawn as an iPhone segmented control (round "iPhone-native", locked 6 Dec, IN4 and IN9): a soft grey track with
-   no outline. The chosen cell has no fill: a 2 px outline in ink drawn inside it (--chosen-cell, --chosen-cell-shadow)
-   and a tick, its label in ink and bold (word panel focus group, 9 Dec, 102 simulated readers: outline with a tick
+   no outline. The chosen cell has no fill: a 2 px outline in ink drawn inside it (--chosen-cell, --chosen-cell-shadow),
+   its label in ink and bold, and no tick since 10 Dec (Ane: redundant beside the outline). (Word panel focus group, 9 Dec, 102 simulated readers: outline with a tick
    2.29, a raised cell with a tick 1.96 but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec); the ink fill of
    6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it). The cell sits --track-inset inside the
    track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
@@ -45,8 +45,7 @@
   /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;
-  /* Room at each side for the chosen cell's tick (below), in every cell, so that choosing never moves a label. */
-  padding: var(--space-2) calc(var(--space-4) + 0.3rem);
+  padding: var(--space-2) var(--space-4);
   border: none;
   border-radius: calc(var(--radius-track) - var(--track-inset));
   background-color: transparent;
@@ -70,8 +69,6 @@
 .joined-row.joined-column > :is(button, label) {
   align-items: flex-start;
   padding: var(--space-5) var(--space-5);
-  /* Room at the end for the chosen row's tick. */
-  padding-inline-end: calc(var(--space-5) + 1rem);
   text-align: start;
 }
 
@@ -98,8 +95,8 @@
   cursor: pointer;
 }
 
-/* The chosen cell: outlined, above its neighbours, with a tick at its start. The tick stands in the cell's own padding,
-   out of the flow, so choosing never changes a cell's width and the row stays where it is under the finger. */
+/* The chosen cell: outlined, above its neighbours. No tick: the outline already shows the choice (Ane, 10 Dec, "a bit
+   redundant"). Choosing changes no cell's size, so the row stays where it is under the finger. */
 .joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
   z-index: 1;
   background-color: var(--chosen-cell);
@@ -107,24 +104,6 @@
   box-shadow: var(--chosen-cell-shadow);
   color: var(--text);
   font-weight: 700;
-}
-.joined-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)):not(:has(.practice-source-tick))::before {
-  content: '✓';
-  position: absolute;
-  top: 50%;
-  inset-inline-start: 3px;
-  transform: translateY(-50%);
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-}
-/* In a column the tick stands at the end of the row, as an iPhone list marks its chosen row. */
-.joined-row.joined-column > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)):not(:has(.practice-source-tick))::before {
-  inset-inline-start: auto;
-  inset-inline-end: var(--space-5);
 }
 /* A level's mark keeps its own look on the raised cell. */
 .joined-row > :is(button[aria-pressed='true'], .current) .level-mark {

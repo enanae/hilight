@@ -163,7 +163,6 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
                       </span>
                     )}
                     <span class="practice-sense-text">{withHidden(sense.text, hide)}</span>
-                    {at === 0 && <Icon name="check" class="practice-sense-tick" />}
                   </button>
                 </li>
               ))}
