@@ -1316,3 +1316,14 @@
   background: var(--fill-strong);
   color: var(--text);
 }
+
+/* Back on a card with Previous (Ane, 10 Dec: "what i picked should be marked"): the button pressed before, Did not know
+   or Knew it, is outlined as a pick is, in its session dot's colour. Shadows only, so nothing moves. */
+.practice-actions > .practice-missed.practice-given {
+  border-color: var(--missed);
+  box-shadow: inset 0 0 0 1px var(--missed);
+}
+.practice-actions > .practice-knew.practice-given {
+  border-color: var(--known);
+  box-shadow: inset 0 0 0 1px var(--known);
+}
