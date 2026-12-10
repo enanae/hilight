@@ -15,7 +15,7 @@ const sections = [
   ['Marta abrió la puerta de la casa.'],
   ['El perro casi se cae del muro.'],
   ['Habló con delicadeza Nick Casi Decapitado.'],
-  ['Ya casi era de noche en el pueblo.'],
+  ['Ya casi era de noche en el pueblo.', 'Dumbledore le dejó el Apagador en su testamento.'],
 ];
 const book = { sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
@@ -52,6 +52,15 @@ describe("a practice card's sentence from the book", () => {
   it('is never one where the word is only part of a name', async () => {
     shown.sectionIndex.value = 2;
     expect(await cardSentence('casi', 'es', aborted(), 2)).not.toContain('Nick');
+  });
+});
+
+describe('a word the book prints only with a capital, as part of a name (Ane, 10 Dec: el Apagador)', () => {
+  it("is shown in that sentence when there is no other, and the card never says the book doesn't have it", async () => {
+    shown.sectionIndex.value = 3;
+    expect(await cardSentence('apagador', 'es', aborted())).toBe('Dumbledore le dejó el Apagador en su testamento.');
+    shown.sectionIndex.value = 0;
+    expect(await missingSentence('apagador', 'es', aborted())).toEqual({ why: 'ahead', later: 'Dumbledore le dejó el Apagador en su testamento.' });
   });
 });
 
