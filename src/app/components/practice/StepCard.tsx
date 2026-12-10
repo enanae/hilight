@@ -54,6 +54,8 @@ import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
 import { useAskedForm } from './use-asked-form';
 import { FormCard } from '../word-panel/FormCard';
+import { PhraseTranslation } from '../PhraseTranslation';
+import type { SentenceTranslations } from '../../sense-fit';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -393,7 +395,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     );
   const inSentence = (blank: boolean) =>
     sentence ? (
-      <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? askedForm?.hint : undefined} />
+      <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} hint={step === PRODUCE ? (askedForm?.hint ?? undefined) : undefined} />
     ) : (
       searched && <MissingSentenceLine word={word} lang={lang} level={level} blank={blank} />
     );
@@ -472,6 +474,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {/* Without the word above it, the card says what a fix did under its question. */}
             <PlacedMessage place="practice-card" itemKey={word} class="practice-card-message" />
             {inSentence(!shown)}
+            {sentence && <SentenceHint sentence={sentence} lang={lang} translations={translations} answered={shown} />}
           </>
         )}
         // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
@@ -511,6 +514,67 @@ export function WordCard(props: WordCardProps): JSX.Element {
         </>
       }
     />
+  );
+}
+
+/**
+ * Produce's one hint (tense-hint round, Ane 10 Dec): under the sentence, a button that shows the whole sentence in
+ * English, the word's own words picked out. It tells what the sentence means, never the ending, and grades nothing.
+ * H presses it. Where this device has no translation ready, the translation line asks as it does elsewhere.
+ */
+function SentenceHint({ sentence, lang, translations, answered }: { sentence: string; lang: string; translations: SentenceTranslations | null; answered: boolean }): JSX.Element | null {
+  const [open, setOpen] = useState(false);
+  useCardKeys((key) => {
+    if (open || answered || (key !== 'h' && key !== 'H')) return false;
+    setOpen(true);
+    return true;
+  });
+  // A tap on the card shows the answer: the hint's own taps stay with it.
+  const keep = (event: Event) => event.stopPropagation();
+  // Once the word shows, a hint not asked for has nothing left to help with.
+  if (!open && answered) return null;
+  if (!open) {
+    return (
+      <button
+        type="button"
+        class="btn-secondary btn-small practice-hint-button"
+        onClick={(event) => {
+          keep(event);
+          setOpen(true);
+        }}
+      >
+        Show a hint <kbd>H</kbd>
+      </button>
+    );
+  }
+  if (translations) {
+    return (
+      <p class="practice-hint" lang={translations.to} dir="auto">
+        {pickedOut(translations.whole, translations.own ?? [])}
+      </p>
+    );
+  }
+  return (
+    <div class="practice-hint" onClick={keep}>
+      <PhraseTranslation text={sentence} noun="sentence" language={lang} compact onResize={() => {}} />
+    </div>
+  );
+}
+
+/** The translation with the word's own words picked out: the run of them as one mark, else each where it stands whole. */
+export function pickedOut(whole: string, own: readonly string[]): ComponentChildren {
+  const words = own.filter((word) => word.trim() !== '').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (words.length === 0) return whole;
+  const run = new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('\\s+')})(?![\\p{L}\\p{N}])`, 'iu');
+  const pattern = run.test(whole) ? run : new RegExp(`(?<![\\p{L}\\p{N}])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+  return whole.split(pattern).map((part, i) =>
+    i % 2 === 1 ? (
+      <mark key={i} class="practice-hint-word">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
   );
 }
 

@@ -17,3 +17,11 @@ describe('the word hidden in a definition', () => {
     expect(shown('taco (a Mexican dish); Taco Tuesday', ['taco'])).toBe('___ (a Mexican dish); ___ Tuesday');
   });
 });
+
+describe('a definition that is only the word itself (Ane, 10 Dec: rumor)', () => {
+  it('is shown whole, never as an empty gap', () => {
+    expect(shown('rumor', ['rumor'])).toBe('rumor');
+    expect(shown('Rumor.', ['rumor'])).toBe('Rumor.');
+    expect(shown('rumor, rumour', ['rumor'])).toBe('___, rumour');
+  });
+});

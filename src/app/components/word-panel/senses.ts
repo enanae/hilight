@@ -11,6 +11,7 @@
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
 
 export interface Sense {
@@ -47,15 +48,9 @@ export function glossSenses(gloss: string | undefined): Sense[] {
     .map((text) => ({ text, partOfSpeech: '' }));
 }
 
-/**
- * A sense that only names a letter of the alphabet (Spanish a: "Name of the letter A."): in a book the word is almost
- * always the word written with it ("to"), so it is listed last (see lettersLast).
- */
-const LETTER_NAME = /^(?:the )?name of the (?:[\p{L}-]+ ){0,3}letter\b|^the \p{L}+ letter of the\b/iu;
-
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(LETTER_NAME.test(d.text) && { letterName: true as const }) };
+  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }) };
 };
 
 /**

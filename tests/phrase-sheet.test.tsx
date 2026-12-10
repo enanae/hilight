@@ -5,14 +5,13 @@ import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { defineWord } from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { coverLearning, definition, language, toasts } from '../src/app/state';
-import { clearPopupUndo, popupUndo } from '../src/app/popup-undo';
+import { clearPopupUndo } from '../src/app/popup-undo';
 import { headerNote } from '../src/app/panel-state';
 import { sentenceAround } from '../src/app/sentence';
 import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
 import { phraseStore } from '../src/phrases/store';
 import { forgetPhraseLookups } from '../src/phrases/dictionary';
 import { highlightWords } from '../src/reader/highlighter';
-import { vocabulary } from '../src/vocab/vocabulary';
 import type { DictionaryEntry, LookupResult } from '../src/types';
 
 const route = vi.hoisted(() => ({
@@ -53,6 +52,11 @@ vi.mock('../src/dictionary/lookup', () => ({
 }));
 
 let root: HTMLElement;
+
+/** What the panel says to a screen reader (its live region), which the tests' queries leave out. */
+async function said(text: string): Promise<void> {
+  await waitFor(() => expect([...document.querySelectorAll('[aria-live]')].some((region) => region.textContent === text)).toBe(true));
+}
 
 function book(...paragraphs: string[]): HTMLElement[] {
   root = document.createElement('div');
@@ -115,11 +119,6 @@ describe('phraseRange', () => {
   });
 });
 
-/** Pick one of the panel's tabs. */
-function tab(name: string): void {
-  fireEvent.click(within(screen.getByRole('tablist', { name: 'Show' })).getByRole('tab', { name }));
-}
-
 describe('the phrase sheet', () => {
   function open(from: number, to: number, ...paragraphs: string[]): HTMLElement[] {
     const words = book(...paragraphs);
@@ -128,17 +127,12 @@ describe('the phrase sheet', () => {
     return words;
   }
 
-  it('shows the phrase, its translation in Here, and in Words one line per word with its first definition', async () => {
+  it('shows the phrase and its translation on one line, and tints its words while it is open', async () => {
     const words = open(0, 2, 'El gato duerme mucho.');
     expect(screen.getByRole('dialog', { name: 'Phrase: El gato duerme' })).toBeTruthy();
     await screen.findByText('[El gato duerme]');
-    expect(route.translate).toHaveBeenCalledWith('El gato duerme', 'es', 'en', expect.any(Function));
-    expect(document.querySelector('.here-context mark')?.textContent).toBe('El gato duerme');
-    tab('Words');
-    await screen.findByText('sleeps');
-    expect(screen.getByText('the')).toBeTruthy();
-    expect(screen.getByText('cat')).toBeTruthy();
-    expect(document.querySelectorAll('.phrase-word')).toHaveLength(3);
+    expect(route.translate).toHaveBeenCalledWith('El gato duerme', 'es', 'en');
+    expect(document.querySelector('.word-panel-low-word')?.textContent).toBe('El gato duerme');
     // The words are tinted on the page while the sheet is open, and not after.
     expect(words.slice(0, 3).every((w) => w.classList.contains('hl-phrase'))).toBe(true);
     expect(words[3]!.classList.contains('hl-phrase')).toBe(false);
@@ -146,42 +140,19 @@ describe('the phrase sheet', () => {
     expect(words.some((w) => w.classList.contains('hl-phrase'))).toBe(false);
   });
 
-  it('lists every word in Words with its own mark, known ones too', async () => {
-    await vocabulary.set('es', [{ word: 'el', level: 2 }]);
-    try {
-      open(0, 2, 'El gato duerme mucho.');
-      tab('Words');
-      await screen.findByText('sleeps');
-      expect([...document.querySelectorAll('.phrase-word .phrase-word-head')].map((head) => head.textContent)).toEqual(['El', 'gato', 'duerme']);
-      expect(document.querySelector('.phrase-word .level-mark')?.getAttribute('data-level')).toBe('2');
-    } finally {
-      await vocabulary.set('es', []);
-    }
-  });
-
-  it('has the word panel\'s band: four tabs, the levels with none picked, and ‹ Close ›', async () => {
+  it('has the low word panel\'s band: no tabs, the levels with none picked, and Close', async () => {
     open(0, 2, 'El gato duerme mucho.');
     await screen.findByText('[El gato duerme]');
-    expect([...document.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent)).toEqual(['Context', 'Words', 'Forms', 'Note']);
+    expect(screen.queryAllByRole('tab')).toEqual([]);
     const levels = await screen.findByRole('group', { name: 'Phrase level' });
     expect(levels.querySelector('[aria-pressed="true"]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
-    expect(document.querySelector('.word-panel-class')?.textContent).toBe('phrase');
   });
 
-  it('looks the words up at most two at a time', async () => {
-    dictionary.meanings = {};
-    open(0, 9, 'uno dos tres cuatro cinco seis siete ocho nueve diez');
-    tab('Words');
-    await waitFor(() => expect(dictionary.calls).toHaveLength(10));
-    await waitFor(() => expect(screen.getAllByText('No definition found')).toHaveLength(10));
-    expect(dictionary.most).toBe(2);
-    expect(document.querySelectorAll('.phrase-word')).toHaveLength(10);
-  });
-
-  it('asks before a download, as for a sentence', async () => {
+  it('asks before a download once Download is pressed, as for a sentence', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme.');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
     await screen.findByText(/Download size: 42 MB/);
     expect(route.translate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Download and translate'));
@@ -191,36 +162,16 @@ describe('the phrase sheet', () => {
   it('offers a link where nothing can translate', async () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme.');
-    await screen.findByText('Open the phrase in Google Translate');
+    await screen.findByText('Google Translate');
   });
 
-  it("opens a word's definition from its line, and goes back to the phrase", async () => {
-    const words = open(0, 2, 'El gato duerme.');
-    tab('Words');
-    fireEvent.click(await screen.findByText('cat'));
-    expect(definition.value?.word).toBe('gato');
-    await screen.findByRole('dialog', { name: 'Definition of gato' });
-    fireEvent.click(screen.getByRole('button', { name: /^Back to the phrase / }));
-    await screen.findByRole('dialog', { name: 'Phrase: El gato duerme' });
-    expect(words[1]!.classList.contains('hl-phrase')).toBe(true);
-  });
-
-  it('closes the phrase when the word opened from it is closed', async () => {
-    open(0, 2, 'El gato duerme.');
-    tab('Words');
-    fireEvent.click(await screen.findByText('cat'));
-    act(() => void (definition.value = null));
-    expect(phrase.value).toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('says so when the phrase was cut at 12 words or at the end of the paragraph', () => {
+  it('says so to a screen reader when the phrase was cut at 12 words or at the end of the paragraph', async () => {
     const many = Array.from({ length: 14 }, (_, i) => `w${i}`).join(' ');
     open(0, 13, many);
-    expect(screen.getByText('A phrase can be up to 12 words long.')).toBeTruthy();
+    await said('A phrase can be up to 12 words long.');
     cleanup();
     open(1, 4, 'El gato duerme.', 'Y sueña mucho.');
-    expect(screen.getByText('A phrase cannot go past the end of a paragraph.')).toBeTruthy();
+    await said('A phrase cannot go past the end of a paragraph.');
   });
 });
 
@@ -242,7 +193,7 @@ describe('a whole sentence in the phrase sheet', () => {
     const text = '«Uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince.»';
     sentence(3, `${text} Otra.`);
     await screen.findByText(`[${text}]`);
-    expect(route.translate).toHaveBeenCalledWith(text, 'es', 'en', expect.any(Function));
+    expect(route.translate).toHaveBeenCalledWith(text, 'es', 'en');
     // Not cut, so nothing says it was.
     expect(screen.queryByText('A phrase can be up to 12 words long.')).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
@@ -261,20 +212,17 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
   });
 
-  it('shows a sentence of one word with its translation, no level to pick, and its word in Words', async () => {
-    const words = sentence(1, 'Antes. ¡Sí! Después.');
+  it('shows a sentence of one word with its translation, and no level to pick', async () => {
+    sentence(1, 'Antes. ¡Sí! Después.');
     await screen.findByText('[¡Sí!]');
     expect(document.querySelector('.word-panel-levels-none')).not.toBeNull();
-    tab('Words');
-    fireEvent.click(document.querySelector<HTMLElement>('.phrase-word')!);
-    expect(definition.value?.word).toBe(words[1]!.dataset.word);
   });
 });
 
 describe('Shift with an arrow', () => {
   const key = (k: string) => act(() => handleKeydown(new KeyboardEvent('keydown', { key: k, shiftKey: true, cancelable: true })));
 
-  it("grows a word's definition into a phrase word by word, and shrinks it back to the word", () => {
+  it("grows a word's definition into a phrase word by word, and shrinks it back to the word", async () => {
     const words = book('El gato duerme mucho.');
     render(<DefinitionPopup />);
     act(() => defineWord(words[1]!));
@@ -286,7 +234,7 @@ describe('Shift with an arrow', () => {
     // The end of the paragraph: the sheet says so.
     key('ArrowRight');
     expect(phrase.value?.limit).toBe('block');
-    expect(screen.getByText('A phrase cannot go past the end of a paragraph.')).toBeTruthy();
+    await said('A phrase cannot go past the end of a paragraph.');
     key('ArrowLeft');
     key('ArrowLeft');
     expect(phrase.value).toBeNull();
@@ -347,29 +295,10 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     expect(toasts.value).toHaveLength(0);
   });
 
-  it('saves as Unknown too, and forgets from the foot of Words with an undo', async () => {
+  it('saves as Unknown too', async () => {
     open(0, 2, 'El gato duerme mucho.');
     fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase level' })).getByRole('button', { name: /Unknown/ }));
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(0));
-    tab('Words');
-    fireEvent.click(await screen.findByRole('button', { name: 'Forget this phrase' }));
-    await waitFor(() => expect(popupUndo.value?.message).toBe('Phrase forgotten'));
-    expect(phraseStore.list('es')).toHaveLength(0);
-  });
-
-  it('saves a phrase not saved yet with its first note, as Unknown', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      open(0, 2, 'El gato duerme mucho.');
-      tab('Note');
-      const field = screen.getByRole('textbox', { name: 'Note about El gato duerme' });
-      fireEvent.input(field, { target: { value: 'a cat that sleeps' } });
-      await act(async () => void vi.advanceTimersByTime(600));
-      await waitFor(() => expect(phraseStore.list('es')[0]?.note).toBe('a cat that sleeps'));
-      expect(phraseStore.list('es')[0]!.level).toBe(0);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('takes the number keys for the levels, with their chips on the buttons', async () => {
@@ -418,17 +347,15 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   }
   const pick = async (name: RegExp) => fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase level' })).getByRole('button', { name }));
 
-  it("shows the phrase's dictionary entry first, headed by its form and labelled, and saves it with the phrase", async () => {
+  it("shows the phrase's dictionary entry, headed by its form, and saves it with the phrase and its translation", async () => {
     dictionary.phrases = { 'echar de menos': 'to miss (someone or something)' };
     // The words' dictionary forms come from the lemma cache: "echo" is a form of echar.
     const { forms } = await import('../src/phrases/forms');
     forms.learn('es', 'echo', 'echar');
     open(0, 2, 'Echo de menos el mar.');
-    const line = await screen.findByText('echar de menos: to miss (someone or something)');
-    expect(line.parentElement?.textContent).toContain('Dictionary');
-    // The device translates too: the translation sits under the entry, labelled.
-    await screen.findByText('[Echo de menos]');
-    expect(document.querySelector('.phrase-definition-under')?.textContent).toBe('Translation[Echo de menos]');
+    await screen.findByText('echar de menos: to miss (someone or something)');
+    // The device translates too, kept with the phrase.
+    await waitFor(() => expect(route.translate).toHaveBeenCalled());
     await pick(/Learning/);
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     const row = phraseStore.list('es')[0]!;
@@ -439,12 +366,11 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
   it('says why there is none, and keeps a definition written before the level is picked as Yours', async () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme mucho.');
-    await screen.findByText('No definition yet: no translator for Spanish in this browser.');
+    await screen.findByLabelText('No definition yet: no translator for Spanish in this browser.');
     fireEvent.click(screen.getByRole('button', { name: 'Add a definition' }));
     fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: '  the  cat ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    const shown = await screen.findByText('the cat');
-    expect(shown.parentElement?.textContent).toContain('Yours');
+    await screen.findByText('the cat');
     // Not saved by writing it (Ane's rule): only a level saves the phrase.
     expect(phraseStore.list('es')).toHaveLength(0);
     await pick(/Unknown/);
@@ -452,45 +378,25 @@ describe('a phrase with no translation (stories PD1 to PD4)', () => {
     expect(phraseStore.list('es')[0]!.definition).toEqual({ text: 'the cat', from: 'yours' });
   });
 
-  it('offers Change for a saved definition, whose box keeps the new one as Yours; an empty box keeps nothing', async () => {
-    open(0, 1, 'El gato duerme mucho.');
-    await screen.findByText('[El gato]');
-    await pick(/Known/);
-    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
-    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
-    const box = screen.getByRole('textbox', { name: 'Your definition' }) as HTMLInputElement;
-    expect(box.value).toBe('[El gato]');
-    fireEvent.input(box, { target: { value: '' } });
-    fireEvent.keyDown(box, { key: 'Enter' });
-    expect(phraseStore.list('es')[0]!.definition).toBeUndefined();
-    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
-    fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: 'the cat' } });
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Your definition' }), { key: 'Enter' });
-    await waitFor(() => expect(phraseStore.list('es')[0]!.definition).toEqual({ text: 'the cat', from: 'yours' }));
-    // The translation is kept, under nothing: the reader's own comes first.
-    expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]');
-  });
-
   it('says a phone is offline, and that the translation comes when it is back', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     try {
       open(0, 1, 'El gato duerme mucho.');
-      await screen.findByText('No definition yet: you are offline. It is added when you are back online.');
+      await screen.findByLabelText('No definition yet: you are offline. It is added when you are back online.');
       expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
     } finally {
       online.mockRestore();
     }
   });
 
-  it('after No thanks, says the download is needed, with Download, Google Translate and Add a definition', async () => {
+  it('says a download is needed, with Download and Add a definition, and downloads nothing until asked', async () => {
     route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
     open(0, 1, 'El gato duerme mucho.');
-    fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
-    await screen.findByText('No definition yet: download needed (42 MB).');
+    await screen.findByLabelText('No definition yet: download needed (42 MB).');
     expect(screen.getByRole('button', { name: 'Download' })).toBeTruthy();
-    expect(screen.getByText('Open the phrase in Google Translate')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
+    expect(route.translate).not.toHaveBeenCalled();
   });
 });
 

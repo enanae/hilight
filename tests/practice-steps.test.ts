@@ -1,7 +1,7 @@
 // The step model of practice (P1, P8), the pages ahead (P4) and the choices at Recognise.
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
-import { chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
+import { bookOrder, chapterPages, gotRightLast, knewLately, knownThere, nextPages, readiness, scanAhead, sliceSpan, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
 import { shortMeaning, wholeMeaning, threeChoices } from '../src/practice/choices';
 import { CHOOSE, REMEMBER, RECOGNISE, PRODUCE, WITHOUT_CHOOSE, levelAfterAnswer, missedText, readStartStep, spreadSteps, startSteps, stepAfter, stepNow, storedStep, suggestion, writeStartStep } from '../src/practice/steps';
 import { KNOWN } from '../src/types';
@@ -189,5 +189,16 @@ describe('levelAfterAnswer: Practice moves words between levels (Ane, 10 Dec)', 
     expect(levelAfterAnswer(config, starts, KNOWN, CHOOSE, false, false)).toBe(3);
     // A level left out of practice is never moved.
     expect(levelAfterAnswer(config, starts, 4, RECOGNISE, false, false)).toBeNull();
+  });
+});
+
+describe('bookOrder: words never practised come in the order the book gives them (Ane, 10 Dec)', () => {
+  it('most frequent first, ties by first appearance, words not in the book last in the order given', () => {
+    const counts = new Map([['ser', 3], ['casa', 9], ['perro', 3], ['gato', 9]]);
+    expect(bookOrder(counts, ['abeja', 'gato', 'perro', 'casa', 'ser', 'zorro'])).toEqual(['casa', 'gato', 'ser', 'perro', 'abeja', 'zorro']);
+  });
+
+  it('counts an item under the word its level belongs to', () => {
+    expect(bookOrder(new Map([['hablar', 5], ['casa', 2]]), ['casa', 'hablaba'], (w) => (w === 'hablaba' ? 'hablar' : w))).toEqual(['hablaba', 'casa']);
   });
 });

@@ -15,7 +15,7 @@ const sections = [
   ['Marta abrió la puerta de la casa.'],
   ['El perro casi se cae del muro.'],
   ['Habló con delicadeza Nick Casi Decapitado.'],
-  ['Ya casi era de noche en el pueblo.'],
+  ['Ya casi era de noche en el pueblo.', 'Dumbledore le dejó el Apagador en su testamento.'],
 ];
 const book = { sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
@@ -55,6 +55,15 @@ describe("a practice card's sentence from the book", () => {
   });
 });
 
+describe('a word the book prints only with a capital, as part of a name (Ane, 10 Dec: el Apagador)', () => {
+  it("is shown in that sentence when there is no other, and the card never says the book doesn't have it", async () => {
+    shown.sectionIndex.value = 3;
+    expect(await cardSentence('apagador', 'es', aborted())).toBe('Dumbledore le dejó el Apagador en su testamento.');
+    shown.sectionIndex.value = 0;
+    expect(await missingSentence('apagador', 'es', aborted())).toEqual({ why: 'ahead', later: 'Dumbledore le dejó el Apagador en su testamento.' });
+  });
+});
+
 describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)", () => {
   it('names Sort only when the word was marked there, and offers the first sentence from further on', async () => {
     shown.sectionIndex.value = 0;
@@ -63,9 +72,31 @@ describe("a card with no sentence from the chapters read says why (Ane, 10 Dec)"
     expect(await missingSentence('casi', 'es', aborted())).toEqual({ why: 'sorted', later: 'El perro casi se cae del muro.' });
   });
 
-  it('is an error when the book has no sentence with the word anywhere', async () => {
+  it('is none, said calmly, when the book has no sentence with the word anywhere', async () => {
     shown.sectionIndex.value = 0;
     expect(await missingSentence('ventana', 'es', aborted())).toEqual({ why: 'none', later: null });
+  });
+
+  it("reads a chapter that failed once again, and never says none while a chapter can't be read (Ane, 10 Dec: treinta)", async () => {
+    let failures = 1;
+    const flaky = {
+      sectionCount: 3,
+      textBlocks: async (index: number) => {
+        if (index === 2 && failures-- > 0) throw new Error('NotReadableError');
+        return [['Marta abrió la puerta de la casa.'], ['El perro durmió en el jardín.'], ['Tenía treinta años cuando llegó.']][index]!;
+      },
+    } as unknown as Book;
+    shown.book.value = flaky;
+    try {
+      shown.sectionIndex.value = 0;
+      // A chapter that fails once is read again in the same pass.
+      expect(await missingSentence('treinta', 'es', aborted())).toEqual({ why: 'ahead', later: 'Tenía treinta años cuando llegó.' });
+      const broken = { sectionCount: 2, textBlocks: async (index: number) => (index === 1 ? Promise.reject(new Error('NotReadableError')) : ['Marta abrió la puerta de la casa.']) } as unknown as Book;
+      shown.book.value = broken;
+      expect(await missingSentence('treinta', 'es', aborted())).toBe(null);
+    } finally {
+      shown.book.value = book;
+    }
   });
 
   it('says nothing with no book open', async () => {

@@ -153,3 +153,16 @@ export function knownThere(r: Readiness): number {
 export function mostFirst(counts: ReadonlyMap<string, number>, items: readonly string[]): string[] {
   return [...items].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
 }
+
+/**
+ * `items` in the order a book gives them (Ane, 10 Dec): the ones that come up most in it first, ties in the order they
+ * first come up (`counts` keeps its words in that order); items the book doesn't have after them, in the order given.
+ * `keyOf` gives the word an item is counted under (the word its level belongs to).
+ */
+export function bookOrder(counts: ReadonlyMap<string, number>, items: readonly string[], keyOf: (item: string) => string = (item) => item): string[] {
+  const place = new Map([...counts.keys()].map((word, i) => [word, i]));
+  const inBook = items.filter((item) => place.has(keyOf(item)));
+  const rest = items.filter((item) => !place.has(keyOf(item)));
+  inBook.sort((a, b) => counts.get(keyOf(b))! - counts.get(keyOf(a))! || place.get(keyOf(a))! - place.get(keyOf(b))!);
+  return [...inBook, ...rest];
+}

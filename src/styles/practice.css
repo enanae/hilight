@@ -1212,7 +1212,22 @@
   white-space: nowrap;
 }
 .practice-blank-hint {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
   color: var(--text-muted);
+}
+/* Each person the form stands for is a small chip, so that "yo" "él" reads as "either of these", never as "say it
+   twice" (tense-hint round, 10 Dec). Ink on a faint fill: a label, never a button. */
+.practice-person {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--fill-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+.practice-blank-form {
+  margin-inline-start: var(--space-1);
 }
 /* With the answer, the tense or grid it came from, a step under the word's parts. */
 .practice-answer .practice-form-card {
@@ -1233,7 +1248,8 @@
 }
 
 /* A card with no sentence from the chapters read says why where the sentence would be (Ane, 10 Dec), in the card's
-   small type, with a button that shows one from later in the book; with no sentence in the book at all, as an error. */
+   small type, with a button that shows one from later in the book; with no sentence in the book at all, calmly in the
+   same muted type (Ane, 10 Dec: the word may come from another book, so it is no error). */
 .practice-no-sentence {
   display: flex;
   flex-direction: column;
@@ -1247,9 +1263,6 @@
   line-height: 1.4;
   color: var(--text-muted);
 }
-.modal-body p.practice-no-sentence-error {
-  color: var(--danger);
-}
 
 /* Alone at a session's end, Previous names the card it goes back to ("‹ Back to hablar"; walkthrough, 10 Dec): as
    wide as its name, from the same place at the band's start. */
@@ -1257,4 +1270,32 @@
   flex: 0 1 auto;
   gap: var(--space-2);
   padding: 0 var(--space-5) 0 var(--space-4);
+}
+
+/* Produce's one hint (tense-hint round, 10 Dec): a small ordinary button under the sentence; once pressed, the
+   sentence in English in its place, the word's own words picked out with the selection's ink tint. */
+.practice-hint-button {
+  align-self: flex-start;
+  width: auto;
+  margin-top: var(--space-4);
+}
+.practice-hint-button kbd {
+  font-weight: 400;
+}
+@media (hover: none), (pointer: coarse) {
+  .practice-hint-button kbd {
+    display: none;
+  }
+}
+.practice-hint,
+.modal-body p.practice-hint {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font: 400 var(--text-base) / 1.45 var(--font-ui);
+}
+.practice-hint-word {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--fill-strong);
+  color: var(--text);
 }

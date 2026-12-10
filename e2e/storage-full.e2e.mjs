@@ -113,10 +113,9 @@ async function writeNote(page) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of casa' && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: 'the entry of casa', timeout: 8000 });
   // The Note tab is in the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
   await openNote(page);
   const field = await page.waitFor(() => {
-    const f = window.__e2e.popup()?.querySelector('.note-tab-field');
+    const f = document.querySelector('#vocab-panel .note-tab-field');
     if (!f) return null;
     f.scrollIntoView({ block: 'nearest' });
     return window.__e2e.rect(f);

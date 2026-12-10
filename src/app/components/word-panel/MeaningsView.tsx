@@ -10,7 +10,7 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
-import { LookupFailed } from './HereView';
+import { LookupFailed } from './LookupFailed';
 
 export function MeaningsView(props: {
   word: string;

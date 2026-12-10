@@ -46,8 +46,6 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
   await page.waitFor(() => !window.__e2e.popup()?.querySelector('.hl-placeholder'), { message: 'the entry shown' });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
   if (close) {
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
@@ -148,8 +146,6 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
  * is printed, as the Forms tab's old "Counts as" row did.
  */
 async function openFormTool(page, { every = true } = {}) {
-  // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
-  if (!(await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null))) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true, reveal: true });

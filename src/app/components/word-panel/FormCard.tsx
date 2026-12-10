@@ -50,21 +50,41 @@ function placeOf(card: LaidCard, same: (form: string) => boolean): string {
 /** Card titles that only name the kind of word ("Noun"): a hint says the place in them without the title. */
 const KIND_TITLES: ReadonlySet<string> = new Set(['noun', 'adjective', 'article', 'pronoun', 'cases', 'plural', 'with particles', 'other forms']);
 
+/** The form a gap asks for, in parts: the persons it stands for, each shown as a chip ("yo", "él"), and the rest in words
+ * ("imperfect", "feminine plural", "gerund"). */
+export interface FormHintParts {
+  persons: string[];
+  text: string;
+}
+
 /**
  * The form a gap asks for, in the table's own words (Practice's Produce, Ane 10 Dec: "tengo" also fit "No ___ nada"):
- * the person or persons the form stands for and its tense ("nosotros · present", "yo, él · imperfect"), a grid's cell ("feminine
- * plural"), or a form with a name of its own ("gerund"). Null where the table names no place.
+ * the persons the form stands for and its tense (yo, él and "imperfect"), a grid's cell ("feminine plural"), or a form
+ * with a name of its own ("gerund"). The persons go in short, as a grid of tenses names them, each its own chip, so that
+ * "yo, él" reads as "either of these" (tense-hint round, 10 Dec). Null where the table names no place.
  */
-export function formHint(found: FoundCard, printed: string, lang: string): string | null {
+export function formHintParts(found: FoundCard, printed: string, lang: string): FormHintParts | null {
   const { card } = found;
   const same = (form: string) => normalizeWord(form, lang) === normalizeWord(printed, lang);
-  // One person by its full row label ("él, ella, usted"); several, as a grid of tenses names them ("yo, él").
+  if (card.grid) return found.place ? { persons: [], text: found.place } : null;
   const cells = card.cells.filter((cell) => same(cell.form));
-  const place = card.grid ? found.place : cells.length === 1 ? cells[0]!.label : [...new Set(cells.map((cell) => cell.short))].join(', ');
-  if (!place) return null;
+  const persons = [...new Set(cells.map((cell) => cell.short || cell.label))].filter(Boolean);
+  if (persons.length === 0) return null;
   const title = card.title.toLowerCase();
-  if (card.grid || KIND_TITLES.has(title) || title.includes(place.toLowerCase())) return place;
-  return `${place} · ${title}`;
+  // A form with a name of its own ("gerund"): the name, no person.
+  const named = cells.find((cell) => title.includes(cell.label.toLowerCase()));
+  if (named) return { persons: [], text: named.label };
+  return { persons, text: KIND_TITLES.has(title) ? '' : title };
+}
+
+/** The hint as one line, for a screen reader and for tests: "yo, él · imperfect". */
+export function formHint(found: FoundCard, printed: string, lang: string): string | null {
+  const parts = formHintParts(found, printed, lang);
+  return parts && hintText(parts);
+}
+
+export function hintText({ persons, text }: FormHintParts): string {
+  return [persons.join(', '), text].filter(Boolean).join(' · ');
 }
 
 /**
@@ -162,17 +182,14 @@ function Grid({ card, printed, lang }: { card: LaidCard; printed: string; lang: 
   );
 }
 
-/** A form: the one in the book picked out in its highlight; the others wear their marks and answer a tap as in the book. */
+/**
+ * A form, wearing its level's mark and answering a tap as in the book; the one in the book is picked out with an ink
+ * ring around its mark, never a colour of its own (Ane, 10 Dec: rumor was green in the sentence and yellow here).
+ */
 function Form({ form, printed, lang }: { form: string; printed: string; lang: string }): JSX.Element {
-  if (normalizeWord(form, lang) === normalizeWord(printed, lang)) {
-    return (
-      <span class="forms-card-form forms-this book-lang" lang={lang}>
-        {form}
-      </span>
-    );
-  }
+  const here = normalizeWord(form, lang) === normalizeWord(printed, lang);
   return (
-    <span class="forms-card-form book-lang" lang={lang}>
+    <span class={'forms-card-form book-lang' + (here ? ' forms-this' : '')} lang={lang}>
       <PanelWord word={form} level={vocabulary.level(lang, form)} lang={lang} class="forms-chip">
         {form}
       </PanelWord>

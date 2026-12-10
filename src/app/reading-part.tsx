@@ -20,6 +20,7 @@ import { watchStoryEdges } from './story-range';
 import { watchReadingTime } from './requests';
 import { saveWhenLeaving } from './save-when-leaving';
 import { preloadLazyParts } from './lazy';
+import { afterOpening } from './opening';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
@@ -59,6 +60,13 @@ export function startReading(): void {
     if (reader.book.value === null) return;
     queueMicrotask(() => stopPreload());
     preloadLazyParts();
+  });
+  // A noun's article in the word panel comes from the language's form tables (use-head-facts.ts): fetched once a book
+  // is open and the browser is idle, so that the first word looked up already has it.
+  effect(() => {
+    const lang = language.value;
+    if (reader.book.value === null) return;
+    afterOpening(() => void import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
   });
   effect(() => {
     void reader.sectionIndex.value;

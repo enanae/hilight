@@ -29,8 +29,6 @@ export const DRAG_SLOP = 6;
 export const BODY_PULL = -1;
 /** A sideways swipe on the handle longer than this, and mostly sideways, steps to the next or previous word. */
 export const SWIPE_PX = 48;
-/** A click on the handle this soon after a drag ended is the drag's own click. */
-export const CLICK_AFTER_DRAG_MS = 400;
 const CARD_WIDTH = 360;
 /** The card's share of the visible height. */
 const CARD_SHARE = 0.6;
@@ -128,14 +126,7 @@ export function largeSheetHeight(room: Box, area: Box, rest: number): number {
 export const PAGE_LEAST_SHARE = 0.6;
 
 /**
- * The most of the visible height Context takes on the full word panel when what it holds is taller than the stop under
- * the word's line (word panel tabs round, 9 Dec): the book scrolls the word up above it, and a longer definition
- * scrolls inside, so that the word's line stays in sight above the panel.
- */
-export const CONTEXT_MOST_SHARE = 0.75;
-
-/**
- * The height of the page a phone's low word panel grows into (stories WP7, WP8): up to just under the word's line, so
+ * The height of the Fix step a phone's low word panel opens: up to just under the word's line, so
  * that the word stays in sight above it, and never less than PAGE_LEAST_SHARE of the visible height: a word lower than
  * that is scrolled up once, by the least, to stay in sight (revealScroll). Never more than the room between the bars.
  */
@@ -147,53 +138,28 @@ export function pageSheetHeight(room: Box, area: Box, word: Box | null): number 
 }
 
 /**
- * The page a phone's low word panel grows into may be pulled on up to the whole room between the bars, for focus
- * (BEFORE/DURING/AFTER, Ane 8 Dec: "the word pane cannot be pulled up to fill the whole screen"), when that is at least
- * this much taller than the stop under the word's line; less, and the two would be one stop.
+ * The sheet's heights: a word's or a phrase's low sheet on a phone (story LP1: its line, the levels and the moves); the
+ * default, as tall as its content (the note view); large, the Fix step a word's low sheet opens.
  */
-export const FULL_PAGE_GAIN = 48;
-
-/** The height of the whole page (the room between the bars), or undefined when it is no taller than the stop under the word's line. */
-export function fullPageHeight(room: Box, page: number): number | undefined {
-  const whole = room.bottom - room.top - GAP;
-  return whole - page >= FULL_PAGE_GAIN ? whole : undefined;
-}
+export type SheetHeight = 'low' | 'default' | 'large';
 
 /**
- * The sheet's heights: a word's low sheet on a phone (story LP1: one line, the levels and ‹ Close ›); the default,
- * the whole panel (a phrase's: as tall as its content up to half the visible height); large; or, for the page a word's
- * low sheet grows into, full: the whole room between the bars.
+ * Where the sheet goes when the finger dragging it lifts. `from`: the height the drag started at; `shown`: how much of
+ * the sheet is on screen at the release; `velocity`: in px per ms, downwards positive; `low` (a sheet that may be low,
+ * story LP3), `rest` and `large`: its heights. The low sheet has no height above it: pulled up, it stays; pulled down
+ * or flicked down, it closes. The Fix step goes back to low or stays. Shown less than two thirds of the lowest height,
+ * the sheet closes. Otherwise the nearest height wins, with the middle between two heights as the border.
  */
-export type SheetHeight = 'low' | 'default' | 'large' | 'full';
-
-/** The page a phone's word panel grew into, at the stop under the word's line or pulled up to the whole room. */
-export const isPage = (height: SheetHeight): boolean => height === 'large' || height === 'full';
-
-/**
- * Where the sheet goes when the finger dragging it lifts. `from`: the height
- * the drag started at; `shown`: how much of the sheet is on screen at the
- * release; `velocity`: in px per ms, downwards positive; `low` (a word's sheet
- * on a phone, story LP3), `rest` and `large`: its heights. A flick goes one
- * height up or down, and down from the lowest it closes. Shown less than two
- * thirds of the lowest height, the sheet closes. Otherwise the nearest height
- * wins, with the middle between two heights as the border.
- */
-export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; began?: number; low?: number; rest: number; large: number; full?: number; page?: boolean }): SheetHeight | 'closed' {
-  const { from, shown, velocity, began, low, rest, large, full, page = false } = drag;
-  // A word's sheet on a phone (`page`) stops low or at the page it grows into (WP7), with no height between them, and
-  // above that at the whole page when there is one; a phrase's low sheet keeps its three heights.
-  const pageStops: [SheetHeight, number][] = full === undefined ? [['low', low ?? 0], ['large', large]] : [['low', low ?? 0], ['large', large], ['full', full]];
-  const stops: [SheetHeight, number][] =
-    low === undefined ? [['default', rest], ['large', large]] : page ? pageStops : [['low', low], ['default', rest], ['large', large]];
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; began?: number; low?: number; rest: number; large: number }): SheetHeight | 'closed' {
+  const { from, shown, velocity, began, low, rest, large } = drag;
+  const stops: [SheetHeight, number][] = low === undefined ? [['default', rest], ['large', large]] : from === 'low' ? [['low', low]] : [['low', low], ['large', large]];
   const at = Math.max(0, stops.findIndex(([name]) => name === from));
   // A short pull goes back where it began, flick or not: a slip of the thumb changes nothing (motion round 2, 3B).
   if (began !== undefined && Math.abs(shown - began) < SHORT_PULL_PX) return from;
   // The stop nearest to where the finger let go, the middle between two stops as the border.
   let nearest = 0;
   for (let i = 1; i < stops.length; i++) if (shown > (stops[i - 1]![1] + stops[i]![1]) / 2) nearest = i;
-  // A flick moves one stop from where the sheet began, never two: a flick from the low panel stops at the page, and
-  // the whole screen is one more pull (motion round 2, 3B). A pull the finger carried most of the way to a further
-  // stop still ends there: the flick never takes the sheet back against the finger.
+  // A flick moves one stop from where the sheet began, never two.
   if (velocity < -FLICK_SPEED) return stops[Math.min(stops.length - 1, Math.max(at + 1, nearest))]![0];
   if (shown < (2 / 3) * stops[0]![1]) return 'closed';
   if (velocity > FLICK_SPEED) {
@@ -201,26 +167,6 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
     return stops[Math.max(0, Math.min(at - 1, nearest))]![0];
   }
   return stops[nearest]![0];
-}
-
-/**
- * Where a tap on the handle takes the sheet: a word's sheet on a phone (`low`) between the low height and the whole
- * panel (LP3), from the large height back to the whole panel; any other sheet between its two heights.
- */
-export function handleTap(from: SheetHeight, low: boolean, page = false): SheetHeight {
-  if (!low) return from === 'large' ? 'default' : 'large';
-  // A word's sheet on a phone (`page`) switches between low and the page it grows into (WP1, WP7); from the whole page
-  // a tap brings it back to the stop under the word's line, so that the book shows again.
-  if (page) return from === 'low' ? 'large' : from === 'full' ? 'large' : 'low';
-  return from === 'low' ? 'default' : from === 'large' ? 'default' : 'low';
-}
-
-/** The height one step up (`step` 1) or down (-1) from `from`, staying at the ends; low only for a word's sheet on a phone. */
-export function heightBeside(from: SheetHeight, step: 1 | -1, low: boolean, page = false, full = false): SheetHeight {
-  const pageHeights: SheetHeight[] = full ? ['low', 'large', 'full'] : ['low', 'large'];
-  const heights: SheetHeight[] = low ? (page ? pageHeights : ['low', 'default', 'large']) : ['default', 'large'];
-  const at = Math.max(0, heights.indexOf(from));
-  return heights[Math.min(heights.length - 1, Math.max(0, at + step))]!;
 }
 
 /** Where a card keeps clear of its word's sentence: below its lines, above them, or above the word (over what was read). */
@@ -573,7 +519,7 @@ export { reducedMotion } from '../../motion';
 /** The focused element, inside shadow roots too. */
 
 /** Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. */
-export type SheetPlacement = Placement & { sheet: boolean; large?: number; full?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
+export type SheetPlacement = Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
 
 /** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
 export const END_DOT_ROOM_PX = 14;
@@ -591,8 +537,7 @@ export function sheetStyle(
 ): Record<string, string> {
   if (!placement.sheet || placement.large === undefined) return {};
   if (pose) return { height: `${pose.height}px`, maxHeight: `${Math.max(placement.large, pose.height)}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
-  if (height === 'full' && placement.full !== undefined) return { height: `${placement.full}px`, maxHeight: `${placement.full}px` };
-  if (isPage(height)) return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
+  if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
   // The low sheet is as tall as what it holds (LP1).
   if (height === 'low') return {};
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };

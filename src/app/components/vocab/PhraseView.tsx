@@ -1,14 +1,17 @@
 /**
  * A saved phrase opened from Vocabulary's list (stories VT9, VT16): the same sheet as a word, over the list, so a
  * phrase never opens a second sheet on top of the first. The top bar, on the desk tone, holds the phrase in its mark,
- * its definition (or why it has none, with Get it), the reader's note and "Your level for this phrase". Two file tabs
+ * its definition (or why it has none, with Get it) and "Your level for this phrase"; the reader's note is at the top
+ * of Context. Two file tabs
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { SavedPhrase } from '../../../phrases/store';
+import { phraseStore, setPhraseNote, type SavedPhrase } from '../../../phrases/store';
+import { NoteBox } from '../word-panel/NoteTab';
+import { offerUndo } from '../../popup-undo';
 import type { Book, Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { LevelMark } from '../LevelMark';
@@ -63,7 +66,11 @@ export function PhraseView(props: {
       onBack={props.onBack}
     >
       {tab === 'context' ? (
-        <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
+        <>
+          {/* A phrase not saved yet has no note: a note is kept with a saved phrase. */}
+          {props.onForget !== null && <PhraseNoteTop row={row} />}
+          <PhraseContext row={row} book={props.book} chapterOf={props.chapterOf} />
+        </>
       ) : tab === 'similar' ? (
         <PhraseSimilar row={row} form={props.form} book={props.book} />
       ) : (
@@ -73,7 +80,7 @@ export function PhraseView(props: {
   );
 }
 
-/** The phrase in its mark, its definition and the note. */
+/** The phrase in its mark and its definition. */
 function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
   return (
     <div class="vt-word-head">
@@ -85,12 +92,39 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
           <PhraseDefinitionLine row={row} plain />
         </p>
       </div>
-      {row.note && (
-        <p class="vt-word-note" dir="auto">
-          <span class="vt-word-note-label">Your note: </span>
-          <span class="vt-word-note-text">“{row.note}”</span>
-        </p>
-      )}
+    </div>
+  );
+}
+
+/**
+ * The phrase's note, at the top of Context as a word's is at the top of Define (Ane, 10 Dec: the word panel, where the
+ * phrase's Note tab was, is the low panel only): the note once there is one, else "Add a note", which opens the field.
+ */
+function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
+  const stored = row.note ?? '';
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [row.id]);
+  if (!open && !stored.trim()) {
+    return (
+      <button type="button" class="btn btn-secondary btn-small vt-define-add-note" onClick={() => setOpen(true)}>
+        Add a note
+      </button>
+    );
+  }
+  return (
+    <div class="vt-define-note">
+      <NoteBox
+        key={row.id}
+        stored={stored}
+        printed={row.text}
+        line="Saved with the phrase as you type."
+        autoFocus={open && !stored.trim()}
+        save={(text, before) =>
+          void setPhraseNote(phraseStore, row.language, row.id, text).then(() => {
+            if (before.trim() && !text.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, row.language, row.id, before));
+          })
+        }
+      />
     </div>
   );
 }

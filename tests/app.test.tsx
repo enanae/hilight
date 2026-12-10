@@ -376,11 +376,12 @@ describe('App', () => {
       definition.value = { ...definition.value!, result: { ok: true, entry } };
     });
     const popup = await screen.findByRole('dialog', { name: 'Definition of casas' });
-    expect(popup.textContent).toContain('/ˈka.sas/');
-    // The header names the word class and the dictionary form; Meanings lists the form's meanings too.
-    expect(popup.querySelector('.word-panel-class')?.textContent).toBe('noun · casa');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    expect(popup.querySelector('.meanings-list')?.textContent).toContain('house');
+    // The low panel (the only one since 10 Dec): the word, its dictionary form and the definition on one line, and the
+    // way to the word's page in Vocabulary. No tabs.
+    expect(popup.querySelector('.word-panel-low-base')?.textContent).toBe('casa');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe('plural of casa');
+    expect(within(popup).getByRole('button', { name: 'Open in Vocabulary' })).toBeTruthy();
+    expect(within(popup).queryByRole('tab')).toBeNull();
     // Named by the word as shown, in the book's language, which comes before Close (audit findings 6 and 16).
     const name = document.getElementById('hl-popup-name')!;
     expect(name.closest('[lang]')?.getAttribute('lang')).toBe(language.value);
@@ -398,11 +399,13 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'not-found' } };
     });
-    expect((await screen.findByRole('dialog')).textContent).toContain('No definition found for “xyz”');
+    expect((await screen.findByRole('dialog')).textContent).toContain('No definition found');
+    // Nothing to ask again for a word the dictionary does not have.
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'offline' } };
     });
-    expect(await screen.findByText('Could not reach the dictionary. Marking words still works.')).toBeTruthy();
+    expect(await screen.findByText('Could not reach the dictionary')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -419,12 +422,9 @@ describe('App', () => {
       };
     });
     const popup = await screen.findByRole('dialog');
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('이웃 neighbour + 사람 person');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    const text = popup.textContent;
-    expect(text).toContain('No dictionary entry for “이웃사람” as a whole. Here are its parts:');
-    expect(text).toContain('이웃: neighbour');
-    expect(text).toContain('사람: person');
+    const line = popup.querySelector('.word-panel-low-gloss')?.textContent ?? '';
+    expect(line).toContain('neighbour');
+    expect(line).toContain('person');
   });
 
   it('says when the dictionary is slow, and Try again looks the word up again', async () => {
@@ -432,7 +432,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: { ok: false, reason: 'timeout' } };
     });
-    expect(await screen.findByText('The dictionary took too long to answer. Try again in a moment.')).toBeTruthy();
+    expect(await screen.findByText('The dictionary took too long')).toBeTruthy();
     vi.mocked(retryDefinition).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retryDefinition).toHaveBeenCalledOnce();

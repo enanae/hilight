@@ -171,7 +171,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       toggleName();
       return true;
     case 'f':
-      // The word's Fix tab (story FX1); a phrase has none.
+      // The word's Fix step (story FX1); a phrase has none.
       if (!definition.value?.context) return false;
       event.preventDefault();
       wordTab.value = 'fix';

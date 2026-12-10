@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
@@ -39,20 +39,17 @@ function open(word = 'casa') {
 }
 
 describe('placeholders while a definition loads', () => {
-  it('stand where the meaning will be, under the heading, which names the word at once, and tell a screen reader', () => {
+  it('say "Looking up…" on the low line, which names the word at once', () => {
     const popup = open();
-    const placeholder = popup.querySelector('.hl-popup-loading.hl-placeholder')!;
-    expect(placeholder).not.toBeNull();
-    // The popup's heading is the word itself, shown before the entry arrives: no bar in its place.
-    expect(popup.querySelector('.hl-popup-head .hl-popup-word')?.textContent).toBe('casa');
-    expect(placeholder.querySelector('.hl-popup-word')).toBeNull();
-    expect(placeholder.classList.contains('here-meaning')).toBe(true);
-    expect(placeholder.querySelectorAll('.hl-ph-line')).toHaveLength(1);
-    expect(placeholder.querySelector('.visually-hidden')?.textContent).toBe('Looking up…');
+    expect(popup.querySelector('.word-panel-low-word')?.textContent).toBe('casa');
+    const line = popup.querySelector('.word-panel-low-gloss')!;
+    expect(line.textContent).toBe('Looking up…');
+    // Shown only after a wait worth showing (motion round 8).
+    expect(line.classList.contains('hl-wait-words')).toBe(true);
   });
 
   it('are not shown for an entry this session has already read from the cache', async () => {
-    await putDefinition('es', 'casa', 'wiktionary:8', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:9', ENTRY);
     expect(await isDefinitionCached('es', 'casa')).toBe(true);
     const popup = open();
     expect(popup.querySelector('.hl-ph-line')).toBeNull();
@@ -64,7 +61,7 @@ describe('placeholders while a definition loads', () => {
     const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();
-    await putDefinition('es', 'casa', 'wiktionary:8', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:9', ENTRY);
     await isDefinitionCached('es', 'casa');
     const shown = render(<WordSheet {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
     expect(shown.container.textContent).not.toContain('Looking up the definition…');
@@ -74,28 +71,23 @@ describe('placeholders while a definition loads', () => {
 });
 
 describe('a slow lookup', () => {
-  it('says so after 5 s and offers to keep waiting or stop; Stop shows the slow-answer message with Try again', () => {
+  it('is said to a screen reader after 5 s; the line keeps saying "Looking up…"', () => {
     vi.useFakeTimers();
     const popup = open();
     act(() => void vi.advanceTimersByTime(4900));
-    expect(popup.textContent).not.toContain('slow to answer');
+    expect(popup.textContent).not.toContain('taking a while');
     act(() => void vi.advanceTimersByTime(200));
     expect(popup.textContent).toContain('The dictionary is taking a while to answer.');
-    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
-    expect(definition.value?.result).toEqual({ ok: false, reason: 'timeout' });
-    expect(popup.textContent).toContain('took too long');
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe('Looking up…');
   });
 
-  it('Keep waiting hides the message and keeps the placeholders', () => {
-    vi.useFakeTimers();
+  it('ends in "took too long" with Try again on the line', () => {
     const popup = open();
-    act(() => void vi.advanceTimersByTime(5000));
-    fireEvent.click(screen.getByRole('button', { name: 'Keep waiting' }));
-    expect(popup.textContent).not.toContain('slow to answer');
-    expect(popup.querySelector('.hl-ph-line')).not.toBeNull();
-    act(() => void vi.advanceTimersByTime(10_000));
-    expect(popup.textContent).not.toContain('slow to answer');
+    act(() => {
+      definition.value = { ...definition.value!, result: { ok: false, reason: 'timeout' } };
+    });
+    expect(popup.textContent).toContain('took too long');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 });
 

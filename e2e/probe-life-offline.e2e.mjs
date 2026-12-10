@@ -59,7 +59,6 @@ export async function lookupWhenTheNetworkGoes(ctx) {
   // 1. A lookup whose answer never comes, then the network drops.
   wk.mode = 'hang';
   await tapWord(page, 'casa');
-  await page.wholeSheet().catch(() => {});
   await openDefine(page);
   await sleep(1500);
   out.hanging1500ms = { text: await panelText(page), loading: await loading(page) };

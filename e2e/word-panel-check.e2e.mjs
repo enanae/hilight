@@ -37,8 +37,9 @@ async function openWordAt(page, index) {
 }
 
 export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
-  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe, Schwester and mir have one-line
-  // definitions and share one top edge; gerne's longer one raises it by a line at most.
+  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe and mir fit on one line and share
+  // one top edge; gerne's longer definition, and Schwester's, which carries its article and plural from the first
+  // frame (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
   const page = await germanPhone(ctx);
   const tops = {};
   for (const index of [3, 12, 40, 6]) {
@@ -47,11 +48,12 @@ export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
     await page.key('Escape');
     await settle(page);
   }
-  const short = [tops.Stufe, tops.Schwester, tops.mir];
-  assert.equal(new Set(short).size, 1, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
+  assert.equal(tops.Stufe, tops.mir, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
   // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
-  assert.ok(812 - short[0] <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - short[0]}`);
-  assert.ok(short[0] - tops.gerne > 0 && short[0] - tops.gerne <= 30, `a longer definition grows it by a line at most: ${JSON.stringify(tops)}`);
+  assert.ok(812 - tops.mir <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops.mir}`);
+  for (const word of ['gerne', 'Schwester']) {
+    assert.ok(tops.mir - tops[word] > 0 && tops.mir - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
+  }
 }
 
 export async function steppingWordToWordKeepsTheTopEdge(ctx) {
@@ -61,12 +63,18 @@ export async function steppingWordToWordKeepsTheTopEdge(ctx) {
     const page = await germanPhone(ctx, size);
     const first = await openWordAt(page, 6);
     const tops = [first.top];
+    // The word stays where it was too: the room kept from a longer definition goes under it (Ane, 10 Dec, "el chico").
+    const wordTop = () => page.evaluate(() => Math.round(window.__e2e.popup().querySelector('.word-panel-low-word').getBoundingClientRect().top));
+    const words = [await wordTop()];
     for (let i = 0; i < 4; i++) {
       await page.clickButton('Next word', { within: '.hl-popup' });
       await settle(page, 700);
       tops.push(await page.evaluate(() => Math.round(window.__e2e.popup().getBoundingClientRect().top)));
+      words.push(await wordTop());
+      if (process.env.E2E_SHOTS && i === 0 && size.width === 375) await page.screenshot(`${process.env.E2E_SHOTS}/stepped-after-a-longer-definition.png`);
     }
     assert.equal(new Set(tops).size, 1, `one top edge while stepping at ${size.width} px: ${JSON.stringify(tops)}`);
+    assert.ok(Math.max(...words) - Math.min(...words) <= 2, `the word stays in its place while stepping at ${size.width} px: ${JSON.stringify(words)}`);
     await page.key('Escape');
     await settle(page);
     const again = await openWordAt(page, 3);
@@ -154,48 +162,19 @@ export async function settingsDrawsGoingOnAndStaying(ctx) {
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'off', 'Stay on the word switches moving on off');
 }
 
-/**
- * Full word panel focus group, round 2 (9 Dec): the page the low panel grows into names the level at the end of the
- * word's row, not on a line over the levels, and each tab is as tall as what it holds: Context up to the stop under
- * the word's line, a short Forms lower, a long Define up to the whole screen. The levels and Back to the book stay put.
- */
-export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
+/** The word panel names no level in words (Ane, 10 Dec): the level row shows it. */
+export async function theWordPanelNamesNoLevel(ctx) {
   const page = await germanPhone(ctx);
   await openWordAt(page, 12);
-  await page.wholeSheet();
   await settle(page, 1500);
-  const read = () =>
-    page.evaluate(() => {
-      const p = window.__e2e.popup();
-      const body = p.querySelector('.hl-popup-body');
-      return {
-        top: Math.round(p.getBoundingClientRect().top),
-        cut: body.scrollHeight - body.clientHeight,
-        // Empty room under what the tab holds.
-        room: Math.round(body.getBoundingClientRect().bottom - Math.max(...[...body.querySelectorAll('.forms-view > *, .meanings-view > *')].map((el) => el.getBoundingClientRect().bottom), 0)),
-        name: p.querySelector('.word-panel-head .level-band-chosen, .word-panel-head [class*="level-name"]')?.textContent ?? null,
-        bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
-        levels: Math.round(p.querySelector('.level-band-row').getBoundingClientRect().top),
-      };
-    });
-  const tab = async (name) => {
-    await page.clickButton(name, { within: '.hl-popup .word-panel-tabs' });
-    await settle(page, 1200);
-    return read();
-  };
-  const context = await read();
-  assert.equal(context.name, null, `the word's row names no level, the level row shows it (Ane, 10 Dec): ${JSON.stringify(context)}`);
-  assert.equal(context.bandLine, false, 'no line naming the level over the levels');
-  const forms = await tab('Forms');
-  // Forms holds its tense (lesen → lese, then ich lese beside wir lesen): the panel ends where the tense ends.
-  assert.ok(forms.cut <= 1, `Forms shows whole: ${forms.cut} px cut`);
-  assert.ok(forms.room < 48, `no empty band under Forms: ${forms.room} px`);
-  const define = await tab('Define');
-  assert.ok(define.top < context.top - 60, `Define, with four definitions, rises above Context: ${define.top} vs ${context.top}`);
-  assert.ok(define.cut <= 1, `Define shows whole: ${define.cut} px cut`);
-  assert.equal(new Set([context.levels, forms.levels, define.levels]).size, 1, 'the levels stay in one place');
-  const back = await tab('Context');
-  assert.equal(back.top, context.top, 'Context goes back to the stop under the word');
+  const shown = await page.evaluate(() => {
+    const p = window.__e2e.popup();
+    return {
+      name: p.querySelector('[class*="level-name"]')?.textContent ?? null,
+      bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
+    };
+  });
+  assert.deepEqual(shown, { name: null, bandLine: false }, 'no level named on the panel');
 }
 
 /**
@@ -242,6 +221,9 @@ export async function theLowPanelKeepsOneSpacingRule(ctx) {
       assert.deepEqual(m.order, ['Translate the sentence', 'Fix', 'Open in Vocabulary'], where);
       assert.equal(m.smallTogether, 8, `${where}: Fix and Open in Vocabulary side by side, 8 px apart`);
       assert.ok(m.between.every((gap, i) => gap === 8 || (i === 0 && m.order.length === 3 && gap > 8)), `${where}: 8 px between buttons (${m.between})`);
+      // Closed before the next word: a definition under its word makes the panel taller, over the next word on a small phone.
+      await page.clickButton('Close', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
     }
   }
 }

@@ -17,8 +17,25 @@ export const knownDefects = {};
 const shotsDir = process.env.E2E_SHOTS ?? null;
 const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${process.env.E2E_THEME ? `${process.env.E2E_THEME}-` : ''}${name}.png`)) : Promise.resolve());
 
+/** A stand-in for the browser's translator: each word through the list, others as they are (as sense-fit.e2e.mjs). */
+const TRANSLATOR = `
+  const WORDS = { su: 'his', hermano: 'brother', hablaba: 'spoke', poco: 'little' };
+  globalThis.Translator = {
+    availability: async () => 'available',
+    create: async () => ({
+      translate: async (text) => text.split(/(\\s+)/).map((w) => {
+        const m = w.match(/^([\\p{L}]+)(.*)$/u);
+        if (!m) return w;
+        const t = WORDS[m[1].toLowerCase()];
+        return (t === undefined ? m[1] : t) + m[2];
+      }).join(''),
+    }),
+  };
+`;
+
 /** Open the Spanish book, save hablaba as Learning and set hablar at Produce (stored code 2, src/practice/steps.ts). */
-async function oneProduceCard(page, ctx) {
+async function oneProduceCard(page, ctx, { record = { box: 1, due: 0, step: 2, level: 1 }, chapter = null, translator = false } = {}) {
+  if (translator) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: TRANSLATOR });
   await page.goto(ctx.appUrl);
   if (process.env.E2E_THEME) {
     await page.evaluate((theme) => localStorage.setItem('hilight-theme', theme), process.env.E2E_THEME);
@@ -29,7 +46,8 @@ async function oneProduceCard(page, ctx) {
   assert.ok(rect, '"hablaba" is in the chapter');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.levelsOf('hablaba')[0] === '1', { message: '"hablaba" set to Learning' });
-  await page.evaluate(() => localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar: { box: 1, due: 0, step: 2, level: 1 } } })));
+  if (chapter) await page.goToChapter(chapter);
+  await page.evaluate((hablar) => localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar } })), record);
   await page.evaluate(() => document.querySelector('#btn-practice')?.click());
   if (!(await page.evaluate(() => document.querySelector('.practice-content')))) await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
@@ -39,8 +57,14 @@ async function oneProduceCard(page, ctx) {
 }
 
 async function asksForTheForm(page) {
-  const hint = await page.waitFor(() => document.querySelector('.practice-blank-hint')?.textContent ?? null, { message: 'the hint in the gap' });
-  assert.equal(hint, 'yo, él · imperfect');
+  await page.waitFor(() => document.querySelector('.practice-blank-hint'), { message: 'the hint in the gap' });
+  // The persons as chips, the tense in words (tense-hint round, 10 Dec).
+  const hint = await page.evaluate(() => ({
+    persons: [...document.querySelectorAll('.practice-person')].map((chip) => chip.textContent),
+    form: document.querySelector('.practice-blank-form')?.textContent,
+    said: document.querySelector('.practice-blank').getAttribute('aria-label'),
+  }));
+  assert.deepEqual(hint, { persons: ['yo', 'él'], form: 'imperfect', said: 'missing word, yo, él · imperfect' });
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-sentence').textContent), /hablaba/, 'the word stays hidden');
   // The hint fits in its line: the gap is no wider than the card.
   const fits = await page.evaluate(() => {
@@ -80,4 +104,41 @@ export async function produceNamesTheFormOnALaptop(ctx) {
   await shot(page, 'laptop-front');
   await showsTheTense(page);
   await shot(page, 'laptop-shown');
+}
+
+/** The one hint: a button under the sentence that shows the sentence in English and leaves the word hidden. */
+async function hintShowsTheSentence(page) {
+  await page.clickButton('Show a hint', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-hint-word'), { message: 'the sentence in English, the word picked out' });
+  const english = await page.evaluate(() => ({ text: document.querySelector('.practice-hint').textContent, word: document.querySelector('.practice-hint-word').textContent }));
+  assert.deepEqual(english, { text: 'his brother Tomás spoke little.', word: 'spoke' });
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-hint-button')), null, 'the button gives way to the hint');
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-sentence').textContent), /hablaba/, 'the word stays hidden');
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-answer')), null, 'the hint grades nothing');
+}
+
+export async function produceHintOnAPhone(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  await oneProduceCard(page, ctx, { translator: true });
+  await asksForTheForm(page);
+  await hintShowsTheSentence(page);
+  await shot(page, 'phone-hint');
+}
+
+/**
+ * Rotating forms (Ane, 10 Dec): hablaba was answered right last time, and the reader has read on to the chapter with
+ * "hablando": the card asks for hablando, a form met in the chapters read, not hablaba again.
+ */
+export async function produceAsksForAnotherFormMet(ctx) {
+  const page = await ctx.newPage({ formTables: 'real' });
+  await oneProduceCard(page, ctx, { record: { box: 1, due: 0, step: 2, level: 1, forms: { hablaba: 'r' }, lastForm: 'hablaba' }, chapter: 'El puente' });
+  await page.waitFor(() => document.querySelector('.practice-blank-hint'), { message: 'the hint in the gap' });
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-blank-form')?.textContent), 'gerund');
+  await shot(page, 'phone-rotated');
+  await page.clickButton('Show the word', { within: '.practice' });
+  assert.match(await page.evaluate(() => document.querySelector('.practice-sentence').textContent), /hablando/);
+  await page.clickButton('Knew it', { within: '.practice', partial: true });
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-practice')).es.hablar);
+  assert.deepEqual(kept.forms, { hablaba: 'r', hablando: 'r' });
+  assert.equal(kept.lastForm, 'hablando');
 }

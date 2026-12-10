@@ -805,24 +805,6 @@
   padding-top: 16px;
   padding-bottom: 4px;
 }
-/* Under the full panel's tabs, 8 px: the tabs' own row is room enough (panel band round, 9 Dec, place-tabs.css). */
-.hl-popup-sheet.word-panel.word-panel-page .word-panel-band:has(> .panel-nav) {
-  padding-top: 8px;
-}
-/* The handle: the whole 40 px top row, with the 36 × 4 bar in its middle. Only it drags (design rule 5); the message
-   and Undo lie over it (round A, story MA1). */
-.word-panel .hl-popup-handle {
-  left: 0;
-  width: 100%;
-  height: var(--top-row);
-  margin-left: 0;
-}
-.word-panel .hl-popup-handle::before {
-  top: 18px;
-  width: 36px;
-  margin-left: -18px;
-  border-radius: var(--radius-sm);
-}
 .word-panel .hl-popup-head {
   touch-action: auto;
 }
@@ -913,51 +895,9 @@
 .word-panel > .hl-popup-body > * {
   flex-shrink: 0;
 }
-/* The Vocabulary word page that grew from the low word panel (WP7): Vocabulary's list of every sentence, its chapter
-   heads reaching the panel's edges and wearing the panel's own tone. */
-.word-page-sentences .vt-chapter-head {
-  margin: 0 calc(-1 * var(--panel-gutter));
-  padding-inline: var(--panel-gutter);
-  background: var(--surface);
-}
-
-/* Here: the meaning, the sentence's few words, and Translate pinned at the bottom (R6). */
-.here-view {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 .here-meaning {
   font-size: var(--text-xl);
   line-height: 1.35;
-}
-.here-sense {
-  /* Here never scrolls: a long meaning is cut, and Meanings has all of it. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-/* The explanation in brackets after a gloss, smaller, on lines of its own. */
-.here-explanation {
-  display: block;
-  font-size: var(--text-base);
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-.here-waiting .hl-ph-line {
-  height: 0.8em;
-}
-.here-where {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.here-sentence {
-  min-height: 63px;
 }
 /* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
    Show the Spanish below it does not move. */
@@ -977,69 +917,8 @@
 .phrase-translation-compact .phrase-translation-actions > .btn-secondary {
   margin-left: 0;
 }
-/* The card at the word on a wider screen (story R13) has no sentence: it is right there on the page. Its space stays,
-   kept for the translation that "Translate the sentence" shows there. */
-.hl-popup:not(.hl-popup-sheet) .here-context {
-  display: none;
-}
-/* A card too low for Here whole gives up that kept space before it cuts "Translate the sentence" (R23 youssef-17: the
-   button was half under the tabs, the empty space above it kept whole). Once the sentence is translated, the
-   translation takes its room again, and a card that is still too low scrolls. */
-.hl-popup:not(.hl-popup-sheet) .here-view {
-  flex-shrink: 1;
-  min-height: 0;
-}
-.hl-popup:not(.hl-popup-sheet) .here-sentence:not(.here-sentence-translated) {
-  flex: 0 1 63px;
-  min-height: 0;
-}
-.here-context,
-.here-sentence .sentence-translation-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-base);
-  line-height: 1.5;
-}
-.here-sentence .sentence-translation-text {
-  font-family: var(--font-ui);
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.here-word {
-  /* The word looked up, outlined as the pressed word is in the book: the Learning yellow read as its level, even on an
-     Unknown word (R17). */
-  box-shadow: inset 0 0 0 1.5px var(--text-muted);
-  background: none;
-  color: inherit;
-  border-radius: var(--radius-sm);
-  padding: 0 2px;
-}
-/* Recall (story R7): the hint from a sentence met before, where that was, and Show definition where Translate is. */
-.recall-hint {
-  margin: 4px 0 0;
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-base);
-  line-height: 1.5;
-}
-.recall-show {
-  margin-top: auto;
-  justify-content: center;
-  width: 100%;
-  min-height: 44px;
-  font-size: var(--text-base);
-}
-.here-translate {
-  margin-top: auto;
-  align-self: flex-start;
-  min-height: 40px;
-}
 /* A button's height is its least: with the phone's own larger text its words take two lines and it grows, rather than
    run out of it. So for every button with words in it. */
-.here-translate,
 .panel-button {
   display: inline-flex;
   align-items: center;
@@ -1096,28 +975,6 @@
 }
 .meanings-view > .panel-small-line:last-child {
   margin-top: var(--space-5);
-}
-
-/* Forms (R8): what form this is, then the forms wearing their marks. */
-.forms-view {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.forms-what {
-  margin: 0;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.forms-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-/* A form is a word on the page, wearing its mark, not a button (guidelines GB3): it answers a tap and a hold as a word
-   in the book does. */
-.forms-chips {
-  column-gap: 14px;
 }
 .forms-chip {
   padding: 0;
@@ -1559,16 +1416,6 @@
 .word-panel-over-keyboard .panel-nav {
   display: none;
 }
-
-/* In the sheet at its large height the definition and the sentence run to their ends (bug check, 4 Dec: the tall
-   sheet kept them cut at three lines over an empty half): the body scrolls if it must. */
-.hl-popup-sheet-large .here-sense,
-.hl-popup-sheet-large .here-context,
-.hl-popup-sheet-large .here-sentence .sentence-translation-text {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: none;
-}
 /* In vertical text each step button names the word it goes to, beside its arrow (VR3): "˄ 朝", "毎日 ˅". The button
    grows to a pill for the word; the book's face, so that the word reads as the one on the page. */
 .hl-popup-moves.panel-nav.panel-nav-vertical {
@@ -1595,62 +1442,14 @@
 .here-actions .hl-popup-name {
   margin: 0;
 }
-
-/* === A phrase in the panel (R12) === */
-/* Here: the phrase's translation stands where a word's definition does, at its size. */
-.phrase-meaning .phrase-translation {
-  margin: 0;
-}
-.phrase-meaning .sentence-translation-text {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
 /* Words: lined up with the text above. */
 .word-panel .phrase-word {
   padding-inline: var(--space-3);
   border-radius: 0;
 }
-.phrase-words-part > .panel-small-line {
-  margin-top: var(--space-4);
-}
-/* Also seen: each shape with where it was met under it, and "Same expression?" at the row's end. */
-.also-seen-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.also-seen-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
-}
-.also-seen-shape {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.also-seen-text {
-  font-size: var(--text-base);
-  overflow-wrap: anywhere;
-}
-.also-seen-where {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.also-seen-same {
-  flex: none;
-}
 /* A toggle that is on: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
 .also-seen .panel-small-line {
   margin-top: var(--space-4);
-}
-/* Its two labels ("Same expression?", pressed "Same expression") take one width, so that the button stays put. */
-.also-seen-same {
-  min-width: 10.5rem;
-  justify-content: center;
 }
 
 /* The word list question (O3): in the page's place before a Japanese, Chinese or Korean book's first page, with its
@@ -1805,9 +1604,6 @@
 .hl-popup-sheet.word-panel.word-panel-low-sheet {
   --top-row: var(--space-6);
 }
-.word-panel-low-sheet .hl-popup-handle::before {
-  top: 10px;
-}
 /* 8 px above the tray's edge (the buttons row's own foot) and 8 px under it to the levels: the tray marks the group, so
    the two 8s make the 16 between groups. */
 .hl-popup-sheet.word-panel.word-panel-low-sheet .word-panel-band:has(> .panel-nav) {
@@ -1830,29 +1626,19 @@
   touch-action: none;
 }
 /* The word and what follows it share a baseline, whatever their faces. */
+/* Its one child, the word's row, stands at the top: when the line keeps the height a longer definition gave it
+   (LowLine.tsx, useKeptHeight), the room left over goes under the definition, and the word stays where the reader
+   saw it on the word before, not dropped into the middle of the room (Ane, 10 Dec, "el chico" after "aguanta"). */
 .word-panel-low-line {
   display: flex;
   flex: 1 1 100%;
   min-width: 0;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--gap-buttons, 8px);
 }
 .word-panel-low-line > .word-panel-low-row {
   flex: 1 1 0;
   min-width: 0;
-}
-/* A computer's word card ends its head with Open in Vocabulary (WP12), as the low word panel's line does (WP3). */
-.word-panel-head > .word-panel-open {
-  flex: none;
-  width: 36px;
-  min-height: 36px;
-  margin-inline-start: auto;
-  padding: 0;
-  justify-content: center;
-}
-.word-panel-head > .word-panel-open svg {
-  width: 18px;
-  height: 18px;
 }
 /* The line's end (WP3): Open in Vocabulary, a round soft button with Vocabulary's icon, as Listen is. */
 .word-panel-low-open {
@@ -1935,11 +1721,11 @@
   align-content: center;
 }
 .word-panel-low-sheet .word-panel-low-gloss {
-  /* Beside the word while the word, Listen and the dictionary form leave it at least half the row; otherwise on a line
-     of its own under the word, at full width, never in a narrow column (Ane, 10 Dec: "poniéndose" and "poner" left the
-     definition a third of the row, three lines deep and cut, with the width below empty). How long the word is decides
-     where the definition goes, never how much of it shows. At a large text size the half grows with the text. */
-  flex: 1 1 max(50%, 8rem, 8 * (var(--panel-book-size, 18px) - 2px));
+  /* Beside the word only when the whole definition fits there on one line; otherwise on a line of its own under the
+     word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
+     one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
+     with "poner", and "Sin embargo" with "however, notwithstanding, …", each wrapped four lines deep beside it). */
+  flex: 1 1 auto;
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -2193,38 +1979,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The card's line about a word that looks like a name (NM6), above its definition: the whole name when it has several
-   words, what the line thinks of it, and its button at the right end. */
-.word-panel-name-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-bottom: 4px;
-}
-.word-panel-name-line-run {
-  flex: none;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(18px * var(--book-lang-scale, 1));
-  font-weight: 600;
-}
-.word-panel-name-line-says {
-  flex: 1 1000 auto;
-  min-width: 0;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.word-panel-name-line-button {
-  flex: none;
-  gap: 8px;
-}
 /* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
 .word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .phrase-low-actions, .definition-box) {
   margin-top: var(--space-4);
@@ -2234,6 +1988,11 @@
 .word-panel-low-phrase .word-panel-low-word {
   flex: 0 1 auto;
   min-width: 0;
+  /* Two lines, not the guessed name's one: the low panel is the only place the panel shows the phrase (10 Dec). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }
 /* A tip over the low sheet's levels (a phrase's "Drag either end…") keeps the sheet's gutter (walk of 6 Dec: its drawing
    stood at the screen's edge). */
@@ -2491,14 +2250,6 @@
   margin: 0;
   color: var(--text-muted);
 }
-/* Make it one word, under a phrase's words (story FX6). */
-.phrase-one-word {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-}
 
 .level-band:has(.level-band-ignore) .level-band-row > button:not(.level-band-ignore) {
   padding: 0 1px;
@@ -2588,28 +2339,9 @@
 .definition-box > .btn-secondary {
   flex: none;
 }
-/* Here: the definition at the size a translation has, the translation under a dictionary entry smaller. */
-.phrase-definition-text {
-  margin: 0;
-}
-.phrase-definition-under {
-  margin: 4px 0 0;
-  font-size: var(--text-base);
-}
-.definition-source-word {
-  margin-inline-end: 6px;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
 .phrase-definition > .phrase-translation-actions,
-.phrase-definition > .definition-box,
-.phrase-meaning > .definition-box {
+.phrase-definition > .definition-box {
   margin-top: var(--space-3);
-}
-/* Add a definition may wrap under the sheet's own buttons: a gap between the rows. */
-.phrase-meaning .phrase-translation-actions {
-  row-gap: 8px;
 }
 
 /* Vertical text on a phone (stories VR8 to VR10): the round ‹ at the bottom line's start turns to the next page. */
@@ -2882,8 +2614,7 @@ body:has(.message-line) .vertical-foot {
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
    iphone-controls.css. */
 .as-read-other.chosen,
-.panel-button[aria-pressed='true'],
-.also-seen-same[aria-pressed='true'] {
+.panel-button[aria-pressed='true'] {
   background-color: var(--chosen-fill);
   background-image: none;
   box-shadow: none;
@@ -2905,8 +2636,6 @@ body:has(.message-line) .vertical-foot {
   background-color: var(--fill);
 }
 
-.here-translate,
-
 .open-failure-file,
 
 .open-failure-store,
@@ -2918,7 +2647,6 @@ body:has(.message-line) .vertical-foot {
 
 @media (pointer: coarse), (max-width: 600px) {
   .panel-button.panel-button,
-  .here-translate.here-translate,
   .what-changed-back.what-changed-back,
   .shelf-open-epub.shelf-open-epub {
     border-radius: var(--radius-pill);
@@ -2926,56 +2654,16 @@ body:has(.message-line) .vertical-foot {
   }
 }
 
-/* The page a phone's low word panel grows into names the chosen level at the end of the word's row, as the low panel
-   does at the end of its button row, so the band under the tabs is the levels and Back to the book only (full word
-   panel focus group, 9 Dec): the line it took over the levels goes to what the tab holds. */
-.word-panel-page .level-band-chosen {
-  display: none;
-}
-
-/* Context on the page a phone's low word panel grows into: Translate the sentence and "Add a note" side by side
-   (word panel tabs round, 9 Dec), where Translate alone stood. */
-.here-sentence-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-buttons);
-  margin-top: auto;
-}
-.here-sentence-actions > .here-translate {
-  margin-top: 0;
-}
-/* The note opened from there is a slip of paper to write on, raised a little off the panel, not a boxed field. */
-.word-panel-page .note-tab-field {
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  box-shadow: 0 1px 3px rgb(60 40 10 / 0.16);
-}
-/* Forms: the dictionary form and this form drawn big, "lesen → lese", the form in the book's highlight of a found
-   word; the arrow turns round in a right-to-left book. */
-.forms-pair {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-5);
-  margin: var(--space-3) 0 0;
-}
-.forms-pair > .forms-chip,
 .forms-this {
   font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-2xl);
 }
-.forms-this {
-  padding: 0 var(--space-2);
+/* The form printed in the book: its own level's mark (never a colour of its own: Ane, 10 Dec), picked out by an ink
+   ring, as a pick is outlined in Practice. */
+.forms-this,
+.forms-card-form.forms-this > .forms-chip {
   border-radius: var(--radius-sm);
-  background: var(--learning-bg);
-}
-.forms-arrow {
-  color: var(--text-muted);
-  font-size: var(--text-xl);
-}
-.forms-pair:dir(rtl) > .forms-arrow {
-  transform: scaleX(-1);
+  box-shadow: 0 0 0 1.5px var(--text);
 }
 /* Forms: the tense or grid that holds the form in the book, as a grammar book prints it, with no ruled lines (Ane
    rejected hairline lists in the panel): a person or a number in small grey type, each form in the book's type. */
@@ -3028,11 +2716,6 @@ body:has(.message-line) .vertical-foot {
 }
 .forms-card-none {
   color: var(--text-muted);
-}
-/* On that page Context is as tall as what it holds (the panel fits it), so it does not stretch to fill the body: a
-   stretched view would measure as tall as the tab before it. */
-.word-panel-page > .hl-popup-body > .here-view {
-  flex: 0 0 auto;
 }
 /* An arrow showing its key (a mouse) has a little room on either side of chevron and key. */
 @media (hover: hover) and (pointer: fine) {

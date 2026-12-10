@@ -58,7 +58,7 @@ describe('the join of forms under their dictionary form', () => {
     await putWords([
       { language: 'es', word: 'preguntaba', level: 1 },
       { language: 'es', word: 'preguntó', level: 1 },
-      // A Known dictionary form and a Learning form of it: nothing moves, nothing goes down.
+      // A Known dictionary form and a Learning form of it: they join at Known, the one further along; nothing goes down.
       { language: 'es', word: 'bajar', level: 2 },
       { language: 'es', word: 'bajó', level: 1 },
       { language: 'es', word: 'casa', level: 2 },
@@ -73,16 +73,17 @@ describe('the join of forms under their dictionary form', () => {
     await vocab.load('es');
     expect(vocab.level('es', 'preguntar')).toBe(1);
     expect(vocab.level('es', 'bajar')).toBe(2);
-    expect(vocab.level('es', 'bajó')).toBe(1);
+    expect(vocab.level('es', 'bajó')).toBe(2);
     expect(vocab.level('es', 'casa')).toBe(2);
     const joined = changes.find((c) => c.moved && c.moved.length > 0);
     expect(joined?.joined).toBe(true);
     expect(joined?.moved).toEqual([
+      { from: 'bajó', to: 'bajar' },
       { from: 'preguntaba', to: 'preguntar' },
       { from: 'preguntó', to: 'preguntar' },
     ]);
     const after = countWords(vocab.saved('es'), (w) => vocab.levelWord('es', w), rank);
-    // preguntar, bajar (with bajó apart), casa: Learning 1, Known 2, adding up to 3.
+    // preguntar, bajar (with bajó), casa: Learning 1, Known 2, adding up to 3.
     expect(after).toEqual({ total: 3, byLevel: new Map([[1, 1], [2, 2]]) });
   });
 

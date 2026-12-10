@@ -8,6 +8,12 @@ function bookOf(sections: string[][]): Book {
 }
 
 describe('a word\'s sentences in a book', () => {
+  it('include the word printed with a capital in mid-sentence (Ane, 10 Dec: el Apagador)', async () => {
+    const book = bookOf([['Dumbledore le dejó el Apagador en su testamento.']]);
+    const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'apagador');
+    expect(occurrences.map((o) => o.sentence)).toEqual(['Dumbledore le dejó el Apagador en su testamento.']);
+  });
+
   it('are each sentence that holds it, once, in reading order, with the form met and which of the section\'s words it is', async () => {
     const book = bookOf([['La casa es grande. Las casas y la casa son rojas.'], ['Sin nada.', 'Otra casa.']]);
     const { occurrences, sectionStarts } = await findOccurrences(book, 'es', (key) => key === 'casa' || key === 'casas');

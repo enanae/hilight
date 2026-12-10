@@ -35,12 +35,12 @@ const OLD: Record<string, number> = {
   'known-share.css': 2,
   'message-line.css': 2,
   'practice.css': 10,
-  'reading-screen.css': 22,
+  'reading-screen.css': 19,
   'settings-book.css': 40,
   'sort.css': 18,
   'start-screen.css': 14,
-  'style.css': 5,
-  'vocab-panel.css': 44,
+  'style.css': 4,
+  'vocab-panel.css': 43,
 };
 
 describe('the spacing scale', () => {

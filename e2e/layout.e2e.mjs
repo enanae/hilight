@@ -467,29 +467,6 @@ export async function desktopVerticalCardBesideTheColumnInTheGaps(ctx) {
   assert.equal(cut, 0, 'neither edge of the card cuts a column');
 }
 
-/** Vertical round (8 Dec): a Chinese word's card has no Forms tab. */
-export async function chineseWordHasNoFormsTab(ctx) {
-  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
-  await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
-  await page.reload();
-  await page.openBook(ctx.books.chineseVertical);
-  await usableVerticalFont(page);
-  const at = await page.waitFor(() => {
-    const h = window.__e2e;
-    const span = h.words().find((s) => h.inView(s, true) && s.dataset.word);
-    const r = span?.getBoundingClientRect();
-    return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }, { message: 'a word' });
-  await page.rightClick(at.x, at.y);
-  const tabs = await page.waitFor(() => {
-    const list = [...document.querySelectorAll('.hl-popup .word-panel-tabs [role="tab"]')].map((t) => t.dataset.label);
-    return list.length > 0 && list;
-  }, { message: 'the tabs' });
-  assert.ok(!tabs.includes('Forms'), `no Forms (${tabs.join(', ')})`);
-  assert.ok(tabs.includes('Define') && tabs.includes('Note') && tabs.includes('Fix'), `the other tabs stay (${tabs.join(', ')})`);
-}
-
 export async function verticalMarginTapPagesForward(ctx) {
   const page = await verticalBook(ctx);
   const before = await scrollLeft(page);
