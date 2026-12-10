@@ -13,7 +13,7 @@ describe('Before you read on Ratón Pérez (SF1)', () => {
     const sections = await bookSections(book, 'es', 0);
     // The first section with a story's worth of words, at its top.
     const sectionIndex = sections.findIndex((s) => s.keys.length > 200);
-    const place = { sectionIndex, fraction: 0 };
+    const place = { sectionIndex, fraction: 0, pageChars: 1500 };
     const counts = countsAround(sections, place);
     const names = new Set(['pérez', 'buby', 'mari']);
     const words = wordsOf('before', { counts, looked: () => 0, level: () => UNKNOWN, outside: (w) => names.has(w), marked: [] }).map((c) => c.word);

@@ -21,6 +21,7 @@ import { analyserStates, closeDialog, language, languageName, levels, modal, ope
 import { columnPlace } from './frame/frame-place';
 import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
+import { bookFinished, readShareText } from '../shelf';
 import { chapterPlace, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
 import { percentText } from '../percent';
@@ -240,10 +241,13 @@ function PageButton() {
   );
 }
 
-/** At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book. */
+/**
+ * At the end of the story of a finished book (bookFinished, the one rule, story RK3); a jump to the end does not
+ * finish a book. The bottom bar says where the reader is: back on an earlier page, it shows the pages left there.
+ */
 function finishedHere(): boolean {
   const story = storyProgress.value;
-  return story !== null && story >= 1 && readingOf(reader.book.value).finished === true;
+  return story !== null && story >= 1 && bookFinished(readingOf(reader.book.value), story);
 }
 
 /**
@@ -325,7 +329,7 @@ function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null
   if (shows === 'book') {
     return story === null ? null : (
       <>
-        <b>{percentText(story)}</b> of the book
+        <b>{readShareText(story)}</b> of the book
       </>
     );
   }
@@ -335,7 +339,7 @@ function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null
   const left = place.facts?.pagesLeft ?? pagesLeftOnScreen(null);
   if (left === null || left === undefined) return null;
   // "Less than a page left in this chapter" does not fit beside "64% known" on a phone: on the last page it says so.
-  if (Math.round(left) < 1) {
+  if (left < 1) {
     return (
       <>
         <b>Last page</b> of this chapter

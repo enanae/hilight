@@ -176,11 +176,17 @@ describe('a returning reader', () => {
     expect(screen.getAllByText('27% read').length).toBeGreaterThan(0);
   });
 
-  it('gives the same share of the text as the footline did, not the share of the parts', () => {
+  it('gives the same share of the story as the footline did, not the share of the parts', () => {
     // Part 3 of 7 by files, but the first two files are a cover and a title page: no text read yet.
-    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0 }];
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0, story: 0 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getAllByText('0% read').length).toBeGreaterThan(0);
+  });
+
+  it('never says a share of the whole file, front matter counted, for a book kept before its story was', () => {
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0.12 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByText(/% read/)).toBeNull();
   });
 
   it('is offered the starter book only while it is not one of their books', () => {

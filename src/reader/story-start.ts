@@ -47,9 +47,6 @@ const FRONT_MAX_CHARS = 3000;
 /** Characters the front matter before a section's first sentence has at most when it is not worth passing over. */
 const SHORT_LEAD = 300;
 
-/** The characters of text on a printed page, about: for saying how many pages were passed over. */
-export const CHARS_PER_PAGE = 1500;
-
 /** A heading that names a chapter or a part: a word for it, a number or a Roman numeral, or 第…章. */
 const CHAPTER_HEADING =
   /^(chapter|capítulo|capitulo|chapitre|kapitel|capitolo|hoofdstuk|kapittel|luku|rozdział|bölüm|chương|part|parte|partie|teil|book|libro|livre|buch|[ivxlc]+\b|\d+\b)|^第.{1,6}[章回節节]/iu;
@@ -66,10 +63,13 @@ export interface StoryStart {
   share: number;
 }
 
-/** A story start as found, with what is said about it: the heading it is under, and about how many pages come before it. */
+/**
+ * A story start as found, with what is said about it: the heading it is under, and the text passed over before it, in
+ * characters, a section at a time (the text before the start in its own section last), for saying it in pages.
+ */
 export interface FoundStart extends StoryStart {
   label: string | null;
-  skippedPages: number;
+  skippedChars: number[];
 }
 
 /** Where a book's own text starts, or null for a book that starts at its beginning. */
@@ -88,7 +88,7 @@ export async function findStoryStart(book: Pick<Book, 'sectionCount' | 'section'
     textOffset,
     share: textOffset / Math.max(1, copy.textContent?.length ?? 0),
     label: headingAt(copy, textOffset, book.title),
-    skippedPages: [...passed, textOffset].filter((n, i) => i < passed.length || n > 0).reduce((sum, n) => sum + Math.max(1, Math.round(n / CHARS_PER_PAGE)), 0),
+    skippedChars: [...passed, textOffset].filter((n, i) => i < passed.length || n > 0),
   });
   for (let sectionIndex = 0; sectionIndex < book.sectionCount; sectionIndex++) {
     copy.innerHTML = (await book.section(sectionIndex).catch(() => null))?.html ?? '';

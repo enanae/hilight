@@ -93,11 +93,13 @@ describe('position in the book', () => {
     reader.book.value = book(3, toc);
     reader.sectionLengths.value = [4500, 4500, 4500];
     reader.sectionIndex.value = 1;
-    // A third of the way into the second chapter: two of its three pages are left.
-    reader.progress.value = 5999 / 13500;
+    // On its first page, a chapter of three pages has two left after it; a third of the way in, on its second, one.
+    reader.progress.value = 4500 / 13500;
     reader.partLabel.value = 'Capítulo 2';
     const { container } = render(<Footline />);
     expect(place(container)).toBe('Capítulo 2 · 2 pages left in this chapter');
+    act(() => void (reader.progress.value = 6000 / 13500));
+    expect(place(container)).toBe('Capítulo 2 · 1 page left in this chapter');
     act(() => void (reader.progress.value = 8900 / 13500));
     expect(place(container)).toBe('Capítulo 2 · Last page of this chapter');
     reader.sectionLengths.value = null;

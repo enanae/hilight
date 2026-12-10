@@ -27,8 +27,8 @@ describe("the book's chapters, as Contents lists them", () => {
     expect(name(18)).toEqual({ number: 17, title: '17 Capítulo 17' });
   });
 
-  it('finds the same chapters before the text is measured', () => {
-    expect(chapterNamer(POTTER, null)(18)?.number).toBe(17);
+  it('finds the same chapters before the text is measured, named by their titles with no number yet', () => {
+    expect(chapterNamer(POTTER, null)(18)).toEqual({ number: null, title: '17 Capítulo 17' });
   });
 
   it('counts the chapters of every part, under parts with or without a page of their own', () => {

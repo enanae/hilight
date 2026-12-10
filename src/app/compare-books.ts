@@ -8,12 +8,9 @@
  */
 import { signal } from '@preact/signals';
 import type { Book } from '../types';
-import { bookCoverage, knownShare } from '../vocab/coverage';
 import { shelfBookFile, shelfProgress, type ShelfBook } from '../vocab/db';
-import { vocabulary } from '../vocab/vocabulary';
-import { offPath } from './level-order';
+import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
-import { levels } from './state';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';
 
@@ -96,7 +93,7 @@ export function urlLoader(url: string, name: string): () => Promise<Book | null>
 
 /** The share of a book's text known now, 0..1, counted as the bottom bar counts it. */
 export function shareKnown(counts: ReadonlyMap<string, number>, language: string): number {
-  return knownShare(bookCoverage(counts, (word) => vocabulary.level(language, word), levels.value, offPath.value));
+  return bookKnownShare(counts, language);
 }
 
 /** book-words.ts, which reads the open book through the reader, once fetched. */

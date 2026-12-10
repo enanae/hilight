@@ -3,6 +3,8 @@
  * reader knows; the app's side, which reads the books' words, is app/compare-books.ts.
  */
 
+import { percentOf } from '../app/percent';
+
 /** Two books whose "% known" differ by at most this many points are "like" each other for the reader. */
 export const LIKE_POINTS = 3;
 
@@ -10,12 +12,13 @@ export type Comparison = 'easier' | 'like' | 'harder';
 
 /** How a book compares with the one being read, from the two shares known (0..1). */
 export function compareShares(other: number, current: number): Comparison {
-  const points = Math.floor(other * 100) - Math.floor(current * 100);
+  // In the whole percents the cover shows (percent.ts), so the line and the numbers held on the cover agree.
+  const points = percentOf(other) - percentOf(current);
   if (Math.abs(points) <= LIKE_POINTS) return 'like';
   return points > 0 ? 'easier' : 'harder';
 }
 
-/** "Easier for you than El reloj", "Like El reloj for you", "Harder for you than El reloj". */
+/** "Easier for you than El reloj", "About as hard as El reloj for you", "Harder for you than El reloj". */
 export function comparisonSaid(comparison: Comparison, current: string): string {
   if (comparison === 'like') return `About as hard as ${current} for you`;
   return `${comparison === 'easier' ? 'Easier' : 'Harder'} for you than ${current}`;

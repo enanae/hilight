@@ -312,7 +312,7 @@ describe('a contents page (D2)', () => {
   beforeEach(() => {
     reader.book.value = chapters();
     reader.sectionLengths.value = [3000, 1500, 6000, 1500];
-    // Halfway into Tres: 4,500 + 3,000 of 12,000 characters.
+    // Halfway into Tres: 4,500 + 3,000 of 12,000 characters, on its third page of four, one after it.
     reader.sectionIndex.value = 2;
     reader.progress.value = 7500 / 12000;
     // A jump lands at the start of its section.
@@ -332,7 +332,7 @@ describe('a contents page (D2)', () => {
     // Uno was read to its end; Dos was jumped over.
     updateReading(reader.book.value!, (entry) => ({ ...entry, read: ['0'] }));
     render(<TocPanel />);
-    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', '1 page', 'You are here · 2 pages left', '1 page']);
+    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', '1 page', 'You are here · 1 page left', '1 page']);
     const entries = [...document.querySelectorAll('.toc-entry')];
     expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry ahead', 'toc-entry here', 'toc-entry ahead']);
     // A plain list (open points P3): no tick or dot in front of the names.
@@ -354,7 +354,7 @@ describe('a contents page (D2)', () => {
     reader.sectionScreens.mockImplementation((index: number) => (index === 3 ? 2.3 : null));
     try {
       render(<TocPanel />);
-      expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['4 pages', '2 pages', '4 pages left', '3 pages']);
+      expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['4 pages', '2 pages', '3 pages left', '3 pages']);
     } finally {
       reader.charsPerScreen.mockReturnValue(null);
       reader.sectionScreens.mockImplementation(() => null);
@@ -369,7 +369,7 @@ describe('a contents page (D2)', () => {
 
   it('puts the pages in grey at the row\'s end, and a thin bar for how far in only on the row the reader is in (P3)', () => {
     render(<TocPanel />);
-    expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['2 pages', '1 page', '2 pages left', '1 page']);
+    expect(linkButtons().map((b) => b.querySelector('.toc-pages')?.textContent)).toEqual(['2 pages', '1 page', '1 page left', '1 page']);
     const bars = [...document.querySelectorAll<HTMLElement>('.toc-progress > i')];
     expect(bars.map((bar) => bar.style.width)).toEqual(['50%']);
     expect(bars[0]!.closest('.toc-entry')!.classList.contains('here')).toBe(true);

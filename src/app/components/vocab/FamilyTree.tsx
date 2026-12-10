@@ -46,6 +46,8 @@ import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
 import { percentText } from '../../percent';
+import { readingOf as bookReadingOf, storyEdgesOf } from '../../book-reading';
+import { storyShareAt } from '../../story-share';
 import { pointsWithMouse, pressWord } from '../../input-modality';
 import { familyParts, sharedSyllable, wordParts, type PartChoice } from '../../../families/word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
@@ -729,7 +731,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           <Icon name="chevron-left" size={20} />
         </button>
         <span class="vb-tp-where" aria-live="polite">
-          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)}, ${percentText(occurrence.at)} of the way into the book` : 'No sentences'}
+          {occurrence && found ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)}, ${percentText(storyShareAt(occurrence.at, found.sectionStarts, storyEdgesOf(bookReadingOf(book))))} of the way into the book` : 'No sentences'}
         </span>
         <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
           <Icon name="chevron-right" size={20} />
