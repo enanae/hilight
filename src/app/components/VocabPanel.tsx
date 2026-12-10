@@ -188,7 +188,7 @@ export function VocabPanel(): JSX.Element {
   const [reviewing, setReviewing] = useState(false);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
-  useBackCloses(open && openPhraseId !== null, () => setOpenPhraseId(null));
+  useBackCloses(open && openPhraseId !== null, () => closePhrasePage());
   useBackCloses(open && entries.length > 0, stepBack);
 
   const scan = useBookScan(open, book, lang, splitting);
@@ -216,11 +216,12 @@ export function VocabPanel(): JSX.Element {
     setSearch('');
     // Going back to where the reader left the list keeps the rows that were shown then.
     if (returningTo.current === null) setLimit(PAGE);
-    setOpenPhraseId(null);
     setChosen(null);
     setReviewing(false);
     // Opened at a word or a phrase (the seek, acted on before this first paint): that stays as the seek set it.
     if (seekedOnOpening.current) return void (seekedOnOpening.current = false);
+    setOpenPhraseId(null);
+    phraseFromBook.current = false;
     setFocused(null);
     setEntries([]);
     setShownPhrase(null);
@@ -242,6 +243,15 @@ export function VocabPanel(): JSX.Element {
   }, [open, shownPhrase, kind]);
   /** The word's page was opened from a computer's word card (WP12), and has not been left since. */
   const openedFromCard = useRef(false);
+  /** The open phrase's page was opened from the book's phrase panel: Back goes back to the book. */
+  const phraseFromBook = useRef(false);
+  const closePhrasePage = () => {
+    if (phraseFromBook.current) {
+      phraseFromBook.current = false;
+      panel.value = null;
+    }
+    setOpenPhraseId(null);
+  };
   // Back on the list, the next word opened is the list's. Not in the render the seek acted in, before the first paint:
   // its page is not yet in that render's entries.
   const justSought = useRef(false);
@@ -268,9 +278,15 @@ export function VocabPanel(): JSX.Element {
         setSearch('');
       });
       setShownPhrase(seek.phraseId);
+      // The phrase panel's Open in Vocabulary opens the phrase's own page, as a word's does (Ane, 10 Dec); Back goes
+      // back to the book.
+      phraseFromBook.current = seek.page === true;
+      setOpenPhraseId(seek.page ? seek.phraseId : null);
       return;
     }
     setShownPhrase(null);
+    setOpenPhraseId(null);
+    phraseFromBook.current = false;
     setKind('words');
     setSearch('');
     seeking.current = seek.word;
@@ -446,6 +462,7 @@ export function VocabPanel(): JSX.Element {
   const showPhrase = (id: string) => {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     setShownPhrase(id);
+    phraseFromBook.current = false;
     setOpenPhraseId(id);
     // A phrase picked in the list takes the page's place: a word's page open beside the list (a laptop) closes, or
     // the phrase showed only a click later (R19).
@@ -726,7 +743,7 @@ export function VocabPanel(): JSX.Element {
           openWord(action.key);
           break;
         case 'back':
-          if (openPhrase !== null) setOpenPhraseId(null);
+          if (openPhrase !== null) closePhrasePage();
           // The word's page opened from a computer's word card (WP12): Escape goes back to the book, the card open again.
           else if (entries.length === 1 && openedFromCard.current) panel.value = null;
           else stepBack();
@@ -1093,7 +1110,10 @@ export function VocabPanel(): JSX.Element {
             onChoose={(level) => void choosePhraseLevel(openPhrase, level)}
             onOpenWord={(word) => setEntries([word])}
             onForget={() => void forgetPhrase(openPhrase)}
-            onBack={() => setOpenPhraseId(null)}
+            onBack={closePhrasePage}
+            book={wordBook}
+            chapterOf={wordChapterOf}
+            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to list'}
           />
         </>
       )}

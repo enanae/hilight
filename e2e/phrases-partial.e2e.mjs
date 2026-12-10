@@ -190,15 +190,20 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-chunk[data-level="1"]').length >= 3, { timeout: 15_000, message: 'the chunks after a reload' });
   assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
 
-  // The variant shows on the phrase's own page in Vocabulary, under "Also met as", with its sentence.
+  // The variant's places are listed on the phrase's own page in Vocabulary, with every other place of the phrase
+  // (Context, Ane 10 Dec: every place the phrase panel counts), each wearing the phrase mark in its sentence.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
   await page.clickButton('Sin darse cuenta', { within: '#vocab-panel .vb-phrases', partial: true });
-  const variants = await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-variants')?.textContent ?? null, { message: 'the variant on the phrase page' });
-  assert.equal(variants, 'Also seen asTomás no se dio cuenta de nada hasta que se apagó la linterna.');
-  const marked = await page.evaluate(() => document.querySelector('#vocab-panel .vt-phrase-variant .vt-sentence-word')?.textContent ?? null);
-  assert.equal(marked, 'dio cuenta', 'the variant wears the phrase mark in its sentence');
+  const places = await page.waitFor(() => {
+    const rows = [...document.querySelectorAll('#vocab-panel .vt-phrase-place')];
+    return rows.length > 0 ? rows.map((r) => ({ text: r.textContent, marked: r.querySelector('.vt-sentence-word')?.textContent ?? null })) : null;
+  }, { message: 'the places on the phrase page' });
+  const variant = places.find((p) => p.text === 'Tomás no se dio cuenta de nada hasta que se apagó la linterna.');
+  assert.ok(variant, `the variant's sentence is listed (${places.map((p) => p.text).join(' | ')})`);
+  assert.equal(variant.marked, 'dio cuenta', 'the variant wears the phrase mark in its sentence');
+  assert.deepEqual(places.map((p) => p.marked).sort(), ['Sin darse cuenta', 'dieron cuenta', 'dio cuenta'].sort(), 'the three places drawn in the chapter');
 }
 
 export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {

@@ -39,6 +39,7 @@ export function PhraseDefinitionLine({
   brief = false,
   class: extra,
   onResize,
+  plain = false,
 }: {
   row: SavedPhrase;
   /** Offer Add a definition beside Get it from the start (the list's No translation view, a Practice card's back). */
@@ -47,6 +48,8 @@ export function PhraseDefinitionLine({
   brief?: boolean;
   class?: string;
   onResize?(): void;
+  /** No label saying where the definition is from: the phrase's page, as the low panel (Ane, 10 Dec). */
+  plain?: boolean;
 }): JSX.Element {
   const shown = definitionOf(row);
   const reason = useNoTranslation(row.language, shown === null && !brief);
@@ -59,7 +62,7 @@ export function PhraseDefinitionLine({
     return (
       <span class={cls}>
         <span class="phrase-definition-line-text">{shown.shown}</span>
-        <SourceLabel source={shown.source} />
+        {!plain && <SourceLabel source={shown.source} />}
       </span>
     );
   }
