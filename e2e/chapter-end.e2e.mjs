@@ -386,7 +386,7 @@ export async function phoneLaterChapterEndStartsCalmAndOpensInPlace(ctx) {
   });
   await shot(page, 'chapter-end-calm');
   assert.equal(calm.open, false, 'a later chapter end starts calm');
-  assert.equal(calm.sub, `1 new word ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
+  assert.equal(calm.sub, `1 word marked ${await partOfDay(page)}`, 'the reading named as History names it (R21 B)');
   // The first chapter has none before it: no Previous chapter.
   assert.deepEqual(calm.buttons, ['Your words and what’s next']);
   const before = await rectOf(page, '.hl-end-toggle');

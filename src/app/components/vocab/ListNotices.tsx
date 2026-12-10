@@ -23,6 +23,8 @@ interface Props {
   level: Level | null;
   /** The level's total in the language; asked only when it is shown. */
   levelCount: () => number;
+  /** With a book open, the list's own count at the level: that book's words (LevelTotal). */
+  inBook: number | null;
   phrasesFound: number;
   search: string;
   /** Words saved that are in sentences with what is searched. */
@@ -82,7 +84,7 @@ export function ListNotices(props: Props): JSX.Element {
             </span>
           ) : (
             // The level's total in the language, over the list (R21 B, lucia-9).
-            <LevelTotal config={config} lang={lang} level={level} count={levelCount()} what={what} />
+            <LevelTotal config={config} lang={lang} level={level} count={levelCount()} what={what} inBook={props.inBook} />
           )}
           <button type="button" class="btn btn-secondary btn-small" onClick={props.onShowAllLevels}>
             Show all

@@ -13,6 +13,7 @@ import { openBookWords } from './book-words';
 import { pressWord } from './input-modality';
 import { offPath } from './level-order';
 import { actionToast, definition, language, languageName, levels, showNotice, toasts } from './state';
+import { savedWordCount } from '../vocab/word-count';
 
 /** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
 export const BEGINNER_SLIP_KEY = 'hilight-beginner-slip-shown';
@@ -102,7 +103,8 @@ export function watchForBeginners(): () => void {
     if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value) return;
     const words = openBookWords();
     const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
-    if (!isBeginnerHere(vocabulary.saved(lang).length, known)) return;
+    // Words counted as every screen counts them (rule 8), not stored rows.
+    if (!isBeginnerHere(savedWordCount(lang, levels.peek()).total, known)) return;
     beginnerSlipDone(lang);
     shownSlip = beginnerSlip(lang);
     showNotice(shownSlip.message, shownSlip.detail);

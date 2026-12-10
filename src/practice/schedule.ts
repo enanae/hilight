@@ -150,18 +150,48 @@ export function dueWords(words: readonly string[], records: Readonly<Record<stri
 }
 
 /**
- * The words among `words` whose practice is due (R22 lucia-1, graham-4): practised before, and their time has come or
- * they were missed; the missed first, then the longest due. Words never practised are not due: they have no card yet
- * ("All due" offered 599 words when 101 cards were due, and 949 when 600 cards existed).
+ * Rule 9 (docs/numbers.md, R22 lucia-1, graham-4): a word is due when it was practised before and its time has come,
+ * or it was missed. A word never practised is not due: it has no card yet ("All due" offered 599 words when 101 cards
+ * were due, and 949 when 600 cards existed).
  */
+export function isDueAgain(record: PracticeRecord | undefined, now: number): boolean {
+  return record !== undefined && record.due <= now;
+}
+
+/**
+ * `items` split by rule 9: the due ones, the missed first, then the longest due; and those never practised, in the
+ * order given, which come after them. The one source of Practice's "101 words are due. 450 more you have not practised
+ * yet.", of what "All due" takes, and of "Practise 5 more" (due ones only).
+ */
+export function dueParts<T>(items: readonly T[], recordOf: (item: T) => PracticeRecord | undefined, now: number): { due: T[]; fresh: T[] } {
+  const due: T[] = [];
+  const fresh: T[] = [];
+  for (const item of items) {
+    const record = recordOf(item);
+    if (record === undefined) fresh.push(item);
+    else if (isDueAgain(record, now)) due.push(item);
+  }
+  // Array.prototype.sort is stable: items of equal rank and time keep the order given.
+  const rank = (item: T) => (recordOf(item)!.missed ? 0 : 1);
+  due.sort((a, b) => rank(a) - rank(b) || recordOf(a)!.due - recordOf(b)!.due);
+  return { due, fresh };
+}
+
+/** The words among `words` whose practice is due by rule 9 (dueParts), the missed first, then the longest due. */
 export function dueAgain(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>, now: number): string[] {
-  return dueWords(words, records, now).filter((word) => Object.hasOwn(records, word));
+  return dueParts(words, recordIn(records), now).due;
 }
 
 /** The words among `words` never practised, in the order given: they come after the due ones. */
 export function neverPractised(words: readonly string[], records: Readonly<Record<string, PracticeRecord>>): string[] {
   return words.filter((word) => !Object.hasOwn(records, word));
 }
+
+/** A word's record in `records`, or undefined (never one inherited from Object). */
+export const recordIn =
+  (records: Readonly<Record<string, PracticeRecord>>) =>
+  (word: string): PracticeRecord | undefined =>
+    Object.hasOwn(records, word) ? records[word] : undefined;
 
 // ─── A session ───────────────────────────────────────────────────────
 

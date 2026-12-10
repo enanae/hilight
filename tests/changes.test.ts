@@ -86,7 +86,7 @@ describe('changes to many words at once (story KW4)', () => {
       ],
       stay: 1,
     });
-    expect(await undoChange(record!, levels)).toBe(2);
+    expect(await undoChange(record!, levels)).toHaveLength(2);
     expect(levels.now).toEqual({ casa: 0, gato: 1, luna: 1 });
     expect(await listChanges(T)).toEqual([]);
   });
@@ -105,7 +105,7 @@ describe('changes to many words at once (story KW4)', () => {
       { word: 'sol', before: 2, after: 3 },
       { word: 'luna', before: 0, after: 3 },
     ]);
-    expect(await undoChange(record!, vocab)).toBe(3);
+    expect(await undoChange(record!, vocab)).toHaveLength(3);
     expect(vocab.saved('es')).toEqual([{ word: 'casa', level: 1 }, { word: 'sol', level: 2 }]);
     expect(vocab.changedAt('es', 'casa')).toBe(OLD);
     // It had no date before: it has none again, not today's.

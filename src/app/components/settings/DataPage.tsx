@@ -25,7 +25,7 @@ import { openBookWords } from '../../book-words';
 import { levels, showUndo, vocabularyVersion } from '../../state';
 import { formatCount } from '../../format';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
-import { savedWordCount } from '../../../vocab/word-count';
+import { changedWords, savedWordCount } from '../../../vocab/word-count';
 import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
 import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
@@ -549,8 +549,9 @@ function ForgetCard(): JSX.Element {
       .filter((w) => !inBook || inBook.has(w.word))
       .map((w) => ({ word: w.word, level: UNKNOWN as Level }));
     const previous = await vocabulary.set(lang, entries);
-    const n = previous.length;
-    if (n === 0) return;
+    if (previous.length === 0) return;
+    // Each word once, names left out, as the question counted them (rule 8), not every stored row that changed.
+    const n = changedWords(lang, previous).length;
     // Kept in Changes too, where it can be undone for 30 days (story KW4).
     const book = inBook ? reader.book.value : null;
     const recorded = recordChange(lang, { kind: 'forget', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));

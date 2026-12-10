@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { SESSION_SIZES } from '../../../practice/settings';
-import { roundSize, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
+import { roundSize, roundTake, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { sortOnlyNote, sortSitting, sortSize } from '../../sort';
 import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
@@ -35,7 +35,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
   const source = sources.find((s) => s.id === chosen) ?? sources[0];
   // A round of "Before you read" is 20 words whatever the choice, which it leaves as it is (SF2).
   const size = roundSize(source?.id ?? 'came-back', sortSize.value);
-  const take = source ? Math.min(size, source.words.length) : 0;
+  const take = source ? roundTake(source, sortSize.value) : 0;
   return (
     <>
       <div class="sort-body sort-start">
@@ -109,7 +109,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
             class={`${draft ? 'btn-secondary' : 'btn-primary'} sort-wide sort-begin`}
             data-key="Enter"
             aria-keyshortcuts="Enter"
-            onClick={() => onBegin(source.words.slice(0, size))}
+            onClick={() => onBegin(source.words.slice(0, take))}
           >
             {take === 1 ? 'Sort 1 word' : `Sort ${take} words`}
             <Key>Enter</Key>

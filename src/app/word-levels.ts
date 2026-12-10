@@ -10,7 +10,8 @@ import { setLevelStyles } from '../reader/level-styles';
 import type { Level, WordLevel } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
-import { LANGUAGES, levels, showUndo } from './state';
+import { LANGUAGES, languageName, levels, showUndo } from './state';
+import { savedWordCount } from '../vocab/word-count';
 
 const STYLE_ID = 'hilight-levels';
 
@@ -41,6 +42,27 @@ export async function wordsAtLevel(id: Level): Promise<Map<string, WordLevel[]>>
   return found;
 }
 
+/**
+ * How many words each language has at a level id, counted as Vocabulary's level totals count them (savedWordCount,
+ * rule 8): each word once under its dictionary form, names left out. Languages with none are left out, the most first.
+ */
+export async function wordCountsAtLevel(id: Level): Promise<{ language: string; n: number }[]> {
+  await Promise.all(LANGUAGES.map(({ code }) => vocabulary.load(code)));
+  const config = levels.peek();
+  return LANGUAGES.map(({ code }) => ({ language: code, n: savedWordCount(code, config).byLevel.get(id) ?? 0 }))
+    .filter(({ n }) => n > 0)
+    .sort((a, b) => b.n - a.n);
+}
+
+/** "130 words (96 Spanish and 34 Norwegian)", or "96 words" in one language: as a backup's message says its words. */
+export function wordsInLanguages(counts: readonly { language: string; n: number }[]): string {
+  const total = counts.reduce((sum, { n }) => sum + n, 0);
+  const words = `${formatCount(total)} ${total === 1 ? 'word' : 'words'}`;
+  if (counts.length <= 1) return words;
+  const each = counts.map(({ language, n }) => `${formatCount(n)} ${languageName(language)}`);
+  return `${words} (${each.slice(0, -1).join(', ')} and ${each.at(-1)})`;
+}
+
 /** The level ids that saved words have, in any of the app's languages. */
 export async function levelsInUse(): Promise<Set<Level>> {
   await Promise.all(LANGUAGES.map(({ code }) => vocabulary.load(code)));
@@ -63,23 +85,25 @@ export async function addReaderLevel(): Promise<void> {
  */
 export async function removeReaderLevel(id: Level, moveTo: Level): Promise<void> {
   const before: LevelConfig = levels.value;
+  // Said as the question said it, in words (rule 8), before they move.
+  const counts = await wordCountsAtLevel(id);
   const words = await wordsAtLevel(id);
   const undos: (() => Promise<unknown>)[] = [];
-  let moved = 0;
+  let moved = false;
   for (const [language, entries] of words) {
     const previous = await vocabulary.set(language, entries.map(({ word }) => ({ word, level: moveTo })));
-    moved += previous.length;
+    moved ||= previous.length > 0;
     if (previous.length > 0) undos.push(undoSet(vocabulary, language, previous));
   }
   levels.value = removeLevel(levels.value, id);
-  if (moved === 0) return;
+  if (!moved) return;
   const at = before.findIndex((level) => level.id === id);
   const removed = before[at];
   if (!removed) return;
   // Said in the level list, where the level was (MA4). Placeholder text, for the writer's review.
   removedLevelAt.value = at;
   showUndo(
-    `Removed level “${removed.name}” and moved ${moved === 1 ? '1 word' : `${formatCount(moved)} words`}`,
+    `Removed level “${removed.name}” and moved ${wordsInLanguages(counts)}`,
     async () => {
       // The level comes back where it was, unless the reader has used its id for a new level since.
       levels.value = restoreLevel(levels.value, removed, at);

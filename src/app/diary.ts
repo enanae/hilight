@@ -16,7 +16,7 @@ import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { phraseStore } from '../phrases/store';
-import type { Book, Level } from '../types';
+import { UNKNOWN, type Book, type Level } from '../types';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import {
   continues,
@@ -29,6 +29,7 @@ import {
   withLevel,
   withLookup,
   withoutBulk,
+  withoutBulkLevels,
   withoutMarks,
   withPassed,
   withPhrase,
@@ -248,18 +249,21 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
 
 /**
  * A "Mark the rest known" made (story SP1): its note goes on the sitting under way, with the words it changed and the
- * level they were given, so that they can be sorted again later. With `undone`, the note is taken back.
+ * level they were given, so that they can be sorted again later. With `undone`, the note is taken back. Either way the
+ * level changes it made are taken off the sitting's words, where noteLevels put them: they are kept in the note, so
+ * that a mark of 793 words does not fill the sitting's MAX_WORDS, and History counts them apart (sittingMarks).
  */
 export function noteBulkMark(lang: string, words: readonly string[], level: Level, undone = false): void {
   if (words.length === 0) return;
   const sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
+  const keys = words.map((word) => vocabulary.levelWord(lang, word));
   if (undone) {
-    replace(withoutBulk(sitting, words));
+    replace(withoutBulkLevels(withoutBulk(sitting, words), keys, level, UNKNOWN));
     return;
   }
   const chapter = readerRef?.partLabel.peek() ?? undefined;
-  replace(withBulk(sitting, { at: Date.now(), level, words: [...words], ...(chapter && { chapter }) }));
+  replace(withBulk(withoutBulkLevels(sitting, keys, UNKNOWN, level), { at: Date.now(), level, words: [...words], ...(chapter && { chapter }) }));
 }
 
 /** Phrases saved or forgotten while a book is open: one first saved in the sitting under way goes on it, and off again when forgotten. */
@@ -280,7 +284,8 @@ function notePhrases(lang: string, ids: readonly string[]): void {
 
 /**
  * Undo the marks of a sitting: each word goes back to the level it had before the sitting, unless it was changed
- * since. Returns how many went back.
+ * since; the words of its bulk marks go back to Unknown, unless changed since. Returns how many words went back, each
+ * once under the word whose level it shows, as sittingMarks counts them.
  */
 export async function undoSittingMarks(id: string): Promise<number> {
   const sitting = sittings.peek().find((s) => s.id === id);
@@ -289,18 +294,27 @@ export async function undoSittingMarks(id: string): Promise<number> {
   // (tenner, now under tann) keeps no level of its own, so setting the form back changed nothing (R20, Gwen).
   const lang = sitting.language;
   const back = new Map<string, { word: string; level: Level; changed?: number }>();
+  const byHand = new Set<string>();
   for (const m of marksOf(sitting)) {
     const key = vocabulary.levelWord(lang, m.word);
+    byHand.add(key);
     if (vocabulary.level(lang, key) === m.to && !back.has(key)) back.set(key, { word: key, level: m.from, ...(m.fromAt !== undefined && { changed: m.fromAt }) });
   }
-  let changed = 0;
+  // Words marked all at once were Unknown before: they go back to it, unless they were changed since.
+  for (const mark of sitting.bulk ?? []) {
+    for (const word of mark.words) {
+      const key = vocabulary.levelWord(lang, word);
+      if (!byHand.has(key) && !back.has(key) && vocabulary.level(lang, key) === mark.level) back.set(key, { word: key, level: UNKNOWN });
+    }
+  }
   undoing = true;
   try {
     // Level and date as they were (putBack): an undo is not a change the reader made today.
-    changed = (await putBack(vocabulary, lang, [...back.values()])).length;
+    await putBack(vocabulary, lang, [...back.values()]);
   } finally {
     undoing = false;
   }
+  const changed = back.size;
   const latest = sittings.peek().find((s) => s.id === id);
   if (latest) replace(withoutMarks(latest, new Set(marksOf(sitting).map((m) => m.word))));
   return changed;

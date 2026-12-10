@@ -12,7 +12,7 @@ import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { putBack, vocabulary } from '../vocab/vocabulary';
-import { cleanSort, keepAnswered, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { levelForms } from '../vocab/level-forms';
 import { reader } from './actions';
@@ -171,6 +171,17 @@ export function draftHere(): Sort | null {
 /** Where the reader is in the open book. */
 function readerPlace(): PilePlace {
   return { sectionIndex: reader.sectionIndex.peek(), fraction: reader.position().scrollFraction };
+}
+
+/**
+ * How many words a round of "Before you read" takes in the open book now (roundTake), the number the setup page offers
+ * ("Sort 14 common words" when only 14 are left unknown); null without a book.
+ */
+export async function beforeRoundTake(): Promise<number | null> {
+  const pile = await readPile();
+  if (!pile) return null;
+  const before = pile.find((source) => source.id === 'before');
+  return before ? roundTake(before, sortSize.peek()) : 0;
 }
 
 /** The open book's waiting words, by source; null without a book. */

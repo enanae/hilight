@@ -13,9 +13,10 @@
 import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { clockTime, dayName, dayOf, placeOf, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
+import { clockTime, dayName, dayOf, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
+import { formatCount } from '../../format';
 import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
 import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
@@ -255,13 +256,23 @@ function clip(line: string, keep: 'start' | 'end', max = 60): string {
   return `…${line.slice(-max).replace(/^\S*\s+/, '')}`;
 }
 
-/** How many of a sitting's words its entry in the list names; its page has them all. */
-const LISTED_WORDS = 12;
+/** How many of a sitting's words marked all at once (a bulk mark's), counted as its Undo counts them (sittingMarks). */
+function markedAtOnce(sitting: Sitting): number {
+  return sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word)).allAtOnce.length;
+}
 
-/** The sitting's words, each wearing its level now and answering as in the book. */
+/** After the words named: "and 12 more", "and 793 marked all at once", or both. */
+function restOfWords(more: number, atOnce: number): string {
+  const parts = [more > 0 ? `${formatCount(more)} more` : '', atOnce > 0 ? `${formatCount(atOnce)} marked all at once` : ''].filter(Boolean);
+  return parts.length === 0 ? '' : `and ${parts.join(', and ')}`;
+}
+
+/** The sitting's words, each wearing its level now and answering as in the book; those marked all at once are counted. */
 function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
   void vocabularyVersion.value;
-  if (sitting.words.length === 0) return null;
+  const atOnce = markedAtOnce(sitting);
+  if (sitting.words.length === 0 && atOnce === 0) return null;
+  const rest = restOfWords(Math.max(0, sitting.words.length - LISTED_WORDS), atOnce);
   return (
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
@@ -269,14 +280,24 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
           {w.word}
         </PanelWord>
       ))}
-      {sitting.words.length > LISTED_WORDS && <span class="diary-more">and {sitting.words.length - LISTED_WORDS} more</span>}
+      {sitting.words.length === 0 ? (
+        <span class="diary-more">{atOnce === 1 ? '1 word marked all at once' : `${formatCount(atOnce)} words marked all at once`}</span>
+      ) : (
+        rest && <span class="diary-more">{rest}</span>
+      )}
     </p>
   );
+}
+
+/** "793 words were marked all at once.", or, under the words listed, "793 more words were marked all at once." */
+function atOnceSentence(n: number, after: boolean): string {
+  return `${formatCount(n)}${after ? ' more' : ''} ${n === 1 ? 'word was' : 'words were'} marked all at once.`;
 }
 
 function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
   void vocabularyVersion.value;
   const place = placeOf(sitting);
+  const atOnce = markedAtOnce(sitting);
   return (
     <div class="diary diary-sitting">
       <header class="diary-sitting-title">
@@ -290,7 +311,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
         </p>
       </header>
       <Lines sitting={sitting} full />
-      {sitting.words.length > 0 ? (
+      {sitting.words.length > 0 || atOnce > 0 ? (
         <>
           <h4 class="diary-label">Words in this session</h4>
           <PanelTapHint />
@@ -306,6 +327,8 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
               </li>
             ))}
           </ul>
+          {/* A bulk mark's words are kept in its note, not listed one by one (sittingMarks). */}
+          {atOnce > 0 && <p class="diary-more">{atOnceSentence(atOnce, sitting.words.length > 0)}</p>}
           <div class="diary-actions">
             <UndoMarks key={sitting.id} sitting={sitting} />
           </div>

@@ -190,5 +190,8 @@ export function readinessOf(ahead: PagesAhead, config: LevelConfig, _now?: numbe
   );
 }
 
-/** A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. */
-export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize } | null>(null);
+/**
+ * A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. With `items`, exactly those
+ * (the book end's "Practise them": the book's words it counted), else the warm-up's own.
+ */
+export const warmUpRequest = signal<{ ahead: PagesAhead; size: PracticeSize; items?: readonly string[] } | null>(null);

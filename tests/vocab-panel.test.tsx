@@ -371,7 +371,7 @@ describe('VocabPanel with a book open', () => {
     await scanned();
     expect(orders()).toEqual({ labels: ['Recent', 'Most frequent', 'A to Z'], chosen: 'Recent' });
     // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9 in this book'));
     expect(document.querySelector('.vt-unmarked')).toBeNull();
     expect(listedWords()).toEqual(['casa']);
     expect([...document.querySelectorAll('.vt-day-name')].map((d) => d.textContent)).toEqual(['Today']);
@@ -389,7 +389,7 @@ describe('VocabPanel with a book open', () => {
   it('says in the search what it looks through: every word of the book, not only the saved ones (R21)', async () => {
     await openPanel();
     await scanned();
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9 in this book'));
     // One saved word of the book is listed, but the search finds its 9 words never marked too: no count of 10 to
     // read as the saved words.
     expect(listedWords()).toEqual(['casa']);
@@ -400,7 +400,7 @@ describe('VocabPanel with a book open', () => {
     await openPanel();
     await scanned();
     // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 9 in this book'));
     expect(document.querySelector('.vt-unmarked')).toBeNull();
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toHaveLength(9));
@@ -446,7 +446,7 @@ describe('VocabPanel with a book open', () => {
     lastLooked.value = { language: 'es', word: 'perro' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0 in this book'));
     expect(listedWords()).toEqual(['casa']);
     expect(allLevelsListed()).toBe(true);
     expect(document.querySelector('.vb-row.kb')).toBeNull();
@@ -456,7 +456,7 @@ describe('VocabPanel with a book open', () => {
     lastLooked.value = { language: 'es', word: 'nunca' };
     await openPanel();
     await scanned();
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0 in this book'));
     expect(document.querySelector('.vb-row.kb')).toBeNull();
   });
 
@@ -535,7 +535,7 @@ describe('VocabPanel with a book open', () => {
       panel.value = 'vocab';
     });
     // The book's words never marked wait behind the underlined "Aa" of the level row (GV1).
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 3'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).toBe('Unknown, 3 in this book'));
     expect(document.querySelector('.vt-unmarked')).toBeNull();
     expect(allLevelsListed()).toBe(true);
     fireEvent.click(filterButton('Unknown'));
@@ -600,7 +600,7 @@ describe('VocabPanel with names', () => {
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = bookOf();
     await openPanel();
-    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0'));
+    await waitFor(() => expect(filterButton('Unknown').getAttribute('aria-label')).not.toBe('Unknown, 0 in this book'));
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).toHaveLength(8));
     expect(listedWords()).not.toContain('perro');

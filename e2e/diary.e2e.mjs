@@ -247,13 +247,13 @@ export async function phoneChapterEndLeavesOutWordsOnlyLookedUp(ctx) {
   assert.equal(words[0]?.toLowerCase(), marked.toLowerCase());
   // The count, under the title once the words are put away.
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Hide your words and what’s next').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-sub'), { message: 'the count of new words' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-end-sub'), { message: 'the count of words marked' });
   const count = await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-sub').textContent);
   const when = await page.evaluate(() => {
     const hour = new Date().getHours();
     return hour >= 5 && hour < 12 ? 'this morning' : hour >= 12 && hour < 17 ? 'this afternoon' : hour >= 17 && hour < 23 ? 'this evening' : 'tonight';
   });
-  assert.equal(count, `1 new word ${when}`, 'named as History names it (R21 B)');
+  assert.equal(count, `1 word marked ${when}`, 'named as History names it (R21 B)');
   await page.close();
 }
 
