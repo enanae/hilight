@@ -217,11 +217,11 @@ export async function planUndo(record: ChangeRecord, levels: LevelsHere): Promis
   return { back, stay };
 }
 
-/** Undo a change: set back the words that still have its level, and take it off the list. Returns how many went back. */
-export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<number> {
+/** Undo a change: set back the words that still have its level, and take it off the list. Returns the rows that went back. */
+export async function undoChange(record: ChangeRecord, levels: LevelsHere): Promise<{ word: string }[]> {
   const { back } = await planUndo(record, levels);
   // On the very rows the change wrote (a form's own row too), each with its level and date before the change (putBack).
   const changed = await putBack(levels, record.language, back);
   await forgetChange(record.id);
-  return changed.length;
+  return changed;
 }

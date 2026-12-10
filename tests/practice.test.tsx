@@ -701,6 +701,8 @@ describe('practice: levels set the starting step (P8)', () => {
   it('offers "Practise 5 more" while words are still due, and it starts them (R21 D)', async () => {
     const words = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'];
     await save(words);
+    // Practised before and due now (rule 9): practised on an earlier day, their time has come.
+    for (const word of words) saveRecord('es', word, { box: 1, due: NOW });
     await open();
     await start();
     // The first session takes 5, the smallest size (R21 D); 4 are left, all of them due.
@@ -712,6 +714,16 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(dots()).toEqual(['now:0', 'ahead:0', 'ahead:0', 'ahead:0']);
     for (let i = 0; i < 4; i++) await answer(true);
     expect(screen.getByText('Nothing more due today')).toBeTruthy();
+  });
+
+  it('offers no "Practise N more" for words never practised: they are not due (rule 9)', async () => {
+    // "Practise 4 more" offered 4 words with no card yet, while Practice's start said none of them was due.
+    await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
+    await open();
+    await start();
+    for (let i = 0; i < 5; i++) await answer(true);
+    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
 
   it('draws in Help the step each of the reader\'s levels starts on', async () => {

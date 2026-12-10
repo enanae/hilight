@@ -20,7 +20,7 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * In two steps (story SP5): first a calm page (the title, "3 new words this reading session", Previous chapter), with "See
+ * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with "See
  * what you marked" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet, and the
  * button reads "Hide your words and what’s next", kept under the finger. The first chapter end a reader sees starts open.
  *
@@ -51,7 +51,7 @@ import { Icon } from './components/Icon';
 import { keptHere } from './kept-here';
 import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
 import { quickMarksVersion } from '../vocab/quick-marks';
-import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
+import { CHAPTER_OFFER_BELOW, fewWordsIn, firstBookIn } from './sort-first';
 import { saidNewTo } from './beginner-slip';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
@@ -64,7 +64,7 @@ import { KnownShareBar } from './components/practice/KnownShareBar';
 import { stripOf } from './chapter-strip';
 import { titleOf } from './book-titles';
 import { reducedMotion } from '../motion';
-import { marksOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
+import { LISTED_WORDS, sittingMarks, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
@@ -322,7 +322,7 @@ function keepAt(element: HTMLElement, top: number): void {
 }
 
 /**
- * "3 new words this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
+ * "3 words marked this evening", under the chapter end's title while its words are not shown (SP5, step 1). The reading is
  * named as History names it, by the part of the day it began in (R21 B, kasia-14: "this reading session" ran on across
  * a reopen, which did not match the reader's idea of one).
  */
@@ -333,7 +333,7 @@ function SittingCount(): JSX.Element | null {
   if (n === 0) return null;
   return (
     <p class="hl-end-sub">
-      <b class="hl-end-count">{formatCount(n)}</b> new {n === 1 ? 'word' : 'words'} {whenSaid(sitting.start)}
+      <b class="hl-end-count">{formatCount(n)}</b> {n === 1 ? 'word' : 'words'} marked {whenSaid(sitting.start)}
     </p>
   );
 }
@@ -343,7 +343,7 @@ function sittingNow(): Sitting | null {
   const id = currentSitting.value;
   vocabularyVersion.value;
   const sitting = id ? sittings.value.find((s) => s.id === id) : undefined;
-  return sitting && sitting.words.length > 0 ? sitting : null;
+  return sitting && (sitting.words.length > 0 || (sitting.bulk?.length ?? 0) > 0) ? sitting : null;
 }
 
 /**
@@ -414,14 +414,14 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
       <div class="hl-end-list" {...bookText(sitting.language)}>
         {rows.length > 0 && (
           <ul class="hl-end-rows">
-            {rows.slice(0, SHOWN_WORDS).map((word) => (
+            {rows.slice(0, LISTED_WORDS).map((word) => (
               <SittingRow key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} />
             ))}
           </ul>
         )}
-        {rows.length > SHOWN_WORDS && (
+        {rows.length > LISTED_WORDS && (
           <p class="hl-diary-more">
-            <span dir="ltr">and {formatCount(rows.length - SHOWN_WORDS)} more</span>
+            <span dir="ltr">and {formatCount(rows.length - LISTED_WORDS)} more</span>
           </p>
         )}
         {/* Known words as they look on the page: plain words on one line, cut at two lines (story GC1, finding 36). */}
@@ -462,12 +462,14 @@ function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
 }
 
 /**
- * The words marked in the sitting, each once: those whose level it changed, not those only looked up. A word marked before its dictionary form was known (schwester, later
- * Schwester) is one word, listed under the form that holds its level now (word panel check, 8 Dec: German nouns were
- * listed and counted twice).
+ * The words marked in the sitting, each once: those whose level it changed, one by one or all at once, not those only
+ * looked up (sittingMarks, as History and its Undo count them). A word marked before its dictionary form was known
+ * (schwester, later Schwester) is one word, listed under the form that holds its level now (word panel check, 8 Dec:
+ * German nouns were listed and counted twice).
  */
 function markedWords(sitting: Sitting): string[] {
-  return [...new Set(marksOf(sitting).map(({ word }) => vocabulary.levelWord(sitting.language, word)))];
+  const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
+  return [...oneByOne, ...allAtOnce];
 }
 
 /**
@@ -591,9 +593,6 @@ function RequestCard(): JSX.Element | null {
   }
   return <div ref={place} class="hl-request-place" />;
 }
-
-/** How many of a sitting's words the chapter end names; the diary has them all. */
-const SHOWN_WORDS = 12;
 
 /**
  * The words of the chapter's last part (or of the given part) still unmarked, counted again a moment after levels
@@ -984,7 +983,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
 function useSortFirst(): boolean {
   const lang = language.value;
   vocabularyVersion.value;
-  return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW && !newHere(lang);
+  return firstBookIn(lang) && fewWordsIn(lang, CHAPTER_OFFER_BELOW) && !newHere(lang);
 }
 
 /**
@@ -992,7 +991,7 @@ function useSortFirst(): boolean {
  * sorting them, is not for them (R18, Q4: a beginner was offered to mark 136 words Known).
  */
 function newHere(lang: string): boolean {
-  return saidNewTo(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
+  return saidNewTo(lang) && fewWordsIn(lang, CHAPTER_OFFER_BELOW);
 }
 
 /**
@@ -1061,7 +1060,9 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const ahead = words ? wholeBook(book, lang, sectionIndex, words) : null;
   const config = levels.value;
   const items = ahead ? warmUpItems(ahead, config, practicePhrases.value !== 'off', Date.now()) : [];
-  const learning = words ? learningWords(words, lang) : 0;
+  const learning = words ? learningWords(words, lang) : [];
+  // "Practise them" practises exactly the words counted, as many as the size chosen takes (sizeCount).
+  const practising = sizeCount(sessionSize.value, learning.length);
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
   return (
@@ -1095,20 +1096,20 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           <ThisSitting section={sectionIndex} />
           <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
           <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
-          {learning > 0 && items.length >= MIN_WARM_UP && ahead ? (
+          {learning.length > 0 && items.length >= MIN_WARM_UP && ahead ? (
             <div class="hl-end-card hl-book-practise">
               <p>
-                {learning === 1 ? '1 word' : `${formatCount(learning)} words`} from this book {learning === 1 ? 'is' : 'are'} {firstLevelName()}.
+                {learning.length === 1 ? '1 word' : `${formatCount(learning.length)} words`} from this book {learning.length === 1 ? 'is' : 'are'} {firstLevelName()}.
               </p>
               <button
                 type="button"
                 class="hl-end-button"
                 onClick={() => {
-                  warmUpRequest.value = { ahead, size: sessionSize.value };
+                  warmUpRequest.value = { ahead, size: sessionSize.value, items: learning };
                   modal.value = 'practice';
                 }}
               >
-                Practise them
+                {practising < learning.length ? `Practise ${formatCount(practising)} of them` : 'Practise them'}
               </button>
             </div>
           ) : null}
@@ -1327,12 +1328,13 @@ function whileReadingLine(marked: number, bulk: number, phrases: number): string
  * The book's words given a level since its first opening, split into those the reader marked one by one (on the page,
  * in a panel or in Sort) and the rest, marked all at once. Counted over the same words, the book's own, so that the two
  * add up (Lars, 5 Dec: "1,114 marked while you read it, and 400 with Mark the rest known" after 80 by hand and 1,219
- * at once; a bulk note keeps only its first 400 words, and counted them by their dictionary form).
+ * at once; a bulk note then kept only its first 400 words, and counted them by their dictionary form).
  */
 function markedSince(book: Book, lang: string, words: ReadonlyMap<string, number>, marked: number): { marked: number; bulk: number } {
   const config = levels.value;
   const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
-  // A sitting notes every change of level, a bulk mark's too: the words in its bulk notes were not marked one by one.
+  // Sittings kept before 10 Dec note a bulk mark's changes among their words too: the words in its bulk notes were not
+  // marked one by one.
   const atOnce = new Set(bookSittings.flatMap((sitting) => (sitting.bulk ?? []).flatMap((mark) => mark.words)));
   const byHand = new Set<string>(sortedIn(lang));
   for (const sitting of bookSittings) for (const w of sitting.words) if (w.to !== undefined && !atOnce.has(w.word)) byHand.add(w.word);
@@ -1350,16 +1352,21 @@ function phrasesFrom(book: Book, lang: string): number {
   return phraseStore.list(lang).filter((p) => p.book === book.title).length;
 }
 
-/** The book's different saved words at one of the reader's own levels (between unknown and known, on the path). */
-function learningWords(words: ReadonlyMap<string, number>, lang: string): number {
+/**
+ * The book's different saved words at one of the reader's own levels (between unknown and known, on the path), the
+ * ones the book uses most first: the words "N words from this book are Learning" counts and "Practise them" practises.
+ */
+function learningWords(words: ReadonlyMap<string, number>, lang: string): string[] {
   const config = levels.value;
   const off = offPath.value;
-  const saved = new Set<string>();
-  for (const key of words.keys()) {
+  const saved = new Map<string, number>();
+  for (const [key, count] of words) {
     const level = displayLevel(config, vocabulary.level(lang, key));
-    if (level !== UNKNOWN && level !== KNOWN && !off.has(level)) saved.add(vocabulary.levelWord(lang, key));
+    if (level === UNKNOWN || level === KNOWN || off.has(level)) continue;
+    const word = vocabulary.levelWord(lang, key);
+    saved.set(word, (saved.get(word) ?? 0) + count);
   }
-  return saved.size;
+  return [...saved].sort((a, b) => b[1] - a[1]).map(([word]) => word);
 }
 
 /** The whole book as pages to practise for: its words, and the phrases saved from it. */

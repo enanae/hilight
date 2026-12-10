@@ -37,7 +37,11 @@ function recordedLevels(language: string): Map<string, Level> {
     // No rows kept: the diary alone.
   }
   const sittings = readSittings().filter((s) => s.language === language).sort((a, b) => a.start - b.start);
-  for (const sitting of sittings) for (const { word, to } of sitting.words) if (to !== undefined) recorded.set(word, to);
+  for (const sitting of sittings) {
+    // A bulk mark's words are in its notes, not among the sitting's words (withoutBulkLevels).
+    for (const mark of sitting.bulk ?? []) for (const word of mark.words) recorded.set(word, mark.level);
+    for (const { word, to } of sitting.words) if (to !== undefined) recorded.set(word, to);
+  }
   return recorded;
 }
 

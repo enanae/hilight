@@ -6,7 +6,7 @@
  * every answer can still be changed and nothing is saved before it; the Not sure cards, each given a level; the end,
  * where every word can still be changed, or the whole sort undone.
  */
-import { UNKNOWN, type Level } from '../types';
+import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { Around } from './scan';
 
 /** Where the words of a sort come from (SP3), in the order the start screen lists them. */
@@ -153,10 +153,9 @@ export function wordsOf(source: SourceId, facts: PileFacts, families = familiesO
         .sort((a, b) => counts(b).soon - counts(a).soon || byWord(a, b))
         .map(candidate);
     case 'marked': {
-      const KNOWN_NOW: Level = 2;
       // Most met first, as Came back most: the words that matter most to check.
       return oncePerForm([...new Set(facts.marked)])
-        .filter((w) => open(w) && facts.level(w) === KNOWN_NOW && !facts.sorted?.has(w))
+        .filter((w) => open(w) && facts.level(w) === KNOWN && !facts.sorted?.has(w))
         .sort((a, b) => counts(b).met - counts(a).met)
         .map(candidate);
     }
@@ -176,6 +175,14 @@ export function sourcesWithWords(facts: PileFacts): { id: SourceId; words: Candi
 /** How many words a sort from a source takes: a round of 20 from "Before you read", else the reader's choice. */
 export function roundSize(source: SourceId, chosen: number): number {
   return source === 'before' ? BEFORE_ROUND : chosen;
+}
+
+/**
+ * How many words a sort of `source` takes now: its round, or fewer when it has fewer words. The one number Sort's
+ * start ("Sort 14 words"), the setup page ("Sort 14 common words") and the sort itself go by.
+ */
+export function roundTake(source: { id: SourceId; words: readonly unknown[] }, chosen: number): number {
+  return Math.min(roundSize(source.id, chosen), source.words.length);
 }
 
 /** In the last answers of a pass, at least this many of so many were Not sure: the words are getting harder (SF3). */

@@ -1527,9 +1527,12 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
     clearTimeout(working);
     for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
   }
-  const { previous, count } = result;
+  const { previous } = result;
   if (previous.length === 0) return 0;
-  // The words as the card counted them ("Mark 27 words"), not every row that changed (a word's other forms too).
+  // The words as the card counted them ("Mark 27 words"), each once under its dictionary form, not every row that
+  // changed (a word's other forms too): the count the K key's message, its list and Recent changes say (changedRows).
+  const rows = changedRows(lang, previous, KNOWN);
+  const count = rows.length;
   const words = count === 1 ? '1 word' : `${formatCount(count)} words`;
   // The note lets the words be looked over later in Sort (story SP1); Undo takes it back with the marks.
   const marked = previous.map((p) => p.word);
@@ -1554,7 +1557,7 @@ async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace;
     return count;
   }
   // From the keyboard's K, on the page: the first word and a count, and the list of them a press away (R21 design A).
-  showWordsChanged({ language: lang, words: changedRows(lang, previous, KNOWN), undo: takeBack }, levelLabel);
+  showWordsChanged({ language: lang, words: rows, undo: takeBack }, levelLabel);
   return count;
 }
 

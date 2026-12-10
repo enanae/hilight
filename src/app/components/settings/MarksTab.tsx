@@ -25,10 +25,9 @@ import {
 } from '../../../levels/config';
 import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
-import { formatCount } from '../../format';
 import { chosenStrongerMarks, strongerMarks } from '../../mark-strength';
 import { fontSample, language, levels, messageAt } from '../../state';
-import { addReaderLevel, removedLevelAt, removeReaderLevel, wordsAtLevel } from '../../word-levels';
+import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { TickRow, SmallAction } from './parts';
@@ -221,14 +220,16 @@ function BinIcon(): JSX.Element {
 
 /** Asked inside the card before a level goes; the list then says what moved, with Undo. "Keep it" is on the right, under the thumb. */
 function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
-  const [words, setWords] = useState<number | null>(null);
+  const [words, setWords] = useState<{ language: string; n: number }[] | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let stale = false;
-    void wordsAtLevel(level.id).then((found) => stale || setWords([...found.values()].reduce((n, list) => n + list.length, 0)));
+    void wordCountsAtLevel(level.id).then((found) => stale || setWords(found));
     return () => void (stale = true);
   }, [level.id]);
-  const what = words === null ? '' : words === 0 ? 'It has no words yet.' : `Its ${formatCount(words)} ${words === 1 ? 'word goes' : 'words go'} back to ${previous.name}.`;
+  // Counted as Vocabulary's level totals count them, per language (wordCountsAtLevel).
+  const total = words?.reduce((sum, { n }) => sum + n, 0) ?? 0;
+  const what = words === null ? '' : total === 0 ? 'It has no words yet.' : `Its ${wordsInLanguages(words)} ${total === 1 ? 'goes' : 'go'} back to ${previous.name}.`;
   return (
     <div class="level-remove" role="alertdialog" aria-label={`Remove ${level.name}?`}>
       <p>

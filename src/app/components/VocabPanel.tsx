@@ -72,7 +72,7 @@ import { openCopies } from '../copies';
 import { levelTotal } from './vocab/LevelTotal';
 import { ListNotices } from './vocab/ListNotices';
 import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
-import { savedWordCount } from '../../vocab/word-count';
+import { namesOf, savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
 import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
@@ -274,7 +274,8 @@ export function VocabPanel(): JSX.Element {
   const notesFound = useMemo(() => (noteQuery ? notes.list(lang).filter((row) => row.text.toLowerCase().includes(noteQuery)).length : 0), [noteQuery, lang, noteVer]);
   const noteMatches = (word: string) => notesFound > 0 && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
 
-  // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed.
+  // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed. Matched on
+  // the word a level belongs to, as every count of the reader's words leaves them out (namesOf, rule 8).
   const names = correctionsOf(lang).names;
   // As in CorrectionSettings, which offers the search.
   const findNames = book !== null && suggestsNames(lang);
@@ -290,12 +291,13 @@ export function VocabPanel(): JSX.Element {
         listed.add(word);
         all.push({ word, level: vocabulary.level(lang, word) });
       }
-      if (names.length === 0) return all;
-      const nameSet = new Set(names);
-      return all.filter((w) => !nameSet.has(w.word));
+      const nameSet = namesOf(lang);
+      return nameSet ? all.filter((w) => !nameSet.has(vocabulary.levelWord(lang, w.word))) : all;
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
   }, [bookMode, bookWords, lang, listVersion, pinned, names, noteVer]);
+  // The reader's words in the language, counted once for the search field and the level totals (rule 8).
+  const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, config]);
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phrases = useSavedPhrases({ open, lang, search, filter, config, order });
@@ -773,7 +775,13 @@ export function VocabPanel(): JSX.Element {
   // so, with no count: "Search 7,745 words" beside about 3,900 saved read as a count of the reader's words, and the
   // book's count does not fit a phone's field beside its name (R21).
   // Words at no level (a note kept on a word set back to Unknown) are listed but are not the reader's saved words.
-  const listed = [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
+  // With nothing typed and no filter on, the reader's own list says the one count of their words (savedWordCount, rule 8),
+  // the number Forget, Practice and a backup say; a search or a filter says the rows it finds.
+  const searchedOrFiltered = search.trim() !== '' || markedFilter !== null || notesOnly;
+  const listed =
+    !showingPhrases && !bookMode && !searchedOrFiltered
+      ? wordCount.total
+      : [...(showingPhrases ? phrases.levelCounts : view.counts)].reduce((sum, [level, n]) => sum + (showingPhrases || level !== UNKNOWN ? n : 0), 0);
   const noun = showingPhrases ? (listed === 1 ? 'phrase' : 'phrases') : listed === 1 ? 'word' : 'words';
   const wholeBook = bookMode && !showingPhrases && markedFilter === null && !notesOnly;
   // The language is named with the count, as Practice names it ("240 Norwegian words are due"): a reader of several
@@ -781,7 +789,10 @@ export function VocabPanel(): JSX.Element {
   const tongue = languageName(lang);
   const searchHint =
     filter !== 'all'
-      ? `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
+      ? // With a book open the list holds that book's words at the level, not the language's (B-010).
+        bookMode && !showingPhrases
+        ? `Search the book’s ${levelNameOf(filter)} words`
+        : `Search ${levelNameOf(filter)} ${tongue} ${showingPhrases ? 'phrases' : 'words'}`
       : wholeBook
         ? 'Search the book’s words'
         : listed > 0
@@ -874,7 +885,9 @@ export function VocabPanel(): JSX.Element {
           markedSaid={markedFilter === null ? null : MARKED_SAID[markedFilter]}
           notesOnly={notesOnly}
           level={filter === 'all' ? null : filter}
-          levelCount={() => (filter === 'all' ? 0 : showingPhrases ? levelTotal(config, savedPhrases, filter) : (savedWordCount(lang, config).byLevel.get(filter) ?? 0))}
+          levelCount={() => (filter === 'all' ? 0 : showingPhrases ? levelTotal(config, savedPhrases, filter) : (wordCount.byLevel.get(filter) ?? 0))}
+          // With a book open and nothing typed, the list under the total is this book's words at the level: said apart.
+          inBook={bookMode && !showingPhrases && !searchedOrFiltered && filter !== 'all' ? (view.counts.get(filter) ?? 0) : null}
           // A to Z going to the word (jumping) lists every word: nothing "matches", so nothing is said about matches.
           phrasesFound={jumping ? 0 : phrasesFound}
           search={jumping ? '' : search}
@@ -1002,6 +1015,7 @@ export function VocabPanel(): JSX.Element {
             config={config}
             what={showingPhrases ? 'phrases' : 'words'}
             counts={showingPhrases ? phrases.levelCounts : view.counts}
+            inBook={bookMode && !showingPhrases}
             filter={filter}
             onFilter={(value) => refilter(() => setFilter(value))}
             knownLeftOut={!showingPhrases && order === 'frequent'}

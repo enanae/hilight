@@ -18,6 +18,7 @@ import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-ki
 import { formatCount } from '../format';
 import { languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
 import { changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
+import { changedWords, namesOf } from '../../vocab/word-count';
 import { vocabulary } from '../../vocab/vocabulary';
 import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
@@ -138,7 +139,13 @@ function ChangesSection(): JSX.Element {
   const [all, setAll] = useState(false);
   useEffect(() => {
     let live = true;
-    void listChanges().then((found) => live && setList(found));
+    // Each change's words are counted under the word whose level they show: its language's words are read first.
+    void listChanges()
+      .then(async (found) => {
+        await Promise.all([...new Set(found.map((record) => record.language))].map((language) => vocabulary.load(language)));
+        return found;
+      })
+      .then((found) => live && setList(found));
     return () => {
       live = false;
     };
@@ -180,7 +187,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
   }, []);
   const ask = async () => setPlan(await planUndo(record, vocabulary));
   const undo = async () => {
-    const n = await undoChange(record, vocabulary);
+    const n = wordCountOf(record, await undoChange(record, vocabulary));
     sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was undone.' : `Undid the change to ${formatCount(n)} ${n === 1 ? 'word' : 'words'}.`);
   };
   return (
@@ -208,8 +215,8 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
       {open && <ChangeWords record={record} />}
       {plan && (
         <UndoQuestion
-          plan={plan}
-          total={record.words.length}
+          back={wordCountOf(record, plan.back)}
+          total={wordCountOf(record, record.words)}
           onCancel={() => setPlan(null)}
           onUndo={() => void undo()}
           onForget={() => void forgetChange(record.id)}
@@ -267,8 +274,9 @@ function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
       </div>
     );
   }
-  const words = record.words.slice(0, shown);
-  const left = record.words.length - words.length;
+  const named = namedWords(record, record.words);
+  const words = named.slice(0, shown);
+  const left = named.length - words.length;
   return (
     <div class="copies-change-words">
       <PanelTapHint />
@@ -281,11 +289,25 @@ function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
       </p>
       {left > 0 && (
         <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
-          {`See all ${formatCount(record.words.length)} words`}
+          {`See all ${formatCount(named.length)} words`}
         </button>
       )}
     </div>
   );
+}
+
+/**
+ * The words a change named, as the reader's lists name them (changedWords, rule 8): a word's form whose level went to its
+ * dictionary form is the same word, and names are not counted. A join lists the saved forms it joined, and a backup
+ * the rows it brought, as they are.
+ */
+function namedWords<T extends { word: string }>(record: ChangeRecord, rows: readonly T[]): T[] {
+  return record.cause.kind === 'joined' || record.cause.kind === 'copy' ? [...rows] : changedWords(record.language, rows);
+}
+
+/** How many words of a change `rows` are, counted as the change's own line counts them. */
+function wordCountOf(record: ChangeRecord, rows: readonly { word: string }[]): number {
+  return namedWords(record, rows).length;
 }
 
 /** A change from a backup, in groups: words new here, words that took the backup's newer level, words a Replace removed. */
@@ -309,19 +331,22 @@ function wordLevelText(w: ChangeRecord['words'][number], now: Level): string {
 
 /** Undo asks first, with numbers: "Undo 40 words? 3 you changed since stay as they are." */
 function UndoQuestion({
-  plan,
+  back,
   total,
   onCancel,
   onUndo,
   onForget,
 }: {
-  plan: UndoPlan;
+  /** Words that still have the level the change gave them. */
+  back: number;
   total: number;
   onCancel(): void;
   onUndo(): void;
   onForget(): void;
 }): JSX.Element {
-  const n = plan.back.length;
+  const n = back;
+  // The words changed since: every word of the change that does not go back.
+  const stay = Math.max(0, total - n);
   if (n === 0) {
     return (
       <div class="copies-undo-question" role="group">
@@ -338,11 +363,10 @@ function UndoQuestion({
     );
   }
   const words = (k: number) => `${formatCount(k)} ${k === 1 ? 'word' : 'words'}`;
-  const stay =
-    plan.stay === 0 ? '' : ` ${formatCount(plan.stay)} you changed since ${plan.stay === 1 ? 'stays' : 'stay'} as ${plan.stay === 1 ? 'it is' : 'they are'}.`;
+  const stayText = stay === 0 ? '' : ` ${formatCount(stay)} you changed since ${stay === 1 ? 'stays' : 'stay'} as ${stay === 1 ? 'it is' : 'they are'}.`;
   return (
     <div class="copies-undo-question" role="group">
-      <p>{`Undo ${words(total)}?${stay}`}</p>
+      <p>{`Undo ${words(total)}?${stayText}`}</p>
       <span class="copies-actions">
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
           Cancel
@@ -361,7 +385,7 @@ const levelName = (id: Level): string => nameOfLevel(levels.value, id);
 
 /** The line in the reader's words: what changed, not how. */
 export function changeTitle(record: ChangeRecord): string {
-  const n = record.words.length;
+  const n = wordCountOf(record, record.words);
   const words = `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
   const cause = record.cause;
   switch (cause.kind) {
@@ -386,7 +410,7 @@ export function changeTitle(record: ChangeRecord): string {
 export function changeDetail(record: ChangeRecord, now = Date.now()): string {
   const parts = [whenText(record.at, now), languageName(record.language)];
   const cause = record.cause;
-  const n = record.words.length;
+  const n = wordCountOf(record, record.words);
   switch (cause.kind) {
     case 'copy': {
       const added = record.words.filter((w) => w.before === 0).length;
@@ -506,6 +530,7 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
   if (!picks || picks.size === 0) return lang;
   const known = levels.value.at(-1)!.id;
   let { newer, keptHere, knownAfter } = lang;
+  const names = namesOf(lang.language);
   for (const clash of lang.clashes) {
     const side = picks.get(clash.word);
     if (side === undefined || side === clash.kept) continue;
@@ -518,6 +543,8 @@ export function withLanguagePicks(lang: LanguagePreview, picks: ReadonlyMap<stri
       newer++;
       keptHere--;
     }
+    // Known is counted in words, names left out, as previewCopy counts it (rule 8): a clash is one word, under its key.
+    if (names?.has(clash.word)) continue;
     if (from === known && to !== known) knownAfter--;
     else if (from !== known && to === known) knownAfter++;
   }
