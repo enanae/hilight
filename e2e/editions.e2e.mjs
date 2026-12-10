@@ -102,7 +102,7 @@ export async function eachEditionKeepsItsPlace(ctx) {
   const copies = tiles.filter((t) => t.text.includes('spanish'));
   assert.equal(copies.length, 2, `the switcher shows both copies: ${JSON.stringify(tiles)}`);
   assert.ok(copies.find((t) => t.current)?.text.includes('spanishRevised'), 'the copy open is the one outlined');
-  await page.clickButton('Start page', { within: '#shelf' });
+  await page.clickButton('Home', { within: '#shelf' });
   await page.waitFor(() => document.querySelectorAll('.start-recent-book').length === 2 || null, { message: 'two rows on the start page' });
   const rows = await page.evaluate(() => [...document.querySelectorAll('.start-recent-book')].map((r) => r.querySelector('.start-book-copy')?.textContent ?? ''));
   assert.deepEqual(rows.sort(), ['spanish', 'spanishRevised'], 'each row names its file');
