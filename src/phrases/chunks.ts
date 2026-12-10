@@ -32,6 +32,7 @@
 import type { SavedPhrase } from './db';
 import { expressionOf } from './aside';
 import { commonWords, grammarWords } from './grammar-words';
+import { partsOf as joinedPartsOf } from '../text/joined-words';
 
 /** The most grammar words in a row that may stand between two words of an expression. */
 export const MAX_GAP = 3;
@@ -79,10 +80,42 @@ export interface ChunkPatterns {
   partial: ReadonlyMap<string, readonly { source: PartialSource; at: number }[]>;
   /** Whether a dictionary form is among the commonest words. */
   isCommon(form: string): boolean;
+  /** The words a printed word stands for: its two words when it is two joined ("del": de, el), else itself. */
+  partsOf(word: string): readonly string[];
 }
 
 /** The key of a run of dictionary forms, as kept in a phrase's variants and declined pairs. */
 export const formsKey = (forms: readonly string[]): string => forms.join(' ');
+
+/**
+ * A phrase's words read word by word, with the words joined into one ("del", "au", "im") read as their two words, so
+ * that "por debajo del metro" holds "por debajo de". Its last word, when joined, counts only as its first word: the
+ * article in it belongs to what follows the phrase ("por debajo del" saved is found in "por debajo de Londres").
+ */
+function readThroughJoined(
+  words: readonly string[],
+  forms: readonly string[],
+  partsOf: (word: string) => readonly string[],
+  gaps?: readonly number[],
+): { words: string[]; forms: string[]; gaps?: number[] } {
+  const out: { words: string[]; forms: string[]; gaps: number[] } = { words: [], forms: [], gaps: [] };
+  words.forEach((word, i) => {
+    const parts = partsOf(word);
+    const taken = parts.length === 1 ? [] : i === words.length - 1 ? parts.slice(0, 1) : parts;
+    if (taken.length === 0) {
+      if (i > 0) out.gaps.push(gaps?.[i - 1] ?? 0);
+      out.words.push(word);
+      out.forms.push(forms[i]!);
+      return;
+    }
+    taken.forEach((part, k) => {
+      if (i > 0 || k > 0) out.gaps.push(k === 0 ? (gaps?.[i - 1] ?? 0) : 0);
+      out.words.push(part);
+      out.forms.push(part);
+    });
+  });
+  return gaps ? out : { words: out.words, forms: out.forms };
+}
 
 /** The patterns of a language's saved phrases; null when it has none. */
 export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: string) => string, language = ''): ChunkPatterns | null {
@@ -93,6 +126,7 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
   const partial = new Map<string, { source: PartialSource; at: number }[]>();
   const grammar = grammarWords(language);
   const isGrammar = (word: string, form: string) => grammar(word, form);
+  const partsOf = (word: string) => joinedPartsOf(word, language);
   const add = (pattern: PhrasePattern) => {
     pattern.forms.forEach((form) => forms.add(form));
     pattern.words.forEach((word) => words.add(word));
@@ -105,12 +139,14 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     const base = { id: phrase.id, level: phrase.level, order };
     phrase.words.forEach((word) => words.add(word));
     // The expression: the words saved, or those not set aside.
-    const expression = expressionOf(phrase);
-    const expressionForms = expression.words.map(formOf);
-    add(expression.gaps ? { ...base, words: expression.words, forms: expressionForms, gaps: expression.gaps } : { ...base, words: expression.words, forms: expressionForms });
+    const saved = expressionOf(phrase);
+    const expression = readThroughJoined(saved.words, saved.words.map(formOf), partsOf, saved.gaps);
+    const expressionForms = expression.forms;
+    if (expressionForms.length >= 2) add({ ...base, ...expression });
     for (const variant of phrase.variants ?? []) {
       if (variant.forms.length < 2) continue;
-      add({ ...base, words: variant.words, forms: variant.forms, gaps: variant.forms.slice(1).map(() => 0) });
+      const forms = readThroughJoined(variant.forms, variant.forms, partsOf).forms;
+      if (forms.length >= 2) add({ ...base, words: variant.words, forms, gaps: forms.slice(1).map(() => 0) });
     }
     // Its content words, for partial matches.
     const content = expression.words.flatMap((word, i) => (isGrammar(word, expressionForms[i]!) ? [] : [expressionForms[i]!]));
@@ -124,7 +160,7 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     });
   });
   for (const list of byFirst.values()) list.sort((a, b) => b.forms.length - a.forms.length || a.order - b.order);
-  return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language) };
+  return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf };
 }
 
 export interface ChunkMatch {
@@ -184,9 +220,39 @@ function matchFrom(pattern: PhrasePattern, start: number, words: readonly string
  * `grammar`: which of the words are grammar words (none when absent).
  */
 export function findChunks(words: readonly string[], patterns: ChunkPatterns, grammarGiven?: readonly boolean[], formsGiven?: readonly string[]): ChunkMatch[] {
-  const forms = formsGiven ?? words.map((word) => patterns.formOf(word));
-  const grammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, forms[i]!));
-  return chunksAmong(words, forms, grammar, patterns).chunks;
+  return findMarks(words, patterns, grammarGiven, formsGiven, false).chunks;
+}
+
+/** A block's words read word by word (see readThroughJoined): for each, the printed word it is in and whether it begins it. */
+interface ReadWords {
+  words: readonly string[];
+  forms: readonly string[];
+  grammar: readonly boolean[];
+  from: readonly number[];
+  begins: readonly boolean[];
+}
+
+function readBlock(words: readonly string[], forms: readonly string[], grammar: readonly boolean[], patterns: ChunkPatterns): ReadWords {
+  const out = { words: [] as string[], forms: [] as string[], grammar: [] as boolean[], from: [] as number[], begins: [] as boolean[] };
+  words.forEach((word, i) => {
+    const parts = patterns.partsOf(word);
+    if (parts.length === 1) {
+      out.words.push(word);
+      out.forms.push(forms[i]!);
+      out.grammar.push(grammar[i]!);
+      out.from.push(i);
+      out.begins.push(true);
+      return;
+    }
+    parts.forEach((part, k) => {
+      out.words.push(part);
+      out.forms.push(part);
+      out.grammar.push(patterns.isGrammar(part, part));
+      out.from.push(i);
+      out.begins.push(k === 0);
+    });
+  });
+  return out;
 }
 
 /** The chunks and the partial matches of one block's words; a partial match never overlaps a chunk. */
@@ -195,17 +261,36 @@ export function findMarks(
   patterns: ChunkPatterns,
   grammarGiven?: readonly boolean[],
   formsGiven?: readonly string[],
+  withPartials = true,
 ): { chunks: ChunkMatch[]; partials: PartialMatch[] } {
-  const forms = formsGiven ?? words.map((word) => patterns.formOf(word));
-  const grammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, forms[i]!));
-  const { chunks, taken } = chunksAmong(words, forms, grammar, patterns);
-  return { chunks, partials: patterns.partial.size > 0 ? findPartials(forms, grammar, taken, patterns) : [] };
+  const printedForms = formsGiven ?? words.map((word) => patterns.formOf(word));
+  const printedGrammar = grammarGiven ?? words.map((word, i) => patterns.isGrammar(word, printedForms[i]!));
+  const read = readBlock(words, printedForms, printedGrammar, patterns);
+  const { chunks, taken } = chunksAmong(read, patterns);
+  // A printed word taken in part (the "de" of "del") is taken whole.
+  const takenWords = new Set(read.from.filter((_, i) => taken[i]));
+  read.from.forEach((word, i) => {
+    if (takenWords.has(word)) taken[i] = 1;
+  });
+  const toPrinted = (i: number) => read.from[i]!;
+  const partials = withPartials && patterns.partial.size > 0 ? findPartials(read.forms, read.grammar, taken, patterns) : [];
+  return {
+    chunks: chunks.map((chunk) => ({ ...chunk, start: toPrinted(chunk.start), end: toPrinted(chunk.end) })),
+    partials: partials.map((partial) => ({
+      ...partial,
+      start: toPrinted(partial.start),
+      end: toPrinted(partial.end),
+      matched: [...new Set(partial.matched.map(toPrinted))],
+    })),
+  };
 }
 
-/** The chunks among a block's words, and which words they take. */
-function chunksAmong(words: readonly string[], forms: readonly string[], grammar: readonly boolean[], patterns: ChunkPatterns): { chunks: ChunkMatch[]; taken: Uint8Array } {
+/** The chunks among a block's words (read word by word), and which of them they take. A chunk begins where a printed word does. */
+function chunksAmong(read: ReadWords, patterns: ChunkPatterns): { chunks: ChunkMatch[]; taken: Uint8Array } {
+  const { words, forms, grammar, begins } = read;
   const found: (ChunkMatch & { exact: boolean })[] = [];
   for (let start = 0; start < forms.length; start++) {
+    if (!begins[start]) continue;
     const candidates = patterns.byFirst.get(forms[start]!);
     if (!candidates) continue;
     for (const pattern of candidates) {

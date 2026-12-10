@@ -563,6 +563,8 @@ export function writeBooks(dir) {
     // A common noun with a capital inside a title (Ane, 10 Dec: "Terrenos de Hogwarts" showed only "a name?").
     spanishTerrenos: oneChapterBook('es', 'Capítulo uno', 'Soy Rubeus Hagrid, Guardián de las Llaves y Terrenos de Hogwarts. Me alegro de verte.'),
     // A plural noun the table listed first as a rare adjective's form (Ane, 10 Dec: "botas" read as boto, "blunt").
+    // A saved phrase met again with a word joined from two (Ane, 10 Dec: "por debajo del metro" and the saved "por debajo de").
+    spanishDebajoDel: oneChapterBook('es', 'Capítulo uno', 'Gringotts está a cientos de kilómetros por debajo de Londres. Muy por debajo del metro hay dragones.'),
     spanishBotas: oneChapterBook('es', 'Capítulo uno', 'Llevaba una capa color púrpura y botas con tacón alto y hebillas. Nadie lo sabía.'),
     spanishBaja: oneChapterBook('es', 'Capítulo uno', 'Una voz baja y sibilante decía algo. Quería bajar del tren.'),
     // A word read inside a fixed expression (Ane, 10 Dec: "través" alone is "bend, turn").

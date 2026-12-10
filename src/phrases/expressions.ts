@@ -10,6 +10,7 @@
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
 import { tokenize, wordKey } from '../text/tokenizer';
+import { partsOf } from '../text/joined-words';
 
 /** What may stand between the words of an expression: spaces only. */
 export const ONLY_SPACES = /^[\s\u00a0]*$/u;
@@ -23,23 +24,6 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
 };
 
-/** Words that are two words joined: a preposition and an article. */
-const JOINED: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
-  es: { del: ['de', 'el'], al: ['a', 'el'] },
-  fr: { du: ['de', 'le'], des: ['de', 'les'], au: ['à', 'le'], aux: ['à', 'les'] },
-  it: {
-    del: ['di', 'il'], dello: ['di', 'lo'], della: ['di', 'la'], dei: ['di', 'i'], degli: ['di', 'gli'], delle: ['di', 'le'],
-    al: ['a', 'il'], allo: ['a', 'lo'], alla: ['a', 'la'], ai: ['a', 'i'], agli: ['a', 'gli'], alle: ['a', 'le'],
-    nel: ['in', 'il'], nello: ['in', 'lo'], nella: ['in', 'la'], nei: ['in', 'i'], negli: ['in', 'gli'], nelle: ['in', 'le'],
-    dal: ['da', 'il'], dallo: ['da', 'lo'], dalla: ['da', 'la'], dai: ['da', 'i'], dagli: ['da', 'gli'], dalle: ['da', 'le'],
-    sul: ['su', 'il'], sullo: ['su', 'lo'], sulla: ['su', 'la'], sui: ['su', 'i'], sugli: ['su', 'gli'], sulle: ['su', 'le'],
-  },
-  pt: {
-    do: ['de', 'o'], da: ['de', 'a'], dos: ['de', 'os'], das: ['de', 'as'], no: ['em', 'o'], na: ['em', 'a'], nos: ['em', 'os'], nas: ['em', 'as'],
-    ao: ['a', 'o'], aos: ['a', 'os'], à: ['a', 'a'], às: ['a', 'as'], pelo: ['por', 'o'], pela: ['por', 'a'], pelos: ['por', 'os'], pelas: ['por', 'as'],
-  },
-  de: { am: ['an', 'dem'], im: ['in', 'dem'], zum: ['zu', 'dem'], zur: ['zu', 'der'], vom: ['von', 'dem'], beim: ['bei', 'dem'], ins: ['in', 'das'], ans: ['an', 'das'] },
-};
 
 /** The most words an expression has. */
 const MAX_WORDS = 4;
@@ -101,12 +85,11 @@ export interface ExpressionAt {
  */
 export function expressionAt(words: readonly string[], index: number, language: string, expressions: ReadonlyMap<string, string>): ExpressionAt | null {
   if (expressions.size === 0 || index < 0 || index >= words.length) return null;
-  const joined = JOINED[primary(language)] ?? {};
   // The words read one by one, each with the printed word it comes from.
   const parts: { word: string; from: number }[] = [];
   words.forEach((printed, from) => {
     const word = printed.toLocaleLowerCase(language);
-    for (const part of joined[word] ?? [word]) parts.push({ word: part, from });
+    for (const part of partsOf(word, language)) parts.push({ word: part, from });
   });
   let best: ExpressionAt | null = null;
   for (let start = 0; start < parts.length; start++) {
