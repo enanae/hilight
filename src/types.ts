@@ -156,6 +156,11 @@ export interface Definition {
    * is used as an adverb"): a grammar word's use. Absent in entries cached before it was kept.
    */
   describes?: true;
+  /**
+   * In lemmaDefinitions, the dictionary form whose meaning this is, where the word is a form of more than one ("baja":
+   * of the adjective bajo, "low", and of the verb bajar, "to go down"). Absent in entries stored before 10 Dec 2026.
+   */
+  of?: string;
 }
 
 export interface DictionaryEntry {
@@ -167,6 +172,11 @@ export interface DictionaryEntry {
   /** Set when the word is an inflected form: its dictionary form and that form's definitions. */
   lemma?: string;
   lemmaDefinitions?: Definition[];
+  /**
+   * The dictionary forms whose definitions lemmaDefinitions holds, each marked by Definition.of: the word's usual one
+   * first, and another one its lines name ("baja": bajo and bajar). Absent before 10 Dec 2026, when only one was asked.
+   */
+  lemmasAsked?: string[];
   /**
    * The word a line of the entry points to without making this word its form ("alternative form of gern", "short for
    * 日曜日"), when the entry has meanings of its own: its definitions come as lemmaDefinitions, after the word's own.

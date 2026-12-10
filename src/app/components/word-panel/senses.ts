@@ -20,6 +20,8 @@ export interface Sense {
   partOfSpeech: string;
   /** A sense that only names a letter of the alphabet: listed last (see lettersLast). */
   letterName?: true;
+  /** The dictionary form whose meaning this is, where the word is a form of more than one (Definition.of). */
+  of?: string;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -50,7 +52,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }) };
+  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }) };
 };
 
 /**
@@ -75,8 +77,17 @@ function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolea
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
   if (lemma !== undefined && followed === lemma) return true;
+  if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
   return entry.definitions[0]?.formOf ?? false;
+}
+
+/** The meanings of the word its level follows first, where the word is a form of more than one ("baja": bajo's, then bajar's). */
+function followedFirst(definitions: Definition[], follows: string | undefined): Definition[] {
+  const followed = follows?.toLowerCase();
+  if (followed === undefined) return definitions;
+  const its = (d: Definition) => d.of?.toLowerCase() === followed;
+  return [...definitions.filter(its), ...definitions.filter((d) => !its(d))];
 }
 
 /**
@@ -94,7 +105,7 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense) : [];
+    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(asSense) : [];
     if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
   }
@@ -182,6 +193,9 @@ export function wordClass(entry: DictionaryEntry | null, word: string, shown: Se
  * age" is the noun era, not a form of ser), nor when the dictionary does not say what the word is a form of.
  */
 export function shownLemma(entry: DictionaryEntry | null, word: string, shown: Sense | null = null): string | null {
+  // A meaning of one of the dictionary forms the word is a form of: that one ("low": bajo, not bajar).
+  const of = shown === null ? undefined : (shown.of ?? entry?.lemmaDefinitions?.find((d) => d.of && d.text === shown.text)?.of);
+  if (of && !isOwnMeaning(entry, shown)) return of === word ? null : of;
   const found = lemmaOf(entry, word);
   // A meaning of the word itself, not a line saying what it is a form of ("plural of casa", where the dictionary does not flag it).
   const own = isOwnMeaning(entry, shown) && !(found && ` ${shown!.text.toLowerCase()} `.includes(` of ${found.toLowerCase()} `));

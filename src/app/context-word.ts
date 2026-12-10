@@ -82,12 +82,15 @@ export function followHere(language: string, span: HTMLElement | null, chosen: s
  * level only while in focus, and lost its new mark the moment Next word moved on. A spelling whose own word has a
  * level keeps its own: the reader has read it as that word before. A spelling that follows itself always becomes its
  * own word, since only then can its level be stored apart from its usual word's: "una mata" marked as a shrub gave
- * the level to matar (Ane, 10 Dec), and Practice then asked "mata" as "to kill".
+ * the level to matar (Ane, 10 Dec), and Practice then asked "mata" as "to kill". So does a spelling the reader read as
+ * another word before: the reading given last wins.
  */
 export function keepReadingOf(language: string, span: HTMLElement | null): void {
   const follows = span?.dataset.follows;
   const word = span?.dataset.word;
   if (!follows || !word) return;
-  if (follows !== word && vocabulary.level(language, word) !== 0) return;
+  // A reading given earlier is the reader's own too, and the one given last wins ("baja" read as bajar, now as bajo).
+  const readBefore = forms.readingOf(language, word) !== undefined;
+  if (follows !== word && !readBefore && vocabulary.level(language, word) !== 0) return;
   forms.readAs(language, word, follows);
 }

@@ -21,9 +21,10 @@
 import { useEffect } from 'preact/hooks';
 import { classFromWordBefore } from '../text/degree-words';
 import { grammarWords } from '../phrases/grammar-words';
-import { tokenize, wordKey } from '../text/tokenizer';
+import { normalizeWord, tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
 import type { Definition, DictionaryEntry } from '../types';
+import { lookupWord } from '../dictionary/lookup';
 import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
@@ -109,8 +110,22 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
   if (!around) return entry;
-  const [translations, pronominal] = await Promise.all([translateAround(around, lang).catch(() => null), pronominalFor(around, lang, entry)]);
+  const [translations, pronominal] = await Promise.all([translateAround(around, lang).catch(() => null), printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed))]);
   return entryFittingSentence(entryWithPronominal(entry, pronominal, translations), translations, classAfterPronoun(around, lang, entry));
+}
+
+/**
+ * The entry of the word as the sentence prints it. Practice asks a word by its dictionary form (deslizar), whose entry
+ * cannot say which person the printed form is (deslizaba: I or he), so the pronoun before it ("la serpiente se
+ * deslizaba", slithered) went unseen and Practice asked "to slip (to give discreetly)" (Ane, 10 Dec). The printed
+ * form's entry is mostly stored already, since the reader looked it up when marking it. The given entry when the
+ * printed form is that word, or its lookup fails.
+ */
+async function printedEntry(around: WordInSentence, lang: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
+  const printed = normalizeWord(around.word, lang);
+  if (!printed || printed === entry.word.toLowerCase()) return entry;
+  const result = await lookupWord(lang, printed, { background: true }).catch(() => null);
+  return result?.ok ? result.entry : entry;
 }
 
 const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();

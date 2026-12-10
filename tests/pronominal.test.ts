@@ -71,4 +71,24 @@ describe('the pronominal verb\'s senses first', () => {
     const put = { whole: 'He put it on the table.', own: ['put'], to: 'en' };
     expect(entryWithPronominal(entry, senses, put)).toBe(entry);
   });
+
+  it('go first among the verb\'s own senses when Practice asks the verb itself ("la serpiente se deslizaba")', async () => {
+    const deslizar: DictionaryEntry = {
+      word: 'deslizar',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'to slide' },
+        { partOfSpeech: 'Verb', text: 'to slip (to give discreetly)' },
+        reflexive('to glide'),
+        reflexive('to slip, to slither'),
+      ],
+    };
+    const deslizarse = { ...form('deslizarse', 'reflexive of deslizar', 'deslizar'), lemmaDefinitions: deslizar.definitions };
+    const senses = { senses: pronominalSenses(deslizarse), needsTranslation: true };
+    const slipped = { whole: 'As the snake slipped in front of him...', own: ['slipped'], to: 'en' };
+    const steered = entryWithPronominal(deslizar, senses, slipped);
+    expect(steered.definitions.map((d) => d.text)).toEqual(['to glide', 'to slip, to slither', 'to slide', 'to slip (to give discreetly)']);
+    const { entryFittingSentence } = await import('../src/app/sentence-help');
+    expect(entryFittingSentence(steered, slipped).definitions[0]?.text).toBe('to slip, to slither');
+  });
 });

@@ -35,8 +35,11 @@ export function MeaningsView(props: {
       </>
     );
   }
-  // The heading already names the word class; each meaning names its own only when they differ.
+  // The heading already names the word class; each meaning names its own only when they differ, and the dictionary
+  // form it belongs to when the word is a form of more than one ("adjective · bajo", "verb · bajar"), as the heading does.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
+  const ofSeveral = new Set(senses.map((sense) => sense.of ?? word)).size > 1;
+  const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
     <div class="meanings-view">
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
@@ -45,7 +48,7 @@ export function MeaningsView(props: {
       <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
           <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
-            {mixed && sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
+            {label(sense) && <em>{label(sense)} </em>}
             {sense.text}
             {i === here && <span class="visually-hidden"> (on this page)</span>}
           </button>
