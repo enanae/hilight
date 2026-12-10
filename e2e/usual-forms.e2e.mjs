@@ -229,3 +229,30 @@ export async function phoneAFormOfTwoWordsOffersBothTheUsualOneFirst(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('baja')[0]), '1');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('bajar')[0]), '0', 'the verb bajar is not marked');
 }
+
+/**
+ * Ane, 10 Dec: "contra las rocas" was looked up as the adjective roco, "old": rocas' page names the adjective before
+ * the noun (Wiktionary puts adjectives first). The dictionary form the table of forms knows, roca, now comes first.
+ */
+export async function phoneAPluralNounIsReadAsTheNounNotARareAdjective(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanishRocas);
+  await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 60_000, message: 'the Spanish table in use' });
+  const rect = await page.wordRect('rocas', 0, { scroll: true });
+  assert.ok(rect, '"rocas" is on the page');
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => /rock/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel shows "rock"', timeout: 10_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/rocas-panel.png`);
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.settled({ atLeast: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('roco')[0] ?? '0'), '0', 'the adjective roco is not marked');
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('rocas')[0]), '1');
+}

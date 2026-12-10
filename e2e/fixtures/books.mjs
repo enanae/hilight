@@ -556,6 +556,8 @@ export function writeBooks(dir) {
     // A spelling whose usual word is a verb, used as a noun (Ane, 10 Dec: "una mata", a shrub, went to matar).
     spanishMata: oneChapterBook('es', 'Capítulo uno', 'Bajo una mata de pelo negro dormía el gato. No quería matar a nadie.'),
     // A form of two dictionary forms: baja is the adjective bajo here, and a form of bajar elsewhere (Ane, 10 Dec).
+    // A plural noun whose page names a rare adjective first (Ane, 10 Dec: "las rocas" read as roco, "old").
+    spanishRocas: oneChapterBook('es', 'Capítulo uno', '¿Por qué el mar chocaría con tanta fuerza contra las rocas? Nadie lo sabía.'),
     spanishBaja: oneChapterBook('es', 'Capítulo uno', 'Una voz baja y sibilante decía algo. Quería bajar del tren.'),
     // A word read inside a fixed expression (Ane, 10 Dec: "través" alone is "bend, turn").
     spanishTraves: oneChapterBook('es', 'Capítulo uno', 'Lo sé, murmuró Harry a través del vidrio. La serpiente lo miraba.'),

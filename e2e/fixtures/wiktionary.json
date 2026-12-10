@@ -575,6 +575,62 @@
           ]
         }
       ]
+    },
+    "rocas": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "feminine plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/roco#Spanish\" title=\"roco\">roco</a></i></span>",
+              "examples": []
+            }
+          ]
+        },
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "plural of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/roca#Spanish\" title=\"roca\">roca</a></i></span>",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "roco": {
+      "es": [
+        {
+          "partOfSpeech": "Adjective",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "old",
+              "examples": []
+            }
+          ]
+        }
+      ]
+    },
+    "roca": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "rock, boulder",
+              "examples": []
+            },
+            {
+              "definition": "stone",
+              "examples": []
+            }
+          ]
+        }
+      ]
     }
   },
   "notFound": {
