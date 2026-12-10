@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { WORD_PANEL, goesAtOnce } from '../motion';
 import { ordinaryWord } from './ordinary-word';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { SIDE_BY_SIDE } from './use-media';
@@ -1119,6 +1120,8 @@ export function openCardInVocabulary(): void {
   const span = pressedWordSpan();
   const word = definition.value?.word;
   if (!word) return;
+  // Vocabulary comes up over the word panel: the panel goes at once, under it, rather than sink away as it rises.
+  goesAtOnce(WORD_PANEL);
   closePopup();
   openedFromCard = span;
   openVocabularyAt(word, true);

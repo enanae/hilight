@@ -59,7 +59,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { springFrames } from '../drag-motion';
-import { leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
+import { WORD_PANEL, leaveAfterRemoval, scrollBySmoothly, stopLeaving } from '../../motion';
 import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowFacts, type LowName } from './word-panel/LowLine';
 import { useHeadFacts } from './word-panel/use-head-facts';
@@ -1438,7 +1438,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
 }
 
 /** The name the word panel's leaving copy is kept under (motion.ts). */
-const LEAVING_PANEL = 'word-panel';
+const LEAVING_PANEL = WORD_PANEL;
 
 /**
  * The phone's word panel, closed by any way but a drag (which already sends it off, settleSheet), sinks away down
