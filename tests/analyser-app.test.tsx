@@ -1,3 +1,4 @@
+import { meaningParts } from '../src/app/components/word-panel/senses';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/actions';
@@ -165,6 +166,9 @@ beforeEach(async () => {
 });
 
 afterEach(cleanup);
+
+/** What the low line shows of a definition (meaningParts' gloss). */
+const LINE_OF = (text: string) => meaningParts(text).gloss;
 
 describe('asking whether to download the word list (story O3)', () => {
   const question = () => screen.findByRole('region', { name: 'This book is in Japanese.' });
@@ -346,7 +350,10 @@ describe('the definition popup with an analyser', () => {
     expect(definition.value).toMatchObject({ word: '言い聞かせる', printed: '言い聞かせた', reading: 'いいきかせた' });
     expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal), printed: '言い聞かせた', opening: true });
     const popup = await screen.findByRole('dialog');
-    expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('言い聞かせた · いいきかせた → 言い聞かせる');
+    // The low line: the printed form with its reading over it, then the dictionary form.
+    expect(popup.querySelector('.word-panel-low-word ruby')?.textContent).toBe('言い聞かせたいいきかせた');
+    expect(popup.querySelector('.word-panel-low-word rt')?.textContent).toBe('いいきかせた');
+    expect(popup.querySelector('.word-panel-low-base')?.textContent).toBe('言い聞かせる');
     host.remove();
   });
 
@@ -356,8 +363,8 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     const popup = await screen.findByRole('dialog');
-    expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('猫 · ねこ');
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('cat');
+    expect(popup.querySelector('.word-panel-low-word rt')?.textContent).toBe('ねこ');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe('cat');
     host.remove();
   });
 
@@ -373,15 +380,10 @@ describe('the definition popup with an analyser', () => {
     expect(definition.value).toMatchObject({ word: '电话', lookup: '電話', glossSource: 'CC-CEDICT' });
     expect(lookupWord).toHaveBeenCalledWith('zh', '電話', { fresh: false, signal: expect.any(AbortSignal) });
     const popup = await screen.findByRole('dialog');
-    expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('电话 (電話) · diànhuà');
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('telephone; phone call');
+    expect(popup.querySelector('.word-panel-low-word rt')?.textContent).toBe('diànhuà');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe(LINE_OF('telephone; phone call'));
 
     await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
-    // The entry adds to the gloss, so both are listed under the gloss's source (one that only repeats it is not: see definition-popup.test.tsx).
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Define' }));
-    expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
-    expect(popup.querySelectorAll('.meanings-list > .meanings-pick')).toHaveLength(2);
-    expect(popup.textContent).toContain('telephone; phone call');
 
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
     await act(async () => retryDefinition());
@@ -397,8 +399,8 @@ describe('the definition popup with an analyser', () => {
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     const popup = await screen.findByRole('dialog');
     await waitFor(() => expect(definition.value?.result).toBeTruthy());
-    expect(popup.querySelector('.here-meaning')?.textContent).toBe('to learn; to study');
-    expect(popup.textContent).not.toContain('No definition found for');
+    expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe(LINE_OF('to learn; to study'));
+    expect(popup.textContent).not.toContain('No definition found');
     host.remove();
   });
 

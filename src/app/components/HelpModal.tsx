@@ -169,16 +169,6 @@ function WordLooks(): JSX.Element {
           <b>A saved phrase</b>: one underline under the whole phrase, in its level colour
         </span>
       </li>
-      <li>
-        <span class="help-look-sample" lang={lang} dir={dir}>
-          <span class="level-mark help-look-partial" data-level={LEARNING}>
-            {phrase}
-          </span>
-        </span>
-        <span>
-          <b>Another form of a saved phrase</b>: a dotted underline in the phrase's level colour
-        </span>
-      </li>
     </ul>
   );
 }

@@ -17,7 +17,7 @@ import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { offerUndo } from '../../popup-undo';
 import { cardHolding, placeWords, tablesFor } from '../word-panel/FormCard';
-import { LookupFailed } from '../word-panel/HereView';
+import { LookupFailed } from '../word-panel/LookupFailed';
 import { NoteBox } from '../word-panel/NoteTab';
 import { formLines } from '../word-panel/senses';
 import type { ChosenSense, DefineGroup } from './define-groups';

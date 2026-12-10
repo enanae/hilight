@@ -4,11 +4,11 @@
  * popup-keys.ts). The words are the reader's word spans; a word cut by markup
  * into several spans counts once, by its first piece.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
 import { blockOf, textRuns } from '../text/blocks';
 import { definition } from '../app/state';
 import type { SavedPhrase } from './db';
-import { clearOutline, drawOutline, quietOutline } from './outline';
+import { clearOutline, drawOutline } from './outline';
 
 /** The most words a phrase holds. */
 export const MAX_PHRASE_WORDS = 12;
@@ -30,8 +30,6 @@ export interface Phrase {
   /** The box around its words on screen when it was chosen; the sheet is placed next to it. */
   anchorRect: DOMRect;
   vertical: boolean;
-  /** One of its words' definitions is open from the sheet, which comes back when that closes with "Back". */
-  viewing: boolean;
   /** A saved phrase opened from the vocabulary panel: it is not tied to words on the page (`words` is empty), and the sheet shows what was saved. */
   saved?: SavedPhrase;
   /** A chunk (a saved phrase on the page) opened by a long press on one of its words: that word, which the sheet offers on its own. */
@@ -44,13 +42,12 @@ export interface Phrase {
   sentence?: boolean;
 }
 
-/** The phrase whose sheet is open (or that a word's definition was opened from), or null. */
+/** The phrase whose sheet is open, or null. */
 export const phrase = signal<Phrase | null>(null);
 
-/** The phrase whose sheet is shown: none while one of its words' definitions is open. */
+/** The phrase whose sheet is shown. */
 export function shownPhrase(): Phrase | null {
-  const p = phrase.value;
-  return p && !p.viewing ? p : null;
+  return phrase.value;
 }
 
 const PHRASE_CLASS = 'hl-phrase';
@@ -181,7 +178,7 @@ const isVertical = (word: HTMLElement) => word.ownerDocument.defaultView?.getCom
 export function makePhrase(from: HTMLElement, to: HTMLElement): Phrase {
   const { words, focus, limit } = phraseRange(from, to);
   const anchor = firstPiece(from);
-  return { anchor, focus, words, limit, text: phraseText(words), anchorRect: phraseRect(words) ?? anchor.getBoundingClientRect(), vertical: isVertical(anchor), viewing: false };
+  return { anchor, focus, words, limit, text: phraseText(words), anchorRect: phraseRect(words) ?? anchor.getBoundingClientRect(), vertical: isVertical(anchor) };
 }
 
 /**
@@ -203,7 +200,6 @@ export function openSentence(spans: HTMLElement[], text: string): Phrase | null 
     text,
     anchorRect: phraseRect(words) ?? first.getBoundingClientRect(),
     vertical: isVertical(first),
-    viewing: false,
     sentence: true,
   };
   definition.value = null;
@@ -238,7 +234,7 @@ export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phras
 export function openSavedPhrase(row: SavedPhrase): Phrase {
   const anchor = document.createElement('span');
   const middle = new DOMRect(window.innerWidth / 2, window.innerHeight / 3, 0, 0);
-  const next: Phrase = { anchor, focus: anchor, words: [], limit: null, text: row.text, anchorRect: middle, vertical: false, viewing: false, saved: row };
+  const next: Phrase = { anchor, focus: anchor, words: [], limit: null, text: row.text, anchorRect: middle, vertical: false, saved: row };
   definition.value = null;
   markPhrase([]);
   phrase.value = next;
@@ -295,26 +291,3 @@ export function closePopup(): void {
   closePhrase();
 }
 
-/** Open one of the phrase's words from its sheet: `define` opens the definition popup for it. */
-export function viewPhraseWord(word: HTMLElement, define: (span: HTMLElement) => void): void {
-  const p = phrase.value;
-  if (!p) return;
-  phrase.value = { ...p, viewing: true };
-  define(word);
-}
-
-/** Back from a word's definition to the phrase's sheet. */
-export function backToPhrase(): void {
-  const p = phrase.value;
-  if (!p) return;
-  phrase.value = { ...p, viewing: false };
-  definition.value = null;
-}
-
-// While one of the phrase's words is open, the phrase's outline steps back for the word's ring.
-effect(() => quietOutline(phrase.value?.viewing === true));
-
-// A word's definition opened from the sheet that closes any other way than "Back" closes the phrase too.
-effect(() => {
-  if (definition.value === null && phrase.peek()?.viewing) closePhrase();
-});

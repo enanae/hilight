@@ -69,8 +69,6 @@ async function define(page, text) {
   }, { message: `the definition of ${text}`, timeout: 8000 });
   // The sheet has settled at its height.
   await new Promise((resolve) => setTimeout(resolve, 300));
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
 /** The boxes of the popup, its body, and every control of the part under the body. */
@@ -108,29 +106,25 @@ function assertWhole(b, label) {
 
 /** Open the Fix tab's outline tool (story FX3): cut the word, or join it with the word next to it. */
 async function openOutlineTool(page) {
-  // On a phone, Fix is the low word panel's button (WP2): from the page, Back to the book first.
-  const fix = await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null);
-  if (!fix) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
   await page.clickButton('Word splits', { within: '.hl-popup', partial: true, reveal: true });
 }
 
-/** The tabs: by mouse and keyboard on the desktop, and on a phone Fix opens its tools in the tab and goes back. */
-export async function tabsByMouseKeyboardAndTouch(ctx) {
+/** Fix, by mouse and keyboard on the desktop, and on a phone a step of its own that goes back (Ane, 10 Dec: no tabs). */
+export async function fixByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
-  const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['Context', 'Define', 'Forms', 'Note', 'Fix'], 'the five tabs');
+  assert.equal(await desk.evaluate(() => document.querySelector('.hl-popup [role="tab"]')), null, 'no tabs on the card');
   await desk.clickButton('Fix', { within: '.hl-popup' });
-  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
+  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix step' });
   for (const name of ['Definition', 'Word splits'])
     assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
-  // From the keyboard: Enter on a tab shows it; Escape closes the panel.
-  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Define').focus());
-  await desk.key('Enter');
-  await desk.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings from the keyboard' });
   await desk.key('Escape');
   await desk.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closes the panel' });
+  // F opens Fix from the keyboard.
+  await define(desk, 'casa');
+  await desk.key('f');
+  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'F opens the Fix step' });
 
   // On a touch screen on a phone: Fix, a tool inside Fix's own step, and back.
   const phone = await openBook(ctx, PHONE);
@@ -140,10 +134,8 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const fix = await phone.evaluate(() => ({
     list: document.querySelector('.hl-popup .fix-row') !== null,
     levels: document.querySelector('.hl-popup .level-band') !== null,
-    tab: document.querySelector('.hl-popup .word-panel-tabs [aria-selected="true"]')?.textContent ?? null,
   }));
-  // Fix is the low word panel's button on a phone (WP2), a step of its own with no tabs and no levels (Ane, 10 Dec).
-  assert.deepEqual(fix, { list: false, levels: false, tab: null }, 'the tool takes the place of the list, with no tabs or levels');
+  assert.deepEqual(fix, { list: false, levels: false }, 'the tool takes the place of the list, with no levels');
   await phone.clickButton('Back to the Fix list', { within: '.hl-popup' });
   await phone.waitFor(() => document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the list' });
 }
@@ -198,12 +190,10 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
 }
 
 /**
- * Press in place (Ane, 3 Dec: "pressing definition tab extends the card and moves the tab bar from under my
- * pointer"): switching tabs leaves the tabs, the levels and the bottom row exactly where they were, on a phone and on
- * a computer, for a long entry and a short one. The bottom row is ‹ Close › on a computer, and Back to the book on the
- * page that a phone's low word panel grows into (WP7).
+ * Press in place (Ane, 3 Dec): going into the Fix step and back leaves the levels and the moves exactly where they
+ * were, and Close stays under where it was in the step, on a phone and on a computer, for a long entry and a short one.
  */
-export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
+export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;
   ctx.fixtures.definitions.tiempo = LONG_ENTRY;
   const where = (page) =>
@@ -213,7 +203,7 @@ export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
         const r = popup.querySelector(sel)?.getBoundingClientRect();
         return r ? [Math.round(r.left * 2) / 2, Math.round(r.top * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2] : null;
       };
-      return { tabs: box('.word-panel-tabs'), levels: box('.level-band'), moves: box('.panel-nav') };
+      return { levels: box('.level-band'), moves: box('.panel-nav'), close: box('.panel-nav-close') };
     });
   try {
     for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
@@ -221,18 +211,18 @@ export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
       for (const word of ['tiempo', 'casa']) {
         await define(page, word);
         const start = await where(page);
-        assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
-        for (const tab of label === 'phone' ? ['Define', 'Forms', 'Context', 'Forms', 'Define'] : ['Define', 'Forms', 'Note', 'Context', 'Forms', 'Define']) {
-          await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
-          await new Promise((resolve) => setTimeout(resolve, 350));
-          assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
-        }
-        await page.clickButton('Context', { within: '.hl-popup .word-panel-tabs' });
-        // On a phone the page has no Close: Back to the book takes it low (WP9), where Close is.
+        assert.ok(start.levels && start.moves, `${label}, ${word}: the band is there`);
+        await page.clickButton('Fix', { within: '.hl-popup' });
+        await new Promise((resolve) => setTimeout(resolve, 350));
         if (label === 'phone') {
-          await page.clickButton('Back to the book', { within: '.hl-popup' });
-          await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low'), { message: 'low again' });
+          // Close in the step makes room for ‹ Back at its start, and still covers where Close was: a finger on it stays on it.
+          const [x, y, w, h] = (await where(page)).close;
+          const middle = start.close[0] + start.close[2] / 2;
+          assert.ok(x <= middle && middle <= x + w && y === start.close[1] && h === start.close[3], `${label}, ${word}: Close still under where it was in the Fix step (${[x, y, w, h]} vs ${start.close})`);
         }
+        await page.clickButton('Back to the word', { within: '.hl-popup' });
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        assert.deepEqual(await where(page), start, `${label}, ${word}: back from Fix, the levels and moves are where they were`);
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
       }
@@ -245,10 +235,8 @@ export async function tabsLevelsAndBottomRowStayPutFromTabToTab(ctx) {
 }
 
 /**
- * A long definition: on Define the list scrolls in the body, and the levels and the bottom row stay on screen under it.
- * On a computer's card Here never scrolls (a long meaning is cut, and Define has all of it). On a phone, the page that
- * the low word panel grows into (WP7) shows each meaning and the sentence whole, as the large height did (bug check,
- * 4 Dec), and its body scrolls if it must; the bottom row there is Back to the book, in ‹ Close ›'s place.
+ * A long definition: the low panel's controls are whole and under the line; in the Fix step, the long list of
+ * definitions scrolls in the body, and the bottom row stays on screen under it.
  */
 export async function longDefinitionKeepsControlsInView(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;
@@ -257,21 +245,18 @@ export async function longDefinitionKeepsControlsInView(ctx) {
     for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
-      if (label === 'phone') {
-        const here = await boxes(page);
-        assert.ok(here.controls.some((c) => c.name === 'Back to the book'), `${label}: Back to the book on Here`);
-        assertWhole(here, `${label}, long definition on Here`);
-        for (const c of here.controls) assert.ok(c.top >= here.body.bottom - 0.5, `${label}: "${c.name}" is under the body on Here, not under the fold`);
-      } else assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
-      await page.clickButton('Define', { within: '.hl-popup' });
-      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Define' });
+      assertWhole(await boxes(page), `${label}, long definition in the low panel`);
+      await page.clickButton('Fix', { within: '.hl-popup' });
+      await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
+      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'the definitions' });
+      await new Promise((resolve) => setTimeout(resolve, 350));
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
-      assert.ok(b.body.scrolls, `${label}: the long list of meanings scrolls in the body`);
-      if (label === 'phone') assert.ok(b.controls.some((c) => c.name === 'Back to the book'), `${label}: Back to the book present`);
-      else assert.ok(b.controls.some((c) => c.name === 'Previous word') && b.controls.some((c) => c.name === 'Next word'), `${label}: ‹ and › present`);
+      assert.ok(b.body.scrolls, `${label}: the long list of definitions scrolls in the body`);
+      assert.ok(b.controls.some((c) => c.name === 'Back to the Fix list'), `${label}: the way back present`);
       assertWhole(b, `${label}, long definition`);
       for (const c of b.controls) assert.ok(c.top >= b.body.bottom - 0.5, `${label}: "${c.name}" is under the body, not under the fold`);
+      await page.close();
     }
   } finally {
     if (saved === undefined) delete ctx.fixtures.definitions.tiempo;
@@ -305,7 +290,7 @@ export async function cardKeepsClearOfTheSentence(ctx) {
     const rect = await page.wordRect(word, nth, { scroll: true });
     assert.ok(rect, word);
     await define(page, word);
-    await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-view .here-sense, .here-failed'), { message: `the meaning of ${word}` });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss'), { message: `the definition of ${word}` });
     await new Promise((r) => setTimeout(r, 300));
     const covered = await page.evaluate(() => {
       const card = window.__e2e.popup().getBoundingClientRect();
@@ -339,7 +324,7 @@ export async function cardKeepsClearOfTheSentence(ctx) {
 
 /**
  * A long undo offer leaves the word its width (Ane, 3 Dec: it went one letter a line). Since round A (MA1, MA2) the offer
- * sits on the top row, on one line: its end ("one word") and Undo whole, only the word part may be cut.
+ * sits on one line: its end ("one word") and Undo whole, only the word part may be cut.
  */
 export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   const page = await openBook(ctx, PHONE);
@@ -347,36 +332,29 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   await openOutlineTool(page);
   await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
   await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
+  // A join takes the panel back low, with the message over it.
   const shape = await page.evaluate(() => {
-    const head = document.querySelector('.hl-popup .word-panel-head');
-    const word = head.querySelector('.hl-popup-word');
+    const word = document.querySelector('.hl-popup .word-panel-low-word');
     const lineHeight = parseFloat(getComputedStyle(word).lineHeight);
     const row = document.querySelector('.hl-popup .panel-message-line');
     const rest = row.querySelector('.message-line-text');
     const undo = row.querySelector('.undo-button').getBoundingClientRect();
-    const top = document.querySelector('.hl-popup .word-panel-state');
     return {
       wordHeight: word.getBoundingClientRect().height,
       lineHeight,
       restCut: rest.scrollWidth > rest.clientWidth + 1,
       undoRight: undo.right,
       rowRight: row.getBoundingClientRect().right,
-      rowHeight: top.getBoundingClientRect().height,
-      scrolls: head.scrollWidth > head.clientWidth + 1,
+      said: rest.textContent,
     };
   });
   assert.ok(shape.wordHeight < shape.lineHeight * 1.6, `the word on one line (${shape.wordHeight} px, line ${shape.lineHeight} px)`);
   assert.equal(shape.restCut, false, '"one word" whole');
   assert.ok(shape.undoRight <= shape.rowRight + 1, 'Undo inside the message line');
-  assert.equal(shape.rowHeight, 40, 'the top row keeps its 40 px');
-  assert.equal(shape.scrolls, false, 'nothing reaches past the header');
   await page.close();
 }
 
-/**
- * On a phone, stepping from one word to another leaves ‹ › and the levels where they were. Since the word panel round
- * (WP7, WP9) the steps are on the low word panel only: Back to the book takes the page low, on the same word.
- */
+/** On a phone, stepping from one word to another leaves ‹ › and the levels where they were. */
 export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });
   await page.openPlace('Contents');
@@ -402,14 +380,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page1 = await layout();
   assert.equal(page1.state, null, `no state line on mostraba (${page1.state})`);
   assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Level of …" line');
-  await page.clickButton('Back to the book', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') && !('settling' in window.__e2e.popup().dataset), { message: 'the low word panel on mostraba' });
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const first = await layout();
-  assert.equal(first.word, page1.word, 'Back to the book: on the same word');
-  assert.ok(Math.abs(first.moves - page1.moves) < 0.5, `‹ Close › where Back to the book was (${page1.moves}, ${first.moves})`);
-  assert.ok(Math.abs(first.levels - page1.levels) < 0.5, `the levels where they were on the page (${page1.levels}, ${first.levels})`);
-  const withLine = first;
+  const withLine = page1;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
   await page.clickButton('Previous word', { within: '.hl-popup' });
   await page.waitFor(() => !/mostraba/.test(window.__e2e.popupLabel() ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
@@ -423,37 +394,19 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   assert.ok(Math.abs(without.levels - withLine.levels) < 0.5, `the levels at the same height (${withLine.levels}, ${without.levels})`);
 }
 
-/** What the Here view shows of the sentence: the words (when drawn), the Translate button's place and text. */
-const hereSentence = (page) =>
-  page.evaluate(() => {
-    const popup = window.__e2e.popup();
-    const context = popup.querySelector('.here-context');
-    const button = popup.querySelector('.here-translate');
-    const r = button?.getBoundingClientRect();
-    return {
-      words: context && context.getClientRects().length > 0 ? context.textContent : null,
-      button: button ? { text: button.innerText.trim(), x: Math.round(r.left), y: Math.round(r.top) } : null,
-      translated: popup.querySelector('.here-sentence')?.textContent.trim() ?? '',
-    };
-  });
-
 /**
- * Story R13: the card at the word on a wider screen has no sentence (it is right there on the page), only Translate
- * the sentence, which shows the translation in the card, in the room the sentence has on a phone. The phone's sheet
- * keeps the sentence.
+ * Story R13: the card at the word on a wider screen holds the low panel, with Translate the sentence, which shows the
+ * translation in the card; a click on another word while the card is open sets that word's level and brings the card
+ * to it.
  */
-export async function desktopCardHasNoSentenceOnlyTranslate(ctx) {
+export async function desktopCardTranslatesTheSentenceInPlace(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await define(page, 'casa');
-  const before = await hereSentence(page);
-  assert.equal(before.words, null, 'no sentence in the card');
-  assert.equal(before.button?.text, 'Translate the sentence');
-  await page.click(before.button.x + 10, before.button.y + 10);
-  await page.waitFor(() => /Show the/.test(window.__e2e.popup()?.querySelector('.here-translate')?.textContent ?? ''), { message: 'Show the Spanish' });
-  const after = await hereSentence(page);
-  assert.deepEqual({ x: after.button.x, y: after.button.y }, { x: before.button.x, y: before.button.y }, 'the button stays under the pointer');
-  assert.notEqual(after.translated, '', 'the translation (or its progress) shows in the card');
-  // A click on another word while the card is open sets that word's level and brings the card to it.
+  const before = await page.buttonCenter('Translate the sentence', { within: '.hl-popup' });
+  assert.ok(before, 'Translate the sentence in the card');
+  await page.click(before.x, before.y);
+  // The translation's place opens in the card (its progress is drawn in the button while it works).
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-translate')?.getAttribute('aria-pressed') === 'true' && window.__e2e.popup().querySelector('.word-panel-low-translation') !== null, { message: 'the translation in the card' });
   const level = (w) => page.evaluate((x) => window.__e2e.levelsOf(x)[0], w);
   const from = await level('jardín');
   const jardin = await page.wordRect('jardín', 0, { scroll: true });
@@ -461,8 +414,4 @@ export async function desktopCardHasNoSentenceOnlyTranslate(ctx) {
   await page.waitFor((w) => window.__e2e.popupLabel()?.endsWith(w), { message: 'the card on jardín' }, 'jardín');
   await new Promise((r) => setTimeout(r, 500));
   assert.notEqual(await level('jardín'), from, 'the click set its level');
-
-  const phone = await openBook(ctx, PHONE);
-  await define(phone, 'casa');
-  assert.match((await hereSentence(phone)).words ?? '', /casa/, 'the phone sheet keeps the sentence');
 }

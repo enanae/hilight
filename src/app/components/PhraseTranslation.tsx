@@ -108,7 +108,7 @@ export function PhraseTranslation({
   noun: 'phrase' | 'sentence';
   onResize(): void;
   onTranslated?(text: string): void;
-  /** In the sentence's own space under a word (HereSentence): why there is no translation in one short line, its buttons on one row, so that what is below does not move (story RT5, rule 2). */
+  /** In the low panel, under its line: why there is no translation in one short line, its buttons on one row, so that what is below does not move (story RT5, rule 2). */
   compact?: boolean;
   /** A phrase that is saved: the line on why there is none adds what happens next (PD3). */
   saved?: boolean;

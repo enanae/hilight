@@ -3,12 +3,12 @@
  * V.1 to V.4): partial matches, variants, "Different phrase", words set aside.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { chunkBlock, chunkPatterns, findMarks, partialAround, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
+import { chunkBlock, chunkPatterns, findMarks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
 import { asideAfter, cleanAside, expressionOf } from '../src/phrases/aside';
 import { commonWords, grammarWords } from '../src/phrases/grammar-words';
 import { cleanPhrase, type SavedPhrase } from '../src/phrases/store';
 import { variantOf, withDeclined, withVariant, withoutVariant } from '../src/phrases/variants';
-import { highlightWords, wordSpans } from '../src/reader/highlighter';
+import { highlightWords } from '../src/reader/highlighter';
 
 beforeAll(() => {
   globalThis.CSS ??= { escape: (value: string) => value } as typeof CSS;
@@ -175,22 +175,13 @@ describe('partial matches on the page (V.2)', () => {
     return root;
   }
 
-  it('wraps the words matched and the grammar words between them; the words keep their marks', () => {
+  it('draws nothing for them: whether they are the phrase is asked on its Vocabulary page, not in the book (Ane, 10 Dec)', () => {
     const root = page('<p>Pero no se dio <em>a la</em> cuenta de nada.</p>');
-    for (const block of root.querySelectorAll('p')) chunkBlock([...block.querySelectorAll<HTMLElement>('.hl-word')], patternsOf([SAVED]));
-    const pieces = [...root.querySelectorAll<HTMLElement>('.hl-partial')];
-    expect(pieces.map((p) => p.textContent).join('')).toBe('dio a la cuenta');
-    expect(pieces[0]!.dataset.level).toBe('1');
+    let drawn = 0;
+    for (const block of root.querySelectorAll('p')) drawn += chunkBlock([...block.querySelectorAll<HTMLElement>('.hl-word')], patternsOf([SAVED]));
+    expect(drawn).toBe(0);
     expect(root.querySelector('.hl-chunk')).toBeNull();
-    const cuenta = wordSpans(root).find((s) => s.textContent === 'cuenta')!;
-    const around = partialAround(cuenta)!;
-    expect(around.id).toBe('sin darse cuenta');
-    expect(around.key).toBe('dar cuenta');
-    expect(around.words.map((s) => s.textContent)).toEqual(['dio', 'a', 'la', 'cuenta']);
-    expect(around.matched.map((s) => s.textContent)).toEqual(['dio', 'cuenta']);
-    expect(partialAround(wordSpans(root).find((s) => s.textContent === 'Pero')!)).toBeNull();
     unwrapChunks(root);
-    expect(root.querySelector('.hl-partial')).toBeNull();
     expect(root.textContent).toBe('Pero no se dio a la cuenta de nada.');
   });
 });

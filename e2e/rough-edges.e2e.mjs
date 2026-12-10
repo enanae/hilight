@@ -198,20 +198,19 @@ export async function everySurfaceWhole(ctx) {
       await shot(page, `${label}-${theme}-desk`);
       for (const p of await cutShort(page, '#desk')) problems.push(`${label} desk: ${p}`);
       await closeAll(page);
-      // The word panel, each of its tabs.
+      // The word panel.
       const word = await page.wordRect('casa', 0, { scroll: true });
       await page.longPress(word.x, word.y);
       await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-controls'), { message: 'the word panel', timeout: 8000 });
       await settle(page, 500);
-      if (size.mobile !== false) await page.wholeSheet();
       await settle(page, 400);
-      // A phone's full panel has Context, Define and Forms (word panel tabs round, 9 Dec); Fix is the low panel's button.
-      for (const tab of size.mobile !== false ? ['Context', 'Define', 'Forms'] : ['Context', 'Define', 'Forms', 'Note', 'Fix']) {
-        await page.clickButton(tab, { within: '.hl-popup' });
-        await settle(page, 300);
-        await shot(page, `${label}-${theme}-word-${tab.replace(' ', '').toLowerCase()}`);
-        for (const p of await cutShort(page, '.hl-popup')) problems.push(`${label} word panel, ${tab}: ${p}`);
-      }
+      // The word panel is the low panel only (10 Dec): it and the Fix step it opens.
+      await shot(page, `${label}-${theme}-word-low`);
+      for (const p of await cutShort(page, '.hl-popup')) problems.push(`${label} word panel: ${p}`);
+      await page.clickButton('Fix', { within: '.hl-popup' });
+      await settle(page, 300);
+      await shot(page, `${label}-${theme}-word-fix`);
+      for (const p of await cutShort(page, '.hl-popup')) problems.push(`${label} word panel, Fix: ${p}`);
       await closeAll(page);
       await page.close();
     }

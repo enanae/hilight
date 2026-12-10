@@ -50,7 +50,6 @@ export async function wordSheetAfterALevel(ctx) {
   await page.click(w.x, w.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
   await settle(page, 500);
-  await page.wholeSheet();
   const state = () =>
     page.evaluate(() => {
       const p = window.__e2e.popup();

@@ -1,7 +1,7 @@
 /**
  * Follow-up F1, with a stand-in for the browser's own translator (word by word, from a small list):
- * - Here shows the definition the sentence's translation fits: "era" in "la letra era elegante" is "was", a form of
- *   "be", so ser's "to be" is shown, not the noun "era, age"; the header says "verb · ser".
+ * - The low panel's line shows the definition the sentence's translation fits: "era" in "la letra era elegante" is
+ *   "was", a form of "be", so ser's "to be" is shown, not the noun "era, age"; the line names ser.
  * - A word with no dictionary entry shows its part of the sentence's translation, labelled as a machine translation.
  */
 import assert from 'node:assert/strict';
@@ -49,26 +49,24 @@ async function define(page, text) {
   const fresh = await page.wordRect(text, 0);
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the panel of ${text}` }, text);
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
 }
 
-export async function phoneHereShowsTheDefinitionTheTranslationFits(ctx) {
+export async function phoneTheLineShowsTheDefinitionTheTranslationFits(ctx) {
   const saved = ctx.fixtures.definitions.ser;
   ctx.fixtures.definitions.ser = SER;
   try {
     const page = await openBook(ctx);
     await define(page, 'era');
-    await page.waitFor(() => /to be/.test(window.__e2e.popup()?.querySelector('.here-sense')?.textContent ?? ''), {
-      message: 'Here shows "to be"',
+    await page.waitFor(() => /to be/.test(window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent ?? ''), {
+      message: 'the line shows "to be"',
       timeout: 8000,
     });
     const shown = await page.evaluate(() => ({
-      sense: window.__e2e.popup().querySelector('.here-sense').textContent,
-      head: window.__e2e.popup().querySelector('.word-panel-class')?.textContent ?? null,
+      sense: window.__e2e.popup().querySelector('.word-panel-low-gloss').textContent,
+      head: window.__e2e.popup().querySelector('.word-panel-low-base')?.textContent ?? null,
     }));
     assert.doesNotMatch(shown.sense, /era, age/);
-    assert.equal(shown.head, 'verb · ser');
+    assert.equal(shown.head, 'ser', 'the line names the dictionary form');
     await page.close();
   } finally {
     if (saved === undefined) delete ctx.fixtures.definitions.ser;
@@ -79,9 +77,9 @@ export async function phoneHereShowsTheDefinitionTheTranslationFits(ctx) {
 export async function phoneWordWithoutAnEntryShowsItsPartOfTheTranslation(ctx) {
   const page = await openBook(ctx);
   await define(page, 'húmedo');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-machine') !== null, { message: 'the machine translation', timeout: 8000 });
-  const text = await page.evaluate(() => window.__e2e.popup().querySelector('.here-machine').textContent);
-  assert.match(text, /^damp/, `the word's part of the translation (${text})`);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss .from-sentence') !== null, { message: 'the machine translation', timeout: 8000 });
+  const text = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-gloss').textContent);
+  assert.match(text, /damp/, `the word's part of the translation (${text})`);
   assert.match(text, /From the sentence translation/, "labelled as coming from the sentence translation");
   await page.close();
 }

@@ -57,17 +57,13 @@ export async function aSheetClosedAnotherWayLeavesNoHistory(ctx) {
 
 export async function aDragOnTheHeadingIsTheSheetsAlone(ctx) {
   const page = await openSheet(ctx);
-  // The Note tab is on the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
-  // Since the word panel tabs round (9 Dec) the note opens from Context's "Add a note".
-  await page.clickButton('Add a note', { within: '.hl-popup', reveal: true });
   await page.settled({ atLeast: 300 });
   await page.evaluate(() => {
     window.__moves = [];
     window.addEventListener('touchmove', (event) => window.__moves.push(event.defaultPrevented), { passive: true });
   });
   const head = await page.evaluate(() => {
-    const r = window.__e2e.popup().querySelector('.hl-popup-head').getBoundingClientRect();
+    const r = window.__e2e.popup().querySelector('.word-panel-low-row').getBoundingClientRect();
     return { x: r.left + r.width / 3, y: r.top + r.height / 2 };
   });
   await page.touch('touchStart', [head]);

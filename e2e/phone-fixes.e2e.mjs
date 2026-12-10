@@ -123,18 +123,6 @@ async function define(page, text, nth = 0) {
     text,
   );
   await page.settled({ atLeast: 300 });
-  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
-  await page.wholeSheet();
-}
-
-/**
- * On a phone, take a word's page back to its low word panel (WP9), where ‹ Close › is: the page has only Back to the
- * book (WP7). Does nothing elsewhere.
- */
-async function backToTheBook(page) {
-  if (!page.mobile) return;
-  await page.clickButton('Back to the book', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low') && !('settling' in window.__e2e.popup().dataset), { message: 'the low word panel' });
 }
 
 /** The centres of `count` words from the nth word `first`, scrolled into the middle. */
@@ -181,8 +169,6 @@ async function select(page, words) {
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
-  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
-  await page.wholeSheet();
   await page.settled({ atLeast: 400 });
 }
 
@@ -237,66 +223,6 @@ async function shot(page, name) {
   mkdirSync(SHOTS, { recursive: true });
   await page.settled({ atLeast: 300 });
   await page.screenshot(`${SHOTS}/${name}.png`);
-}
-
-// ─── 9. A new word starts at the top of its definition ─────────────────
-
-export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
-  await withLongEntries(ctx, ['tiempo', 'casa'], async () => {
-    // A tap that gives the definition moves the open panel to the word tapped (a tap that marks closes it, QM3).
-    const page = await openBook(ctx, { gestures: 'hold-menu' });
-    await define(page, 'tiempo');
-    // Here does not scroll (story R6): the long list is on Definitions. A new word opens on its first tab (Ane, 6 Dec),
-    // so each word scrolled below picks Definitions first.
-    const definitions = () => page.clickButton('Define', { within: '.hl-popup' });
-    await definitions();
-    const scrollToEnd = () =>
-      page.evaluate(() => {
-        const body = window.__e2e.popup().querySelector('.hl-popup-body');
-        body.scrollTop = body.scrollHeight;
-        return body.scrollTop;
-      });
-    const top = () =>
-      page.evaluate(() => {
-        const body = window.__e2e.popup().querySelector('.hl-popup-body');
-        const first = body.firstElementChild.getBoundingClientRect();
-        return { scrollTop: body.scrollTop, firstVisible: first.top >= body.getBoundingClientRect().top - 0.5 };
-      });
-    assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end');
-    const before = await popupLabel(page);
-    // Next is on the low word panel, a step down from the page (WP9).
-    await backToTheBook(page);
-    await page.clickButton('Next', { within: '.hl-popup', partial: true });
-    await page.waitFor((b) => window.__e2e.popupLabel() !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
-    // The next word opens low (Ane, 4 Dec); its page starts at the top.
-    await page.wholeSheet();
-    assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
-
-    // A tap on another word, from Context: Define rises over the book to show its long list whole (full word panel
-    // focus group, 9 Dec), while Context leaves the book above it to tap. Context is as tall as it holds since the word
-    // panel tabs round (9 Dec), so it scrolls only when it reaches its most (CONTEXT_MOST_SHARE); scrolled or not, the
-    // next word starts at the top.
-    await define(page, 'tiempo');
-    await scrollToEnd();
-    const casa = await page.wordRect('casa', 0, { scroll: true });
-    await page.click(casa.x, casa.y);
-    await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
-    await page.wholeSheet();
-    assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
-
-    // Marking the word keeps its place.
-    await definitions();
-    const middle = await page.evaluate(() => {
-      const body = window.__e2e.popup().querySelector('.hl-popup-body');
-      body.scrollTop = 40;
-      return body.scrollTop;
-    });
-    assert.ok(middle > 0);
-    await choose(page, 'Known');
-    await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '2'), { message: 'casa known' });
-    await page.settled({ atLeast: 200 });
-    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-body').scrollTop), middle, 'marking keeps the scroll');
-  });
 }
 
 /**
@@ -387,15 +313,15 @@ export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
   await page.tapOutsidePopup();
 }
 
-/** RT5: a translation that cannot start ends with a message, and Show the Spanish stays where it was (rule 2). */
+/** RT5: a translation that cannot start ends with a message, and Translate the sentence stays where it was (rule 2). */
 export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ctx) {
   for (const size of [TALL, DESKTOP]) {
     const page = await openBook(ctx, { size });
     await define(page, 'vivía');
     await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel' });
     await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
-    const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.here-translate')));
-    await page.waitFor(() => /Show the Spanish/.test(window.__e2e.popup().querySelector('.here-translate')?.textContent ?? ''), { message: 'Show the Spanish' });
+    const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-translate')));
+    await page.waitFor(() => window.__e2e.popup().querySelector('.word-panel-low-translate')?.getAttribute('aria-pressed') === 'true', { message: 'Translate the sentence pressed' });
     await page.settled({ atLeast: 400 });
     const before = await button();
     await page.waitFor(() => window.__e2e.popup().querySelector('.phrase-translation-compact .phrase-translation-actions'), { message: 'the message', timeout: 12_000 });
@@ -405,7 +331,7 @@ export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ct
     const texts = await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-translation-compact').textContent);
     assert.match(texts, /Could not get a translation here\./);
     assert.match(texts, /Google Translate/);
-    assert.ok(Math.abs(after.y - before.y) <= 1 && Math.abs(after.x - before.x) <= 1, `Show the Spanish stays put (${before.x},${before.y} → ${after.x},${after.y})`);
+    assert.ok(Math.abs(after.y - before.y) <= 1 && Math.abs(after.x - before.x) <= 1, `Translate the sentence stays put (${before.x},${before.y} → ${after.x},${after.y})`);
     await page.close();
   }
 }
@@ -434,20 +360,7 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
   assert.deepEqual(await outlines(page), [], 'a long press elsewhere: no phrase outline');
   await page.key('Escape');
 
-  // One of the phrase's own words, opened from its sheet: the outline stays, quiet; stepping out of the phrase removes it.
-  await select(page, await wordsFrom(page, 'vivía', 3));
-  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
-  const line = await page.waitFor(() => { const w = window.__e2e.popup()?.querySelector('.phrase-word'); return w ? window.__e2e.rect(w) : null; }, { message: 'the word lines' });
-  await page.click(line.x, line.y);
-  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: 'a word of the phrase' });
-  assert.deepEqual(await outlines(page), ['quiet'], 'the phrase is outlined quietly while its word is open');
-  for (let i = 0; i < 4 && (await outlines(page)).length > 0; i++) {
-    const label = await popupLabel(page);
-    await page.clickButton('Next', { within: '.hl-popup', partial: true });
-    await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, label);
-    await page.settled({ atLeast: 100 });
-  }
-  assert.deepEqual(await outlines(page), [], 'stepping out of the phrase removes its outline');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
 }
 
 // ─── 5. Previous and Next from a phrase ───────────────────────────────
@@ -467,8 +380,6 @@ async function stepsFromPhrase(page, dir, byKey) {
   // The same step from the phrase's end word, in the word-by-word mode.
   const end = dir === 1 ? run.at(-1) : run[0];
   await define(page, end.text);
-  // A word's ‹ and › are on its low word panel, not on the page (WP7).
-  if (!byKey) await backToTheBook(page);
   if (byKey) await page.key(dir === 1 ? 'n' : 'p');
   else await page.clickButton(name, { within: '.hl-popup', partial: true });
   await page.waitFor((t) => window.__e2e.popupLabel() !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);
@@ -504,26 +415,13 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         // Two rows of levels (5 or 6, study 3B) take a row more than the 70 % the sheet otherwise keeps to on the smallest phone.
         assert.ok(word.sheet <= 0.75 * word.visible + 1, `${label}: the word's sheet is at most 75 % of the screen (${word.sheet})`);
         await page.key('Escape');
-        // A new phrase, then saved, then a partial match of it ("Like your phrase").
+        // A new phrase, then saved.
         await select(page, await wordsFrom(page, 'Sin', 3));
         assertRoom(await sheetRoom(page), `${label}, new phrase`);
         await choose(page, 'Learning');
         await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
         await page.settled({ atLeast: 200 });
         assertRoom(await sheetRoom(page), `${label}, saved phrase`);
-        await page.tapOutsidePopup();
-        await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });
-        await select(page, await wordsFrom(page, 'dieron', 2));
-        await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-like'), { message: '"Like your phrase"' });
-        await page.settled({ atLeast: 200 });
-        const like = await sheetRoom(page);
-        assertRoom(like, `${label}, like your phrase`);
-        const likeLines = await page.evaluate(() => {
-          const el = window.__e2e.popup().querySelector('.hl-popup-like');
-          return el.getBoundingClientRect().height;
-        });
-        // The question on one line, its two answers small buttons (kind 5) that take a row each on a small phone.
-        assert.ok(likeLines <= 3 * 40 + 1, `${label}: "Like your phrase" takes three rows at most (${likeLines} px)`);
         await page.close();
       }
     }
@@ -551,43 +449,6 @@ export async function screenshotsForTheOwner(ctx) {
           await choose(page, 'Learning');
           await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
           await shot(page, `${tag}-06-phrase-saved`);
-          await page.tapOutsidePopup();
-          await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });
-          await select(page, await wordsFrom(page, 'dieron', 2));
-          await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-like'), { message: '"Like your phrase"' });
-          await shot(page, `${tag}-07-phrase-like`);
-          await page.key('Escape');
-          if (count === 5) {
-            // The note view, with the keyboard area simulated (a visual viewport 300 px shorter, drawn grey).
-            await page.evaluate(() => {
-              const fake = new EventTarget();
-              const state = { height: innerHeight };
-              Object.defineProperties(fake, {
-                width: { get: () => innerWidth },
-                height: { get: () => state.height },
-                offsetTop: { get: () => 0 },
-                offsetLeft: { get: () => 0 },
-                scale: { get: () => 1 },
-              });
-              Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
-              window.__keyboard = () => {
-                state.height = innerHeight - 300;
-                const board = document.createElement('div');
-                board.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:300px;background:#8f949c;z-index:2147483647;display:grid;place-items:center;font:600 16px system-ui;color:#fff';
-                board.textContent = 'keyboard (simulated)';
-                document.body.append(board);
-                fake.dispatchEvent(new Event('resize'));
-              };
-            });
-            await define(page, 'mostraba');
-            await page.evaluate(() => window.__e2e.popup().querySelector('.hl-note-add').scrollIntoView({ block: 'nearest' }));
-            const add = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-note-add')));
-            await page.click(add.x, add.y);
-            await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field' });
-            await page.evaluate(() => window.__keyboard());
-            for (const c of 'shown, as in the walls showed no sign') await page.key(c);
-            await shot(page, `${tag}-08-note-view-keyboard`);
-          }
           await page.close();
         }
       }
