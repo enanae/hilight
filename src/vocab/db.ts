@@ -348,6 +348,16 @@ export async function getDefinition(language: string, word: string, source: stri
   return row && row.source === SOURCE_PREFIX + source ? row.definition : null;
 }
 
+/**
+ * The stored entry of a word if it was kept under one of `sources` (earlier cache keys), with the key it was kept
+ * under; null otherwise.
+ */
+export async function getDefinitionFrom(language: string, word: string, sources: readonly string[]): Promise<{ entry: DictionaryEntry; source: string } | null> {
+  const row = await (await vocab()).get('definition-cache', [language, word]);
+  const source = typeof row?.source === 'string' && row.source.startsWith(SOURCE_PREFIX) ? row.source.slice(SOURCE_PREFIX.length) : null;
+  return row && source !== null && sources.includes(source) ? { entry: row.definition, source } : null;
+}
+
 export async function putDefinition(
   language: string,
   word: string,

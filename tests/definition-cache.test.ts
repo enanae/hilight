@@ -36,3 +36,29 @@ describe('deleteDefinitionsFrom', () => {
     expect(await getDefinition('es', 'libro', 'wiktionary')).toEqual(entry('libro'));
   });
 });
+
+describe('entries kept under an earlier Wiktionary key', () => {
+  it('are shown at once and marked for a fresh copy, under any casing key', async () => {
+    const { cachedEntry, isEarlierShape, WIKTIONARY_SOURCE, EARLIER_WIKTIONARY_SOURCES } = await import('../src/dictionary/definition-memory');
+    const earlier = EARLIER_WIKTIONARY_SOURCES.at(-1)!;
+    await putDefinition('es', 'libro', earlier, entry('libro'));
+    await putDefinition('de', 'Haar', `${earlier}#capital`, entry('Haar'));
+    await putDefinition('es', 'casa', WIKTIONARY_SOURCE, entry('casa'));
+
+    const libro = await cachedEntry('es', 'libro', WIKTIONARY_SOURCE);
+    expect(libro?.word).toBe('libro');
+    expect(isEarlierShape(libro!)).toBe(true);
+    const haar = await cachedEntry('de', 'Haar', `${WIKTIONARY_SOURCE}#capital`);
+    expect(isEarlierShape(haar!)).toBe(true);
+    const casa = await cachedEntry('es', 'casa', WIKTIONARY_SOURCE);
+    expect(isEarlierShape(casa!)).toBe(false);
+  });
+
+  it('are not shown for a custom dictionary, nor from keys too old to show', async () => {
+    const { cachedEntry, WIKTIONARY_SOURCE } = await import('../src/dictionary/definition-memory');
+    await putDefinition('es', 'perro', 'wiktionary:5', entry('perro'));
+    expect(await cachedEntry('es', 'perro', WIKTIONARY_SOURCE)).toBeNull();
+    await putDefinition('es', 'gato', 'wiktionary:8', entry('gato'));
+    expect(await cachedEntry('es', 'gato', 'custom:https://example.org/{word}')).toBeNull();
+  });
+});

@@ -8,12 +8,46 @@
  */
 import { lettersLast } from './letter-names';
 import type { DictionaryEntry } from '../types';
-import { getDefinition } from '../vocab/db';
+import { getDefinition, getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
 export const WIKTIONARY_SOURCE = 'wiktionary:9';
+
+/**
+ * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
+ * while a fresh copy is looked up in the background (lookup.ts). Without them, raising WIKTIONARY_SOURCE made every
+ * word the reader had looked up wait on the network again (PR 750, 10 Dec 2026: Ane found lookups very slow). Keys
+ * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
+ * joins this list rather than the deleted ones.
+ */
+export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8'];
+
+/** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
+const earlierShape = new WeakSet<DictionaryEntry>();
+
+/** Whether an entry was read from an earlier cache key, so that a fresh copy should be looked up. */
+export function isEarlierShape(entry: DictionaryEntry): boolean {
+  return earlierShape.has(entry);
+}
+
+/** The same source under the earlier Wiktionary keys: "wiktionary:9#capital" gives "wiktionary:8#capital", … */
+function earlierSources(source: string): string[] {
+  if (source !== WIKTIONARY_SOURCE && !source.startsWith(`${WIKTIONARY_SOURCE}#`)) return [];
+  const rest = source.slice(WIKTIONARY_SOURCE.length);
+  return EARLIER_WIKTIONARY_SOURCES.map((earlier) => earlier + rest);
+}
+
+/** The stored entry under the source's key, else under an earlier Wiktionary key (marked isEarlierShape). */
+async function storedEntry(language: string, word: string, source: string): Promise<{ entry: DictionaryEntry; earlier: boolean } | null> {
+  const entry = await getDefinition(language, word, source);
+  if (entry) return { entry, earlier: false };
+  const earlier = earlierSources(source);
+  if (earlier.length === 0) return null;
+  const found = await getDefinitionFrom(language, word, earlier).catch(() => null);
+  return found && { entry: found.entry, earlier: true };
+}
 
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
 export function sourceOf(language: string): { source: string; template: string | null } {
@@ -30,19 +64,21 @@ function namesPhraseAsLemma(entry: DictionaryEntry): boolean {
   return entry.definitions.some((d) => d.formOf && d.lemma && /^only used in /u.test(d.text) && !d.text.includes(` of ${d.lemma}`));
 }
 
-/** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 /** The entry with letter names after its other senses (letter-names.ts). */
 function withLettersLast(entry: DictionaryEntry): DictionaryEntry {
   return { ...entry, definitions: lettersLast(entry.definitions), ...(entry.lemmaDefinitions && { lemmaDefinitions: lettersLast(entry.lemmaDefinitions) }) };
 }
 
+/** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
-    const entry = await getDefinition(language, word, source);
-    if (entry && namesPhraseAsLemma(entry)) return null;
+    const stored = await storedEntry(language, word, source);
+    if (!stored || namesPhraseAsLemma(stored.entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
     // letter names go last in entries kept before they did.
-    return entry && withLettersLast(withLemmaDefinitionsOfItsKind(entry));
+    const read = withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry));
+    if (stored.earlier) earlierShape.add(read);
+    return read;
   } catch {
     return null;
   }
