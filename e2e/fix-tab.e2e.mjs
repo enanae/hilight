@@ -1,6 +1,6 @@
 /**
  * The word panel's Fix tab (stories FX1 to FX6): a fifth tab with what can look wrong in the reader's words, the
- * outline tool with its preview, "Looked up as" with Only here or Every (no longer on the low line, Ane 10 Dec), F on a
+ * outline tool with its preview, "Look it up as another word" (under Definition's list) with This sentence or Every (no longer on the low line, Ane 10 Dec), F on a
  * computer, and Make it one word for a phrase. Phone size with touch unless a test says desktop.
  * FIX_SHOTS=<dir> writes screenshots for the design audit.
  */
@@ -64,7 +64,7 @@ export async function fixListsWhatCanLookWrongInTheReadersWords(ctx) {
   await openWord(page, 'casa');
   await openFix(page);
   const rows = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.fix-row-title')].map((r) => r.textContent.trim()));
-  assert.deepEqual(rows, ['The word is split in the wrong place', 'It is looked up as the wrong word', 'The definition does not fit this sentence', 'Ignore']);
+  assert.deepEqual(rows, ['Definition', 'Word splits']);
   await shot(page, 'phone-2-fix-list');
 }
 
@@ -80,7 +80,7 @@ export async function fixFromTheLowPanelIsAStepOfItsOwn(ctx) {
   assert.ok(await page.buttonCenter('Back to the word', { within: '.hl-popup' }), '‹ Back to the word');
   assert.ok(await page.buttonCenter('Close', { within: '.hl-popup' }), 'Close');
   await shot(page, 'phone-2b-fix-step');
-  await page.clickButton('The definition does not fit this sentence', { within: '.hl-popup', partial: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') === null, { message: 'the definitions' });
   await page.settled({ atLeast: 300 });
   assert.deepEqual(await bare(), { tabs: 0, levels: 0 }, 'the definitions from Fix have no tabs and no levels');
@@ -112,7 +112,7 @@ export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');
   await openFix(page);
-  await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true });
+  await page.clickButton('Word splits', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-gap') !== null, { message: 'the gaps between the letters' });
   assert.match(await panelText(page), /As it is now/);
   const split = () => page.evaluate(() => window.__e2e.popup().querySelector('.fix-split').disabled);
@@ -134,10 +134,11 @@ export async function lookedUpAsCanHoldOnlyHere(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'era');
   await openFix(page);
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-where') !== null, { message: 'the Where row' });
   const pressed = () => page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.joined-row button[aria-pressed="true"]')].map((b) => b.textContent.trim()));
-  assert.deepEqual(await pressed(), ['Only here', 'era'], 'Only here and the form in use are picked');
+  assert.deepEqual(await pressed(), ['This sentence', 'era'], 'This sentence and the form in use are picked');
   await shot(page, 'phone-4-looked-up-as');
   await page.clickButton('ser', { within: '.hl-popup' });
   await page.waitFor(() => (localStorage.getItem('hilight-corrections') ?? '').includes('ser'), { message: 'the correction kept' });
@@ -197,7 +198,8 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   assert.equal(fix.tabsTop, here.tabsTop, 'the tabs stay under the pointer');
   assert.equal(fix.scrolls, false, `the Fix list shows whole (${fix.over} px over)`);
   await shot(page, 'desktop-2-fix-low-word');
-  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.clickButton('None fit? Look it up as another word', { within: '.hl-popup', partial: true });
   await page.settled({ atLeast: 300 });
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');

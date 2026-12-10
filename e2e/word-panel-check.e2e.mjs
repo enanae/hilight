@@ -90,7 +90,7 @@ export async function listenIsBesideTheWordAndNoLineNamesTheLevel(ctx) {
         listenBeside: listen !== null && Math.abs(listen.top + listen.height / 2 - (word.top + word.height / 2)) < 12,
         // By their names: Translate the sentence also holds its hidden "Translating..." label, to keep its width (PR 625).
         buttons: [...p.querySelectorAll('.word-panel-low-actions > button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()),
-        named: shown('.word-panel-low-level, .level-band-chosen'),
+        named: shown('.level-band-chosen'),
       };
     });
   const before = await read();
@@ -173,7 +173,7 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
         cut: body.scrollHeight - body.clientHeight,
         // Empty room under what the tab holds.
         room: Math.round(body.getBoundingClientRect().bottom - Math.max(...[...body.querySelectorAll('.forms-view > *, .meanings-view > *')].map((el) => el.getBoundingClientRect().bottom), 0)),
-        name: p.querySelector('.word-panel-head > .word-panel-low-level b')?.textContent ?? null,
+        name: p.querySelector('.word-panel-head .level-band-chosen, .word-panel-head [class*="level-name"]')?.textContent ?? null,
         bandLine: [...p.querySelectorAll('.level-band-chosen')].some((el) => el.getClientRects().length > 0),
         levels: Math.round(p.querySelector('.level-band-row').getBoundingClientRect().top),
       };
@@ -184,7 +184,7 @@ export async function eachTabOfTheFullPanelIsAsTallAsWhatItHolds(ctx) {
     return read();
   };
   const context = await read();
-  assert.equal(context.name, 'Unknown', `the word's row names the level: ${JSON.stringify(context)}`);
+  assert.equal(context.name, null, `the word's row names no level, the level row shows it (Ane, 10 Dec): ${JSON.stringify(context)}`);
   assert.equal(context.bandLine, false, 'no line naming the level over the levels');
   const forms = await tab('Forms');
   // Forms holds its tense (lesen → lese, then ich lese beside wir lesen): the panel ends where the tense ends.

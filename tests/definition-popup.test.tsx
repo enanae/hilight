@@ -363,7 +363,7 @@ describe('DefinitionPopup', () => {
     });
     const popup = screen.getByRole('dialog');
     fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
-    fireEvent.click(within(popup).getByRole('button', { name: /^The word is split in the wrong place/ }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^Word splits/ }));
     const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');

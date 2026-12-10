@@ -1,13 +1,13 @@
 /**
- * The word panel's Fix tab (stories FX1 to FX4): what can look wrong with a word, in the reader's words, each row
- * saying what it does; two of them open a tool in the tab, with ‹ and the tool's title to come back.
+ * The word panel's Fix tab (stories FX1 to FX4), two short rows with an icon each (Ane, 10 Dec: "fix - definition -
+ * word splits"; Ignore is on the panel already, and two rows that both read as "the definition is wrong" sent her to
+ * the wrong one):
  *
- * - The outline takes too much or too little: cut the word between its letters, or take in the word next to it, with
- *   the text around it shown as it will be.
- * - It is looked up as the wrong word: the dictionary forms the app knows as a pick-one row, a field for another, and
- *   whether that holds only here or for every time the word is printed.
- * - The definition does not fit: to Definitions (or, with only one, to Note for the reader's own).
- * - Ignore: a name, or a word not in the book's language; Stop ignoring takes it back.
+ * - Definition: the word's definitions, to pick the one that fits. Under them, "None fit? Look it up as another word"
+ *   opens the dictionary form tool: the forms the app knows as a pick-one row, a field for another, and whether that
+ *   holds only here or for every time the word is printed.
+ * - Word splits: cut the word between its letters, or take in the word next to it, with the text around it shown as
+ *   it will be.
  *
  * Placeholder text, for the writer.
  */
@@ -15,16 +15,15 @@ import { Fragment } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
-import { isNotForMe, notForMeVersion } from '../../../vocab/not-for-me';
 import { correctionBehind, describeCorrection, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
-import { panelStepBack, wordTab } from '../../panel-state';
+import { definitionsFromFix, fixOpensOn, panelStepBack, wordTab } from '../../panel-state';
 import { useBackCloses } from '../../back-closes';
 import { ReasonLine } from '../ReasonLine';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
-import { keepWordAfter, toggleName } from '../../word-mode';
-import { nameLabel } from '../WordFix';
+import { keepWordAfter } from '../../word-mode';
 import { formChoices } from './form-choices';
 import { PickOne } from '../PickOne';
+import { Icon, type IconName } from '../Icon';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
 const JOINABLE = /^[\s\-‐‑'’]?$/u;
@@ -48,10 +47,15 @@ function undoesSplit(behind: Correction | null, joined: string, lang: string): b
 type View = 'list' | 'edge' | 'form';
 
 /** Each tool's title, beside the way back to the list (as the locked mockup draws it). */
-const TOOL_TITLES = { edge: 'Where the word starts and ends', form: 'Looked up as' } as const;
+const TOOL_TITLES = { edge: 'Where the word starts and ends', form: 'Look it up as another word' } as const;
 
-export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; entry: DictionaryEntry | null; senseCount: number }) {
-  const [view, setView] = useState<View>('list');
+export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryEntry | null }) {
+  // Opened from "Look it up as another word" under the definitions: on that tool, with ‹ Fix back to the list.
+  const [view, setView] = useState<View>(() => {
+    const on = fixOpensOn.peek();
+    fixOpensOn.value = null;
+    return on ?? 'list';
+  });
   // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
   useEffect(() => {
     if (view === 'list') return;
@@ -88,18 +92,12 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
       </div>
     );
   }
-  return <FixList popup={popup} senseCount={senseCount} onOpen={setView} />;
+  return <FixList popup={popup} onOpen={setView} />;
 }
 
-function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseCount: number; onOpen(view: View): void }) {
-  void notForMeVersion.value;
+function FixList({ popup, onOpen }: { popup: DefinitionPopup; onOpen(view: View): void }) {
   const lang = language.value;
-  const context = popup.context!;
-  const behind = correctionBehind(lang, context);
-  const looked = popup.word;
-  const named = nameLabel(popup);
-  const aside = isNotForMe(lang, popup.word);
-  const printed = context.printed.trim();
+  const behind = correctionBehind(lang, popup.context!);
   return (
     <div class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
       {behind && (
@@ -108,44 +106,31 @@ function FixList({ popup, senseCount, onOpen }: { popup: DefinitionPopup; senseC
           <span class="fix-row-title">Undo: {describeCorrection(behind)}</span>
         </button>
       )}
-      <Row title="The word is split in the wrong place" line="Split it, or join it with the word next to it" onClick={() => onOpen('edge')} opens />
       <Row
-        title="It is looked up as the wrong word"
-        line={normalizeWord(printed, lang) !== looked ? `Now looked up as ${looked}` : 'Give the dictionary form'}
-        onClick={() => onOpen('form')}
-        opens
+        icon="tab-definitions"
+        title="Definition"
+        onClick={() => {
+          definitionsFromFix.value = true;
+          wordTab.value = 'meanings';
+        }}
       />
-      <Row
-        title="The definition does not fit this sentence"
-        line={senseCount > 1 ? 'Pick another definition' : 'Write your own in a note'}
-        onClick={() => (wordTab.value = senseCount > 1 ? 'meanings' : 'note')}
-        opens
-      />
-      {/* One Ignore for a name and a word from another language: both are not counted and skipped when you step. */}
-      {named && (
-        <Row
-          title={named === 'Ignore' && !aside ? 'Ignore' : 'Stop ignoring'}
-          line={named === 'Ignore' && !aside ? 'For names and words in other languages. They aren’t counted, and Next skips them.' : 'It counts as a normal word again.'}
-          onClick={toggleName}
-          keys="I"
-        />
-      )}
+      <Row icon="fix-split" title="Word splits" onClick={() => onOpen('edge')} />
     </div>
   );
 }
 
-function Row({ title, line, onClick, opens = false, keys }: { title: string; line: string; onClick(): void; opens?: boolean; keys?: string }) {
+/** One of Fix's rows: an icon, a few words, and › for the step it opens. */
+export function Row({ icon, title, line, onClick }: { icon: IconName; title: string; line?: string; onClick(): void }) {
   return (
-    <button type="button" class="fix-row" onClick={onClick} aria-keyshortcuts={keys} title={line}>
+    <button type="button" class="fix-row" onClick={onClick} title={line}>
+      <Icon name={icon} size={24} class="fix-row-icon" />
       <span class="fix-row-text">
         <span class="fix-row-title">{title}</span>
-        <span class="fix-row-line">{line}</span>
+        {line && <span class="fix-row-line">{line}</span>}
       </span>
-      {opens && (
-        <span class="fix-row-chevron" aria-hidden="true">
-          ›
-        </span>
-      )}
+      <span class="fix-row-chevron" aria-hidden="true">
+        ›
+      </span>
     </button>
   );
 }
@@ -274,7 +259,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
     <div class="fix-tool">
       <div class="fix-part">
         <p class="fix-label" id={`${inputId}-where`}>
-          Where
+          Change it for
         </p>
         <PickOne
           labelledBy={`${inputId}-where`}
@@ -282,7 +267,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
           value={where}
           onChange={setWhere}
           options={[
-            { value: 'here' as const, label: 'Only here' },
+            { value: 'here' as const, label: 'This sentence' },
             {
               value: 'every' as const,
               label: (
@@ -318,7 +303,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
         }}
       >
         <label class="fix-label fix-field-label" for={inputId}>
-          {choices ? 'Or another word' : 'Look it up as'}
+          {choices ? 'Or another word' : 'Dictionary form'}
         </label>
         <div class="word-fix-form">
           <input

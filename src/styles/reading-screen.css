@@ -1210,6 +1210,11 @@
   line-height: 1.3;
   text-align: center;
   color: var(--text-muted);
+  gap: var(--space-5);
+}
+.word-panel-stop-ignoring {
+  flex: none;
+  color: var(--text);
 }
 
 /* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
@@ -2087,25 +2092,6 @@
   padding: 0;
   justify-content: center;
 }
-/* The chosen level's name at the end of the word's row on the page the low panel grows into (focus group, 9 Dec), and
-   under it in muted text what the level is for, in a short form (LEVEL_PURPOSE_SHORT). */
-.word-panel-low-level {
-  flex: none;
-  margin-inline-start: auto;
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin-block: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  text-align: end;
-  white-space: nowrap;
-}
-.word-panel-low-level b {
-  color: var(--text);
-}
 /* The low word panel names no level: the level row's chosen button already shows it (Ane, 10 Dec: "redundant"). In
    every other phone sheet (a phrase's, and the page a panel grows into) the name has a line of its own above the
    levels, so that the levels stand where a word's low panel has them and stay under the finger as a panel grows. */
@@ -2364,6 +2350,18 @@
 .fix-row-line {
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+/* Each row's icon from the line icon family, in the text's colour (Ane, 10 Dec: short rows with icons). */
+.fix-row-icon {
+  flex: none;
+  color: var(--text);
+}
+.fix-row-text {
+  flex: 1;
+}
+/* Fix's way on under the definitions it opened: "None fit? Look it up as another word". */
+.meanings-view > .fix-row {
+  margin-top: var(--space-3);
 }
 .fix-row-chevron {
   flex: none;
@@ -2932,9 +2930,6 @@ body:has(.message-line) .vertical-foot {
    panel focus group, 9 Dec): the line it took over the levels goes to what the tab holds. */
 .word-panel-page .level-band-chosen {
   display: none;
-}
-.word-panel-head > .word-panel-low-level {
-  align-self: center;
 }
 
 /* Context on the page a phone's low word panel grows into: Translate the sentence and "Add a note" side by side

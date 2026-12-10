@@ -112,7 +112,7 @@ async function openOutlineTool(page) {
   const fix = await page.evaluate(() => window.__e2e.button('Fix', '.hl-popup') !== null);
   if (!fix) await page.clickButton('Back to the book', { within: '.hl-popup' });
   await page.clickButton('Fix', { within: '.hl-popup' });
-  await page.clickButton('The word is split in the wrong place', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Word splits', { within: '.hl-popup', partial: true, reveal: true });
 }
 
 /** The tabs: by mouse and keyboard on the desktop, and on a phone Fix opens its tools in the tab and goes back. */
@@ -123,7 +123,7 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   assert.deepEqual(tabs, ['Context', 'Define', 'Forms', 'Note', 'Fix'], 'the five tabs');
   await desk.clickButton('Fix', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
-  for (const name of ['The word is split in the wrong place', 'It is looked up as the wrong word', 'Ignore'])
+  for (const name of ['Definition', 'Word splits'])
     assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
   await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Define').focus());
