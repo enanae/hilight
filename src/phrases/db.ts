@@ -39,6 +39,11 @@ export interface SavedPhrase {
   aside?: number[];
   /** The reader's note on the phrase; absent when none. */
   note?: string;
+  /**
+   * The machine translation of the phrase's dictionary form (dictionary-form.ts), made for the list and the phrase's
+   * page when that form differs from the words as read ("poder soportar" for "podía soportar"); absent when none.
+   */
+  formTranslation?: { form: string; text: string };
 }
 
 /** A phrase's definition that is not a machine translation: the dictionary's entry for it, or the reader's own. */

@@ -20,7 +20,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn() };
+  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn(), retryDefinition: vi.fn() };
 });
 
 const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
