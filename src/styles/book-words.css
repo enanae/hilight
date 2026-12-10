@@ -445,18 +445,11 @@
    not move an inline word, and inline-block would change where the line breaks. With reduced motion there is none:
    the mark itself shows the change (style guide 2.13). */
 /* Struck down 5 px in the first quarter and sprung back, over --dur-knock: Ane (9 Dec, second board) found the first
-   2 px knock over 0.15 s too small to see, and liked this one. */
+   2 px knock over 0.15 s too small to see, and liked this one. The strike itself is started from code (word-mode.ts,
+   knock), beside the mark's stroke (.hl-word-drawn below): two CSS animations on one word replace each other. This
+   class only lets the word move while it is struck. */
 .hl-word.hl-word-knock {
   position: relative;
-  animation: hl-word-knock var(--dur-knock) ease-out 1;
-}
-@keyframes hl-word-knock {
-  25% {
-    top: 5px;
-  }
-  to {
-    top: 0;
-  }
 }
 .book-content .hl-word-trail svg {
   animation: hl-word-trail var(--dur-trail) var(--ease-arrive) 1 forwards;
@@ -467,9 +460,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hl-word.hl-word-knock {
-    animation: none;
-  }
   .hl-word-trail {
     display: none;
   }

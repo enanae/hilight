@@ -118,6 +118,8 @@ export async function translateShowsItsProgressInsideItsButton(ctx) {
 export async function aWordJustMarkedKnocksAndLeavesAFadingFillAsThePanelMovesOn(ctx) {
   const page = await germanPhone(ctx);
   const opened = await openWordAt(page, 12);
+  // The strike is started from code only with motion on (word-mode.ts, knock); with reduced motion the mark alone shows it.
+  await page.setReducedMotion(false);
   await page.evaluate(() => {
     window.__pulsed = [];
     new MutationObserver((records) => {

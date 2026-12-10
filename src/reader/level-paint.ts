@@ -18,14 +18,21 @@ const DRAWN_CLASS = 'hl-word-drawn';
  * reduced motion (book-words.css).
  */
 function drawMarks(spans: HTMLElement[]): void {
-  if (spans.length === 0) return;
-  for (const span of spans) span.classList.remove(DRAWN_CLASS);
-  // One style flush for all of them, so that a word drawn a moment ago starts again.
-  void spans[0]!.offsetWidth;
+  const again: HTMLElement[] = [];
   for (const span of spans) {
-    span.classList.add(DRAWN_CLASS);
-    span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
+    if (span.classList.contains(DRAWN_CLASS)) {
+      span.classList.remove(DRAWN_CLASS);
+      again.push(span);
+    } else draw(span);
   }
+  // A word drawn a moment ago starts again in the next frame: never by reading the layout to restart it now, which
+  // lays out the whole chapter while the reader's press waits (thread "Smooth the word-marking animation", 10 Dec).
+  if (again.length > 0) requestAnimationFrame(() => again.forEach(draw));
+}
+
+function draw(span: HTMLElement): void {
+  span.classList.add(DRAWN_CLASS);
+  span.addEventListener('animationend', () => span.classList.remove(DRAWN_CLASS), { once: true });
 }
 
 /**

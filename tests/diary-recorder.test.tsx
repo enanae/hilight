@@ -21,6 +21,9 @@ function fakeReader(book: Book | null) {
   } as unknown as Reader & { book: ReturnType<typeof signal<Book | null>> };
 }
 
+/** Levels are noted once the press is drawn (diary.ts): after two frames (or 100 ms each when none comes), outside their drawing. */
+const noted = () => new Promise((resolve) => setTimeout(resolve, 250));
+
 const BOOK = { title: 'Ratón Pérez', author: 'Luis Coloma' } as Book;
 let stop: () => void = () => {};
 
@@ -42,6 +45,7 @@ describe('keeping the diary', () => {
     noteDiaryLookup('es', 'rozaba');
     await vocabulary.set('es', [{ word: 'brinco', level: 1 }]);
     await vocabulary.set('es', [{ word: 'brinco', level: 5 }]);
+    await noted();
     const kept = sittings.value.find((x) => x.id === currentSitting.value)!;
     expect(kept.words).toEqual([{ word: 'rozaba', looked: true }, { word: 'brinco', from: 0, to: 5 }]);
     // Kept in IndexedDB, not in localStorage, whose room a large diary used up (R22 mats-2).
@@ -54,6 +58,7 @@ describe('keeping the diary', () => {
     stop = startDiary(fakeReader(null));
     expect(noteReading()).toBeNull();
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    await noted();
     expect(sittings.value).toEqual([]);
   });
 
@@ -62,6 +67,7 @@ describe('keeping the diary', () => {
     stop = startDiary(reader);
     const s = noteReading()!;
     await vocabulary.set('es', [{ word: 'corrió', level: 5 }]);
+    await noted();
     stop();
     stop = () => {};
     // Later the form's level moved to its dictionary word, as when a table of forms arrives.
@@ -79,6 +85,7 @@ describe('keeping the diary', () => {
     stop = startDiary(fakeReader(BOOK));
     noteReading();
     await vocabulary.set('es', [{ word: 'sombrero', level: 5 }, { word: 'cartera', level: 2 }]);
+    await noted();
     const id = currentSitting.value!;
     // Changed again later, outside the sitting (here with the diary stopped): the undo leaves it.
     stop();
@@ -89,6 +96,7 @@ describe('keeping the diary', () => {
     expect(vocabulary.level('es', 'sombrero')).toBe(0);
     expect(vocabulary.level('es', 'cartera')).toBe(3);
     // The undo itself is not noted as a new change.
+    await noted();
     expect(sittings.value.find((x) => x.id === id)!.words).toEqual([]);
   });
 });

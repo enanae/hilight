@@ -24,7 +24,7 @@ import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows
 import { insideSentence, markableUnasked } from './unasked';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
-import { afterFrame, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
+import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopIn, stopsAt, wordOnAdjacentLine } from './word-stops';
@@ -877,7 +877,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     };
     const steps = Math.ceil(spans.length / COLLECT_STEP);
     if (steps <= 1) collect(0);
-    else if (!(await runSliced(steps, collect, slices).done) || stale()) return null;
+    // One slice a frame: this count follows each mark the reader makes, and frames held back for it broke up the
+    // mark's own motion in a long chapter (thread "Smooth the word-marking animation", 10 Dec).
+    else if (!(await runSliced(steps, collect, { ...slices, yieldTo: slices?.yieldTo ?? frameYield(0) }).done) || stale()) return null;
     return { unknown, kept, spelled };
   }
 
