@@ -78,8 +78,12 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
     if (offer && b) partEnds = placePartEndsIn(mounted.view.content, offer, b, index, mounted.host.dataset.writing);
   }
 
+  /** The section whose rows are up, in which frame and book: shown again (its words split anew), they stay up. */
+  let up: { mounted: RowFrame; index: number; book: Book | null } | null = null;
+
   function hide(rows = false): void {
     const mounted = frame();
+    up = null;
     if (!mounted) return;
     const { start, end, startNext } = mounted;
     for (const button of [start, end, startNext]) {
@@ -96,9 +100,14 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
     const mounted = frame();
     if (!mounted) return;
     const { start, end, startNext } = mounted;
-    hide();
-    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     const index = sectionIndex();
+    // The same section shown again (a word ignored splits its words anew, Ane 10 Dec): its chapter's end and buttons
+    // stay as they are. Taken down and put up again, the end was gone for a frame and came back in steps, the page
+    // ran short, and the word the panel had moved to near the end was left under the panel.
+    const same = up !== null && up.mounted === mounted && up.index === index && up.book === book();
+    if (!same) hide();
+    up = { mounted, index, book: book() };
+    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     mounted.endOffer?.show(index);
     mounted.startNote?.show(index);
     placeStartNote(mounted);
@@ -109,7 +118,7 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
     for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
     start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
     startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    end.textContent = goOnLabel(b, null, noun, backward);
+    if (!same) end.textContent = goOnLabel(b, null, noun, backward);
     const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
     if (frame()?.start !== start || book() !== b || sectionIndex() !== index) return;
     end.textContent = goOnLabel(b, next, noun, backward);
